@@ -144,12 +144,12 @@ const faqs = [
   {
     id: 'faq-giua-nam',
     q: 'Giữa năm trường có thu thêm khoản nào không?',
-    a: 'Không có khoản thu bắt buộc nào phát sinh trong năm học — đây là cam kết in trong chính sách phí. Các khoản chỉ phát sinh khi anh chị chủ động đăng ký dịch vụ tùy chọn: nội trú, tutor sau giờ, luyện tiếng Anh 1-1, xe đưa rước. Học phí năm sau có trần tăng tối đa 10%, là mức trần chứ không phải cam kết tăng, và luôn công bố trước.',
+    a: 'Không có khoản thu bắt buộc nào phát sinh trong năm học — đây là cam kết in trong chính sách phí. Các khoản chỉ phát sinh khi bạn chủ động đăng ký dịch vụ tùy chọn: nội trú, tutor sau giờ, luyện tiếng Anh 1-1, xe đưa rước. Học phí năm sau có trần tăng tối đa 10%, là mức trần chứ không phải cam kết tăng, và luôn công bố trước.',
   },
   {
     id: 'faq-hoan-phi',
     q: 'Đóng học phí rồi, nếu con chuyển trường có được hoàn lại không?',
-    a: 'Tiền ăn và phí dịch vụ tính theo thực tế sử dụng, phần chưa dùng được hoàn lại. Với gia đình đã đóng Early Bird nhiều năm, anh chị lấy lại toàn bộ phần tiền chưa dùng, chỉ cần báo trước 30 ngày, không cần lý do và không mất phí phạt. Phần thời gian con đã học giữ nguyên mức ưu đãi Early Bird, trường không truy thu phần đã giảm.',
+    a: 'Trường hoàn 100% học phí sau 4 tuần học nếu phụ huynh không hài lòng — điều kiện chi tiết (số ngày đi học tối thiểu, mốc tính 4 tuần) ghi tại trang Chính sách hoàn học phí 4 tuần đầu. Ngoài ra, tiền ăn và phí dịch vụ tính theo thực tế sử dụng, phần chưa dùng được hoàn lại. Với gia đình đã đóng Early Bird nhiều năm, bạn lấy lại toàn bộ phần tiền chưa dùng, chỉ cần báo trước 30 ngày, không cần lý do và không mất phí phạt. Phần thời gian con đã học giữ nguyên mức ưu đãi Early Bird, trường không truy thu phần đã giảm.',
   },
 ];
 
@@ -232,20 +232,15 @@ const structuredData = [
             <span aria-hidden="true">›</span>
             <span>Học phí</span>
           </nav>
-          <h1 class="gi-h1">Học phí Việt Anh 2026–2027 &amp; 2027–2028: đủ mọi khoản của một năm học</h1>
-          <p class="hp-hero-sub">
-            Học phí <strong>{trieu(hpMin)}–{trieu(hpMax)} triệu đồng/năm</strong> tùy khối, lớp 1–12.
-            Cộng ăn uống, tài liệu, dã ngoại và cơ sở vật chất, tổng năm đầu khoảng
-            <strong> {Math.round(tongMin / 1e6)}–{Math.round(tongMax / 1e6)} triệu đồng</strong>.
+          <h1 class="gi-h1 hp-hero-title">Chi phí thực sự không phải học phí, mà là một năm con không tiến lên.</h1>
+          <p class="hp-hero-lead">Ở Trường Việt Anh bạn được tận mắt nhìn thấy bước tiến của con trên 4 lĩnh vực cụ thể bằng minh chứng</p>
+          <p class="hp-hero-refund">
+            <strong>Hoàn 100% học phí sau 4 tuần học nếu phụ huynh không hài lòng.</strong>
+            <a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau">Xem điều kiện →</a>
           </p>
           </div>
 
           <div class="hp-hero-rest">
-          <p class="hp-hero-body">
-            Trang này liệt kê mọi khoản anh chị sẽ chi trong 12 tháng: khoản nào bắt buộc, khoản nào
-            tùy chọn, khoản nào hoàn lại được. Không có dòng nào ghi &ldquo;liên hệ để biết thêm&rdquo;.
-          </p>
-
           {/* Link "xuống bảng" đặt TRƯỚC nút CTA — nếu để cuối hero nó rơi đúng góc trái
               dưới màn hình, chỗ widget Chat Zalo OA (fixed, z999) đè lên. */}
           <a href="#bang-hoc-phi" class="hp-hero-link">Xuống thẳng bảng học phí từng khối ↓</a>
@@ -273,7 +268,7 @@ const structuredData = [
                 socialProof=""
                 nextText="Nhận tư vấn"
                 submitText="Gửi thông tin"
-                successMessage="Đã nhận thông tin của anh chị. Nhân viên tư vấn sẽ liên hệ trong 24 giờ làm việc."
+                successMessage="Đã nhận thông tin của bạn. Nhân viên tư vấn sẽ liên hệ trong 24 giờ làm việc."
               />
             </div>
           </div>
@@ -310,10 +305,10 @@ const structuredData = [
         </p>
 
         <p>
-          Tôi muốn anh chị đọc được con số đầy đủ trước khi đọc bất kỳ lời giới thiệu nào. Mười lăm năm
+          Tôi muốn bạn đọc được con số đầy đủ trước khi đọc bất kỳ lời giới thiệu nào. Mười lăm năm
           làm giáo dục, tôi gặp quá nhiều phụ huynh từng &ldquo;vỡ trận&rdquo; tài chính vì một bảng học
           phí đẹp — rồi các khoản phụ lộ dần ra sau khi đã ghi danh. Vì vậy trang này liệt kê mọi khoản
-          tiền anh chị sẽ chi trong một năm ở Việt Anh: khoản nào bắt buộc, khoản nào tùy chọn, khoản nào
+          tiền bạn sẽ chi trong một năm ở Việt Anh: khoản nào bắt buộc, khoản nào tùy chọn, khoản nào
           hoàn lại được. Không có khoản nào giấu dưới dấu hoa thị.
         </p>
 
@@ -372,7 +367,7 @@ const structuredData = [
           <p>
             Các cơ sở ngoài TP.HCM của hệ thống — Thái Sơn, Nhân Lễ (Tây Ninh) và Mekong Xanh MGIS
             (An Giang) — có biểu phí riêng, thấp hơn đáng kể: chi phí chỉ bằng khoảng một nửa chương
-            trình tương đương tại TP.HCM. Anh chị ở các tỉnh này vui lòng liên hệ trực tiếp cơ sở để
+            trình tương đương tại TP.HCM. Bạn ở các tỉnh này vui lòng liên hệ trực tiếp cơ sở để
             nhận bảng phí.
           </p>
         </section>
@@ -546,16 +541,16 @@ const structuredData = [
             {' '}khoá Foundation đầu năm (2.480.000đ tiểu học,
             3.120.000–4.200.000đ trung học), tutor sau giờ học (5.000.000đ/học kỳ), luyện tiếng Anh 1-1
             (350.000–450.000đ/tiết), chứng chỉ ICDL 2.600.000đ, chứng chỉ IELTS 4.664.000đ, xe đưa rước
-            theo tuyến — chỉ phát sinh khi anh chị đăng ký.
+            theo tuyến — chỉ phát sinh khi bạn đăng ký.
           </p>
           <p class="hp-note">
-            <strong>Nếu anh chị quen tính theo tháng:</strong> chia đều 12 tháng, học phí là
+            <strong>Nếu bạn quen tính theo tháng:</strong> chia đều 12 tháng, học phí là
             {' '}{thang(hpMin, 12)}–{thang(hpMax, 12)} triệu/tháng, trọn gói cả ăn và phí dịch vụ là
             {' '}{thang(tongMin, 12)}–{thang(tongMax, 12)} triệu/tháng. Nhưng năm học chỉ khoảng
             {' '}{THANG_NAM_HOC} tháng, nên chia theo tháng đi học thật thì cao hơn:
             {' '}{thang(hpMin, THANG_NAM_HOC)}–{thang(hpMax, THANG_NAM_HOC)} triệu tiền học phí,
             {' '}{thang(tongMin, THANG_NAM_HOC)}–{thang(tongMax, THANG_NAM_HOC)} triệu trọn gói. Tôi
-            ghi cả hai cách chia vì con số chia 12 nhìn nhẹ hơn thực tế, và anh chị đáng được biết
+            ghi cả hai cách chia vì con số chia 12 nhìn nhẹ hơn thực tế, và bạn đáng được biết
             điều đó trước khi so với trường thu theo tháng.
           </p>
           <p class="hp-note">
@@ -583,7 +578,7 @@ const structuredData = [
           </p>
           <p>
             Tương tự với thể thao và sức khỏe: phần vitamin break trong gói ăn ở trên là năm loại trái cây
-            mỗi ngày cho từng học sinh. Anh chị thấy từng khoản nhỏ đến mức đó trong bảng phí, vì minh
+            mỗi ngày cho từng học sinh. Bạn thấy từng khoản nhỏ đến mức đó trong bảng phí, vì minh
             bạch với chúng tôi nghĩa là phụ huynh biết mình trả tiền cho cái gì.
           </p>
         </section>
@@ -639,7 +634,7 @@ const structuredData = [
           <p>
             Nói thẳng: nếu ngân sách gia đình chưa sẵn sàng cho mức trên 100 triệu/năm, trường công là
             lựa chọn hợp lý — nhiều học sinh trường công vẫn phát triển tốt, nhất là khi gia đình chủ
-            động bù phần tiếng Anh và kỹ năng bên ngoài. Ngược lại, nếu anh chị đặt mục tiêu con học đại
+            động bù phần tiếng Anh và kỹ năng bên ngoài. Ngược lại, nếu bạn đặt mục tiêu con học đại
             học hoàn toàn bằng tiếng Anh hoặc du học sớm và ngân sách cho phép trên 300 triệu/năm, trường
             quốc tế đáng cân nhắc. Việt Anh phù hợp với gia đình muốn con giữ chương trình quốc gia, tiếng
             Anh đạt mục tiêu đầu ra IELTS 6.0+ và kỹ năng — với chi phí thấp hơn trường quốc tế nhiều lần.
@@ -647,9 +642,9 @@ const structuredData = [
           <p>
             Một phép tính tôi hay mời phụ huynh làm khi tham quan trường: cộng chi phí thực tế của phương
             án &ldquo;trường công + học thêm + trung tâm tiếng Anh + đưa đón ba nơi mỗi tuần&rdquo; — cả
-            tiền lẫn số giờ cả nhà ngồi trên xe. Nhiều anh chị bất ngờ vì khoảng cách giữa hai phương án
+            tiền lẫn số giờ cả nhà ngồi trên xe. Nhiều phụ huynh bất ngờ vì khoảng cách giữa hai phương án
             nhỏ hơn con số trên bảng phí rất nhiều. Tôi không nói phương án nào đúng cho mọi nhà; tôi chỉ
-            mời anh chị tính đủ cả hai vế.
+            mời bạn tính đủ cả hai vế.
           </p>
         </section>
 
@@ -669,7 +664,7 @@ const structuredData = [
             </li>
             <li>
               <strong>Đóng hai đợt:</strong> giảm 2%. Đợt một trước 15/9/2026, đợt hai trước 14/12/2026.
-              Nếu chia nhỏ hơn — 4 đến 12 đợt — anh chị giữ nguyên biểu phí, trường không tính lãi trả góp.
+              Nếu chia nhỏ hơn — 4 đến 12 đợt — bạn giữ nguyên biểu phí, trường không tính lãi trả góp.
             </li>
             <li>
               <strong>Anh chị em ruột:</strong> con thứ hai giảm 50%, con thứ ba giảm 25%. Điều kiện là
@@ -730,12 +725,12 @@ const structuredData = [
           <aside class="hp-cta-box">
             <p class="hp-cta-box-eyebrow">Bước tiếp theo</p>
             <p class="hp-cta-box-title">
-              Con anh chị được giảm bao nhiêu? Xem đủ điều kiện, hạn chót và cách cộng dồn.
+              Con bạn được giảm bao nhiêu? Xem đủ điều kiện, hạn chót và cách cộng dồn.
             </p>
             <p class="hp-cta-box-body">
               Bảng trên là <strong>giá niêm yết</strong>. Trang học bổng trình bày đầy đủ chín chính
               sách — mức giảm từng loại, ai đủ điều kiện, cái nào cộng dồn với cái nào, kèm bảng tính
-              Early Bird năm năm. Đọc xong anh chị dựng được kế hoạch tài chính cho cả hành trình học
+              Early Bird năm năm. Đọc xong bạn dựng được kế hoạch tài chính cho cả hành trình học
               của con, không phải cho một năm.
             </p>
             <a href="/hoc-bong" class="hp-cta hp-cta-lg" data-cta-position="inline-uu-dai">
@@ -748,16 +743,16 @@ const structuredData = [
         <section id="phat-sinh-hoan-phi" class="gi-section">
           <h2>Giữa năm có phát sinh chi phí không? Học phí có tăng hằng năm không?</h2>
           <p>
-            Trường cam kết không phát sinh khoản thu bắt buộc nào trong năm học — mọi khoản anh chị phải
+            Trường cam kết không phát sinh khoản thu bắt buộc nào trong năm học — mọi khoản bạn phải
             đóng đều nằm trong bảng phí công bố trước khi ghi danh. Về học phí năm sau, trường có quy
             định <strong>trần tăng tối đa 10% mỗi năm</strong>. Đây là mức trần, không phải cam kết tăng:
-            năm nào tăng ít hơn thì anh chị đóng ít hơn, và mức mới luôn công bố trước khi anh chị quyết
+            năm nào tăng ít hơn thì bạn đóng ít hơn, và mức mới luôn công bố trước khi bạn quyết
             định năm kế tiếp.
           </p>
           <p>
-            Về hoàn phí, quy định chia theo hai nhóm. Tiền ăn và các phí dịch vụ tính theo thực tế sử
+            Về hoàn phí, trước hết: <strong>hoàn 100% học phí sau 4 tuần học nếu phụ huynh không hài lòng</strong> (<a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau">xem điều kiện áp dụng</a>). Ngoài cam kết đó, quy định chia theo hai nhóm. Tiền ăn và các phí dịch vụ tính theo thực tế sử
             dụng — con nghỉ ngày nào không tính tiền ăn ngày đó, phần chưa dùng được hoàn lại. Với gia
-            đình đã đóng Early Bird nhiều năm, nếu con chuyển trường giữa chừng, anh chị lấy lại
+            đình đã đóng Early Bird nhiều năm, nếu con chuyển trường giữa chừng, bạn lấy lại
             toàn bộ phần tiền chưa dùng, chỉ cần báo trước 30 ngày — không cần lý do, không mất
             phí phạt. Phần thời gian con đã học vẫn giữ nguyên mức ưu đãi Early Bird của những năm đó;
             trường không tính lùi về giá gốc và không truy thu phần đã giảm.
@@ -768,12 +763,12 @@ const structuredData = [
             cộng ăn uống và các khoản dịch vụ, khoảng
             {' '}<strong>{(tong12NamDuKien / 1e9).toFixed(2).replace('.', ',')} tỷ đồng</strong> — chưa
             tính điều chỉnh hằng năm, và chưa trừ bất kỳ ưu đãi hay học bổng nào. Tôi ghi con số này ra vì
-            anh chị xứng đáng thấy nó trước khi ký, không phải sau. Giáo dục là khoản đầu tư lớn thứ hai
+            bạn xứng đáng thấy nó trước khi ký, không phải sau. Giáo dục là khoản đầu tư lớn thứ hai
             của một gia đình sau căn nhà — và là khoản duy nhất không mua lại được khi con đã lớn. James
             Heckman, giáo sư Đại học Chicago, Nobel Kinh tế 2000, tính toán rằng đầu tư giáo dục chất
             lượng cao càng sớm thì tỷ suất sinh lời càng lớn, có thể tới khoảng 13%/năm qua kết quả học
             tập, sức khỏe và thu nhập. Con số ấy không phải lời hứa của bất kỳ ngôi trường nào — nó là lời
-            nhắc rằng thứ anh chị đang mua không phải dịch vụ trông trẻ 12 năm, mà là mặt bằng năng lực
+            nhắc rằng thứ bạn đang mua không phải dịch vụ trông trẻ 12 năm, mà là mặt bằng năng lực
             con mang theo 50 năm sau đó.
           </p>
         </section>
@@ -794,7 +789,7 @@ const structuredData = [
             lại thành cảm giác bị dắt đi trong sương mù.
           </p>
           <p>
-            Vì vậy ở Việt Anh, bảng phí được thiết kế để anh chị đọc một lần, biết đủ 12 tháng. Từng khoản
+            Vì vậy ở Việt Anh, bảng phí được thiết kế để bạn đọc một lần, biết đủ 12 tháng. Từng khoản
             bảo hiểm {vnd(BHYT)}đ cũng nằm trên giấy. Chúng tôi có thể không phải mức giá thấp nhất thị
             trường — nhưng chúng tôi muốn là bảng giá dễ hiểu nhất.
           </p>
@@ -806,7 +801,7 @@ const structuredData = [
               <div class="hp-cta-col">
                 <p class="hp-cta-col-num">1</p>
                 <p class="hp-cta-col-text">
-                  Xem mình được giảm bao nhiêu. Chín chính sách, đủ điều kiện và hạn chót — để anh chị
+                  Xem mình được giảm bao nhiêu. Chín chính sách, đủ điều kiện và hạn chót — để bạn
                   lên kế hoạch tài chính cho cả hành trình học của con.
                 </p>
                 <a href="/hoc-bong" class="hp-cta" data-cta-position="ket-bai">
@@ -817,7 +812,7 @@ const structuredData = [
                 <p class="hp-cta-col-num">2</p>
                 <p class="hp-cta-col-text">
                   Đến kiểm chứng tận mắt: bữa trưa, tiết tiếng Anh với giáo viên bản ngữ và lớp học AI
-                  đã nằm sẵn trong học phí. Anh chị nhận bảng phí chi tiết theo khối của đúng năm con
+                  đã nằm sẵn trong học phí. Bạn nhận bảng phí chi tiết theo khối của đúng năm con
                   nhập học.
                 </p>
                 <a href="/dat-lich-tham-quan" class="hp-cta hp-cta-ghost" data-cta-position="ket-bai">
@@ -876,6 +871,18 @@ const structuredData = [
 <style>
   /* ══════════ HERO ══════════ */
   .hp-page :global(.gi-h1) { text-wrap: balance; }
+  /* Tiêu đề hero trang học phí (29/11/2026): câu chữ chính là H1 của trang. */
+  .hp-page :global(.gi-h1.hp-hero-title) {
+    font-size: clamp(1.6rem, 3.2vw, 2.45rem); line-height: 1.22; font-weight: 800;
+    margin: 0.6rem 0 0.7rem; color: #fff; letter-spacing: -0.01em; text-wrap: balance;
+  }
+  .hp-hero-lead { font-size: 1.12rem; line-height: 1.55; margin: 0 0 1rem; color: rgba(255, 255, 255, 0.92); max-width: 62ch; }
+  .hp-hero-refund {
+    display: inline-block; margin: 0 0 1rem; padding: 0.45rem 0.8rem; border-radius: 8px;
+    background: rgba(249, 221, 14, 0.16); border: 1px solid rgba(249, 221, 14, 0.55);
+    font-size: 0.97rem; line-height: 1.45; color: #fff;
+  }
+  .hp-hero-refund a { color: #f9dd0e; text-decoration: underline; margin-left: 0.25rem; white-space: nowrap; }
   .hp-hero-sub {
     font-size: 1.2rem;
     line-height: 1.7;
