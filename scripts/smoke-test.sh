@@ -103,6 +103,20 @@ for path in "${CRITICAL_PATHS[@]}"; do
   fi
 done
 
+# Kiểm NỘI DUNG /hinh-anh/: trang phải liệt kê album của photos.truongvietanh.com.
+# Danh sách album lấy lúc build; nếu API FotoOwl không gọi được (runner GitHub bị
+# Cloudflare của fotoowl chặn) thì trang vẫn trả 200 nhưng TRẮNG TRƠN — đã xảy ra
+# trên production và không ai biết cho tới 30/11/2026. Nay có snapshot dự phòng
+# (src/data/fotoowl-albums.json), check này canh cho chắc.
+echo
+so_album=$(curl -s --max-time 20 "${BASE}/hinh-anh/" | grep -o 'album-card' | wc -l | tr -d ' ')
+if [ "${so_album:-0}" -ge 50 ]; then
+  printf "  ✅ /hinh-anh/ có %s album\n" "$so_album"
+else
+  printf "  ❌ /hinh-anh/ chỉ có %s album (chờ ≥ 50) — xem src/lib/fotoowl.ts\n" "$so_album"
+  failed+=("album /hinh-anh/=${so_album}")
+fi
+
 echo
 if [ ${#failed[@]} -eq 0 ]; then
   echo "✅ Tất cả ${#CRITICAL_PATHS[@]} URL trả 200."
