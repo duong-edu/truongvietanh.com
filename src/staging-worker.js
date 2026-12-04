@@ -825,8 +825,8 @@ async function handleLeadSubmission(request, env) {
 
     if (data.step !== 'partial_capture') {
       // === GoHighLevel: Upsert Contact ===
-      if (skipGhl) {
-        results.ghl = { skipped: true, reason: 'getresponse_funnel' };
+      if (skipGhl || isPhonePartial) {
+        results.ghl = { skipped: true, reason: isPhonePartial ? 'phone_partial' : 'getresponse_funnel' };
       } else try {
         const tags = ['website-lead'];
         if (data.schoolLevel) tags.push(data.schoolLevel);
@@ -1177,20 +1177,69 @@ async function handleLeadSubmission(request, env) {
           if (pancakeRes.status >= 200 && pancakeRes.status < 300) {
             results.pancake = { status: pancakeRes.status, id: pancakeData?.data?.id || null };
           } else if (pancakeRes.status === 422 && /already exists/i.test(pancakeText) && data.phone) {
-            // Phone/email already exists — idempotent success, lookup existing record
+            // SĐT đã có trong CRM. Pancake KHÔNG tự cập nhật bản ghi cũ: nó trả 422 và bỏ
+            // nguyên payload. Form phoneFirst tạo lead ngay bước 1 (tên + SĐT), nên nếu
+            // dừng ở đây thì MỌI thứ ba mẹ điền tiếp ở bước 2 — email, khối lớp, ghi chú —
+            // rơi mất vĩnh viễn: sales chỉ thấy lead trống. → tra lead cũ rồi VÁ Ô TRỐNG.
             try {
               const lookupRes = await fetch(
                 `https://crm.pancake.vn/api/workspaces/${PANCAKE_WORKSPACE_ID}/lead/records?api_key=${pancakeApiKey}&phone_number=${encodeURIComponent(data.phone)}`,
                 { headers: { 'Accept': 'application/json', 'User-Agent': 'TruongVietAnh-LeadForm/1.0' } }
               );
               const lookupData = await lookupRes.json();
-              const existing = lookupData?.data?.entries?.[0] || null;
+              const entries = lookupData?.data?.entries || [];
+              // Lookup này KHÔNG lọc chắc theo phone_number (đã gặp: trả về lead của NGƯỜI
+              // KHÁC) → tự khớp lại số. Không khớp được thì KHÔNG vá, để không ghi đè lên
+              // hồ sơ của một phụ huynh khác.
+              const want = normalizePhone(data.phone);
+              const existing = entries.find((e) => {
+                const ph = Array.isArray(e.phone_number) ? e.phone_number : [e.phone_number];
+                return ph.some((p) => normalizePhone(p) === want);
+              }) || null;
               results.pancake = {
                 status: 200,
                 id: existing?.id || null,
                 duplicate: true,
-                note: 'Phone already in CRM — existing lead found',
+                note: existing
+                  ? 'Phone already in CRM — existing lead found'
+                  : 'Phone already in CRM (lookup không khớp được số → không vá)',
               };
+
+              if (existing && existing.id) {
+                // CHỈ điền ô đang trống. Không ghi đè dữ liệu lead/sales đã có.
+                // utm_source chỉ vá khi link có UTM thật — tránh dán 'website' (giá trị
+                // fallback) lên lead Messenger/Zalo do Pancake kéo về trước đó.
+                const fillable = {
+                  email: record.email,
+                  khoi_quan_tam: record.khoi_quan_tam,
+                  mo_ta_khach_hang: record.mo_ta_khach_hang,
+                  dien_giai_nguon_mkt: record.dien_giai_nguon_mkt,
+                  utm_source: data.utmSource ? record.utm_source : '',
+                  utm_medium: data.utmSource ? record.utm_medium : '',
+                  utm_campaign: data.utmCampaign || '',
+                  utm_content: record.utm_content,
+                  utm_term: record.utm_term,
+                };
+                const patch = {};
+                for (const k of Object.keys(fillable)) {
+                  const v = fillable[k];
+                  if (!v) continue;
+                  const cur = existing[k];
+                  const isEmpty = cur === null || cur === undefined || cur === '' ||
+                    (Array.isArray(cur) && cur.length === 0);
+                  if (isEmpty) patch[k] = v;
+                }
+                if (Object.keys(patch).length) {
+                  const upRes = await postPancake({ id: existing.id, ...patch });
+                  if (upRes.ok) {
+                    results.pancake.updated = Object.keys(patch);
+                  } else {
+                    const upText = await upRes.text();
+                    results.pancake.updateError = upText.substring(0, 200);
+                    console.warn('[lead] Pancake không vá được lead trùng SĐT: ' + upText.substring(0, 200));
+                  }
+                }
+              }
             } catch {
               results.pancake = { status: 200, duplicate: true, id: null, note: 'Phone already in CRM (lookup failed)' };
             }
@@ -1216,7 +1265,14 @@ async function handleLeadSubmission(request, env) {
     }
 
     // === Send notifications + add to workflow for full submissions ===
-    if (data.step !== 'partial_capture') {
+    // Form "SĐT trước" (phoneFirst) gửi partial_capture ngay sau bước 1 kèm TÊN + SĐT.
+    // Lead đã có cách liên hệ thật nên đẩy vào Pancake luôn (sales gọi được dù khách bỏ dở
+    // bước 2 là ô email không bắt buộc). Chỉ Pancake: không GHL, không email, không Zalo
+    // alert — những thứ đó vẫn chờ full_submit. Nếu khách gửi tiếp, Pancake báo trùng SĐT
+    // và đi nhánh duplicate đã có sẵn, không tạo lead thứ hai.
+    const isPhonePartial = data.step === 'partial_capture' && !!data.phone && !!data.fullName;
+
+    if (data.step !== 'partial_capture' || isPhonePartial) {
       const contactId = results.ghl?.contactId;
       const promises = [
         sendEmailNotification(data, env).catch(() => {}),

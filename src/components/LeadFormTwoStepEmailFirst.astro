@@ -14,6 +14,14 @@ type Props = {
   provinceLabel?: string;
   provincePlaceholder?: string;
   mode?: 'email' | 'tuoi';       // 'tuoi' = bước 1 chọn tuổi con, bước 2 họ tên + SĐT + email (giống /school-ready)
+  // Đảo thứ tự: bước 1 hỏi HỌ TÊN + SĐT (bắt buộc), bước 2 hỏi EMAIL (không bắt buộc).
+  // Mặc định false = giữ nguyên hành vi cũ (email trước) cho mọi trang khác.
+  // Không dùng chung với mode='tuoi'.
+  phoneFirst?: boolean;
+  // Trang bán nhiều cấp (vd /noi-tru: cấp 2 + cấp 3) thì KHÔNG đoán được khối quan tâm.
+  // Bật cờ này để bước 2 hỏi khối lớp thay vì gửi cứng schoolLevel (gắn sai nhãn cho
+  // nửa số lead). Chỉ dùng cùng phoneFirst; bước 1 vẫn chỉ có họ tên + SĐT.
+  levelChoice?: boolean;
 };
 
 const {
@@ -31,9 +39,24 @@ const {
   provinceLabel = 'Tỉnh/Thành phố',
   provincePlaceholder = 'VD: Cà Mau, Kiên Giang, Đà Nẵng...',
   mode = 'email',
+  phoneFirst = false,
+  levelChoice = false,
 } = Astro.props;
 const isTuoi = mode === 'tuoi';
 const tuoiOptions = ['12 – 23 tháng', '2 tuổi', '3 tuổi', '4 tuổi', '5 tuổi'];
+
+// Khối lớp cho bước 2 khi levelChoice. value PHẢI là key của KHOI_QUAN_TAM_MAP trong
+// staging-worker.js ('lop-6'…'lop-12') để Pancake nhận đúng dropdown "Khối quan tâm".
+// value luôn có sẵn ở đây — đừng lấy theo chữ hiển thị (máy dịch sẽ đổi chữ, xem va-lang.js).
+const LEVEL_OPTIONS = [
+  { value: 'lop-6', label: 'Lớp 6' },
+  { value: 'lop-7', label: 'Lớp 7' },
+  { value: 'lop-8', label: 'Lớp 8' },
+  { value: 'lop-9', label: 'Lớp 9' },
+  { value: 'lop-10', label: 'Lớp 10' },
+  { value: 'lop-11', label: 'Lớp 11' },
+  { value: 'lop-12', label: 'Lớp 12' },
+];
 
 const formIdWithFunnel = `${formId}-${funnelCode}`;
 ---
@@ -41,6 +64,7 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
 <form
   id={formIdWithFunnel}
   class="lead-form"
+  data-phone-first={phoneFirst ? '1' : undefined}
   novalidate
 >
   <!-- Step 1: Email Only -->
@@ -50,12 +74,12 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
       <div class="form-progress">
         <div class="form-progress__step form-progress__step--active">
           <span class="form-progress__dot">1</span>
-          <span class="form-progress__label">{isTuoi ? 'Tuổi của con' : 'Điền email'}</span>
+          <span class="form-progress__label">{isTuoi ? 'Tuổi của con' : phoneFirst ? 'Điền thông tin' : 'Điền email'}</span>
         </div>
         <div class="form-progress__line"></div>
         <div class="form-progress__step">
           <span class="form-progress__dot">2</span>
-          <span class="form-progress__label">{isTuoi ? 'Thông tin liên hệ' : 'Nhận thông tin'}</span>
+          <span class="form-progress__label">{isTuoi ? 'Thông tin liên hệ' : phoneFirst ? 'Nhận tư vấn' : 'Nhận thông tin'}</span>
         </div>
       </div>
 
@@ -70,6 +94,42 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
               <button type="button" class="form-tuoi-btn" data-action="pick-tuoi" data-tuoi={t}>{t}</button>
             ))}
           </div>
+        </>
+      ) : phoneFirst ? (
+        <>
+          <div class="form-group">
+            <input
+              type="text"
+              id={`parent-name-${formIdWithFunnel}`}
+              name="parent_name"
+              class="form-input form-input--large"
+              placeholder="Họ và tên phụ huynh"
+              autocomplete="name"
+              required
+              aria-label="Họ và tên phụ huynh"
+            />
+            <span class="form-error" role="alert"></span>
+          </div>
+          <div class="form-group">
+            <input
+              type="tel"
+              id={`phone-${formIdWithFunnel}`}
+              name="phone"
+              class="form-input form-input--large"
+              placeholder="Số điện thoại"
+              inputmode="tel"
+              autocomplete="tel"
+              pattern="[0-9\+\-\s\(\)]+"
+              required
+              aria-label="Số điện thoại"
+            />
+            <span class="form-error" role="alert"></span>
+          </div>
+
+          <button type="button" class="form-btn form-btn--next" data-action="next-step">
+            {nextText}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
         </>
       ) : (
         <>
@@ -105,15 +165,52 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
       <div class="form-progress">
         <div class="form-progress__step form-progress__step--done">
           <span class="form-progress__dot">&#10003;</span>
-          <span class="form-progress__label">{isTuoi ? 'Tuổi của con' : 'Điền email'}</span>
+          <span class="form-progress__label">{isTuoi ? 'Tuổi của con' : phoneFirst ? 'Điền thông tin' : 'Điền email'}</span>
         </div>
         <div class="form-progress__line form-progress__line--active"></div>
         <div class="form-progress__step form-progress__step--active">
           <span class="form-progress__dot">2</span>
-          <span class="form-progress__label">{isTuoi ? 'Thông tin liên hệ' : 'Nhận thông tin'}</span>
+          <span class="form-progress__label">{isTuoi ? 'Thông tin liên hệ' : phoneFirst ? 'Nhận tư vấn' : 'Nhận thông tin'}</span>
         </div>
       </div>
 
+      {phoneFirst ? (
+        <>
+          <h3 class="form-step-title">{levelChoice ? 'Con đăng ký vào lớp mấy?' : 'Nhận thêm thông tin qua email'}</h3>
+          <p class="form-step-description">
+            {levelChoice
+              ? 'Đã nhận được số của anh/chị. Hai ô dưới giúp tư vấn viên gọi đúng việc — không bắt buộc, bỏ qua vẫn được.'
+              : 'Không bắt buộc — bỏ trống vẫn gửi được, tư vấn viên sẽ gọi hoặc nhắn Zalo cho anh/chị.'}
+          </p>
+          {levelChoice && (
+            <div class="form-group">
+              <select
+                id={`school-level-${formIdWithFunnel}`}
+                name="school_level"
+                class="form-input form-input--large form-select"
+                aria-label="Khối lớp con đăng ký"
+              >
+                <option value="">Chọn khối lớp</option>
+                {LEVEL_OPTIONS.map(o => <option value={o.value}>{o.label}</option>)}
+              </select>
+              <span class="form-error" role="alert"></span>
+            </div>
+          )}
+          <div class="form-group">
+            <input
+              type="email"
+              id={`email-${formIdWithFunnel}`}
+              name="email"
+              class="form-input form-input--large"
+              placeholder="Email (không bắt buộc)"
+              autocomplete="email"
+              aria-label="Email (không bắt buộc)"
+            />
+            <span class="form-error" role="alert"></span>
+          </div>
+        </>
+      ) : (
+        <>
       <h3 class="form-step-title">Thông tin của bạn</h3>
       {isTuoi
         ? <p class="form-step-description">Tuổi của con: <strong data-tuoi-show></strong></p>
@@ -145,6 +242,8 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
         />
         <span class="form-error" role="alert"></span>
       </div>
+        </>
+      )}
 
       {isTuoi && (
         <div class="form-group">
@@ -180,6 +279,12 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
         <button type="button" class="form-btn form-btn--back" data-action="prev-step">← Quay lại</button>
         <button type="submit" class="form-btn form-btn--submit">{submitText}</button>
       </div>
+
+      {phoneFirst && (
+        <button type="button" class="form-skip" data-action="skip-step2">
+          Bỏ qua, tư vấn viên gọi cho tôi
+        </button>
+      )}
     </div>
   </div>
 
@@ -205,7 +310,9 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
 
   <!-- Hidden fields for backend -->
   <input type="hidden" name="funnel_code" value={funnelCode} />
-  <input type="hidden" name="school_level" value={schoolLevel} />
+  {/* levelChoice: khối lớp do ba mẹ chọn ở bước 2. KHÔNG render ô ẩn này —
+      nó nằm sau bước 1 trong DOM nên saveFormData() sẽ ghi đè lựa chọn thật. */}
+  {!levelChoice && <input type="hidden" name="school_level" value={schoolLevel} />}
   <input type="hidden" name="source" value="squeeze-landing" />
 </form>
 
@@ -382,6 +489,44 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
   }.form-input--large{
     padding: 1rem 1.15rem;
     font-size: 1.05rem;
+  }.form-select{
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    /* Chữ dài phải cắt gọn, không chui xuống dưới mũi tên (đã thấy ở 375px). */
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    padding-right: 2.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1.1rem center;
+  }.form-skip{
+    display: block;
+    width: 100%;
+    margin-top: 0.85rem;
+    padding: 0.35rem;
+    border: 0;
+    background: none;
+    font-family: "Open Sans", sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #fff;
+    opacity: 0.75;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }.form-skip:hover,
+  .form-skip:focus-visible{
+    opacity: 1;
+  }/* Nút bỏ qua trên card TRẮNG (hero .gi-form-card là nền trắng) — để màu trắng
+      mặc định thì chữ biến mất hẳn. */
+  .gi-form-card .form-skip,
+  .sp-form-block .form-skip,
+  .F .form-skip,
+  .lead-form-card--light .form-skip,
+  [data-form-bg="light"] .form-skip{
+    color: #475569;
   }.form-input:focus{
     outline: none;
     border-color: #f9dd0e;
@@ -559,7 +704,7 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
 </style>
 
 <script src="/js/va-utm.js" is:inline></script>
-<script is:inline define:vars={{ formIdWithFunnel, funnelCode, isTuoi }}>
+<script is:inline define:vars={{ formIdWithFunnel, funnelCode, isTuoi, phoneFirst }}>
   const form = document.getElementById(formIdWithFunnel);
   if (!form) {
     console.error('Form not found:', formIdWithFunnel);
@@ -590,6 +735,23 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
   let currentStep = 1;
   let formData = {};
 
+  // CHỈ ĐẾM CHUYỂN ĐỔI MỘT LẦN cho mỗi lead.
+  // phoneFirst: lead THẬT đã có ở bước 1 (tên + SĐT, worker đẩy vào Pancake ngay) nên
+  // sự kiện chuyển đổi 'form_submit' phải bắn ở ĐÂY. Nếu chỉ bắn ở bước 2 như trước thì
+  // ai bỏ qua ô email sẽ vào CRM mà GTM/Ads không thấy → Facebook/Google tối ưu theo số
+  // lead thiếu. Bước 2 sau đó chỉ bắn 'form_lead_enriched', không bắn 'form_submit' lần
+  // hai, để một lead không bị đếm thành hai chuyển đổi.
+  let conversionSent = false;
+  function pushConversion(extra) {
+    if (conversionSent || !window.dataLayer) return;
+    conversionSent = true;
+    window.dataLayer.push(Object.assign({
+      'event': 'form_submit',
+      'form_id': formIdWithFunnel,
+      'funnel_code': funnelCode,
+    }, utmData, extra || {}));
+  }
+
   // Helper function to validate email
   function isValidEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -615,13 +777,17 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
 
   // Helper function to get form inputs for current step
   function getStepInputs() {
+    // phoneFirst: bước 1 = họ tên + SĐT, bước 2 = email (không bắt buộc).
+    const contactSel = 'input[name="parent_name"], input[name="phone"]';
+    const emailSel = 'input[name="email"]';
     if (currentStep === 1) {
       if (isTuoi) return [];
-      return form.querySelectorAll('input[name="email"]');
+      return form.querySelectorAll(phoneFirst ? contactSel : emailSel);
     } else if (currentStep === 2) {
+      if (phoneFirst) return form.querySelectorAll(emailSel);
       return form.querySelectorAll(isTuoi
         ? 'input[name="parent_name"], input[name="phone"], input[name="email"]'
-        : 'input[name="parent_name"], input[name="phone"]');
+        : contactSel);
     }
     return [];
   }
@@ -637,8 +803,11 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
 
       if (input.name === 'email') {
         if (!input.value.trim()) {
-          errorMsg = 'Vui lòng nhập email';
-          isValid = false;
+          // phoneFirst: email KHÔNG bắt buộc — bỏ trống vẫn qua, chỉ chặn khi gõ sai.
+          if (!phoneFirst) {
+            errorMsg = 'Vui lòng nhập email';
+            isValid = false;
+          }
         } else if (!isValidEmail(input.value)) {
           errorMsg = 'Email không hợp lệ';
           isValid = false;
@@ -703,6 +872,14 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
           });
         }
 
+        // phoneFirst: bước 1 xong = đã có lead thật → tính chuyển đổi tại đây.
+        if (phoneFirst) {
+          pushConversion({
+            'phone': formData.phone,
+            'lead_stage': 'phone_captured',
+          });
+        }
+
         // Send partial_capture to Make.com webhook
         try {
           await fetch(LEAD_API_URL, {
@@ -710,7 +887,15 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               step: 'partial_capture',
-              email: formData.email,
+              email: formData.email || '',
+              // phoneFirst: đã có tên + SĐT ngay bước 1 → gửi kèm để worker giữ lead
+              // dù khách bỏ dở ở bước 2 (worker chỉ nhận partial có SĐT hợp lệ + tên).
+              ...(phoneFirst ? { fullName: formData.parent_name || '', phone: formData.phone || '' } : {}),
+              // Khối quan tâm: trang có cấp học cố định (ô ẩn school_level) thì gửi luôn
+              // từ bước 1, nếu không Pancake sẽ tạo lead TRỐNG cột "Khối quan tâm" và
+              // bước 2 không vá được (trùng SĐT). Trang levelChoice để trống ở đây và
+              // được cập nhật ở bước 2 qua nhánh duplicate của worker.
+              schoolLevel: formData.school_level || '',
               source: funnelCode,
               page: window.location.href,
               timestamp: new Date().toISOString(),
@@ -744,6 +929,26 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
     btn.addEventListener('click', function(e) {
       e.preventDefault();
       showStep(1);
+    });
+  });
+
+  // "Bỏ qua, tư vấn viên gọi cho tôi": gửi luôn với những gì đã có.
+  // Hai ô ở bước 2 đều không bắt buộc, nên chỉ cần dọn ô email gõ dở (nếu sai định dạng
+  // thì bỏ trống) rồi submit — lead vẫn đi trọn luồng full_submit (Zalo alert, GHL/
+  // GetResponse, cập nhật Pancake) thay vì đứng lại ở partial.
+  form.querySelectorAll('[data-action="skip-step2"]').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const emailInput = form.querySelector('input[name="email"]');
+      if (emailInput && emailInput.value.trim() && !isValidEmail(emailInput.value)) {
+        emailInput.value = '';
+        const err = emailInput.parentElement.querySelector('.form-error');
+        if (err) err.textContent = '';
+        emailInput.classList.remove('error');
+      }
+      form.requestSubmit
+        ? form.requestSubmit()
+        : form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
     });
   });
 
@@ -782,20 +987,31 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
     const submitBtn = form.querySelector('.form-btn--submit');
     if (submitBtn) { submitBtn.classList.add('form-btn--loading'); submitBtn.textContent = 'Đang gửi...'; }
 
-    // Track GTM event
-    if (window.dataLayer) {
+    // Track GTM event.
+    // pushConversion tự chặn lần thứ hai: phoneFirst đã tính chuyển đổi ở bước 1, nên ở
+    // đây chỉ còn là sự kiện làm giàu dữ liệu (email/khối lớp), không đếm thêm lead.
+    pushConversion({
+      'email': formData.email,
+      'phone': formData.phone,
+      'child_name': formData.child_name,
+      'school_level': formData.school_level,
+      'lead_stage': 'form_completed',
+    });
+    if (phoneFirst && window.dataLayer) {
       window.dataLayer.push({
-        'event': 'form_submit',
+        'event': 'form_lead_enriched',
         'form_id': formIdWithFunnel,
         'funnel_code': funnelCode,
-        'email': formData.email,
-        'phone': formData.phone,
-        'child_name': formData.child_name,
-        'school_level': formData.school_level
+        'has_email': !!(formData.email || '').trim(),
+        'school_level': formData.school_level || ''
       });
     }
 
-    // Show success step
+    // Show success step. Không có email thì đừng bảo ba mẹ đi kiểm tra hộp thư.
+    if (!(formData.email || '').trim()) {
+      const nextLine = form.querySelector('.success-next-step');
+      if (nextLine) nextLine.textContent = 'Bước tiếp theo: Tư vấn viên gọi điện hoặc nhắn Zalo cho anh/chị trong 24 giờ làm việc';
+    }
     showStep('success');
 
 
@@ -836,8 +1052,22 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
 
     // Tất cả form đều redirect về 1 trang cảm ơn duy nhất /cam-on (delay 1.5s để fetch hoàn thành)
     setTimeout(() => {
-      const nm = encodeURIComponent(formData.parent_name || '');
-      window.location.href = '/cam-on?name=' + nm + '&funnel=' + encodeURIComponent(funnelCode);
+      // Tên phụ huynh KHÔNG đưa lên URL. stripUrlPii ở <head> của /cam-on chỉ gỡ tên
+      // SAU khi trang tải — máy chủ, log và referrer đã kịp thấy. Nên chuyền thẳng bằng
+      // sessionStorage, đúng khoá mà src/lib/strip-url-pii.ts đọc khi URL không còn PII
+      // ('va_qs:<pathname>' chứa chuỗi '?name=…'), để /cam-on vẫn chào đúng tên.
+      try {
+        const nm = (formData.parent_name || '').trim();
+        const qs = new URLSearchParams();
+        if (nm) qs.set('name', nm);
+        const s = qs.toString();
+        if (s) sessionStorage.setItem('va_qs:/cam-on', '?' + s);
+        else sessionStorage.removeItem('va_qs:/cam-on');
+        // Form phoneFirst cho bỏ trống email → báo để /cam-on bỏ mọi lời hứa về email.
+        if ((formData.email || '').trim()) sessionStorage.removeItem('va_ty_noemail');
+        else sessionStorage.setItem('va_ty_noemail', '1');
+      } catch (e) {}
+      window.location.href = '/cam-on?funnel=' + encodeURIComponent(funnelCode);
     }, 1500);
   });
 

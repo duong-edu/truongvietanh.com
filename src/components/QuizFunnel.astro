@@ -413,7 +413,7 @@ const quizId = `quiz-${funnelCode}`;
 
         // Redirect về 1 trang cảm ơn duy nhất /cam-on — score gửi qua email only
         setTimeout(function() {
-          window.location.href = '/cam-on?name=' + encodeURIComponent(name.value);
+          window.location.href = '/cam-on' + (function(n){try{n=(n||"").trim();if(n)sessionStorage.setItem("va_qs:/cam-on","?name="+encodeURIComponent(n));else sessionStorage.removeItem("va_qs:/cam-on");sessionStorage.removeItem("va_ty_noemail")}catch(e){}return ""})(name.value);
         }, 1500);
       }).catch(function(err) {
         submitBtn.disabled = false;
@@ -421,7 +421,7 @@ const quizId = `quiz-${funnelCode}`;
         console.error('Quiz form error:', err);
         showStep('success');
         setTimeout(function() {
-          window.location.href = '/cam-on?name=' + encodeURIComponent(name.value);
+          window.location.href = '/cam-on' + (function(n){try{n=(n||"").trim();if(n)sessionStorage.setItem("va_qs:/cam-on","?name="+encodeURIComponent(n));else sessionStorage.removeItem("va_qs:/cam-on");sessionStorage.removeItem("va_ty_noemail")}catch(e){}return ""})(name.value);
         }, 2000);
       });
     });

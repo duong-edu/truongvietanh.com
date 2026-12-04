@@ -61,7 +61,7 @@ const structuredData = [
     description: PAGE_DESC,
     inLanguage: 'vi-VN',
     datePublished: '2026-08-31T09:00:00+07:00',
-    dateModified: '2026-08-31T09:00:00+07:00',
+    dateModified: '2026-12-04T09:00:00+07:00',
     mainEntityOfPage: { '@type': 'WebPage', '@id': PAGE_URL },
     image: [PAGE_IMAGE],
     author: {
@@ -144,7 +144,7 @@ const structuredData = [
 
           <h1 class="gi-h1">Trường nội trú tại TP.HCM: con anh chị sẽ sống và học như thế nào ở Việt Anh?</h1>
           <p class="gi-subtitle">Nhận nội trú từ lớp 6 tại Gò Vấp và Bình Tân. Mỗi tối có giáo viên kèm homework, mỗi tuần con tự nhìn lại việc học bằng nhịp PDR.</p>
-          <p class="gi-last-updated">Cập nhật lần cuối: 31/08/2026</p>
+          <p class="gi-last-updated">Cập nhật lần cuối: 04/12/2026</p>
 
           <div class="gi-trust-badges">
             <div class="gi-badge"><strong>Từ lớp 6</strong> nhận nội trú</div>
@@ -160,8 +160,10 @@ const structuredData = [
             <LeadFormTwoStepEmailFirst
               formId="noitru-form"
               funnelCode="noi-tru-pillar"
-              schoolLevel="thcs"
               submitText="Đặt lịch trải nghiệm nội trú"
+              nextText="Tiếp tục"
+              phoneFirst={true}
+              levelChoice={true}
               title=""
               description=""
             />
@@ -175,6 +177,7 @@ const structuredData = [
       <nav class="gi-toc" aria-label="Mục lục">
         <p class="gi-toc-title">Mục lục</p>
         <ol class="gi-toc-list">
+          <li><a href="#cap-2-cap-3">Nội trú cấp 2, cấp 3 tại TP.HCM</a></li>
           <li><a href="#noi-tru-la-gi">Nội trú là gì, khác gì bán trú?</a></li>
           <li><a href="#lop-6">Lớp 6 có quá nhỏ không?</a></li>
           <li><a href="#mot-ngay">Một ngày nội trú diễn ra thế nào?</a></li>
@@ -203,6 +206,45 @@ const structuredData = [
           <p>Tôi gặp nhiều anh chị đến hỏi về nội trú với hai cảm xúc trái ngược trong cùng một câu nói: <em>"Tôi muốn con tự lập, nhưng tôi sợ xa con."</em></p>
           <p>Không có gì phải xấu hổ về nỗi sợ đó. Nó là dấu hiệu của một người cha, người mẹ đang cân nhắc nghiêm túc.</p>
           <p>Trang này tôi viết để anh chị không phải quyết định bằng cảm tính — mà bằng việc nhìn rõ con sẽ <strong>sống</strong> thế nào, <strong>học</strong> thế nào, được <strong>bảo vệ</strong> thế nào, và <strong>tốn bao nhiêu tiền</strong>. Đọc xong, anh chị hãy đến ở cùng con một buổi. Nội trú không phải thứ để tin qua lời quảng cáo.</p>
+        </section>
+
+        <!-- Section 0: từ khoá "cấp 2", "cấp 3" — cách phụ huynh thường gõ tìm kiếm -->
+        <section id="cap-2-cap-3" class="gi-section">
+          <h2>Trường nội trú cấp 2, cấp 3 tại TP.HCM</h2>
+          <p><strong>Việt Anh nhận nội trú ở cả cấp 2 (THCS, lớp 6 – lớp 9) và cấp 3 (THPT, lớp 10 – lớp 12), tại hai cơ sở Gò Vấp và Bình Tân, TP.HCM.</strong> Con ăn, ở và học ngay trong khuôn viên trường, về nhà cuối tuần.</p>
+
+          <div class="gi-table-responsive">
+            <table class="gi-table">
+              <thead>
+                <tr>
+                  <th>Tiêu chí</th>
+                  <th>Nội trú cấp 2 (lớp 6 – 9)</th>
+                  <th>Nội trú cấp 3 (lớp 10 – 12)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Cơ sở</strong></td>
+                  <td colspan="2">Gò Vấp và Bình Tân, TP.HCM</td>
+                </tr>
+                <tr>
+                  <td><strong>Điểm vào</strong></td>
+                  <td>Từ lớp 6 — Học kỳ Foundation bốn tuần đầu để con quen nếp sống và phương pháp học</td>
+                  <td>Từ lớp 10 — cũng có Học kỳ Foundation bốn tuần đầu cho học sinh đầu cấp</td>
+                </tr>
+                <tr>
+                  <td><strong>Buổi tối</strong></td>
+                  <td colspan="2">Ăn tối tại trường, tự học 19:30 – 21:30 có giáo viên kèm homework, nhịp PDR hằng tuần</td>
+                </tr>
+                <tr>
+                  <td><strong>Tiền ở</strong></td>
+                  <td colspan="2">2.500.000đ/tháng (Gò Vấp) · 3.200.000đ/tháng (Bình Tân)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>Cấp 2 là lúc con tập tự quản việc học và nếp sống; cấp 3 là lúc con cần phương pháp và định hướng cá nhân cho kỳ thi lớn phía trước. Xem chương trình từng cấp tại <a href="/trung-hoc-co-so">THCS Việt Anh</a> và <a href="/trung-hoc-pho-thong">THPT Việt Anh</a>; riêng gia đình ở tỉnh khác muốn cho con vào lớp 10 có thể xem thêm trang <a href="/lop-10-noi-tru">Lớp 10 nội trú</a>.</p>
         </section>
 
         <!-- Section 1 -->
@@ -438,7 +480,7 @@ const structuredData = [
         <!-- Author box -->
         <aside class="nt-author">
           <p><strong>Nguyễn Mạnh Dương</strong> — Nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18&nbsp;tuổi.</p>
-          <p class="gi-last-updated">Cập nhật lần cuối: 31/08/2026</p>
+          <p class="gi-last-updated">Cập nhật lần cuối: 04/12/2026</p>
         </aside>
 
         <!-- References -->
@@ -473,8 +515,10 @@ const structuredData = [
           <LeadFormTwoStepEmailFirst
             formId="noitru-bottom-form"
             funnelCode="noi-tru-bottom"
-            schoolLevel="thcs"
             submitText="Đặt lịch trải nghiệm nội trú"
+            nextText="Tiếp tục"
+            phoneFirst={true}
+            levelChoice={true}
           />
         </div>
       </div>
@@ -505,6 +549,8 @@ const structuredData = [
     </section>
 
     <FooterBase />
+            nextText="Tiếp tục"
+            phoneFirst={true}
   </div>
 </BaseLayout>
 

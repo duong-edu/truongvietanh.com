@@ -40,6 +40,22 @@ import SiteFooter from '../components/SiteFooter.astro';
               }
             } catch (e) {}
           })();
+
+          /* Form phoneFirst (vd /noi-tru) cho bỏ trống email. Khi đó KHÔNG có thư nào
+             được gửi — giấu mọi lời hứa về email, nếu không ba mẹ sẽ ngồi chờ và đi lục
+             hộp thư rác một bức thư không tồn tại. */
+          (function () {
+            try {
+              if (sessionStorage.getItem('va_ty_noemail') !== '1') return;
+              document.querySelectorAll('[data-need-email]').forEach(function (el) {
+                el.hidden = true;
+              });
+              var t = document.getElementById('thankyou-steps-title');
+              if (t) t.textContent = 'Tiếp theo sẽ thế nào?';
+              var n = document.querySelector('[data-step-number]');
+              if (n) n.textContent = '1';
+            } catch (e) {}
+          })();
         </script>
 
         <!-- Main 2-column grid -->
@@ -47,16 +63,16 @@ import SiteFooter from '../components/SiteFooter.astro';
 
           <!-- Left: 3 steps -->
           <div class="thankyou-steps">
-            <h2>Hoàn tất 3 bước để nhận nội dung</h2>
+            <h2 id="thankyou-steps-title">Hoàn tất 3 bước để nhận nội dung</h2>
             <div class="step-cards">
-              <div class="step-card step-card--highlight">
+              <div class="step-card step-card--highlight" data-need-email>
                 <span class="step-number">1</span>
                 <div>
                   <strong>Mở email ngay bây giờ</strong>
                   <p>Email từ <strong>Nguyễn Mạnh Dương &lt;duong@reply.truongvietanh.com&gt;</strong> vừa được gửi đến hộp thư của bạn.</p>
                 </div>
               </div>
-              <div class="step-card step-card--highlight">
+              <div class="step-card step-card--highlight" data-need-email>
                 <span class="step-number">2</span>
                 <div>
                   <strong>Nhấp "Xác nhận đăng ký" trong email</strong>
@@ -64,7 +80,7 @@ import SiteFooter from '../components/SiteFooter.astro';
                 </div>
               </div>
               <div class="step-card">
-                <span class="step-number">3</span>
+                <span class="step-number" data-step-number>3</span>
                 <div>
                   <strong>Tư vấn viên sẽ liên hệ bạn</strong>
                   <p>Đội ngũ tuyển sinh gọi điện hoặc nhắn Zalo trong vòng 24 giờ.</p>
@@ -75,7 +91,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 
           <!-- Right: spam notice + contact + links -->
           <div class="thankyou-right">
-            <div class="thankyou-spam-notice">
+            <div class="thankyou-spam-notice" data-need-email>
               <h3>Không thấy email?</h3>
               <ul>
                 <li><strong>Gmail:</strong> Tab <em>Quảng cáo</em> hoặc <em>Thư rác</em> → "Không phải thư rác"</li>
@@ -178,6 +194,11 @@ import SiteFooter from '../components/SiteFooter.astro';
     display: flex;
     gap: 0.75rem;
     align-items: flex-start;
+  }/* display:flex ở trên thắng thuộc tính [hidden] của HTML (mặc định chỉ là
+      display:none của user-agent) → khối email vẫn hiện dù script đã ẩn. */
+  .step-card[hidden],
+  .thankyou-spam-notice[hidden]{
+    display: none !important;
   }.step-number{
     display: inline-flex;
     align-items: center;

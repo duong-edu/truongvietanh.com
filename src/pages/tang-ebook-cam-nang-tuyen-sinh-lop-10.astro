@@ -200,7 +200,7 @@ const faqItems = [
       var nameInput=formEl.querySelector('input[name="parent_name"]');
       var n=nameInput?nameInput.value:'';
       setTimeout(function(){
-        window.location.href='/cam-on?name='+encodeURIComponent(n);
+        window.location.href='/cam-on' + (function(n){try{n=(n||"").trim();if(n)sessionStorage.setItem("va_qs:/cam-on","?name="+encodeURIComponent(n));else sessionStorage.removeItem("va_qs:/cam-on");sessionStorage.removeItem("va_ty_noemail")}catch(e){}return ""})(n);
       },1500);
       obs.disconnect();
     }

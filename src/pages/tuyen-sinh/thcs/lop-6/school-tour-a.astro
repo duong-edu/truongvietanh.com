@@ -335,7 +335,7 @@ const funnel = "squeeze_page_lop6";
         window.dataLayer.push({event:'generate_lead',page_variant:V,funnel:P,school_level:'thcs',grade:'lop-6'});
         fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(){showThankYou()}).catch(function(){showThankYou()});
       }
-      function showThankYou(){window.location.href='/cam-on?name='+encodeURIComponent(nameInput.value||'')}
+      function showThankYou(){window.location.href='/cam-on' + (function(n){try{n=(n||"").trim();if(n)sessionStorage.setItem("va_qs:/cam-on","?name="+encodeURIComponent(n));else sessionStorage.removeItem("va_qs:/cam-on");sessionStorage.removeItem("va_ty_noemail")}catch(e){}return ""})(nameInput.value||'')}
       document.getElementById('btnStep1').onclick=handleStep1;
       document.getElementById('btnStep2').onclick=handleStep2Submit;
       emailInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();handleStep1()}});

@@ -761,7 +761,7 @@ a{color:inherit;text-decoration:none}
     },(window.__vaUTM||(window.__vaUTM=function(){var k=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_pke_mkter','pke_mkter'],o={};try{var p=new URLSearchParams(location.search);k.forEach(function(x){var g=p.get(x);if(g){try{sessionStorage.setItem('va_'+x,g)}catch(e){}}var v=g||(function(){try{return sessionStorage.getItem('va_'+x)}catch(e){return ''}})()||'';if(v)o[x]=v})}catch(e){}if(!o.utm_source){o.utm_source='direct';o.utm_medium='none'}o.page_url=location.href;return o}))()));
     localStorage.setItem('lp_'+SRC, '1');
     var done=false;
-    var go=function(){ if(!done){ done=true; window.location.href='/cam-on?name=' + encodeURIComponent(name); } };
+    var go=function(){ if(!done){ done=true; window.location.href='/cam-on' + (function(n){try{n=(n||"").trim();if(n)sessionStorage.setItem("va_qs:/cam-on","?name="+encodeURIComponent(n));else sessionStorage.removeItem("va_qs:/cam-on");sessionStorage.removeItem("va_ty_noemail")}catch(e){}return ""})(name); } };
     fetch('https://truongvietanh.com/api/lead',{
       method:'POST', headers:{'Content-Type':'application/json'},
       body:payload, mode:'cors', keepalive:true

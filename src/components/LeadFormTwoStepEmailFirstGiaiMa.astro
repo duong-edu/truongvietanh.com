@@ -722,8 +722,9 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
 
     // Tất cả form đều redirect về 1 trang cảm ơn duy nhất /cam-on (delay 1.5s để fetch hoàn thành)
     setTimeout(() => {
-      const nm = encodeURIComponent(formData.parent_name || '');
-      window.location.href = '/cam-on?name=' + nm + '&funnel=' + encodeURIComponent(funnelCode);
+      // Tên phụ huynh KHÔNG đưa lên URL — chuyền bằng sessionStorage, /cam-on tự đọc.
+      try { var __nm = (formData.parent_name || '' || '').trim(); if (__nm) sessionStorage.setItem('va_qs:/cam-on', '?name=' + encodeURIComponent(__nm)); else sessionStorage.removeItem('va_qs:/cam-on'); sessionStorage.removeItem('va_ty_noemail'); } catch (e) {}
+      window.location.href = '/cam-on?funnel=' + encodeURIComponent(funnelCode);
     }, 1500);
   });
 

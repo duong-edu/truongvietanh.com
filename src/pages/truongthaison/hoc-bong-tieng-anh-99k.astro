@@ -1416,7 +1416,7 @@ const faqs = [
         window.ttq.track('SubmitForm');
       }
 
-      window.location.href = '/cam-on?name=' + encodeURIComponent(name);
+      window.location.href = '/cam-on' + (function(n){try{n=(n||"").trim();if(n)sessionStorage.setItem("va_qs:/cam-on","?name="+encodeURIComponent(n));else sessionStorage.removeItem("va_qs:/cam-on");sessionStorage.removeItem("va_ty_noemail")}catch(e){}return ""})(name);
     }
   });
 

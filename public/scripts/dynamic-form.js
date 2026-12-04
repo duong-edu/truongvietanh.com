@@ -213,8 +213,9 @@
       localStorage.setItem('lead_submitted', '1');
 
       // Tất cả form đều redirect về 1 trang cảm ơn duy nhất
-      const name = encodeURIComponent(payload.full_name || payload.parent_name || '');
-      window.location.href = `/cam-on?name=${name}&funnel=${encodeURIComponent(config.funnelCode)}`;
+      // Tên phụ huynh KHÔNG đưa lên URL (lộ qua lịch sử, log, analytics) — chuyền bằng sessionStorage.
+      try { var __nm = (payload.full_name || payload.parent_name || '' || '').trim(); if (__nm) sessionStorage.setItem('va_qs:/cam-on', '?name=' + encodeURIComponent(__nm)); else sessionStorage.removeItem('va_qs:/cam-on'); sessionStorage.removeItem('va_ty_noemail'); } catch (e) {}
+      window.location.href = `/cam-on?funnel=${encodeURIComponent(config.funnelCode)}`;
     } catch (err) {
       console.error('[dynamic-form] Network error:', err);
       if (btn) { btn.disabled = false; btn.textContent = btn.dataset.original || 'Thử lại'; }

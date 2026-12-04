@@ -391,7 +391,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     // Redirect sau khi fetch settle (dù success hay fail) — max 3s timeout phòng treo
     var redirected = false;
-    var doRedirect = function(){ if (!redirected) { redirected = true; window.location.href = '/cam-on?name=' + encodeURIComponent(name); } };
+    var doRedirect = function(){ if (!redirected) { redirected = true; window.location.href = '/cam-on' + (function(n){try{n=(n||"").trim();if(n)sessionStorage.setItem("va_qs:/cam-on","?name="+encodeURIComponent(n));else sessionStorage.removeItem("va_qs:/cam-on");sessionStorage.removeItem("va_ty_noemail")}catch(e){}return ""})(name); } };
     fetchPromise.finally(doRedirect);
     setTimeout(doRedirect, 3000);
   };

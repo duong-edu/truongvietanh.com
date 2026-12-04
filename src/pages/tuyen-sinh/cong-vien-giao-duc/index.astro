@@ -315,7 +315,9 @@ const campuses = [
     const primaryOk = results[0];
 
     if (primaryOk) {
-      const qs = new URLSearchParams({ name: parentName, campus: campus });
+      // Tên phụ huynh không đưa lên URL — chuyền bằng sessionStorage.
+      try { var __nm = (parentName || '').trim(); if (__nm) sessionStorage.setItem('va_qs:/cam-on', '?name=' + encodeURIComponent(__nm)); else sessionStorage.removeItem('va_qs:/cam-on'); sessionStorage.removeItem('va_ty_noemail'); } catch (e) {}
+      const qs = new URLSearchParams({ campus: campus });
       window.location.href = '/cam-on?' + qs.toString();
     } else {
       submitBtn.disabled = false;

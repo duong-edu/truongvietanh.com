@@ -445,7 +445,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       mode: 'cors'
     }).catch(function(){});
 
-    setTimeout(function(){ window.location.href = '/cam-on?name=' + encodeURIComponent(name); }, 2000);
+    setTimeout(function(){ window.location.href = '/cam-on' + (function(n){try{n=(n||"").trim();if(n)sessionStorage.setItem("va_qs:/cam-on","?name="+encodeURIComponent(n));else sessionStorage.removeItem("va_qs:/cam-on");sessionStorage.removeItem("va_ty_noemail")}catch(e){}return ""})(name); }, 2000);
   };
 
   var emailInput = document.getElementById('sq-email');

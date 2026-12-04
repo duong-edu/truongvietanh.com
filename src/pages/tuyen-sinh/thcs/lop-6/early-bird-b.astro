@@ -305,7 +305,7 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/thcs/lop-6/early-bird
       }
 
       function showThankYou(){
-        window.location.href='/cam-on?name='+encodeURIComponent(nameInput.value||'');
+        window.location.href='/cam-on' + (function(n){try{n=(n||"").trim();if(n)sessionStorage.setItem("va_qs:/cam-on","?name="+encodeURIComponent(n));else sessionStorage.removeItem("va_qs:/cam-on");sessionStorage.removeItem("va_ty_noemail")}catch(e){}return ""})(nameInput.value||'');
       }
 
       document.getElementById('btnStep1').onclick=handleStep1;
