@@ -8,6 +8,7 @@ import FooterBase from '../components/FooterBase.astro';
 import {
   BAN_NHAP,
   CONG_BO,
+  lichCongKhai,
   nhomCoSo,
   nhomCongKhai as nhomTatCa,
 } from '../data/cong-khai';
@@ -69,6 +70,7 @@ const structuredData = [
           {nhomCongKhai.map((n) => (
             <li><a href={`#${n.id}`}>{n.dieu} · {n.tieuDe}</a></li>
           ))}
+          <li><a href="#lich-cong-khai">Điều 14, 15 · Lịch công khai và thời gian lưu thông tin</a></li>
         </ol>
       </nav>
 
@@ -129,6 +131,22 @@ const structuredData = [
             </dl>
           </section>
         ))}
+
+        <section id="lich-cong-khai" class="gi-section">
+          <h2><span class="ck-dieu">Điều 14, 15</span> Lịch công khai và thời gian lưu thông tin</h2>
+          <p class="ck-mota">
+            Thông tư 09/2024/TT-BGDĐT quy định các mốc thời gian sau cho việc công khai và cập nhật
+            thông tin của cơ sở giáo dục.
+          </p>
+          <dl class="ck-lich">
+            {lichCongKhai.map((l) => (
+              <div class="ck-lich-dong">
+                <dt>{l.moc}</dt>
+                <dd>{l.viec}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         <section id="dang-cap-nhat" class="gi-section">
           <h2>Nội dung đang cập nhật</h2>
@@ -243,12 +261,38 @@ const structuredData = [
   .ck-xacnhan { border-left-color: #f59e0b; }
   .ck-thieu { border-left-color: #ef4444; }
 
-  .ck-lich { padding-left: 1.2rem; }
-  .ck-lich li { margin: 0.4rem 0; }
+  .ck-lich { margin: 0; display: grid; gap: 0.6rem; }
+  .ck-lich-dong {
+    display: grid;
+    grid-template-columns: 13.5rem 1fr;
+    gap: 0.2rem 1.1rem;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #26275D;
+    border-radius: 8px;
+    background: #fff;
+    padding: 0.75rem 1.1rem;
+  }
+  .ck-lich-dong dt {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #26275D;
+    line-height: 1.5;
+  }
+  .ck-lich-dong dd {
+    margin: 0;
+    font-size: 1.02rem;
+    color: #3b4963;
+    line-height: 1.7;
+  }
   .ck-nguon { color: #64748b; font-size: 0.92rem; margin-top: 1.2rem; }
+
+  @media (max-width: 760px) {
+    .ck-lich-dong { grid-template-columns: 1fr; gap: 0.3rem; }
+  }
 
   @media (max-width: 600px) {
     .ck-muc { padding: 0.75rem 0.9rem; }
     .ck-khoan { display: block; margin: 0 0 0.15rem; }
+    .ck-lich-dong { padding: 0.7rem 0.9rem; }
   }
 </style>
