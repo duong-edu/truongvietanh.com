@@ -55,7 +55,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Redirect hoc.truongvietanh.com và www.truongvietanh.com → truongvietanh.com (301)
+    // Redirect www.truongvietanh.com → truongvietanh.com (301).
+    // hoc.truongvietanh.com đã tách thành app riêng: route của nó đã BỎ khỏi wrangler.jsonc
+    // (04/12/2026) nên nhánh này không còn chạy cho hoc.* — giữ lại chỉ để phòng khi route bị
+    // gắn lại; ĐỪNG thêm "hoc.truongvietanh.com/*" vào routes nữa, sẽ giành route của app kia.
     if (url.hostname === 'hoc.truongvietanh.com' || url.hostname === 'www.truongvietanh.com') {
       return Response.redirect('https://truongvietanh.com' + url.pathname + url.search, 301);
     }

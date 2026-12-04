@@ -12,10 +12,6 @@
     {
       "pattern": "www.truongvietanh.com/*",
       "zone_name": "truongvietanh.com"
-    },
-    {
-      "pattern": "hoc.truongvietanh.com/*",
-      "zone_name": "truongvietanh.com"
     }
   ],
   "assets": {
