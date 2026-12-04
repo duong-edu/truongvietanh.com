@@ -43,18 +43,24 @@ import SiteFooter from '../components/SiteFooter.astro';
 
           /* Form phoneFirst (vd /noi-tru) cho bỏ trống email. Khi đó KHÔNG có thư nào
              được gửi — giấu mọi lời hứa về email, nếu không ba mẹ sẽ ngồi chờ và đi lục
-             hộp thư rác một bức thư không tồn tại. */
+             hộp thư rác một bức thư không tồn tại.
+             CHẠY SAU KHI DOM XONG: thẻ script này nằm TRƯỚC khối .thankyou-grid trong trang,
+             chạy ngay thì querySelectorAll chưa thấy ô nào (đã dính trên production 04/12). */
           (function () {
-            try {
-              if (sessionStorage.getItem('va_ty_noemail') !== '1') return;
-              document.querySelectorAll('[data-need-email]').forEach(function (el) {
-                el.hidden = true;
-              });
-              var t = document.getElementById('thankyou-steps-title');
-              if (t) t.textContent = 'Tiếp theo sẽ thế nào?';
-              var n = document.querySelector('[data-step-number]');
-              if (n) n.textContent = '1';
-            } catch (e) {}
+            var apDung = function () {
+              try {
+                if (sessionStorage.getItem('va_ty_noemail') !== '1') return;
+                document.querySelectorAll('[data-need-email]').forEach(function (el) {
+                  el.hidden = true;
+                });
+                var t = document.getElementById('thankyou-steps-title');
+                if (t) t.textContent = 'Tiếp theo sẽ thế nào?';
+                var n = document.querySelector('[data-step-number]');
+                if (n) n.textContent = '1';
+              } catch (e) {}
+            };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apDung);
+            else apDung();
           })();
         </script>
 

@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { getSiteSettings } from '../lib/directus';
 import { GOOGLE_SITE_VERIFICATION } from '../data/school-facts';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
+import { stripUrlPiiScript } from '../lib/strip-url-pii';
 
 // Fetch site settings from Directus CMS (cached at build time)
 const siteSettings = await getSiteSettings();
@@ -32,6 +33,12 @@ type Props = {
   ogType?: string;
   robots?: string;
   structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
+  /* Gỡ tên/email/SĐT khỏi URL trước khi GTM và va-utm.js chạy (xem src/lib/strip-url-pii.ts).
+     true = giữ lại 'name' trong window.__vaQS; hoặc truyền mảng khoá cần giữ.
+     TRƯỚC 04/12/2026 BaseLayout KHÔNG có prop này: /cam-on vẫn truyền stripUrlPii={true}
+     nhưng layout bỏ qua, nên window.__vaQS luôn undefined và trang cảm ơn không chào được
+     tên. Đừng gỡ prop này mà hãy kiểm lại /cam-on nếu đụng tới. */
+  stripUrlPii?: boolean | string[];
 };
 
 const {
@@ -47,7 +54,12 @@ const {
   ogType = 'website',
   robots = noindex ? 'noindex, nofollow' : 'index, follow',
   structuredData,
+  stripUrlPii,
 } = Astro.props;
+
+const stripUrlPiiJs = stripUrlPii
+  ? stripUrlPiiScript(Array.isArray(stripUrlPii) ? stripUrlPii : ['name'])
+  : null;
 
 const schemaPayload = structuredData
   ? JSON.stringify(Array.isArray(structuredData) ? structuredData : [structuredData])
@@ -57,6 +69,9 @@ const schemaPayload = structuredData
 <!doctype html>
 <html lang="vi">
   <head>
+{/* PHẢI đứng trước GTM và va-utm.js: cả hai đều đọc URL hiện tại (GTM gửi page_location
+    cho GA4/Ads, va-utm.js cất page_url vào sessionStorage rồi gửi kèm lead). */}
+{stripUrlPiiJs && <script is:inline set:html={stripUrlPiiJs} />}
 <!-- Google Tag Manager -->
 <script src="/js/va-utm.js" is:inline></script>
 <script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
