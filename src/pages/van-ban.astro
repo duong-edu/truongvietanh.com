@@ -47,6 +47,49 @@ const vanBan: VanBan[] = [
   },
 ];
 
+// Văn bản do CƠ QUAN QUẢN LÝ ban hành, nhà trường đăng lại để phụ huynh tra cứu.
+// KHÔNG gộp vào mảng vanBan ở trên: đó là văn bản của trường, mảng này không phải.
+// Bản nhận ngày 04/12/2026 CHƯA có số và ngày (ô trống trong file) — vì vậy không điền
+// soHieu/ngay; khi Sở phát hành bản có số thì thay file và điền vào.
+interface VanBanCoQuan {
+  nhan: string;
+  trichYeu: string;
+  pdf: string;
+}
+
+const vanBanCoQuan: VanBanCoQuan[] = [
+  {
+    nhan: 'Công văn hướng dẫn',
+    trichYeu: 'Hướng dẫn tổ chức kiểm tra, đánh giá học sinh phổ thông năm học 2026–2027, theo Thông tư 89/2026/TT-BGDĐT.',
+    pdf: '/van-ban/so-gddt-huong-dan-kiem-tra-danh-gia-2026-2027.pdf',
+  },
+  {
+    nhan: 'Phụ lục 1',
+    trichYeu: 'Hướng dẫn kiểm tra cuối học kỳ I: lịch kiểm tra từng môn, từng khối và cách tổ chức.',
+    pdf: '/van-ban/so-gddt-phu-luc-1-lich-kiem-tra-cuoi-hk1.pdf',
+  },
+  {
+    nhan: 'Phụ lục 2',
+    trichYeu: 'Cấu trúc và nội dung bài kiểm tra cuối học kỳ I môn Tiếng Việt lớp 5.',
+    pdf: '/van-ban/so-gddt-phu-luc-2-tieng-viet-lop-5.pdf',
+  },
+  {
+    nhan: 'Phụ lục 4',
+    trichYeu: 'Cấu trúc đề kiểm tra cuối học kỳ I môn Ngữ văn lớp 9.',
+    pdf: '/van-ban/so-gddt-phu-luc-4-ngu-van-lop-9.pdf',
+  },
+  {
+    nhan: 'Phụ lục 5',
+    trichYeu: 'Cấu trúc đề kiểm tra cuối học kỳ I môn Toán lớp 9.',
+    pdf: '/van-ban/so-gddt-phu-luc-5-toan-lop-9.pdf',
+  },
+  {
+    nhan: 'Phụ lục 6',
+    trichYeu: 'Cấu trúc đề kiểm tra cuối học kỳ I môn Ngữ văn lớp 12.',
+    pdf: '/van-ban/so-gddt-phu-luc-6-ngu-van-lop-12.pdf',
+  },
+];
+
 const quyDinhKhac = [
   { text: 'Chính sách bảo mật', href: '/chinh-sach-bao-mat' },
   { text: 'Điều khoản sử dụng website', href: '/dieu-khoan-su-dung' },
@@ -127,6 +170,28 @@ const structuredData = [
         </section>
 
         <section class="gi-section">
+          <h2>Văn bản của cơ quan quản lý</h2>
+          <p class="vb-mota">
+            Văn bản do Sở Giáo dục và Đào tạo Thành phố Hồ Chí Minh ban hành, nhà trường đăng lại
+            để phụ huynh và học sinh tra cứu. Đây không phải văn bản của Trường Việt Anh.
+          </p>
+          <ol class="vb-ds">
+            {vanBanCoQuan.map((v) => (
+              <li class="vb-muc vb-muc-cq">
+                <p class="vb-so">
+                  <strong>{v.nhan}</strong>
+                  <span>Sở GD&amp;ĐT TP.HCM</span>
+                </p>
+                <p class="vb-trich">{v.trichYeu}</p>
+                <p class="vb-link">
+                  <a class="vb-pdf" href={v.pdf} target="_blank" rel="noopener">Tải PDF</a>
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section class="gi-section">
           <h2>Quy định khác</h2>
           <ul class="vb-khac">
             {quyDinhKhac.map((q) => <li><a href={q.href}>{q.text}</a></li>)}
@@ -149,4 +214,6 @@ const structuredData = [
   .vb-link { margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
   .vb-pdf { display: inline-block; background: #f9dd0e; color: #26275D; font-weight: 600; padding: 0.3rem 0.8rem; border-radius: 6px; text-decoration: none; }
   .vb-khac { margin: 0; padding-left: 1.2rem; line-height: 1.9; }
+  .vb-mota { color: #475569; margin: -0.3rem 0 1rem; }
+  .vb-muc-cq { border-left-color: #64748b; }
 </style>
