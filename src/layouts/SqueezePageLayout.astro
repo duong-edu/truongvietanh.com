@@ -3,6 +3,8 @@ import '../styles/global.css';
 import FooterBase from '../components/FooterBase.astro';
 import { getSiteSettings } from '../lib/directus';
 import { stripUrlPiiScript } from '../lib/strip-url-pii';
+import { gtmHeadScript } from '../lib/gtm-loader';
+const gtmInlineJs = gtmHeadScript(['GTM-TMPPWX29', 'GTM-KPL2NSR9']);
 const settings = await getSiteSettings();
 const hotline = settings?.hotline || '0916 961 409';
 
@@ -23,13 +25,7 @@ const structuredData = JSON.stringify(Array.isArray(schemaData) ? schemaData : [
 <head>
 <meta charset="UTF-8" />
 {stripUrlPiiJs && <script is:inline set:html={stripUrlPiiJs} />}
-<!-- Google Tag Manager -->
-<script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-TMPPWX29');</script>
-<!-- End Google Tag Manager -->
+<script is:inline set:html={gtmInlineJs} />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#26275D" />
 <meta name="description" content={description} />
@@ -55,13 +51,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <style is:inline>body,h1,h2,h3,h4,h5,h6,button,input,select,textarea{font-family:"Open Sans","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif}h1,h2,h3,h4,h5,h6{font-family:"Montserrat",sans-serif;text-wrap:balance}
 </style>
 <script is:inline type="application/ld+json" set:html={structuredData} />
-<!-- Google Tag Manager -->
-<script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-KPL2NSR9');</script>
-<!-- End Google Tag Manager -->
 <title>{title}</title>
 <style is:inline>
 :root{--nav-primary:#26275D;--nav-primary-light:#363876;--nav-primary-dark:#18193a;--nav-accent:#f9dd0e;--nav-accent-hover:#f9dd0e;--nav-accent-light:rgba(249, 221, 14,.15);--text-dark:#1a1a1a;--text-light:#666;--bg-light:#f9f9f9;--bg-white:#fff;--border-color:#e0e0e0;--success-color:#27ae60}

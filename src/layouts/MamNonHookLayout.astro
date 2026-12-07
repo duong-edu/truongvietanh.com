@@ -1,5 +1,7 @@
 ---
 import { nhanNhomCoSo } from '../data/school-facts';
+import { gtmHeadScript } from '../lib/gtm-loader';
+const gtmInlineJs = gtmHeadScript(['GTM-TMPPWX29', 'GTM-KPL2NSR9']);
 /**
  * MamNonHookLayout — Single-screen landing for hook campaigns (generalised)
  * Brand: #26275D #26275D + Yellow #f9dd0e
@@ -76,14 +78,8 @@ const schema = [
 <!doctype html>
 <html lang="vi">
 <head>
-<!-- Google Tag Manager -->
-<script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-TMPPWX29');</script>
-<!-- End Google Tag Manager -->
 <meta charset="UTF-8" />
+<script is:inline set:html={gtmInlineJs} />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="description" content={description} />
 <meta name="robots" content="index, follow" />
@@ -96,7 +92,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="twitter:card" content="summary_large_image" />
 <title>{title}</title>
 <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
-<script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-KPL2NSR9');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preload" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@400;500;600;700&display=swap&subset=vietnamese" as="style" onload="this.onload=null;this.rel='stylesheet'" />

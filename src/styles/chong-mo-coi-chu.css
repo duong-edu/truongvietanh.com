@@ -22,8 +22,11 @@ body{
   text-wrap: pretty;
 }
 
+/* KHÔNG đặt balance trên mọi div/span cấu trúc (gây tính lại layout hàng nghìn khối trên mobile,
+   đo thực tế 07/12/2026 tốn >500ms/lần layout). Giữ balance cho tiêu đề, nhãn, nút có class và
+   pretty cho toàn bộ văn bản chạy (body/p/li/td). */
 h1, h2, h3, h4, h5, h6,
-div, span, a, button, summary, label, th, caption, figcaption,
+summary, label, th, caption, figcaption,
 [class*="label"], [class*="badge"], [class*="chip"], [class*="btn"], [class*="tag"], [class*="pill"]{
   text-wrap: balance;
 }

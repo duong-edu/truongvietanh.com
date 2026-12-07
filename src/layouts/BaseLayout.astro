@@ -4,6 +4,9 @@ import { getSiteSettings } from '../lib/directus';
 import { GOOGLE_SITE_VERIFICATION } from '../data/school-facts';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
 import { stripUrlPiiScript } from '../lib/strip-url-pii';
+import { gtmHeadScript, vaUtmInlineJs } from '../lib/gtm-loader';
+
+const gtmInlineJs = gtmHeadScript(['GTM-TMPPWX29', 'GTM-KPL2NSR9']);
 
 // Fetch site settings from Directus CMS (cached at build time)
 const siteSettings = await getSiteSettings();
@@ -39,6 +42,10 @@ type Props = {
      nhưng layout bỏ qua, nên window.__vaQS luôn undefined và trang cảm ơn không chào được
      tên. Đừng gỡ prop này mà hãy kiểm lại /cam-on nếu đụng tới. */
   stripUrlPii?: boolean | string[];
+  /* Ảnh LCP riêng của từng trang cần preload ngay trong <head> (vd '/hero-bg-home.webp'). */
+  preloadImage?: string;
+  /* Bản ảnh LCP nhẹ cho mobile (<=768px) để điện thoại không phải tải ảnh desktop 1920px. */
+  preloadImageMobile?: string;
 };
 
 const {
@@ -55,6 +62,8 @@ const {
   robots = noindex ? 'noindex, nofollow' : 'index, follow',
   structuredData,
   stripUrlPii,
+  preloadImage,
+  preloadImageMobile,
 } = Astro.props;
 
 const stripUrlPiiJs = stripUrlPii
@@ -72,16 +81,12 @@ const schemaPayload = structuredData
 {/* PHẢI đứng trước GTM và va-utm.js: cả hai đều đọc URL hiện tại (GTM gửi page_location
     cho GA4/Ads, va-utm.js cất page_url vào sessionStorage rồi gửi kèm lead). */}
 {stripUrlPiiJs && <script is:inline set:html={stripUrlPiiJs} />}
-<!-- Google Tag Manager -->
-<script src="/js/va-utm.js" is:inline></script>
-<script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-TMPPWX29');</script>
-<!-- End Google Tag Manager -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {/* Inline trực tiếp va-utm.js từ public/js/va-utm.js để khỏi tốn 1 vòng HTTP chặn render trên mobile */}
+    <script is:inline set:html={vaUtmInlineJs} />
+    {/* Khởi tạo dataLayer đồng bộ ngay từ đầu, nạp gtm.js sau khi vẽ xong Hero hoặc khi chạm màn hình */}
+    <script is:inline set:html={gtmInlineJs} />
     <meta name="theme-color" content="#26275D" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
@@ -92,18 +97,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="dns-prefetch" href="https://media.truongvietanh.com" />
     <link rel="preconnect" href="https://media.truongvietanh.com" crossorigin />
-    <link rel="preload" as="image" href="/logo-crest-80.webp" fetchpriority="high" />
     <link rel="preload" as="image" href="/logo-vietanh.webp" fetchpriority="high" />
+    {preloadImageMobile && <link rel="preload" as="image" href={preloadImageMobile} media="(max-width: 768px)" fetchpriority="high" />}
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} media={preloadImageMobile ? '(min-width: 769px)' : undefined} fetchpriority="high" />}
     <meta name="view-transition" content="same-origin" />
-    <style is:inline>body,h1,h2,h3,h4,h5,h6,button,input,select,textarea{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}/* Page load animation */
-      body{animation:pageIn 0.4s ease-out}
-      @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    <style is:inline>
+      @font-face{font-family:'Inter Fallback';src:local('Arial'),local('Roboto'),local('Segoe UI');ascent-override:90.2%;descent-override:22.48%;line-gap-override:0%;size-adjust:107.4%}
+      body,h1,h2,h3,h4,h5,h6,button,input,select,textarea{font-family:'Inter','Inter Fallback',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+      [data-va-lang]{display:inline-flex;align-items:center;min-width:68px;min-height:30px}
     </style>
     <script is:inline>
-      (function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@600;700;800;900&display=swap&subset=vietnamese';document.head.appendChild(l)})();
+      (function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap&subset=vietnamese';document.head.appendChild(l)})();
     </script>
     <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@600;700;800;900&display=swap&subset=vietnamese" />
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800&display=swap&subset=vietnamese" />
     </noscript>
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -129,13 +136,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <meta name="twitter:description" content={description} />
     {ogImage && <meta name="twitter:image" content={ogImage} />}
     {schemaPayload && <script is:inline type="application/ld+json" set:html={schemaPayload} />}
-    <!-- Google Tag Manager -->
-    <script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-KPL2NSR9');</script>
-    <!-- End Google Tag Manager -->
     {GOOGLE_SITE_VERIFICATION !== 'google-site-verification-placeholder' && (
       <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />
     )}
@@ -219,16 +219,35 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <!-- Scroll animations + FAQ smooth + Animated counter -->
     <script is:inline>
     (function(){
-      /* === Scroll fade-in === */
-      var targets = document.querySelectorAll('section, .gi-faq-item, .news-card, .topic-card, .link-card, .facility-card, .why-card, .content-card');
-      if(targets.length && 'IntersectionObserver' in window){
-        targets.forEach(function(el){ el.classList.add('reveal'); });
-        var obs = new IntersectionObserver(function(entries){
-          entries.forEach(function(e){
-            if(e.isIntersecting){ e.target.classList.add('revealed'); obs.unobserve(e.target); }
-          });
-        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-        targets.forEach(function(el){ obs.observe(el); });
+      /* === Scroll fade-in (chạy sau frame vẽ đầu tiên & tách đọc/ghi để KHÔNG gây forced layout) === */
+      if('IntersectionObserver' in window){
+        requestAnimationFrame(function(){
+          var targets = document.querySelectorAll('section, .gi-faq-item, .news-card, .topic-card, .link-card, .facility-card, .why-card, .content-card');
+          if(!targets.length) return;
+          var vh = window.innerHeight || 800;
+          var belowFold = [];
+          /* Pha ĐỌC trước — không đọc getBoundingClientRect() trên mục đã có content-visibility:auto */
+          for(var i = 0; i < targets.length; i++){
+            var el = targets[i];
+            if(i === 0 || el.matches('.wp-hero, .gi-hero, .aio-answer, .v2-hero')) continue;
+            if(el.closest('.page-flow') && el.parentElement && el.parentElement.classList.contains('page-flow')){
+              belowFold.push(el);
+              continue;
+            }
+            if(el.getBoundingClientRect().top >= vh * 0.95) belowFold.push(el);
+          }
+          if(!belowFold.length) return;
+          /* Pha GHI sau — tách hoàn toàn khỏi pha ĐỌC để tránh layout thrashing */
+          var obs = new IntersectionObserver(function(entries){
+            entries.forEach(function(e){
+              if(e.isIntersecting){ e.target.classList.add('revealed'); obs.unobserve(e.target); }
+            });
+          }, { threshold: 0.01, rootMargin: '0px 0px -24px 0px' });
+          for(var j = 0; j < belowFold.length; j++){
+            belowFold[j].classList.add('reveal');
+            obs.observe(belowFold[j]);
+          }
+        });
       }
 
       /* === FAQ smooth toggle === */

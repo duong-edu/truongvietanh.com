@@ -32,6 +32,7 @@ CRITICAL_PATHS=(
   # trang vẫn 200 nên không cách nào phát hiện qua URL trang.
   "/js/va-utm.js"
   "/js/phone-vn.js"
+  "/js/lead-form-2step.js"
 )
 
 # Auto-discover top-level .astro pages → thêm vào danh sách check

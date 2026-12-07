@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+# Chặn sớm lỗi làm đỏ CI trên GitHub trước khi code rời máy dev (< 1 giây):
+#  1. Chạy unit test (Vitest)
+#  2. Kiểm tra đồng bộ hợp đồng giữa src/pages/ với tests/e2e, smoke-test, ci.yml, wrangler.jsonc
+
+echo "🔍 [pre-push] Đang kiểm tra nhanh unit tests & hợp đồng CI..."
+npm run verify:fast
+if [ $? -ne 0 ]; then
+  echo "❌ [pre-push] Phát hiện lỗi! Vui lòng sửa theo hướng dẫn ở trên trước khi git push."
+  echo "   (Để chạy kiểm tra đầy đủ cả build + trình duyệt E2E, gõ: npm run verify)"
+  exit 1
+fi

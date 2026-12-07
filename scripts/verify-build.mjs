@@ -1,0 +1,65 @@
+#!/usr/bin/env node
+/**
+ * Kiểm chứng đầu ra `dist/` SAU KHI `npm run build` hoàn tất.
+ * Dùng chung ở:
+ *   - `.github/workflows/ci.yml` (thay cho bước cũ kiểm `/v2/demo` đã xoá)
+ *   - `.github/workflows/deploy.yml` (chặn deploy nếu trang trụ bị rỗng/lỗi build)
+ *   - Trên máy dev qua `npm run verify`
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const DIST = path.resolve(process.cwd(), 'dist');
+const errors = [];
+
+function mustExist(relPath, mustContain = []) {
+  const full = path.join(DIST, relPath);
+  if (!fs.existsSync(full)) {
+    errors.push(`Thiếu file đầu ra bắt buộc: dist/${relPath}`);
+    return '';
+  }
+  const content = fs.readFileSync(full, 'utf8');
+  for (const needle of mustContain) {
+    if (!content.includes(needle)) {
+      errors.push(`dist/${relPath} thiếu nội dung bắt buộc: "${needle}"`);
+    }
+  }
+  return content;
+}
+
+// 1. Các trang trụ & tài nguyên sống còn của phễu tuyển sinh
+mustExist('index.html', ['Trường Việt Anh', 'lead-form']);
+const hocPhiHtml = mustExist('hoc-phi/index.html', ['Học phí', 'gi-faq-item', 'FAQPage', 'lead-form']);
+mustExist('tuyen-sinh/index.html', ['Tuyển']);
+mustExist('noi-tru/index.html', ['lead-form']);
+mustExist('cam-on/index.html', ['__vaQS']);
+mustExist('checklist-cap3/index.html', ['va-utm']);
+mustExist('sitemap-index.xml', ['sitemap']);
+mustExist('js/va-utm.js', ['__vaUTM']);
+mustExist('js/phone-vn.js');
+mustExist('js/lead-form-2step.js', ['vaFormBound']);
+
+// 2. Ràng buộc FAQ trên /hoc-phi (CLAUDE.md: số thẻ <details class="gi-faq-item"> phải khớp schema FAQPage)
+if (hocPhiHtml) {
+  const detailsCount = (hocPhiHtml.match(/<details[^>]*class="[^"]*gi-faq-item[^"]*"/g) || []).length;
+  if (detailsCount < 5) {
+    errors.push(`dist/hoc-phi/index.html chỉ có ${detailsCount} câu FAQ (< 5) — kiểm tra FaqAccordion.`);
+  }
+}
+
+// 3. Ràng buộc /hinh-anh/ phải có >= 50 album (chặn lỗi trắng trang FotoOwl ngày 30/11/2026 ngay lúc build)
+const hinhAnhHtml = mustExist('hinh-anh/index.html');
+if (hinhAnhHtml) {
+  const albumCount = (hinhAnhHtml.match(/album-card/g) || []).length;
+  if (albumCount < 50) {
+    errors.push(`dist/hinh-anh/index.html chỉ có ${albumCount} album-card (chờ >= 50) — xem src/lib/fotoowl.ts.`);
+  }
+}
+
+if (errors.length > 0) {
+  console.error('\n❌ Kiểm tra đầu ra dist/ THẤT BẠI:');
+  for (const e of errors) console.error(`  • ${e}`);
+  process.exit(1);
+}
+
+console.log('✓ dist/ build verification passed (trang chủ, /hoc-phi, /tuyen-sinh, /noi-tru, /cam-on, /hinh-anh, va-utm.js, sitemap)');

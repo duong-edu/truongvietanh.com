@@ -480,6 +480,9 @@ export default {
     const contentType = response.headers.get('content-type') || '';
     if (contentType.includes('text/html')) {
       const newHeaders = new Headers(response.headers);
+      // GIỮ s-maxage NGẮN: mỗi lần build, CSS/JS trong /_astro/ đổi tên theo hash và file cũ bị xoá
+      // khỏi Workers Assets. Cache HTML lâu (hoặc stale-while-revalidate) sẽ trả HTML cũ trỏ tới CSS
+      // không còn tồn tại → trang vỡ giao diện sau deploy. Đã cân nhắc 07/12/2026, đừng tăng.
       newHeaders.set('Cache-Control', 'public, max-age=60, s-maxage=30');
       return new Response(response.body, { status: response.status, headers: newHeaders });
     }

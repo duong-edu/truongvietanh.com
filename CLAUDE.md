@@ -104,3 +104,33 @@ trên trình duyệt người xem. Toàn bộ nằm ở một file: `public/js/v
 - **Giới hạn**: bot tìm kiếm và mô hình AI KHÔNG thấy bản dịch (không có URL `/en/`, không
   `hreflang`). Đây chỉ là lớp phục vụ người xem; muốn có SEO/AEO tiếng nước ngoài phải dựng
   trang dịch thật — chưa làm.
+
+## 🛡️ BẮT BUỘC TRƯỚC KHI PUSH: Chống làm đỏ CI & giữ tốc độ Mobile < 2s (07/12/2026)
+
+Từ tháng 07 → 12/2026, CI từng bị đỏ suốt 5 tháng chỉ vì một commit xoá `src/pages/v2/demo.astro`
+mà quên cập nhật `.github/workflows/ci.yml`, `tests/e2e/` và `scripts/smoke-test.mjs`. Đồng thời
+tốc độ mobile từng vọt lên **6,5 giây FCP** vì animation `opacity: 0` trên Hero, nạp 2 container GTM
+chặn băng thông đầu trang và dùng ảnh PNG 2,5 MB trên landing page.
+
+**Mọi người và AI Agent khi sửa code PHẢI tuân thủ 4 nguyên tắc sau:**
+
+1. **Khi XOÁ, ĐỔI TÊN hoặc ẨN bất kỳ trang nào trong `src/pages/`:**
+   - Bắt buộc chạy `npm run verify:fast` (mất < 1 giây, cũng đã tự chạy trong `npm run build` và `.githooks/pre-push`).
+   - Script `scripts/check-ci-contracts.mjs` sẽ tự quét `tests/e2e/*.spec.ts`, `scripts/smoke-test.mjs`, `scripts/smoke-test.sh`, `.github/workflows/ci.yml` để báo ngay nếu còn bài kiểm thử nào trỏ tới trang vừa xoá.
+   - Nếu trang từng chạy quảng cáo hoặc có backlink SEO, thêm redirect 301 vào bảng `REDIRECTS_*` trong `src/staging-worker.js` (**TUYỆT ĐỐI KHÔNG** thêm vào `public/_redirects` vì đã chạm trần 100 dynamic rules của Cloudflare — mã lỗi `100324`).
+
+2. **Khi sửa giao diện chung (`BaseLayout`, header, form lead, trang trụ):**
+   - Chạy trọn bộ kiểm chứng trên máy trước khi push:
+     ```bash
+     npm run verify
+     ```
+     (Chạy tuần tự: Unit test Vitest → Build Astro → `scripts/verify-build.mjs` → Playwright E2E Chromium tại `tests/e2e/critical-pages.spec.ts`).
+   - **Cẩn thận thẻ HTML trong bảng Astro (`<table>`)**: viết biểu thức `{...}` lẫn thẻ `<strong>` thiếu đóng mở sẽ làm trình biên dịch sinh thẻ `<strong>` thừa khiến cả nửa dưới trang bị in đậm (đã xảy ra trên `/hoc-phi` ngày 29/11/2026).
+
+3. **Giữ tốc độ tải Mobile dưới 2 giây (FCP/LCP < 2s):**
+   - **KHÔNG** đặt `opacity: 0` cho `body` hay cho phần tử Hero màn hình đầu tiên (`.wp-hero`, `.gi-hero`, `.aio-answer`). Hiệu ứng `.reveal` chỉ áp dụng cho phần tử nằm dưới màn hình đầu.
+   - **KHÔNG** nhúng trực tiếp snippet `<script>` tải `googletagmanager.com/gtm.js` chặn băng thông đầu `<head>`. Mọi layout/trang mới dùng helper `gtmHeadScript(...)` từ `src/lib/gtm-loader.ts` (khởi tạo đồng bộ `window.dataLayer` + `'gtm.start'` ở mili-giây 0, hoãn tải file `gtm.js` sang sau khi vẽ xong màn hình đầu hoặc ngay khi người dùng chạm màn hình).
+   - **KHÔNG** dùng ảnh `.png`/`.jpg` nặng > 300 KB cho Hero/Mockup. Bắt buộc xuất `.webp` (< 180 KB) hoặc đặt ảnh trong `public/mockup-*.png` rồi chạy `npm run optimize:mockups` để sinh bản `.webp` tự động.
+
+4. **KHÔNG thêm lại route `hoc.truongvietanh.com/*` vào `wrangler.jsonc`:**
+   - `hoc.truongvietanh.com` đã tách thành ứng dụng riêng (04/12/2026). Thêm lại sẽ chiếm route của app đó.
