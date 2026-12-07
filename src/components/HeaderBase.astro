@@ -39,7 +39,7 @@ const logoUrl = "/logo-vietanh.webp";
 
      <div class="header-logo text-center">
        <a href="/">
-          <img src={logoUrl} alt="Trường Liên Cấp Việt Anh" class="official-logo" width="180" height="120" fetchpriority="high" decoding="async" />
+          <img src={logoUrl} srcset="/logo-vietanh-280.webp 280w, /logo-vietanh.webp 440w" sizes="(max-width: 768px) 136px, 220px" alt="Trường Liên Cấp Việt Anh" class="official-logo" width="180" height="120" decoding="async" />
        </a>
      </div>
 
@@ -140,7 +140,7 @@ const logoUrl = "/logo-vietanh.webp";
   </div>
 </div>
 
-<script src="/js/va-lang.js" is:inline defer></script>
+<script src="/js/va-lang.min.js?v=2" is:inline defer></script>
 
 <script>
   // Search data - all main pages

@@ -36,8 +36,12 @@ mustExist('cam-on/index.html', ['__vaQS']);
 mustExist('checklist-cap3/index.html', ['va-utm']);
 mustExist('sitemap-index.xml', ['sitemap']);
 mustExist('js/va-utm.js', ['__vaUTM']);
+mustExist('js/va-lang.min.js', ['__vaLang']);
 mustExist('js/phone-vn.js');
 mustExist('js/lead-form-2step.js', ['vaFormBound']);
+mustExist('js/lead-form-2step.min.js', ['vaFormBound']);
+mustExist('fonts/inter-vietnamese.woff2');
+mustExist('fonts/montserrat-vietnamese.woff2');
 
 // 2. Ràng buộc FAQ trên /hoc-phi (CLAUDE.md: số thẻ <details class="gi-faq-item"> phải khớp schema FAQPage)
 if (hocPhiHtml) {

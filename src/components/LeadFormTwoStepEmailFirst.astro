@@ -486,10 +486,10 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
   }.form-input{
     padding: 0.85rem 1rem;
     border: 1.5px solid #e0e0e0;
-    border-radius: 10px;
+    border-radius: 6px;
     background-color: #fafbfc;
     color: #1a1a1a;
-    transition: all 0.25s ease;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
   }.form-input--large{
     padding: 1rem 1.15rem;
     font-size: 1.05rem;
@@ -568,12 +568,12 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
   .form-btn{
     padding: 0.7rem 1.2rem;
     border: none;
-    border-radius: 8px;
+    border-radius: 6px;
     font-family: "Montserrat", sans-serif;
     font-size: 1.15rem;
     font-weight: 800;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, color 0.25s ease, opacity 0.25s ease;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
@@ -708,4 +708,4 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
 </style>
 
 <script is:inline set:html={vaUtmFallbackJs} />
-<script src="/js/lead-form-2step.js" is:inline defer></script>
+<script src="/js/lead-form-2step.min.js?v=2" is:inline defer></script>

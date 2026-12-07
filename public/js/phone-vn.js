@@ -2,83 +2,114 @@
  * phone-vn.js — Hiển thị prefix quốc gia "🇻🇳 +84" cho mọi ô điện thoại,
  * bật bàn phím số trên mobile. KHÔNG đổi dữ liệu gửi đi (giá trị submit giữ nguyên),
  * KHÔNG reparent input (không phá validation .form-error / CSS child-combinator).
- * Tắt toàn site: chỉ cần làm rỗng file này.
+ * Tối ưu 07/12/2026: bỏ qua ô đang nằm trong khối [hidden] để KHÔNG gây forced reflow
+ * lúc tải trang, và tách pha đọc/ghi trong requestAnimationFrame.
  */
 (function () {
   var SEL = 'input[type="tel"], input[name="phone"], input[name="parent_phone"], input[name="sdt"]';
   var PREFIX = '🇻🇳 +84';
-  // Đệm trái tạm cho tới khi đo được prefix thật. Ô điện thoại thường bị ẨN lúc
-  // script chạy lần đầu (form 2 bước, modal, tab) → không đo được offsetWidth.
-  // Đệm sẵn để placeholder KHÔNG BAO GIỜ nằm đè lên prefix trong lúc chờ đo.
   var FALLBACK_PAD = 68;
+  var rafId = 0;
 
-  function ensurePrefix(input) {
-    if (input.__vnPhone) return input.__vnPhonePfx;
-    input.__vnPhone = true;
-    input.setAttribute('inputmode', 'numeric');
-    input.setAttribute('autocomplete', 'tel');
-    var ph = input.getAttribute('placeholder') || '';
-    if (!ph || /^s[ốo]\s*đi[eê]?n\s*tho[ạa]i$/i.test(ph.trim()) || /điện thoại/i.test(ph)) {
-      input.setAttribute('placeholder', '0912 345 678');
-    }
-    var parent = input.parentElement;
-    if (!parent) return null;
-    var cs = window.getComputedStyle(parent);
-    if (cs.position === 'static') parent.style.position = 'relative';
-
-    var pfx = document.createElement('span');
-    pfx.className = 'vn-phone-cc';
-    pfx.textContent = PREFIX;
-    pfx.setAttribute('aria-hidden', 'true');
-    pfx.style.cssText = [
-      'position:absolute', 'display:flex', 'align-items:center',
-      'pointer-events:none', 'white-space:nowrap', 'z-index:3',
-      'font-family:inherit', 'font-size:inherit', 'line-height:normal',
-      'color:#475569',
-      // Vị trí mặc định: ô input gần như luôn là con đầu của .form-group nên
-      // (12, 0) đã đúng. place() sẽ chỉnh lại chính xác khi ô hiện ra.
-      // KHÔNG để trống left/top — nếu không prefix rơi về vị trí tĩnh (dưới ô input).
-      'left:12px', 'top:0'
-    ].join(';');
-    parent.appendChild(pfx);
-    input.__vnPhonePfx = pfx;
-
-    // Đệm NGAY, không chờ đo — đây là thứ chặn lỗi chữ đè chữ.
-    padAtLeast(input, FALLBACK_PAD);
-    return pfx;
+  function isTreeHidden(el) {
+    return !!(el.closest && el.closest('[hidden], .exit-popup:not(.is-open)'));
   }
 
-  function padAtLeast(input, need) {
-    var basePad = parseFloat(window.getComputedStyle(input).paddingLeft) || 0;
-    // Phải dùng !important: nhiều layout đặt padding cho ô nhập bằng !important
-    // (vd SalesPageLayout: `.mn-hero__form .form-input{padding:.7rem .9rem!important}`),
-    // inline thường sẽ THUA và chữ lại đè lên prefix. Inline !important thắng tất.
-    if (basePad < need) input.style.setProperty('padding-left', need + 'px', 'important');
-  }
-
-  function place(input) {
-    var pfx = input.__vnPhonePfx;
-    if (!pfx) return;
-    // chỉ định vị khi input đang hiển thị
-    if (input.offsetParent === null && input.offsetWidth === 0) return;
-    var left = input.offsetLeft;
-    var top = input.offsetTop;
-    var h = input.offsetHeight;
-    pfx.style.left = (left + 12) + 'px';
-    pfx.style.top = top + 'px';
-    pfx.style.height = h + 'px';
-    var w = pfx.offsetWidth;
-    // pad input để chữ người dùng gõ không đè lên prefix (chỉ tăng, không phá padding gốc nếu đã lớn hơn)
-    if (w) padAtLeast(input, w + 18);
-  }
-
-  function enhanceAll() {
-    var list = document.querySelectorAll(SEL);
+  function enhanceInputs(list) {
+    var visible = [];
     for (var i = 0; i < list.length; i++) {
       var input = list[i];
-      ensurePrefix(input);
-      place(input);
+      if (!input.__vnPhoneAttrs) {
+        input.__vnPhoneAttrs = true;
+        input.setAttribute('inputmode', 'numeric');
+        input.setAttribute('autocomplete', 'tel');
+        var ph = input.getAttribute('placeholder') || '';
+        if (!ph || /^s[ốo]\s*đi[eê]?n\s*tho[ạa]i$/i.test(ph.trim()) || /điện thoại/i.test(ph)) {
+          input.setAttribute('placeholder', '0912 345 678');
+        }
+      }
+      if (!isTreeHidden(input)) visible.push(input);
     }
+    if (!visible.length) return;
+
+    // Pha 1 (ĐỌC): kiểm tra trạng thái hiển thị + computedStyle của parent/input trước mọi thao tác GHI
+    var jobs = [];
+    for (var j = 0; j < visible.length; j++) {
+      var inp = visible[j];
+      var parent = inp.parentElement;
+      if (!parent) continue;
+      if (inp.offsetParent === null && inp.offsetWidth === 0) continue;
+      var needRel = !inp.__vnPhone && window.getComputedStyle(parent).position === 'static';
+      var basePad = parseFloat(window.getComputedStyle(inp).paddingLeft) || 0;
+      jobs.push({
+        input: inp,
+        parent: parent,
+        needCreate: !inp.__vnPhone,
+        needRel: needRel,
+        basePad: basePad,
+        left: inp.offsetLeft,
+        top: inp.offsetTop,
+        height: inp.offsetHeight
+      });
+    }
+    if (!jobs.length) return;
+
+    // Pha 2 (GHI): gắn prefix + đặt vị trí
+    var created = [];
+    for (var k = 0; k < jobs.length; k++) {
+      var job = jobs[k];
+      var pfx = job.input.__vnPhonePfx;
+      if (job.needCreate) {
+        job.input.__vnPhone = true;
+        if (job.needRel) job.parent.style.position = 'relative';
+        pfx = document.createElement('span');
+        pfx.className = 'vn-phone-cc';
+        pfx.textContent = PREFIX;
+        pfx.setAttribute('aria-hidden', 'true');
+        pfx.style.cssText =
+          'position:absolute;display:flex;align-items:center;pointer-events:none;' +
+          'white-space:nowrap;z-index:3;font-family:inherit;font-size:inherit;' +
+          'line-height:normal;color:#475569;left:' + (job.left + 12) + 'px;top:' +
+          job.top + 'px;height:' + job.height + 'px';
+        job.parent.appendChild(pfx);
+        job.input.__vnPhonePfx = pfx;
+        if (job.basePad < FALLBACK_PAD) {
+          job.input.style.setProperty('padding-left', FALLBACK_PAD + 'px', 'important');
+        }
+        created.push(job);
+      } else if (pfx) {
+        pfx.style.left = (job.left + 12) + 'px';
+        pfx.style.top = job.top + 'px';
+        pfx.style.height = job.height + 'px';
+      }
+    }
+
+    // Pha 3 (cân lại padding theo độ rộng thật ở frame tiếp theo, không reflow đồng bộ)
+    if (created.length && window.requestAnimationFrame) {
+      window.requestAnimationFrame(function () {
+        var widths = [];
+        for (var m = 0; m < created.length; m++) {
+          var p = created[m].input.__vnPhonePfx;
+          widths.push(p ? p.offsetWidth : 0);
+        }
+        for (var n = 0; n < created.length; n++) {
+          var need = widths[n] ? widths[n] + 18 : 0;
+          if (need > FALLBACK_PAD) {
+            created[n].input.style.setProperty('padding-left', need + 'px', 'important');
+          }
+        }
+      });
+    }
+  }
+
+  function scheduleEnhance() {
+    if (rafId) return;
+    var run = function () {
+      rafId = 0;
+      enhanceInputs(document.querySelectorAll(SEL));
+    };
+    if (window.requestAnimationFrame) rafId = window.requestAnimationFrame(run);
+    else rafId = setTimeout(run, 16);
   }
 
   function injectFormCss() {
@@ -90,49 +121,53 @@
     (document.head || document.documentElement).appendChild(l);
   }
 
-  // Nội dung động (form 2 bước hé lộ bước sau, modal, tab, accordion) có thể hiện ô
-  // điện thoại BẤT KỲ LÚC NÀO — sau khi loạt quét mở màn đã dừng. Theo dõi DOM để
-  // định vị lại, thay vì trông chờ đúng thời điểm.
   function watchDom() {
-    if (!window.MutationObserver) return;
+    if (!window.MutationObserver || !document.body) return;
     var pending = false;
     var mo = new MutationObserver(function (records) {
-      // Bỏ qua chính thay đổi do script này gây ra, tránh vòng lặp vô tận.
       var relevant = false;
       for (var i = 0; i < records.length; i++) {
-        var t = records[i].target;
+        var r = records[i];
+        var t = r.target;
         if (t && t.classList && t.classList.contains('vn-phone-cc')) continue;
-        if (t && t.__vnPhone && records[i].attributeName === 'style') continue;
-        relevant = true;
-        break;
+        if (t && t.__vnPhone && r.attributeName === 'style') continue;
+        if (r.type === 'attributes' && r.attributeName === 'hidden') { relevant = true; break; }
+        if (r.type === 'childList' && r.addedNodes && r.addedNodes.length) {
+          for (var j = 0; j < r.addedNodes.length; j++) {
+            var nd = r.addedNodes[j];
+            if (nd.nodeType === 1 && ((nd.matches && nd.matches(SEL)) || (nd.querySelector && nd.querySelector(SEL)))) {
+              relevant = true;
+              break;
+            }
+          }
+          if (relevant) break;
+        }
       }
       if (!relevant || pending) return;
       pending = true;
-      setTimeout(function () { pending = false; enhanceAll(); }, 50);
+      setTimeout(function () { pending = false; scheduleEnhance(); }, 40);
     });
     mo.observe(document.body, {
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ['style', 'class', 'hidden']
+      attributeFilter: ['hidden']
     });
   }
 
   function init() {
     injectFormCss();
-    enhanceAll();
+    scheduleEnhance();
     watchDom();
-    // form 2 bước hé lộ step sau → định vị lại khi click / focus / resize
     document.addEventListener('focusin', function (e) {
-      if (e.target && e.target.matches && e.target.matches(SEL)) { ensurePrefix(e.target); place(e.target); }
+      if (e.target && e.target.matches && e.target.matches(SEL)) enhanceInputs([e.target]);
     });
-    document.addEventListener('click', function () { setTimeout(enhanceAll, 60); }, true);
-    window.addEventListener('resize', function () {
-      var list = document.querySelectorAll(SEL);
-      for (var i = 0; i < list.length; i++) place(list[i]);
-    });
-    // quét lại vài lần cho nội dung động
-    var n = 0; var t = setInterval(function () { enhanceAll(); if (++n >= 6) clearInterval(t); }, 400);
+    document.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('form, [data-action]')) {
+        setTimeout(scheduleEnhance, 60);
+      }
+    }, true);
+    window.addEventListener('resize', scheduleEnhance, { passive: true });
   }
 
   if (document.readyState !== 'loading') init();

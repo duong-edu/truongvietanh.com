@@ -117,10 +117,12 @@
     '.goog-te-banner-frame,iframe.skiptranslate,body>.skiptranslate,#goog-gt-tt,.goog-te-balloon-frame,' +
       '.goog-tooltip,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,.VIpgJd-ZVi9od-aZ2wEe-OiiCO{display:none!important}' +
     '.goog-text-highlight,.VIpgJd-yAWNEb-VIpgJd-fmcmS-sn54Q{background:none!important;box-shadow:none!important}';
-  var the = document.createElement('style');
-  the.id = 'va-lang-css';
-  the.textContent = css;
-  document.head.appendChild(the);
+  if (!document.getElementById('va-lang-css')) {
+    var the = document.createElement('style');
+    the.id = 'va-lang-css';
+    the.textContent = css;
+    document.head.appendChild(the);
+  }
 
   /* ---- Dựng nút chọn ngôn ngữ vào mọi chỗ có data-va-lang ---- */
   var ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +

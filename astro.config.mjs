@@ -14,6 +14,11 @@ const BLOG_REDIRECTS = JSON.parse(
 export default defineConfig({
   site: 'https://truongvietanh.com',
   output: 'static',
+  // Nhúng trực tiếp CSS của từng trang vào HTML (~20 KB sau Brotli trên trang chủ) để triệt tiêu
+  // 4 vòng tải CSS chặn hiển thị (render-blocking) và lỗi redirect file tên có '@' (%40) trên mobile.
+  build: {
+    inlineStylesheets: 'always',
+  },
   // Chỉ khai báo dạng KHÔNG trailing slash — khai cả '/x' lẫn '/x/' tạo ra
   // 2 route trùng nhau (warning "route collision", sẽ thành hard error ở
   // Astro bản sau). Static host tự resolve '/x/' về cùng file /x/index.html.
@@ -83,7 +88,7 @@ export default defineConfig({
         'astro:config:setup': ({ injectScript }) => {
           injectScript(
             'head-inline',
-            "if(/(?:^|; )googtrans=/.test(document.cookie)||/[?&]lang=/.test(location.search)){var s=document.createElement('script');s.src='/js/va-lang.js';s.defer=true;document.head.appendChild(s)}",
+            "if(/(?:^|; )googtrans=/.test(document.cookie)||/[?&]lang=/.test(location.search)){var s=document.createElement('script');s.src='/js/va-lang.min.js?v=2';s.defer=true;document.head.appendChild(s)}",
           );
         },
       },

@@ -31,8 +31,10 @@ CRITICAL_PATHS=(
   # JS dùng chung của MỌI form lead — mất file này thì UTM/validate SĐT chết âm thầm,
   # trang vẫn 200 nên không cách nào phát hiện qua URL trang.
   "/js/va-utm.js"
+  "/js/va-lang.min.js"
   "/js/phone-vn.js"
   "/js/lead-form-2step.js"
+  "/js/lead-form-2step.min.js"
 )
 
 # Auto-discover top-level .astro pages → thêm vào danh sách check

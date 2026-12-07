@@ -6,10 +6,9 @@
  *    để mọi sự kiện `dataLayer.push(...)` (UTM, partial_capture, form_submit, web_vital)
  *    đều được ghi nhận đầy đủ theo đúng thứ tự thời gian từ mili-giây 0.
  * 2. Hoãn việc tải file ngoài `gtm.js` (~826 KB JS) cho tới:
- *    - Ngay lập tức (0ms) khi người dùng chạm/cuộn/nhấp/gõ phím lần đầu, HOẶC
- *    - 800ms sau sự kiện `window.load` (khi CSS + ảnh Hero đã vẽ xong, thanh tải trình duyệt
- *      di động đã tắt), HOẶC
- *    - Tối đa 2.500ms kể từ lúc mở trang (phòng mạng 3G yếu vẫn bắn page_view đầy đủ).
+ *    - Ngay lập tức (0ms) khi người dùng có tương tác đầu tiên (chạm/di chuột/cuộn/nhấp/gõ phím), HOẶC
+ *    - 6.500ms sau sự kiện `window.load` (khi toàn bộ trang đã vẽ & ổn định hoàn toàn,
+ *      nhưng khách đọc thụ động vẫn bắn đủ page_view).
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -27,5 +26,5 @@ export const vaUtmFallbackJs = `if(!window.__vaUTM){${vaUtmInlineJs}}`;
 
 export function gtmHeadScript(containerIds: string[] = ['GTM-TMPPWX29']): string {
   const idsJson = JSON.stringify(containerIds);
-  return `(function(w,d,ids){w.dataLayer=w.dataLayer||[];var t=new Date().getTime();for(var k=0;k<ids.length;k++){w.dataLayer.push({'gtm.start':t,event:'gtm.js'});}var loaded=false;function load(){if(loaded)return;loaded=true;evs.forEach(function(e){w.removeEventListener(e,load,opts);});for(var i=0;i<ids.length;i++){var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+ids[i];d.head.appendChild(s);}}var evs=['pointerdown','touchstart','keydown','scroll','focusin'];var opts={passive:true,capture:true};evs.forEach(function(e){w.addEventListener(e,load,opts);});if(d.readyState==='complete'){setTimeout(load,800);}else{w.addEventListener('load',function(){setTimeout(load,800);},{once:true});setTimeout(load,2500);}})(window,document,${idsJson});`;
+  return `(function(w,d,ids){w.dataLayer=w.dataLayer||[];var t=new Date().getTime();for(var k=0;k<ids.length;k++){w.dataLayer.push({'gtm.start':t,event:'gtm.js'});}var loaded=false,tm;function load(){if(loaded)return;loaded=true;if(tm)clearTimeout(tm);evs.forEach(function(e){w.removeEventListener(e,load,opts);});for(var i=0;i<ids.length;i++){var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+ids[i];d.head.appendChild(s);}}var evs=['pointerdown','touchstart','mousemove','keydown','scroll','wheel','focusin'];var opts={passive:true,capture:true};evs.forEach(function(e){w.addEventListener(e,load,opts);});function arm(){tm=setTimeout(load,6500);}if(d.readyState==='complete'){arm();}else{w.addEventListener('load',arm,{once:true});}})(window,document,${idsJson});`;
 }

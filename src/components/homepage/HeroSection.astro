@@ -1,6 +1,10 @@
 ---
 ---
 <section class="wp-hero wp-hero--split">
+  <picture class="wp-hero__bg-wrap" aria-hidden="true">
+    <source media="(max-width: 768px)" srcset="/hero-bg-home-mobile.webp" width="720" height="405" />
+    <img src="/hero-bg-home.webp" alt="" class="wp-hero__bg" width="1920" height="1080" fetchpriority="high" decoding="sync" />
+  </picture>
   <div class="wp-hero__overlay"></div>
   <div class="wp-container wp-hero__inner">
     <div class="wp-hero__left">
@@ -36,7 +40,7 @@
 <style>
   .wp-hero {
     position: relative;
-    background: url('/hero-bg-home.webp') center/cover no-repeat, #26275D;
+    background: #26275D;
     min-height: 520px;
     display: flex;
     align-items: center;
@@ -45,14 +49,29 @@
     padding: 3rem 1.5rem;
     overflow: hidden;
   }
+  .wp-hero__bg-wrap,
+  .wp-hero__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .wp-hero__bg {
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
   .wp-hero__overlay {
     position: absolute;
     inset: 0;
     background: rgba(38, 39, 93, 0.62);
     pointer-events: none;
+    z-index: 1;
   }
   .wp-hero__title {
-    font-family: "Montserrat", "Be Vietnam Pro", sans-serif;
+    font-family: "Montserrat", "Montserrat Fallback", "Inter", "Inter Fallback", sans-serif;
     font-size: clamp(1.9rem, 4vw, 2.9rem);
     font-weight: 800;
     color: #ffffff;
@@ -61,7 +80,7 @@
     text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
   }
   .wp-hero__subtitle {
-    font-family: "Montserrat", "Be Vietnam Pro", sans-serif;
+    font-family: "Montserrat", "Montserrat Fallback", "Inter", "Inter Fallback", sans-serif;
     font-size: clamp(1.1rem, 2.5vw, 1.6rem);
     font-weight: 600;
     color: #f9dd0e;
@@ -140,7 +159,7 @@
   .wp-hero__eyebrow { font-size: 0.95rem; font-weight: 600; color: rgba(255,255,255,0.75); letter-spacing: 0.02em; margin: 0; }
 
   /* Split layout */
-  .wp-hero--split { min-height: 620px; align-items: center; padding: 0; background-size: 100% auto; background-position: center; }
+  .wp-hero--split { min-height: 620px; align-items: center; padding: 0; }
   .wp-hero__inner {
     display: flex;
     justify-content: center;
@@ -149,7 +168,7 @@
     max-width: 1200px;
     margin: 0 auto;
     position: relative;
-    z-index: 1;
+    z-index: 2;
   }
   .wp-hero__left {
     display: flex;
@@ -161,11 +180,8 @@
   }
 
   @media (max-width: 1024px) {
-    .wp-hero--split { min-height: 480px; background-size: cover; }
+    .wp-hero--split { min-height: 480px; }
     .wp-hero__inner { padding: 2.5rem 1.5rem; }
-  }
-  @media (max-width: 768px) {
-    .wp-hero { background-image: url('/hero-bg-home-mobile.webp'); }
   }
   @media (max-width: 640px) {
     .wp-hero { min-height: 420px; padding: 2rem 1rem; }
