@@ -90,7 +90,8 @@ Dựng 01/10/2026. 8 ngôn ngữ: Việt (gốc), Anh, Hàn, Nhật, Trung, Phá
 **Nội dung gốc vẫn chỉ viết bằng tiếng Việt** — 7 ngôn ngữ kia do Google Translate dịch ngay
 trên trình duyệt người xem. Toàn bộ nằm ở một file: `public/js/va-lang.js`.
 
-- **Nút chọn ngôn ngữ**: đặt `<div data-va-lang></div>` + `<script src="/js/va-lang.js" is:inline defer></script>`.
+- **Nút chọn ngôn ngữ**: đặt `<div data-va-lang></div>` + `<script src="/js/va-lang.min.js?v=3" is:inline defer></script>`
+  (bản đọc/sửa là `public/js/va-lang.js`; mỗi khi sửa `va-lang.js` hoặc `lead-form-2step.js`, nhớ tạo lại file `.min.js` và tăng `?v=N` vì `/js/*` cache 30 ngày).
   Đã có sẵn trong `HeaderBase.astro` và `SiteHeader.astro`. Landing page không có header thì
   không có nút, nhưng vẫn tự dịch theo lựa chọn của khách (integration `va-lang` trong
   `astro.config.mjs` nạp script khi có cookie `googtrans`).
@@ -127,10 +128,16 @@ chặn băng thông đầu trang và dùng ảnh PNG 2,5 MB trên landing page.
      (Chạy tuần tự: Unit test Vitest → Build Astro → `scripts/verify-build.mjs` → Playwright E2E Chromium tại `tests/e2e/critical-pages.spec.ts`).
    - **Cẩn thận thẻ HTML trong bảng Astro (`<table>`)**: viết biểu thức `{...}` lẫn thẻ `<strong>` thiếu đóng mở sẽ làm trình biên dịch sinh thẻ `<strong>` thừa khiến cả nửa dưới trang bị in đậm (đã xảy ra trên `/hoc-phi` ngày 29/11/2026).
 
-3. **Giữ tốc độ tải Mobile dưới 2 giây (FCP/LCP < 2s):**
-   - **KHÔNG** đặt `opacity: 0` cho `body` hay cho phần tử Hero màn hình đầu tiên (`.wp-hero`, `.gi-hero`, `.aio-answer`). Hiệu ứng `.reveal` chỉ áp dụng cho phần tử nằm dưới màn hình đầu.
-   - **KHÔNG** nhúng trực tiếp snippet `<script>` tải `googletagmanager.com/gtm.js` chặn băng thông đầu `<head>`. Mọi layout/trang mới dùng helper `gtmHeadScript(...)` từ `src/lib/gtm-loader.ts` (khởi tạo đồng bộ `window.dataLayer` + `'gtm.start'` ở mili-giây 0, hoãn tải file `gtm.js` sang sau khi vẽ xong màn hình đầu hoặc ngay khi người dùng chạm màn hình).
-   - **KHÔNG** dùng ảnh `.png`/`.jpg` nặng > 300 KB cho Hero/Mockup. Bắt buộc xuất `.webp` (< 180 KB) hoặc đặt ảnh trong `public/mockup-*.png` rồi chạy `npm run optimize:mockups` để sinh bản `.webp` tự động.
+3. **Giữ tốc độ tải Mobile dưới 2 giây (PageSpeed Mobile 95–99, 4G LCP < 1,5s):**
+   - **KHÔNG** đặt `opacity: 0` cho `body` hay cho phần tử Hero màn hình đầu tiên (`.wp-hero`, `.gi-hero`, `.aio-answer`). Hiệu ứng `.reveal` chỉ dùng `IntersectionObserver` thuần (CẤM gọi `getBoundingClientRect()` gây forced reflow phá `content-visibility: auto`).
+   - **KHÔNG** tắt `build.inlineStylesheets: 'always'` trong `astro.config.mjs`, **KHÔNG** thêm lại link Google Fonts ngoài vào `BaseLayout.astro` (font `Inter`/`Montserrat` đã tự phục vụ từ `public/fonts/*.woff2`).
+   - **KHÔNG** nhúng trực tiếp snippet `<script>` tải `googletagmanager.com/gtm.js` chặn băng thông đầu `<head>`. Mọi layout/trang mới dùng helper `gtmHeadScript(...)` từ `src/lib/gtm-loader.ts` (khởi tạo đồng bộ `window.dataLayer` + `'gtm.start'` ở mili-giây 0, nhường `rAF + 50ms` sau tương tác đầu để giữ INP xanh và giãn 2 container GTM cách nhau 400ms).
+   - **KHÔNG** dùng ảnh `.png`/`.jpg` nặng > 300 KB cho Hero/Mockup. Bắt buộc xuất `.webp` (< 180 KB) hoặc đặt ảnh trong `public/mockup-*.png` rồi chạy `npm run optimize:mockups` để sinh bản `.webp` tự động. Ảnh nền Hero mobile trang chủ (`public/hero-bg-home-mobile.webp`, ~5,3 KB) được nhúng inline trực tiếp trong `HeroSection.astro`.
+   - **Khi sửa `public/js/va-lang.js`, `public/js/lead-form-2step.js` hoặc `public/js/phone-vn.js`:** `/js/*` đang cache 30 ngày (`public/_headers`), nên phải tạo lại file `.min.js` tương ứng (với `va-lang` / `lead-form-2step`) và tăng tham số `?v=N` ở thẻ `<script>`.
+   - **KHÔNG** nâng `Cache-Control` của HTML vượt `s-maxage=30` (vẫn còn 108 trang con dùng `/_astro/*.js` theo hash).
 
 4. **KHÔNG thêm lại route `hoc.truongvietanh.com/*` vào `wrangler.jsonc`:**
    - `hoc.truongvietanh.com` đã tách thành ứng dụng riêng (04/12/2026). Thêm lại sẽ chiếm route của app đó.
+
+5. **Tài liệu bàn giao & Prompt mẫu cho dev/AI Agent mới:**
+   - Xem trọn bộ tại [`docs/BAN-GIAO-DEV-VA-AGENT-2026-12.md`](./docs/BAN-GIAO-DEV-VA-AGENT-2026-12.md) và [`AGENTS.md`](./AGENTS.md).
