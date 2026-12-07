@@ -9,7 +9,8 @@ on:
 jobs:
   test:
     name: Tests + Build
-    runs-on: ubuntu-latest
+    # Chốt ubuntu-24.04 vì Playwright 1.59.1 chưa hỗ trợ cài OS deps trên ubuntu-26.04 (ubuntu-latest)
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
