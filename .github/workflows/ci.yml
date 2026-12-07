@@ -32,11 +32,8 @@ jobs:
           DIRECTUS_URL: https://cms.truongvietanh.com
           DIRECTUS_READ_TOKEN: placeholder
 
-      - name: Verify v2 demo page built
-        run: |
-          test -f dist/v2/demo/index.html || (echo "v2 demo missing" && exit 1)
-          grep -q "b-hero-squeeze" dist/v2/demo/index.html || (echo "v2 blocks not rendered" && exit 1)
-          echo "✓ /v2/demo rendered with blocks"
+      - name: Verify built pages & CI contracts
+        run: node scripts/verify-build.mjs
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium

@@ -24,11 +24,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run unit tests
+        run: npm test
+
       - name: Build Astro site
         run: npm run build
         env:
           PUBLIC_DIRECTUS_URL: ${{ secrets.PUBLIC_DIRECTUS_URL }}
           DIRECTUS_TOKEN: ${{ secrets.DIRECTUS_TOKEN }}
+
+      - name: Verify built output before deploy
+        run: node scripts/verify-build.mjs
 
       - name: Deploy to Cloudflare Workers (1st try)
         uses: cloudflare/wrangler-action@v3

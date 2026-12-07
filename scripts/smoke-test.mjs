@@ -64,18 +64,22 @@ await check('GET /404 returns 404', async () => {
 });
 
 // ============================================================
-// 2. V2 demo renders
+// 2. Pillar & lead-capture architecture (/hoc-phi + va-utm.js)
 // ============================================================
-console.log('\n2. V2 architecture');
-await check('GET /v2/demo renders with blocks', async () => {
-  const r = await fetchWithTimeout(`${BASE}/v2/demo`);
+console.log('\n2. Pillar pages & UTM capture');
+await check('GET /hoc-phi renders tuition table, FAQ & lead form', async () => {
+  const r = await fetchWithTimeout(`${BASE}/hoc-phi`);
   expectStatus(r, 200);
   const html = await r.text();
-  expectContains(html, 'b-hero-squeeze');
-  expectContains(html, 'b-trust-bar');
-  expectContains(html, 'b-cards');
-  expectContains(html, 'b-testimonial-grid');
-  expectContains(html, 'b-faq');
+  expectContains(html, 'Học phí');
+  expectContains(html, 'gi-faq-item');
+  expectContains(html, 'FAQPage');
+  expectContains(html, 'lead-form');
+});
+await check('GET /js/va-utm.js serves shared UTM collector', async () => {
+  const r = await fetchWithTimeout(`${BASE}/js/va-utm.js`);
+  expectStatus(r, 200);
+  expectContains(await r.text(), '__vaUTM');
 });
 
 // ============================================================
