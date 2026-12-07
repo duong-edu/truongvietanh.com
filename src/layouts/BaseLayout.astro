@@ -44,6 +44,8 @@ type Props = {
   stripUrlPii?: boolean | string[];
   /* Ảnh LCP riêng của từng trang cần preload ngay trong <head> (vd '/hero-bg-home.webp'). */
   preloadImage?: string;
+  /* Media query cho preloadImage (vd '(min-width: 769px)' khi bản mobile đã nhúng inline). */
+  preloadImageMedia?: string;
   /* Bản ảnh LCP nhẹ cho mobile (<=768px) để điện thoại không phải tải ảnh desktop 1920px. */
   preloadImageMobile?: string;
 };
@@ -63,6 +65,7 @@ const {
   structuredData,
   stripUrlPii,
   preloadImage,
+  preloadImageMedia,
   preloadImageMobile,
 } = Astro.props;
 
@@ -95,7 +98,7 @@ const schemaPayload = structuredData
     <link rel="alternate" type="application/rss+xml" title="Blog Trường Việt Anh" href="/rss.xml" />
     <link rel="dns-prefetch" href="https://media.truongvietanh.com" />
     {preloadImageMobile && <link rel="preload" as="image" href={preloadImageMobile} media="(max-width: 768px)" fetchpriority="high" />}
-    {preloadImage && <link rel="preload" as="image" href={preloadImage} media={preloadImageMobile ? '(min-width: 769px)' : undefined} fetchpriority="high" />}
+    {preloadImage && <link rel="preload" as="image" href={preloadImage} media={preloadImageMedia || (preloadImageMobile ? '(min-width: 769px)' : undefined)} fetchpriority="high" />}
     <meta name="view-transition" content="same-origin" />
     <style is:inline>
       @font-face{font-family:'Inter Fallback';src:local('Arial'),local('Roboto'),local('Segoe UI');ascent-override:90.2%;descent-override:22.48%;line-gap-override:0%;size-adjust:107.4%}
