@@ -65,7 +65,7 @@ select,
 textarea,
 label,
 span:not([class*="icon"]):not([class*="badge"]):not([class*="dot"]){
-  font-family: 'Inter', 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
+  font-family: 'Inter', 'Inter Fallback', 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
 }body{
   font-size: 1rem; /* 16px minimum */
   color: #1a2236; /* darker text for contrast */
@@ -73,7 +73,7 @@ span:not([class*="icon"]):not([class*="badge"]):not([class*="dot"]){
   font-size: 1rem; /* 16px minimum for all content */
   line-height: 1.65;
 }p, li{ color: #1f2937; }h1, h2, h3, h4, h5, h6{
-  font-family: 'Inter', 'Be Vietnam Pro', system-ui, sans-serif !important;
+  font-family: 'Inter', 'Inter Fallback', 'Be Vietnam Pro', system-ui, sans-serif !important;
   color: #0f172a;
   letter-spacing: -0.01em;
 }/* 24px minimum for all headings */
@@ -1032,12 +1032,18 @@ h4{
   position: relative;
   background-color: #18193a;
   background-image: linear-gradient(160deg, rgba(24,25,58,0.62) 0%, rgba(38,39,93,0.50) 50%, rgba(16,16,36,0.68) 100%),
-    url('https://media.truongvietanh.com/images/Block%20Hero%20_%20BG%20-%20website/banner-chinh.jpg');
+    url('/hero-banner-chinh.webp');
   background-position: center, center;
   background-size: cover, contain;
   background-repeat: no-repeat;
   color: #fff; padding: 3.5rem 0 2.75rem;
   overflow: hidden;
+}
+@media (max-width: 768px) {
+  .gi-hero {
+    background-image: linear-gradient(160deg, rgba(24,25,58,0.62) 0%, rgba(38,39,93,0.50) 50%, rgba(16,16,36,0.68) 100%),
+      url('/hero-banner-chinh-mobile.webp');
+  }
 }.gi-hero::before{
   content: '';
   position: absolute; top: -50%; right: -20%; width: 500px; height: 500px;
@@ -1485,9 +1491,21 @@ a.gi-level-link, .gi-level-link{
   margin: 0 auto;
 }/* ===================== PAGE-SPECIFIC POLISH ===================== */
 
-/* Homepage hero enhancement */
+/* Homepage hero enhancement & below-the-fold layout isolation (mobile < 2s) */
 .site-shell--home .wp-hero{
   min-height: 560px;
+}
+.site-shell--home .page-flow > section,
+.site-shell--home .page-flow > div,
+footer.site-footer{
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+[data-va-lang]{
+  display: inline-flex;
+  align-items: center;
+  min-width: 68px;
+  min-height: 30px;
 }/* Pillar pages - improved gi-section inner spacing */
 .gi-section > p:last-child{
   margin-bottom: 0;

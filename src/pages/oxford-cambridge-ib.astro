@@ -16,7 +16,10 @@
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preload" as="image" href="/mockup-oxford-cambridge-ib.webp" fetchpriority="high" />
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,700;0,800;0,900;1,900&family=Inter:wght@400;500;600;700&display=swap" /></noscript>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -164,7 +167,7 @@ body{
 @media(max-width:400px){.h1{font-size:1.08rem}}
 </style>
   <!-- Google Tag Manager (container chính GTM-TMPPWX29) -->
-  <script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-TMPPWX29');</script>
+  <script is:inline>(function(w,d,ids){w.dataLayer=w.dataLayer||[];var t=new Date().getTime();for(var k=0;k<ids.length;k++){w.dataLayer.push({'gtm.start':t,event:'gtm.js'});}var loaded=false;function load(){if(loaded)return;loaded=true;evs.forEach(function(e){w.removeEventListener(e,load,opts);});for(var i=0;i<ids.length;i++){var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+ids[i];d.head.appendChild(s);}}var evs=['pointerdown','touchstart','keydown','scroll','focusin'];var opts={passive:true,capture:true};evs.forEach(function(e){w.addEventListener(e,load,opts);});if(d.readyState==='complete'){setTimeout(load,800);}else{w.addEventListener('load',function(){setTimeout(load,800);},{once:true});setTimeout(load,2500);}})(window,document,["GTM-TMPPWX29"]);</script>
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TMPPWX29" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
@@ -255,10 +258,10 @@ body{
       <div class="m-card">
         <div class="m-shine"></div>
         <span class="m-badge-yr">2026</span>
-        <img src="/mockup-oxford-cambridge-ib.png"
+        <img src="/mockup-oxford-cambridge-ib.webp"
              alt="So Sánh Oxford vs Cambridge vs IB — Phụ Huynh Việt Nam Nên Chọn Gì"
              class="mimg"
-             onerror="this.style.opacity='.15'" loading="eager" />
+             onerror="this.style.opacity='.15'" loading="eager" fetchpriority="high" />
       </div>
       <div class="m-arrow">
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -354,7 +357,7 @@ body{
   </div>
 </div>
 
-<script src="/js/va-utm.js" is:inline></script>
+<script src="/js/va-utm.js" is:inline defer></script>
 <script>
 // @ts-nocheck
 
