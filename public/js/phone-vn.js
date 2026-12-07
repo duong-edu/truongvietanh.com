@@ -160,13 +160,13 @@
     scheduleEnhance();
     watchDom();
     document.addEventListener('focusin', function (e) {
-      if (e.target && e.target.matches && e.target.matches(SEL)) enhanceInputs([e.target]);
-    });
+      if (e.target && e.target.matches && e.target.matches(SEL)) scheduleEnhance();
+    }, { passive: true });
     document.addEventListener('click', function (e) {
       if (e.target && e.target.closest && e.target.closest('form, [data-action]')) {
         setTimeout(scheduleEnhance, 60);
       }
-    }, true);
+    }, { capture: true, passive: true });
     window.addEventListener('resize', scheduleEnhance, { passive: true });
   }
 

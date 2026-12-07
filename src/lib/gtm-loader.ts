@@ -6,7 +6,8 @@
  *    để mọi sự kiện `dataLayer.push(...)` (UTM, partial_capture, form_submit, web_vital)
  *    đều được ghi nhận đầy đủ theo đúng thứ tự thời gian từ mili-giây 0.
  * 2. Hoãn việc tải file ngoài `gtm.js` (~826 KB JS) cho tới:
- *    - Ngay lập tức (0ms) khi người dùng có tương tác đầu tiên (chạm/di chuột/cuộn/nhấp/gõ phím), HOẶC
+ *    - Sau nhịp vẽ phản hồi (rAF + 50ms) khi người dùng có tương tác đầu tiên (chạm/di chuột/cuộn/nhấp/gõ phím)
+ *      để không bao giờ làm chậm INP của cú chạm đầu tiên, và nạp lần lượt từng container cách nhau 400ms, HOẶC
  *    - 6.500ms sau sự kiện `window.load` (khi toàn bộ trang đã vẽ & ổn định hoàn toàn,
  *      nhưng khách đọc thụ động vẫn bắn đủ page_view).
  */
@@ -26,5 +27,5 @@ export const vaUtmFallbackJs = `if(!window.__vaUTM){${vaUtmInlineJs}}`;
 
 export function gtmHeadScript(containerIds: string[] = ['GTM-TMPPWX29']): string {
   const idsJson = JSON.stringify(containerIds);
-  return `(function(w,d,ids){w.dataLayer=w.dataLayer||[];var t=new Date().getTime();for(var k=0;k<ids.length;k++){w.dataLayer.push({'gtm.start':t,event:'gtm.js'});}var loaded=false,tm;function load(){if(loaded)return;loaded=true;if(tm)clearTimeout(tm);evs.forEach(function(e){w.removeEventListener(e,load,opts);});for(var i=0;i<ids.length;i++){var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+ids[i];d.head.appendChild(s);}}var evs=['pointerdown','touchstart','mousemove','keydown','scroll','wheel','focusin'];var opts={passive:true,capture:true};evs.forEach(function(e){w.addEventListener(e,load,opts);});function arm(){tm=setTimeout(load,6500);}if(d.readyState==='complete'){arm();}else{w.addEventListener('load',arm,{once:true});}})(window,document,${idsJson});`;
+  return `(function(w,d,ids){w.dataLayer=w.dataLayer||[];var t=new Date().getTime();for(var k=0;k<ids.length;k++){w.dataLayer.push({'gtm.start':t,event:'gtm.js'});}var loaded=false,tm;function inject(i){if(i>=ids.length)return;var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+ids[i];d.head.appendChild(s);if(i+1<ids.length)setTimeout(function(){inject(i+1);},400);}function load(fromUi){if(loaded)return;loaded=true;if(tm)clearTimeout(tm);evs.forEach(function(e){w.removeEventListener(e,onUi,opts);});if(fromUi&&w.requestAnimationFrame){w.requestAnimationFrame(function(){setTimeout(function(){inject(0);},50);});}else{inject(0);}}function onUi(){load(true);}var evs=['pointerdown','touchstart','mousemove','keydown','scroll','wheel','focusin'];var opts={passive:true,capture:true};evs.forEach(function(e){w.addEventListener(e,onUi,opts);});function arm(){tm=setTimeout(function(){load(false);},6500);}if(d.readyState==='complete'){arm();}else{w.addEventListener('load',arm,{once:true});}})(window,document,${idsJson});`;
 }

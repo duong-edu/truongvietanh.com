@@ -88,7 +88,7 @@ export default defineConfig({
         'astro:config:setup': ({ injectScript }) => {
           injectScript(
             'head-inline',
-            "if(/(?:^|; )googtrans=/.test(document.cookie)||/[?&]lang=/.test(location.search)){var s=document.createElement('script');s.src='/js/va-lang.min.js?v=2';s.defer=true;document.head.appendChild(s)}",
+            "if(/(?:^|; )googtrans=/.test(document.cookie)||/[?&]lang=/.test(location.search)){var s=document.createElement('script');s.src='/js/va-lang.min.js?v=3';s.defer=true;document.head.appendChild(s)}",
           );
         },
       },
