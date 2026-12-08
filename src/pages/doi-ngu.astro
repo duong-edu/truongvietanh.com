@@ -78,7 +78,7 @@ const breadcrumbLd = {
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://truongvietanh.com' },
     { '@type': 'ListItem', position: 2, name: 'Giới thiệu', item: 'https://truongvietanh.com/gioi-thieu' },
-    { '@type': 'ListItem', position: 3, name: 'Ban lãnh đạo & đội ngũ', item: 'https://truongvietanh.com/giao-vien' },
+    { '@type': 'ListItem', position: 3, name: 'Ban lãnh đạo & đội ngũ', item: 'https://truongvietanh.com/doi-ngu' },
   ],
 };
 
@@ -88,7 +88,7 @@ const structuredData = [
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
     name: 'Ban Lãnh Đạo & đội ngũ – Trường Việt Anh',
-    url: 'https://truongvietanh.com/giao-vien',
+    url: 'https://truongvietanh.com/doi-ngu',
     mainEntity: {
       '@type': 'EducationalOrganization',
       name: 'Trường Việt Anh',
@@ -106,7 +106,7 @@ function initials(name: string): string {
 <BaseLayout
   title="Ban Lãnh Đạo & Đội Ngũ – Trường Việt Anh"
   description="Ban lãnh đạo, giáo viên (chủ nhiệm, bộ môn, bản ngữ), đội ngũ tư vấn và các phòng ban của Trường Việt Anh."
-  canonical="https://truongvietanh.com/giao-vien"
+  canonical="https://truongvietanh.com/doi-ngu"
   ogImage="https://media.truongvietanh.com/images/thuyet-trinh-09.webp"
   structuredData={structuredData}
 >
@@ -158,27 +158,25 @@ function initials(name: string): string {
                   type="button"
                 >
                   <span class="gv-tab__icon" aria-hidden="true">
-                    {tab.icon === 'neural' ? (
-                      <svg class="gv-tab__svg" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.72">
-                          <line x1="4.5" y1="7.5" x2="12" y2="4.5" />
-                          <line x1="4.5" y1="7.5" x2="12" y2="12" />
-                          <line x1="4.5" y1="16.5" x2="12" y2="12" />
-                          <line x1="4.5" y1="16.5" x2="12" y2="19.5" />
-                          <line x1="12" y1="4.5" x2="19.5" y2="7.5" />
-                          <line x1="12" y1="12" x2="19.5" y2="7.5" />
-                          <line x1="12" y1="12" x2="19.5" y2="16.5" />
-                          <line x1="12" y1="19.5" x2="19.5" y2="16.5" />
-                        </g>
-                        <g fill="currentColor">
-                          <circle cx="4.5" cy="7.5" r="2.2" />
-                          <circle cx="4.5" cy="16.5" r="2.2" />
-                          <circle cx="12" cy="4.5" r="2.2" />
-                          <circle cx="12" cy="12" r="2.4" />
-                          <circle cx="12" cy="19.5" r="2.2" />
-                          <circle cx="19.5" cy="7.5" r="2.2" />
-                          <circle cx="19.5" cy="16.5" r="2.2" />
-                        </g>
+                    {tab.icon === 'ai-core' ? (
+                      <svg class="gv-tab__svg" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="vaAiOrbit" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#4f46e5" />
+                            <stop offset="100%" stop-color="#06b6d4" />
+                          </linearGradient>
+                          <linearGradient id="vaAiCore" x1="7" y1="6" x2="17" y2="18" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#26275D" />
+                            <stop offset="55%" stop-color="#4f46e5" />
+                            <stop offset="100%" stop-color="#06b6d4" />
+                          </linearGradient>
+                        </defs>
+                        <ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(-34 12 12)" stroke="url(#vaAiOrbit)" stroke-width="1.5" />
+                        <ellipse cx="12" cy="12" rx="10" ry="4.4" transform="rotate(34 12 12)" stroke="url(#vaAiOrbit)" stroke-width="1.5" stroke-opacity="0.78" />
+                        <path d="M12 5.4L13.75 10.25L18.6 12L13.75 13.75L12 18.6L10.25 13.75L5.4 12L10.25 10.25L12 5.4Z" fill="url(#vaAiCore)" />
+                        <circle cx="12" cy="12" r="1.55" fill="#f9dd0e" />
+                        <circle cx="19.3" cy="6.6" r="1.35" fill="#06b6d4" />
+                        <circle cx="4.7" cy="17.4" r="1.15" fill="#4f46e5" />
                       </svg>
                     ) : tab.icon}
                   </span>
@@ -524,9 +522,15 @@ function initials(name: string): string {
       }, true);
     }
 
-    // Mo dung tab khi vao bang /giao-vien#tu-van
+    // Mo dung tab khi vao bang /doi-ngu#tu-van hoac /doi-ngu#ai
     function tuHash(tuCuon) {
-      const h = (window.location.hash || '').replace('#', '');
+      let h = (window.location.hash || '').replace('#', '');
+      if (h === 'phong-ai') {
+        h = 'ai';
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', '#ai');
+        }
+      }
       if (h && ids().indexOf(h) !== -1) return activate(h, tuCuon);
       return false;
     }

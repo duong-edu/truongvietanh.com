@@ -1,6 +1,6 @@
-// BAN LÃNH ĐẠO + CÁC PHÒNG BAN — dữ liệu dùng chung cho trang /giao-vien (thẻ tab "Ban Lãnh Đạo" và các thẻ phòng ban).
-// Trang /ban-lanh-dao cũ đã gộp vào /giao-vien (09/11/2026, theo yêu cầu của Văn); mảng banLanhDao dưới đây chép nguyên
-// từ bghMembers của trang đó. Sửa tên/chức danh/ảnh ở ĐÂY, đừng sửa trong giao-vien.astro.
+// BAN LÃNH ĐẠO + CÁC PHÒNG BAN — dữ liệu dùng chung cho trang /doi-ngu (thẻ tab "Ban Lãnh Đạo" và các thẻ phòng ban).
+// Trang /ban-lanh-dao cũ đã gộp vào /doi-ngu (09/11/2026, đổi URL từ /giao-vien ngày 08/12/2026); mảng banLanhDao dưới đây chép nguyên
+// từ bghMembers của trang đó. Sửa tên/chức danh/ảnh ở ĐÂY, đừng sửa trong doi-ngu.astro.
 export const banLanhDao = [
   {
     name: 'Nguyễn Mạnh Dương',
@@ -83,9 +83,9 @@ export const banLanhDaoSchema = [
   { name: 'Nguyễn Duy Khải', jobTitle: 'Regional Manager' },
 ];
 
-// ── CÁC PHÒNG BAN (thẻ tab trên /giao-vien) — dựng 09/11/2026 ─────────────────
+// ── CÁC PHÒNG BAN (thẻ tab trên /doi-ngu) — dựng 09/11/2026 ─────────────────
 // Anh Dương giao (file đối chiếu TT09, mục 8.1a): Marketing, SO, FI, MERDI, HR&OP. SO = "Đội Ngũ Tư Vấn (SO)" đã có
-// thẻ riêng ở /giao-vien nên KHÔNG lặp lại ở đây.
+// thẻ riêng ở /doi-ngu nên KHÔNG lặp lại ở đây.
 // KHUNG ĐỂ SẴN: Văn bổ sung ảnh + thông tin sau.
 //   - Thêm người: nhét một dòng vào `thanhVien` ({ name, title, photo }). photo để '' thì trang hiện chữ cái đầu.
 //   - Thêm ảnh: bỏ file vào public/ (vd /nguyen-kim-hung-tien.jpg, ảnh dọc 3:4) rồi điền `photo`.
@@ -181,10 +181,10 @@ export const phongBan: PhongBan[] = [
     choTrong: 0,
   },
   {
-    id: 'phong-ai',
-    tab: 'Phòng AI',
-    icon: 'neural',
-    moTa: 'Phòng AI nghiên cứu, triển khai và đào tạo ứng dụng trí tuệ nhân tạo trong giảng dạy và vận hành hệ thống Trường Việt Anh.',
+    id: 'ai',
+    tab: 'AI',
+    icon: 'ai-core',
+    moTa: 'Đội ngũ AI nghiên cứu, triển khai và đào tạo ứng dụng trí tuệ nhân tạo trong giảng dạy và vận hành hệ thống Trường Việt Anh.',
     thanhVien: [
       { name: 'Nguyễn Phi Hùng', title: 'AI Transformation Specialist', photo: '/nguyen-phi-hung.webp' },
       { name: 'Phạm Ngọc Sơn', title: 'AI Transformation Specialist', photo: '/pham-ngoc-son.webp' },

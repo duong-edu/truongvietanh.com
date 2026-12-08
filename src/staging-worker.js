@@ -240,8 +240,12 @@ export default {
       '/tuyen-sinh/thcs/phu-huynh-noi-gi': '/trung-hoc-co-so/',
       '/tuyen-sinh/thcs/cam-on': '/trung-hoc-co-so/',
       '/tuyen-sinh/thcs/hoc-phi': '/hoc-phi/',
-      // 09/11/2026 — gop /ban-lanh-dao vao /giao-vien (the tab dau tien la Ban Lanh Dao)
-      '/ban-lanh-dao': '/giao-vien/',
+      // 09/11/2026 — gop /ban-lanh-dao vao /doi-ngu (doi tu /giao-vien ngay 08/12/2026)
+      '/ban-lanh-dao': '/doi-ngu/',
+      // 08/12/2026 — doi /giao-vien sang /doi-ngu (bao ham BGH, giao vien, tu van & cac phong ban)
+      '/giao-vien': '/doi-ngu/',
+      '/doi-ngu/ai': '/doi-ngu/#ai',
+      '/doi-ngu/phong-ai': '/doi-ngu/#ai',
     };
 
     // 07/11/2026 — Viec #0 cua Sprint B5: 125 URL /blog/* cu dang 404 THAT tren

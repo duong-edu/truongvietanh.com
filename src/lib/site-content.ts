@@ -117,7 +117,7 @@ export const mainNavLeft = [
     href: '/gioi-thieu',
     children: [
       { label: 'Giới thiệu nhà trường', href: '/gioi-thieu' },
-      { label: 'Ban lãnh đạo & đội ngũ', href: '/giao-vien' },
+      { label: 'Ban lãnh đạo & đội ngũ', href: '/doi-ngu' },
       { label: 'Tâm lý học đường', href: '/tamlyhocduong' },
       { label: 'Học bổng', href: '/hoc-bong' },
       { label: 'Học phí', href: '/hoc-phi' },

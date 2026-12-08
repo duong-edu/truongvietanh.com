@@ -76,7 +76,7 @@ const RULES = [
   { pattern: /gioi-thieu|about|triet-ly|su-menh|gia-tri-cot-loi|lich-su|doi-ngu|he-sinh-thai/i, class: TEMPLATE_CLASSES.BRAND, pageType: 'Program Page', priority: 'Medium' },
 
   // Teacher profiles
-  { pattern: /giao-vien|teacher|thay-co|co-giao/i, class: TEMPLATE_CLASSES.TEACHER_PROFILE, pageType: 'Program Page', priority: 'Medium' },
+  { pattern: /giao-vien|doi-ngu|teacher|thay-co|co-giao/i, class: TEMPLATE_CLASSES.TEACHER_PROFILE, pageType: 'Program Page', priority: 'Medium' },
 
   // Alumni / Success stories
   { pattern: /cuu-hoc-sinh|alumni|thanh-cong|success/i, class: TEMPLATE_CLASSES.ALUMNI, pageType: 'Review / Testimonial Page', priority: 'Medium' },
