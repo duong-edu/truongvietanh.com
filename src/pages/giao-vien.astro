@@ -135,23 +135,66 @@ function initials(name: string): string {
     <!-- TABS -->
     <section class="gv-tabs-section">
       <div class="gv-tabs-bar">
-        <div class="gv-container">
-          <div class="gv-tabs" role="tablist" aria-label="Danh mục giáo viên">
-            {tabs.map((tab, idx) => (
-              <button
-                class={`gv-tab ${idx === 0 ? 'is-active' : ''}`}
-                role="tab"
-                aria-selected={idx === 0 ? 'true' : 'false'}
-                aria-controls={`panel-${tab.id}`}
-                id={`tab-${tab.id}`}
-                data-tab={tab.id}
-                type="button"
-              >
-                <span class="gv-tab__icon">{tab.icon}</span>
-                <span class="gv-tab__label">{tab.label}</span>
-              </button>
-            ))}
+        <div class="gv-container gv-tabs-nav" id="gvTabsNav">
+          <button
+            type="button"
+            class="gv-tabs-arrow gv-tabs-arrow--prev"
+            id="gvTabsPrev"
+            aria-label="Cuộn danh mục phòng ban sang trái"
+            disabled
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+          </button>
+          <div class="gv-tabs-viewport" id="gvTabsViewport">
+            <div class="gv-tabs" id="gvTabsList" role="tablist" aria-label="Danh mục giáo viên và phòng ban">
+              {tabs.map((tab, idx) => (
+                <button
+                  class={`gv-tab ${idx === 0 ? 'is-active' : ''}`}
+                  role="tab"
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  aria-controls={`panel-${tab.id}`}
+                  id={`tab-${tab.id}`}
+                  data-tab={tab.id}
+                  type="button"
+                >
+                  <span class="gv-tab__icon" aria-hidden="true">
+                    {tab.icon === 'neural' ? (
+                      <svg class="gv-tab__svg" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.72">
+                          <line x1="4.5" y1="7.5" x2="12" y2="4.5" />
+                          <line x1="4.5" y1="7.5" x2="12" y2="12" />
+                          <line x1="4.5" y1="16.5" x2="12" y2="12" />
+                          <line x1="4.5" y1="16.5" x2="12" y2="19.5" />
+                          <line x1="12" y1="4.5" x2="19.5" y2="7.5" />
+                          <line x1="12" y1="12" x2="19.5" y2="7.5" />
+                          <line x1="12" y1="12" x2="19.5" y2="16.5" />
+                          <line x1="12" y1="19.5" x2="19.5" y2="16.5" />
+                        </g>
+                        <g fill="currentColor">
+                          <circle cx="4.5" cy="7.5" r="2.2" />
+                          <circle cx="4.5" cy="16.5" r="2.2" />
+                          <circle cx="12" cy="4.5" r="2.2" />
+                          <circle cx="12" cy="12" r="2.4" />
+                          <circle cx="12" cy="19.5" r="2.2" />
+                          <circle cx="19.5" cy="7.5" r="2.2" />
+                          <circle cx="19.5" cy="16.5" r="2.2" />
+                        </g>
+                      </svg>
+                    ) : tab.icon}
+                  </span>
+                  <span class="gv-tab__label">{tab.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
+          <button
+            type="button"
+            class="gv-tabs-arrow gv-tabs-arrow--next"
+            id="gvTabsNext"
+            aria-label="Cuộn danh mục phòng ban sang phải"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+          </button>
         </div>
       </div>
 
@@ -401,6 +444,86 @@ function initials(name: string): string {
       });
     });
 
+    // ---- Nut < > va keo chuot ngang cho thanh tab phong ban ----
+    var tabsList = document.getElementById('gvTabsList');
+    var tabsViewport = document.getElementById('gvTabsViewport');
+    var tabsNav = document.getElementById('gvTabsNav');
+    var btnPrev = document.getElementById('gvTabsPrev');
+    var btnNext = document.getElementById('gvTabsNext');
+    var arrowRaf = 0;
+
+    function syncTabArrows() {
+      arrowRaf = 0;
+      if (!tabsList || !btnPrev || !btnNext || !tabsViewport || !tabsNav) return;
+      var maxScroll = tabsList.scrollWidth - tabsList.clientWidth;
+      var hasOverflow = maxScroll > 4;
+      tabsNav.classList.toggle('is-no-overflow', !hasOverflow);
+      var atStart = tabsList.scrollLeft <= 4;
+      var atEnd = tabsList.scrollLeft >= maxScroll - 4;
+      btnPrev.disabled = !hasOverflow || atStart;
+      btnNext.disabled = !hasOverflow || atEnd;
+      tabsViewport.classList.toggle('has-left', hasOverflow && !atStart);
+      tabsViewport.classList.toggle('has-right', hasOverflow && !atEnd);
+    }
+    function scheduleArrowSync() {
+      if (!arrowRaf) arrowRaf = window.requestAnimationFrame(syncTabArrows);
+    }
+
+    if (tabsList && btnPrev && btnNext) {
+      btnPrev.addEventListener('click', function () {
+        var step = Math.max(220, Math.round(tabsList.clientWidth * 0.65));
+        tabsList.scrollBy({ left: -step, behavior: 'smooth' });
+      });
+      btnNext.addEventListener('click', function () {
+        var step = Math.max(220, Math.round(tabsList.clientWidth * 0.65));
+        tabsList.scrollBy({ left: step, behavior: 'smooth' });
+      });
+      tabsList.addEventListener('scroll', scheduleArrowSync, { passive: true });
+      window.addEventListener('resize', scheduleArrowSync, { passive: true });
+      window.addEventListener('load', scheduleArrowSync);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleArrowSync);
+
+      // Keo chuot ngang (drag-to-scroll) tren desktop ma khong lam hong click chon tab
+      var pointerDown = false;
+      var dragging = false;
+      var startX = 0;
+      var startScroll = 0;
+      tabsList.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        pointerDown = true;
+        dragging = false;
+        startX = e.clientX;
+        startScroll = tabsList.scrollLeft;
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (!pointerDown) return;
+        var dx = e.clientX - startX;
+        if (!dragging && Math.abs(dx) > 6) {
+          dragging = true;
+          tabsList.classList.add('is-dragging');
+        }
+        if (dragging) {
+          tabsList.scrollLeft = startScroll - dx;
+        }
+      });
+      function endDrag() {
+        if (!pointerDown) return;
+        pointerDown = false;
+        tabsList.classList.remove('is-dragging');
+        if (dragging) {
+          window.setTimeout(function () { dragging = false; }, 0);
+        }
+      }
+      window.addEventListener('pointerup', endDrag);
+      window.addEventListener('pointercancel', endDrag);
+      tabsList.addEventListener('click', function (e) {
+        if (dragging) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+    }
+
     // Mo dung tab khi vao bang /giao-vien#tu-van
     function tuHash(tuCuon) {
       const h = (window.location.hash || '').replace('#', '');
@@ -408,7 +531,8 @@ function initials(name: string): string {
       return false;
     }
     tuHash(true);
-    window.addEventListener('hashchange', function () { tuHash(true); });
+    scheduleArrowSync();
+    window.addEventListener('hashchange', function () { tuHash(true); scheduleArrowSync(); });
 
     // ---- Popup tuyên ngôn sứ mệnh của giáo viên ----
     var pop = document.getElementById('gvPop');
@@ -521,18 +645,47 @@ function initials(name: string): string {
 
   /* TABS BAR */
   .gv-tabs-bar { background: #fff; border-bottom: 2px solid #e2e8f0; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-  .gv-tabs { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; }
+  .gv-tabs-nav { display: flex; align-items: center; gap: 0.45rem; }
+  .gv-tabs-viewport { position: relative; flex: 1; min-width: 0; overflow: hidden; margin-bottom: -2px; }
+  .gv-tabs-viewport::before,
+  .gv-tabs-viewport::after {
+    content: ''; position: absolute; top: 0; bottom: 2px; width: 32px;
+    pointer-events: none; z-index: 2; opacity: 0; transition: opacity .2s;
+  }
+  .gv-tabs-viewport::before { left: 0; background: linear-gradient(to right, #fff 20%, rgba(255,255,255,0)); }
+  .gv-tabs-viewport::after { right: 0; background: linear-gradient(to left, #fff 20%, rgba(255,255,255,0)); }
+  .gv-tabs-viewport.has-left::before { opacity: 1; }
+  .gv-tabs-viewport.has-right::after { opacity: 1; }
+  .gv-tabs-arrow {
+    width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%;
+    border: 1.5px solid #cbd5e1; background: #fff; color: #26275D;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 2px 6px rgba(38,39,93,.08);
+    transition: background .2s, border-color .2s, color .2s, opacity .2s, transform .15s;
+  }
+  .gv-tabs-arrow:hover:not(:disabled) { background: #26275D; border-color: #26275D; color: #f9dd0e; transform: scale(1.04); }
+  .gv-tabs-arrow:focus-visible { outline: 2px solid #26275D; outline-offset: 2px; }
+  .gv-tabs-arrow:disabled { opacity: 0.3; cursor: default; box-shadow: none; }
+  .gv-tabs-nav.is-no-overflow .gv-tabs-arrow { display: none; }
+  .gv-tabs { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; cursor: grab; }
+  .gv-tabs.is-dragging { cursor: grabbing; scroll-behavior: auto; user-select: none; }
   .gv-tabs::-webkit-scrollbar { display: none; }
   .gv-tab {
-    background: transparent; border: none; padding: 1rem 1.25rem;
+    background: transparent; border: none; padding: 1rem 1.2rem;
     font-family: inherit; font-size: 0.95rem; font-weight: 600; color: #64748b;
-    cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px;
+    cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: 0;
     display: inline-flex; align-items: center; gap: 0.45rem;
     white-space: nowrap; transition: color .2s, border-color .2s; flex-shrink: 0;
   }
   .gv-tab:hover { color: #26275D; }
   .gv-tab.is-active { color: #26275D; border-bottom-color: #f9dd0e; }
-  .gv-tab__icon { font-size: 1.05rem; line-height: 1; }
+  .gv-tab__icon { font-size: 1.05rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
+  .gv-tab__svg { display: block; flex-shrink: 0; }
+  @media (max-width: 640px) {
+    .gv-tabs-nav { padding: 0 0.5rem; gap: 0.25rem; }
+    .gv-tabs-arrow { width: 32px; height: 32px; }
+    .gv-tab { padding: 0.9rem 0.95rem; font-size: 0.9rem; }
+  }
 
   /* PANELS */
   .gv-panels-wrap { padding: 2rem 1.25rem 3.5rem; }

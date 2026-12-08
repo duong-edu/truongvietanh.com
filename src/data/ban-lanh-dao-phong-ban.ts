@@ -180,4 +180,15 @@ export const phongBan: PhongBan[] = [
     ],
     choTrong: 0,
   },
+  {
+    id: 'phong-ai',
+    tab: 'Phòng AI',
+    icon: 'neural',
+    moTa: 'Phòng AI nghiên cứu, triển khai và đào tạo ứng dụng trí tuệ nhân tạo trong giảng dạy và vận hành hệ thống Trường Việt Anh.',
+    thanhVien: [
+      { name: 'Nguyễn Phi Hùng', title: 'AI Transformation Specialist', photo: '/nguyen-phi-hung.webp' },
+      { name: 'Phạm Ngọc Sơn', title: 'AI Transformation Specialist', photo: '/pham-ngoc-son.webp' },
+    ],
+    choTrong: 0,
+  },
 ];
