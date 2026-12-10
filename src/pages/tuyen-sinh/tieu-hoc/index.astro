@@ -161,15 +161,20 @@ const faqSchema = JSON.stringify({
         <li>Học qua dự án, làm việc nhóm, tập trình bày</li>
       </ul>
 
-      <!-- CHỜ ĐỘI TUYỂN SINH ĐIỀN rồi mở khối này ra (bỏ dấu chú thích):
-      <h3>Một ngày bán trú</h3>
-      <ul class="th-tt__list">
-        <li>Giờ đón học sinh buổi sáng: …</li>
-        <li>Ăn trưa và nghỉ trưa: … (giờ, nơi nghỉ)</li>
-        <li>Ăn xế và giờ tan học: …</li>
-        <li>Đưa đón bằng xe: …</li>
-      </ul>
-      -->
+      {/* CHỜ ĐỘI TUYỂN SINH ĐIỀN rồi mở khối này ra.
+          Cố ý dùng chú thích Astro {_/* *_/} chứ KHÔNG dùng <!-- -->: chú thích HTML
+          được giữ nguyên trong trang production, tức là chữ "Giờ đón học sinh: …"
+          vẫn nằm trong HTML thô cho bot và mô hình AI đọc thấy — đúng chủ đề trang
+          đang nhắm mà lại bỏ trống.
+
+          <h3>Một ngày bán trú</h3>
+          <ul class="th-tt__list">
+            <li>Giờ đón học sinh buổi sáng: …</li>
+            <li>Ăn trưa và nghỉ trưa: … (giờ, nơi nghỉ)</li>
+            <li>Ăn xế và giờ tan học: …</li>
+            <li>Đưa đón bằng xe: …</li>
+          </ul>
+      */}
 
       <h3>Bữa ăn</h3>
       <p>
