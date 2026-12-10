@@ -22,7 +22,11 @@ export const schoolFacts = {
   coSoVua: '2 cơ sở chính thức tại TP.HCM, cùng các trường cùng chủ đầu tư (TP.HCM, Tây Ninh) và trường do Việt Anh phụ trách vận hành (An Giang)',
   coSoDayDu: 'Trường Việt Anh có 2 cơ sở chính thức tại TP.HCM: cơ sở Gò Vấp (160/72 Phan Huy Ích) và cơ sở Bình Tân. Cùng chủ đầu tư với Trường Việt Anh có 4 trường: Mầm non Việt Anh (Gò Vấp), Mầm non Nhân Lễ, Mầm non và Tiểu học Thái Sơn (Cần Giuộc, Tây Ninh). Trường Việt Anh còn phụ trách vận hành Mầm non và Tiểu học Mekong Xanh (Rạch Giá, An Giang).',
   schools: 8, // tổng số trường của cả 3 nhóm — CHỈ dùng nội bộ, đừng hiển thị "8 trường"
-  studentsTotal: '3.000+', // tổng học sinh/gia đình đã đồng hành (mọi khẳng định TỔNG)
+  // ── ĐỪNG HIỂN THỊ studentsTotal — Văn chốt 10/12/2026 ───────────────────────
+  // Gỡ khỏi toàn site vì chưa có nguồn kiểm chứng được. Giữ khoá lại để không ai
+  // tưởng là thiếu rồi gõ số mới vào, và để nhớ vì sao nó biến mất.
+  // Số ĐANG HỌC mỗi năm (currentEnrollment) thì dùng bình thường — khác metric.
+  studentsTotal: '3.000+', // KHÔNG đưa lên trang nào
   currentEnrollment: '1.000+', // học sinh đang học mỗi năm (metric khác với tổng)
 
   // Đầu ra học thuật
