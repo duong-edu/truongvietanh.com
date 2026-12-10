@@ -832,8 +832,11 @@ async function handleLeadSubmission(request, env) {
     // Trang học thử Mầm non + /school-tour KHÔNG đi GHL (anh Dương chốt 27/09/2026):
     // lead → Pancake + Zalo alert; luồng email chuyển sang GetResponse.
     const skipGhl = isGetResponseFunnel(data.source);
+    // PHẢI khai báo trước mọi chỗ dùng: khai báo muộn (const) làm MỌI lần gửi form ném
+    // ReferenceError → trả 400, lead không vào CRM (lỗi có từ commit afeb3e9a).
+    const isPhonePartial = data.step === 'partial_capture' && !!data.phone && !!data.fullName;
 
-    if (data.step !== 'partial_capture') {
+    if (data.step !== 'partial_capture' || isPhonePartial) {
       // === GoHighLevel: Upsert Contact ===
       if (skipGhl || isPhonePartial) {
         results.ghl = { skipped: true, reason: isPhonePartial ? 'phone_partial' : 'getresponse_funnel' };
@@ -1280,8 +1283,6 @@ async function handleLeadSubmission(request, env) {
     // bước 2 là ô email không bắt buộc). Chỉ Pancake: không GHL, không email, không Zalo
     // alert — những thứ đó vẫn chờ full_submit. Nếu khách gửi tiếp, Pancake báo trùng SĐT
     // và đi nhánh duplicate đã có sẵn, không tạo lead thứ hai.
-    const isPhonePartial = data.step === 'partial_capture' && !!data.phone && !!data.fullName;
-
     if (data.step !== 'partial_capture' || isPhonePartial) {
       const contactId = results.ghl?.contactId;
       const promises = [
