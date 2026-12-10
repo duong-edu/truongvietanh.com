@@ -1,0 +1,123 @@
+---
+// Quiz 16 câu School Ready — dùng chung cho hai site (file giống hệt nhau).
+// Màn mở đầu dựng sẵn trên server (SEO); các màn sau do public/js/va-quiz16.js vẽ.
+import { VERSION, QUIZ_ID, DOMAINS, MESSAGES, DISCLAIMER, publicQuestions } from '../data/quiz16-core.mjs';
+import { SITE16 as S } from '../data/quiz16-site.mjs';
+
+const config = {
+  version: VERSION,
+  quizId: QUIZ_ID,
+  domains: DOMAINS,
+  messages: MESSAGES,
+  disclaimer: DISCLAIMER,
+  questions: publicQuestions(),
+  site: S,
+  detailUrl: `${S.path}/chi-tiet.json?v=${VERSION}`,
+};
+// JSON nhúng trong <script>: chặn chuỗi "</script>" làm vỡ thẻ.
+const configJson = JSON.stringify(config).replace(/</g, '\\u003c');
+---
+
+<div class="q16" id="q16">
+  <div class="q16-card q16-intro" id="q16-intro">
+    <p class="q16-eyebrow">{S.eyebrow}</p>
+    <h1 class="q16-h1">16 câu hỏi: con đã sẵn sàng vào lớp 1 chưa?</h1>
+    <p class="q16-lead">Lớp 1 cần con sẵn sàng: tự lo việc của mình, nghe hiểu lời cô, dám nói khi cần giúp, đủ sức cho một buổi học dài. 16 câu hỏi dưới đây giúp bạn nhìn lại con qua 4 lĩnh vực: Kiến thức, Kỹ năng, Phẩm chất, Sức khoẻ. Năm câu có một bài thử nhỏ để bạn làm cùng con ngay tại nhà.</p>
+    <ul class="q16-points">
+      <li>5 phút</li>
+      <li>16 câu</li>
+      <li>Bạn tự quan sát con</li>
+    </ul>
+    <button type="button" class="q16-btn q16-btn-lg" id="q16-start">Bắt đầu →</button>
+    <div id="q16-resume" class="q16-resume" hidden>
+      <p id="q16-resume-text"></p>
+      <button type="button" class="q16-btn q16-btn-lg" id="q16-continue">Làm tiếp →</button>
+      <button type="button" class="q16-link" id="q16-restart">Làm lại từ đầu</button>
+    </div>
+    <p class="q16-sub"><strong>Đây không phải bài kiểm tra con. Bạn trả lời theo những gì bạn thấy ở nhà.</strong></p>
+    <noscript><p class="q16-sub">Bạn cần bật JavaScript để làm 16 câu hỏi.</p></noscript>
+    {S.landing && <p class="q16-sub"><a href={`${S.landing}?src=quiz16`} data-q16-landing>Tìm hiểu chương trình School Ready →</a></p>}
+  </div>
+  <div id="q16-stage" hidden></div>
+</div>
+
+<script type="application/json" id="q16-config" is:inline set:html={configJson}></script>
+<script src="/js/va-utm.js" is:inline></script>
+<script src={`/js/va-quiz16.js?v=${VERSION}`} is:inline></script>
+
+<style is:global>
+  .q16{--q16-navy:#26275D;--q16-gold:#f9dd0e;--q16-bg:#f0f4f8;background:var(--q16-bg);padding:1.5rem 1rem 6rem;font-family:'Be Vietnam Pro','Inter',system-ui,sans-serif;color:#1a1a2e;line-height:1.6;font-size:16px}
+  .q16 *,.q16 *::before,.q16 *::after{box-sizing:border-box}
+  .q16 [hidden]{display:none!important}
+  .q16 p,.q16 li,.q16 label,.q16 span,.q16 a,.q16 summary,.q16 input,.q16 select,.q16 button,.q16 strong{font-size:1rem}
+  .q16 p{margin:0 0 .85rem}
+  .q16-card{max-width:760px;margin:0 auto;background:#fff;border-radius:16px;padding:1.5rem 1.25rem;box-shadow:0 8px 28px rgba(38,39,93,.08)}
+  .q16-intro{text-align:center;padding-top:2rem}
+  .q16 .q16-eyebrow{display:inline-block;background:var(--q16-navy);color:var(--q16-gold);font-weight:700;border-radius:999px;padding:.3rem 1rem}
+  .q16 h1,.q16 h2,.q16 h3,.q16 h4{font-family:inherit;color:var(--q16-navy);line-height:1.35;margin:0 0 1rem;text-wrap:balance}
+  .q16 h1.q16-h1{font-size:clamp(1.7rem,5vw,2.4rem)}
+  .q16 h2.q16-q{font-size:1.35rem}
+  .q16 h2.q16-h2{font-size:1.45rem}
+  .q16 h3{font-size:1.2rem;margin-top:1.5rem}
+  .q16 h4{font-size:1.05rem}
+  .q16 [data-focus]:focus{outline:none}
+  .q16-points{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;padding:0;margin:1.25rem 0}
+  .q16 .q16-points li{background:var(--q16-bg);border-radius:10px;padding:.6rem 1rem;font-weight:700;color:var(--q16-navy);margin:0}
+  .q16-sub{margin-top:1rem!important}
+  .q16 a{color:var(--q16-navy);text-decoration:underline}
+  .q16 .q16-btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:.7rem 1.4rem;border:2px solid var(--q16-navy);background:var(--q16-navy);color:#fff;border-radius:6px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+  .q16 .q16-btn:disabled{opacity:.45;cursor:default}
+  .q16 .q16-btn-lg{width:100%;max-width:420px;background:var(--q16-gold);border-color:var(--q16-gold);color:var(--q16-navy);font-size:1.1rem}
+  .q16 .q16-btn-ghost{background:#fff;color:var(--q16-navy)}
+  .q16 .q16-link{background:none;border:0;color:var(--q16-navy);text-decoration:underline;font:inherit;cursor:pointer;min-height:48px;padding:0 .5rem}
+  .q16-resume{display:flex;flex-direction:column;align-items:center;gap:.25rem}
+  .q16-bar{display:flex;gap:4px;margin-bottom:.9rem}
+  .q16-seg{display:block;height:8px;border-radius:99px;background:var(--q16-bg);overflow:hidden}
+  .q16-seg i{display:block;height:100%;background:var(--q16-navy)}
+  .q16 .q16-meta{display:flex;justify-content:space-between;color:#475569}
+  .q16 .q16-part{color:#475569;font-weight:700}
+  .q16-try{background:#fffbe0;border:2px solid var(--q16-gold);border-radius:12px;padding:.9rem 1rem;margin-bottom:1rem}
+  .q16 .q16-try p{margin:0}
+  .q16 .q16-try-h{font-weight:700;color:var(--q16-navy)}
+  .q16-opts{display:flex;flex-direction:column;gap:.7rem}
+  .q16 .q16-opt{min-height:56px;width:100%;text-align:left;padding:.85rem 1rem;border:2px solid #d7dee8;border-radius:12px;background:#fff;color:#1a1a2e;font:inherit;cursor:pointer}
+  .q16 .q16-opt[aria-pressed="true"]{border-color:var(--q16-navy);background:#eef0fb;font-weight:700}
+  .q16 button:focus-visible,.q16 a:focus-visible,.q16 summary:focus-visible{outline:3px solid #e0a800;outline-offset:2px}
+  .q16-nav{display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin-top:1.1rem}
+  .q16-chart{list-style:none;padding:0;margin:1.25rem 0}
+  .q16 .q16-chart li{margin:0 0 1rem}
+  .q16-chart-h{display:flex;justify-content:space-between;color:var(--q16-navy);font-weight:700}
+  .q16-track{height:16px;border-radius:99px;background:var(--q16-bg);overflow:hidden;margin:.3rem 0}
+  .q16-track i{display:block;height:100%;background:var(--q16-navy);border-right:6px solid var(--q16-gold)}
+  .q16 .q16-chart p{margin:0;color:#475569}
+  .q16-locked{list-style:none;padding:0;margin:0 0 1.25rem}
+  .q16 .q16-locked li{display:flex;align-items:center;gap:.75rem;border:1px dashed #c3ccd9;border-radius:10px;padding:.7rem .9rem;margin:0 0 .5rem}
+  .q16-blur{flex:1;min-width:40px;height:12px;border-radius:99px;background:#cbd5e1;filter:blur(3px)}
+  .q16 .q16-invite{font-weight:600}
+  .q16-form{display:flex;flex-direction:column;gap:.85rem;background:var(--q16-bg);border-radius:12px;padding:1.1rem}
+  .q16 .q16-form h3{margin:0}
+  .q16 .q16-form label{display:flex;flex-direction:column;gap:.3rem;font-weight:600;margin:0}
+  .q16 .q16-form input:not([type="checkbox"]),.q16 .q16-form select{min-height:48px;width:100%;padding:.6rem .75rem;border:1px solid #c3ccd9;background:#fff;color:#1a1a2e;font:inherit;font-weight:400}
+  .q16 .q16-form label.q16-consent{flex-direction:row;align-items:flex-start;gap:.6rem;font-weight:400}
+  .q16 .q16-consent input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--q16-navy)}
+  .q16 .q16-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  .q16 .q16-form .q16-btn-lg{max-width:none}
+  .q16 .q16-err{color:#9a3412;font-weight:600}
+  .q16 .q16-note{color:#475569;margin:.5rem 0}
+  .q16 .q16-ok{background:#e8f6ec;border-radius:10px;padding:.85rem 1rem}
+  .q16-gap{border:1px solid #d7dee8;border-left:5px solid var(--q16-gold);border-radius:12px;padding:1rem;margin-bottom:1rem}
+  .q16 .q16-tag{color:#475569;font-weight:700;margin-bottom:.4rem}
+  .q16 .q16-action{background:#fffbe0;border-radius:8px;padding:.7rem .8rem;margin:0}
+  .q16-more{margin:0 0 1rem}
+  .q16 .q16-more summary{cursor:pointer;font-weight:700;color:var(--q16-navy);min-height:48px;display:flex;align-items:center;gap:.4rem}
+  .q16 .q16-more summary::before{content:"+"}
+  .q16 .q16-more[open] summary::before{content:"−"}
+  .q16-cta{margin-top:1.75rem}
+  .q16 .q16-cta-intro{font-weight:700;color:var(--q16-navy)}
+  .q16-opt-grid{display:grid;gap:1rem;grid-template-columns:1fr}
+  @media (min-width:700px){.q16-opt-grid{grid-template-columns:1fr 1fr}}
+  .q16-opt-card{display:flex;flex-direction:column;border:2px solid var(--q16-navy);border-radius:14px;padding:1rem}
+  .q16 .q16-opt-card ul{padding-left:1.1rem;margin:0 0 1rem;flex:1}
+  .q16-contact{display:flex;flex-direction:column;align-items:stretch;text-align:center;gap:.25rem;margin-top:1.75rem;border-top:1px solid #d7dee8;padding-top:1.25rem}
+  .q16 .q16-contact .q16-btn{margin-bottom:.5rem}
+</style>

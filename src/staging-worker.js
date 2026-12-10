@@ -796,9 +796,75 @@ function getQuizReportUrl(data) {
   return `https://truongvietanh.com/report/?${params.toString()}`;
 }
 
+// === QUIZ 16 CÂU SCHOOL READY ===
+function isQuiz16Funnel(source) {
+  return /^quiz-school-ready(-thaison)?$/.test(String(source || ''));
+}
+// Tag cơ sở có sẵn trong Pancake (không tạo được tag mới qua API).
+const PANCAKE_CAMPUS_TAGS = {
+  'VAGV': '622094254311433_43', 'VABT': '622094254311433_42', 'MN VAGV': '622094254311433_44',
+  'Nhân Lễ': '622094254311433_45', 'Thái Sơn': '622094254311433_46', 'MGIS': '622094254311433_67',
+};
+function joinNote(oldNote, add) {
+  return oldNote ? oldNote + '\n---\n' + add : add;
+}
+async function signRecordId(id, secret) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = await crypto.subtle.sign('HMAC', key, enc.encode('quiz16:' + id));
+  return [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+async function findLeadByPhone(phone, apiKey) {
+  const filter = JSON.stringify({ fields: [{ field_name: 'phone_number', type: '$enter_value', value: phone }] });
+  const res = await fetch(
+    `https://crm.pancake.vn/api/workspaces/${PANCAKE_WORKSPACE_ID}/lead/records?api_key=${apiKey}&filter=${encodeURIComponent(filter)}`,
+    { headers: { 'Accept': 'application/json', 'User-Agent': 'TruongVietAnh-LeadForm/1.0' } }
+  );
+  const json = await res.json();
+  // Luôn tự khớp lại số: không bao giờ ghi vào hồ sơ của phụ huynh khác.
+  return (json?.data?.entries || []).find((e) => {
+    const ph = Array.isArray(e.phone_number) ? e.phone_number : [e.phone_number];
+    return ph.some((p) => normalizePhone(p || '') === phone);
+  }) || null;
+}
+async function handleQuizChoice(raw, env) {
+  const apiKey = env.PANCAKE_API_KEY || '';
+  const data = normalizeFormData(raw);
+  const choice = String(raw.choice || '').slice(0, 80);
+  if (!apiKey || !isQuiz16Funnel(data.source) || !isValidVnPhone(data.phone) || !choice) {
+    return jsonResponse({ success: false, error: 'Invalid request' }, 400);
+  }
+  const line = 'Đã chọn sau khi xem kết quả: ' + choice;
+  let patch = null;
+  const ref = raw.ref || {};
+  if (ref.id && ref.sig && ref.sig === await signRecordId(String(ref.id), apiKey)) {
+    patch = { id: ref.id, mo_ta_khach_hang: joinNote(String(data.note).slice(0, 4000), line) };
+  } else {
+    const hit = await findLeadByPhone(data.phone, apiKey);
+    if (hit) patch = { id: hit.id, mo_ta_khach_hang: joinNote(hit.mo_ta_khach_hang, line) };
+  }
+  let ok = false;
+  if (patch) {
+    const res = await fetch(`https://crm.pancake.vn/api/workspaces/${PANCAKE_WORKSPACE_ID}/lead/records?api_key=${apiKey}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'User-Agent': 'TruongVietAnh-LeadForm/1.0' },
+      body: JSON.stringify({ record: patch }),
+    });
+    ok = res.ok;
+  }
+  // Báo Zalo cho tư vấn viên dù CRM cập nhật được hay không.
+  await sendZaloNotification({ ...data, note: line }, env).catch(() => {});
+  if (!ok) return jsonResponse({ success: false, error: 'CRM update failed' }, 502);
+  return jsonResponse({ success: true, results: { pancake: { status: 200, id: patch.id } } });
+}
+
 async function handleLeadSubmission(request, env) {
   try {
     const rawData = await request.json();
+
+    // Quiz 16 câu: phụ huynh bấm lựa chọn A/B sau khi đã để lại thông tin → chỉ bổ sung vào
+    // lead cũ, không tạo lead mới, không gửi GHL.
+    if (rawData.step === 'quiz_choice') return handleQuizChoice(rawData, env);
 
     // Cần ít nhất 1 cách liên hệ. Lead từ quiz chỉ có SĐT (không email) → vẫn nhận.
     if (!rawData.email && !rawData.phone) {
@@ -1146,6 +1212,10 @@ async function handleLeadSubmission(request, env) {
             (data.pkeMkter ? ' · ' + data.pkeMkter : '');
         }
 
+        const isQuiz16 = isQuiz16Funnel(data.source);
+        const campusTag = isQuiz16 ? PANCAKE_CAMPUS_TAGS[rawData.co_so_ma] : null;
+        if (campusTag) record.pancake_tag = [campusTag];
+
         const postPancake = (rec) => fetch(
           `https://crm.pancake.vn/api/workspaces/${PANCAKE_WORKSPACE_ID}/lead/records?api_key=${pancakeApiKey}`,
           {
@@ -1189,6 +1259,10 @@ async function handleLeadSubmission(request, env) {
           const pancakeData = JSON.parse(pancakeText);
           if (pancakeRes.status >= 200 && pancakeRes.status < 300) {
             results.pancake = { status: pancakeRes.status, id: pancakeData?.data?.id || null };
+            // ref = id đã ký: bước chọn A/B dùng nó để cập nhật đúng bản ghi vừa tạo.
+            if (isQuiz16 && results.pancake.id) {
+              results.pancake.ref = { id: results.pancake.id, sig: await signRecordId(results.pancake.id, pancakeApiKey) };
+            }
           } else if (pancakeRes.status === 422 && /already exists/i.test(pancakeText) && data.phone) {
             // SĐT đã có trong CRM. Pancake KHÔNG tự cập nhật bản ghi cũ: nó trả 422 và bỏ
             // nguyên payload. Form phoneFirst tạo lead ngay bước 1 (tên + SĐT), nên nếu
@@ -1218,7 +1292,16 @@ async function handleLeadSubmission(request, env) {
                   : 'Phone already in CRM (lookup không khớp được số → không vá)',
               };
 
-              if (existing && existing.id) {
+              if (isQuiz16) {
+                // Tra lại bằng filter (tra theo phone_number ở trên không lọc chắc).
+                const hit = await findLeadByPhone(want, pancakeApiKey);
+                if (!hit) throw new Error('quiz16: không tìm được lead cũ để ghi kết quả');
+                const patch = { id: hit.id, mo_ta_khach_hang: joinNote(hit.mo_ta_khach_hang, record.mo_ta_khach_hang) };
+                if (campusTag && !(hit.pancake_tag || []).length) patch.pancake_tag = [campusTag];
+                const upRes = await postPancake(patch);
+                if (!upRes.ok) throw new Error('quiz16: Pancake không cập nhật được lead cũ');
+                results.pancake = { status: 200, id: hit.id, duplicate: true, updated: Object.keys(patch).filter((k) => k !== 'id') };
+              } else if (existing && existing.id) {
                 // CHỈ điền ô đang trống. Không ghi đè dữ liệu lead/sales đã có.
                 // utm_source chỉ vá khi link có UTM thật — tránh dán 'website' (giá trị
                 // fallback) lên lead Messenger/Zalo do Pancake kéo về trước đó.
@@ -1253,8 +1336,10 @@ async function handleLeadSubmission(request, env) {
                   }
                 }
               }
-            } catch {
+            } catch (err) {
               results.pancake = { status: 200, duplicate: true, id: null, note: 'Phone already in CRM (lookup failed)' };
+              // Quiz: kết quả chưa vào được CRM → vẫn báo Zalo cho tư vấn viên, không để rơi.
+              if (isQuiz16) console.warn('[lead] ' + err.message);
             }
           } else {
             results.pancake = {

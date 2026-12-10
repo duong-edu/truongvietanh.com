@@ -1,0 +1,29 @@
+---
+// /16-cau-hoi-school-ready — quiz tự quan sát 16 câu, điểm đến của chuỗi video R01–R16.
+// Gửi form: POST /api/lead (funnel quiz-school-ready) → Pancake.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeaderBase from '../../components/HeaderBase.astro';
+import FooterBase from '../../components/FooterBase.astro';
+import Quiz16 from '../../components/Quiz16.astro';
+import { SITE16 } from '../../data/quiz16-site.mjs';
+
+// TODO: ảnh OG 1200×630 "16 câu hỏi sẵn sàng vào lớp 1", không dùng ảnh mặt trẻ.
+const url = SITE16.origin + SITE16.path;
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: SITE16.origin },
+      { '@type': 'ListItem', position: 2, name: 'School Ready', item: SITE16.origin + '/school-ready' },
+      { '@type': 'ListItem', position: 3, name: '16 câu hỏi', item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout title={SITE16.title} description={SITE16.description} canonical={url} structuredData={structuredData}>
+  <HeaderBase />
+  <Quiz16 />
+  <FooterBase />
+</BaseLayout>
