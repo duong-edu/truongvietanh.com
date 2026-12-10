@@ -458,6 +458,14 @@ const faqSchema = JSON.stringify({
     padding: 0 0 2.5rem;
     border-bottom: 1px solid #e2e8f0;
   }
+
+  /* Thanh điều hướng của layout là position:sticky, cao 106px. Không chừa chỗ thì
+     vào bằng link neo (#truong-tieu-hoc-tu-thuc, #faq-ban-tru…) sẽ rơi đúng dưới
+     thanh đó và tiêu đề bị che mất. */
+  .th-tt,
+  .sp-faq-item {
+    scroll-margin-top: 7.5rem;
+  }
   .th-tt h2 {
     font-size: 1.85rem;
     color: #26275d;
