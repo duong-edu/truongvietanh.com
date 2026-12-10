@@ -443,7 +443,13 @@ const faqSchema = JSON.stringify({
       var id = location.hash.slice(1);
       if (!id) return;
       var el = document.getElementById(id);
-      if (el && el.tagName === 'DETAILS') el.open = true;
+      if (!el || el.tagName !== 'DETAILS') return;
+      el.open = true;
+      // Lúc trình duyệt xử lý dấu neo thì <details> còn đóng và phần trên trang
+      // (iframe video, ảnh lazy) chưa dựng xong, nên cú nhảy gốc trượt — đo trên
+      // production thấy câu hỏi vẫn nằm cách màn hình 12.080px. Tự cuộn lại sau khi
+      // mở; scroll-margin-top lo phần chừa chỗ cho thanh nav dính.
+      el.scrollIntoView();
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', moTheoNeo);
     else moTheoNeo();
