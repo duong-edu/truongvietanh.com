@@ -30,6 +30,7 @@ import FooterBase from '../components/FooterBase.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
 import { openingHours } from '../data/school-facts';
+import { HOC_PHI, AN_TIEU_HOC } from '../data/hoc-phi';
 
 const canonical = 'https://truongvietanh.com/hoc-phi';
 
@@ -37,23 +38,8 @@ const vnd = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d)
 const trieu = (n: number) => (n / 1_000_000).toFixed(1).replace('.', ',');
 
 // ── HỌC PHÍ, cơ sở Gò Vấp (Phan Huy Ích) & Bình Tân ─────────────────────────
-// tien   = năm học 2026–2027 (nguồn Chính sách SP & DV 2026–2027, CV Major251008)
-// tien2728 = năm học 2027–2028 (nguồn Thông báo số 10/2026/TB-VA ngày 12/10/2026)
-// MỌI SỐ DẪN XUẤT (tổng, ví dụ, FAQ) tính trên tien = 2026–2027; bảng hiển thị cả hai năm.
-const HOC_PHI = [
-  { lop: 'Lớp 1', tien: 109_857_000, tien2728: 118_998_000 },
-  { lop: 'Lớp 2', tien: 112_957_000, tien2728: 121_998_000 },
-  { lop: 'Lớp 3', tien: 116_457_000, tien2728: 125_998_000 },
-  { lop: 'Lớp 4', tien: 119_757_000, tien2728: 129_998_000 },
-  { lop: 'Lớp 5', tien: 122_557_000, tien2728: 132_998_000 },
-  { lop: 'Lớp 6', tien: 125_757_000, tien2728: 135_998_000 },
-  { lop: 'Lớp 7', tien: 128_757_000, tien2728: 139_998_000 },
-  { lop: 'Lớp 8', tien: 132_757_000, tien2728: 143_998_000 },
-  { lop: 'Lớp 9', tien: 136_257_000, tien2728: 147_998_000 },
-  { lop: 'Lớp 10', tien: 137_257_000, tien2728: 148_998_000 },
-  { lop: 'Lớp 11', tien: 142_557_000, tien2728: 153_998_000 },
-  { lop: 'Lớp 12', tien: 164_757_000, tien2728: 177_998_000 },
-];
+// Bảng số đã chuyển sang src/data/hoc-phi.ts (nguồn duy nhất, xem chú thích trong file đó)
+// để trang khác dùng lại được mà không phải chép tay.
 const hpMin = Math.min(...HOC_PHI.map((h) => h.tien));
 const hpMax = Math.max(...HOC_PHI.map((h) => h.tien));
 const hpTong12Nam = HOC_PHI.reduce((s, h) => s + h.tien, 0);
@@ -73,7 +59,7 @@ const DONG_PHUC = 1_600_000;
 const KIT_MIN = 800_000;
 const KIT_MAX = 2_800_000;
 
-const AN_TIEU_HOC = 19_836_000;
+// AN_TIEU_HOC nhập từ src/data/hoc-phi.ts — trang Tiểu học dùng chung con số này.
 const AN_TRUNG_HOC = 27_144_000;
 const AN_TRUNG_HOC_TOI = 36_540_000;
 const AN_LOP_12 = 30_264_000;

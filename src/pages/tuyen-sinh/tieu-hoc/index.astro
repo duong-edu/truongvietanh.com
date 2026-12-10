@@ -1,11 +1,74 @@
 ---
 import SalesPageLayout from '../../../layouts/SalesPageLayout.astro';
 import LeadFormTwoStepEmailFirst from '../../../components/LeadFormTwoStepEmailFirst.astro';
+import { AN_TIEU_HOC, khoangHocPhi, LOP_TIEU_HOC } from '../../../data/hoc-phi';
+
+// Tiền lấy từ src/data/hoc-phi.ts — đừng gõ lại số vào thân trang.
+const vnd = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const trieu = (n: number) => (n / 1_000_000).toFixed(1).replace('.', ',').replace(/,0$/, '');
+const [hp2627Min, hp2627Max] = khoangHocPhi(LOP_TIEU_HOC, 'tien');
+const [hp2728Min, hp2728Max] = khoangHocPhi(LOP_TIEU_HOC, 'tien2728');
+
+// FAQ — MỘT mảng duy nhất, vừa dựng phần hiển thị vừa sinh schema FAQPage,
+// nhờ vậy chữ trong schema luôn trùng chữ trên trang (xem CLAUDE.md mục FAQ).
+// Câu trả lời để chữ thuần, không thẻ HTML, đúng vì lý do đó.
+const faqs = [
+  {
+    id: 'faq-cong-hay-tu-thuc',
+    q: 'Trường tiểu học Việt Anh là trường công hay tư thục?',
+    a: 'Việt Anh là hệ thống trường tư thục, thành lập năm 2011 tại TP.HCM.',
+  },
+  {
+    id: 'faq-ban-tru',
+    q: 'Trường có bán trú cho học sinh tiểu học không?',
+    a: `Có. Phí ăn bán trú tiểu học năm học 2026–2027 là ${vnd(AN_TIEU_HOC)}đ/năm, gồm bữa trưa, bữa xế và trái cây.`,
+  },
+  {
+    id: 'faq-hoc-phi',
+    q: 'Học phí tiểu học khoảng bao nhiêu?',
+    a: `Năm học 2026–2027 từ ${trieu(hp2627Min)} đến ${trieu(hp2627Max)} triệu đồng/năm tùy khối, chưa gồm tiền ăn và các khoản khác.`,
+  },
+  {
+    id: 'faq-chuyen-truong',
+    q: 'Chuyển trường vào học kỳ 2 được không?',
+    a: 'Được, trường nhận học sinh học kỳ 2. Ba mẹ gọi 0916 961 409 để được hướng dẫn hồ sơ.',
+  },
+  {
+    id: 'faq-hoc-nang',
+    q: 'Tiểu học có cần học nhiều và nặng không?',
+    a: 'Không. Điều quan trọng là học đúng cách. Học nhiều nhưng không biết cách học sẽ không tạo ra lợi thế dài hạn — thậm chí có thể làm trẻ mất đi sự tò mò và động lực học tự nhiên. Tại Việt Anh, chúng tôi tập trung vào việc trẻ hiểu sâu và biết vận dụng, không phải nhớ nhiều.',
+  },
+  {
+    id: 'faq-hoc-them',
+    q: 'Nếu không học thêm nhiều, con có bị tụt lại không?',
+    a: 'Không. Trẻ có nền tảng tự học sẽ bắt kịp rất nhanh khi cần, vì biết cách tiếp cận kiến thức mới mà không phụ thuộc vào việc được dạy từng bước. Học sinh Việt Anh lên cấp 2 thường tự điều chỉnh tốt hơn và ít bị áp lực hơn.',
+  },
+  {
+    id: 'faq-hoc-tieng-anh',
+    q: 'Học bằng tiếng Anh có quá khó không?',
+    a: 'Không, nếu được thiết kế đúng. Tiếng Anh tại Việt Anh không phải là một môn học riêng lẻ mà là phương tiện học tập hàng ngày. Trẻ sẽ dần sử dụng tiếng Anh như một công cụ tự nhiên, không phải như một bài kiểm tra cần vượt qua.',
+  },
+  {
+    id: 'faq-theo-doi-tien-bo',
+    q: 'Làm sao biết con đang phát triển tốt?',
+    a: 'Thay vì chỉ nhìn vào điểm số, ba mẹ sẽ thấy con tự học mà không cần nhắc, tự đặt mục tiêu và theo dõi tiến bộ qua PDR, và tự tin trình bày ý kiến bằng cả tiếng Việt lẫn tiếng Anh. Phụ huynh nhận báo cáo phát triển định kỳ và được tư vấn cách đồng hành cùng con tại nhà.',
+  },
+];
+
+const faqSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+});
 ---
 
 <SalesPageLayout
-  title="Tiểu Học Việt Anh — Làm Chủ Việc Học, Làm Chủ Tiếng Anh, Làm Chủ Chính Mình"
-  description="Tiểu học Việt Anh: học thuật Oxford UK, tiếng Anh như ngôn ngữ, Leader in Me từ lớp 1. Xây nền tảng tự học bền vững cho 10 năm tới. Nhận Brochure miễn phí."
+  title="Trường Tiểu Học Tư Thục Bán Trú Việt Anh | Gò Vấp, Bình Tân"
+  description="Trường tiểu học tư thục có bán trú tại Gò Vấp và Bình Tân: tiếng Anh mỗi ngày, Leader in Me từ lớp 1. Xem học phí, nhận Brochure miễn phí."
   canonical="https://truongvietanh.com/tuyen-sinh/tieu-hoc"
   ogImage="https://media.truongvietanh.com/images/thuyet-trinh-09.webp"
   heroImage="https://media.truongvietanh.com/images/Block%20Hero%20_%20BG%20-%20website/tieu-hoc-banner-chinh-1.jpg"
@@ -74,6 +137,75 @@ import LeadFormTwoStepEmailFirst from '../../../components/LeadFormTwoStepEmailF
 
   <!-- PAIN → Rich text block -->
   <Fragment slot="pain">
+
+    <!-- Khối trả lời thẳng từ khoá "trường tiểu học tư thục" — đặt trước phần kể chuyện -->
+    <section class="th-tt" id="truong-tieu-hoc-tu-thuc">
+      <h2>Trường tiểu học tư thục bán trú tại Gò Vấp và Bình Tân</h2>
+      <p>
+        Tiểu học Việt Anh thuộc hệ thống trường tư thục Việt Anh, nhận học sinh lớp 1 đến lớp 5,
+        có bán trú, tại hai cơ sở ở TP.HCM. Con học, ăn trưa và sinh hoạt tại trường, ba mẹ yên
+        tâm làm việc trong ngày.
+      </p>
+
+      <h3>Hai cơ sở</h3>
+      <ul class="th-tt__list">
+        <li><strong>Gò Vấp:</strong> 160/72 Phan Huy Ích, phường An Hội Tây</li>
+        <li><strong>Bình Tân:</strong> Số 7 Đường 38A, phường Tân Tạo</li>
+      </ul>
+
+      <h3>Con học gì</h3>
+      <ul class="th-tt__list">
+        <li>Chương trình tích hợp học thuật Oxford UK</li>
+        <li>Tiếp xúc tiếng Anh mỗi ngày, học Toán và Khoa học bằng tiếng Anh</li>
+        <li>Rèn tự học và 7 thói quen Leader in Me từ lớp 1</li>
+        <li>Học qua dự án, làm việc nhóm, tập trình bày</li>
+      </ul>
+
+      <!-- CHỜ ĐỘI TUYỂN SINH ĐIỀN rồi mở khối này ra (bỏ dấu chú thích):
+      <h3>Một ngày bán trú</h3>
+      <ul class="th-tt__list">
+        <li>Giờ đón học sinh buổi sáng: …</li>
+        <li>Ăn trưa và nghỉ trưa: … (giờ, nơi nghỉ)</li>
+        <li>Ăn xế và giờ tan học: …</li>
+        <li>Đưa đón bằng xe: …</li>
+      </ul>
+      -->
+
+      <h3>Bữa ăn</h3>
+      <p>
+        Gói bán trú gồm bữa trưa, bữa xế và giờ vitamin với năm loại trái cây mỗi ngày. Con nghỉ
+        ngày nào không tính tiền ăn ngày đó, phần chưa dùng được hoàn lại.
+      </p>
+
+      <h3>Học phí tiểu học</h3>
+      <div class="th-tt__tablewrap">
+        <table class="th-tt__table">
+          <thead>
+            <tr><th>Khoản</th><th>Năm học 2026–2027</th><th>Năm học 2027–2028</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Học phí lớp 1 đến lớp 5</td>
+              <td>{trieu(hp2627Min)} – {trieu(hp2627Max)} triệu/năm</td>
+              <td>{trieu(hp2728Min)} – {trieu(hp2728Max)} triệu/năm</td>
+            </tr>
+            <tr>
+              <td>Phí ăn bán trú</td>
+              <td>{vnd(AN_TIEU_HOC)}đ/năm</td>
+              {/* Trường chưa công bố phí ăn 2027–2028. Có số thì thêm vào src/data/hoc-phi.ts. */}
+              <td>Chưa công bố</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="th-tt__note">
+        Còn một số khoản khác như tài liệu, dã ngoại, cơ sở vật chất.
+        <a href="/hoc-phi/">Xem bảng đầy đủ tại trang Học phí</a>.
+      </p>
+
+      <a href="#mn-hero-form" class="th-tt__cta">Nhận tư vấn và báo học phí theo cơ sở →</a>
+    </section>
+
     <p class="sp-pain__eyebrow">🧠 SỰ THẬT ÍT ĐƯỢC NÓI</p>
     <h2>Phần Lớn Học Sinh Không Thiếu Kiến Thức — Mà Thiếu Cách Học</h2>
     <p>Hệ thống giáo dục hiện tại tạo ra rất nhiều học sinh <em>"học tốt"</em>… nhưng lại thiếu khả năng tự học khi không có ai kèm, sử dụng tiếng Anh trong thực tế, và tự chịu trách nhiệm với việc học của mình.</p>
@@ -286,39 +418,149 @@ import LeadFormTwoStepEmailFirst from '../../../components/LeadFormTwoStepEmailF
     <h2>Những Điều Phụ Huynh Hay Hỏi</h2>
     <p class="sp-faq__sub">Câu trả lời thẳng thắn, không vòng vo</p>
 
-    <details class="sp-faq-item">
-      <summary>Tiểu học có cần học nhiều và nặng không?</summary>
-      <div class="sp-faq-answer">
-        Không. Điều quan trọng là <strong>học đúng cách</strong>. Học nhiều nhưng không biết cách học sẽ không tạo ra lợi thế dài hạn — thậm chí có thể làm trẻ mất đi sự tò mò và động lực học tự nhiên.<br><br>
-        Tại Việt Anh, chúng tôi tập trung vào việc trẻ <strong>hiểu sâu và biết vận dụng</strong> — không phải nhớ nhiều.
-      </div>
-    </details>
+    {faqs.map((f) => (
+      <details class="sp-faq-item" id={f.id}>
+        <summary>{f.q}</summary>
+        <div class="sp-faq-answer">{f.a}</div>
+      </details>
+    ))}
 
-    <details class="sp-faq-item">
-      <summary>Nếu không học thêm nhiều, con có bị tụt lại không?</summary>
-      <div class="sp-faq-answer">
-        Không. Trẻ có nền tảng tự học sẽ <strong>bắt kịp rất nhanh khi cần</strong> — vì chúng biết cách tiếp cận kiến thức mới, không phụ thuộc vào việc được dạy từng bước.<br><br>
-        Thực tế là học sinh Việt Anh lên cấp 2 thường tự điều chỉnh tốt hơn, học nhanh hơn và ít bị áp lực hơn so với bạn bè cùng trang lứa.
-      </div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Học bằng tiếng Anh có quá khó không?</summary>
-      <div class="sp-faq-answer">
-        Không — nếu được thiết kế đúng. Tiếng Anh tại Việt Anh không phải là một môn học riêng lẻ — mà là <strong>phương tiện học tập hàng ngày</strong>. Trẻ sẽ dần sử dụng tiếng Anh như một công cụ tự nhiên, không phải như một bài kiểm tra cần vượt qua.
-      </div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Làm sao biết con đang phát triển tốt?</summary>
-      <div class="sp-faq-answer">
-        Thay vì chỉ nhìn vào điểm số, bạn sẽ thấy con phát triển qua:<br><br>
-        • <strong>Tự học</strong> — không cần nhắc, biết tự sắp xếp việc học<br>
-        • <strong>Tự quản lý</strong> — đặt mục tiêu và theo dõi tiến bộ qua PDR<br>
-        • <strong>Giao tiếp</strong> — tự tin trình bày ý kiến bằng cả tiếng Việt và tiếng Anh<br><br>
-        Phụ huynh nhận báo cáo phát triển định kỳ và được tư vấn cách đồng hành cùng con tại nhà.
-      </div>
-    </details>
+    <script type="application/ld+json" is:inline set:html={faqSchema} />
   </Fragment>
 
 </SalesPageLayout>
+
+<!-- Mở sẵn đúng câu hỏi khi vào bằng link neo. Script CHỈ bật thuộc tính `open`,
+     không sinh ra chữ nào — câu trả lời đã nằm sẵn trong HTML do server dựng. -->
+<script is:inline>
+  (function () {
+    var moTheoNeo = function () {
+      var id = location.hash.slice(1);
+      if (!id) return;
+      var el = document.getElementById(id);
+      if (el && el.tagName === 'DETAILS') el.open = true;
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', moTheoNeo);
+    else moTheoNeo();
+    window.addEventListener('hashchange', moTheoNeo);
+  })();
+</script>
+
+<style>
+  /* Khối "trường tiểu học tư thục" — nằm trong section .sp-pain (nền trắng, rộng 780px) */
+  .th-tt {
+    margin: 0 0 3rem;
+    padding: 0 0 2.5rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .th-tt h2 {
+    font-size: 1.85rem;
+    color: #26275d;
+    line-height: 1.2;
+    margin: 0 0 1rem;
+  }
+  .th-tt h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #26275d;
+    margin: 1.75rem 0 0.6rem;
+  }
+  .th-tt p {
+    font-size: 1.05rem;
+    color: #475569;
+    line-height: 1.8;
+    margin: 0 0 1rem;
+  }
+  .th-tt__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  /* Cố ý KHÔNG để li thành flex: <strong> sẽ bị tách thành cột riêng, làm
+     "Gò Vấp:" đứng một cột còn địa chỉ xuống dòng bên cạnh. Mũi tên vẽ bằng
+     ::before đặt tuyệt đối để chữ vẫn chảy bình thường và xuống dòng tự nhiên. */
+  .th-tt__list li {
+    position: relative;
+    padding-left: 1.6rem;
+    font-size: 1rem;
+    color: #475569;
+    line-height: 1.6;
+  }
+  .th-tt__list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: #26275d;
+    font-weight: 700;
+  }
+  .th-tt__list strong {
+    color: #26275d;
+  }
+  .th-tt__tablewrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0 0 0.85rem;
+  }
+  .th-tt__table {
+    width: 100%;
+    /* Đủ rộng để cột đầu không bị bẻ thành "Học / phí / lớp 1 / đến / lớp 5"
+       ở 375px; hẹp hơn thì bảng dễ đọc hơn khi cuộn ngang. */
+    min-width: 520px;
+    border-collapse: collapse;
+    font-size: 0.98rem;
+  }
+  .th-tt__table th:first-child,
+  .th-tt__table td:first-child {
+    min-width: 11rem;
+  }
+  .th-tt__table td:not(:first-child) {
+    white-space: nowrap;
+  }
+  .th-tt__table th,
+  .th-tt__table td {
+    text-align: left;
+    padding: 0.7rem 0.85rem;
+    border-bottom: 1px solid #e2e8f0;
+    color: #475569;
+    line-height: 1.5;
+  }
+  .th-tt__table thead th {
+    background: #f8fafc;
+    color: #26275d;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .th-tt__note {
+    font-size: 0.95rem !important;
+    color: #64748b !important;
+  }
+  .th-tt__note a {
+    color: #26275d;
+    font-weight: 600;
+  }
+  .th-tt__cta {
+    display: inline-block;
+    margin-top: 0.5rem;
+    background: #26275d;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 0.85rem 1.5rem;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .th-tt__cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(38, 39, 93, 0.28);
+    color: #fff;
+  }
+  @media (max-width: 640px) {
+    .th-tt h2 { font-size: 1.45rem; }
+    .th-tt__cta { display: block; text-align: center; }
+  }
+</style>
