@@ -8,6 +8,12 @@
  * API keys stored in Cloudflare Worker Secrets (env bindings).
  */
 
+import {
+  handleTelemetryIngest,
+  handleAnalyticsExport,
+  pruneOldAnalytics,
+} from './lib/telemetry-core.js';
+
 const GHL_LOCATION_ID = 'Mo8F9woTvjBHFakzawxY';
 const PANCAKE_WORKSPACE_ID = '1728';
 
@@ -51,8 +57,27 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
+function injectTelemetryScript(response) {
+  if (response.status !== 200 || typeof HTMLRewriter !== 'function') return response;
+  let hasTracker = false;
+  return new HTMLRewriter()
+    .on('script[src*="/js/va-track"]', {
+      element() { hasTracker = true; },
+    })
+    .on('body', {
+      element(el) {
+        el.onEndTag((endTag) => {
+          if (!hasTracker) {
+            endTag.before('<script defer src="/js/va-track.min.js?v=1"></script>', { html: true });
+          }
+        });
+      },
+    })
+    .transform(response);
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     // Redirect www.truongvietanh.com → truongvietanh.com (301).
@@ -92,7 +117,7 @@ export default {
       if (assetResp.ok) {
         const h = new Headers(assetResp.headers);
         h.set('cache-control', 'public, max-age=0, must-revalidate');
-        return new Response(assetResp.body, { status: 200, headers: h });
+        return injectTelemetryScript(new Response(assetResp.body, { status: 200, headers: h }));
       }
     }
 
@@ -440,6 +465,18 @@ export default {
       }
     }
 
+    // First-party zero-PII behavioral telemetry ingest (heatmap, traffic, user flow)
+    if (url.pathname === '/api/t') {
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204 });
+      if (request.method === 'POST') return handleTelemetryIngest(request, env, ctx);
+      return new Response(null, { status: 405 });
+    }
+
+    // Protected Export APIs for external dashboards / heatmap renderers / BI / AI
+    if (url.pathname.startsWith('/api/analytics/')) {
+      return handleAnalyticsExport(request, env, url);
+    }
+
     // Handle CORS preflight
     if (request.method === 'OPTIONS' && (url.pathname === '/api/lead' || url.pathname === '/api/khieu-nai')) {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -488,7 +525,8 @@ export default {
       // khỏi Workers Assets. Cache HTML lâu (hoặc stale-while-revalidate) sẽ trả HTML cũ trỏ tới CSS
       // không còn tồn tại → trang vỡ giao diện sau deploy. Đã cân nhắc 07/12/2026, đừng tăng.
       newHeaders.set('Cache-Control', 'public, max-age=60, s-maxage=30');
-      return new Response(response.body, { status: response.status, headers: newHeaders });
+      const htmlResp = new Response(response.body, { status: response.status, headers: newHeaders });
+      return injectTelemetryScript(htmlResp);
     }
     return response;
   },
@@ -497,6 +535,9 @@ export default {
   // lead Facebook/Zalo Messenger MỚI (do Pancake kéo về, không qua website).
   async scheduled(event, env, ctx) {
     ctx.waitUntil(labelNewInboxLeads(env));
+    if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 20) {
+      ctx.waitUntil(pruneOldAnalytics(env));
+    }
   },
 };
 

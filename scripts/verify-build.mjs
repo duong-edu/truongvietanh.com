@@ -37,6 +37,7 @@ mustExist('checklist-cap3/index.html', ['va-utm']);
 mustExist('sitemap-index.xml', ['sitemap']);
 mustExist('js/va-utm.js', ['__vaUTM']);
 mustExist('js/va-lang.min.js', ['__vaLang']);
+mustExist('js/va-track.min.js', ['__vaTrack']);
 mustExist('js/phone-vn.js');
 mustExist('js/lead-form-2step.js', ['vaFormBound']);
 mustExist('js/lead-form-2step.min.js', ['vaFormBound']);

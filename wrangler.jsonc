@@ -25,6 +25,14 @@
       "bucket_name": "truongvietanh-media"
     }
   ],
+  "d1_databases": [
+    {
+      "binding": "ANALYTICS_DB",
+      "database_name": "truongvietanh-analytics",
+      "database_id": "f48869c9-2041-4432-bafc-da276c82ca6e",
+      "migrations_dir": "migrations"
+    }
+  ],
   "observability": {
     "enabled": true
   },
