@@ -1,6 +1,8 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { pruneNoindexFromSitemapDir } from './src/lib/sitemap-prune.mjs';
 
 // Bài blog văn mẫu (noindex, chờ viết lại) — loại khỏi sitemap
 const NOINDEX_BLOG = new Set(
@@ -134,6 +136,21 @@ export default defineConfig({
         );
       },
     }),
+    // Loại tự động mọi trang có thẻ <meta name="robots" content="...noindex...">
+    // (cảm ơn, squeeze, VSL, tiện ích nội bộ, redirect stub) khỏi sitemap-*.xml sau khi build
+    // để không bao giờ tái phát cảnh báo "Submitted URL marked noindex" (AEO #1).
+    {
+      name: 'prune-noindex-from-sitemap',
+      hooks: {
+        'astro:build:done': ({ dir, logger }) => {
+          const distDir = fileURLToPath(dir);
+          const { removedUrls } = pruneNoindexFromSitemapDir(distDir);
+          if (removedUrls.length > 0) {
+            logger.info(`Đã loại ${removedUrls.length} URL noindex khỏi sitemap-*.xml`);
+          }
+        },
+      },
+    },
   ],
   image: {
     domains: ['truongvietanh.com', 'media.truongvietanh.com', 'images.unsplash.com'],

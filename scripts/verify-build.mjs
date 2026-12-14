@@ -8,6 +8,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { findNoindexSitemapUrls } from '../src/lib/sitemap-prune.mjs';
 
 const DIST = path.resolve(process.cwd(), 'dist');
 const errors = [];
@@ -58,6 +59,17 @@ if (hinhAnhHtml) {
   const albumCount = (hinhAnhHtml.match(/album-card/g) || []).length;
   if (albumCount < 50) {
     errors.push(`dist/hinh-anh/index.html chỉ có ${albumCount} album-card (chờ >= 50) — xem src/lib/fotoowl.ts.`);
+  }
+}
+
+// 4. Ràng buộc sitemap không được chứa URL có thẻ noindex (AEO #1)
+for (const f of fs.readdirSync(DIST).filter((x) => /^sitemap-\d+\.xml$/i.test(x))) {
+  const xml = fs.readFileSync(path.join(DIST, f), 'utf8');
+  const leaked = findNoindexSitemapUrls(DIST, xml);
+  if (leaked.length > 0) {
+    errors.push(
+      `dist/${f} chứa ${leaked.length} URL có meta noindex (vd: ${leaked.slice(0, 5).join(', ')}) — xem pruneNoindexFromSitemapDir trong astro.config.mjs.`
+    );
   }
 }
 
