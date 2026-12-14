@@ -7,6 +7,13 @@ function getHeadHtml(html) {
   return headEnd !== -1 ? html.slice(0, headEnd) : html.slice(0, 16384);
 }
 
+export function normalizePathname(raw) {
+  let p = String(raw || '/').split('?')[0].split('#')[0].trim().toLowerCase();
+  if (!p.startsWith('/')) p = '/' + p;
+  if (p.length > 1) p = p.replace(/\/+$/, '');
+  return p || '/';
+}
+
 /**
  * Kiểm tra xem HTML đã build có chứa thẻ <meta name="robots|googlebot" content="...noindex...">
  * (bất kể thứ tự thuộc tính hay xuống dòng) hay không.
@@ -60,6 +67,55 @@ export function hasNonSelfCanonical(html, locUrl) {
 }
 
 /**
+ * Thu thập tất cả đường dẫn nguồn đang bị redirect 3xx từ public/_redirects và src/staging-worker.js.
+ */
+export function collectRedirectSourcePaths(rootDir) {
+  const sources = new Set();
+  if (!rootDir) return sources;
+
+  const redirectsFile = path.join(rootDir, 'public', '_redirects');
+  if (fs.existsSync(redirectsFile)) {
+    const lines = fs.readFileSync(redirectsFile, 'utf8').split(/\r?\n/);
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line || line.startsWith('#')) continue;
+      const parts = line.split(/\s+/);
+      if (parts.length < 2) continue;
+      const [src, dest, code] = parts;
+      if (!src.startsWith('/') || src.includes('*') || src.includes(':')) continue;
+      if (code && !/^30[12378]$/.test(code)) continue;
+      const normSrc = normalizePathname(src);
+      const normDest = dest.startsWith('/') ? normalizePathname(dest) : dest;
+      if (normSrc !== normDest) sources.add(normSrc);
+    }
+  }
+
+  const workerFile = path.join(rootDir, 'src', 'staging-worker.js');
+  if (fs.existsSync(workerFile)) {
+    const src = fs.readFileSync(workerFile, 'utf8');
+    // 1. Các bảng object REDIRECTS_* / LEGACY_404_REDIRECTS_* với cặp '/nguon': '/dich'
+    const mapBlocks = src.matchAll(/(?:LEGACY_404_REDIRECTS|REDIRECTS)_\w+\s*=\s*\{([\s\S]*?)\};/g);
+    for (const block of mapBlocks) {
+      const entries = block[1].matchAll(/['"](\/[^'"]+)['"]\s*:\s*['"]([^'"]+)['"]/g);
+      for (const e of entries) {
+        const s = normalizePathname(e[1]);
+        const d = e[2].startsWith('/') ? normalizePathname(e[2]) : e[2];
+        if (s !== d) sources.add(s);
+      }
+    }
+    // 2. Các nhánh if (url.pathname === '/x' ...) return Response.redirect(..., 301|302)
+    const ifBlocks = src.matchAll(/if\s*\(([^)]*url\.pathname\s*===\s*['"]\/[^'"]+['"][^)]*)\)\s*\{([^}]{0,400})\}/g);
+    for (const m of ifBlocks) {
+      if (!/Response\.redirect\s*\(/.test(m[2])) continue;
+      const paths = m[1].matchAll(/url\.pathname\s*===\s*['"](\/[^'"]+)['"]/g);
+      for (const p of paths) sources.add(normalizePathname(p[1]));
+    }
+  }
+
+  return sources;
+}
+
+/**
  * Quy đổi URL <loc> trong sitemap (vd https://truongvietanh.com/checklist-cap3/)
  * thành đường dẫn tệp HTML tương ứng trong dist/.
  */
@@ -79,6 +135,14 @@ export function resolveBuiltHtmlPath(distDir, locUrl) {
     if (fs.existsSync(c)) return c;
   }
   return null;
+}
+
+function getLocPathname(locUrl) {
+  try {
+    return normalizePathname(decodeURIComponent(new URL(locUrl).pathname));
+  } catch {
+    return normalizePathname(locUrl);
+  }
 }
 
 /**
@@ -118,16 +182,38 @@ export function findNonSelfCanonicalSitemapUrls(distDir, xml) {
 }
 
 /**
- * Lọc bỏ mọi <url> có HTML chứa noindex HOẶC canonical không trỏ chính nó khỏi tất cả tệp sitemap-*.xml trong distDir.
+ * Trả về danh sách các URL trong XML sitemap đang trùng với luật redirect 3xx trong _redirects hoặc staging-worker.js.
  */
-export function pruneNoindexFromSitemapDir(distDir) {
-  if (!fs.existsSync(distDir)) return { filesChecked: 0, removedUrls: [], removedNoindex: [], removedNonCanonical: [] };
+export function findRedirectedSitemapUrls(rootDir, xml) {
+  const redirects = collectRedirectSourcePaths(rootDir);
+  if (redirects.size === 0) return [];
+  const leaked = [];
+  const locMatches = xml.matchAll(/<loc>([^<]+)<\/loc>/gi);
+  for (const m of locMatches) {
+    const loc = m[1].trim();
+    if (redirects.has(getLocPathname(loc))) {
+      leaked.push(loc);
+    }
+  }
+  return leaked;
+}
+
+/**
+ * Lọc bỏ mọi <url> bị noindex, canonical khác trang, hoặc có luật redirect 3xx khỏi sitemap-*.xml trong distDir.
+ */
+export function pruneNoindexFromSitemapDir(distDir, rootDir = process.cwd()) {
+  if (!fs.existsSync(distDir)) {
+    return { filesChecked: 0, removedUrls: [], removedNoindex: [], removedNonCanonical: [], removedRedirected: [] };
+  }
   const xmlFiles = fs
     .readdirSync(distDir)
     .filter((f) => /^sitemap-\d+\.xml$/i.test(f));
 
+  const redirectSources = collectRedirectSourcePaths(rootDir);
   const removedNoindex = [];
   const removedNonCanonical = [];
+  const removedRedirected = [];
+
   for (const file of xmlFiles) {
     const fullPath = path.join(distDir, file);
     const original = fs.readFileSync(fullPath, 'utf8');
@@ -135,6 +221,10 @@ export function pruneNoindexFromSitemapDir(distDir) {
       const m = block.match(/<loc>([^<]+)<\/loc>/i);
       if (!m) return block;
       const loc = m[1].trim();
+      if (redirectSources.has(getLocPathname(loc))) {
+        removedRedirected.push(loc);
+        return '';
+      }
       const htmlFile = resolveBuiltHtmlPath(distDir, loc);
       if (!htmlFile) return block;
       const html = fs.readFileSync(htmlFile, 'utf8');
@@ -154,8 +244,9 @@ export function pruneNoindexFromSitemapDir(distDir) {
   }
   return {
     filesChecked: xmlFiles.length,
-    removedUrls: [...removedNoindex, ...removedNonCanonical],
+    removedUrls: [...removedNoindex, ...removedNonCanonical, ...removedRedirected],
     removedNoindex,
     removedNonCanonical,
+    removedRedirected,
   };
 }

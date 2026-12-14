@@ -32,19 +32,30 @@ describe('sitemap-prune', () => {
     expect(hasNonSelfCanonical(otherDomainHtml, 'https://truongvietanh.com/truong-thai-son/')).toBe(true);
   });
 
-  it('prunes noindex, redirect stubs, and non-self canonical URLs from dist/sitemap-0.xml', () => {
+  it('prunes noindex, redirect stubs, non-self canonical, and _redirects/worker 301 URLs from dist/sitemap-0.xml', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'va-sm-'));
     try {
-      for (const d of ['hoc-phi', 'checklist-cap3', 'cap-hoc', 'mam-non-can-giuoc', 'truong-thai-son']) {
-        fs.mkdirSync(path.join(tmp, d), { recursive: true });
+      const dist = path.join(tmp, 'dist');
+      fs.mkdirSync(path.join(tmp, 'public'), { recursive: true });
+      fs.mkdirSync(path.join(tmp, 'src'), { recursive: true });
+      for (const d of ['hoc-phi', 'checklist-cap3', 'cap-hoc', 'mam-non-can-giuoc', 'truong-thai-son', 'tuyen-sinh-thcs', 'tin-tuc']) {
+        fs.mkdirSync(path.join(dist, d), { recursive: true });
       }
 
-      fs.writeFileSync(path.join(tmp, 'index.html'), '<html><head><link rel="canonical" href="https://truongvietanh.com/"></head></html>');
-      fs.writeFileSync(path.join(tmp, 'hoc-phi/index.html'), '<html><head><link rel="canonical" href="https://truongvietanh.com/hoc-phi"></head></html>');
-      fs.writeFileSync(path.join(tmp, 'checklist-cap3/index.html'), '<html><head><meta name="robots" content="noindex, nofollow"></head></html>');
-      fs.writeFileSync(path.join(tmp, 'cap-hoc/index.html'), '<!doctype html><head><meta http-equiv="refresh" content="0;url=/chuong-trinh"><meta name="robots" content="noindex"></head>');
-      fs.writeFileSync(path.join(tmp, 'mam-non-can-giuoc/index.html'), '<html><head><link rel="canonical" href="https://truongvietanh.com/mam-non"></head></html>');
-      fs.writeFileSync(path.join(tmp, 'truong-thai-son/index.html'), '<html><head><link rel="canonical" href="https://truongthaison.com/"></head></html>');
+      fs.writeFileSync(path.join(tmp, 'public/_redirects'), '/tuyen-sinh-thcs/ /tuyen-sinh/thcs 301\n/tin-cu/* /blog/ 301\n');
+      fs.writeFileSync(
+        path.join(tmp, 'src/staging-worker.js'),
+        `if (url.pathname === '/tin-tuc' || url.pathname === '/tin-tuc/') { return Response.redirect('https://truongvietanh.com/blog/', 301); }\nconst REDIRECTS_2026_09_09 = { '/ban-lanh-dao': '/doi-ngu/' };`
+      );
+
+      fs.writeFileSync(path.join(dist, 'index.html'), '<html><head><link rel="canonical" href="https://truongvietanh.com/"></head></html>');
+      fs.writeFileSync(path.join(dist, 'hoc-phi/index.html'), '<html><head><link rel="canonical" href="https://truongvietanh.com/hoc-phi"></head></html>');
+      fs.writeFileSync(path.join(dist, 'checklist-cap3/index.html'), '<html><head><meta name="robots" content="noindex, nofollow"></head></html>');
+      fs.writeFileSync(path.join(dist, 'cap-hoc/index.html'), '<!doctype html><head><meta http-equiv="refresh" content="0;url=/chuong-trinh"><meta name="robots" content="noindex"></head>');
+      fs.writeFileSync(path.join(dist, 'mam-non-can-giuoc/index.html'), '<html><head><link rel="canonical" href="https://truongvietanh.com/mam-non"></head></html>');
+      fs.writeFileSync(path.join(dist, 'truong-thai-son/index.html'), '<html><head><link rel="canonical" href="https://truongthaison.com/"></head></html>');
+      fs.writeFileSync(path.join(dist, 'tuyen-sinh-thcs/index.html'), '<html><head><link rel="canonical" href="https://truongvietanh.com/tuyen-sinh-thcs"></head></html>');
+      fs.writeFileSync(path.join(dist, 'tin-tuc/index.html'), '<html><head><link rel="canonical" href="https://truongvietanh.com/tin-tuc"></head></html>');
 
       const xml =
         '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
@@ -54,26 +65,30 @@ describe('sitemap-prune', () => {
         '<url><loc>https://truongvietanh.com/cap-hoc/</loc></url>' +
         '<url><loc>https://truongvietanh.com/mam-non-can-giuoc/</loc></url>' +
         '<url><loc>https://truongvietanh.com/truong-thai-son/</loc></url>' +
+        '<url><loc>https://truongvietanh.com/tuyen-sinh-thcs/</loc></url>' +
+        '<url><loc>https://truongvietanh.com/tin-tuc/</loc></url>' +
         '</urlset>';
-      fs.writeFileSync(path.join(tmp, 'sitemap-0.xml'), xml);
+      fs.writeFileSync(path.join(dist, 'sitemap-0.xml'), xml);
 
-      expect(findNoindexSitemapUrls(tmp, xml)).toHaveLength(2);
-      expect(findNonSelfCanonicalSitemapUrls(tmp, xml)).toHaveLength(2);
+      expect(findNoindexSitemapUrls(dist, xml)).toHaveLength(2);
+      expect(findNonSelfCanonicalSitemapUrls(dist, xml)).toHaveLength(2);
 
-      const { filesChecked, removedNoindex, removedNonCanonical } = pruneNoindexFromSitemapDir(tmp);
+      const { filesChecked, removedNoindex, removedNonCanonical, removedRedirected } = pruneNoindexFromSitemapDir(dist, tmp);
       expect(filesChecked).toBe(1);
       expect(removedNoindex).toHaveLength(2);
       expect(removedNonCanonical).toHaveLength(2);
+      expect(removedRedirected).toEqual([
+        'https://truongvietanh.com/tuyen-sinh-thcs/',
+        'https://truongvietanh.com/tin-tuc/',
+      ]);
 
-      const afterXml = fs.readFileSync(path.join(tmp, 'sitemap-0.xml'), 'utf8');
+      const afterXml = fs.readFileSync(path.join(dist, 'sitemap-0.xml'), 'utf8');
       expect(afterXml).toContain('https://truongvietanh.com/');
       expect(afterXml).toContain('https://truongvietanh.com/hoc-phi/');
-      expect(afterXml).not.toContain('checklist-cap3');
-      expect(afterXml).not.toContain('cap-hoc');
-      expect(afterXml).not.toContain('mam-non-can-giuoc');
-      expect(afterXml).not.toContain('truong-thai-son');
-      expect(findNoindexSitemapUrls(tmp, afterXml)).toEqual([]);
-      expect(findNonSelfCanonicalSitemapUrls(tmp, afterXml)).toEqual([]);
+      expect(afterXml).not.toContain('tuyen-sinh-thcs');
+      expect(afterXml).not.toContain('tin-tuc');
+      expect(findNoindexSitemapUrls(dist, afterXml)).toEqual([]);
+      expect(findNonSelfCanonicalSitemapUrls(dist, afterXml)).toEqual([]);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

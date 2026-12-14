@@ -8,7 +8,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { findNoindexSitemapUrls, findNonSelfCanonicalSitemapUrls } from '../src/lib/sitemap-prune.mjs';
+import {
+  findNoindexSitemapUrls,
+  findNonSelfCanonicalSitemapUrls,
+  findRedirectedSitemapUrls,
+} from '../src/lib/sitemap-prune.mjs';
 
 const DIST = path.resolve(process.cwd(), 'dist');
 const errors = [];
@@ -75,6 +79,12 @@ for (const f of fs.readdirSync(DIST).filter((x) => /^sitemap-\d+\.xml$/i.test(x)
   if (nonCan.length > 0) {
     errors.push(
       `dist/${f} chứa ${nonCan.length} URL có canonical khác trang (vd: ${nonCan.slice(0, 5).map((x) => x.loc).join(', ')}) — xem pruneNoindexFromSitemapDir trong astro.config.mjs.`
+    );
+  }
+  const redirected = findRedirectedSitemapUrls(process.cwd(), xml);
+  if (redirected.length > 0) {
+    errors.push(
+      `dist/${f} chứa ${redirected.length} URL đang redirect 3xx (vd: ${redirected.slice(0, 5).join(', ')}) — xem pruneNoindexFromSitemapDir trong astro.config.mjs.`
     );
   }
 }

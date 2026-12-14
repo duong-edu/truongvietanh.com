@@ -138,17 +138,17 @@ export default defineConfig({
         );
       },
     }),
-    // Loại tự động mọi trang có thẻ noindex hoặc canonical không trỏ chính nó (cùng/khác domain)
-    // khỏi sitemap-*.xml sau khi build (AEO #1, #2).
+    // Loại tự động mọi trang noindex, canonical khác trang, hoặc đang có luật redirect 3xx
+    // khỏi sitemap-*.xml sau khi build (AEO #1, #2, #3).
     {
       name: 'prune-noindex-from-sitemap',
       hooks: {
         'astro:build:done': ({ dir, logger }) => {
           const distDir = fileURLToPath(dir);
-          const { removedNoindex, removedNonCanonical } = pruneNoindexFromSitemapDir(distDir);
-          if (removedNoindex.length > 0 || removedNonCanonical.length > 0) {
+          const { removedNoindex, removedNonCanonical, removedRedirected } = pruneNoindexFromSitemapDir(distDir, process.cwd());
+          if (removedNoindex.length > 0 || removedNonCanonical.length > 0 || removedRedirected.length > 0) {
             logger.info(
-              `Đã loại ${removedNoindex.length} URL noindex và ${removedNonCanonical.length} URL canonical khác trang khỏi sitemap-*.xml`
+              `Đã loại ${removedNoindex.length} URL noindex, ${removedNonCanonical.length} URL canonical khác trang, ${removedRedirected.length} URL redirect 3xx khỏi sitemap-*.xml`
             );
           }
         },
