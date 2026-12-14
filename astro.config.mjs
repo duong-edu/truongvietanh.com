@@ -145,12 +145,10 @@ export default defineConfig({
       hooks: {
         'astro:build:done': ({ dir, logger }) => {
           const distDir = fileURLToPath(dir);
-          const { removedNoindex, removedNonCanonical, removedRedirected } = pruneNoindexFromSitemapDir(distDir, process.cwd());
-          if (removedNoindex.length > 0 || removedNonCanonical.length > 0 || removedRedirected.length > 0) {
-            logger.info(
-              `Đã loại ${removedNoindex.length} URL noindex, ${removedNonCanonical.length} URL canonical khác trang, ${removedRedirected.length} URL redirect 3xx khỏi sitemap-*.xml`
-            );
-          }
+          const { removedNoindex, removedNonCanonical, removedRedirected, lastmodAdded } = pruneNoindexFromSitemapDir(distDir, process.cwd());
+          logger.info(
+            `Đã loại ${removedNoindex.length} URL noindex, ${removedNonCanonical.length} URL canonical khác trang, ${removedRedirected.length} URL redirect 3xx và gắn ${lastmodAdded} lastmod thật trong sitemap-*.xml`
+          );
         },
       },
     },

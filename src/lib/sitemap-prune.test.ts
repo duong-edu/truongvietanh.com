@@ -6,12 +6,26 @@ import {
   hasNoindexMeta,
   extractCanonicalHref,
   hasNonSelfCanonical,
+  extractHtmlContentDate,
+  resolveRealLastmod,
   findNoindexSitemapUrls,
   findNonSelfCanonicalSitemapUrls,
   pruneNoindexFromSitemapDir,
 } from './sitemap-prune.mjs';
 
 describe('sitemap-prune', () => {
+  it('extracts real content lastmod dates from HTML JSON-LD or git date map', () => {
+    const blogHtml = '<script type="application/ld+json">{"datePublished":"2026-06-01","dateModified":"2026-11-18T09:00:00Z"}</script>';
+    expect(extractHtmlContentDate(blogHtml)).toBe('2026-11-18');
+
+    const gitMap = new Map([
+      ['src/pages/index.astro', '2026-12-07'],
+      ['src/pages/hoc-phi.astro', '2026-11-22'],
+    ]);
+    expect(resolveRealLastmod('https://truongvietanh.com/', '<html></html>', gitMap)).toBe('2026-12-07');
+    expect(resolveRealLastmod('https://truongvietanh.com/hoc-phi/', '<html></html>', gitMap)).toBe('2026-11-22');
+    expect(resolveRealLastmod('https://truongvietanh.com/blog/test/', blogHtml, gitMap)).toBe('2026-11-18');
+  });
   it('detects robots/googlebot noindex in either attribute order and ignores indexable pages', () => {
     expect(hasNoindexMeta('<html><head><meta name="robots" content="noindex, nofollow"></head></html>')).toBe(true);
     expect(hasNoindexMeta('<html><head><meta content="noindex" name="robots" /></head></html>')).toBe(true);

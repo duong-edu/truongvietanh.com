@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 function getHeadHtml(html) {
   if (!html || typeof html !== 'string') return '';
@@ -199,20 +200,112 @@ export function findRedirectedSitemapUrls(rootDir, xml) {
 }
 
 /**
- * Lọc bỏ mọi <url> bị noindex, canonical khác trang, hoặc có luật redirect 3xx khỏi sitemap-*.xml trong distDir.
+ * Trích ngày sửa đổi thật (YYYY-MM-DD) từ JSON-LD dateModified/datePublished
+ * hoặc meta article:modified_time trong HTML đã build (phủ toàn bộ bài blog Directus).
+ */
+export function extractHtmlContentDate(html) {
+  if (!html || typeof html !== 'string') return null;
+  const patterns = [
+    /"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})/i,
+    /<meta\b[^>]*property=["']article:modified_time["'][^>]*content=["'](\d{4}-\d{2}-\d{2})/i,
+    /"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})/i,
+    /<meta\b[^>]*property=["']article:published_time["'][^>]*content=["'](\d{4}-\d{2}-\d{2})/i,
+  ];
+  for (const re of patterns) {
+    const m = html.match(re);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+/**
+ * Xây bản đồ ngày commit git gần nhất (YYYY-MM-DD) cho mọi tệp trong src/pages/ chỉ bằng 1 lệnh git log.
+ */
+export function buildGitPageDateMap(rootDir) {
+  const map = new Map();
+  if (!rootDir) return map;
+  try {
+    const out = execFileSync(
+      'git',
+      ['log', '--format=DATE:%cs', '--name-only', '--', 'src/pages'],
+      { cwd: rootDir, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
+    );
+    let currentDate = '';
+    for (const raw of out.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line) continue;
+      if (line.startsWith('DATE:')) {
+        currentDate = line.slice(5).trim();
+        continue;
+      }
+      const norm = line.replace(/\\/g, '/');
+      if (currentDate && !map.has(norm)) {
+        map.set(norm, currentDate);
+      }
+    }
+  } catch {
+    // Môi trường không có git: trả map rỗng, chỉ dùng ngày trong HTML nếu có
+  }
+  return map;
+}
+
+/**
+ * Tìm ngày lastmod thật cho một URL từ HTML đã build hoặc lịch sử git của tệp nguồn src/pages/.
+ */
+export function resolveRealLastmod(locUrl, html, gitDateMap) {
+  const fromHtml = extractHtmlContentDate(html);
+  if (fromHtml) return fromHtml;
+  if (!gitDateMap || gitDateMap.size === 0) return null;
+
+  const p = getLocPathname(locUrl);
+  const rel = p === '/' ? '' : p.replace(/^\/+/, '');
+  const candidates = rel
+    ? [
+        `src/pages/${rel}.astro`,
+        `src/pages/${rel}/index.astro`,
+        `src/pages/${rel}.md`,
+        `src/pages/${rel}.mdx`,
+        `src/pages/${rel}.html`,
+      ]
+    : ['src/pages/index.astro', 'src/pages/index.html'];
+
+  for (const c of candidates) {
+    if (gitDateMap.has(c)) return gitDateMap.get(c);
+  }
+  if (rel.startsWith('blog/') && gitDateMap.has('src/pages/blog/[slug].astro')) {
+    return gitDateMap.get('src/pages/blog/[slug].astro');
+  }
+  if (gitDateMap.has('src/pages/[...slug].astro')) {
+    return gitDateMap.get('src/pages/[...slug].astro');
+  }
+  return null;
+}
+
+/**
+ * Lọc bỏ mọi <url> bị noindex, canonical khác trang, hoặc có luật redirect 3xx
+ * và bổ sung thẻ <lastmod> thật (YYYY-MM-DD) cho các URL còn lại trong sitemap-*.xml.
  */
 export function pruneNoindexFromSitemapDir(distDir, rootDir = process.cwd()) {
   if (!fs.existsSync(distDir)) {
-    return { filesChecked: 0, removedUrls: [], removedNoindex: [], removedNonCanonical: [], removedRedirected: [] };
+    return {
+      filesChecked: 0,
+      removedUrls: [],
+      removedNoindex: [],
+      removedNonCanonical: [],
+      removedRedirected: [],
+      lastmodAdded: 0,
+    };
   }
   const xmlFiles = fs
     .readdirSync(distDir)
     .filter((f) => /^sitemap-\d+\.xml$/i.test(f));
 
   const redirectSources = collectRedirectSourcePaths(rootDir);
+  const gitDateMap = buildGitPageDateMap(rootDir);
   const removedNoindex = [];
   const removedNonCanonical = [];
   const removedRedirected = [];
+  let lastmodAdded = 0;
 
   for (const file of xmlFiles) {
     const fullPath = path.join(distDir, file);
@@ -226,15 +319,21 @@ export function pruneNoindexFromSitemapDir(distDir, rootDir = process.cwd()) {
         return '';
       }
       const htmlFile = resolveBuiltHtmlPath(distDir, loc);
-      if (!htmlFile) return block;
-      const html = fs.readFileSync(htmlFile, 'utf8');
-      if (hasNoindexMeta(html)) {
+      const html = htmlFile ? fs.readFileSync(htmlFile, 'utf8') : '';
+      if (html && hasNoindexMeta(html)) {
         removedNoindex.push(loc);
         return '';
       }
-      if (hasNonSelfCanonical(html, loc)) {
+      if (html && hasNonSelfCanonical(html, loc)) {
         removedNonCanonical.push(loc);
         return '';
+      }
+      if (!/<lastmod>/i.test(block)) {
+        const lastmod = resolveRealLastmod(loc, html, gitDateMap);
+        if (lastmod) {
+          lastmodAdded++;
+          return block.replace(/<\/url>/i, `<lastmod>${lastmod}</lastmod></url>`);
+        }
       }
       return block;
     });
@@ -248,5 +347,6 @@ export function pruneNoindexFromSitemapDir(distDir, rootDir = process.cwd()) {
     removedNoindex,
     removedNonCanonical,
     removedRedirected,
+    lastmodAdded,
   };
 }
