@@ -117,6 +117,7 @@ export default {
       if (assetResp.ok) {
         const h = new Headers(assetResp.headers);
         h.set('cache-control', 'public, max-age=0, must-revalidate');
+        h.set('Strict-Transport-Security', 'max-age=31536000');
         return injectTelemetryScript(new Response(assetResp.body, { status: 200, headers: h }));
       }
     }
@@ -525,6 +526,7 @@ export default {
       // khỏi Workers Assets. Cache HTML lâu (hoặc stale-while-revalidate) sẽ trả HTML cũ trỏ tới CSS
       // không còn tồn tại → trang vỡ giao diện sau deploy. Đã cân nhắc 07/12/2026, đừng tăng.
       newHeaders.set('Cache-Control', 'public, max-age=60, s-maxage=30');
+      newHeaders.set('Strict-Transport-Security', 'max-age=31536000');
       const htmlResp = new Response(response.body, { status: response.status, headers: newHeaders });
       return injectTelemetryScript(htmlResp);
     }
