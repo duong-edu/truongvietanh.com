@@ -8,7 +8,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { findNoindexSitemapUrls } from '../src/lib/sitemap-prune.mjs';
+import { findNoindexSitemapUrls, findNonSelfCanonicalSitemapUrls } from '../src/lib/sitemap-prune.mjs';
 
 const DIST = path.resolve(process.cwd(), 'dist');
 const errors = [];
@@ -62,13 +62,19 @@ if (hinhAnhHtml) {
   }
 }
 
-// 4. Ràng buộc sitemap không được chứa URL có thẻ noindex (AEO #1)
+// 4. Ràng buộc sitemap không được chứa URL noindex hoặc canonical không trỏ chính nó (AEO #1, #2)
 for (const f of fs.readdirSync(DIST).filter((x) => /^sitemap-\d+\.xml$/i.test(x))) {
   const xml = fs.readFileSync(path.join(DIST, f), 'utf8');
   const leaked = findNoindexSitemapUrls(DIST, xml);
   if (leaked.length > 0) {
     errors.push(
       `dist/${f} chứa ${leaked.length} URL có meta noindex (vd: ${leaked.slice(0, 5).join(', ')}) — xem pruneNoindexFromSitemapDir trong astro.config.mjs.`
+    );
+  }
+  const nonCan = findNonSelfCanonicalSitemapUrls(DIST, xml);
+  if (nonCan.length > 0) {
+    errors.push(
+      `dist/${f} chứa ${nonCan.length} URL có canonical khác trang (vd: ${nonCan.slice(0, 5).map((x) => x.loc).join(', ')}) — xem pruneNoindexFromSitemapDir trong astro.config.mjs.`
     );
   }
 }

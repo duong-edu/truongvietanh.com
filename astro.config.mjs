@@ -123,9 +123,11 @@ export default defineConfig({
         // Squeeze page tặng tài liệu đều đặt noindex — đưa vào sitemap chỉ tổ dính
         // cảnh báo "Submitted URL marked noindex" trong Search Console.
         if (/\/(7-cau-hoi-ke-chuyen-truong-lop|chi-phi-that-12-nam|12-cau-hoi-hop-phu-huynh|quiz-vao-lop-1|quiz-san-sang-vao-lop-1|giai-ma-tam-ly-tien-tieu-hoc|quiz-chuan-bi-tham-quan-truong|quiz-dong-hanh-cung-con-7-ngay|quiz-tu-quan-ly-viec-hoc|quiz-tieng-anh-lop-1-12|quiz-ky-nang-tu-lap|quiz-chuan-bi-chuyen-cap|quiz-doc-ket-qua-hoc-tap|quiz-hanh-trang-thpt|quiz-thu-thach-tu-hoc-7-ngay)\/?$/.test(page)) return false;
-        // Bài blog văn mẫu (noindex) không đưa vào sitemap
+        // Bài blog văn mẫu (noindex) hoặc đã redirect 301 không đưa vào sitemap
         const blogSlug = page.match(/\/blog\/([^/]+)\/?$/);
-        if (blogSlug && NOINDEX_BLOG.has(blogSlug[1])) return false;
+        if (blogSlug && (NOINDEX_BLOG.has(blogSlug[1]) || Object.prototype.hasOwnProperty.call(BLOG_REDIRECTS, blogSlug[1]))) return false;
+        // Các URL đã redirect 301 ở Worker (AEO #2: tránh canonical đích khác URL trong sitemap)
+        if (/\/(tin-tuc|blog\/mam-non-quan-12)\/?$/.test(page)) return false;
         return (
           !page.includes('/mau-template/') &&
           !page.includes('/mau/') &&
@@ -136,17 +138,18 @@ export default defineConfig({
         );
       },
     }),
-    // Loại tự động mọi trang có thẻ <meta name="robots" content="...noindex...">
-    // (cảm ơn, squeeze, VSL, tiện ích nội bộ, redirect stub) khỏi sitemap-*.xml sau khi build
-    // để không bao giờ tái phát cảnh báo "Submitted URL marked noindex" (AEO #1).
+    // Loại tự động mọi trang có thẻ noindex hoặc canonical không trỏ chính nó (cùng/khác domain)
+    // khỏi sitemap-*.xml sau khi build (AEO #1, #2).
     {
       name: 'prune-noindex-from-sitemap',
       hooks: {
         'astro:build:done': ({ dir, logger }) => {
           const distDir = fileURLToPath(dir);
-          const { removedUrls } = pruneNoindexFromSitemapDir(distDir);
-          if (removedUrls.length > 0) {
-            logger.info(`Đã loại ${removedUrls.length} URL noindex khỏi sitemap-*.xml`);
+          const { removedNoindex, removedNonCanonical } = pruneNoindexFromSitemapDir(distDir);
+          if (removedNoindex.length > 0 || removedNonCanonical.length > 0) {
+            logger.info(
+              `Đã loại ${removedNoindex.length} URL noindex và ${removedNonCanonical.length} URL canonical khác trang khỏi sitemap-*.xml`
+            );
           }
         },
       },
