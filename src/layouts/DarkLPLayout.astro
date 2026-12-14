@@ -1,4 +1,5 @@
 ---
+import { clampMetaDescription, clampTitle } from '../lib/seo-text';
 /**
  * DarkLPLayout — Ebook-style full-page dark landing page layout
  * Same visual design as /squeeze/ebook-9-linh-vuc-mam-non/
@@ -81,7 +82,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- End Google Tag Manager -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content={description} />
+<meta name="description" content={clampMetaDescription(description)} />
 <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
 {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
 <meta property="og:title" content={title} />
@@ -90,7 +91,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:image" content="https://media.truongvietanh.com/og/og-default.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
-<title>{title}</title>
+<title>{clampTitle(title)}</title>
 <script is:inline type="application/ld+json" set:html={JSON.stringify(schemaData)} />
 <!-- Google Tag Manager -->
 <script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-KPL2NSR9');</script>

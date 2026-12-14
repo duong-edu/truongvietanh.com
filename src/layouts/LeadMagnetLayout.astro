@@ -1,4 +1,5 @@
 ---
+import { clampMetaDescription, clampTitle } from '../lib/seo-text';
 // LeadMagnetLayout — khung dùng chung cho các trang squeeze tặng tài liệu.
 //
 // Vì sao có file này: trước đây mỗi squeeze page là một file ~1.200 dòng tự chứa
@@ -113,8 +114,8 @@ import MockupLock from '../components/MockupLock.astro';
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>{pageTitle}</title>
-<meta name="description" content={pageDescription} />
+<title>{clampTitle(pageTitle)}</title>
+<meta name="description" content={clampMetaDescription(pageDescription)} />
 <meta name="robots" content="noindex, nofollow" />
 <link rel="canonical" href={canonical} />
 

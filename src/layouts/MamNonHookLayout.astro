@@ -1,4 +1,5 @@
 ---
+import { clampMetaDescription, clampTitle } from '../lib/seo-text';
 import { nhanNhomCoSo } from '../data/school-facts';
 import { gtmHeadScript } from '../lib/gtm-loader';
 const gtmInlineJs = gtmHeadScript(['GTM-TMPPWX29', 'GTM-KPL2NSR9']);
@@ -81,7 +82,7 @@ const schema = [
 <meta charset="UTF-8" />
 <script is:inline set:html={gtmInlineJs} />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content={description} />
+<meta name="description" content={clampMetaDescription(description)} />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href={canonicalUrl} />
 <meta property="og:title" content={title} />
@@ -90,7 +91,7 @@ const schema = [
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:image" content="https://media.truongvietanh.com/og/og-default.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
-<title>{title}</title>
+<title>{clampTitle(title)}</title>
 <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

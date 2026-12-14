@@ -1,4 +1,5 @@
 ---
+import { clampMetaDescription, clampTitle } from '../lib/seo-text';
 /* =====================================================================
    AdsLandingLayout — layout riêng cho landing page chạy Google Ads.
    Khác SqueezePageLayout ở ba điểm quan trọng:
@@ -71,8 +72,8 @@ const schema = [
 <script is:inline set:html={gtmInlineJs} />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#1A1B44" />
-<title>{title}</title>
-<meta name="description" content={description} />
+<title>{clampTitle(title)}</title>
+<meta name="description" content={clampMetaDescription(description)} />
 {keywords && <meta name="keywords" content={keywords} />}
 <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
 <link rel="canonical" href={canonicalUrl} />

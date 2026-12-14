@@ -1,4 +1,5 @@
 ---
+import { clampMetaDescription, clampTitle } from '../lib/seo-text';
 // ThaiSonLayout — khung giao diện ĐỘC LẬP cho truongthaison.com
 // (nhận diện riêng: header lockup navy + footer lockup vàng trên nền navy)
 type Props = {
@@ -54,8 +55,8 @@ const navItems = [
     <noscript>
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@600;700;800;900&display=swap&subset=vietnamese" />
     </noscript>
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <title>{clampTitle(title)}</title>
+    <meta name="description" content={clampMetaDescription(description)} />
     <meta name="robots" content={robots} />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:title" content={title} />

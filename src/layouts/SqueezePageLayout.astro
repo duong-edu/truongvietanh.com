@@ -1,4 +1,5 @@
 ---
+import { clampMetaDescription, clampTitle } from '../lib/seo-text';
 import '../styles/global.css';
 import FooterBase from '../components/FooterBase.astro';
 import { getSiteSettings } from '../lib/directus';
@@ -28,7 +29,7 @@ const structuredData = JSON.stringify(Array.isArray(schemaData) ? schemaData : [
 <script is:inline set:html={gtmInlineJs} />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#26275D" />
-<meta name="description" content={description} />
+<meta name="description" content={clampMetaDescription(description)} />
 <meta name="keywords" content={keywords} />
 <meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
 {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
@@ -51,7 +52,7 @@ const structuredData = JSON.stringify(Array.isArray(schemaData) ? schemaData : [
 <style is:inline>body,h1,h2,h3,h4,h5,h6,button,input,select,textarea{font-family:"Open Sans","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif}h1,h2,h3,h4,h5,h6{font-family:"Montserrat",sans-serif;text-wrap:balance}
 </style>
 <script is:inline type="application/ld+json" set:html={structuredData} />
-<title>{title}</title>
+<title>{clampTitle(title)}</title>
 <style is:inline>
 :root{--nav-primary:#26275D;--nav-primary-light:#363876;--nav-primary-dark:#18193a;--nav-accent:#f9dd0e;--nav-accent-hover:#f9dd0e;--nav-accent-light:rgba(249, 221, 14,.15);--text-dark:#1a1a1a;--text-light:#666;--bg-light:#f9f9f9;--bg-white:#fff;--border-color:#e0e0e0;--success-color:#27ae60}
 *{box-sizing:border-box;margin:0;padding:0}html{font-size:16px;scroll-behavior:smooth}body{font-family:"Open Sans",-apple-system,BlinkMacSystemFont,"Segoe UI","Roboto","Helvetica","Arial",sans-serif;line-height:1.6;color:var(--text-dark);background-color:var(--bg-white)}main{width:100%}
