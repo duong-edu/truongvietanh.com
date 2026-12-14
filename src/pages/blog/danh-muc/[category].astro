@@ -139,7 +139,7 @@ const relatedCats = CATEGORIES.slice(1).filter(c => c.slug !== category.slug).sl
           <div class="ca-grid" id="caGrid">
             {posts.map(p => (
               <a href={`/blog/${p.slug}`} class="ca-card">
-                <h3 class="ca-card__title">{p.title}</h3>
+                <h2 class="ca-card__title">{p.title}</h2>
                 {p.excerpt && <p class="ca-card__excerpt">{p.excerpt}</p>}
                 <div class="ca-card__footer">
                   <time class="ca-card__date">{formatDate(p.published_at)}</time>

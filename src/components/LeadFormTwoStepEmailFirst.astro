@@ -87,7 +87,7 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
         </div>
       </div>
 
-      {title && <h3 class="form-step-title">{title}</h3>}
+      {title && <p class="form-step-title">{title}</p>}
       {description && <p class="form-step-description">{description}</p>}
 
       {isTuoi ? (
@@ -180,7 +180,7 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
 
       {phoneFirst ? (
         <>
-          <h3 class="form-step-title">{levelChoice ? 'Con đăng ký vào lớp mấy?' : 'Nhận thêm thông tin qua email'}</h3>
+          <p class="form-step-title">{levelChoice ? 'Con đăng ký vào lớp mấy?' : 'Nhận thêm thông tin qua email'}</p>
           <p class="form-step-description">
             {levelChoice
               ? 'Đã nhận được số của anh/chị. Hai ô dưới giúp tư vấn viên gọi đúng việc — không bắt buộc, bỏ qua vẫn được.'
@@ -215,7 +215,7 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
         </>
       ) : (
         <>
-      <h3 class="form-step-title">Thông tin của bạn</h3>
+      <p class="form-step-title">Thông tin của bạn</p>
       {isTuoi
         ? <p class="form-step-description">Tuổi của con: <strong data-tuoi-show></strong></p>
         : <p class="form-step-description">Giúp chúng tôi hỗ trợ tốt hơn</p>}
@@ -301,7 +301,7 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
         </div>
         <div class="success-ring"></div>
       </div>
-      <h3 class="form-step-title">Đăng ký thành công!</h3>
+      <p class="form-step-title">Đăng ký thành công!</p>
       <p class="form-step-description">{successMessage}</p>
       <div class="success-next-steps">
         <p class="success-next-step">Bước tiếp theo: Kiểm tra email và Zalo để nhận thông tin chi tiết</p>

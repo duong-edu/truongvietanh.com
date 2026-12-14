@@ -211,7 +211,7 @@ function initials(name: string): string {
                   }
                 </div>
                 <div class="gv-tvcard__body">
-                  <h3 class="gv-tvcard__name notranslate" translate="no">{m.name}</h3>
+                  <h2 class="gv-tvcard__name notranslate" translate="no">{m.name}</h2>
                   <p class="gv-tvcard__role">{m.title} · {m.org}</p>
                   <div class="gv-tvcard__text">
                     {m.description && <p class={m.quote ? 'gv-tvcard__quote' : 'gv-tvcard__desc'}>{m.description}</p>}
@@ -236,7 +236,7 @@ function initials(name: string): string {
                   }
                 </div>
                 <div class="gv-card__body">
-                  <h3 class="gv-card__name notranslate" translate="no">{t.name}</h3>
+                  <h2 class="gv-card__name notranslate" translate="no">{t.name}</h2>
                   <p class="gv-card__role">{t.role}{t.coSo ? ` · ${t.coSo}` : ''}</p>
                   {t.trinhDo && <p class="gv-card__trinhdo">{t.trinhDo}</p>}
                 </div>
@@ -267,7 +267,7 @@ function initials(name: string): string {
                   }
                 </div>
                 <div class="gv-card__body">
-                  <h3 class="gv-card__name notranslate" translate="no">{t.name}</h3>
+                  <h2 class="gv-card__name notranslate" translate="no">{t.name}</h2>
                   <p class="gv-card__role">{t.role}{t.coSo ? ` · ${t.coSo}` : ''}</p>
                   {t.trinhDo && <p class="gv-card__trinhdo">{t.trinhDo}</p>}
                 </div>
@@ -296,7 +296,7 @@ function initials(name: string): string {
                   <img src={t.photo} alt={`Ảnh ${t.name}`} loading="lazy" width="600" height="800" />
                 </div>
                 <div class="gv-card__body">
-                  <h3 class="gv-card__name notranslate" translate="no">{t.name}</h3>
+                  <h2 class="gv-card__name notranslate" translate="no">{t.name}</h2>
                   <p class="gv-card__role">{t.role}</p>
                 </div>
               </article>
@@ -316,7 +316,7 @@ function initials(name: string): string {
                   }
                 </div>
                 <div class="gv-tvcard__body">
-                  <h3 class="gv-tvcard__name notranslate" translate="no">{t.name}</h3>
+                  <h2 class="gv-tvcard__name notranslate" translate="no">{t.name}</h2>
                   <p class="gv-tvcard__role">{t.role}</p>
                   {t.mission && (
                     <div class="gv-tvcard__text">
@@ -343,7 +343,7 @@ function initials(name: string): string {
                     }
                   </div>
                   <div class="gv-tvcard__body">
-                    <h3 class="gv-tvcard__name notranslate" translate="no">{m.name}</h3>
+                    <h2 class="gv-tvcard__name notranslate" translate="no">{m.name}</h2>
                     <p class="gv-tvcard__role">{m.title}</p>
                   </div>
                 </article>
@@ -352,7 +352,7 @@ function initials(name: string): string {
                 <article class="gv-tvcard gv-tvcard--trong" aria-label="Đang cập nhật">
                   <div class="gv-tvcard__photo"><span class="gv-card__initials">+</span></div>
                   <div class="gv-tvcard__body">
-                    <h3 class="gv-tvcard__name">Đang cập nhật</h3>
+                    <h2 class="gv-tvcard__name">Đang cập nhật</h2>
                     <p class="gv-tvcard__role">Sẽ bổ sung thông tin</p>
                   </div>
                 </article>
@@ -383,7 +383,7 @@ function initials(name: string): string {
       <div class="gv-pop__hop" role="document">
         <button type="button" class="gv-pop__dong" data-dong aria-label="Đóng">&times;</button>
         <div class="gv-pop__anh" id="gvPopAnh" aria-hidden="true"></div>
-        <h3 class="gv-pop__ten notranslate" translate="no" id="gvPopTen"></h3>
+        <p class="gv-pop__ten notranslate" translate="no" id="gvPopTen"></p>
         <p class="gv-pop__role" id="gvPopRole"></p>
         <p class="gv-pop__td" id="gvPopTD"></p>
         <p class="gv-pop__tn" id="gvPopTN"></p>
