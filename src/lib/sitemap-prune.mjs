@@ -350,3 +350,35 @@ export function pruneNoindexFromSitemapDir(distDir, rootDir = process.cwd()) {
     lastmodAdded,
   };
 }
+
+/**
+ * Xuất danh sách bài blog tĩnh đã build (`dist/blog/<slug>/index.html`, trừ `danh-muc`)
+ * ra `dist/aeo-static-posts.json` để Worker cổng AEO kiểm tra trùng slug (409) và
+ * trả đầy đủ bài cũ (id: null) cho sự kiện `article.list`.
+ */
+export function writeStaticBlogManifest(distDir) {
+  const blogDir = path.join(distDir, 'blog');
+  const items = [];
+  if (fs.existsSync(blogDir)) {
+    for (const entry of fs.readdirSync(blogDir, { withFileTypes: true })) {
+      if (!entry.isDirectory() || entry.name === 'danh-muc') continue;
+      const htmlPath = path.join(blogDir, entry.name, 'index.html');
+      if (!fs.existsSync(htmlPath)) continue;
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      const h1 = (html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const title =
+        h1 ||
+        (html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      const publishedAt = extractHtmlContentDate(html) || null;
+      items.push({ slug: entry.name, title, published_at: publishedAt });
+    }
+  }
+  items.sort((a, b) => String(b.published_at || '').localeCompare(String(a.published_at || '')));
+  fs.writeFileSync(path.join(distDir, 'aeo-static-posts.json'), JSON.stringify(items), 'utf8');
+  return items.length;
+}

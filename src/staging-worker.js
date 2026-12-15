@@ -15,7 +15,9 @@ import {
 } from './lib/telemetry-core.js';
 import {
   handleAeoWebhook,
-  checkAeoGoneResponse,
+  handleAeoBlogRequest,
+  mergeAeoIntoSitemapResponse,
+  injectAeoCardsIntoBlogIndex,
 } from './lib/aeo-webhook.js';
 
 const GHL_LOCATION_ID = 'Mo8F9woTvjBHFakzawxY';
@@ -97,10 +99,14 @@ export default {
       return handleAeoWebhook(request, env, ctx);
     }
 
-    // Bài blog đã bị gỡ qua AEO (article.deleted) → trả 410 Gone ngay lập tức
+    // Bài blog từ AEO (R2-native): trả 200 chuẩn SEO nếu published, 404 nếu draft, 410 nếu đã gỡ
     if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/blog/')) {
-      const goneResp = await checkAeoGoneResponse(url.pathname, env);
-      if (goneResp) return goneResp;
+      const aeoBlogResp = await handleAeoBlogRequest(request, env, url);
+      if (aeoBlogResp) {
+        return aeoBlogResp.status === 200 && request.method === 'GET'
+          ? injectTelemetryScript(aeoBlogResp)
+          : aeoBlogResp;
+      }
     }
 
     // Redirect /tin-tuc → /blog/ (301 permanent — blog is now the canonical URL)
@@ -520,7 +526,7 @@ export default {
     }
 
     // Serve media files from R2 bucket at /media/*
-    if (request.method === 'GET' && url.pathname.startsWith('/media/')) {
+    if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/media/')) {
       return handleR2Media(request, env, url);
     }
 
@@ -534,6 +540,12 @@ export default {
 
     // Everything else → static assets with cache control
     const response = await env.ASSETS.fetch(request);
+
+    // Ghép tự động các bài AEO published (kèm lastmod) vào /sitemap-0.xml
+    if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname === '/sitemap-0.xml') {
+      return mergeAeoIntoSitemapResponse(response, env);
+    }
+
     const contentType = response.headers.get('content-type') || '';
     if (contentType.includes('text/html')) {
       const newHeaders = new Headers(response.headers);
@@ -542,7 +554,10 @@ export default {
       // không còn tồn tại → trang vỡ giao diện sau deploy. Đã cân nhắc 07/12/2026, đừng tăng.
       newHeaders.set('Cache-Control', 'public, max-age=60, s-maxage=30');
       newHeaders.set('Strict-Transport-Security', 'max-age=31536000');
-      const htmlResp = new Response(response.body, { status: response.status, headers: newHeaders });
+      let htmlResp = new Response(response.body, { status: response.status, headers: newHeaders });
+      if (request.method === 'GET' && (url.pathname === '/blog' || url.pathname === '/blog/')) {
+        htmlResp = await injectAeoCardsIntoBlogIndex(htmlResp, env);
+      }
       return injectTelemetryScript(htmlResp);
     }
     return response;

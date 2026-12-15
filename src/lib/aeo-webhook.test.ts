@@ -3,7 +3,10 @@ import {
   checkAeoGoneResponse,
   computeAeoSignature,
   detectBlogCategory,
+  handleAeoBlogRequest,
   handleAeoWebhook,
+  injectAeoCardsIntoBlogIndex,
+  mergeAeoIntoSitemapResponse,
   mirrorAeoImage,
   mirrorHtmlImages,
   parseImageDimensions,
@@ -323,5 +326,141 @@ describe('handleAeoWebhook — full lifecycle', () => {
   it('đoán chuyên mục đúng khi AEO không gửi category', () => {
     expect(detectBlogCategory('Lộ trình luyện thi IELTS 6.0 cho học sinh THPT')).toBe('tieng-anh');
     expect(detectBlogCategory('Chính sách học bổng năm học 2026')).toBe('hoc-bong');
+  });
+});
+
+describe('handleAeoWebhook — chế độ R2-native (Phương án B, không cần Directus)', () => {
+  const secret = 'r2-native-secret-1234567890abcdef';
+  const now = 1797300000;
+
+  function createR2Env() {
+    const r2 = createMockR2();
+    const staticManifest = [
+      { slug: 'bai-cu-directus', title: 'Bài cũ Directus', published_at: '2026-04-01' },
+    ];
+    const shellHtml =
+      '<!doctype html><html lang="vi"><head><title>__AEO_SEO_TITLE__</title><meta name="description" content="__AEO_SEO_DESC__"><link rel="canonical" href="__AEO_CANONICAL__"><meta name="robots" content="noindex, nofollow"><meta property="og:image" content="__AEO_OG_IMAGE__"></head><body><!--__AEO_SCHEMAS__--><!--__AEO_CAT_LINK__--><!--__AEO_HERO_IMG__--><h1>__AEO_H1__</h1><!--__AEO_META_DATES__--><!--__AEO_CAT_BADGE__--><!--__AEO_BODY__--></body></html>';
+
+    const env = {
+      AEO_WEBHOOK_SECRET: secret,
+      MEDIA_BUCKET: r2,
+      ASSETS: {
+        async fetch(req) {
+          const u = new URL(req.url);
+          if (u.pathname === '/aeo-static-posts.json') {
+            return new Response(JSON.stringify(staticManifest), { status: 200 });
+          }
+          if (u.pathname === '/aeo-blog-shell/index.html') {
+            return new Response(shellHtml, { status: 200, headers: { 'content-type': 'text/html' } });
+          }
+          return new Response('Not Found', { status: 404 });
+        },
+      },
+    };
+
+    const fetchImpl = vi.fn(async (urlStr) => {
+      const u = new URL(urlStr);
+      if (u.hostname === 'aeo.vietanh.org' && u.pathname.startsWith('/api/media/')) {
+        return new Response(makePngBytes(1200, 630), { status: 200, headers: { 'content-type': 'image/png' } });
+      }
+      return new Response('Unexpected fetch', { status: 500 });
+    });
+
+    return { env, fetchImpl };
+  }
+
+  it('draft ẩn 404 → published render đủ SEO/JSON-LD tách thẻ/sitemap/blog → updated 2 lần → 409 trùng bài cũ → deleted 410 & gỡ sitemap', async () => {
+    const { env, fetchImpl } = createR2Env();
+
+    // 1. Trùng slug bài cũ Directus → 409
+    const rConflict = await handleAeoWebhook(
+      await signedRequest({
+        event: 'article.published',
+        id: 'r2-bad',
+        slug: 'bai-cu-directus',
+        title: 'Đụng bài cũ',
+        status: 'published',
+        html: '<p>Test</p>',
+      }, secret, now),
+      env,
+      null,
+      { fetchImpl, nowSec: now },
+    );
+    expect(rConflict.status).toBe(409);
+
+    // 2. Đăng dạng draft → không hiện công khai (404), không vào sitemap
+    const basePayload = {
+      event: 'article.published',
+      id: 'r2-101',
+      slug: 'bai-test-r2-aeo',
+      title: 'H1 Chuẩn Từ AEO',
+      excerpt: 'Đoạn mô tả ngắn về tuyển sinh.',
+      meta_title: 'Meta Title Chính Xác Của AEO',
+      meta_description: 'Meta Description Chính Xác Của AEO Không Bị Viết Lại.',
+      html: '<h2>Mục 1</h2><p>Nội dung chuẩn</p><img src="https://aeo.vietanh.org/api/media/in-body.png" alt="Ảnh minh hoạ">',
+      header_image_url: 'https://aeo.vietanh.org/api/media/cover.png',
+      schema: [
+        { '@context': 'https://schema.org', '@type': 'Article', headline: 'H1 Chuẩn Từ AEO' },
+        { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [] },
+      ],
+      status: 'draft',
+      published_at: '2026-12-15T07:00:00Z',
+    };
+    const rDraft = await handleAeoWebhook(await signedRequest(basePayload, secret, now), env, null, { fetchImpl, nowSec: now });
+    expect(rDraft.status).toBe(200);
+    expect(await rDraft.json()).toEqual({ url: 'https://truongvietanh.com/blog/bai-test-r2-aeo' });
+
+    const draftPage = await handleAeoBlogRequest(new Request('https://truongvietanh.com/blog/bai-test-r2-aeo'), env, new URL('https://truongvietanh.com/blog/bai-test-r2-aeo'));
+    expect(draftPage.status).toBe(404);
+
+    // 3. Chuyển sang published + gửi article.updated 2 lần → vẫn đúng 1 bài & ảnh không tải lại
+    const pubPayload = { ...basePayload, event: 'article.updated', status: 'published' };
+    expect((await handleAeoWebhook(await signedRequest(pubPayload, secret, now), env, null, { fetchImpl, nowSec: now })).status).toBe(200);
+    expect((await handleAeoWebhook(await signedRequest(pubPayload, secret, now), env, null, { fetchImpl, nowSec: now })).status).toBe(200);
+    expect(fetchImpl).toHaveBeenCalledTimes(2); // chỉ tải cover + in-body đúng 1 lần
+
+    // Kiểm trang bài viết render đủ chuẩn SEO
+    const pubPage = await handleAeoBlogRequest(new Request('https://truongvietanh.com/blog/bai-test-r2-aeo'), env, new URL('https://truongvietanh.com/blog/bai-test-r2-aeo'));
+    expect(pubPage.status).toBe(200);
+    const html = await pubPage.text();
+    expect(html).toContain('<title>Meta Title Chính Xác Của AEO</title>');
+    expect(html).toContain('content="Meta Description Chính Xác Của AEO Không Bị Viết Lại."');
+    expect(html).toContain('<meta name="robots" content="index, follow" />');
+    expect(html).toContain('<h1>H1 Chuẩn Từ AEO</h1>');
+    expect(html).toContain('https://truongvietanh.com/media/aeo/');
+    expect(html).toContain('width="1200"');
+    expect(html).toContain('height="630"');
+    // Tách từng phần tử schema thành thẻ ld+json riêng, KHÔNG chèn trùng BlogPosting vì AEO đã có Article
+    const ldBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    expect(ldBlocks.map((b) => b['@type'])).toEqual(['Article', 'FAQPage', 'BreadcrumbList']);
+
+    // Kiểm sitemap-0.xml có URL bài mới kèm lastmod
+    const baseSitemap = new Response('<?xml version="1.0"?><urlset><url><loc>https://truongvietanh.com/</loc><lastmod>2026-12-07</lastmod></url></urlset>', { status: 200 });
+    const mergedSm = await (await mergeAeoIntoSitemapResponse(baseSitemap, env)).text();
+    expect(mergedSm).toContain('<loc>https://truongvietanh.com/blog/bai-test-r2-aeo/</loc><lastmod>2026-12-15</lastmod>');
+
+    // Kiểm /blog/ chèn thẻ bài AEO mới
+    const blogHtml = await (await injectAeoCardsIntoBlogIndex(new Response('<div class="bi-grid" id="biGrid"></div>', { status: 200 }), env)).text();
+    expect(blogHtml).toContain('href="/blog/bai-test-r2-aeo"');
+
+    // Kiểm article.list trả cả bài AEO (id='r2-101') và bài cũ tĩnh (id=null), không trùng
+    const listResp = await handleAeoWebhook(await signedRequest({ event: 'article.list' }, secret, now), env, null, { fetchImpl, nowSec: now });
+    const list = await listResp.json();
+    expect(list).toHaveLength(2);
+    expect(list.find((x) => x.slug === 'bai-test-r2-aeo').id).toBe('r2-101');
+    expect(list.find((x) => x.slug === 'bai-cu-directus').id).toBeNull();
+
+    // 4. article.deleted → archived, 410 Gone, biến mất khỏi sitemap
+    const delResp = await handleAeoWebhook(await signedRequest({ event: 'article.deleted', id: 'r2-101' }, secret, now), env, null, { fetchImpl, nowSec: now });
+    expect(delResp.status).toBe(200);
+
+    const gonePage = await handleAeoBlogRequest(new Request('https://truongvietanh.com/blog/bai-test-r2-aeo'), env, new URL('https://truongvietanh.com/blog/bai-test-r2-aeo'));
+    expect(gonePage.status).toBe(410);
+
+    const afterDelSm = await (await mergeAeoIntoSitemapResponse(
+      new Response('<?xml version="1.0"?><urlset><url><loc>https://truongvietanh.com/blog/bai-test-r2-aeo/</loc></url></urlset>', { status: 200 }),
+      env,
+    )).text();
+    expect(afterDelSm).not.toContain('bai-test-r2-aeo');
   });
 });

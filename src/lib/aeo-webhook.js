@@ -2,17 +2,24 @@
  * Cổng nhận bài tự động từ phần mềm AEO (https://aeo.vietanh.org) cho truongvietanh.com
  * Endpoint: POST https://truongvietanh.com/api/aeo-webhook
  *
+ * Hỗ trợ 2 chế độ lưu trữ liền mạch:
+ * - Chế độ R2-native (mặc định khi chưa cấu hình DIRECTUS_API_TOKEN):
+ *   Lưu bài viết trực tiếp vào Cloudflare R2 MEDIA_BUCKET (`aeo/articles/*`),
+ *   Worker render HTML chuẩn SEO ngay tại `/blog/<slug>`, tự ghép bài vào `/sitemap-0.xml`
+ *   và `/blog/`, trả `410 Gone` ngay khi gỡ bài (`article.deleted`). Lên bài tức thì ~1 giây.
+ * - Chế độ Directus (khi có DIRECTUS_URL + DIRECTUS_API_TOKEN):
+ *   Ghi vào bảng `posts` của Directus và gọi GitHub `repository_dispatch` (`cms_content_updated`).
+ *
  * Bảo mật & hợp đồng:
  * - Xác thực chữ ký HMAC-SHA256 trên chuỗi thân thô:
  *     x-varank-signature = "sha256=" + hex(HMAC_SHA256(secret, timestamp + "." + rawBody))
  *   So sánh thời gian cố định; sai, thiếu, hoặc lệch giờ > 5 phút → 401.
  * - Sự kiện: ping, article.published, article.updated, article.deleted, article.list.
- * - Tải ảnh từ https://aeo.vietanh.org/api/media/* về R2 MEDIA_BUCKET (truongvietanh-media),
+ * - Tải ảnh từ https://aeo.vietanh.org/api/media/* về R2 MEDIA_BUCKET (`truongvietanh-media`),
  *   phục vụ tại https://truongvietanh.com/media/aeo/<hash>.<ext>, giữ alt + thêm width/height,
  *   không tải trùng khi cập nhật bài.
  * - Lọc HTML theo danh sách cho phép (allowlist), chặn script/on* /javascript:/iframe lạ,
  *   chỉ cho phép iframe YouTube nhúng.
- * - Ghi Directus bảng `posts`, gọi GitHub repository_dispatch (`cms_content_updated`) có gộp lượt.
  */
 
 const SITE_ORIGIN = 'https://truongvietanh.com';
@@ -23,6 +30,30 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 const GITHUB_REPO = 'duong-edu/truongvietanh.com';
 const GONE_MARKER_PREFIX = 'aeo/gone/';
 const IMAGE_MAP_PREFIX = 'aeo/map/';
+const ARTICLE_BY_ID_PREFIX = 'aeo/articles/by-id/';
+const ARTICLE_BY_SLUG_PREFIX = 'aeo/articles/by-slug/';
+const ARTICLE_INDEX_KEY = 'aeo/articles/index.json';
+const DEFAULT_OG_IMAGE = 'https://media.truongvietanh.com/images/extra-giao-vien-va-hoc-sinh-2.webp';
+
+const CATEGORY_META = new Map([
+  ['giao-duc', { label: 'Giáo dục', icon: '📚' }],
+  ['tuyen-sinh', { label: 'Tuyển sinh', icon: '📝' }],
+  ['phu-huynh', { label: 'Phụ huynh', icon: '👨‍👩‍👧' }],
+  ['hoc-sinh', { label: 'Học sinh', icon: '🎒' }],
+  ['tin-tuc', { label: 'Tin tức', icon: '📰' }],
+  ['hoat-dong', { label: 'Hoạt động', icon: '🏫' }],
+  ['kinh-nghiem', { label: 'Kinh nghiệm', icon: '💡' }],
+  ['hoc-bong', { label: 'Học bổng', icon: '🏆' }],
+  ['tieng-anh', { label: 'Tiếng Anh', icon: '🌍' }],
+  ['mam-non', { label: 'Mầm non', icon: '🌱' }],
+  ['tieu-hoc', { label: 'Tiểu học', icon: '✏️' }],
+  ['thcs', { label: 'THCS', icon: '📐' }],
+  ['thpt', { label: 'THPT', icon: '🎓' }],
+  ['ky-nang-song', { label: 'Kỹ năng sống', icon: '⭐' }],
+  ['chuyen-cap', { label: 'Chuyển cấp', icon: '🎒' }],
+  ['hoc-thuat', { label: 'Học thuật', icon: '📖' }],
+  ['du-hoc', { label: 'Du học', icon: '✈️' }],
+]);
 
 const ALLOWED_IMAGE_MIME = new Map([
   ['image/webp', 'webp'],
@@ -64,6 +95,32 @@ function jsonResponse(body, status = 200) {
       'Cache-Control': 'no-store',
     },
   });
+}
+
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function escapeAttr(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function unescapeAttr(val) {
+  return String(val)
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
 }
 
 function toHex(buffer) {
@@ -133,11 +190,10 @@ export async function verifyAeoSignature(rawBody, timestampHeader, signatureHead
 /**
  * Đọc kích thước (width, height) trực tiếp từ header nhị phân PNG / GIF / WebP / JPEG.
  */
-export function parseImageDimensions(bytes, contentType = '') {
+export function parseImageDimensions(bytes) {
   const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   if (b.length < 16) return null;
 
-  // PNG: 89 50 4E 47 0D 0A 1A 0A, IHDR width@16..19, height@20..23 (big-endian)
   if (b.length >= 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) {
     const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
     const width = view.getUint32(16, false);
@@ -145,7 +201,6 @@ export function parseImageDimensions(bytes, contentType = '') {
     if (width > 0 && height > 0) return { width, height };
   }
 
-  // GIF: "GIF87a" / "GIF89a", width@6..7, height@8..9 (little-endian)
   if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) {
     const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
     const width = view.getUint16(6, true);
@@ -153,7 +208,6 @@ export function parseImageDimensions(bytes, contentType = '') {
     if (width > 0 && height > 0) return { width, height };
   }
 
-  // WebP: "RIFF"...."WEBP"
   if (
     b.length >= 30 &&
     b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
@@ -177,7 +231,6 @@ export function parseImageDimensions(bytes, contentType = '') {
     }
   }
 
-  // JPEG: FF D8 ... SOF0/SOF1/SOF2 (FF C0..C2)
   if (b[0] === 0xff && b[1] === 0xd8) {
     const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
     let offset = 2;
@@ -189,7 +242,7 @@ export function parseImageDimensions(bytes, contentType = '') {
       while (offset < b.length && b[offset] === 0xff) offset++;
       if (offset >= b.length) break;
       const marker = b[offset++];
-      if (marker === 0xd9 || marker === 0xda) break; // EOI / SOS
+      if (marker === 0xd9 || marker === 0xda) break;
       if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
       if (offset + 2 > b.length) break;
       const segLen = view.getUint16(offset, false);
@@ -209,23 +262,6 @@ export function parseImageDimensions(bytes, contentType = '') {
   return null;
 }
 
-function escapeAttr(val) {
-  return String(val)
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function unescapeAttr(val) {
-  return String(val)
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&');
-}
-
 function parseAttributes(attrString) {
   const attrs = new Map();
   if (!attrString) return attrs;
@@ -233,7 +269,6 @@ function parseAttributes(attrString) {
   let m;
   while ((m = re.exec(attrString)) !== null) {
     const name = m[1].toLowerCase();
-    // Chặn tuyệt đối mọi thuộc tính sự kiện on* và style/srcdoc
     if (name.startsWith('on') || name === 'style' || name === 'srcdoc' || name === 'formaction') continue;
     const rawVal = m[2] ?? m[3] ?? m[4] ?? '';
     attrs.set(name, unescapeAttr(rawVal).trim());
@@ -243,22 +278,17 @@ function parseAttributes(attrString) {
 
 /**
  * Lọc HTML bài viết theo danh sách thẻ/thuộc tính cho phép (allowlist).
- * - Loại bỏ script, style, form, svg, sự kiện on*, javascript:, iframe ngoài YouTube.
- * - Hạ <h1> trong ruột bài thành <h2> (template đã có đúng 1 H1 là title).
  */
 export function sanitizeAeoHtml(rawHtml) {
   if (!rawHtml || typeof rawHtml !== 'string') return '';
   let html = rawHtml;
 
-  // 1. Gỡ HTML comments & các thẻ nguy hiểm cùng toàn bộ nội dung bên trong
   html = html.replace(/<!--[\s\S]*?-->/g, '');
   for (const bad of STRIP_WITH_CONTENT_TAGS) {
-    const re = new RegExp(`<${bad}\\b[^>]*>[\\s\\S]*?<\\/${bad}>`, 'gi');
-    html = html.replace(re, '');
+    html = html.replace(new RegExp(`<${bad}\\b[^>]*>[\\s\\S]*?<\\/${bad}>`, 'gi'), '');
     html = html.replace(new RegExp(`<${bad}\\b[^>]*\\/?>`, 'gi'), '');
   }
 
-  // 2. Xử lý từng thẻ iframe (chỉ giữ YouTube embed hợp lệ qua placeholder an toàn, gỡ mọi iframe khác)
   const ytPlaceholders = [];
   html = html.replace(/<iframe\b([^>]*)>[\s\S]*?<\/iframe>/gi, (_, attrStr) => {
     const attrs = parseAttributes(attrStr);
@@ -282,12 +312,10 @@ export function sanitizeAeoHtml(rawHtml) {
   });
   html = html.replace(/<\/?iframe\b[^>]*\/?>/gi, '');
 
-  // 3. Lọc từng thẻ còn lại theo allowlist
   html = html.replace(/<(\/?)([a-zA-Z][a-zA-Z0-9-]*)([^>]*)>/g, (full, slash, rawTag, attrStr) => {
     let tag = rawTag.toLowerCase();
-    // Hạ H1 trong ruột bài thành H2 để trang luôn chỉ có đúng 1 H1
     if (tag === 'h1') tag = 'h2';
-    if (tag === 'iframe') return full; // đã lọc ở bước 2
+    if (tag === 'iframe') return full;
     if (!ALLOWED_TAGS.has(tag)) return '';
 
     if (slash === '/') {
@@ -299,9 +327,7 @@ export function sanitizeAeoHtml(rawHtml) {
 
     if (tag === 'a') {
       const href = attrs.get('href') || '';
-      if (href && SAFE_HREF_RE.test(href)) {
-        kept.push(`href="${escapeAttr(href)}"`);
-      }
+      if (href && SAFE_HREF_RE.test(href)) kept.push(`href="${escapeAttr(href)}"`);
       const title = attrs.get('title');
       if (title) kept.push(`title="${escapeAttr(title)}"`);
       const target = attrs.get('target');
@@ -353,7 +379,6 @@ export function sanitizeAeoHtml(rawHtml) {
     return `<${tag}${attrOut}>`;
   });
 
-  // 4. Khôi phục các iframe YouTube đã được xác thực ở bước 2
   for (let i = 0; i < ytPlaceholders.length; i++) {
     html = html.replace(`__AEO_YT_${i}__`, ytPlaceholders[i]);
   }
@@ -384,7 +409,6 @@ export async function mirrorAeoImage(sourceUrl, env, fetchImpl = fetch) {
   const trimmed = String(sourceUrl || '').trim();
   if (!trimmed) return null;
 
-  // Nếu ảnh đã nằm trên tên miền của trường (vd gửi lại khi sửa bài), giữ nguyên không tải lại
   try {
     const parsed = new URL(trimmed);
     if (parsed.hostname === 'truongvietanh.com' || parsed.hostname === 'media.truongvietanh.com') {
@@ -405,7 +429,6 @@ export async function mirrorAeoImage(sourceUrl, env, fetchImpl = fetch) {
   const hash = (await sha256Hex(trimmed)).slice(0, 32);
   const mapKey = `${IMAGE_MAP_PREFIX}${hash}.json`;
 
-  // Không tải trùng nếu ảnh này đã được đồng bộ trước đó
   const existingMap = await env.MEDIA_BUCKET.get(mapKey);
   if (existingMap) {
     try {
@@ -414,7 +437,7 @@ export async function mirrorAeoImage(sourceUrl, env, fetchImpl = fetch) {
         return { url: meta.url, width: meta.width ?? null, height: meta.height ?? null, cached: true };
       }
     } catch {
-      // Nếu map lỗi, tải lại bình thường
+      // Map lỗi → tải lại
     }
   }
 
@@ -428,7 +451,6 @@ export async function mirrorAeoImage(sourceUrl, env, fetchImpl = fetch) {
     throw Object.assign(new Error(`Không tải được ảnh từ AEO (HTTP ${res.status}).`), { status: res.status >= 500 ? 502 : 400 });
   }
 
-  // Kiểm tra đích cuối sau redirect vẫn thuộc aeo.vietanh.org (nếu có URL trả về)
   if (res.url) {
     try {
       const finalUrl = new URL(res.url);
@@ -462,7 +484,7 @@ export async function mirrorAeoImage(sourceUrl, env, fetchImpl = fetch) {
     throw Object.assign(new Error('Ảnh vượt quá giới hạn dung lượng 5 MB.'), { status: 413 });
   }
 
-  const dims = parseImageDimensions(buf, rawContentType);
+  const dims = parseImageDimensions(buf);
   const key = `aeo/${hash}.${ext}`;
   const publicUrl = `${SITE_ORIGIN}/media/${key}`;
 
@@ -485,8 +507,7 @@ export async function mirrorAeoImage(sourceUrl, env, fetchImpl = fetch) {
 }
 
 /**
- * Tìm và đồng bộ toàn bộ thẻ <img> trỏ tới https://aeo.vietanh.org/api/media/* trong HTML,
- * đổi src sang tên miền trường, giữ nguyên alt và bổ sung width/height.
+ * Đồng bộ toàn bộ thẻ <img> trỏ tới https://aeo.vietanh.org/api/media/* trong HTML.
  */
 export async function mirrorHtmlImages(html, env, fetchImpl = fetch) {
   if (!html) return '';
@@ -527,9 +548,6 @@ export async function mirrorHtmlImages(html, env, fetchImpl = fetch) {
   });
 }
 
-/**
- * Đoán chuyên mục blog đồng bộ với src/lib/blog-categories.ts khi AEO không gửi `category`.
- */
 export function detectBlogCategory(title = '', excerpt = '') {
   const text = `${title} ${excerpt}`.toLowerCase();
   if (/kỹ năng sống|an toàn|đuối nước|tự lập/.test(text)) return 'ky-nang-song';
@@ -550,17 +568,78 @@ export function detectBlogCategory(title = '', excerpt = '') {
   return 'tin-tuc';
 }
 
-function getDirectusConfig(env) {
-  const url = (env.DIRECTUS_URL || env.PUBLIC_DIRECTUS_URL || '').trim().replace(/\/+$/, '');
-  const token = (env.DIRECTUS_API_TOKEN || env.DIRECTUS_TOKEN || '').trim();
-  if (!url || !token) {
-    throw Object.assign(new Error('Chưa cấu hình DIRECTUS_URL hoặc DIRECTUS_API_TOKEN trên Worker.'), { status: 503 });
+// =====================================================================
+// LƯU TRỮ R2-NATIVE (PHƯƠNG ÁN B — KHÔNG CẦN DIRECTUS / GITHUB TOKEN)
+// =====================================================================
+
+function safeIdKey(aeoId) {
+  return encodeURIComponent(String(aeoId).trim());
+}
+
+async function loadStaticPostsManifest(env) {
+  if (!env?.ASSETS) return [];
+  try {
+    const res = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/aeo-static-posts.json`));
+    if (!res.ok) return [];
+    const arr = await res.json();
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
   }
-  return { url, token };
+}
+
+async function r2ReadJson(env, key) {
+  if (!env?.MEDIA_BUCKET) return null;
+  const obj = await env.MEDIA_BUCKET.get(key);
+  if (!obj) return null;
+  try {
+    return await obj.json();
+  } catch {
+    return null;
+  }
+}
+
+async function r2WriteJson(env, key, data) {
+  if (!env?.MEDIA_BUCKET) {
+    throw Object.assign(new Error('Kho lưu trữ R2 (MEDIA_BUCKET) chưa được cấu hình.'), { status: 503 });
+  }
+  await env.MEDIA_BUCKET.put(key, JSON.stringify(data), {
+    httpMetadata: { contentType: 'application/json; charset=utf-8' },
+  });
+}
+
+async function r2ReadArticleIndex(env) {
+  const arr = await r2ReadJson(env, ARTICLE_INDEX_KEY);
+  return Array.isArray(arr) ? arr : [];
+}
+
+async function r2UpsertArticleIndex(env, article) {
+  const list = await r2ReadArticleIndex(env);
+  const summary = {
+    id: article.aeo_id,
+    slug: article.slug,
+    title: article.title,
+    excerpt: article.excerpt || '',
+    featured_image: article.featured_image || null,
+    status: article.status,
+    category: article.category || 'tin-tuc',
+    published_at: article.published_at || null,
+    updated_at: article.updated_at || article.published_at || new Date().toISOString(),
+  };
+  const idx = list.findIndex((x) => x && String(x.id) === String(article.aeo_id));
+  if (idx >= 0) list[idx] = summary;
+  else list.unshift(summary);
+  await r2WriteJson(env, ARTICLE_INDEX_KEY, list);
+  return list;
+}
+
+function hasDirectusWriteConfig(env) {
+  return Boolean((env.DIRECTUS_URL || env.PUBLIC_DIRECTUS_URL || '').trim() && (env.DIRECTUS_API_TOKEN || env.DIRECTUS_TOKEN || '').trim());
 }
 
 async function directusFetch(env, method, path, body, fetchImpl = fetch) {
-  const { url, token } = getDirectusConfig(env);
+  const url = (env.DIRECTUS_URL || env.PUBLIC_DIRECTUS_URL || '').trim().replace(/\/+$/, '');
+  const token = (env.DIRECTUS_API_TOKEN || env.DIRECTUS_TOKEN || '').trim();
   const res = await fetchImpl(`${url}${path}`, {
     method,
     headers: {
@@ -587,7 +666,7 @@ async function directusFetch(env, method, path, body, fetchImpl = fetch) {
   return json;
 }
 
-async function findPostByAeoId(env, aeoId, fetchImpl) {
+async function findPostByAeoIdDirectus(env, aeoId, fetchImpl) {
   const qs = new URLSearchParams({
     'filter[aeo_id][_eq]': String(aeoId),
     fields: 'id,aeo_id,slug,title,status,category,published_at,featured_image',
@@ -597,7 +676,7 @@ async function findPostByAeoId(env, aeoId, fetchImpl) {
   return res?.data?.[0] || null;
 }
 
-async function findPostBySlug(env, slug, fetchImpl) {
+async function findPostBySlugDirectus(env, slug, fetchImpl) {
   const qs = new URLSearchParams({
     'filter[slug][_eq]': String(slug),
     fields: 'id,aeo_id,slug,title,status',
@@ -607,10 +686,6 @@ async function findPostBySlug(env, slug, fetchImpl) {
   return res?.data?.[0] || null;
 }
 
-/**
- * Kích hoạt GitHub repository_dispatch (`cms_content_updated`) để dựng lại web.
- * Gộp lượt dựng: nếu đã có 1 workflow deploy.yml đang ở trạng thái `queued`, bỏ qua không gửi trùng.
- */
 export async function triggerSiteRebuild(env, reason, fetchImpl = fetch) {
   const token = (env.GITHUB_DISPATCH_TOKEN || '').trim();
   if (!token) return { dispatched: false, reason: 'missing_token' };
@@ -623,7 +698,6 @@ export async function triggerSiteRebuild(env, reason, fetchImpl = fetch) {
   };
 
   try {
-    // Kiểm tra xem đã có lượt deploy nào đang xếp hàng chờ chạy chưa — nếu có thì gộp luôn vào lượt đó
     const runsRes = await fetchImpl(
       `https://api.github.com/repos/${GITHUB_REPO}/actions/workflows/deploy.yml/runs?status=queued&per_page=1`,
       { method: 'GET', headers: ghHeaders },
@@ -653,6 +727,7 @@ export async function triggerSiteRebuild(env, reason, fetchImpl = fetch) {
 }
 
 function scheduleRebuild(env, ctx, reason, fetchImpl) {
+  if (!(env.GITHUB_DISPATCH_TOKEN || '').trim()) return null;
   const task = triggerSiteRebuild(env, reason, fetchImpl);
   if (ctx && typeof ctx.waitUntil === 'function') {
     ctx.waitUntil(task);
@@ -662,12 +737,11 @@ function scheduleRebuild(env, ctx, reason, fetchImpl) {
 }
 
 function normalizeSchemaArray(schema) {
-  if (schema === undefined || schema === null) return null;
+  if (schema === undefined || schema === null) return [];
   if (!Array.isArray(schema)) {
     throw Object.assign(new Error('Trường schema phải là mảng JSON-LD.'), { status: 400 });
   }
-  const clean = schema.filter((item) => item && typeof item === 'object' && !Array.isArray(item));
-  return clean;
+  return schema.filter((item) => item && typeof item === 'object' && !Array.isArray(item));
 }
 
 async function setGoneMarker(env, slug, aeoId) {
@@ -684,13 +758,25 @@ async function clearGoneMarker(env, slug) {
   try {
     await env.MEDIA_BUCKET.delete(`${GONE_MARKER_PREFIX}${slug}`);
   } catch {
-    // Bỏ qua nếu không tồn tại
+    // Bỏ qua
   }
 }
 
-/**
- * Kiểm tra bài đã bị gỡ (410 Gone) theo URL `/blog/<slug>` hoặc `/blog/<slug>/`.
- */
+function buildGoneHtmlResponse() {
+  return new Response(
+    '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Bài viết đã được gỡ bỏ | Trường Việt Anh</title></head><body><h1>410 — Bài viết đã được gỡ bỏ</h1><p>Bài viết này không còn tồn tại trên truongvietanh.com. <a href="/blog/">Xem các bài viết khác</a>.</p></body></html>',
+    {
+      status: 410,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=60',
+        'X-Robots-Tag': 'noindex',
+        'Strict-Transport-Security': 'max-age=31536000',
+      },
+    },
+  );
+}
+
 export async function checkAeoGoneResponse(pathname, env) {
   if (!env?.MEDIA_BUCKET) return null;
   const m = /^\/blog\/([a-z0-9-]+)\/?$/i.exec(pathname);
@@ -701,25 +787,265 @@ export async function checkAeoGoneResponse(pathname, env) {
   try {
     const marker = await env.MEDIA_BUCKET.head(`${GONE_MARKER_PREFIX}${slug}`);
     if (!marker) return null;
-    return new Response(
-      '<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Bài viết đã được gỡ bỏ | Trường Việt Anh</title></head><body><h1>410 — Bài viết đã được gỡ bỏ</h1><p>Bài viết này không còn tồn tại trên truongvietanh.com. <a href="/blog/">Xem các bài viết khác</a>.</p></body></html>',
-      {
-        status: 410,
-        headers: {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'public, max-age=60',
-          'X-Robots-Tag': 'noindex',
-        },
-      },
-    );
+    return buildGoneHtmlResponse();
   } catch {
     return null;
   }
 }
 
+// =====================================================================
+// RENDER BÀI VIẾT AEO CHUẨN SEO + GHÉP SITEMAP & TRANG /blog/
+// =====================================================================
+
+function formatViDate(dateStr) {
+  if (!dateStr) return '';
+  try {
+    return new Date(dateStr).toLocaleDateString('vi-VN', { year: 'numeric', month: 'long', day: 'numeric' });
+  } catch {
+    return '';
+  }
+}
+
+function hasSchemaType(list, types) {
+  return list.some((node) => {
+    const t = node?.['@type'];
+    const arr = Array.isArray(t) ? t : [t];
+    return arr.some((v) => typeof v === 'string' && types.includes(v));
+  });
+}
+
 /**
- * Xử lý POST /api/aeo-webhook
+ * Dựng HTML hoàn chỉnh chuẩn SEO cho một bài AEO bằng shell giao diện blog của trường.
  */
+export function renderAeoArticleHtml(article, shellHtml) {
+  const canonicalUrl = `${SITE_ORIGIN}/blog/${article.slug}`;
+  const seoTitle = article.meta_title || article.title;
+  const seoDesc = article.meta_description || article.excerpt || '';
+  const ogImage = article.featured_image || DEFAULT_OG_IMAGE;
+  const catSlug = article.category || detectBlogCategory(article.title, article.excerpt || '');
+  const catMeta = CATEGORY_META.get(catSlug) || { label: 'Tin tức', icon: '📰' };
+
+  const aeoSchemas = Array.isArray(article.schema_json) ? article.schema_json : [];
+  const schemas = [...aeoSchemas];
+
+  if (!hasSchemaType(aeoSchemas, ['Article', 'BlogPosting', 'NewsArticle'])) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: article.title,
+      description: seoDesc,
+      datePublished: article.published_at || article.updated_at || new Date().toISOString(),
+      dateModified: article.updated_at || article.published_at || new Date().toISOString(),
+      url: canonicalUrl,
+      inLanguage: 'vi',
+      image: { '@type': 'ImageObject', url: ogImage },
+      publisher: {
+        '@type': 'EducationalOrganization',
+        '@id': `${SITE_ORIGIN}/#organization`,
+        name: 'Trường Việt Anh',
+        url: SITE_ORIGIN,
+        logo: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/logo-crest-80.webp` },
+      },
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+    });
+  }
+
+  if (!hasSchemaType(aeoSchemas, ['BreadcrumbList'])) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${SITE_ORIGIN}/` },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_ORIGIN}/blog` },
+        { '@type': 'ListItem', position: 3, name: catMeta.label, item: `${SITE_ORIGIN}/blog/danh-muc/${catSlug}` },
+        { '@type': 'ListItem', position: 4, name: article.title, item: canonicalUrl },
+      ],
+    });
+  }
+
+  const schemaTags = schemas
+    .map((node) => `<script type="application/ld+json">${JSON.stringify(node).replace(/<\/script/gi, '<\\/script')}</script>`)
+    .join('\n    ');
+
+  const bodyHtml = String(article.content || '').replace(/<h1[^>]*>[\s\S]*?<\/h1>\s*/i, '');
+  const bodyHasEarlyImg = /<img\b/i.test(bodyHtml.slice(0, 1500)) || (article.featured_image && bodyHtml.includes(article.featured_image));
+  const heroHtml =
+    article.featured_image && !bodyHasEarlyImg
+      ? `<div class="blog-hero-img"><img src="${escapeAttr(article.featured_image)}" alt="${escapeAttr(article.title)}"${article.featured_image_width ? ` width="${article.featured_image_width}"` : ' width="1200"'}${article.featured_image_height ? ` height="${article.featured_image_height}"` : ' height="630"'} fetchpriority="high" decoding="async" /></div>`
+      : '';
+
+  const pubDate = formatViDate(article.published_at);
+  const modDate = formatViDate(article.updated_at || article.published_at);
+  const datesHtml = [
+    pubDate ? `<time class="blog-article__date" datetime="${escapeAttr(article.published_at)}">📅 Đăng: ${escapeHtml(pubDate)}</time>` : '',
+    modDate ? `<span class="blog-article__updated">🔄 Cập nhật lần cuối: ${escapeHtml(modDate)}</span>` : '',
+  ].filter(Boolean).join(' ');
+
+  const catLinkHtml = `<a href="/blog/danh-muc/${escapeAttr(catSlug)}">${catMeta.icon} ${escapeHtml(catMeta.label)}</a>`;
+  const catBadgeHtml = `<a href="/blog/danh-muc/${escapeAttr(catSlug)}" class="blog-article__badge">${catMeta.icon} ${escapeHtml(catMeta.label)}</a>`;
+
+  if (shellHtml && shellHtml.includes('__AEO_SEO_TITLE__')) {
+    return shellHtml
+      .replaceAll('__AEO_SEO_TITLE__', escapeHtml(seoTitle))
+      .replaceAll('__AEO_SEO_DESC__', escapeAttr(seoDesc))
+      .replaceAll('__AEO_CANONICAL__', escapeAttr(canonicalUrl))
+      .replaceAll('__AEO_OG_IMAGE__', escapeAttr(ogImage))
+      .replaceAll('__AEO_H1__', escapeHtml(article.title))
+      .replace(/<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i, '<meta name="robots" content="index, follow" />')
+      .replace('<!--__AEO_SCHEMAS__-->', '')
+      .replace('</head>', `    ${schemaTags}\n  </head>`)
+      .replace('<!--__AEO_CAT_LINK__-->', catLinkHtml)
+      .replace('<!--__AEO_CAT_BADGE__-->', catBadgeHtml)
+      .replace('<!--__AEO_HERO_IMG__-->', heroHtml)
+      .replace('<!--__AEO_META_DATES__-->', datesHtml)
+      .replace('<!--__AEO_BODY__-->', bodyHtml);
+  }
+
+  // Fallback HTML độc lập khi môi trường test không có shell asset
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${escapeHtml(seoTitle)}</title><meta name="description" content="${escapeAttr(seoDesc)}"><link rel="canonical" href="${escapeAttr(canonicalUrl)}"><meta name="robots" content="index, follow"><meta property="og:type" content="article"><meta property="og:title" content="${escapeAttr(seoTitle)}"><meta property="og:description" content="${escapeAttr(seoDesc)}"><meta property="og:image" content="${escapeAttr(ogImage)}">${schemaTags}</head><body><main><article><h1>${escapeHtml(article.title)}</h1>${heroHtml}<div class="blog-article__body">${bodyHtml}</div></article></main></body></html>`;
+}
+
+/**
+ * Phục vụ GET /blog/<slug> cho bài do AEO lưu trong R2 (chỉ bài published mới hiện công khai).
+ * Trả null nếu slug không phải bài AEO để Worker rơi xuống static ASSETS bình thường.
+ */
+export async function handleAeoBlogRequest(request, env, url) {
+  if (!env?.MEDIA_BUCKET) return null;
+  const m = /^\/blog\/([a-z0-9-]+)\/?$/i.exec(url.pathname);
+  if (!m) return null;
+  const slug = m[1].toLowerCase();
+  if (slug === 'danh-muc') return null;
+
+  // 1. Bài đã bị gỡ → 410 Gone ngay lập tức
+  const gone = await checkAeoGoneResponse(url.pathname, env);
+  if (gone) return gone;
+
+  // 2. Tra bài AEO theo slug trong R2
+  const ptr = await r2ReadJson(env, `${ARTICLE_BY_SLUG_PREFIX}${slug}.json`);
+  if (!ptr || !ptr.aeo_id) return null;
+
+  if (ptr.status === 'archived') {
+    return buildGoneHtmlResponse();
+  }
+  if (ptr.status !== 'published') {
+    // Bản nháp (draft) không hiển thị công khai
+    return new Response('Not Found', {
+      status: 404,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
+  }
+
+  const article = await r2ReadJson(env, `${ARTICLE_BY_ID_PREFIX}${safeIdKey(ptr.aeo_id)}.json`);
+  if (!article || article.status !== 'published') {
+    return new Response('Not Found', { status: 404 });
+  }
+
+  let shellHtml = '';
+  if (env.ASSETS) {
+    try {
+      const shellRes = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/aeo-blog-shell/index.html`));
+      if (shellRes.ok) shellHtml = await shellRes.text();
+    } catch {
+      shellHtml = '';
+    }
+  }
+
+  const html = renderAeoArticleHtml(article, shellHtml);
+  return new Response(request.method === 'HEAD' ? null : html, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, max-age=60, s-maxage=30',
+      'Strict-Transport-Security': 'max-age=31536000',
+    },
+  });
+}
+
+/**
+ * Ghép tự động các bài AEO `published` (kèm `<lastmod>`) vào `/sitemap-0.xml`
+ * và gỡ các bài AEO `draft`/`archived`.
+ */
+export async function mergeAeoIntoSitemapResponse(response, env) {
+  if (!response?.ok || !env?.MEDIA_BUCKET) return response;
+  const list = await r2ReadArticleIndex(env);
+  if (!list.length) return response;
+
+  let xml = await response.text();
+
+  // Gỡ các bài AEO đang draft hoặc archived nếu có mặt
+  const excludedSlugs = new Set(list.filter((a) => a.status !== 'published').map((a) => a.slug));
+  if (excludedSlugs.size > 0) {
+    xml = xml.replace(/<url>[\s\S]*?<\/url>/gi, (block) => {
+      const m = block.match(/<loc>https:\/\/truongvietanh\.com\/blog\/([a-z0-9-]+)\/?<\/loc>/i);
+      if (m && excludedSlugs.has(m[1].toLowerCase())) return '';
+      return block;
+    });
+  }
+
+  // Thêm các bài AEO published chưa có trong sitemap tĩnh
+  const additions = [];
+  for (const a of list) {
+    if (a.status !== 'published' || !a.slug) continue;
+    const loc = `${SITE_ORIGIN}/blog/${a.slug}/`;
+    if (xml.includes(`<loc>${loc}</loc>`) || xml.includes(`<loc>${SITE_ORIGIN}/blog/${a.slug}</loc>`)) continue;
+    const rawDate = String(a.updated_at || a.published_at || new Date().toISOString());
+    const lastmod = /^\d{4}-\d{2}-\d{2}/.test(rawDate) ? rawDate.slice(0, 10) : new Date().toISOString().slice(0, 10);
+    additions.push(`<url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`);
+  }
+
+  if (additions.length > 0 && xml.includes('</urlset>')) {
+    xml = xml.replace('</urlset>', `${additions.join('')}</urlset>`);
+  }
+
+  const headers = new Headers(response.headers);
+  headers.set('Cache-Control', 'public, max-age=60, s-maxage=30');
+  headers.delete('content-length');
+  return new Response(xml, { status: response.status, headers });
+}
+
+/**
+ * Chèn thẻ bài viết AEO `published` lên đầu danh sách `/blog/` để người đọc thấy ngay.
+ */
+export async function injectAeoCardsIntoBlogIndex(response, env) {
+  if (!response?.ok || !env?.MEDIA_BUCKET) return response;
+  const list = (await r2ReadArticleIndex(env)).filter((a) => a.status === 'published' && a.slug);
+  if (!list.length) return response;
+
+  let html = await response.text();
+  const marker = '<div class="bi-grid" id="biGrid">';
+  if (!html.includes(marker)) {
+    return new Response(html, { status: response.status, headers: response.headers });
+  }
+
+  const cards = [];
+  for (const a of list) {
+    if (html.includes(`href="/blog/${a.slug}"`)) continue;
+    const catSlug = a.category || detectBlogCategory(a.title, a.excerpt || '');
+    const catMeta = CATEGORY_META.get(catSlug) || { label: 'Tin tức', icon: '📰' };
+    const dateStr = formatViDate(a.published_at || a.updated_at);
+    cards.push(
+      `<a href="/blog/${escapeAttr(a.slug)}" class="bi-card" data-cat="${escapeAttr(catSlug)}" data-title="${escapeAttr(String(a.title || '').toLowerCase())}" data-excerpt="${escapeAttr(String(a.excerpt || '').toLowerCase())}">` +
+      `<div class="bi-card__top"><span class="bi-cat-badge">${catMeta.icon} ${escapeHtml(catMeta.label)}</span></div>` +
+      `<h3 class="bi-card__title">${escapeHtml(a.title)}</h3>` +
+      (a.excerpt ? `<p class="bi-card__excerpt">${escapeHtml(a.excerpt)}</p>` : '') +
+      `<div class="bi-card__footer"><time class="bi-card__date">${escapeHtml(dateStr)}</time><span class="bi-card__read">Đọc bài →</span></div>` +
+      `</a>`,
+    );
+  }
+
+  if (cards.length > 0) {
+    html = html.replace(marker, `${marker}${cards.join('')}`);
+  }
+
+  const headers = new Headers(response.headers);
+  headers.delete('content-length');
+  return new Response(html, { status: response.status, headers });
+}
+
+// =====================================================================
+// HANDLER CHÍNH: POST /api/aeo-webhook
+// =====================================================================
+
 export async function handleAeoWebhook(request, env, ctx, options = {}) {
   const fetchImpl = options.fetchImpl || fetch;
   const nowSec = options.nowSec ?? Math.floor(Date.now() / 1000);
@@ -752,6 +1078,8 @@ export async function handleAeoWebhook(request, env, ctx, options = {}) {
     return jsonResponse({ message: 'Thiếu trường event.' }, 400);
   }
 
+  const useDirectus = hasDirectusWriteConfig(env);
+
   try {
     // 1. PING
     if (event === 'ping') {
@@ -760,65 +1088,121 @@ export async function handleAeoWebhook(request, env, ctx, options = {}) {
 
     // 2. ARTICLE LIST
     if (event === 'article.list') {
-      const all = [];
-      let page = 1;
-      const limit = 100;
-      let includeAeoId = true;
+      if (useDirectus) {
+        const all = [];
+        let page = 1;
+        const limit = 100;
+        let includeAeoId = true;
 
-      while (true) {
-        const fields = includeAeoId
-          ? 'id,aeo_id,slug,title,status,published_at'
-          : 'id,slug,title,status,published_at';
-        const qs = new URLSearchParams({
-          fields,
-          sort: '-published_at,-id',
-          limit: String(limit),
-          offset: String((page - 1) * limit),
-        });
-        let batch;
-        try {
-          const res = await directusFetch(env, 'GET', `/items/posts?${qs}`, undefined, fetchImpl);
-          batch = res?.data || [];
-        } catch (err) {
-          if (includeAeoId && err.directusStatus === 403) {
-            includeAeoId = false;
-            continue;
-          }
-          throw err;
-        }
-        for (const p of batch) {
-          if (!p.slug) continue;
-          all.push({
-            id: p.aeo_id ?? null,
-            slug: p.slug,
-            title: p.title || '',
-            status: p.status || 'draft',
-            url: `${SITE_ORIGIN}/blog/${p.slug}`,
-            published_at: p.published_at || null,
+        while (true) {
+          const fields = includeAeoId
+            ? 'id,aeo_id,slug,title,status,published_at'
+            : 'id,slug,title,status,published_at';
+          const qs = new URLSearchParams({
+            fields,
+            sort: '-published_at,-id',
+            limit: String(limit),
+            offset: String((page - 1) * limit),
           });
+          let batch;
+          try {
+            const res = await directusFetch(env, 'GET', `/items/posts?${qs}`, undefined, fetchImpl);
+            batch = res?.data || [];
+          } catch (err) {
+            if (includeAeoId && err.directusStatus === 403) {
+              includeAeoId = false;
+              continue;
+            }
+            throw err;
+          }
+          for (const p of batch) {
+            if (!p.slug) continue;
+            all.push({
+              id: p.aeo_id ?? null,
+              slug: p.slug,
+              title: p.title || '',
+              status: p.status || 'draft',
+              url: `${SITE_ORIGIN}/blog/${p.slug}`,
+              published_at: p.published_at || null,
+            });
+          }
+          if (batch.length < limit) break;
+          page++;
         }
-        if (batch.length < limit) break;
-        page++;
+        return jsonResponse(all, 200);
       }
 
-      return jsonResponse(all, 200);
+      // Chế độ R2-native: gộp bài AEO (có id) + toàn bộ bài cũ tĩnh từ aeo-static-posts.json (id: null)
+      const aeoIndex = await r2ReadArticleIndex(env);
+      const staticPosts = await loadStaticPostsManifest(env);
+      const seenSlugs = new Set();
+      const merged = [];
+
+      for (const a of aeoIndex) {
+        if (!a?.slug) continue;
+        seenSlugs.add(a.slug);
+        merged.push({
+          id: a.id ?? null,
+          slug: a.slug,
+          title: a.title || '',
+          status: a.status || 'draft',
+          url: `${SITE_ORIGIN}/blog/${a.slug}`,
+          published_at: a.published_at || null,
+        });
+      }
+
+      for (const s of staticPosts) {
+        if (!s?.slug || seenSlugs.has(s.slug)) continue;
+        merged.push({
+          id: null,
+          slug: s.slug,
+          title: s.title || '',
+          status: 'published',
+          url: `${SITE_ORIGIN}/blog/${s.slug}`,
+          published_at: s.published_at || null,
+        });
+      }
+
+      return jsonResponse(merged, 200);
     }
 
-    // 3. ARTICLE DELETED (gỡ mềm -> archived + 410 Gone)
+    // 3. ARTICLE DELETED (gỡ mềm → archived + 410 Gone, không xoá cứng)
     if (event === 'article.deleted') {
       const aeoId = String(payload.id || '').trim();
       if (!aeoId) {
         return jsonResponse({ message: 'Thiếu mã bài viết (id) cần gỡ.' }, 400);
       }
-      const existing = await findPostByAeoId(env, aeoId, fetchImpl);
+
+      if (useDirectus) {
+        const existing = await findPostByAeoIdDirectus(env, aeoId, fetchImpl);
+        if (!existing) return jsonResponse({ ok: true, status: 'archived' }, 200);
+        await directusFetch(env, 'PATCH', `/items/posts/${existing.id}`, { status: 'archived' }, fetchImpl);
+        await setGoneMarker(env, existing.slug, aeoId);
+        const rebuildPromise = scheduleRebuild(env, ctx, `deleted:${existing.slug}`, fetchImpl);
+        if (rebuildPromise) await rebuildPromise;
+        return jsonResponse({ url: `${SITE_ORIGIN}/blog/${existing.slug}`, status: 'archived' }, 200);
+      }
+
+      // R2-native soft-archive
+      const idKey = `${ARTICLE_BY_ID_PREFIX}${safeIdKey(aeoId)}.json`;
+      const existing = await r2ReadJson(env, idKey);
       if (!existing) {
         return jsonResponse({ ok: true, status: 'archived' }, 200);
       }
-
-      await directusFetch(env, 'PATCH', `/items/posts/${existing.id}`, { status: 'archived' }, fetchImpl);
+      const archived = {
+        ...existing,
+        status: 'archived',
+        updated_at: new Date().toISOString(),
+      };
+      await r2WriteJson(env, idKey, archived);
+      await r2WriteJson(env, `${ARTICLE_BY_SLUG_PREFIX}${existing.slug}.json`, {
+        aeo_id: aeoId,
+        slug: existing.slug,
+        status: 'archived',
+        updated_at: archived.updated_at,
+      });
+      await r2UpsertArticleIndex(env, archived);
       await setGoneMarker(env, existing.slug, aeoId);
-      const rebuildPromise = scheduleRebuild(env, ctx, `deleted:${existing.slug}`, fetchImpl);
-      if (rebuildPromise) await rebuildPromise;
 
       return jsonResponse({ url: `${SITE_ORIGIN}/blog/${existing.slug}`, status: 'archived' }, 200);
     }
@@ -837,25 +1221,51 @@ export async function handleAeoWebhook(request, env, ctx, options = {}) {
       if (!title) return jsonResponse({ message: 'Thiếu tiêu đề bài viết (title).' }, 400);
       if (!status) return jsonResponse({ message: 'Trạng thái bài (status) chỉ chấp nhận "draft" hoặc "published".' }, 400);
 
-      const existingById = await findPostByAeoId(env, aeoId, fetchImpl);
-      if (event === 'article.updated' && !existingById) {
-        return jsonResponse({ message: 'Không tìm thấy bài viết có mã id này để cập nhật.' }, 404);
-      }
+      let existingById = null;
 
-      // Kiểm tra xung đột slug với bài viết KHÁC (kể cả bài cũ không có aeo_id)
-      const existingBySlug = await findPostBySlug(env, slug, fetchImpl);
-      if (existingBySlug && (!existingById || String(existingBySlug.id) !== String(existingById.id))) {
-        return jsonResponse(
-          { message: `Đường dẫn "/blog/${slug}" đã thuộc về bài viết khác, không ghi đè.` },
-          409,
-        );
+      if (useDirectus) {
+        existingById = await findPostByAeoIdDirectus(env, aeoId, fetchImpl);
+        if (event === 'article.updated' && !existingById) {
+          return jsonResponse({ message: 'Không tìm thấy bài viết có mã id này để cập nhật.' }, 404);
+        }
+        const existingBySlug = await findPostBySlugDirectus(env, slug, fetchImpl);
+        if (existingBySlug && (!existingById || String(existingBySlug.id) !== String(existingById.id))) {
+          return jsonResponse(
+            { message: `Đường dẫn "/blog/${slug}" đã thuộc về bài viết khác, không ghi đè.` },
+            409,
+          );
+        }
+      } else {
+        existingById = await r2ReadJson(env, `${ARTICLE_BY_ID_PREFIX}${safeIdKey(aeoId)}.json`);
+        if (event === 'article.updated' && !existingById) {
+          return jsonResponse({ message: 'Không tìm thấy bài viết có mã id này để cập nhật.' }, 404);
+        }
+        const slugOwner = await r2ReadJson(env, `${ARTICLE_BY_SLUG_PREFIX}${slug}.json`);
+        if (slugOwner && String(slugOwner.aeo_id) !== aeoId) {
+          return jsonResponse(
+            { message: `Đường dẫn "/blog/${slug}" đã thuộc về bài viết khác, không ghi đè.` },
+            409,
+          );
+        }
+        // Chống đè slug bài blog cũ tĩnh (Directus)
+        const staticPosts = await loadStaticPostsManifest(env);
+        if (staticPosts.some((p) => p && p.slug === slug)) {
+          return jsonResponse(
+            { message: `Đường dẫn "/blog/${slug}" đã thuộc về bài viết có sẵn trên website, không ghi đè.` },
+            409,
+          );
+        }
       }
 
       // Đồng bộ ảnh đại diện & ảnh trong nội dung HTML về R2 của trường
       let featuredImage = existingById?.featured_image ?? null;
+      let featuredImageWidth = existingById?.featured_image_width ?? null;
+      let featuredImageHeight = existingById?.featured_image_height ?? null;
       if (payload.header_image_url) {
         const mirroredHeader = await mirrorAeoImage(payload.header_image_url, env, fetchImpl);
         featuredImage = mirroredHeader?.url || null;
+        if (mirroredHeader?.width) featuredImageWidth = mirroredHeader.width;
+        if (mirroredHeader?.height) featuredImageHeight = mirroredHeader.height;
       }
 
       const sanitizedHtml = sanitizeAeoHtml(payload.html || '');
@@ -868,12 +1278,13 @@ export async function handleAeoWebhook(request, env, ctx, options = {}) {
         ? payload.meta_description.trim()
         : (excerpt || '');
 
+      const nowIso = new Date().toISOString();
       const publishedAt =
         payload.published_at ||
         payload.publish_at ||
         existingById?.published_at ||
-        (status === 'published' ? new Date().toISOString() : null);
-
+        (status === 'published' ? nowIso : null);
+      const updatedAt = payload.updated_at || nowIso;
       const category = existingById?.category || detectBlogCategory(title, excerpt || '');
 
       const record = {
@@ -891,25 +1302,50 @@ export async function handleAeoWebhook(request, env, ctx, options = {}) {
         category,
       };
 
-      if (existingById) {
-        await directusFetch(env, 'PATCH', `/items/posts/${existingById.id}`, record, fetchImpl);
-        // Nếu đổi slug trên bài đã xuất bản, đánh dấu 410 cho slug cũ
-        if (existingById.slug && existingById.slug !== slug && existingById.status === 'published') {
-          await setGoneMarker(env, existingById.slug, aeoId);
+      if (useDirectus) {
+        if (existingById) {
+          await directusFetch(env, 'PATCH', `/items/posts/${existingById.id}`, record, fetchImpl);
+          if (existingById.slug && existingById.slug !== slug && existingById.status === 'published') {
+            await setGoneMarker(env, existingById.slug, aeoId);
+          }
+        } else {
+          await directusFetch(env, 'POST', '/items/posts', record, fetchImpl);
+        }
+        if (status === 'published') await clearGoneMarker(env, slug);
+
+        const affectsPublicSite = status === 'published' || existingById?.status === 'published';
+        if (affectsPublicSite) {
+          const rebuildPromise = scheduleRebuild(env, ctx, `${event}:${slug}`, fetchImpl);
+          if (rebuildPromise) await rebuildPromise;
         }
       } else {
-        await directusFetch(env, 'POST', '/items/posts', record, fetchImpl);
-      }
-
-      if (status === 'published') {
-        await clearGoneMarker(env, slug);
-      }
-
-      // Chỉ kích hoạt dựng lại web khi bài công khai hoặc vừa đổi trạng thái từ công khai sang nháp
-      const affectsPublicSite = status === 'published' || existingById?.status === 'published';
-      if (affectsPublicSite) {
-        const rebuildPromise = scheduleRebuild(env, ctx, `${event}:${slug}`, fetchImpl);
-        if (rebuildPromise) await rebuildPromise;
+        const r2Record = {
+          ...record,
+          featured_image_width: featuredImageWidth,
+          featured_image_height: featuredImageHeight,
+          updated_at: updatedAt,
+        };
+        await r2WriteJson(env, `${ARTICLE_BY_ID_PREFIX}${safeIdKey(aeoId)}.json`, r2Record);
+        await r2WriteJson(env, `${ARTICLE_BY_SLUG_PREFIX}${slug}.json`, {
+          aeo_id: aeoId,
+          slug,
+          status,
+          updated_at: updatedAt,
+        });
+        // Nếu đổi slug trên bài đã xuất bản, đánh dấu 410 cho slug cũ
+        if (existingById?.slug && existingById.slug !== slug) {
+          await r2WriteJson(env, `${ARTICLE_BY_SLUG_PREFIX}${existingById.slug}.json`, {
+            aeo_id: aeoId,
+            slug: existingById.slug,
+            status: 'archived',
+            updated_at: updatedAt,
+          });
+          if (existingById.status === 'published') {
+            await setGoneMarker(env, existingById.slug, aeoId);
+          }
+        }
+        await r2UpsertArticleIndex(env, r2Record);
+        if (status === 'published') await clearGoneMarker(env, slug);
       }
 
       return jsonResponse({ url: `${SITE_ORIGIN}/blog/${slug}` }, 200);

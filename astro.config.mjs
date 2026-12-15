@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { pruneNoindexFromSitemapDir } from './src/lib/sitemap-prune.mjs';
+import { pruneNoindexFromSitemapDir, writeStaticBlogManifest } from './src/lib/sitemap-prune.mjs';
 
 // Bài blog văn mẫu (noindex, chờ viết lại) — loại khỏi sitemap
 const NOINDEX_BLOG = new Set(
@@ -126,6 +126,8 @@ export default defineConfig({
         // Bài blog văn mẫu (noindex) hoặc đã redirect 301 không đưa vào sitemap
         const blogSlug = page.match(/\/blog\/([^/]+)\/?$/);
         if (blogSlug && (NOINDEX_BLOG.has(blogSlug[1]) || Object.prototype.hasOwnProperty.call(BLOG_REDIRECTS, blogSlug[1]))) return false;
+        // Shell render nội bộ cho bài AEO — noindex, không đưa vào sitemap
+        if (/\/aeo-blog-shell\/?$/.test(page)) return false;
         // Các URL đã redirect 301 ở Worker (AEO #2: tránh canonical đích khác URL trong sitemap)
         if (/\/(tin-tuc|blog\/mam-non-quan-12)\/?$/.test(page)) return false;
         return (
@@ -146,8 +148,9 @@ export default defineConfig({
         'astro:build:done': ({ dir, logger }) => {
           const distDir = fileURLToPath(dir);
           const { removedNoindex, removedNonCanonical, removedRedirected, lastmodAdded } = pruneNoindexFromSitemapDir(distDir, process.cwd());
+          const staticPostsCount = writeStaticBlogManifest(distDir);
           logger.info(
-            `Đã loại ${removedNoindex.length} URL noindex, ${removedNonCanonical.length} URL canonical khác trang, ${removedRedirected.length} URL redirect 3xx và gắn ${lastmodAdded} lastmod thật trong sitemap-*.xml`
+            `Đã loại ${removedNoindex.length} URL noindex, ${removedNonCanonical.length} URL canonical khác trang, ${removedRedirected.length} URL redirect 3xx, gắn ${lastmodAdded} lastmod thật trong sitemap-*.xml và xuất ${staticPostsCount} bài blog tĩnh vào aeo-static-posts.json`
           );
         },
       },
