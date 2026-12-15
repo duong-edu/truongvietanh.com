@@ -42,7 +42,11 @@ export async function getStaticPaths() {
       hasMore = batch.length === 100;
       page++;
     }
-    allPosts = allPosts.filter(p => p.slug && !/[:\*\?"<>|]/.test(p.slug));
+    allPosts = allPosts
+      .filter(p => p.slug && !/[:\*\?"<>|]/.test(p.slug))
+      .map(p => (p.slug === 'cua-so-vang-hoc-ngon-ngu-la-khi-nao' && /^Cửa sổ vàng"\s*/i.test(p.title || ''))
+        ? { ...p, title: p.title.replace(/^Cửa sổ vàng"\s*/i, '"Cửa sổ vàng" ') }
+        : p);
   } catch {
     allPosts = [];
   }

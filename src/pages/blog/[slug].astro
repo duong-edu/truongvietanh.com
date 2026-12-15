@@ -98,7 +98,17 @@ export async function getStaticPaths() {
   }));
 }
 
-const { post, allPosts } = Astro.props as { post: Post; allPosts: Post[] };
+function fixKnownPostTitle(title: string, slug: string): string {
+  const t = String(title || '').trim();
+  if (slug === 'cua-so-vang-hoc-ngon-ngu-la-khi-nao' && /^Cửa sổ vàng"\s*/i.test(t)) {
+    return t.replace(/^Cửa sổ vàng"\s*/i, '"Cửa sổ vàng" ');
+  }
+  return t;
+}
+
+const { post: rawPost, allPosts: rawAllPosts } = Astro.props as { post: Post; allPosts: Post[] };
+const allPosts = rawAllPosts.map((p) => ({ ...p, title: fixKnownPostTitle(p.title, p.slug) }));
+const post = { ...rawPost, title: fixKnownPostTitle(rawPost.title, rawPost.slug) };
 
 // Smart related posts — match by title keywords instead of random
 const otherPosts = allPosts.filter((p: Post) => p.slug !== post.slug);

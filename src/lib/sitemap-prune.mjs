@@ -351,6 +351,51 @@ export function pruneNoindexFromSitemapDir(distDir, rootDir = process.cwd()) {
   };
 }
 
+const NAMED_HTML_ENTITIES = {
+  quot: '"',
+  amp: '&',
+  apos: "'",
+  lt: '<',
+  gt: '>',
+  nbsp: ' ',
+  ndash: '–',
+  mdash: '—',
+  lsquo: '‘',
+  rsquo: '’',
+  ldquo: '“',
+  rdquo: '”',
+};
+
+/**
+ * Giải mã thực thể HTML đặt trong tiêu đề (vd &quot;, &amp;, &#39;, &#34;, &#x27;).
+ */
+export function decodeHtmlEntities(str) {
+  if (!str || typeof str !== 'string') return '';
+  return str
+    .replace(/&([a-z]+);/gi, (m, name) => NAMED_HTML_ENTITIES[name.toLowerCase()] ?? m)
+    .replace(/&#(\d+);/g, (m, dec) => {
+      const code = Number(dec);
+      return Number.isInteger(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (m, hex) => {
+      const code = parseInt(hex, 16);
+      return Number.isInteger(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+    });
+}
+
+/**
+ * Chuẩn hoá tiêu đề bài viết blog (giải mã thực thể HTML + vá thiếu dấu ngoặc mở đã biết).
+ */
+export function normalizeBlogTitle(title, slug = '') {
+  let clean = decodeHtmlEntities(String(title || ''))
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (slug === 'cua-so-vang-hoc-ngon-ngu-la-khi-nao' && /^Cửa sổ vàng"\s*/i.test(clean)) {
+    clean = clean.replace(/^Cửa sổ vàng"\s*/i, '"Cửa sổ vàng" ');
+  }
+  return clean;
+}
+
 /**
  * Xuất danh sách bài blog tĩnh đã build (`dist/blog/<slug>/index.html`, trừ `danh-muc`)
  * ra `dist/aeo-static-posts.json` để Worker cổng AEO kiểm tra trùng slug (409) và
@@ -369,11 +414,12 @@ export function writeStaticBlogManifest(distDir) {
         .replace(/<[^>]+>/g, '')
         .replace(/\s+/g, ' ')
         .trim();
-      const title =
+      const rawTitle =
         h1 ||
         (html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || '')
           .replace(/\s+/g, ' ')
           .trim();
+      const title = normalizeBlogTitle(rawTitle, entry.name);
       const publishedAt = extractHtmlContentDate(html) || null;
       items.push({ slug: entry.name, title, published_at: publishedAt });
     }

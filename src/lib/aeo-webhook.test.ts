@@ -333,9 +333,9 @@ describe('handleAeoWebhook — chế độ R2-native (Phương án B, không c�
   const secret = 'r2-native-secret-1234567890abcdef';
   const now = 1797300000;
 
-  function createR2Env() {
+  function createR2Env(customStaticManifest) {
     const r2 = createMockR2();
-    const staticManifest = [
+    const staticManifest = customStaticManifest || [
       { slug: 'bai-cu-directus', title: 'Bài cũ Directus', published_at: '2026-04-01' },
     ];
     const shellHtml =
@@ -462,5 +462,19 @@ describe('handleAeoWebhook — chế độ R2-native (Phương án B, không c�
       env,
     )).text();
     expect(afterDelSm).not.toContain('bai-test-r2-aeo');
+  });
+
+  it('article.list giải mã thực thể HTML trong title (#29)', async () => {
+    const { env, fetchImpl } = createR2Env([
+      {
+        slug: 'cua-so-vang-hoc-ngon-ngu-la-khi-nao',
+        title: 'Cửa sổ vàng&quot; học ngôn ngữ &amp; &#39;hai mốc tuổi&#39;',
+        published_at: '2026-12-01',
+      },
+    ]);
+    const listResp = await handleAeoWebhook(await signedRequest({ event: 'article.list' }, secret, now), env, null, { fetchImpl, nowSec: now });
+    expect(listResp.status).toBe(200);
+    const list = await listResp.json();
+    expect(list[0].title).toBe('"Cửa sổ vàng" học ngôn ngữ & \'hai mốc tuổi\'');
   });
 });

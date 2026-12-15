@@ -11,6 +11,9 @@ import {
   findNoindexSitemapUrls,
   findNonSelfCanonicalSitemapUrls,
   pruneNoindexFromSitemapDir,
+  decodeHtmlEntities,
+  normalizeBlogTitle,
+  writeStaticBlogManifest,
 } from './sitemap-prune.mjs';
 
 describe('sitemap-prune', () => {
@@ -103,6 +106,31 @@ describe('sitemap-prune', () => {
       expect(afterXml).not.toContain('tin-tuc');
       expect(findNoindexSitemapUrls(dist, afterXml)).toEqual([]);
       expect(findNonSelfCanonicalSitemapUrls(dist, afterXml)).toEqual([]);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('decodes HTML entities and fixes unbalanced opening quote in blog titles & static manifest (#29)', () => {
+    expect(decodeHtmlEntities('Cửa sổ vàng&quot; &amp; trẻ &#39;A&#39; &#34;B&#34; &#x27;C&#x27;')).toBe(
+      `Cửa sổ vàng" & trẻ 'A' "B" 'C'`,
+    );
+    expect(
+      normalizeBlogTitle('Cửa sổ vàng&quot; học ngôn ngữ đóng lúc nào? Hai mốc tuổi', 'cua-so-vang-hoc-ngon-ngu-la-khi-nao'),
+    ).toBe('"Cửa sổ vàng" học ngôn ngữ đóng lúc nào? Hai mốc tuổi');
+
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'va-manifest-'));
+    try {
+      const slugDir = path.join(tmp, 'blog', 'cua-so-vang-hoc-ngon-ngu-la-khi-nao');
+      fs.mkdirSync(slugDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(slugDir, 'index.html'),
+        '<html><body><h1>Cửa sổ vàng&quot; học ngôn ngữ đóng lúc nào? Hai mốc tuổi</h1><script type="application/ld+json">{"datePublished":"2026-12-01"}</script></body></html>',
+      );
+      const count = writeStaticBlogManifest(tmp);
+      expect(count).toBe(1);
+      const manifest = JSON.parse(fs.readFileSync(path.join(tmp, 'aeo-static-posts.json'), 'utf8'));
+      expect(manifest[0].title).toBe('"Cửa sổ vàng" học ngôn ngữ đóng lúc nào? Hai mốc tuổi');
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

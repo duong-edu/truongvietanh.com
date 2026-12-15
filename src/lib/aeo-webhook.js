@@ -114,6 +114,34 @@ function escapeAttr(val) {
     .replace(/>/g, '&gt;');
 }
 
+function decodeHtmlEntities(val) {
+  return String(val ?? '')
+    .replace(/&quot;|&#34;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&ndash;/gi, '–')
+    .replace(/&mdash;/gi, '—')
+    .replace(/&#(\d+);/g, (m, dec) => {
+      const code = Number(dec);
+      return Number.isInteger(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+    })
+    .replace(/&#x([0-9a-f]+);/gi, (m, hex) => {
+      const code = parseInt(hex, 16);
+      return Number.isInteger(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+    })
+    .replace(/&amp;/gi, '&');
+}
+
+function normalizeListTitle(rawTitle, slug = '') {
+  let clean = decodeHtmlEntities(rawTitle).replace(/\s+/g, ' ').trim();
+  if (slug === 'cua-so-vang-hoc-ngon-ngu-la-khi-nao' && /^Cửa sổ vàng"\s*/i.test(clean)) {
+    clean = clean.replace(/^Cửa sổ vàng"\s*/i, '"Cửa sổ vàng" ');
+  }
+  return clean;
+}
+
 function unescapeAttr(val) {
   return String(val)
     .replace(/&quot;/g, '"')
@@ -1120,7 +1148,7 @@ export async function handleAeoWebhook(request, env, ctx, options = {}) {
             all.push({
               id: p.aeo_id ?? null,
               slug: p.slug,
-              title: p.title || '',
+              title: normalizeListTitle(p.title || '', p.slug),
               status: p.status || 'draft',
               url: `${SITE_ORIGIN}/blog/${p.slug}`,
               published_at: p.published_at || null,
@@ -1144,7 +1172,7 @@ export async function handleAeoWebhook(request, env, ctx, options = {}) {
         merged.push({
           id: a.id ?? null,
           slug: a.slug,
-          title: a.title || '',
+          title: normalizeListTitle(a.title || '', a.slug),
           status: a.status || 'draft',
           url: `${SITE_ORIGIN}/blog/${a.slug}`,
           published_at: a.published_at || null,
@@ -1156,7 +1184,7 @@ export async function handleAeoWebhook(request, env, ctx, options = {}) {
         merged.push({
           id: null,
           slug: s.slug,
-          title: s.title || '',
+          title: normalizeListTitle(s.title || '', s.slug),
           status: 'published',
           url: `${SITE_ORIGIN}/blog/${s.slug}`,
           published_at: s.published_at || null,
