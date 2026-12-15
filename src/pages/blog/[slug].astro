@@ -32,6 +32,10 @@ type Post = {
   date_updated?: string | null;
   category?: string | null;
   featured_image?: string | null;
+  aeo_id?: string | null;
+  meta_title?: string | null;
+  meta_description?: string | null;
+  schema_json?: Record<string, unknown>[] | string | null;
 };
 
 type DirectusSchema = {
@@ -48,16 +52,33 @@ export async function getStaticPaths() {
   const perPage = 100;
   let hasMore = true;
 
+  const extendedFields = [
+    'id', 'title', 'slug', 'status', 'excerpt', 'content', 'published_at', 'category', 'featured_image',
+    'aeo_id', 'meta_title', 'meta_description', 'schema_json', 'date_updated',
+  ];
+  const baseFields = ['id', 'title', 'slug', 'status', 'excerpt', 'content', 'published_at', 'category', 'featured_image'];
+  let useExtended = true;
+
   while (hasMore) {
-    const batch = await client.request(
-      readItems('posts', {
-        fields: ['id', 'title', 'slug', 'status', 'excerpt', 'content', 'published_at', 'category', 'featured_image'],
-        filter: { status: { _eq: 'published' } },
-        sort: ['-published_at', '-id'],
-        limit: perPage,
-        offset: (page - 1) * perPage,
-      }),
-    );
+    let batch: Post[];
+    try {
+      batch = await client.request(
+        readItems('posts', {
+          fields: (useExtended ? extendedFields : baseFields) as any,
+          filter: { status: { _eq: 'published' } },
+          sort: ['-published_at', '-id'],
+          limit: perPage,
+          offset: (page - 1) * perPage,
+        }),
+      );
+    } catch (err) {
+      if (useExtended) {
+        console.warn('[Directus] Fallback về 9 trường cơ bản cho posts (chưa mở quyền đọc cột mới/date_updated):', err instanceof Error ? err.message : err);
+        useExtended = false;
+        continue;
+      }
+      throw err;
+    }
     allPosts = [...allPosts, ...batch];
     hasMore = batch.length === perPage;
     page++;
@@ -189,10 +210,18 @@ function withHeadingAnchors(html: string): { html: string; headings: { level: nu
   return { html: out, headings };
 }
 
-const { html: cleanedContent, headings: tocHeadings } = withHeadingAnchors(cleanContent(post.content));
+const isAeoPost = Boolean(post.aeo_id || post.meta_title || post.meta_description || post.schema_json);
+const bodySource = isAeoPost
+  ? String(post.content || '').replace(/<h1[^>]*>[\s\S]*?<\/h1>\s*/i, '')
+  : cleanContent(post.content);
+const { html: cleanedContent, headings: tocHeadings } = withHeadingAnchors(bodySource);
 const showToc = tocHeadings.filter((h) => h.level === 2).length >= 3;
-const pageTitle = post.title.length > 55 ? post.title : `${post.title} | Trường Việt Anh`;
-const pageDesc = post.excerpt || `${post.title} — Tìm hiểu chi tiết tại blog Trường Việt Anh.`;
+const pageTitle = post.meta_title?.trim()
+  ? post.meta_title.trim()
+  : (isAeoPost ? post.title : (post.title.length > 55 ? post.title : `${post.title} | Trường Việt Anh`));
+const pageDesc = post.meta_description?.trim()
+  ? post.meta_description.trim()
+  : (post.excerpt || `${post.title} — Tìm hiểu chi tiết tại blog Trường Việt Anh.`);
 const canonicalUrl = `https://truongvietanh.com/blog/${post.slug}`;
 
 // Category: prefer CMS field, fallback to keyword detection
@@ -369,15 +398,51 @@ const structuredData = [
     ],
   },
 ];
+
+// Schema JSON-LD do AEO gửi: chèn từng phần tử thành <script type="application/ld+json"> riêng,
+// tránh trùng với schema Article/BlogPosting, BreadcrumbList hay FAQPage sẵn có của mẫu.
+const aeoSchemas: Record<string, unknown>[] = (() => {
+  if (!post.schema_json) return [];
+  if (Array.isArray(post.schema_json)) {
+    return post.schema_json.filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object' && !Array.isArray(x)));
+  }
+  if (typeof post.schema_json === 'string') {
+    try {
+      const parsed = JSON.parse(post.schema_json);
+      return Array.isArray(parsed)
+        ? parsed.filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object' && !Array.isArray(x)))
+        : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+})();
+
+const hasAeoSchemaType = (types: string[]) =>
+  aeoSchemas.some((node) => {
+    const t = node['@type'];
+    const list = Array.isArray(t) ? t : [t];
+    return list.some((v) => typeof v === 'string' && types.includes(v));
+  });
+
+const finalStructuredData: Record<string, unknown>[] = [
+  ...aeoSchemas,
+  ...(!hasAeoSchemaType(['Article', 'BlogPosting', 'NewsArticle']) ? [structuredData[0]] : []),
+  ...(!hasAeoSchemaType(['BreadcrumbList']) ? [structuredData[1]] : []),
+  ...(!hasAeoSchemaType(['FAQPage']) ? [structuredData[2]] : []),
+];
 ---
 
 <BaseLayout
   title={pageTitle}
   description={pageDesc}
   canonical={canonicalUrl}
-  structuredData={structuredData}
+  structuredData={finalStructuredData}
   ogImage={ogImage}
-  noindex={NOINDEX_SLUGS.has(post.slug)}
+  ogType="article"
+  rawSeo={isAeoPost}
+  noindex={!post.aeo_id && NOINDEX_SLUGS.has(post.slug)}
 >
   <div class="cf-layout page-wrapper">
     <HeaderBase currentPath={`/blog/${post.slug}`} />

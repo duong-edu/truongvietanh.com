@@ -7,6 +7,10 @@ on:
   repository_dispatch:
     types: [cms_content_updated]
 
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest

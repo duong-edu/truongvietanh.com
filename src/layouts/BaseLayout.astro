@@ -49,6 +49,7 @@ type Props = {
   preloadImageMedia?: string;
   /* Bản ảnh LCP nhẹ cho mobile (<=768px) để điện thoại không phải tải ảnh desktop 1920px. */
   preloadImageMobile?: string;
+  rawSeo?: boolean;
 };
 
 const {
@@ -68,18 +69,21 @@ const {
   preloadImage,
   preloadImageMedia,
   preloadImageMobile,
+  rawSeo = false,
 } = Astro.props;
 
-const seoTitle = clampTitle(title);
-const seoDescription = clampMetaDescription(description);
+const seoTitle = rawSeo ? title : clampTitle(title);
+const seoDescription = rawSeo ? description : clampMetaDescription(description);
 
 const stripUrlPiiJs = stripUrlPii
   ? stripUrlPiiScript(Array.isArray(stripUrlPii) ? stripUrlPii : ['name'])
   : null;
 
-const schemaPayload = structuredData
-  ? JSON.stringify(Array.isArray(structuredData) ? structuredData : [structuredData])
-  : null;
+const schemaPayloads = structuredData
+  ? (Array.isArray(structuredData) ? structuredData : [structuredData])
+      .filter((item) => item && typeof item === 'object')
+      .map((item) => JSON.stringify(item).replace(/<\/script/gi, '<\\/script'))
+  : [];
 ---
 
 <!doctype html>
@@ -143,7 +147,9 @@ const schemaPayload = structuredData
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {ogImage && <meta name="twitter:image" content={ogImage} />}
-    {schemaPayload && <script is:inline type="application/ld+json" set:html={schemaPayload} />}
+    {schemaPayloads.map((payload) => (
+      <script is:inline type="application/ld+json" set:html={payload} />
+    ))}
     {GOOGLE_SITE_VERIFICATION !== 'google-site-verification-placeholder' && (
       <meta name="google-site-verification" content={GOOGLE_SITE_VERIFICATION} />
     )}

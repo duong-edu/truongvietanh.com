@@ -13,6 +13,10 @@ import {
   handleAnalyticsExport,
   pruneOldAnalytics,
 } from './lib/telemetry-core.js';
+import {
+  handleAeoWebhook,
+  checkAeoGoneResponse,
+} from './lib/aeo-webhook.js';
 
 const GHL_LOCATION_ID = 'Mo8F9woTvjBHFakzawxY';
 const PANCAKE_WORKSPACE_ID = '1728';
@@ -86,6 +90,17 @@ export default {
     // gắn lại; ĐỪNG thêm "hoc.truongvietanh.com/*" vào routes nữa, sẽ giành route của app kia.
     if (url.hostname === 'hoc.truongvietanh.com' || url.hostname === 'www.truongvietanh.com') {
       return Response.redirect('https://truongvietanh.com' + url.pathname + url.search, 301);
+    }
+
+    // Cổng nhận bài từ AEO (https://aeo.vietanh.org) — trả thẳng, không chuyển hướng
+    if (url.pathname === '/api/aeo-webhook') {
+      return handleAeoWebhook(request, env, ctx);
+    }
+
+    // Bài blog đã bị gỡ qua AEO (article.deleted) → trả 410 Gone ngay lập tức
+    if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/blog/')) {
+      const goneResp = await checkAeoGoneResponse(url.pathname, env);
+      if (goneResp) return goneResp;
     }
 
     // Redirect /tin-tuc → /blog/ (301 permanent — blog is now the canonical URL)
