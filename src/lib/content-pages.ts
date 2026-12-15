@@ -910,7 +910,13 @@ export function getStaticPageBySlug(slug: string) {
 
 export async function getContentPageBySlug(slug: string) {
   const cmsPage = await getCmsPageBySlug(slug);
-  return cmsPage || getStaticPageBySlug(slug);
+  const staticPage = getStaticPageBySlug(slug);
+  if (!cmsPage) return staticPage;
+  const cmsTitle = (cmsPage.seoTitle || cmsPage.title || '').trim();
+  if (staticPage && cmsTitle.length < 30 && staticPage.title.length >= 30) {
+    return { ...cmsPage, seoTitle: staticPage.title, title: staticPage.title };
+  }
+  return cmsPage;
 }
 
 // Slug được phục vụ bởi file TĨNH trong public/ (vd: public/tuyen-sinh-lop-10/index.html).
