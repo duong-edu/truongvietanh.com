@@ -442,10 +442,10 @@
 /tieu-hoc-viet-anh /tieu-hoc 301
 /trung-hoc-co-so-viet-anh/ /trung-hoc-co-so 301
 /trung-hoc-co-so-viet-anh /trung-hoc-co-so 301
-/tien-tieu-hoc/ /school-ready 301
-/tien-tieu-hoc /school-ready 301
-/tuyen-sinh/tien-tieu-hoc/ /school-ready 301
-/tuyen-sinh/tien-tieu-hoc /school-ready 301
+/tien-tieu-hoc/ /school-ready/ 301
+/tien-tieu-hoc /school-ready/ 301
+/tuyen-sinh/tien-tieu-hoc/ /school-ready/ 301
+/tuyen-sinh/tien-tieu-hoc /school-ready/ 301
 
 # Tuyển sinh cấp học (slug cũ → mới)
 /tuyen-sinh-mam-non/ /tuyen-sinh/mam-non 301
@@ -522,8 +522,8 @@
 /thong-tin-danh-cho-phu-huynh /phu-huynh 301
 /thuc-don-va-dinh-duong/ /phu-huynh 301
 /thuc-don-va-dinh-duong /phu-huynh 301
-/thoi-khoa-bieu-mau-cac-khoi-lop/ /phu-huynh 301
-/thoi-khoa-bieu-mau-cac-khoi-lop /phu-huynh 301
+/thoi-khoa-bieu-mau-cac-khoi-lop/ /phu-huynh/ 301
+/thoi-khoa-bieu-mau-cac-khoi-lop /phu-huynh/ 301
 /bi-kip-day-con/ /phu-huynh 301
 /bi-kip-day-con /phu-huynh 301
 /gop-y/ /phu-huynh 301
