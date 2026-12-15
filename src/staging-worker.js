@@ -19,6 +19,7 @@ import {
   mergeAeoIntoSitemapResponse,
   injectAeoCardsIntoBlogIndex,
 } from './lib/aeo-webhook.js';
+import { BROKEN_LINKS_2026_12_15 } from './lib/broken-blog-redirects.js';
 
 const GHL_LOCATION_ID = 'Mo8F9woTvjBHFakzawxY';
 const PANCAKE_WORKSPACE_ID = '1728';
@@ -481,7 +482,7 @@ export default {
       const normalizedPath = url.pathname.replace(/\/$/, '') || '/';
       const legacyTarget =
         LEGACY_404_REDIRECTS_2026_09_02[normalizedPath] || REDIRECTS_2026_09_09[normalizedPath] ||
-        REDIRECTS_2026_11_07[normalizedPath];
+        REDIRECTS_2026_11_07[normalizedPath] || BROKEN_LINKS_2026_12_15[normalizedPath];
       if (legacyTarget) {
         return Response.redirect('https://truongvietanh.com' + legacyTarget, 301);
       }

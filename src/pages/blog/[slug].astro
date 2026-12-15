@@ -9,6 +9,7 @@ import { createCmsClient, getDirectusUrl } from '../../lib/directus';
 import { CATEGORIES, detectCategory, getCategoryBySlug } from '../../lib/blog-categories';
 import noindexSlugs from '../../data/blog-noindex-slugs.json';
 import blogRedirects from '../../data/blog-redirects.json';
+import { rewriteBrokenBlogLinks } from '../../lib/broken-blog-redirects.js';
 
 // Bài văn mẫu (ruột placeholder từ đợt migrate cũ) — noindex chờ viết lại.
 // Danh sách sinh bởi audit chữ ký nội dung; xoá slug khỏi file JSON để mở index lại.
@@ -168,7 +169,7 @@ function cleanContent(html: string | null | undefined): string {
       html += '</tbody></table></div>';
       return html;
     });
-  return cleaned;
+  return rewriteBrokenBlogLinks(cleaned);
 }
 
 
