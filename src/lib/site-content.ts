@@ -993,7 +993,7 @@ const priorityPages: PageSpec[] = [
   },
   {
     slug: 'hoc-thu',
-    title: 'Học Thử | Trường Việt Anh',
+    title: 'Đăng Ký Học Thử Miễn Phí Tại Trường Việt Anh TP.HCM',
     description:
       'Trang học thử của Trường Việt Anh, giúp phụ huynh bắt đầu từ một bước nhẹ nhàng để quan sát mức độ phù hợp, sự thích nghi và trải nghiệm thật của con.',
     templateClass: 'Trial Class Landing',

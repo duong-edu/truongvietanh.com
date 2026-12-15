@@ -18,6 +18,7 @@
  *   2. Change props to match the new campaign
  *   3. Done.
  */
+import { clampTitle, clampMetaDescription } from '../lib/seo-text';
 
 export interface PainItem  { icon: string; title: string; desc?: string }
 export interface Outcome   { num: string; icon: string; title: string; body: string }
@@ -122,6 +123,9 @@ const {
   bottomCtaTitle, bottomCtaBody,
 } = Astro.props;
 
+const seoTitle    = clampTitle(title, 60);
+const seoDesc     = clampMetaDescription(description, 160);
+
 const HOTLINE     = '0916 961 409';
 const HOTLINE_TEL = '+84916961409';
 const ZALO_URL    = 'https://zalo.me/1678310120468101523';
@@ -155,14 +159,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- End Google Tag Manager -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>{title}</title>
-<meta name="description" content={description} />
+<title>{seoTitle}</title>
+<meta name="description" content={seoDesc} />
 {keywords && <meta name="keywords" content={keywords} />}
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href={canonicalUrl} />
 <!-- OG -->
-<meta property="og:title" content={title} />
-<meta property="og:description" content={description} />
+<meta property="og:title" content={seoTitle} />
+<meta property="og:description" content={seoDesc} />
 <meta property="og:type" content="website" />
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:image" content="https://media.truongvietanh.com/og/og-default.jpg" />
