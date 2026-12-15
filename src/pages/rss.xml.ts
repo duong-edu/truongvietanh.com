@@ -33,7 +33,7 @@ export const GET: APIRoute = async () => {
   <channel>
     <title>Blog Trường Việt Anh</title>
     <description>Tin tức, sự kiện và kiến thức giáo dục từ Trường Liên Cấp Việt Anh</description>
-    <link>${siteUrl}/tin-tuc</link>
+    <link>${siteUrl}/blog/</link>
     <language>vi</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${siteUrl}/rss.xml" rel="self" type="application/rss+xml" />
