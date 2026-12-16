@@ -673,7 +673,7 @@ const priorityPages: PageSpec[] = [
   },
   {
     slug: 'tuyen-sinh/quy-trinh-tuyen-sinh',
-    title: 'Quy Trình Tuyển Sinh | Trường Việt Anh',
+    title: 'Quy Trình Tuyển Sinh: Từ Tư Vấn Đến Nhập Học | Trường Việt Anh',
     description:
       'Trang quy trình tuyển sinh của Trường Việt Anh, giúp phụ huynh nhìn rõ các bước từ tư vấn, tham quan, hồ sơ đến thời điểm nhập học.',
     templateClass: 'Admissions Support',
@@ -778,7 +778,7 @@ const priorityPages: PageSpec[] = [
   },
   {
     slug: 'tuyen-sinh/ho-so-nhap-hoc',
-    title: 'Hồ Sơ Nhập Học | Trường Việt Anh',
+    title: 'Hồ Sơ Nhập Học: Giấy Tờ Cần Chuẩn Bị | Trường Việt Anh',
     description:
       'Trang hồ sơ nhập học của Trường Việt Anh, tổng hợp các nhóm giấy tờ phụ huynh cần chuẩn bị và cách phối hợp với đội tuyển sinh.',
     templateClass: 'Admissions Utility',
@@ -844,7 +844,7 @@ const priorityPages: PageSpec[] = [
   },
   {
     slug: 'tuyen-sinh/lich-tuyen-sinh',
-    title: 'Lịch Tuyển Sinh | Trường Việt Anh',
+    title: 'Lịch Tuyển Sinh: Các Mốc Thời Gian Cần Nhớ | Trường Việt Anh',
     description:
       'Trang lịch tuyển sinh của Trường Việt Anh, giúp phụ huynh nhìn nhanh các mốc thời gian quan trọng và sắp xếp kế hoạch theo năm học.',
     templateClass: 'Admissions Timeline',
@@ -901,7 +901,7 @@ const priorityPages: PageSpec[] = [
   },
   {
     slug: 'tuyen-sinh/dang-ky-tu-van',
-    title: 'Đăng Ký Tư Vấn | Trường Việt Anh',
+    title: 'Đăng Ký Tư Vấn Tuyển Sinh Theo Cấp Học | Trường Việt Anh',
     description:
       'Trang đăng ký tư vấn của Trường Việt Anh, giúp phụ huynh để lại nhu cầu theo cấp học, cơ sở quan tâm và bước tiếp theo phù hợp.',
     templateClass: 'Consultation Page',

@@ -437,7 +437,9 @@ describe('handleAeoWebhook — chế độ R2-native (Phương án B, không c�
     // Kiểm sitemap-0.xml có URL bài mới kèm lastmod
     const baseSitemap = new Response('<?xml version="1.0"?><urlset><url><loc>https://truongvietanh.com/</loc><lastmod>2026-12-07</lastmod></url></urlset>', { status: 200 });
     const mergedSm = await (await mergeAeoIntoSitemapResponse(baseSitemap, env)).text();
-    expect(mergedSm).toContain('<loc>https://truongvietanh.com/blog/bai-test-r2-aeo/</loc><lastmod>2026-12-15</lastmod>');
+    // lastmod là ngày cập nhật (lúc nhận webhook), nên so với hôm nay, không ghi cứng ngày
+    const today = new Date().toISOString().slice(0, 10);
+    expect(mergedSm).toContain(`<loc>https://truongvietanh.com/blog/bai-test-r2-aeo/</loc><lastmod>${today}</lastmod>`);
 
     // Kiểm /blog/ chèn thẻ bài AEO mới
     const blogHtml = await (await injectAeoCardsIntoBlogIndex(new Response('<div class="bi-grid" id="biGrid"></div>', { status: 200 }), env)).text();
