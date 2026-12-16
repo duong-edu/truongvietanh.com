@@ -96,8 +96,19 @@ const slides = [
     const pick = () => Math.max(0, Math.min(last, wide.matches
       ? Math.floor((BAR - album.getBoundingClientRect().top) / seg) // đo tại chỗ: các phần phía trên có thể đổi chiều cao
       : Math.round(view.scrollLeft / view.clientWidth)));
+    /* Nút Đặt lịch nổi: vào album thì trượt ra giữa, ra khỏi album thì trượt êm về góc (kiểu ở StickyMobileBar) */
+    const book = document.getElementById('desk-book');
+    const callBook = () => {
+      if (!book) return;
+      const r = album.getBoundingClientRect();
+      const mid = wide.matches && r.top <= BAR + 120 && r.bottom >= window.innerHeight - 40;
+      if (mid === book.classList.contains('is-mid')) return;
+      if (mid) book.style.setProperty('--mid', document.documentElement.clientWidth / 2 - book.offsetLeft - book.offsetWidth / 2 + 'px');
+      book.classList.toggle('is-mid', mid);
+    };
     const paint = () => {
       queued = false;
+      callBook();
       const now = pick();
       if (now === shown) { forced = 0; return; }
       track.style.transitionDuration = (shown < 0 ? 0 : lasting(pace())) + 'ms';
@@ -107,6 +118,7 @@ const slides = [
     };
     const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
     const layout = () => {
+      book?.classList.remove('is-mid');
       measure();
       shown = -1;
       queue();
@@ -185,13 +197,13 @@ const slides = [
   .film { position: relative; flex: 0 0 calc(100% / 6); height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; }
   .film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); user-select: none; }
   .film::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(to top, rgba(16, 17, 47, 0.96) 24%, rgba(16, 17, 47, 0.8) 56%, rgba(16, 17, 47, 0)); }
-  .film__text { position: absolute; z-index: 1; left: max(4rem, calc((100% - 1200px) / 2)); right: max(4rem, calc((100% - 1200px) / 2)); bottom: 9.25rem; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 4rem; align-items: end; color: #ffffff; }
+  .film__text { position: absolute; z-index: 1; left: max(4rem, calc((100% - 1200px) / 2)); right: max(4rem, calc((100% - 1200px) / 2)); bottom: 11.25rem; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 4rem; align-items: end; color: #ffffff; }
   .film .film__text h3 { margin: 0; color: #ffffff; font-size: clamp(2rem, 3.5vw, 3.4rem); font-weight: 400 !important; line-height: 1.2; letter-spacing: -0.025em; text-wrap: balance; }
   .film .film__text .film__num { display: block; margin-bottom: 0.9rem; color: var(--yellow); font-size: 1.1rem; font-weight: 500 !important; line-height: 1; letter-spacing: 0.08em; }
   .film .film__text p { margin: 0; color: rgba(255, 255, 255, 0.82); font-size: 1.05rem; line-height: 1.65; text-wrap: pretty; }
   .film .film__text .film__lead { margin-bottom: 0.4rem; color: #ffffff; font-size: 1.15rem; }
 
-  .album__btn { position: absolute; z-index: 1; left: 50%; bottom: 9.25rem; display: inline-flex; align-items: center; min-height: 60px; padding: 0 2.5rem; border-radius: 999px; background: #ffffff; color: #26275D; font-size: 1.2rem; white-space: nowrap; text-decoration: none; transform: translateX(-50%); }
+  .album__btn { position: absolute; z-index: 1; left: 50%; bottom: 11.75rem; display: inline-flex; align-items: center; min-height: 60px; padding: 0 2.5rem; border-radius: 999px; background: #ffffff; color: #26275D; font-size: 1.2rem; white-space: nowrap; text-decoration: none; transform: translateX(-50%); }
   .album__btn:hover { background: var(--yellow); color: #26275D; }
   .album__btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
 

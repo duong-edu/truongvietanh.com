@@ -17,9 +17,8 @@ const mobileHeroDataUri =
   </picture>
   <div class="wp-container wp-hero__inner">
     <div class="wp-hero__left">
-      <p class="wp-hero__eyebrow">Liên cấp K-12 tại TP.HCM · Từ 2011</p>
-      <h1 class="wp-hero__title">Nơi Con Học Vui,<br class="hero-br"/>Lớn Lên Tự Tin,<br class="hero-br"/><span class="hero-accent">Ra Đời Vững Vàng</span></h1>
-      <p class="wp-hero__subtitle">Trường Việt Anh · AI-Powered School</p>
+      <h1 class="wp-hero__title"><span class="wp-hero__eyebrow">Trường Việt Anh · Tư thục liên cấp TP.HCM</span> Nơi Con Học Vui,<br class="hero-br"/>Lớn Lên Tự Tin,<br class="hero-br"/><span class="hero-accent">Ra Đời Vững Vàng</span></h1>
+      <p class="wp-hero__subtitle">AI-Powered School · Từ 2011</p>
       <div class="wp-hero__actions">
         <a class="wp-hero__btn wp-hero__btn--primary" href="/tuyen-sinh/tham-quan-truong/#form-section">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -260,7 +259,7 @@ const mobileHeroDataUri =
   /* Bố cục màn hình đầu */
   .wp-hero--split .wp-hero__inner { flex: 1 0 auto; align-items: center; }
   .wp-hero--split .wp-hero__left { gap: 0; max-width: 620px; width: 100%; }
-  .wp-hero--split .wp-hero__eyebrow { font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.72); }
+  .wp-hero--split .wp-hero__eyebrow { display: block; margin-bottom: 0.6rem; line-height: 1.4; font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.72); }
   .wp-hero--split .wp-hero__title { margin-top: 0.75rem; font-size: clamp(2rem, 3.6vw, 3.75rem); line-height: 1.1; letter-spacing: -0.01em; }
   .hero-accent { color: #f9dd0e; font-family: inherit; font-size: inherit; line-height: inherit; }
   /* màn hình cao: khối chữ nhích lên trên tâm cho cân với ảnh ở đáy */
@@ -277,7 +276,7 @@ const mobileHeroDataUri =
   .wp-hero--split .hero-stats span { color: rgba(255,255,255,0.72); font-size: 0.85rem; }
   @media (max-width: 768px) {
     .wp-hero--split .wp-hero__inner { align-items: flex-start; padding-left: 1rem; padding-right: 1rem; }
-    .wp-hero--split .wp-hero__eyebrow { font-size: 0.72rem; letter-spacing: 0.1em; }
+    .wp-hero--split .wp-hero__eyebrow { margin-bottom: 0.4rem; font-size: 0.72rem; letter-spacing: 0.03em; white-space: nowrap; }
     .wp-hero--split .wp-hero__title { font-size: clamp(1.85rem, 8.4vw, 2.4rem); margin-top: 0.5rem; }
     .wp-hero--split .wp-hero__subtitle { display: none; }
     .wp-hero--split .wp-hero__inner { padding-bottom: 0; }
