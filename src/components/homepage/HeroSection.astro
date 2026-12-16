@@ -327,6 +327,8 @@ const mobileHeroDataUri =
     .wp-hero--split .wp-hero__inner { padding-top: calc(var(--nav-h) + 0.75rem); }
   }
   @media (max-width: 640px) { .wp-hero.wp-hero--split { --bar-h: 0px; } }
+  /* laptop nhỏ: hàng số hẹp lại để không chạm người hai bên */
+  @media (min-width: 1025px) and (max-width: 1220px) { .wp-hero--split .hero-stats { max-width: 44vw; } .wp-hero--split .hero-stats strong { font-size: 1.3rem; } }
 </style>
 
 <style is:global>
