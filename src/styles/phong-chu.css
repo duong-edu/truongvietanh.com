@@ -33,9 +33,9 @@ html body :where(h3, h3 *, h4, h4 *, strong, b, th) {
   font-weight: 500 !important;
 }
 
-/* Bậc 2: chỉ tiêu đề chính của trang và nút kêu gọi chính mới đậm */
+/* Bậc 2: tiêu đề trang, tiêu đề mỗi phần và nút kêu gọi chính mới đậm */
 html body :where(
-  h1, h1 *,
+  h1, h1 *, h2, h2 *,
   button[type="submit"], button[type="submit"] *,
   .wp-hero__btn--primary, .wp-hero__btn--primary *,
   .smb-btn--book, .desk-book,
