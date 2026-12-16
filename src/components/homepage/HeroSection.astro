@@ -298,9 +298,12 @@ const mobileHeroDataUri =
   /* laptop nhỏ: hàng số hẹp lại để không chạm người hai bên */
   @media (min-width: 1025px) and (max-width: 1220px) { .wp-hero--split .hero-stats { max-width: 44vw; } .wp-hero--split .hero-stats strong { font-size: 1.3rem; } }
 
-  /* Điện thoại: ảnh ghép hai nhóm (không còn khoảng trống giữa), tự cao theo chỗ còn lại của màn hình */
+  /* Điện thoại: ảnh ghép hai nhóm, nằm ngay dưới ba con số; phần sau ảnh là nội dung tiếp theo, không chừa khoảng trống */
   @media (max-width: 768px) {
-    .wp-hero--split .wp-hero__bg { height: clamp(150px, calc(100svh - 545px), 72vw); max-height: none; object-fit: cover; object-position: center bottom; }
+    .wp-hero.wp-hero--split { display: flex; flex-direction: column; min-height: 0; padding-bottom: 0; }
+    .wp-hero--split .wp-hero__inner { order: 1; padding-bottom: 0; }
+    .wp-hero--split .wp-hero__bg-wrap { order: 2; position: static; width: 100%; margin-top: 0.25rem; }
+    .wp-hero--split .wp-hero__bg { width: 100%; height: auto; max-height: none; aspect-ratio: 780 / 478; object-fit: cover; }
   }
 
   /* Khối ngay dưới màn hình đầu: câu chủ đề, ba cột cam kết, dải hoàn học phí */

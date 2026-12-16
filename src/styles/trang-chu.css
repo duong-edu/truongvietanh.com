@@ -115,3 +115,8 @@ html .site-shell--home.site-shell--home.site-shell--home .footer-cta-btn { borde
   html .site-shell--home.site-shell--home.site-shell--home .stat-tile + .stat-tile { border-left: 0; }
   html .site-shell--home.site-shell--home.site-shell--home :is(.brochure-cta__text h2, .closing-cta__text h2) { text-align: center; }
 }
+
+/* Điện thoại: khối ngay sau ảnh bắt đầu sát ảnh để khách thấy nội dung tiếp theo */
+@media (max-width: 768px) {
+  html .site-shell--home.site-shell--home.site-shell--home section.hero-more { padding-top: 1.5rem; }
+}
