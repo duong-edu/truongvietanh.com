@@ -42,11 +42,18 @@ import StudentSlider from './StudentSlider.astro';
       const digits = num?.split('.')[1]?.length ?? 0;
       return { el, full, end: Number(num), digits, tail };
     }).filter((n) => n.end > 0);
-    const show = (n: typeof items[number], v: number) => { n.el.textContent = v.toFixed(n.digits) + n.tail; };
+    const show = (n: typeof items[number], v: number) => {
+      const t = v.toFixed(n.digits) + n.tail;
+      if (n.el.textContent !== t) n.el.textContent = t;
+    };
     const first = (n: typeof items[number]) => (n.digits ? 0.1 : 1);
     const run = () => {
       const t0 = performance.now();
+      let drawn = 0;
       const tick = (t: number) => {
+        /* 20 nhịp mỗi giây là đủ mắt thấy số chạy, máy yếu đỡ nặng */
+        if (t - drawn < 48) { requestAnimationFrame(tick); return; }
+        drawn = t;
         const p = Math.min(1, Math.max(0, (t - t0) / 1800));
         const k = 1 - (1 - p) ** 2;
         items.forEach((n) => { if (p < 1) show(n, n.digits ? first(n) + (n.end - first(n)) * k : Math.round(first(n) + (n.end - first(n)) * k)); else n.el.textContent = n.full; });
@@ -66,6 +73,7 @@ import StudentSlider from './StudentSlider.astro';
 </script>
 
 <style>
+  .outcome-tile .outcome-tile__num { width: 100%; contain: content; }
   [data-count] { font: inherit; font-weight: 600 !important; color: inherit; font-variant-numeric: tabular-nums; }
   .outcomes-section {
     background: linear-gradient(135deg, #26275D 0%, #212255 50%, #18193A 100%);
