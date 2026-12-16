@@ -1,8 +1,9 @@
 ---
 /**
  * Năm nguyên tắc giáo dục: mỗi nguyên tắc một ảnh phủ kín màn hình, chữ ở dưới, mặt người để trống.
- * Máy tính: khối đứng yên, cuộn xuống thì ảnh lướt ngang; có nút Bỏ qua.
- *   Phần trượt do trình duyệt tự chạy (animation-timeline) nên không giật; máy cũ thì dùng JS.
+ * Máy tính: khối đứng yên, cuộn xuống thì đổi từng ảnh; có nút Bỏ qua.
+ *   Cuộn chỉ chọn ảnh số mấy, ảnh tự trượt trọn một nhịp, nên không bao giờ dừng ở giữa hai ảnh.
+ *   Nhịp trượt nhanh chậm theo tay lướt: lướt nhẹ thì trôi thong thả, hất mạnh thì sang nhanh.
  * Điện thoại, máy thấp, hoặc người dùng tắt hiệu ứng: vuốt ngang bình thường.
  */
 /* Ảnh gốc 5.000-6.000 điểm lấy từ album của trường (photos.truongvietanh.com), nén sẵn ba cỡ trong public/images/nguyen-tac/ */
@@ -58,61 +59,71 @@ const slides = [
   const track = album?.querySelector<HTMLElement>('.album__track');
   if (album && stage && view && track) {
     const dots = [...album.querySelectorAll<HTMLButtonElement>('.album__dot')];
-    const wide = matchMedia('(min-width: 1025px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)');
-    const native = CSS.supports('animation-timeline: view()');
+    const wide = matchMedia('(min-width: 1025px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)');
     const last = track.children.length - 1;
     const BAR = 60; // chiều cao menu dính trên cùng
     let start = 0; // vị trí cuộn nơi khối bắt đầu đứng yên
-    let seg = 1; // quãng cuộn cho mỗi ảnh
+    let seg = 1; // quãng cuộn dành cho mỗi ảnh
     let shown = -1;
     let queued = false;
 
+    /* Tay lướt nhanh hay chậm, tính bằng điểm ảnh mỗi mili giây trong 120ms gần nhất */
+    const trail: { t: number; y: number }[] = [];
+    let forced = 0; // tốc độ đặt sẵn khi đổi ảnh bằng nút, kéo chuột hay vuốt ngang
+    const note = () => {
+      const t = performance.now();
+      const before = trail[trail.length - 1];
+      if (before && t - before.t > 120) trail.splice(0, trail.length, { t: t - 16, y: before.y }); // vừa nghỉ tay, tính lại từ đầu
+      trail.push({ t, y: window.scrollY });
+      while (trail.length > 2 && t - trail[0].t > 120) trail.shift();
+    };
+    const pace = () => {
+      if (forced) { const v = forced; forced = 0; return v; }
+      const a = trail[0];
+      const b = trail[trail.length - 1];
+      return a && b && b.t > a.t ? Math.abs(b.y - a.y) / Math.max(16, b.t - a.t) : 1;
+    };
+    /* 0,4 trở xuống là lướt rất nhẹ: 0,9 giây. 5 trở lên là hất mạnh: 0,28 giây */
+    const lasting = (v: number) => {
+      const k = Math.log(Math.max(0.4, Math.min(5, v)) / 0.4) / Math.log(5 / 0.4);
+      return Math.round(900 - 620 * k);
+    };
+
     const measure = () => {
       start = Math.round(album.getBoundingClientRect().top + window.scrollY - BAR);
-      seg = (album.offsetHeight - stage.offsetHeight) / last;
+      seg = (album.offsetHeight - stage.offsetHeight) / (last + 1);
     };
-    const at = () => (wide.matches
-      ? Math.max(0, Math.min(last, (window.scrollY - start) / seg))
-      : view.scrollLeft / view.clientWidth);
+    const pick = () => Math.max(0, Math.min(last, wide.matches
+      ? Math.floor((BAR - album.getBoundingClientRect().top) / seg) // đo tại chỗ: các phần phía trên có thể đổi chiều cao
+      : Math.round(view.scrollLeft / view.clientWidth)));
     const paint = () => {
       queued = false;
-      const p = at();
-      if (wide.matches && !native) track.style.transform = 'translate3d(' + -p * view.clientWidth + 'px,0,0)';
-      const now = Math.min(dots.length - 1, Math.round(p));
-      if (now === shown) return;
+      const now = pick();
+      if (now === shown) { forced = 0; return; }
+      track.style.transitionDuration = (shown < 0 ? 0 : lasting(pace())) + 'ms';
       shown = now;
-      dots.forEach((d, i) => d.toggleAttribute('aria-current', i === now));
+      track.style.transform = wide.matches ? 'translate3d(' + (-100 / (last + 1)) * now + '%,0,0)' : '';
+      dots.forEach((d, i) => d.toggleAttribute('aria-current', i === Math.min(now, dots.length - 1)));
     };
     const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
     const layout = () => {
-      if (!wide.matches) track.style.transform = '';
       measure();
+      shown = -1;
       queue();
     };
     layout();
     window.addEventListener('resize', layout);
-    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('scroll', () => { note(); queue(); }, { passive: true });
     view.addEventListener('scroll', queue, { passive: true });
 
-    const calm = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-    const go = (i: number) => {
+    const go = (i: number, speed = 1.2) => {
       measure();
+      forced = wide.matches ? speed : 0;
       const n = Math.max(0, Math.min(last, i));
-      if (wide.matches) window.scrollTo({ top: start + n * seg, behavior: calm() });
-      else view.scrollTo({ left: n * view.clientWidth, behavior: calm() });
+      if (wide.matches) window.scrollTo({ top: start + (n + 0.5) * seg, behavior: 'instant' });
+      else view.scrollTo({ left: n * view.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     };
     dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
-
-    /* Dừng cuộn lúc đang giữa hai ảnh thì trượt nốt theo hướng đang đi */
-    let rest = 0;
-    window.addEventListener('scrollend', () => {
-      if (!wide.matches) return;
-      measure();
-      const s = (window.scrollY - start) / seg;
-      if (s <= 0 || s >= last || Math.abs(s - Math.round(s)) < 0.01) { rest = Math.max(0, Math.min(last, Math.round(s))); return; }
-      const d = s - rest;
-      go(d > 0.12 ? Math.ceil(s) : d < -0.12 ? Math.floor(s) : rest);
-    });
 
     album.querySelector('.album__skip')?.addEventListener('click', () => {
       let next = album.nextElementSibling as HTMLElement | null;
@@ -127,26 +138,31 @@ const slides = [
     view.addEventListener('keydown', (e) => {
       if (!wide.matches || e.target !== view || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
       e.preventDefault();
-      go(Math.round(at()) + (e.key === 'ArrowRight' ? 1 : -1));
+      go(shown + (e.key === 'ArrowRight' ? 1 : -1));
     });
+    let swipe = 0;
     view.addEventListener('wheel', (e) => {
       if (!wide.matches || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
-      window.scrollBy({ top: (e.deltaX * seg) / view.clientWidth, behavior: 'instant' });
+      if (Math.abs(e.deltaX) < 8 || e.timeStamp < swipe) return;
+      swipe = e.timeStamp + 600; // mỗi cú vuốt ngang đúng một ảnh
+      go(shown + (e.deltaX > 0 ? 1 : -1), Math.abs(e.deltaX) / 24);
     }, { passive: false });
     let x: number | null = null;
+    let pressed = 0;
     view.addEventListener('pointerdown', (e) => {
-      if (wide.matches && e.pointerType === 'mouse' && e.button === 0 && !(e.target as HTMLElement).closest('a')) x = e.clientX;
+      if (wide.matches && e.pointerType === 'mouse' && e.button === 0 && !(e.target as HTMLElement).closest('a')) { x = e.clientX; pressed = e.timeStamp; }
     });
     window.addEventListener('pointerup', (e) => {
       if (x === null) return;
       const d = x - e.clientX;
       x = null;
-      if (Math.abs(d) > 50) go(Math.round(at()) + (d > 0 ? 1 : -1));
+      if (Math.abs(d) > 50) go(shown + (d > 0 ? 1 : -1), Math.abs(d) / Math.max(16, e.timeStamp - pressed) * 1.5);
     });
     track.querySelector('.album__btn')?.addEventListener('focus', () => {
-      view.scrollLeft = wide.matches ? 0 : view.scrollLeft;
-      if (wide.matches && at() < last - 0.01) window.scrollTo({ top: start + last * seg, behavior: 'instant' });
+      if (!wide.matches) return;
+      view.scrollLeft = 0;
+      if (shown !== last) go(last);
     });
 
     /* Tải và giải nén ảnh trước khi tới khối, để lúc lướt không khựng */
@@ -187,20 +203,15 @@ const slides = [
   .album__skip:hover { color: var(--yellow); }
   .album__dot:focus-visible, .album__skip:focus-visible { outline: 2px solid var(--yellow); outline-offset: -4px; border-radius: 8px; }
 
-  /* Máy tính: khối đứng yên, cuộn dọc kéo dải ảnh sang ngang */
-  @media (min-width: 1025px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
-    /* round: mỗi ảnh dừng đúng điểm ảnh, không lệch lẻ làm mờ */
-    .album { height: calc((100vh - 60px) * 5); height: calc(100vh - 60px + 5 * round((100vh - 60px) * 0.8, 1px)); view-timeline: --album block; view-timeline-inset: 60px 0px; }
+  /* Máy tính: khối đứng yên, mỗi ảnh chiếm nửa màn hình cuộn */
+  @media (min-width: 1025px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .album { height: calc(100vh - 60px + 6 * 50vh); }
     .album__stage { position: sticky; top: 60px; height: calc(100vh - 60px); }
     .album__view { overflow: hidden; scroll-snap-type: none; cursor: grab; }
     .album__view:active { cursor: grabbing; }
-    .album__track { will-change: transform; }
+    .album__track { will-change: transform; transition: transform 0.65s cubic-bezier(0.3, 0.1, 0.1, 1); }
     .album__skip { display: inline-flex; }
-    @supports (animation-timeline: view()) {
-      .album__track { animation: album-slide linear both; animation-timeline: --album; animation-range: contain 0% contain 100%; }
-    }
   }
-  @keyframes album-slide { to { transform: translate3d(-83.3333%, 0, 0); } }
 
   @media (max-width: 1024px) {
     .film { background: var(--ink); }
