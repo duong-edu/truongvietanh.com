@@ -11,6 +11,7 @@ import noindexSlugs from '../../data/blog-noindex-slugs.json';
 import blogRedirects from '../../data/blog-redirects.json';
 import { rewriteBrokenBlogLinks } from '../../lib/broken-blog-redirects.js';
 import { normalizeHeadingHierarchy } from '../../lib/blog-html.js';
+import { applyBlogIntent, BLOG_INTENT, isMergedPost } from '../../lib/blog-intent';
 
 // Bài văn mẫu (ruột placeholder từ đợt migrate cũ) — noindex chờ viết lại.
 // Danh sách sinh bởi audit chữ ký nội dung; xoá slug khỏi file JSON để mở index lại.
@@ -108,11 +109,12 @@ function fixKnownPostTitle(title: string, slug: string): string {
 }
 
 const { post: rawPost, allPosts: rawAllPosts } = Astro.props as { post: Post; allPosts: Post[] };
-const allPosts = rawAllPosts.map((p) => ({ ...p, title: fixKnownPostTitle(p.title, p.slug) }));
-const post = { ...rawPost, title: fixKnownPostTitle(rawPost.title, rawPost.slug) };
+const allPosts = rawAllPosts.map((p) => applyBlogIntent({ ...p, title: fixKnownPostTitle(p.title, p.slug) }));
+const post = applyBlogIntent({ ...rawPost, title: fixKnownPostTitle(rawPost.title, rawPost.slug) });
+const intent = BLOG_INTENT[rawPost.slug];
 
 // Smart related posts — match by title keywords instead of random
-const otherPosts = allPosts.filter((p: Post) => p.slug !== post.slug);
+const otherPosts = allPosts.filter((p: Post) => p.slug !== post.slug && !isMergedPost(p));
 const titleWords = post.title.toLowerCase().split(/[\s,–—:]+/).filter(w => w.length > 3);
 const scored = otherPosts.map(p => {
   const pTitle = p.title.toLowerCase();
@@ -228,10 +230,14 @@ const bodySource = isAeoPost
   : cleanContent(post.content);
 const { html: cleanedContent, headings: tocHeadings } = withHeadingAnchors(bodySource);
 const showToc = tocHeadings.filter((h) => h.level === 2).length >= 3;
-const pageTitle = post.meta_title?.trim()
+const pageTitle = intent?.title
+  ? intent.title
+  : post.meta_title?.trim()
   ? post.meta_title.trim()
   : (isAeoPost ? post.title : (post.title.length > 55 ? post.title : `${post.title} | Trường Việt Anh`));
-const pageDesc = post.meta_description?.trim()
+const pageDesc = intent?.description
+  ? intent.description
+  : post.meta_description?.trim()
   ? post.meta_description.trim()
   : (post.excerpt || `${post.title} — Tìm hiểu chi tiết tại blog Trường Việt Anh.`);
 const canonicalUrl = `https://truongvietanh.com/blog/${post.slug}`;
@@ -523,6 +529,9 @@ const finalStructuredData: Record<string, unknown>[] = [
 
             {post.excerpt && (
               <p class="blog-article__excerpt">{post.excerpt}</p>
+            )}
+            {intent?.pair && (
+              <p>{intent.pair.lead} <a href={intent.pair.href}>{intent.pair.label}</a></p>
             )}
 
             <!-- Auto TOC (mobile inline; desktop sticky in sidebar) -->

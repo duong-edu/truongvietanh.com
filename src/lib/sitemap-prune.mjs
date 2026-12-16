@@ -93,7 +93,9 @@ export function collectRedirectSourcePaths(rootDir) {
 
   const workerFile = path.join(rootDir, 'src', 'staging-worker.js');
   if (fs.existsSync(workerFile)) {
-    const src = fs.readFileSync(workerFile, 'utf8');
+    // Bảng trang đã gộp nằm ở tệp riêng, worker import vào.
+    const mergedFile = path.join(rootDir, 'src', 'lib', 'broken-blog-redirects.js');
+    const src = fs.readFileSync(workerFile, 'utf8') + (fs.existsSync(mergedFile) ? '\n' + fs.readFileSync(mergedFile, 'utf8') : '');
     // 1. Các bảng object REDIRECTS_* / LEGACY_404_REDIRECTS_* với cặp '/nguon': '/dich'
     const mapBlocks = src.matchAll(/(?:LEGACY_404_REDIRECTS|REDIRECTS)_\w+\s*=\s*\{([\s\S]*?)\};/g);
     for (const block of mapBlocks) {

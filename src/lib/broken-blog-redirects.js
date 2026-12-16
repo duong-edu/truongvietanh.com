@@ -32,6 +32,16 @@ export const BROKEN_LINKS_2026_12_15 = {
 };
 
 /**
+ * Trang gần như trùng nội dung, gộp về một trang (AEO #8, chủ site duyệt 16/12/2026).
+ * Worker giữ nguyên ?utm khi chuyển hướng.
+ */
+export const REDIRECTS_MERGED_2026_12_16 = {
+  '/tuyen-sinh/trai-he': '/trai-he/',
+  '/trai-he-2026': '/trai-he/',
+  '/blog/hoc-phi-truong-tu-thuc-tphcm': '/blog/blog-hoc-phi-truong-tu-thuc-tphcm-2026/',
+};
+
+/**
  * Thay thế các liên kết nội bộ trỏ tới 26 URL đã hỏng thành URL sống tương ứng
  * (giữ nguyên tên miền nếu gốc dùng URL tuyệt đối và giữ nguyên query/hash nếu có).
  */
@@ -40,7 +50,8 @@ export function rewriteBrokenBlogLinks(html) {
   return html.replace(
     /(<a\b[^>]*?\bhref\s*=\s*)(["'])(https?:\/\/(?:www\.)?truongvietanh\.com)?(\/(?:blog\/[a-z0-9-]+|chi-phi-that-12-nam))\/?([?#][^"']*)?\2/gi,
     (full, prefix, quote, origin, rawPath, suffix) => {
-      const target = BROKEN_LINKS_2026_12_15[rawPath.toLowerCase()];
+      const key = rawPath.toLowerCase();
+      const target = BROKEN_LINKS_2026_12_15[key] || REDIRECTS_MERGED_2026_12_16[key];
       if (!target) return full;
       const base = origin ? 'https://truongvietanh.com' : '';
       return `${prefix}${quote}${base}${target}${suffix || ''}${quote}`;

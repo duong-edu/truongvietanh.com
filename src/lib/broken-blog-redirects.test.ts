@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BROKEN_LINKS_2026_12_15, rewriteBrokenBlogLinks } from './broken-blog-redirects.js';
+import { BROKEN_LINKS_2026_12_15, REDIRECTS_MERGED_2026_12_16, rewriteBrokenBlogLinks } from './broken-blog-redirects.js';
 
 describe('BROKEN_LINKS_2026_12_15 (#25)', () => {
   it('chứa đủ 26 URL, đích kết thúc bằng / và không tự chuyển hướng', () => {
@@ -27,5 +27,19 @@ describe('BROKEN_LINKS_2026_12_15 (#25)', () => {
     expect(out).toContain('href="https://truongvietanh.com/blog/chuan-bi-gi-truoc-khi-vao-lop-1/"');
     expect(out).toContain('href="/blog/dau-tu-12-nam-truong-tu-het-bao-nhieu-roi/?utm_source=blog#bang"');
     expect(out).toContain('href="/blog/lo-trinh-ielts-6-0-o-thpt/"');
+  });
+});
+
+describe('REDIRECTS_MERGED_2026_12_16 (#8)', () => {
+  it('đích có dấu / cuối và không trỏ sang trang cũng bị gộp', () => {
+    for (const dest of Object.values(REDIRECTS_MERGED_2026_12_16)) {
+      expect(dest.endsWith('/')).toBe(true);
+      expect(dest.replace(/\/$/, '') in REDIRECTS_MERGED_2026_12_16).toBe(false);
+    }
+  });
+  it('viết lại link trong bài tới trang giữ', () => {
+    expect(rewriteBrokenBlogLinks('<a href="/blog/hoc-phi-truong-tu-thuc-tphcm/">x</a>')).toContain(
+      'href="/blog/blog-hoc-phi-truong-tu-thuc-tphcm-2026/"',
+    );
   });
 });
