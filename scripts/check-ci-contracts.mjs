@@ -126,6 +126,18 @@ if (fs.existsSync(ciPath)) {
   });
 }
 
+// File CSS nén phải còn đủ khối { } như bản nguồn (15/12/2026: bản nén mất hết ngoặc, vỡ giao diện toàn site).
+{
+  const strip = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const count = (t, c) => t.split(c).length - 1;
+  const src = strip("src/styles/site-shared.css");
+  const min = strip("public/styles/site-shared.min.css");
+  const names = (t) => new Set(t.match(/\.[a-zA-Z_][\w-]*/g));
+  const kept = names(min);
+  const lost = [...names(src)].filter((n) => !kept.has(n));
+  if (count(min, "{") !== count(min, "}") || count(min, "{") < count(src, "{") * 0.95 || lost.length) errors.push("[public/styles/site-shared.min.css] Bản nén hỏng hoặc thiếu luật so với src/styles/site-shared.css. Nén lại bằng esbuild rồi đổi ?v= trong BaseLayout.astro.");
+}
+
 if (warnings.length > 0) {
   for (const w of warnings) console.warn(`⚠️  ${w}`);
 }
