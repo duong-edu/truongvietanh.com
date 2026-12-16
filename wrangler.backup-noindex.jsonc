@@ -1,5 +1,6 @@
 {
   "name": "truongvietanh-backup-noindex",
+  "account_id": "5c36125247db8f99a7c08798c3a75475",
   "main": "./src/backup-noindex-worker.js",
   "compatibility_date": "2026-03-17",
   "workers_dev": false,
