@@ -78,6 +78,8 @@ export default defineConfig({
       hooks: {
         'astro:config:setup': ({ injectScript }) => {
           injectScript('page-ssr', "import '/src/styles/chong-mo-coi-chu.css';");
+          // Phông Apple + chữ mảnh cho toàn site, xem src/styles/phong-chu.css.
+          injectScript('page-ssr', "import '/src/styles/phong-chu.css';");
         },
       },
     },

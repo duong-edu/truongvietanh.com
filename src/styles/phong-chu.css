@@ -1,0 +1,41 @@
+/*
+ * Phông chữ và độ đậm cho TOÀN site (nạp ở mọi trang qua astro.config.mjs).
+ *
+ * Máy Apple dùng phông hệ thống San Francisco; máy khác dùng Inter (không được tự
+ * phát tán phông của Apple). Chữ để mảnh: chỉ tiêu đề chính và nút kêu gọi chính
+ * mới đậm, để thứ quan trọng còn nổi lên được.
+ *
+ * Các trang tự đặt font-weight 700/800 ở rất nhiều chỗ, nên ở đây phải dùng !important.
+ * :where() giữ độ ưu tiên bằng 0 để các bậc bên dưới đè lên được.
+ */
+:root {
+  --phong-apple: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter,
+    "Inter Fallback", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html body,
+html body :where(*:not(code, pre, kbd, samp)) {
+  font-family: var(--phong-apple) !important;
+}
+
+/* Bậc 0: mặc định mảnh */
+html body,
+html body :where(*) {
+  font-weight: 400 !important;
+}
+
+/* Bậc 1: tiêu đề mục phụ và chỗ nhấn trong câu — đậm vừa */
+html body :where(h3, h3 *, h4, h4 *, strong, b, th) {
+  font-weight: 500 !important;
+}
+
+/* Bậc 2: chỉ tiêu đề chính của trang và nút kêu gọi chính mới đậm */
+html body :where(
+  h1, h1 *,
+  button[type="submit"], button[type="submit"] *,
+  .wp-hero__btn--primary, .wp-hero__btn--primary *,
+  .smb-btn--book, .desk-book,
+  .squeeze-mobile-cta__btn, .mobile-sticky-cta__register
+) {
+  font-weight: 600 !important;
+}
