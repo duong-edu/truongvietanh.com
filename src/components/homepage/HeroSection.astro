@@ -14,7 +14,6 @@ const mobileHeroDataUri =
     <source media="(max-width: 768px)" srcset={mobileHeroDataUri} width="480" height="162" />
     <img src="/hero-bg-home.webp" alt="Giáo viên và học sinh các cấp Trường Việt Anh TP.HCM" class="wp-hero__bg" width="1920" height="1080" fetchpriority="high" decoding="sync" />
   </picture>
-  <div class="wp-hero__overlay"></div>
   <div class="wp-container wp-hero__inner">
     <div class="wp-hero__left">
       <p class="wp-hero__eyebrow">Liên cấp K-12 tại TP.HCM · Từ 2011</p>
@@ -27,6 +26,12 @@ const mobileHeroDataUri =
         </a>
         <a class="wp-hero__link" href="/hoc-phi">Xem học phí →</a>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero-more">
+  <div class="hero-more__inner">
       <p class="wp-hero__subtitle">Trường Việt Anh: AI-Powered School</p>
       <p class="hero-differentiator">
         Dạy con <strong>làm chủ AI, không bị bỏ lại và cũng không lệ thuộc AI</strong><br/>
@@ -44,9 +49,19 @@ const mobileHeroDataUri =
           <span class="hero-guarantee__terms">Áp dụng cho học sinh mới, đi học tối thiểu 18/20 ngày · hoàn trong 7 ngày làm việc · <a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau">xem điều khoản</a></span>
         </span>
       </p>
-    </div>
   </div>
 </section>
+
+<script is:inline>
+  // Lúc chưa cuộn, menu trong suốt và nằm đè lên ảnh; cuộn xuống thì về nền trắng.
+  (function () {
+    var header = document.getElementById('wp-header');
+    if (!header) return;
+    var sync = function () { header.classList.toggle('over-hero', window.scrollY < 12); };
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+  })();
+</script>
 
 <style>
   .wp-hero {
@@ -213,4 +228,60 @@ const mobileHeroDataUri =
     .wp-hero__actions { width: 100%; }
     .wp-hero__btn { width: 100%; min-width: 0; }
   }
+
+  /* Màn hình đầu: ảnh hiện trọn ở đáy, không phóng to, không cắt; menu đè lên trên. */
+  .wp-hero.wp-hero--split {
+    --nav-h: 61px;
+    --bar-h: 41px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    margin-top: calc(-1 * var(--nav-h));
+    min-height: calc(100vh - var(--bar-h));
+    min-height: calc(100svh - var(--bar-h));
+    padding: 0;
+    background: #21205d;
+  }
+  .wp-hero--split .wp-hero__inner { padding: calc(var(--nav-h) + 1rem) 1rem 0; flex: 0 0 auto; }
+  .wp-hero--split .wp-hero__left { max-width: 600px; }
+  .wp-hero--split .wp-hero__bg-wrap {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: block;
+    width: 100%;
+    height: auto;
+    z-index: 1;
+  }
+  .wp-hero--split .wp-hero__bg {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 72vh;
+    object-fit: contain;
+    object-position: center bottom;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+  }
+  /* Ảnh chèn sau phần chữ khi chữ cao hơn chỗ trống: chữ luôn nằm trên. */
+  .wp-hero--split .wp-hero__inner { z-index: 2; }
+  .hero-more { background: #21205d; text-align: center; padding: 2.5rem 1.5rem 3rem; }
+  .hero-more__inner { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.85rem; align-items: center; }
+  @media (max-width: 768px) {
+    /* chừa chỗ cho thanh Gọi / Zalo / Đặt lịch ở đáy */
+    .wp-hero.wp-hero--split { --nav-h: 57px; }
+    .wp-hero--split .wp-hero__bg-wrap { bottom: 72px; }
+    .wp-hero--split .wp-hero__inner { padding-top: calc(var(--nav-h) + 0.75rem); }
+  }
+</style>
+
+<style is:global>
+  .site-shell--home .wp-header { transition: background-color 0.25s, border-color 0.25s, box-shadow 0.25s; }
+  .site-shell--home .wp-header.over-hero:not(:has(.is-open)) { background: transparent; border-bottom-color: transparent; box-shadow: none; }
+  .site-shell--home .wp-header.over-hero:not(:has(.is-open)) .wp-nav__list > li > .wp-nav__link { color: #ffffff; }
+  .site-shell--home .wp-header.over-hero:not(:has(.is-open)) .wp-hamburger span { background: #ffffff; }
+  .site-shell--home .wp-nav__logo img { border-radius: 10px; }
+  .site-shell--home .wp-header.over-hero:not(:has(.is-open)) .wp-nav__logo img { background: #ffffff; padding: 2px 8px; box-sizing: border-box; height: 54px; width: auto; }
+  body:has(.wp-header.over-hero) .zalo-float { display: none; }
 </style>
