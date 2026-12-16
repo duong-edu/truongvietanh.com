@@ -1,0 +1,11 @@
+{
+  "name": "truongvietanh-backup-noindex",
+  "main": "./src/backup-noindex-worker.js",
+  "compatibility_date": "2026-03-17",
+  "workers_dev": false,
+  // Có "https://" nên cụ thể hơn route "backup.truongvietanh.com/*" của worker cũ, không phải sửa route cũ.
+  "routes": [
+    { "pattern": "https://backup.truongvietanh.com/*", "zone_name": "truongvietanh.com" }
+  ],
+  "services": [{ "binding": "BACKUP", "service": "truongvietanh-backup" }]
+}

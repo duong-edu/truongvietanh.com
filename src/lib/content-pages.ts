@@ -916,6 +916,11 @@ export async function getContentPageBySlug(slug: string) {
   if (staticPage && cmsTitle.length < 30 && staticPage.title.length >= 30) {
     return { ...cmsPage, seoTitle: staticPage.title, title: staticPage.title };
   }
+  // Title CMS ngắn khi bỏ tên trường (vd "Hồ Sơ Nhập Học | Trường Việt Anh"): dùng title đủ ý trong mã cho thẻ <title>.
+  const core = (t: string) => t.replace(/\s*[|—–-]\s*Trường Việt Anh\s*$/i, '').trim().length;
+  if (staticPage && core(cmsTitle) < 25 && core(staticPage.title) >= 25) {
+    return { ...cmsPage, seoTitle: staticPage.title };
+  }
   return cmsPage;
 }
 
