@@ -579,9 +579,8 @@ const structuredData = [
   .dg-letter__para--hl {
     font-style: italic;
     padding: 0.6rem 0.9rem;
-    border-left: 3px solid #f9dd0e;
     background: linear-gradient(90deg, rgba(249,221,14,0.09), transparent 70%);
-    border-radius: 0 6px 6px 0;
+    border-radius: 6px;
     font-size: 0.93rem;
     color: #0f172a;
     line-height: 1.7;
@@ -662,13 +661,6 @@ const structuredData = [
     position: relative;
     overflow: hidden;
   }
-  .dg-cta::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, transparent, #f9dd0e, transparent);
-  }
   .dg-cta__inner { display: grid; grid-template-columns: 1fr 420px; gap: 2.5rem; align-items: center; position: relative; z-index: 1; }
   .dg-cta__h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 800; color: #fff; margin: 0 0 0.85rem; line-height: 1.25; letter-spacing: -0.015em; }
   .dg-cta__h2 br + * { color: #f9dd0e; }
@@ -731,6 +723,5 @@ const structuredData = [
     border-radius: 18px;
     padding: 1.85rem 1.6rem;
     box-shadow: 0 18px 50px rgba(0,0,0,0.3);
-    border-top: 4px solid #f9dd0e;
   }
 </style>

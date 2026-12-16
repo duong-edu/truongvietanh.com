@@ -17,31 +17,33 @@ const mobileHeroDataUri =
   <div class="wp-hero__overlay"></div>
   <div class="wp-container wp-hero__inner">
     <div class="wp-hero__left">
-      <p class="wp-hero__eyebrow">🏅 Hệ thống trường liên cấp K-12 (1–18 tuổi) · Thành lập năm 2011 tại TP.HCM</p>
+      <p class="wp-hero__eyebrow">Liên cấp K-12 tại TP.HCM · Từ 2011</p>
       <h1 class="wp-hero__title">Nơi Con Học Vui,<br class="hero-br"/>Lớn Lên Tự Tin,<br class="hero-br"/>Ra Đời Vững Vàng</h1>
-      <p class="wp-hero__subtitle">Trường Việt Anh — AI-Powered School</p>
+      <div class="wp-hero__actions">
+        <a class="wp-hero__btn wp-hero__btn--primary" href="/tuyen-sinh/tham-quan-truong/#form-section">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Đặt lịch tham quan miễn phí
+          <span class="wp-hero__arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="wp-hero__link" href="/hoc-phi">Xem học phí →</a>
+      </div>
+      <p class="wp-hero__subtitle">Trường Việt Anh: AI-Powered School</p>
       <p class="hero-differentiator">
         Dạy con <strong>làm chủ AI, không bị bỏ lại và cũng không lệ thuộc AI</strong><br/>
         Học vui mỗi ngày, phát triển toàn diện, ra đời với quyền chọn của chính mình.
       </p>
       <ul class="wp-hero__proof">
         <li><span class="proof-check">✓</span> <span>Bảo hành đầu ra <strong>IELTS 6.0+</strong> - chưa đạt, trường kèm miễn phí đến khi đạt</span></li>
-        <li><span class="proof-check">✓</span> <span><strong>30 tiết AI/năm</strong>, có sản phẩm cụ thể — gấp 2,5 lần mức Bộ GD-ĐT yêu cầu (<a href="/chinh-sach-ai">xem chính sách AI</a>)</span></li>
+        <li><span class="proof-check">✓</span> <span><strong>30 tiết AI/năm</strong>, có sản phẩm cụ thể, gấp 2,5 lần mức Bộ GD-ĐT yêu cầu (<a href="/chinh-sach-ai">xem chính sách AI</a>)</span></li>
         <li><span class="proof-check">✓</span> <span>Tiến bộ theo dõi <strong>hằng tuần</strong>, 4 lĩnh vực phát triển: Kiến thức · Kỹ năng lãnh đạo · Phẩm chất · Sức khỏe</span></li>
       </ul>
       <p class="hero-guarantee">
         <span class="hero-guarantee__icon" aria-hidden="true">🛡️</span>
         <span>
-          <strong>Cam kết Giá trị 4 Tuần</strong> — sau 4 tuần học đầu tiên, nếu chưa như kỳ vọng, trường hoàn 100% học phí.
+          <strong>Cam kết Giá trị 4 Tuần:</strong> sau 4 tuần học đầu tiên, nếu chưa như kỳ vọng, trường hoàn 100% học phí.
           <span class="hero-guarantee__terms">Áp dụng cho học sinh mới, đi học tối thiểu 18/20 ngày · hoàn trong 7 ngày làm việc · <a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau">xem điều khoản</a></span>
         </span>
       </p>
-      <div class="wp-hero__actions">
-        <a class="wp-hero__btn wp-hero__btn--primary" href="/tuyen-sinh/tham-quan-truong">
-          Đặt lịch tham quan miễn phí →
-        </a>
-        <a class="wp-hero__btn wp-hero__btn--outline" href="/hoc-phi">Xem học phí</a>
-      </div>
     </div>
   </div>
 </section>
@@ -105,27 +107,40 @@ const mobileHeroDataUri =
   .hero-differentiator strong { font-style: normal; color: #f9dd0e; }
   .wp-hero__actions {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    justify-content: center;
-    margin-top: 0.5rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.4rem 0;
   }
   .wp-hero__btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.85rem 1.6rem;
-    border-radius: 4px;
-    font-weight: 700;
-    font-size: 1rem;
+    gap: 0.6rem;
+    min-height: 64px;
+    min-width: 360px;
+    padding: 0.9rem 2rem;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 1.2rem;
     text-decoration: none;
     transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
   }
-  .wp-hero__btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
-  .wp-hero__btn--primary { background: #f9dd0e; color: #26275D; }
-  .wp-hero__btn--primary:hover { background: #fae34a; }
-  .wp-hero__btn--outline { background: transparent; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); }
-  .wp-hero__btn--outline:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.55); }
+  .wp-hero__btn--primary { background: #f9dd0e; color: #26275D; box-shadow: 0 8px 28px rgba(249, 221, 14, 0.35); }
+  .wp-hero__btn--primary:hover { background: #fae34a; transform: translateY(-1px); }
+  .wp-hero__btn:focus-visible, .wp-hero__link:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+  .wp-hero__btn--primary { animation: cta-pulse 2.4s ease-out infinite; }
+  .wp-hero__btn--primary:hover { box-shadow: 0 12px 36px rgba(249, 221, 14, 0.55); animation: none; }
+  .wp-hero__btn--primary:active { transform: scale(0.97); }
+  .wp-hero__arrow { display: inline-block; transition: transform 0.2s; }
+  .wp-hero__btn--primary:hover .wp-hero__arrow { transform: translateX(5px); }
+  @keyframes cta-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(249, 221, 14, 0.65); }
+    70%, 100% { box-shadow: 0 0 0 18px rgba(249, 221, 14, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .wp-hero__btn--primary { animation: none; } .wp-hero__btn, .wp-hero__arrow { transition: none; } }
+  @media (max-width: 400px) { .wp-hero__btn.wp-hero__btn--primary { font-size: 1.05rem; gap: 0.4rem; padding: 0.9rem 0.6rem; } .wp-hero__arrow { display: none; } }
+  .wp-hero__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.75rem; color: #ffffff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .wp-hero__proof {
     list-style: none;
     padding: 0;
@@ -193,9 +208,9 @@ const mobileHeroDataUri =
     .wp-hero__inner { padding: 2.5rem 1.5rem; }
   }
   @media (max-width: 640px) {
-    .wp-hero { min-height: 420px; padding: 2rem 1rem; }
-    .wp-hero__inner { padding: 2rem 1rem; }
-    .wp-hero__actions { flex-direction: column; width: 100%; }
-    .wp-hero__btn { width: 100%; }
+    .wp-hero { min-height: 420px; padding: 0; }
+    .wp-hero__inner { padding: 1rem 1rem 2rem; }
+    .wp-hero__actions { width: 100%; }
+    .wp-hero__btn { width: 100%; min-width: 0; }
   }
 </style>

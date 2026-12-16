@@ -96,7 +96,7 @@ p{margin:0 0 12px}
 .bar div i{display:block;height:100%;background:var(--navy);border-radius:999px}
 .bar.weak em{color:#8a6d00}.bar.weak div i{background:var(--gold-2)}
 .bar span{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
-.card{background:var(--soft);border-left:5px solid var(--navy);border-radius:10px;padding:12px 14px;font-size:15px;margin:12px 0}
+.card{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:15px;margin:12px 0}
 .card.gold{background:var(--goldsoft);border-left-color:var(--gold-2)}
 .giftrow{display:flex;gap:14px;align-items:center;background:#fff;border:2px dashed var(--navy);border-radius:14px;padding:12px 14px;margin:14px 0}
 .giftrow img{width:58px;border-radius:4px;box-shadow:0 4px 12px rgba(38,39,93,.3);flex-shrink:0}
