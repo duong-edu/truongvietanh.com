@@ -202,3 +202,6 @@ html .site-shell--home.site-shell--home.site-shell--home .page-flow > section.al
 html .site-shell--home.site-shell--home.site-shell--home .faq-question { position: relative; padding-right: 2rem; }
 html .site-shell--home.site-shell--home.site-shell--home .faq-question::after { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
 html .site-shell--home.site-shell--home.site-shell--home .page-flow > section:focus { outline: none; }
+
+/* Nút Zalo đứng yên: nhấp nhô mãi vừa rối mắt vừa làm máy yếu giật khi cuộn */
+html body .zalo-float.zalo-float { animation: none; }

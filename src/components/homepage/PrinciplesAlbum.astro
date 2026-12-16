@@ -5,13 +5,16 @@
  *   Phần trượt do trình duyệt tự chạy (animation-timeline) nên không giật; máy cũ thì dùng JS.
  * Điện thoại, máy thấp, hoặc người dùng tắt hiệu ứng: vuốt ngang bình thường.
  */
-const media = 'https://media.truongvietanh.com/images/';
+/* Ảnh gốc 5.000-6.000 điểm lấy từ album của trường (photos.truongvietanh.com), nén sẵn ba cỡ trong public/images/nguyen-tac/ */
+const file = (img: string, w: number) => `/images/nguyen-tac/${img}-${w}.webp`;
+const set = (img: string) => [1100, 1920, 2560].map((w) => `${file(img, w)} ${w}w`).join(', ');
+const sizes = '(max-width: 600px) 170vw, 100vw';
 const slides = [
-  { num: '01', title: 'Tiếp thu tinh hoa thế giới, nhưng triển khai phù hợp với Việt Nam', lead: 'Trường Việt Anh học hỏi từ thế giới, không phải "bắt chước".', text: 'Chúng ta chọn cái tiến bộ nhất của thế giới, rồi biến nó thành trải nghiệm học tập thực sự vận hành được với học sinh Việt Nam và gia đình Việt Nam.', img: 'extra-20230311-DSC08552-scaled.webp', alt: 'Giáo viên nước ngoài và học sinh Trường Việt Anh cùng viết bảng trong giờ học', pos: '50% 20%', posM: '62% 30%' },
-  { num: '02', title: 'Chất lượng cao nhưng không xây trên logic xa xỉ', lead: 'Giáo dục tốt không nên là đặc quyền của nhà giàu.', text: 'Chúng ta xây dựng nền giáo dục chất lượng, nhưng chỉ có giá trị nếu vẫn trong tầm với của những gia đình trung lưu có trách nhiệm.', img: 'vui-ve-04.webp', alt: 'Học sinh Trường Việt Anh đọc sách trước thư viện', pos: '50% 35%', posM: '46% 40%' },
-  { num: '03', title: 'Không hy sinh tuổi thơ để đổi lấy thành tích', lead: 'Trẻ em xứng đáng có được niềm vui học tập, sự an toàn cảm xúc, và động lực phát triển bền vững.', text: 'Chúng ta không để đứa trẻ nào phải trả giá bằng sự mệt mỏi để có kết quả.', img: 'the-thao-07.webp', alt: 'Học sinh Trường Việt Anh chơi thể thao trên sân cỏ', pos: '50% 45%', posM: '30% 50%' },
-  { num: '04', title: 'Học là để dùng được, sống được, phát triển được', lead: 'Thực dụng là chỉ học cái có giá trị thật, rèn cái dùng được thật, phát triển cái giúp trẻ sống tốt thật.', text: 'Năng lực học tập không chỉ thể hiện trên bài thi, mà phải có thể chuyển hóa thành kết quả dài hạn.', img: 'extra-20230311-DSC08612-scaled.webp', alt: 'Học sinh Trường Việt Anh làm thí nghiệm trong phòng thực hành', pos: '50% 22%', posM: '47% 40%' },
-  { num: '05', title: 'Tạo ra những lãnh đạo tự thân, không phải đi theo một con đường duy nhất', lead: 'Chúng ta không tạo ra những sản phẩm đồng bộ.', text: 'Chúng ta phát triển những nhà lãnh đạo tự thân đủ tự tin, đủ phẩm chất, đủ năng lực để quyết định những ngã rẽ riêng, kiến tạo cuộc đời và sống hạnh phúc, vinh quang theo cách của riêng mình.', img: 'thuyet-trinh-15.webp', alt: 'Nữ sinh Trường Việt Anh thuyết trình dự án trước người lớn', pos: '50% 25%', posM: '53% 40%' },
+  { num: '01', title: 'Tiếp thu tinh hoa thế giới, nhưng triển khai phù hợp với Việt Nam', lead: 'Trường Việt Anh học hỏi từ thế giới, không phải "bắt chước".', text: 'Chúng ta chọn cái tiến bộ nhất của thế giới, rồi biến nó thành trải nghiệm học tập thực sự vận hành được với học sinh Việt Nam và gia đình Việt Nam.', img: '1-giao-luu-singapore', alt: 'Học sinh Trường Việt Anh trò chuyện cùng học sinh Singapore trong buổi giao lưu', pos: '50% 80%', posM: '30% 50%' },
+  { num: '02', title: 'Chất lượng cao nhưng không xây trên logic xa xỉ', lead: 'Giáo dục tốt không nên là đặc quyền của nhà giàu.', text: 'Chúng ta xây dựng nền giáo dục chất lượng, nhưng chỉ có giá trị nếu vẫn trong tầm với của những gia đình trung lưu có trách nhiệm.', img: '2-ban-go', alt: 'Ba học sinh tiểu học Trường Việt Anh làm đồ thủ công quanh bàn gỗ', pos: '50% 80%', posM: '52% 50%' },
+  { num: '03', title: 'Không hy sinh tuổi thơ để đổi lấy thành tích', lead: 'Trẻ em xứng đáng có được niềm vui học tập, sự an toàn cảm xúc, và động lực phát triển bền vững.', text: 'Chúng ta không để đứa trẻ nào phải trả giá bằng sự mệt mỏi để có kết quả.', img: '3-bat-ca', alt: 'Học sinh Trường Việt Anh cười tươi khoe rổ cá vừa bắt ở nông trại', pos: '50% 70%', posM: '18% 50%' },
+  { num: '04', title: 'Học là để dùng được, sống được, phát triển được', lead: 'Thực dụng là chỉ học cái có giá trị thật, rèn cái dùng được thật, phát triển cái giúp trẻ sống tốt thật.', text: 'Năng lực học tập không chỉ thể hiện trên bài thi, mà phải có thể chuyển hóa thành kết quả dài hạn.', img: '4-steame', alt: 'Học sinh Trường Việt Anh tự tay trang trí sản phẩm trong tiết STEAME', pos: '50% 100%', posM: '38% 50%' },
+  { num: '05', title: 'Tạo ra những lãnh đạo tự thân, không phải đi theo một con đường duy nhất', lead: 'Chúng ta không tạo ra những sản phẩm đồng bộ.', text: 'Chúng ta phát triển những nhà lãnh đạo tự thân đủ tự tin, đủ phẩm chất, đủ năng lực để quyết định những ngã rẽ riêng, kiến tạo cuộc đời và sống hạnh phúc, vinh quang theo cách của riêng mình.', img: '5-hung-bien', alt: 'Hai học sinh Trường Việt Anh dẫn chương trình cuộc thi hùng biện tiếng Anh', pos: '50% 90%', posM: '25% 50%' },
 ];
 ---
 <section class="album" id="nguyen-tac" aria-label="Năm nguyên tắc giáo dục của Trường Việt Anh">
@@ -20,7 +23,7 @@ const slides = [
       <div class="album__track">
         {slides.map((s) => (
           <article class="film" style={'--pos:' + s.pos + ';--pos-m:' + s.posM}>
-            <img src={media + s.img} alt={s.alt} width="1200" height="800" loading="lazy" decoding="async" draggable="false" />
+            <img src={file(s.img, 1920)} srcset={set(s.img)} sizes={sizes} alt={s.alt} width="2560" height="1707" loading="lazy" decoding="async" draggable="false" />
             <div class="film__text">
               <h3><span class="film__num">{s.num}</span>{s.title}</h3>
               <div>
@@ -30,8 +33,8 @@ const slides = [
             </div>
           </article>
         ))}
-        <div class="film film--end" style="--pos:50% 40%;--pos-m:50% 40%">
-          <img src={media + 'vui-ve-07.webp'} alt="Cô và học sinh tiểu học Trường Việt Anh trong lớp" width="1200" height="800" loading="lazy" decoding="async" draggable="false" />
+        <div class="film film--end" style="--pos:50% 60%;--pos-m:60% 50%">
+          <img src={file('6-khai-giang', 1920)} srcset={set('6-khai-giang')} sizes={sizes} alt="Cô trò Trường Việt Anh trong lễ khai giảng năm học 2026–2027" width="2560" height="1707" loading="lazy" decoding="async" draggable="false" />
           <a class="album__btn" href="/hinh-anh/">Xem hình ảnh</a>
         </div>
       </div>
@@ -65,7 +68,7 @@ const slides = [
     let queued = false;
 
     const measure = () => {
-      start = album.getBoundingClientRect().top + window.scrollY - BAR;
+      start = Math.round(album.getBoundingClientRect().top + window.scrollY - BAR);
       seg = (album.offsetHeight - stage.offsetHeight) / last;
     };
     const at = () => (wide.matches
@@ -186,7 +189,8 @@ const slides = [
 
   /* Máy tính: khối đứng yên, cuộn dọc kéo dải ảnh sang ngang */
   @media (min-width: 1025px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
-    .album { height: calc((100vh - 60px) * 5); view-timeline: --album block; view-timeline-inset: 60px 0px; }
+    /* round: mỗi ảnh dừng đúng điểm ảnh, không lệch lẻ làm mờ */
+    .album { height: calc((100vh - 60px) * 5); height: calc(100vh - 60px + 5 * round((100vh - 60px) * 0.8, 1px)); view-timeline: --album block; view-timeline-inset: 60px 0px; }
     .album__stage { position: sticky; top: 60px; height: calc(100vh - 60px); }
     .album__view { overflow: hidden; scroll-snap-type: none; cursor: grab; }
     .album__view:active { cursor: grabbing; }

@@ -78,7 +78,8 @@ const mobileHeroDataUri =
   (function () {
     var header = document.getElementById('wp-header');
     if (!header) return;
-    var sync = function () { header.classList.toggle('over-hero', window.scrollY < 12); };
+    var top = null;
+    var sync = function () { var t = window.scrollY < 12; if (t !== top) { top = t; header.classList.toggle('over-hero', t); } };
     sync();
     window.addEventListener('scroll', sync, { passive: true });
   })();
