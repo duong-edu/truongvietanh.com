@@ -1,5 +1,6 @@
 ---
 import { schoolFacts } from '../../data/school-facts';
+import StudentSlider from './StudentSlider.astro';
 ---
 <section class="section-block outcomes-section anchor-section">
   <div class="section-heading">
@@ -9,46 +10,63 @@ import { schoolFacts } from '../../data/school-facts';
   </div>
   <div class="outcomes-grid">
     <div class="outcome-tile outcome-tile--highlight">
-      <strong class="outcome-tile__num">IELTS {schoolFacts.ielts}</strong>
+      <strong class="outcome-tile__num">IELTS <span data-count>{schoolFacts.ielts}</span></strong>
       <p>Lộ trình đảm bảo giúp học sinh có thể đạt IELTS 6.0+ trước khi tốt nghiệp THPT</p>
     </div>
     <div class="outcome-tile">
-      <strong class="outcome-tile__num">{schoolFacts.yearsRunning}+</strong>
+      <strong class="outcome-tile__num"><span data-count>{schoolFacts.yearsRunning}+</span></strong>
       <p>Năm đào tạo liên cấp, xem <a href="/thanh-tich-hoc-tap" class="outcome-internal-link">thành tích học sinh</a></p>
     </div>
     <div class="outcome-tile">
-      <strong class="outcome-tile__num">{schoolFacts.awards}</strong>
+      <strong class="outcome-tile__num"><span data-count>{schoolFacts.awards}</span></strong>
       <p>Giải thưởng các loại năm 2025–2026</p>
     </div>
     <div class="outcome-tile">
-      <strong class="outcome-tile__num">{schoolFacts.universitiesCount}</strong>
+      <strong class="outcome-tile__num"><span data-count>{schoolFacts.universitiesCount}</span></strong>
       <p>Trường đại học trong &amp; ngoài nước tiếp nhận học sinh</p>
     </div>
   </div>
-  <div class="achievement-bar">
-    <div class="achievement-item">
-      <strong>IELTS 7.0</strong>
-      <span>Em Thiều Phúc Nguyên Đan · Lớp 12 · 2025–2026</span>
-    </div>
-    <div class="achievement-item">
-      <strong>IELTS 7.0</strong>
-      <span>Em Ngô Đức Tấn · Lớp 12 · 2025–2026</span>
-    </div>
-    <div class="achievement-item">
-      <strong>IELTS 7.0</strong>
-      <span>Em Phạm Quốc Vinh · Lớp 12 · 2025–2026</span>
-    </div>
-    <div class="achievement-item">
-      <strong>Top 10 TP.HCM</strong>
-      <span>Cuộc thi Toán Quốc tế · 2025</span>
-    </div>
-  </div>
+  <StudentSlider />
   <div style="text-align:center;margin-top:1.5rem">
     <a href="/thanh-tich-hoc-tap" class="outcomes-link">Xem toàn bộ thành tích học sinh</a>
   </div>
 </section>
 
+<script>
+  /* Số đếm dần lên khi lần đầu lướt tới. Con số thật nằm sẵn trong trang, tắt hiệu ứng vẫn đọc đúng. */
+  const grid = document.querySelector('.outcomes-grid');
+  if (grid && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const items = [...grid.querySelectorAll<HTMLElement>('[data-count]')].map((el) => {
+      const full = el.textContent!.trim();
+      const [, num, tail] = full.match(/^([\d.]+)(.*)$/) ?? [];
+      const digits = num?.split('.')[1]?.length ?? 0;
+      return { el, full, end: Number(num), digits, tail };
+    }).filter((n) => n.end > 0);
+    const show = (n: typeof items[number], v: number) => { n.el.textContent = v.toFixed(n.digits) + n.tail; };
+    const first = (n: typeof items[number]) => (n.digits ? 0.1 : 1);
+    const run = () => {
+      const t0 = performance.now();
+      const tick = (t: number) => {
+        const p = Math.min(1, Math.max(0, (t - t0) / 1800));
+        const k = 1 - (1 - p) ** 2;
+        items.forEach((n) => { if (p < 1) show(n, n.digits ? first(n) + (n.end - first(n)) * k : Math.round(first(n) + (n.end - first(n)) * k)); else n.el.textContent = n.full; });
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver((list) => {
+      const e = list[list.length - 1];
+      if (!e.isIntersecting) return;
+      if (e.intersectionRatio < 0.5) { items.forEach((n) => show(n, first(n))); return; }
+      io.disconnect();
+      run();
+    }, { threshold: [0, 0.5] });
+    io.observe(grid);
+  }
+</script>
+
 <style>
+  [data-count] { font: inherit; color: inherit; font-variant-numeric: tabular-nums; }
   .outcomes-section {
     background: linear-gradient(135deg, #26275D 0%, #212255 50%, #18193A 100%);
     color: #fff;
@@ -83,18 +101,6 @@ import { schoolFacts } from '../../data/school-facts';
   }
   .outcome-tile p { color: rgba(255,255,255,0.8); font-size: 0.9rem; line-height: 1.5; margin: 0; }
   .outcome-internal-link { color: #f9dd0e; }
-  .achievement-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    padding: 1.25rem 1.5rem;
-    background: rgba(255,255,255,0.06);
-    border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.1);
-  }
-  .achievement-item { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; min-width: 160px; }
-  .achievement-item strong { color: #f9dd0e; font-weight: 700; font-size: 1rem; }
-  .achievement-item span { color: rgba(255,255,255,0.65); font-size: 0.85rem; }
   .outcomes-link {
     display: inline-flex;
     align-items: center;
@@ -109,5 +115,5 @@ import { schoolFacts } from '../../data/school-facts';
   }
   .outcomes-link:hover { background: rgba(249,221,14,0.1); }
   @media (max-width: 900px) { .outcomes-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 480px) { .outcomes-grid { grid-template-columns: 1fr 1fr; } .achievement-bar { flex-direction: column; } }
+  @media (max-width: 480px) { .outcomes-grid { grid-template-columns: 1fr 1fr; } }
 </style>
