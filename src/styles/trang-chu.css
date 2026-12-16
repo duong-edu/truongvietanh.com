@@ -197,7 +197,7 @@ html .site-shell--home.site-shell--home.site-shell--home .stat-tile span { text-
 html .site-shell--home.site-shell--home.site-shell--home .faq-item { padding-left: 0; padding-right: 0; }
 
 /* Album năm nguyên tắc: trải hết bề ngang, tự lo khoảng cách bên trong */
-html .site-shell--home.site-shell--home.site-shell--home .page-flow > section.album { padding: 0; background: #f2f3f9; content-visibility: visible; overflow: visible; }
+html .site-shell--home.site-shell--home.site-shell--home .page-flow > section.album { padding: 0; background: #10112f; content-visibility: visible; overflow: visible; opacity: 1; transform: none; transition: none; }
 /* Dấu cộng có chỗ riêng, câu hỏi dài không chạm vào */
 html .site-shell--home.site-shell--home.site-shell--home .faq-question { position: relative; padding-right: 2rem; }
 html .site-shell--home.site-shell--home.site-shell--home .faq-question::after { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }

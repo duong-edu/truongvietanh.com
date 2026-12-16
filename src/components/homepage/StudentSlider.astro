@@ -2,7 +2,7 @@
 /**
  * Gương mặt học sinh, tự chuyển mỗi giây một em, có nút trái phải.
  * Tên, lớp, giải lấy nguyên từ /thanh-tich-hoc-tap; sửa ở đó thì sửa cả ở đây.
- * Chỉ đưa các em đã có ảnh trên trang đó.
+ * Chỉ đưa các em đã có ảnh trên trang đó. Khung thẻ giống trang đó, ảnh để nhỏ cho các em đỡ ngại.
  */
 const photo = 'https://media.truongvietanh.com/images/vinh-danh-2025-2026/std/';
 const students = [
@@ -25,7 +25,7 @@ const students = [
   <div class="stu__view">
     <ul class="stu__track">
       {students.map((s) => (
-        <li class="stu__item">
+        <li class={'stu__item' + (s.award.startsWith('IELTS') ? ' stu__item--blue' : ' stu__item--gold')}>
           <img src={photo + s.img + '.webp'} alt={'Em ' + s.name} width="360" height="360" loading="lazy" decoding="async" draggable="false" />
           <div class="stu__info">
             <strong>{s.award}</strong>
@@ -105,12 +105,16 @@ const students = [
   .stu { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 0.75rem; padding-top: 1.75rem; border-top: 1px solid rgba(255, 255, 255, 0.18); }
   .stu__view { overflow: hidden; }
   .stu__track { --gap: 1.25rem; --n: 4; display: flex; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
-  .stu__item { flex: 0 0 calc((100% - var(--gap) * (var(--n) - 1)) / var(--n)); min-width: 0; }
-  .stu__item img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: #dfe1ee; user-select: none; }
-  .stu__info { display: grid; gap: 0.15rem; padding-top: 0.75rem; text-align: center; font-size: 0.9rem; line-height: 1.45; color: rgba(255, 255, 255, 0.75); }
-  .stu__info span { text-wrap: balance; }
-  .stu__info strong { font-size: 1.35rem; font-weight: 600; line-height: 1.25; color: #f9dd0e; }
-  .stu__info .stu__name { font-size: 1rem; color: #ffffff; }
+  .stu__item { flex: 0 0 calc((100% - var(--gap) * (var(--n) - 1)) / var(--n)); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 1.25rem 0.9rem; border: 1px solid #e5e7eb; border-radius: 14px; background: #ffffff; text-align: center; }
+  .stu__item--blue { border-color: #3b82f6; background: linear-gradient(180deg, #eff6ff 0%, #fff 60%); }
+  .stu__item--gold { border-color: #fbbf24; background: linear-gradient(180deg, #fffbeb 0%, #fff 60%); }
+  .stu__item img { width: 72px; height: 72px; object-fit: cover; border: 3px solid #ffffff; border-radius: 50%; background: #e5e9ec; box-shadow: 0 0 0 2px #fbbf24; user-select: none; }
+  .stu__item--blue img { box-shadow: 0 0 0 2px #3b82f6; }
+  .stu .stu__info { display: grid; justify-items: center; gap: 0.2rem; }
+  .stu .stu__info span { font-size: 0.88rem; line-height: 1.45; color: #4b5563; text-wrap: balance; }
+  .stu .stu__info strong { margin-bottom: 0.3rem; padding: 0.25rem 0.8rem; border-radius: 999px; background: #b45309; color: #ffffff; font-size: 0.95rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+  .stu .stu__item--blue .stu__info strong { background: #1d4ed8; }
+  .stu .stu__info .stu__name { font-size: 1.08rem; color: #111827; }
   .stu__btn { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 50%; background: none; color: #ffffff; cursor: pointer; }
   .stu__btn:hover { background: #f9dd0e; border-color: #f9dd0e; color: #26275D; }
   .stu__btn:focus-visible { outline: 3px solid #f9dd0e; outline-offset: 3px; }
@@ -121,8 +125,9 @@ const students = [
     .stu__btn[data-step="-1"] { justify-self: end; }
     .stu__btn[data-step="1"] { justify-self: start; }
     .stu__track { --n: 2; --gap: 0.75rem; }
-    .stu__info strong { font-size: 1.15rem; }
-    .stu__info { font-size: 0.82rem; }
-    .stu__info .stu__name { font-size: 0.92rem; }
+    .stu__item { padding: 1rem 0.6rem; }
+    .stu .stu__info span { font-size: 0.82rem; }
+    .stu .stu__info .stu__name { font-size: 0.98rem; }
+    .stu .stu__info strong { font-size: 0.85rem; padding: 0.25rem 0.6rem; }
   }
 </style>
