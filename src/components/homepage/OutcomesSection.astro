@@ -4,27 +4,23 @@ import { schoolFacts } from '../../data/school-facts';
 <section class="section-block outcomes-section anchor-section">
   <div class="section-heading">
     <p class="section-eyebrow">Kết quả đầu ra</p>
-    <h2>Kết Quả Thực Tế — Không Phóng Đại</h2>
-    <p class="section-desc">Con số thực tế từ năm học 2024–2025, có <a href="/thanh-tich-hoc-tap" class="outcomes-desc-link">kiểm chứng</a></p>
+    <h2>Kết Quả Thực Tế, Không Phóng Đại</h2>
+    <p class="section-desc">Con số thực tế, có <a href="/thanh-tich-hoc-tap" class="outcomes-desc-link">kiểm chứng</a></p>
   </div>
   <div class="outcomes-grid">
     <div class="outcome-tile outcome-tile--highlight">
-      <span class="outcome-tile__icon">📊</span>
       <strong class="outcome-tile__num">IELTS<br/>{schoolFacts.ielts}</strong>
       <p>Lộ trình đảm bảo giúp học sinh có thể đạt IELTS 6.0+ trước khi tốt nghiệp THPT</p>
     </div>
     <div class="outcome-tile">
-      <span class="outcome-tile__icon">🎓</span>
       <strong class="outcome-tile__num">{schoolFacts.yearsRunning}+</strong>
       <p>Năm đào tạo liên cấp, xem <a href="/thanh-tich-hoc-tap" class="outcome-internal-link">thành tích học sinh</a></p>
     </div>
     <div class="outcome-tile">
-      <span class="outcome-tile__icon">🏅</span>
       <strong class="outcome-tile__num">{schoolFacts.awards}</strong>
       <p>Giải thưởng các loại năm 2025–2026</p>
     </div>
     <div class="outcome-tile">
-      <span class="outcome-tile__icon">🌏</span>
       <strong class="outcome-tile__num">{schoolFacts.universitiesCount}</strong>
       <p>Trường đại học trong &amp; ngoài nước tiếp nhận học sinh</p>
     </div>
@@ -48,7 +44,7 @@ import { schoolFacts } from '../../data/school-facts';
     </div>
   </div>
   <div style="text-align:center;margin-top:1.5rem">
-    <a href="/thanh-tich-hoc-tap" class="outcomes-link">Xem toàn bộ thành tích học sinh →</a>
+    <a href="/thanh-tich-hoc-tap" class="outcomes-link">Xem toàn bộ thành tích học sinh</a>
   </div>
 </section>
 
@@ -77,7 +73,6 @@ import { schoolFacts } from '../../data/school-facts';
   }
   .outcome-tile:hover { background: rgba(255,255,255,0.13); }
   .outcome-tile--highlight { background: rgba(249,221,14,0.1); border-color: rgba(249,221,14,0.3); }
-  .outcome-tile__icon { font-size: 1.75rem; line-height: 1; }
   .outcome-tile__num {
     font-family: "Montserrat", "Be Vietnam Pro", sans-serif;
     font-size: clamp(1.5rem, 3vw, 2rem);

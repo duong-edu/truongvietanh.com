@@ -1,4 +1,5 @@
 ---
+import { schoolFacts } from '../../data/school-facts';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -25,10 +26,10 @@ const mobileHeroDataUri =
           Đặt lịch tham quan miễn phí
           <span class="wp-hero__arrow" aria-hidden="true">→</span>
         </a>
-        <a class="wp-hero__link" href="/hoc-phi">Xem học phí →</a>
+        <a class="wp-hero__link" href="/hoc-phi">Xem học phí</a>
       </div>
       <ul class="hero-stats">
-        <li><strong>IELTS 6.0+</strong><span>bảo hành đầu ra</span></li>
+        <li><strong>IELTS 6.0+</strong><span>bảo hành có điều kiện</span></li>
         <li><strong>30 tiết AI</strong><span>mỗi năm học</span></li>
         <li><a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau"><strong>Hoàn 100%</strong><span>học phí sau 4 tuần nếu chưa như kỳ vọng</span></a></li>
       </ul>
@@ -47,7 +48,7 @@ const mobileHeroDataUri =
       <li>
         <strong>IELTS 6.0+</strong>
         <h3>Bảo hành đầu ra</h3>
-        <p>Chưa đạt, trường kèm miễn phí đến khi đạt.</p>
+        <p>Chưa đạt, trường kèm miễn phí đến khi đạt, {schoolFacts.ieltsWarranty.short}.</p>
       </li>
       <li>
         <strong>30 tiết AI/năm</strong>
@@ -65,9 +66,9 @@ const mobileHeroDataUri =
       <div>
         <h3>Cam kết Giá trị 4 Tuần</h3>
         <p>Sau 4 tuần học đầu tiên, nếu chưa như kỳ vọng, trường hoàn 100% học phí.</p>
-        <p class="hero-pledge__terms">Áp dụng cho học sinh mới, đi học tối thiểu 18/20 ngày · hoàn trong 7 ngày làm việc</p>
+        <p class="hero-pledge__terms">Áp dụng cho học sinh mới, đi học đúng giờ, tối thiểu 18/20 ngày · hoàn trong 7 ngày làm việc</p>
       </div>
-      <a class="hero-pledge__link" href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau">Xem điều khoản →</a>
+      <a class="hero-pledge__link" href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau">Xem điều khoản</a>
     </div>
   </div>
 </section>
@@ -157,7 +158,7 @@ const mobileHeroDataUri =
   .wp-hero__btn--primary { background: #f9dd0e; color: #26275D; box-shadow: 0 8px 28px rgba(249, 221, 14, 0.35); }
   .wp-hero__btn--primary:hover { background: #fae34a; transform: translateY(-1px); }
   .wp-hero__btn:focus-visible, .wp-hero__link:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
-  .wp-hero__btn--primary { animation: cta-pulse 2.4s ease-out infinite; }
+  .wp-hero__btn--primary { animation: cta-pulse 2.4s ease-out 2; }
   .wp-hero__btn--primary:hover { box-shadow: 0 12px 36px rgba(249, 221, 14, 0.55); animation: none; }
   .wp-hero__btn--primary:active { transform: scale(0.97); }
   .wp-hero__arrow { display: inline-block; transition: transform 0.2s; }
@@ -323,6 +324,7 @@ const mobileHeroDataUri =
     .hero-pillars li { padding: 1.25rem; }
     .hero-pledge { padding: 1.25rem; }
   }
+  @media (max-width: 768px) { .wp-hero--split .wp-hero__link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; } }
 </style>
 
 <style is:global>

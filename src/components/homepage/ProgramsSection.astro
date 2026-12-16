@@ -7,61 +7,57 @@ const { campusLinks } = Astro.props;
   <div class="section-heading">
     <p class="section-eyebrow">Chương trình đào tạo</p>
     <h2>Liên Cấp Từ 1 Tuổi Đến Lớp 12</h2>
-    <p class="section-desc">Lộ trình học xuyên suốt — không đứt đoạn, không phải chuyển trường</p>
+    <p class="section-desc">Lộ trình học xuyên suốt: không đứt đoạn, không phải chuyển trường</p>
   </div>
 
   <div class="grade-level-grid">
     <a href="/mam-non" class="grade-card grade-card--mn">
       <div class="grade-card__top">
-        <span class="grade-card__icon">🌱</span>
         <span class="grade-card__age">12 tháng – 5 tuổi</span>
       </div>
       <h3 class="grade-card__name">Mầm Non</h3>
-      <p class="grade-card__tagline">Học qua chơi — tiếng Anh từ sớm</p>
+      <p class="grade-card__tagline">Học qua chơi, tiếng Anh từ sớm</p>
       <ul class="grade-card__points">
         <li>100% Tiếng Anh Immersion</li>
         <li>Học tập chủ động (Plan–Do–Review)</li>
         <li>Giáo viên bản ngữ</li>
         <li>Lớp siêu nhỏ ≤ 15 bé</li>
       </ul>
-      <span class="grade-card__cta">Tìm hiểu thêm →</span>
+      <span class="grade-card__cta">Tìm hiểu thêm</span>
     </a>
 
     <a href="/tieu-hoc" class="grade-card grade-card--th">
       <div class="grade-card__top">
-        <span class="grade-card__icon">📚</span>
         <span class="grade-card__age">Lớp 1 – 5</span>
       </div>
       <h3 class="grade-card__name">Tiểu Học</h3>
-      <p class="grade-card__tagline">Nền tảng vững — kỹ năng thật</p>
+      <p class="grade-card__tagline">Nền tảng vững, kỹ năng thật</p>
       <ul class="grade-card__points">
         <li>UK Curriculum (Oxford)</li>
         <li>STEM + Coding</li>
         <li>16 kỹ năng thế kỷ 21</li>
         <li>Mục tiêu IELTS 4.0 lên lớp 5</li>
       </ul>
-      <span class="grade-card__cta">Tìm hiểu thêm →</span>
+      <span class="grade-card__cta">Tìm hiểu thêm</span>
     </a>
 
     <a href="/trung-hoc-co-so" class="grade-card grade-card--thcs">
       <div class="grade-card__top">
-        <span class="grade-card__icon">🔬</span>
         <span class="grade-card__age">Lớp 6 – 9</span>
       </div>
       <h3 class="grade-card__name">THCS</h3>
-      <p class="grade-card__tagline">Tư duy sắc bén — lãnh đạo sớm</p>
+      <p class="grade-card__tagline">Tư duy sắc bén, lãnh đạo sớm</p>
       <ul class="grade-card__points">
         <li>Academic English chuyên sâu</li>
         <li>Leader in Me</li>
         <li>Dự án cộng đồng thực tế</li>
         <li>Mục tiêu IELTS 5.5 lên lớp 9</li>
       </ul>
-      <span class="grade-card__cta">Tìm hiểu thêm →</span>
+      <span class="grade-card__cta">Tìm hiểu thêm</span>
     </a>
 
     <a href="/trung-hoc-pho-thong" class="grade-card grade-card--thpt">
       <div class="grade-card__top">
-        <span class="grade-card__icon">🎯</span>
         <span class="grade-card__age">Lớp 10 – 12</span>
       </div>
       <h3 class="grade-card__name">THPT</h3>
@@ -71,17 +67,17 @@ const { campusLinks } = Astro.props;
         <li>Hướng nghiệp &amp; du học</li>
         <li>Cam kết IELTS 6.0+ đầu ra (theo điều khoản bảo hành)</li>
       </ul>
-      <span class="grade-card__cta">Tìm hiểu thêm →</span>
+      <span class="grade-card__cta">Tìm hiểu thêm</span>
     </a>
   </div>
 
   <div class="other-programs">
     <p class="other-programs__label">Chương trình bổ trợ:</p>
     <div class="other-programs__links">
-      <a href="/trai-he/" class="other-prog-link">🏕️ Trại hè Lion Camp</a>
-      <a href="/tuyen-sinh/tieng-anh-tre-em/" class="other-prog-link">🗣️ Tiếng Anh Trẻ Em</a>
-      <a href="/tuyen-sinh/toan-tu-duy/" class="other-prog-link">🧮 Toán Tư Duy SAM</a>
-      <a href="/tuyen-sinh/giai-ma-tiem-nang/" class="other-prog-link">🧠 Giải Mã Tiềm Năng</a>
+      <a href="/trai-he/" class="other-prog-link">Trại hè Lion Camp</a>
+      <a href="/tuyen-sinh/tieng-anh-tre-em/" class="other-prog-link">Tiếng Anh Trẻ Em</a>
+      <a href="/tuyen-sinh/toan-tu-duy/" class="other-prog-link">Toán Tư Duy SAM</a>
+      <a href="/tuyen-sinh/giai-ma-tiem-nang/" class="other-prog-link">Giải Mã Tiềm Năng</a>
     </div>
   </div>
 
@@ -93,7 +89,6 @@ const { campusLinks } = Astro.props;
     {campusLinks.map((card) => (
       <a class="program-card" href={card.href}>
         <span class="program-card__label">{card.label}</span>
-        <span class="program-card__arrow">&#8594;</span>
       </a>
     ))}
   </div>
@@ -126,7 +121,6 @@ const { campusLinks } = Astro.props;
   .grade-card--thcs:hover { border-color: #8b5cf6; }
   .grade-card--thpt:hover { border-color: #f59e0b; }
   .grade-card__top { display: flex; align-items: center; justify-content: space-between; }
-  .grade-card__icon { font-size: 2rem; line-height: 1; }
   .grade-card__age { font-size: 0.8rem; font-weight: 700; color: #475569; background: rgba(255,255,255,0.75); padding: 0.25rem 0.6rem; border-radius: 999px; }
   .grade-card__name { font-family: "Montserrat", "Be Vietnam Pro", sans-serif; font-size: 1.35rem; font-weight: 800; color: #26275D; margin: 0; }
   .grade-card__tagline { font-size: 0.9rem; color: #475569; margin: 0; font-weight: 500; line-height: 1.4; }
@@ -149,7 +143,6 @@ const { campusLinks } = Astro.props;
   .program-card { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.25rem; border-radius: 16px; border: 1px solid rgba(18, 57, 103, 0.1); background: linear-gradient(180deg, #FDFDFF 0%, #F4F6FC 100%); box-shadow: 0 4px 12px rgba(18, 57, 103, 0.04); text-decoration: none; color: #26275D; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
   .program-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(18, 57, 103, 0.1); border-color: #f9dd0e; }
   .program-card__label { font-weight: 600; font-size: 1rem; line-height: 1.3; }
-  .program-card__arrow { color: #26275D; font-size: 1.1rem; font-weight: 700; }
   .program-grid--campuses .program-card { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1rem; }
 
   @media (max-width: 1024px) { .grade-level-grid { grid-template-columns: repeat(2, 1fr); } .program-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

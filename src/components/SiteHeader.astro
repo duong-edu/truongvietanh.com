@@ -39,7 +39,7 @@ function isChildActive(item: NavItem, path: string): boolean {
     <div class="wp-top-bar__left wp-top-bar__announcement">
       {announcementActive && (
         <span class="wp-top-bar__announce">
-          🎓 {announcementText} <a href={announcementLink} class="wp-top-bar__announce-link">Đăng ký ngay →</a>
+          {announcementText} <a href={announcementLink} class="wp-top-bar__announce-link">Đăng ký ngay</a>
         </span>
       )}
     </div>
@@ -124,7 +124,7 @@ function isChildActive(item: NavItem, path: string): boolean {
     </div>
 
     <!-- Mobile hamburger -->
-    <button class="wp-hamburger" id="wp-hamburger" aria-label="Mở menu">
+    <button class="wp-hamburger" id="wp-hamburger" aria-label="Mở menu" aria-expanded="false" aria-controls="wp-mobile-menu">
       <span></span>
       <span></span>
       <span></span>
@@ -160,10 +160,18 @@ function isChildActive(item: NavItem, path: string): boolean {
   const header = document.getElementById('wp-header');
 
   if (hamburger && mobileMenu) {
-    hamburger.addEventListener('click', () => {
-      hamburger.classList.toggle('is-open');
-      mobileMenu.classList.toggle('is-open');
-      document.body.classList.toggle('menu-open');
+    const datMenu = (mo) => {
+      hamburger.classList.toggle('is-open', mo);
+      mobileMenu.classList.toggle('is-open', mo);
+      document.body.classList.toggle('menu-open', mo);
+      hamburger.setAttribute('aria-expanded', String(mo));
+    };
+    hamburger.addEventListener('click', () => datMenu(!mobileMenu.classList.contains('is-open')));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && mobileMenu.classList.contains('is-open')) {
+        datMenu(false);
+        hamburger.focus();
+      }
     });
 
     // Toggle submenus on mobile
@@ -288,6 +296,11 @@ function isChildActive(item: NavItem, path: string): boolean {
     .wp-nav__end { gap: 0.25rem; }
     .wp-nav .wp-nav__logo img { max-width: 104px; }
   }
-  @media (max-width: 1024px) { .wp-nav__end { margin-right: 48px; } }
+  @media (max-width: 1024px) {
+    .wp-nav__end { margin-right: 48px; }
+    .wp-nav__tools .search-btn { width: 44px; height: 44px; }
+    .wp-nav__tools [data-va-lang], .wp-nav__tools .va-lang .va-lang__nut { min-height: 44px; }
+    .wp-nav .wp-hamburger { min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
+  }
   @media (max-width: 640px) { .wp-top-bar { display: none; } }
 </style>

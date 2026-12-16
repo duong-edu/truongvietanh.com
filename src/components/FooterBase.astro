@@ -51,7 +51,7 @@ const address = '160/72 Phan Huy Ích, phường An Hội Tây, Thành phố H�
         <div class="footer-trust-divider" aria-hidden="true"></div>
         <div class="footer-trust-badge">
           <span class="footer-trust-num footer-trust-num--text">K–12</span>
-          <span class="footer-trust-label">Liên cấp<br/>Mầm non → THPT</span>
+          <span class="footer-trust-label">Liên cấp<br/>Mầm non đến THPT</span>
         </div>
         <div class="footer-trust-divider" aria-hidden="true"></div>
         <div class="footer-trust-badge">
@@ -128,7 +128,7 @@ const address = '160/72 Phan Huy Ích, phường An Hội Tây, Thành phố H�
   <!-- COPYRIGHT -->
   <div class="footer-copyright">
     <div class="footer-container">
-      <p>&copy; {new Date().getFullYear()} Hệ Thống Trường Liên Cấp Việt Anh — {address} — Hotline: <a href="tel:0916961409" style="color:#cbd5e1;text-decoration:none;">0916 961 409</a></p>
+      <p>&copy; {new Date().getFullYear()} Hệ Thống Trường Liên Cấp Việt Anh · {address} · Hotline: <a href="tel:0916961409" style="color:#cbd5e1;text-decoration:none;">0916 961 409</a></p>
       <p class="footer-legal-links">
         <a href="/chinh-sach">Chính sách &amp; Văn bản</a>
         <span aria-hidden="true">·</span>
@@ -439,5 +439,12 @@ const address = '160/72 Phan Huy Ích, phường An Hội Tây, Thành phố H�
       justify-content: center;
       width: 100%;
     }
+  }
+</style>
+
+<style is:global>
+  /* Điện thoại: link chân trang đủ cao để bấm trúng (tối thiểu 44px) */
+  @media (max-width: 768px) {
+    .footer-links a, .footer-col--contact a, .footer-legal-links a { display: inline-flex; align-items: center; min-height: 44px; }
   }
 </style>
