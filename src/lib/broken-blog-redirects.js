@@ -36,6 +36,16 @@ export const BROKEN_LINKS_2026_12_15 = {
  * Worker giữ nguyên ?utm khi chuyển hướng.
  */
 export const REDIRECTS_MERGED_2026_12_16 = {
+  // 17/12/2026: 3 trang cơ sở còn là ghi chú nháp ("campus page cần local trust…") và trùng trang cơ sở thật.
+  '/co-so/go-vap-phan-huy-ich': '/co-so/lien-cap-go-vap/',
+  '/co-so/mam-non-go-vap-le-duc-tho': '/co-so/mam-non-go-vap/',
+  '/co-so/binh-tan-tinh-lo-10': '/co-so/lien-cap-binh-tan/',
+  // 4 trang con tuyển sinh cũng là ghi chú nháp ("giảm ma sát ở giữa funnel…"); quy trình, hồ sơ, mốc
+  // thời gian nay nằm ở /tuyen-sinh. Có nội dung thật thì bỏ dòng tương ứng.
+  '/tuyen-sinh/quy-trinh-tuyen-sinh': '/tuyen-sinh/',
+  '/tuyen-sinh/ho-so-nhap-hoc': '/tuyen-sinh/',
+  '/tuyen-sinh/lich-tuyen-sinh': '/tuyen-sinh/',
+  '/tuyen-sinh/dang-ky-tu-van': '/tuyen-sinh/',
   '/tuyen-sinh/trai-he': '/trai-he/',
   '/trai-he-2026': '/trai-he/',
   '/blog/hoc-phi-truong-tu-thuc-tphcm': '/blog/blog-hoc-phi-truong-tu-thuc-tphcm-2026/',

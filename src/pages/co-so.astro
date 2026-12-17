@@ -3,11 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeaderBase from '../components/HeaderBase.astro';
 import FooterBase from '../components/FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
-import { getPillarPage } from '../lib/directus';
 import { openingHoursSpecification, schoolFacts } from '../data/school-facts';
 
-const cmsPage = await getPillarPage('co-so');
-const cmsFaqs = cmsPage?.faq_items || null;
+// 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
+// từng đè lên và đưa ra web số đã bị bỏ (học phí 5–8 triệu/tháng, 6 cơ sở, IELTS 6.0–8.0, tỉ lệ đậu 99%).
 
 const structuredData = [
   {
@@ -135,8 +134,8 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title={cmsPage?.title || `Cơ Sở Trường Việt Anh & Các Trường Liên Quan – TP.HCM, Tây Ninh, An Giang`}
-  description={cmsPage?.description || "2 cơ sở chính thức của Trường Việt Anh tại TP.HCM, cùng các trường cùng chủ đầu tư và trường do Việt Anh phụ trách vận hành tại Tây Ninh, An Giang. Tham quan miễn phí."}
+  title="Cơ Sở Trường Việt Anh Ở Đâu? Địa Chỉ Gò Vấp, Bình Tân"
+  description="Trường Việt Anh có 2 cơ sở chính thức ở TP.HCM: 160/72 Phan Huy Ích (Gò Vấp) và Số 7 Đường 38A (Bình Tân). Xem cơ sở nào gần nhà, cấp học, giờ đón khách."
   keywords="cơ sở trường việt anh, cơ sở gò vấp bình tân, trường việt anh long an kiên giang, địa chỉ trường vsc"
   canonical="https://truongvietanh.com/co-so"
   ogImage="https://media.truongvietanh.com/images/extra-big-img3-scaled.webp"
@@ -155,9 +154,9 @@ const structuredData = [
             <span>Cơ sở</span>
           </nav>
 
-          <h1 class="gi-h1">Cơ Sở Trường Việt Anh và Các Trường Liên Quan</h1>
-          <p class="gi-subtitle">Từ Mầm non đến THPT — Mỗi cơ sở đều theo cùng triết lý và cam kết chất lượng</p>
-          <p class="gi-last-updated">Cập nhật lần cuối: Tháng 4, 2026</p>
+          <h1 class="gi-h1">Cơ Sở Trường Việt Anh: Địa Chỉ và Cơ Sở Gần Nhà</h1>
+          <p class="gi-subtitle">Trường Việt Anh có 2 cơ sở chính thức tại TP.HCM, đều dạy từ lớp 1 đến lớp 12: Gò Vấp (160/72 Phan Huy Ích) và Bình Tân (Số 7, Đường 38A). Nhà ở Gò Vấp, Quận 12, Tân Bình, Bình Thạnh thì gần cơ sở Gò Vấp; ở Bình Tân, Bình Chánh, Tân Phú, Quận 6 thì gần cơ sở Bình Tân. Bé mầm non học tại 573 Lê Đức Thọ, Gò Vấp, trường cùng chủ đầu tư.</p>
+          <p class="gi-last-updated">Cập nhật lần cuối: Tháng 12, 2026</p>
 
 
           <div class="gi-trust-badges">
@@ -182,7 +181,7 @@ const structuredData = [
 
     <!-- ====== TOC + CONTENT ====== -->
     <div class="gi-container gi-body">
-      <p class="gi-last-updated">Cập nhật lần cuối: Tháng 4/2026</p>
+      <p class="gi-last-updated">Cập nhật lần cuối: Tháng 12/2026</p>
       <!-- Sticky TOC sidebar -->
       <nav class="gi-toc" aria-label="Mục lục">
         <p class="gi-toc-title">Mục lục</p>
@@ -240,7 +239,7 @@ const structuredData = [
             <!-- Gò Vấp -->
             <div id="go-vap" class="cs-campus-detail">
               <div class="cs-campus-header">
-                <h3>Cơ sở Gò Vấp</h3>
+                <h3><a href="/co-so/lien-cap-go-vap" style="color:inherit">Cơ sở Gò Vấp</a></h3>
                 <span class="cs-campus-tag">Liên cấp TH - THCS - THPT</span>
               </div>
               <div class="cs-campus-body">
@@ -261,7 +260,7 @@ const structuredData = [
             <!-- Bình Tân -->
             <div id="binh-tan" class="cs-campus-detail">
               <div class="cs-campus-header">
-                <h3>Cơ sở Bình Tân</h3>
+                <h3><a href="/co-so/lien-cap-binh-tan" style="color:inherit">Cơ sở Bình Tân</a></h3>
                 <span class="cs-campus-tag">Liên cấp TH - THCS - THPT</span>
               </div>
               <div class="cs-campus-body">
@@ -290,7 +289,7 @@ const structuredData = [
             <!-- Mầm non Việt Anh Gò Vấp -->
             <div id="mn-go-vap" class="cs-campus-detail">
               <div class="cs-campus-header">
-                <h3>Mầm non Việt Anh Gò Vấp</h3>
+                <h3><a href="/co-so/mam-non-go-vap" style="color:inherit">Mầm non Việt Anh Gò Vấp</a></h3>
                 <span class="cs-campus-tag cs-tag-mn">Chuyên Mầm non</span>
               </div>
               <div class="cs-campus-body">
@@ -310,13 +309,13 @@ const structuredData = [
 
             <div id="nhan-le" class="cs-campus-detail">
               <div class="cs-campus-header">
-                <h3>Mầm Non Nhân Lễ</h3>
+                <h3><a href="/co-so/mam-non-nhan-le" style="color:inherit">Mầm Non Nhân Lễ</a></h3>
                 <span class="cs-campus-tag cs-tag-mn">Chuyên Mầm non</span>
               </div>
               <div class="cs-campus-body">
                 <div class="cs-campus-info">
                   <p><strong>Địa chỉ:</strong> 22 Đường D2, KDC Long Hậu, Ấp Long Hậu 3, Xã Cần Giuộc, Tây Ninh</p>
-                  <p><strong>Hotline:</strong> <a href="tel:0774588988">0774 588 988</a></p>
+                  <p><strong>Hotline:</strong> <a href="tel:0902095956">0902 095 956</a></p>
                   <p><strong>Cấp học:</strong> Mầm non (12 tháng - 6 tuổi)</p>
                 </div>
                 <div class="cs-campus-desc">
@@ -327,17 +326,17 @@ const structuredData = [
 
             <div id="thai-son" class="cs-campus-detail">
               <div class="cs-campus-header">
-                <h3>Mầm Non Thái Sơn</h3>
+                <h3><a href="/co-so/thai-son" style="color:inherit">Mầm Non Thái Sơn</a></h3>
                 <span class="cs-campus-tag cs-tag-mn">Chuyên Mầm non</span>
               </div>
               <div class="cs-campus-body">
                 <div class="cs-campus-info">
-                  <p><strong>Địa chỉ:</strong> Khu dân cư T&amp;T Cần Giuộc, Tây Ninh</p>
-                  <p><strong>Hotline:</strong> <a href="tel:0774588988">0774 588 988</a></p>
+                  <p><strong>Địa chỉ:</strong> Khu Dân cư Thái Sơn, Long Hậu, Cần Giuộc, Tây Ninh</p>
+                  <p><strong>Hotline:</strong> <a href="tel:0902095956">0902 095 956</a></p>
                   <p><strong>Cấp học:</strong> Mầm non (12 tháng - 6 tuổi)</p>
                 </div>
                 <div class="cs-campus-desc">
-                  <p>Mầm non tại khu dân cư T&amp;T, xã Cần Giuộc. Cơ sở được xây dựng theo tiêu chuẩn mới nhất của hệ thống Việt Anh, với phòng học thoáng mát, sân chơi đầy đủ thiết bị vận động, khu vực ăn uống sạch sẽ. Trẻ tại đây học cùng chương trình immersion và được giáo viên bản ngữ dạy trực tiếp.</p>
+                  <p>Mầm non tại Khu Dân cư Thái Sơn, xã Cần Giuộc. Cơ sở được xây dựng theo tiêu chuẩn mới nhất của hệ thống Việt Anh, với phòng học thoáng mát, sân chơi đầy đủ thiết bị vận động, khu vực ăn uống sạch sẽ. Trẻ tại đây học cùng chương trình immersion và được giáo viên bản ngữ dạy trực tiếp.</p>
                 </div>
               </div>
             </div>
@@ -349,8 +348,8 @@ const structuredData = [
               </div>
               <div class="cs-campus-body">
                 <div class="cs-campus-info">
-                  <p><strong>Địa chỉ:</strong> Khu dân cư T&amp;T Cần Giuộc, Tây Ninh</p>
-                  <p><strong>Hotline:</strong> <a href="tel:0916961409">0916 961 409</a></p>
+                  <p><strong>Địa chỉ:</strong> Khu Dân cư Thái Sơn, Long Hậu, Cần Giuộc, Tây Ninh</p>
+                  <p><strong>Hotline:</strong> <a href="tel:0902095956">0902 095 956</a></p>
                   <p><strong>Cấp học:</strong> Tiểu học (Lớp 1-5)</p>
                 </div>
                 <div class="cs-campus-desc">
@@ -369,13 +368,13 @@ const structuredData = [
           <div class="cs-campus-detail-list">
             <div class="cs-campus-detail">
               <div class="cs-campus-header">
-                <h3>Mầm Non Mekong Xanh</h3>
+                <h3><a href="/co-so/mekong-xanh" style="color:inherit">Mầm Non Mekong Xanh</a></h3>
                 <span class="cs-campus-tag cs-tag-mn">Chuyên Mầm non</span>
               </div>
               <div class="cs-campus-body">
                 <div class="cs-campus-info">
-                  <p><strong>Địa chỉ:</strong> TP. Rạch Giá, Tỉnh An Giang</p>
-                  <p><strong>Hotline:</strong> <a href="tel:0774588988">0774 588 988</a></p>
+                  <p><strong>Địa chỉ:</strong> Lô E7, Khu đô thị Tây Bắc, TP. Rạch Giá, Tỉnh An Giang</p>
+                  <p><strong>Hotline:</strong> <a href="tel:0346455455">0346 455 455</a></p>
                   <p><strong>Cấp học:</strong> Mầm non (12 tháng - 6 tuổi)</p>
                 </div>
                 <div class="cs-campus-desc">
@@ -391,8 +390,8 @@ const structuredData = [
               </div>
               <div class="cs-campus-body">
                 <div class="cs-campus-info">
-                  <p><strong>Địa chỉ:</strong> TP. Rạch Giá, Tỉnh An Giang</p>
-                  <p><strong>Hotline:</strong> <a href="tel:0916961409">0916 961 409</a></p>
+                  <p><strong>Địa chỉ:</strong> Lô E7, Khu đô thị Tây Bắc, TP. Rạch Giá, Tỉnh An Giang</p>
+                  <p><strong>Hotline:</strong> <a href="tel:0346455455">0346 455 455</a></p>
                   <p><strong>Cấp học:</strong> Tiểu học (Lớp 1-5)</p>
                 </div>
                 <div class="cs-campus-desc">
@@ -467,18 +466,6 @@ const structuredData = [
           <p>Những câu hỏi phụ huynh thường đặt ra khi tìm hiểu về cơ sở vật chất và hệ thống trường Việt Anh.</p>
 
           <div class="gi-faq-list">
-            {cmsFaqs ? (
-              cmsFaqs.map((faq, i) => (
-                <details class="gi-faq-item" open={i === 0}>
-                  <summary>{faq.question}</summary>
-                  <div class="gi-faq-answer">
-                    <p set:html={faq.answer} />
-                  </div>
-                </details>
-              ))
-            ) : (
-              <>
-            
             <details class="gi-faq-item" open>
               <summary>Các cơ sở Trường Việt Anh có bãi đỗ xe cho phụ huynh không?</summary>
               <div class="gi-faq-answer">
@@ -521,8 +508,6 @@ const structuredData = [
                 <p><strong>An toàn là ưu tiên hàng đầu.</strong> Mọi cơ sở đều có: hệ thống camera giám sát 24/7, bảo vệ chuyên nghiệp, cổng ra vào kiểm soát bằng thẻ, sàn chống trượt, góc bo tròn cho khu mầm non, hệ thống phòng cháy chữa cháy đạt chuẩn, và y tế trường trực full-time. Phụ huynh hoàn toàn yên tâm khi gửi con.</p>
               </div>
             </details>
-              </>
-            )}
           </div>
         </section>
       </article>
@@ -544,7 +529,7 @@ const structuredData = [
 <div class="gi-next-step">
             <p class="gi-next-step-title">Bước Tiếp Theo</p>
             <div class="gi-next-step-links">
-              <a href="/tuyen-sinh" class="ns-tour">Đặt Lịch Tham Quan</a>
+              <a href="/dat-lich-tham-quan" class="ns-tour">Đặt Lịch Tham Quan</a>
               <a href="tel:0916961409" class="ns-phone">📞 0916 961 409</a>
               <a href="https://zalo.me/1678310120468101523" class="ns-zalo">💬 Nhắn Zalo</a>
             </div>

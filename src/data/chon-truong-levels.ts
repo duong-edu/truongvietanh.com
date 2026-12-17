@@ -190,10 +190,10 @@ export const CHON_TRUONG_LEVELS: ChonTruongLevel[] = [
     pdfFile: 'checklist-chon-truong-thpt.pdf',
     pdfSizeKB: 320,
     tagName: 'chon-truong-thpt',
-    pageTitle: 'Chọn Trường THPT 2026: Cẩm Nang Cho Phụ Huynh Lớp 9 | Trường Việt Anh',
-    pageDescription: 'Cẩm nang miễn phí giúp Ba/Mẹ chọn trường THPT đúng cho con tại TP.HCM: 16 tiêu chí, so sánh top 15 trường THPT, định hướng đại học, IELTS 6.5-8.0, timeline thi lớp 10.',
+    pageTitle: '16 Tiêu Chí Chọn Trường THPT Cho Con Lớp 9 Tại TP.HCM',
+    pageDescription: 'Con lớp 9 nên chọn trường cấp 3 nào? Cẩm nang miễn phí: 16 tiêu chí chọn trường, bảng so sánh 15 trường THPT ở TP.HCM, lộ trình IELTS, mốc thi lớp 10.',
     heroHeadline: 'Cẩm Nang Chọn Trường THPT 2026',
-    heroSub: '16 tiêu chí + so sánh top 15 trường THPT TP.HCM + lộ trình IELTS 6.5–8.0 + định hướng đại học trong/ngoài nước + timeline thi lớp 10 — dành cho Ba/Mẹ có con lớp 9 (14–17 tuổi).',
+    heroSub: 'Khi chọn trường THPT cho con, ba mẹ nên so các trường trên cùng một bộ tiêu chí: chương trình học, điểm chuẩn, kết quả đại học, lộ trình IELTS, hướng nghiệp, hỗ trợ du học. Cẩm nang miễn phí này gom thành 16 tiêu chí, kèm bảng so sánh 15 trường THPT ở TP.HCM và các mốc thi lớp 10, dành cho gia đình có con lớp 9.',
     ageRange: '14–17 tuổi',
     uspTitle: 'Trong cẩm nang có gì?',
     uspItems: [

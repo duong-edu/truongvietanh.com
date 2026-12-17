@@ -4,10 +4,9 @@ import { schoolFacts } from '../data/school-facts';
 import HeaderBase from '../components/HeaderBase.astro';
 import FooterBase from '../components/FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
-import { getPillarPage } from '../lib/directus';
 
-const cmsPage = await getPillarPage('phu-huynh');
-const cmsFaqs = cmsPage?.faq_items || null;
+// 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
+// từng đè lên và đưa ra web số đã bị bỏ (học phí 5–8 triệu/tháng, 6 cơ sở, IELTS 6.0–8.0, tỉ lệ đậu 99%).
 
 const structuredData = [
     // Gỡ aggregateRating/review 27-28/08/2026: Google không chấp nhận self-serving review
@@ -80,8 +79,8 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title={cmsPage?.title || "Góc Phụ Huynh Việt Anh – Đồng Hành Cùng Con"}
-  description={cmsPage?.description || "Góc phụ huynh Trường Việt Anh: sổ liên lạc, lịch họp, xe đưa rước, phụ huynh đồng hành. 2 cơ sở chính thức tại TP.HCM."}
+  title="Góc Phụ Huynh Trường Việt Anh: Sổ Liên Lạc, Lịch Họp, Xe"
+  description="Góc phụ huynh Trường Việt Anh: xem điểm và nhận xét trên sổ liên lạc điện tử, 4 buổi họp phụ huynh mỗi năm, xe đưa rước có GPS, bữa ăn bán trú, hội thảo."
   keywords="góc phụ huynh, đồng hành cùng con, sổ liên lạc điện tử, lịch họp phụ huynh, xe đưa rước trường"
   canonical="https://truongvietanh.com/phu-huynh"
   ogImage="https://media.truongvietanh.com/images/extra-giao-vien-va-hoc-sinh-2.webp"
@@ -101,7 +100,7 @@ const structuredData = [
           </nav>
 
           <h1 class="gi-h1">Góc Phụ Huynh Trường Việt Anh</h1>
-          <p class="gi-subtitle">Kênh thông tin dành riêng cho phụ huynh — đồng hành cùng con phát triển toàn diện</p>
+          <p class="gi-subtitle">Góc phụ huynh là nơi tra cứu những việc trong năm học của con tại Trường Việt Anh: sổ liên lạc điện tử cập nhật điểm và nhận xét, 4 buổi họp phụ huynh chính mỗi năm, xe đưa rước có camera và GPS, bữa ăn bán trú, hội thảo nuôi dạy con. Cần hỏi trực tiếp, phụ huynh gọi 0916 961 409 và được phản hồi trong 24 giờ.</p>
           <p class="gi-last-updated">Cập nhật lần cuối: Tháng 4, 2026</p>
 
 
@@ -437,18 +436,6 @@ const structuredData = [
           <p>Tổng hợp những thắc mắc phổ biến nhất mà phụ huynh thường hỏi khi tìm hiểu hoặc đang gửi con tại Trường Việt Anh.</p>
 
           <div class="gi-faq-list">
-            {cmsFaqs ? (
-              cmsFaqs.map((faq, i) => (
-                <details class="gi-faq-item" open={i === 0}>
-                  <summary>{faq.question}</summary>
-                  <div class="gi-faq-answer">
-                    <p set:html={faq.answer} />
-                  </div>
-                </details>
-              ))
-            ) : (
-              <>
-            
             <details class="gi-faq-item" open>
               <summary>Phụ huynh theo dõi kết quả học tập của con bằng cách nào?</summary>
               <div class="gi-faq-answer">
@@ -497,8 +484,6 @@ const structuredData = [
                 <p>Trường có đội ngũ tư vấn tâm lý học đường hỗ trợ cá nhân. Khi con gặp khó khăn, giáo viên chủ nhiệm sẽ <strong>họp riêng 1-1 với phụ huynh</strong> để phân tích nguyên nhân và đề xuất phương án: bổ trợ kiến thức (miễn phí), điều chỉnh lịch ngoại khóa, hoặc kết nối chuyên gia tâm lý. 100% trường hợp được phản hồi trong 48 giờ.</p>
               </div>
             </details>
-              </>
-            )}
           </div>
         </section>
       </article>
@@ -514,7 +499,7 @@ const structuredData = [
 <div class="gi-next-step">
             <p class="gi-next-step-title">Bước Tiếp Theo</p>
             <div class="gi-next-step-links">
-              <a href="/tuyen-sinh" class="ns-tour">Đặt Lịch Tham Quan</a>
+              <a href="/dat-lich-tham-quan" class="ns-tour">Đặt Lịch Tham Quan</a>
               <a href="tel:0916961409" class="ns-phone">📞 0916 961 409</a>
               <a href="https://zalo.me/1678310120468101523" class="ns-zalo">💬 Nhắn Zalo</a>
             </div>

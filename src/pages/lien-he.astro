@@ -3,11 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeaderBase from '../components/HeaderBase.astro';
 import FooterBase from '../components/FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
-import { getPillarPage } from '../lib/directus';
 import { openingHoursSpecification, schoolFacts } from '../data/school-facts';
 
-const cmsPage = await getPillarPage('lien-he');
-const cmsFaqs = cmsPage?.faq_items || null;
+// 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
+// từng đè lên và đưa ra web số đã bị bỏ (học phí 5–8 triệu/tháng, 6 cơ sở, IELTS 6.0–8.0, tỉ lệ đậu 99%).
 
 const structuredData = [
   {
@@ -101,8 +100,8 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title={cmsPage?.title || "Liên Hệ Trường Việt Anh — Hotline, Zalo, Địa Chỉ Các Cơ Sở"}
-  description={cmsPage?.description || "Liên hệ Trường Việt Anh qua Hotline 0916 961 409, Zalo OA, Email. Địa chỉ các cơ sở tại TP.HCM, Tây Ninh, An Giang. Tư vấn cá nhân hóa Lộ trình học tập — Phản hồi trong 24 giờ."}
+  title="Liên Hệ Trường Việt Anh: Hotline 0916 961 409, Zalo, Giờ Mở Cửa"
+  description="Gọi 0916 961 409 hoặc nhắn Zalo OA để hỏi tuyển sinh, học phí, tham quan Trường Việt Anh. Đón khách Thứ 2 – Thứ 7, 07:00–19:00; Chủ Nhật hẹn trước."
   keywords="liên hệ trường việt anh, hotline 0916 961 409, zalo oa vsc, địa chỉ cơ sở, đặt hẹn tham quan trường"
   canonical="https://truongvietanh.com/lien-he"
   ogImage="https://media.truongvietanh.com/images/extra-big-img3-scaled.webp"
@@ -122,8 +121,8 @@ const structuredData = [
           </nav>
 
           <h1 class="gi-h1">Liên Hệ Trường Việt Anh</h1>
-          <p class="gi-subtitle">Tư vấn cá nhân hóa Lộ trình học tập — Phản hồi trong 24 giờ</p>
-          <p class="gi-last-updated">Cập nhật lần cuối: Tháng 4, 2026</p>
+          <p class="gi-subtitle">Cách nhanh nhất để liên hệ Trường Việt Anh là nhắn Zalo OA hoặc gọi hotline <strong>0916 961 409</strong>; trong giờ làm việc, Zalo thường được trả lời sau 15–30 phút. Trường đón khách Thứ 2 – Thứ 7, từ 07:00 đến 19:00; Chủ Nhật vẫn tham quan được nếu hẹn trước. Phụ huynh gửi form trên trang này sẽ được phản hồi trong 24 giờ.</p>
+          <p class="gi-last-updated">Cập nhật lần cuối: Tháng 12, 2026</p>
 
           <div class="gi-trust-badges">
             <div class="gi-badge"><strong>{schoolFacts.campuses}</strong> Cơ sở chính thức</div>
@@ -148,7 +147,7 @@ const structuredData = [
 
     <!-- ====== TOC + CONTENT ====== -->
     <div class="gi-container gi-body">
-      <p class="gi-last-updated">Cập nhật lần cuối: Tháng 4/2026</p>
+      <p class="gi-last-updated">Cập nhật lần cuối: Tháng 12/2026</p>
       <!-- Sticky TOC sidebar -->
       <nav class="gi-toc" aria-label="Mục lục">
         <p class="gi-toc-title">Mục lục</p>
@@ -261,15 +260,15 @@ const structuredData = [
                 </li>
                 <li>
                   <strong>Mầm Non Nhân Lễ:</strong> 22 Đường D2, KDC Long Hậu, Ấp Long Hậu 3, Xã Cần Giuộc, Tây Ninh
-                  — Cơ sở chuyên mầm non. Hotline: <a href="tel:0774588988">0774 588 988</a>
+                  — Cơ sở chuyên mầm non. Hotline: <a href="tel:0902095956">0902 095 956</a>
                 </li>
                 <li>
-                  <strong>Mầm Non Thái Sơn:</strong> Khu dân cư T&amp;T Cần Giuộc, Tây Ninh
-                  — Mầm non với khuôn viên xanh mát, không gian thoáng đãng cho trẻ vận động. Hotline: <a href="tel:0774588988">0774 588 988</a>
+                  <strong>Mầm Non Thái Sơn:</strong> Khu Dân cư Thái Sơn, Long Hậu, Cần Giuộc, Tây Ninh
+                  — Mầm non với khuôn viên xanh mát, không gian thoáng đãng cho trẻ vận động. Hotline: <a href="tel:0902095956">0902 095 956</a>
                 </li>
                 <li>
-                  <strong>Tiểu Học Thái Sơn:</strong> Khu dân cư T&amp;T Cần Giuộc, Tây Ninh
-                  — Cơ sở tiểu học song ngữ, tiếp nối chương trình mầm non tại Tây Ninh. Hotline: <a href="tel:0916961409">0916 961 409</a>
+                  <strong>Tiểu Học Thái Sơn:</strong> Khu Dân cư Thái Sơn, Long Hậu, Cần Giuộc, Tây Ninh
+                  — Cơ sở tiểu học song ngữ, tiếp nối chương trình mầm non tại Tây Ninh. Hotline: <a href="tel:0902095956">0902 095 956</a>
                 </li>
               </ul>
             </div>
@@ -277,12 +276,12 @@ const structuredData = [
               <h3>3. Cơ sở phụ trách vận hành (An Giang)</h3>
               <ul>
                 <li>
-                  <strong>Mầm Non Mekong Xanh:</strong> TP. Rạch Giá, Tỉnh An Giang
-                  — Cơ sở mầm non, môi trường xanh, thoáng mát. Hotline: <a href="tel:0774588988">0774 588 988</a>
+                  <strong>Mầm Non Mekong Xanh:</strong> Lô E7, Khu đô thị Tây Bắc, TP. Rạch Giá, Tỉnh An Giang
+                  — Cơ sở mầm non, môi trường xanh, thoáng mát. Hotline: <a href="tel:0346455455">0346 455 455</a>
                 </li>
                 <li>
-                  <strong>Tiểu Học Mekong Xanh:</strong> TP. Rạch Giá, Tỉnh An Giang
-                  — Cơ sở tiểu học song ngữ, chương trình UK Curriculum. Hotline: <a href="tel:0916961409">0916 961 409</a>
+                  <strong>Tiểu Học Mekong Xanh:</strong> Lô E7, Khu đô thị Tây Bắc, TP. Rạch Giá, Tỉnh An Giang
+                  — Cơ sở tiểu học song ngữ, chương trình UK Curriculum. Hotline: <a href="tel:0346455455">0346 455 455</a>
                 </li>
               </ul>
             </div>
@@ -357,18 +356,6 @@ const structuredData = [
           <img src="https://media.truongvietanh.com/images/giao-vien-30.webp" alt="Đội ngũ tư vấn tuyển sinh Trường Việt Anh" loading="lazy" width="1200" height="auto" style="border-radius:12px;width:100%;height:auto;margin:1.5rem 0" />
 
           <div class="gi-faq-list">
-            {cmsFaqs ? (
-              cmsFaqs.map((faq, i) => (
-                <details class="gi-faq-item" open={i === 0}>
-                  <summary>{faq.question}</summary>
-                  <div class="gi-faq-answer">
-                    <p set:html={faq.answer} />
-                  </div>
-                </details>
-              ))
-            ) : (
-              <>
-            
             <details class="gi-faq-item" open>
               <summary>Liên hệ Trường Việt Anh qua kênh nào nhanh nhất?</summary>
               <div class="gi-faq-answer">
@@ -411,8 +398,6 @@ const structuredData = [
                 <p><strong>Có.</strong> Phòng Tuyển sinh hỗ trợ phụ huynh toàn bộ thủ tục chuyển trường: (1) Tư vấn hồ sơ cần chuẩn bị, (2) Kiểm tra đầu vào để xếp lớp phù hợp, (3) Hỗ trợ liên hệ trường cũ để lấy học bạ. Toàn bộ quy trình mất 5-7 ngày làm việc. Phụ huynh gọi <a href="tel:0916961409"><strong>0916 961 409</strong></a> để bắt đầu.</p>
               </div>
             </details>
-              </>
-            )}
           </div>
         </section>
       </article>
@@ -434,7 +419,7 @@ const structuredData = [
 <div class="gi-next-step">
             <p class="gi-next-step-title">Bước Tiếp Theo</p>
             <div class="gi-next-step-links">
-              <a href="/tuyen-sinh" class="ns-tour">Đặt Lịch Tham Quan</a>
+              <a href="/dat-lich-tham-quan" class="ns-tour">Đặt Lịch Tham Quan</a>
               <a href="tel:0916961409" class="ns-phone">📞 0916 961 409</a>
               <a href="https://zalo.me/1678310120468101523" class="ns-zalo">💬 Nhắn Zalo</a>
             </div>

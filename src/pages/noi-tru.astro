@@ -4,16 +4,20 @@ import HeaderBase from '../components/HeaderBase.astro';
 import FooterBase from '../components/FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
 import { schoolFacts } from '../data/school-facts';
+import { AN_NOI_TRU_12, AN_TRUNG_HOC_TOI, KIT_MAX, KIT_MIN } from '../data/hoc-phi';
 
 // Trang trụ NỘI TRÚ — tạo 31/08/2026. Nội dung theo bản duyệt của anh Dương.
 // Câu hỏi chính: "Có nên cho con học trường nội trú ở TP.HCM không?"
 // KHÔNG thêm aggregateRating/review (self-serving review — rủi ro manual action).
-// CÒN NỢ: mô tả cơ cấu quản sinh, tỷ lệ quản sinh/học sinh, quy trình trực đêm
-// và các mốc giờ sinh hoạt cụ thể — chờ quản sinh VAGV/VABT xác nhận rồi bổ sung.
+// 17/12/2026: phần quản nhiệm, cuối tuần, ban đêm lấy từ Phụ lục Nội trú (QĐ 0909.CEO/2026/QĐ-MAJOR,
+// src/data/ky-luat-tich-cuc/08-phu-luc-noi-tru.html, đang công khai trên web).
+// CÒN NỢ: tỷ lệ quản nhiệm/học sinh, số giường mỗi phòng, tiện nghi và ảnh phòng ở — chờ nhà trường cấp.
 
-const PAGE_TITLE = 'Trường Nội Trú TP.HCM (Lớp 6–12) | Trường Việt Anh';
+const vnd = (n: number) => n.toLocaleString('vi-VN');
+
+const PAGE_TITLE = 'Trường Nội Trú Việt Anh TP.HCM (Lớp 6–12): Lịch Ngày, Chi Phí';
 const PAGE_DESC =
-  'Trường nội trú Việt Anh TP.HCM nhận từ lớp 6 tại Gò Vấp & Bình Tân: kèm homework mỗi tối, nếp sống khỏe, tiền ở 2,5–3,2 triệu/tháng. Xem chi tiết & lịch học.';
+  'Nội trú Trường Việt Anh tại Gò Vấp, Bình Tân cho lớp 6–12: tiền ở 2,5–3,2 triệu/tháng, lịch từng giờ, tự học 19:30–21:30 có người kèm, cách đăng ký tham quan.';
 const PAGE_URL = 'https://truongvietanh.com/noi-tru/';
 const PAGE_IMAGE = 'https://media.truongvietanh.com/images/thuyet-trinh-08.webp';
 
@@ -61,7 +65,7 @@ const structuredData = [
     description: PAGE_DESC,
     inLanguage: 'vi-VN',
     datePublished: '2026-08-31T09:00:00+07:00',
-    dateModified: '2026-12-15T09:00:00+07:00',
+    dateModified: '2026-12-17T09:00:00+07:00',
     mainEntityOfPage: { '@type': 'WebPage', '@id': PAGE_URL },
     image: [PAGE_IMAGE],
     author: {
@@ -143,8 +147,8 @@ const structuredData = [
           </nav>
 
           <h1 class="gi-h1">Trường nội trú tại TP.HCM: con anh chị sẽ sống và học như thế nào ở Việt Anh?</h1>
-          <p class="gi-subtitle">Nhận nội trú từ lớp 6 tại Gò Vấp và Bình Tân. Mỗi tối có giáo viên kèm homework, mỗi tuần con tự nhìn lại việc học bằng nhịp PDR.</p>
-          <p class="gi-last-updated">Cập nhật lần cuối: 15/12/2026</p>
+          <p class="gi-subtitle">Trường Việt Anh nhận nội trú từ lớp 6 đến lớp 12 tại Gò Vấp và Bình Tân, tiền ở 2,5–3,2 triệu đồng/tháng. Con ăn, ở và học trong khuôn viên trường; mỗi tối có giáo viên kèm homework, mỗi tuần con tự nhìn lại việc học bằng nhịp PDR.</p>
+          <p class="gi-last-updated">Cập nhật lần cuối: 17/12/2026</p>
 
           <div class="gi-trust-badges">
             <div class="gi-badge"><strong>Từ lớp 6</strong> nhận nội trú</div>
@@ -181,6 +185,8 @@ const structuredData = [
           <li><a href="#noi-tru-la-gi">Nội trú là gì, khác gì bán trú?</a></li>
           <li><a href="#lop-6">Lớp 6 có quá nhỏ không?</a></li>
           <li><a href="#mot-ngay">Một ngày nội trú diễn ra thế nào?</a></li>
+          <li><a href="#cuoi-tuan">Cuối tuần ở lại trường</a></li>
+          <li><a href="#quan-nhiem">Ai ở cạnh con buổi tối?</a></li>
           <li><a href="#hoc-tot-hon">Nội trú có giúp con học tốt hơn?</a></li>
           <li><a href="#an-toan">An toàn và tâm lý của con</a></li>
           <li><a href="#dien-thoai">Điện thoại &amp; internet quản thế nào?</a></li>
@@ -245,7 +251,8 @@ const structuredData = [
             </table>
           </div>
 
-          <p>Cấp 2 là lúc con tập tự quản việc học và nếp sống; cấp 3 là lúc con cần phương pháp và định hướng cá nhân cho kỳ thi lớn phía trước. Xem chương trình từng cấp tại <a href="/trung-hoc-co-so">THCS Việt Anh</a> và <a href="/trung-hoc-pho-thong">THPT Việt Anh</a>; riêng gia đình ở tỉnh khác muốn cho con vào lớp 10 có thể xem thêm trang <a href="/trung-hoc-pho-thong/">Lớp 10 nội trú</a>.</p>
+          <p>Cấp 2 là lúc con tập tự quản việc học và nếp sống; cấp 3 là lúc con cần phương pháp và định hướng cá nhân cho kỳ thi lớn phía trước. Xem chương trình từng cấp tại <a href="/trung-hoc-co-so">THCS Việt Anh</a> và <a href="/trung-hoc-pho-thong">THPT Việt Anh</a>.</p>
+          <p>Trang này chỉ nói về nội trú ở Trường Việt Anh. Nếu gia đình còn đang so nhiều trường, xem bài <a href="/blog/top-truong-noi-tru-tphcm">so sánh các trường nội trú ở TP.HCM</a>.</p>
         </section>
 
         <!-- Section 1 -->
@@ -353,7 +360,28 @@ const structuredData = [
           <p>Cuối tuần dậy muộn hơn mười lăm phút (06:45) nhưng <strong>vẫn tắt đèn 21:45</strong> — đặt cùng giờ ngày thường để giữ nhịp sinh học, để sáng thứ Hai con không phải khởi động lại từ đầu.</p>
           <p>Khung 21:45–06:30 cho đúng <strong>8 giờ 45 phút ngủ</strong>, nằm trong mức 8–10 giờ mà Học viện Y học Giấc ngủ Hoa Kỳ (Paruthi và cộng sự, 2016) khuyến nghị cho tuổi 13–18.</p>
 
+          <h3 id="cuoi-tuan">Cuối tuần, nếu con ở lại trường</h3>
+          <p>Phần lớn thời gian cuối tuần là tự do, vẫn có khung giờ để con không lệch nhịp:</p>
+          <ul>
+            <li><strong>Buổi sáng (08:00 – 11:30):</strong> sinh hoạt tự do, Anh văn quốc tế, câu lạc bộ tiếng Anh, tự ôn, hoặc ra ngoài trường theo kế hoạch của ký túc xá.</li>
+            <li><strong>Buổi chiều (14:00 – 17:30):</strong> thể thao, hoạt động chung của ký túc xá, hoạt động riêng từng phòng như xem phim, trò chơi.</li>
+            <li><strong>Buổi tối (19:30 – 21:30):</strong> sinh hoạt tự do hoặc tự học; tối Chủ nhật chuẩn bị bài cho tuần mới, có quản nhiệm hướng dẫn.</li>
+          </ul>
+
           <img src="https://media.truongvietanh.com/images/thuyet-trinh-08.webp" alt="Học sinh Trường Việt Anh trong giờ học buổi tối có giáo viên đồng hành" loading="lazy" width="1200" height="675" style="border-radius:12px;width:100%;height:auto;margin:1.5rem 0" />
+        </section>
+
+        <!-- Section 3b: quản nhiệm — nguồn: Phụ lục Nội trú, QĐ 0909.CEO/2026/QĐ-MAJOR -->
+        <section id="quan-nhiem" class="gi-section">
+          <h2>Ai ở cạnh con buổi tối và ban đêm?</h2>
+          <p><strong>Mỗi học sinh nội trú có một quản nhiệm cố định: biết tên, quê, hoàn cảnh của con và hỏi thăm con ít nhất một câu riêng mỗi ngày.</strong> Những việc dưới đây là quy định đã ban hành, đọc nguyên văn ở <a href="/chuong-trinh/ky-luat-tich-cuc/08-phu-luc-noi-tru">Phụ lục Nội trú</a>:</p>
+          <ul>
+            <li><strong>Ba tuần đầu:</strong> quản nhiệm hỏi thăm mỗi tối, con có lịch gọi gia đình và được ghép một bạn đồng hành. Nhớ nhà kéo dài quá ba tuần, hoặc con bỏ ăn, bỏ ngủ, trường báo gia đình và bộ phận hỗ trợ học sinh.</li>
+            <li><strong>Con ốm trong đêm:</strong> đưa đến y tế cơ sở hoặc bệnh viện gần nhất, gọi gia đình và ghi sổ.</li>
+            <li><strong>Việc phải báo ngay cho lãnh đạo cơ sở, bất kể giờ nào:</strong> học sinh ra khỏi ký túc xá không phép, ốm nặng, tai nạn, người lạ trong khu ở, cháy, mất điện kéo dài.</li>
+            <li><strong>Mỗi tối thứ Năm:</strong> cả phòng họp 10 phút để gỡ một vấn đề chung.</li>
+            <li><strong>Mỗi thứ Sáu:</strong> gia đình nhận ba dòng về tuần của con, gồm một điều tốt, một điều đang tập và một việc cần gia đình.</li>
+          </ul>
         </section>
 
         <!-- Section 4 -->
@@ -432,9 +460,19 @@ const structuredData = [
                   <td>Bữa ăn theo 5 nguyên tắc sống khỏe</td>
                 </tr>
                 <tr>
+                  <td><strong>Gói ăn cả năm</strong></td>
+                  <td>{vnd(AN_TRUNG_HOC_TOI)}đ/năm (khối 6–11, có ăn tối)<br />{vnd(AN_NOI_TRU_12)}đ/năm (lớp 12, nội trú toàn phần)</td>
+                  <td>Tính riêng, không nằm trong tiền ở. Ngày con nghỉ không tính tiền ăn</td>
+                </tr>
+                <tr>
+                  <td><strong>Balo &amp; bộ kit</strong></td>
+                  <td>{vnd(KIT_MIN)}đ – {vnd(KIT_MAX)}đ</td>
+                  <td>Đóng một lần đầu năm, mức cụ thể tùy bán trú hay nội trú</td>
+                </tr>
+                <tr>
                   <td><strong>Học phí văn hóa</strong></td>
                   <td>Theo khối lớp — xem <a href="/hoc-phi">bảng học phí</a></td>
-                  <td>Như học sinh bán trú, không phụ thu riêng cho nội trú ngoài các khoản trên</td>
+                  <td>Bằng học sinh bán trú cùng khối</td>
                 </tr>
               </tbody>
             </table>
@@ -493,7 +531,7 @@ const structuredData = [
         <!-- Author box -->
         <aside class="nt-author">
           <p><strong>Nguyễn Mạnh Dương</strong> — Nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18&nbsp;tuổi.</p>
-          <p class="gi-last-updated">Cập nhật lần cuối: 15/12/2026</p>
+          <p class="gi-last-updated">Cập nhật lần cuối: 17/12/2026</p>
         </aside>
 
         <!-- References -->

@@ -33,7 +33,7 @@ const canonical = `https://truongvietanh.com${bai.path}`;
 // JPG chứ không WebP: Zalo không dựng được preview từ WebP. Vẽ bằng Pillow, 1200×630.
 const ogImage = 'https://truongvietanh.com/og-ky-luat-tich-cuc.jpg';
 const tieuDeDayDu = `Bài ${bai.so} — ${bai.tieuDe}`;
-const title = `${bai.tieuDe} — Kỷ luật tích cực Việt Anh (Bài ${bai.so})`;
+const title = bai.tieuDeSeo || `${bai.tieuDe} — Kỷ luật tích cực Việt Anh (Bài ${bai.so})`;
 
 // Bọc mọi <table> vào khung cuộn ngang để bảng 7 cột không phá layout trên điện thoại.
 const body = html
@@ -99,7 +99,7 @@ const structuredData = {
 
 <BaseLayout
   title={title}
-  description={bai.moTa}
+  description={bai.moTaSeo || bai.moTa}
   keywords="kỷ luật tích cực, Trường Việt Anh, Thông tư 19/2025, hành vi học sinh, không hình phạt thể chất, quy trình 6 bước, lằn ranh đỏ"
   canonical={canonical}
   ogImage={ogImage}
@@ -125,9 +125,9 @@ const structuredData = {
           </nav>
           <p class="kltc-kicker">Kỷ luật tích cực Việt Anh · Bài {bai.so}/08</p>
           <h1 class="gi-h1">{bai.tieuDe}</h1>
-          <p class="gi-subtitle">
+          <div class="gi-subtitle">
             Tài liệu {bai.so} · Bản 1.0 · Ban hành kèm {KLTC_QUYET_DINH} ngày {KLTC_NGAY_BAN_HANH_VN}
-          </p>
+          </div>
           {lead && <p class="kltc-lead">{lead}</p>}
           <div class="gi-trust-badges">
             <div class="gi-badge"><strong>Từ 9/9/2026</strong> Bỏ hình phạt thể chất</div>

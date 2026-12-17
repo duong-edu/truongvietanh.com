@@ -4,10 +4,9 @@ import { schoolFacts } from '../data/school-facts';
 import HeaderBase from '../components/HeaderBase.astro';
 import FooterBase from '../components/FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
-import { getPillarPage } from '../lib/directus';
 
-const cmsPage = await getPillarPage('triet-ly-giao-duc');
-const cmsFaqs = cmsPage?.faq_items || null;
+// 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
+// từng đè lên và đưa ra web số đã bị bỏ (học phí 5–8 triệu/tháng, 6 cơ sở, IELTS 6.0–8.0, tỉ lệ đậu 99%).
 
 const structuredData = [
     // Gỡ aggregateRating/review 27-28/08/2026: Google không chấp nhận self-serving review
@@ -86,8 +85,8 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title={cmsPage?.title || "Triết Lý Giáo Dục Việt Anh – Phát Triển Toàn Diện"}
-  description={cmsPage?.description || "Triết lý giáo dục Việt Anh: 16 kỹ năng WEF, Leader in Me, song ngữ chuẩn IELTS, hệ thống PDR. Đào tạo công dân toàn cầu từ 2011."}
+  title="Triết Lý Giáo Dục Việt Anh – Phát Triển Toàn Diện"
+  description="Triết lý giáo dục Việt Anh: 4 trụ cột Tri thức, Kỹ năng, Phẩm chất, Thể chất; 16 kỹ năng thế kỷ 21, 5 giá trị cốt lõi, nhịp học Plan – Do – Review."
   canonical="https://truongvietanh.com/triet-ly-giao-duc"
   ogImage="https://media.truongvietanh.com/images/extra-20230311-DSC08552-scaled.webp"
   structuredData={structuredData}
@@ -108,7 +107,7 @@ const structuredData = [
           </nav>
 
           <h1 class="gi-h1">Triết Lý Giáo Dục Trường Việt Anh: Phát Triển Toàn Diện Con Người</h1>
-          <p class="gi-subtitle">Dạy con trở thành công dân toàn cầu — Sống hạnh phúc, thành công bền vững</p>
+          <p class="gi-subtitle">Triết lý giáo dục của Trường Việt Anh là phát triển toàn diện con người trên 4 trụ cột: Tri thức, Kỹ năng, Phẩm chất và Thể chất. Từ mầm non đến lớp 12, học sinh học theo nhịp Plan – Do – Review (lên kế hoạch, thực hiện, nhìn lại), rèn 16 kỹ năng thế kỷ 21 và 5 giá trị cốt lõi. Đích đến là sống hạnh phúc và thành công bền vững, không chỉ là điểm số.</p>
           <p class="gi-last-updated">Cập nhật lần cuối: Tháng 4, 2026</p>
 
 
@@ -498,18 +497,6 @@ const structuredData = [
           <p>Tổng hợp những câu hỏi phụ huynh hay thắc mắc khi tìm hiểu về triết lý và phương pháp giáo dục tại Trường Việt Anh.</p>
 
           <div class="gi-faq-list">
-            {cmsFaqs ? (
-              cmsFaqs.map((faq, i) => (
-                <details class="gi-faq-item" open={i === 0}>
-                  <summary>{faq.question}</summary>
-                  <div class="gi-faq-answer">
-                    <p set:html={faq.answer} />
-                  </div>
-                </details>
-              ))
-            ) : (
-              <>
-            
             <details class="gi-faq-item" open>
               <summary>Triết lý giáo dục toàn diện cụ thể là gì?</summary>
               <div class="gi-faq-answer">
@@ -564,8 +551,6 @@ const structuredData = [
                 <p>Trường Việt Anh coi phụ huynh là <strong>đối tác giáo dục</strong>. Mỗi học kỳ, phụ huynh tham gia: họp phụ huynh 1-1 với giáo viên chủ nhiệm, workshop nuôi dạy con (Leader in Me cho phụ huynh), Open Day tham quan lớp, và nhận báo cáo học tập chi tiết hàng tháng. Trường cũng có Hội Phụ Huynh hoạt động tích cực, cùng tổ chức sự kiện và đóng góp ý kiến cải tiến.</p>
               </div>
             </details>
-              </>
-            )}
           </div>
         </section>
       </article>
@@ -582,7 +567,7 @@ const structuredData = [
 <div class="gi-next-step">
             <p class="gi-next-step-title">Bước Tiếp Theo</p>
             <div class="gi-next-step-links">
-              <a href="/tuyen-sinh" class="ns-tour">Đặt Lịch Tham Quan</a>
+              <a href="/dat-lich-tham-quan" class="ns-tour">Đặt Lịch Tham Quan</a>
               <a href="tel:0916961409" class="ns-phone">📞 0916 961 409</a>
               <a href="https://zalo.me/1678310120468101523" class="ns-zalo">💬 Nhắn Zalo</a>
             </div>
