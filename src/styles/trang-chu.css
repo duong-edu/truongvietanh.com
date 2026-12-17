@@ -195,7 +195,7 @@ html body .zalo-float.zalo-float { animation: none; }
 
 /* Khối "Dạy con làm chủ AI": nền trắng tách khỏi đầu trang xanh, chữ xanh đậm; cam kết 4 tuần là dải vàng riêng */
 html .site-shell--home.site-shell--home.site-shell--home .hero-more__head h2 { color: #26275D; }
-html .site-shell--home.site-shell--home.site-shell--home .hero-more__head h2 em { color: inherit; text-decoration: underline; text-decoration-color: #f9dd0e; text-decoration-thickness: 0.14em; text-underline-offset: 0.18em; text-decoration-skip-ink: none; }
+html .site-shell--home.site-shell--home.site-shell--home .hero-more__head h2 em { color: inherit; text-decoration: none; }
 html .site-shell--home.site-shell--home.site-shell--home .hero-more__head p { color: #4a4f6b; }
 html .site-shell--home.site-shell--home.site-shell--home .hero-pillars :is(strong, h3) { color: #26275D; }
 html .site-shell--home.site-shell--home.site-shell--home .hero-pillars p { color: #4a4f6b; }
