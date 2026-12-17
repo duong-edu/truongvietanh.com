@@ -13,7 +13,7 @@ const sizes = '(max-width: 600px) 170vw, 100vw';
 const slides = [
   { num: '01', title: 'Tiếp thu tinh hoa thế giới, nhưng triển khai phù hợp với Việt Nam', lead: 'Trường Việt Anh học hỏi từ thế giới, không phải "bắt chước".', text: 'Chúng ta chọn cái tiến bộ nhất của thế giới, rồi biến nó thành trải nghiệm học tập thực sự vận hành được với học sinh Việt Nam và gia đình Việt Nam.', img: '1-giao-luu-singapore', alt: 'Học sinh Trường Việt Anh trò chuyện cùng học sinh Singapore trong buổi giao lưu', pos: '50% 80%', posM: '30% 50%' },
   { num: '02', title: 'Chất lượng cao nhưng không xây trên logic xa xỉ', lead: 'Giáo dục tốt không nên là đặc quyền của nhà giàu.', text: 'Chúng ta xây dựng nền giáo dục chất lượng, nhưng chỉ có giá trị nếu vẫn trong tầm với của những gia đình trung lưu có trách nhiệm.', img: '2-ban-go', alt: 'Ba học sinh tiểu học Trường Việt Anh làm đồ thủ công quanh bàn gỗ', pos: '50% 80%', posM: '52% 50%' },
-  { num: '03', title: 'Không hy sinh tuổi thơ để đổi lấy thành tích', lead: 'Trẻ em xứng đáng có được niềm vui học tập, sự an toàn cảm xúc, và động lực phát triển bền vững.', text: 'Chúng ta không để đứa trẻ nào phải trả giá bằng sự mệt mỏi để có kết quả.', img: '3-bat-ca', alt: 'Học sinh Trường Việt Anh cười tươi khoe rổ cá vừa bắt ở nông trại', pos: '50% 70%', posM: '18% 50%' },
+  { num: '03', title: 'Không hy sinh tuổi thơ để đổi lấy thành tích', lead: 'Trẻ em xứng đáng có được niềm vui học tập, sự an toàn cảm xúc, và động lực phát triển bền vững.', text: 'Chúng ta không để đứa trẻ nào phải trả giá bằng sự mệt mỏi để có kết quả.', video: 'tuoi-tho', img: '', alt: 'Học sinh Trường Việt Anh đeo kính tập bơi, chạy đùa dưới vòi nước và chơi phao ở hồ', pos: '50% 50%', posM: '50% 50%' },
   { num: '04', title: 'Học là để dùng được, sống được, phát triển được', lead: 'Thực dụng là chỉ học cái có giá trị thật, rèn cái dùng được thật, phát triển cái giúp trẻ sống tốt thật.', text: 'Năng lực học tập không chỉ thể hiện trên bài thi, mà phải có thể chuyển hóa thành kết quả dài hạn.', img: '4-steame', alt: 'Học sinh Trường Việt Anh tự tay trang trí sản phẩm trong tiết STEAME', pos: '50% 100%', posM: '38% 50%' },
   { num: '05', title: 'Tạo ra những lãnh đạo tự thân, không phải đi theo một con đường duy nhất', lead: 'Chúng ta không tạo ra những sản phẩm đồng bộ.', text: 'Chúng ta phát triển những nhà lãnh đạo tự thân đủ tự tin, đủ phẩm chất, đủ năng lực để quyết định những ngã rẽ riêng, kiến tạo cuộc đời và sống hạnh phúc, vinh quang theo cách của riêng mình.', img: '5-hung-bien', alt: 'Hai học sinh Trường Việt Anh dẫn chương trình cuộc thi hùng biện tiếng Anh', pos: '50% 90%', posM: '25% 50%' },
 ];
@@ -23,8 +23,21 @@ const slides = [
     <div class="album__view" tabindex="0" role="group" aria-label="Năm nguyên tắc, lướt ngang để xem">
       <div class="album__track">
         {slides.map((s) => (
-          <article class="film" style={'--pos:' + s.pos + ';--pos-m:' + s.posM}>
-            <img src={file(s.img, 1920)} srcset={set(s.img)} sizes={sizes} alt={s.alt} width="2560" height="1707" loading="lazy" decoding="async" draggable="false" />
+          <article class:list={['film', s.video && 'film--video']} style={'--pos:' + s.pos + ';--pos-m:' + s.posM}>
+            {s.video ? (
+              <Fragment>
+                <picture>
+                  <source media="(max-width: 600px)" srcset={`/videos/${s.video}-dung.webp`} width="720" height="768" />
+                  <img src={`/videos/${s.video}-rong.webp`} alt={s.alt} width="1600" height="666" loading="lazy" decoding="async" draggable="false" />
+                </picture>
+                <video data-video={s.video} muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+                <button type="button" class="film__pause" aria-label="Tạm dừng video" hidden>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="film__ii" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /><path class="film__go" d="M8 5l11 7-11 7z" /></svg>
+                </button>
+              </Fragment>
+            ) : (
+              <img src={file(s.img, 1920)} srcset={set(s.img)} sizes={sizes} alt={s.alt} width="2560" height="1707" loading="lazy" decoding="async" draggable="false" />
+            )}
             <div class="film__text">
               <h3><span class="film__num">{s.num}</span>{s.title}</h3>
               <div>
@@ -152,6 +165,7 @@ const slides = [
 
     /* 4 giây không ai chạm thì tự sang ảnh sau; tới ảnh cuối thì dừng, không kéo khách quay lại đầu */
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const clip = track.querySelector<HTMLVideoElement>('video[data-video]');
     let timer = 0;
     const watching = () => {
       const r = album.getBoundingClientRect();
@@ -161,7 +175,7 @@ const slides = [
     };
     function rest() {
       clearTimeout(timer);
-      if (!calm.matches) timer = window.setTimeout(advance, 4000);
+      if (!calm.matches) timer = window.setTimeout(advance, clip && !clip.paused && track!.children[shown]?.contains(clip) ? 8400 : 4000); // video dài 8 giây, chờ chiếu trọn một vòng
     }
     function advance() {
       if (document.hidden || shown >= last || !watching()) return; // lần cuộn hay chạm kế tiếp sẽ hẹn giờ lại
@@ -196,7 +210,7 @@ const slides = [
     }, { passive: false });
     let pressed = 0;
     view.addEventListener('pointerdown', (e) => {
-      if (wide.matches && e.pointerType === 'mouse' && e.button === 0 && !(e.target as HTMLElement).closest('a')) { x = e.clientX; pressed = e.timeStamp; }
+      if (wide.matches && e.pointerType === 'mouse' && e.button === 0 && !(e.target as HTMLElement).closest('a, button')) { x = e.clientX; pressed = e.timeStamp; }
     });
     window.addEventListener('pointerup', (e) => {
       if (x === null) return;
@@ -209,6 +223,37 @@ const slides = [
       view.scrollLeft = 0;
       if (shown !== last) go(last);
     });
+
+    /* Video: chỉ tải khi khách đã vào album, chỉ chạy khi đang hiện trên màn hình. Khách tiết kiệm dữ liệu hoặc tắt hiệu ứng thì xem ảnh tĩnh */
+    const thrifty = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (clip && !calm.matches && !thrifty) {
+      const pause = track.querySelector<HTMLButtonElement>('.film__pause')!;
+      let stopped = false; // khách tự bấm dừng
+      let seen = false;
+      const sync = () => {
+        if (seen && !stopped && !document.hidden) clip.play().catch(() => {});
+        else clip.pause();
+      };
+      clip.addEventListener('playing', () => { clip.classList.add('is-on'); pause.hidden = false; }, { once: true });
+      clip.addEventListener('play', rest); // mỗi lần bắt đầu chạy thì tính lại giờ; lặp vòng không bắn sự kiện này
+      pause.addEventListener('click', () => {
+        stopped = !stopped;
+        pause.classList.toggle('is-stopped', stopped);
+        pause.setAttribute('aria-label', stopped ? 'Chạy video' : 'Tạm dừng video');
+        sync();
+      });
+      document.addEventListener('visibilitychange', sync);
+      new IntersectionObserver(async (seenAlbum, io) => {
+        if (!seenAlbum.some((s) => s.isIntersecting)) return;
+        io.disconnect();
+        const base = '/videos/' + clip.dataset.video + (matchMedia('(max-width: 600px)').matches ? '-dung' : '-rong');
+        /* Bản .webm nhẹ hơn khoảng 30%, chỉ dùng khi máy có phần cứng giải nén; còn lại dùng .mp4 */
+        const light = await navigator.mediaCapabilities?.decodingInfo({ type: 'file', video: { contentType: 'video/webm; codecs="av01.0.08M.10"', width: 1600, height: 666, bitrate: 1500000, framerate: 24 } }).catch(() => null);
+        clip.preload = 'auto';
+        clip.src = base + (light?.supported && light.powerEfficient ? '.webm' : '.mp4');
+        new IntersectionObserver(([s]) => { seen = s.intersectionRatio >= 0.5; sync(); }, { threshold: [0, 0.5] }).observe(clip);
+      }).observe(album);
+    }
 
     /* Tải và giải nén ảnh trước khi tới khối, để lúc lướt không khựng */
     new IntersectionObserver((seen, io) => {
@@ -229,6 +274,17 @@ const slides = [
 
   .film { position: relative; flex: 0 0 calc(100% / 6); height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; }
   .film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); user-select: none; }
+  .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s; }
+  .film video.is-on { opacity: 1; }
+  /* Khung phim rộng nằm ở phần trên, mặt các bé không bị chữ che, mép dưới tan vào nền */
+  .film--video { background: var(--ink); }
+  .film--video :is(img, video) { height: 78%; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+  .film__pause { position: absolute; z-index: 2; right: 1.5rem; top: 1.5rem; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(16, 17, 47, 0.55); color: #ffffff; cursor: pointer; }
+  .film__pause[hidden] { display: none; }
+  .film__pause:hover { background: var(--ink); }
+  .film__pause:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  .film__go, .film__pause.is-stopped .film__ii { display: none; }
+  .film__pause.is-stopped .film__go { display: block; }
   .film::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(to top, rgba(16, 17, 47, 0.96) 24%, rgba(16, 17, 47, 0.8) 56%, rgba(16, 17, 47, 0)); }
   .film__text { position: absolute; z-index: 1; left: max(4rem, calc((100% - 1200px) / 2)); right: max(4rem, calc((100% - 1200px) / 2)); bottom: 11.25rem; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 4rem; align-items: end; color: #ffffff; }
   .film .film__text h3 { margin: 0; color: #ffffff; font-size: clamp(2rem, 3.5vw, 3.4rem); font-weight: 400 !important; line-height: 1.2; letter-spacing: -0.025em; text-wrap: balance; }
@@ -264,7 +320,8 @@ const slides = [
 
   @media (max-width: 1024px) {
     .film { background: var(--ink); }
-    .film img { height: 64%; object-position: var(--pos-m); }
+    .film :is(img, video) { height: 64%; object-position: var(--pos-m); }
+    .film__pause { right: 0.75rem; top: 0.75rem; width: 44px; height: 44px; }
     .film::after { inset: 24% 0 0; background: linear-gradient(to top, var(--ink) 48%, rgba(16, 17, 47, 0)); }
     .film__text { left: 1.25rem; right: 1.25rem; bottom: 4.5rem; display: block; }
     .film .film__text h3 { margin-bottom: 0.75rem; font-size: clamp(1.5rem, 6.4vw, 2.5rem); }

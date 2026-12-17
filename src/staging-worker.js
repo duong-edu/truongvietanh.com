@@ -64,8 +64,21 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
-function injectTelemetryScript(response) {
+// Khách đã bấm Từ chối ở bảng cookie: gỡ mọi mã đo lường, kể cả ở các trang tự nhúng GTM riêng.
+const REFUSED_GUARD = '<script>(function(w){w.__vaTrack=1;var p=HTMLScriptElement.prototype,o=Object.getOwnPropertyDescriptor(p,"src");Object.defineProperty(p,"src",{configurable:true,enumerable:true,get:o.get,set:function(v){if(!/googletagmanager\\.com/.test(v))o.set.call(this,v)}})})(window)</script>';
+function stripTracking(response) {
+  const out = new HTMLRewriter()
+    .on('head', { element(el) { el.prepend(REFUSED_GUARD, { html: true }); } })
+    .on('script[src*="googletagmanager.com"], script[src*="/js/va-track"]', { element(el) { el.remove(); } })
+    .transform(response);
+  const headers = new Headers(out.headers);
+  headers.set('Cache-Control', 'private, no-store');
+  return new Response(out.body, { status: out.status, headers });
+}
+
+function injectTelemetryScript(response, request) {
   if (response.status !== 200 || typeof HTMLRewriter !== 'function') return response;
+  if (/(?:^|;\s*)va_cookie=no/.test(request.headers.get('Cookie') || '')) return stripTracking(response);
   let hasTracker = false;
   return new HTMLRewriter()
     .on('script[src*="/js/va-track"]', {
@@ -105,7 +118,7 @@ export default {
       const aeoBlogResp = await handleAeoBlogRequest(request, env, url);
       if (aeoBlogResp) {
         return aeoBlogResp.status === 200 && request.method === 'GET'
-          ? injectTelemetryScript(aeoBlogResp)
+          ? injectTelemetryScript(aeoBlogResp, request)
           : aeoBlogResp;
       }
     }
@@ -140,7 +153,7 @@ export default {
         const h = new Headers(assetResp.headers);
         h.set('cache-control', 'public, max-age=0, must-revalidate');
         h.set('Strict-Transport-Security', 'max-age=31536000');
-        return injectTelemetryScript(new Response(assetResp.body, { status: 200, headers: h }));
+        return injectTelemetryScript(new Response(assetResp.body, { status: 200, headers: h }), request);
       }
     }
 
@@ -535,11 +548,11 @@ export default {
       return handleR2Media(request, env, url);
     }
 
-    // Audio tĩnh trong public/ (vd /am-nhac/*.mp3): Workers Assets KHÔNG tự trả 206
+    // Audio, video tĩnh trong public/ (vd /am-nhac/*.mp3, /videos/*.mp4): Workers Assets KHÔNG tự trả 206
     // (đã kiểm 11/09/2026 — ASSETS.fetch trả 200 nguyên file dù request có Range),
     // mà Safari/iPhone bắt buộc phải có Range mới phát được và thanh tua mới chạy.
     // Tự cắt byte theo Range tại đây.
-    if (request.method === 'GET' && /\.(mp3|m4a|wav|ogg)$/i.test(url.pathname)) {
+    if (request.method === 'GET' && /\.(mp3|m4a|wav|ogg|mp4|webm)$/i.test(url.pathname)) {
       return handleAssetAudioRange(request, env);
     }
 
@@ -563,7 +576,7 @@ export default {
       if (request.method === 'GET' && (url.pathname === '/blog' || url.pathname === '/blog/')) {
         htmlResp = await injectAeoCardsIntoBlogIndex(htmlResp, env);
       }
-      return injectTelemetryScript(htmlResp);
+      return injectTelemetryScript(htmlResp, request);
     }
     return response;
   },

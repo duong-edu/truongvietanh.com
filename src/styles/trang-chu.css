@@ -73,7 +73,6 @@ html .site-shell--home.site-shell--home.site-shell--home .testi-card__body { pad
 /* ---------- Chương trình ---------- */
 html .site-shell--home.site-shell--home.site-shell--home #san-pham { background: #f2f3f9; }
 html .site-shell--home.site-shell--home.site-shell--home .other-programs { background: none; border: 0; justify-content: center; }
-html .site-shell--home.site-shell--home.site-shell--home .program-card { background: #ffffff; border: 0; box-shadow: none; }
 
 /* ---------- Form nhận tài liệu: dải navy ---------- */
 html .site-shell--home.site-shell--home.site-shell--home .page-flow > .brochure-cta { background: #26275D; }
@@ -157,8 +156,6 @@ html .site-shell--home.site-shell--home.site-shell--home .faq-question { padding
   html .site-shell--home.site-shell--home.site-shell--home .trust-logo-item { width: auto; padding: 0.6rem 0.9rem; }
   html .site-shell--home.site-shell--home.site-shell--home .other-programs { flex-direction: column; }
   html .site-shell--home.site-shell--home.site-shell--home .other-programs__links { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.5rem; width: 100%; }
-  html .site-shell--home.site-shell--home.site-shell--home .program-grid--campuses { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
-  html .site-shell--home.site-shell--home.site-shell--home .program-grid--campuses .program-card { padding-top: 0.75rem; padding-bottom: 0.75rem; }
   .wp-hero--split .hero-stats :is(span, a) { text-wrap: balance; }
 }
 
@@ -182,7 +179,6 @@ html .site-shell--home.site-shell--home.site-shell--home .stat-tile span { text-
   html .site-shell--home.site-shell--home.site-shell--home .other-programs { padding: 0; gap: 0.5rem; }
   html .site-shell--home.site-shell--home.site-shell--home .other-programs__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html .site-shell--home.site-shell--home.site-shell--home a.other-prog-link { justify-content: center; padding-left: 0.5rem; padding-right: 0.5rem; }
-  html .site-shell--home.site-shell--home.site-shell--home .program-card__label { font-size: 0.95rem; text-wrap: wrap; }
   html .site-shell--home.site-shell--home.site-shell--home .closing-cta__text h2 { text-align: left; }
 }
 html .site-shell--home.site-shell--home.site-shell--home .faq-item { padding-left: 0; padding-right: 0; }

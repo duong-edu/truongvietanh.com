@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { getSiteSettings } from '../lib/directus';
 import { GOOGLE_SITE_VERIFICATION } from '../data/school-facts';
+import CookieNotice from '../components/CookieNotice.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
 import { stripUrlPiiScript } from '../lib/strip-url-pii';
 import { gtmHeadScript, vaUtmInlineJs } from '../lib/gtm-loader';
@@ -229,6 +230,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </a>
       <a href="/tuyen-sinh" class="mobile-sticky-cta__register">Đăng ký tư vấn</a>
     </div>
+
+    <CookieNotice />
 
     <!-- Scroll animations + FAQ smooth + Animated counter -->
     <script src="/js/va-base.min.js?v=1" defer></script>

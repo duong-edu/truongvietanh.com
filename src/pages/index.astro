@@ -5,6 +5,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import '../styles/trang-chu.css';
 import { defaultSiteUrl } from '../lib/site-content';
 import { homeFaq, plainAnswer } from '../data/home-faq';
+import { coSoBanDo } from '../data/co-so-ban-do';
 import { getTestimonials } from '../lib/directus';
 
 import HeroSection from '../components/homepage/HeroSection.astro';
@@ -15,6 +16,7 @@ import PrinciplesAlbum from '../components/homepage/PrinciplesAlbum.astro';
 import OutcomesSection from '../components/homepage/OutcomesSection.astro';
 import TestimonialsSection from '../components/homepage/TestimonialsSection.astro';
 import ProgramsSection from '../components/homepage/ProgramsSection.astro';
+import CampusMap from '../components/homepage/CampusMap.astro';
 import BrochureFormSection from '../components/homepage/BrochureFormSection.astro';
 import FAQSectionHome from '../components/homepage/FAQSectionHome.astro';
 import CommitmentSection from '../components/homepage/CommitmentSection.astro';
@@ -54,6 +56,7 @@ const structuredData = [
       { '@type': 'PostalAddress', streetAddress: '160/72 Phan Huy Ích, Phường An Hội Tây', addressLocality: 'Quận Gò Vấp', addressRegion: 'TP.HCM', addressCountry: 'VN' },
       { '@type': 'PostalAddress', streetAddress: 'Số 7, Đường 38A', addressLocality: 'Phường Tân Tạo', addressRegion: 'TP.HCM', addressCountry: 'VN' },
     ],
+    location: coSoBanDo.filter((c) => c.nhom === 'Cơ sở chính thức').map((c) => ({ '@type': 'Place', name: c.ten, address: c.diaChi, url: 'https://truongvietanh.com' + c.href, geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lng } })),
     sameAs: ['https://www.facebook.com/truongvietanhhcm', 'https://www.youtube.com/@truongvietanh', 'https://www.instagram.com/truongvietanh', 'https://zalo.me/0916961409'],
     numberOfEmployees: { '@type': 'QuantitativeValue', value: 500 },
     contactPoint: { '@type': 'ContactPoint', telephone: '+84916961409', contactType: 'customer service', areaServed: 'VN', availableLanguage: ['vi', 'en'] },
@@ -77,15 +80,6 @@ const structuredData = [
     '@type': 'FAQPage',
     mainEntity: homeFaq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: plainAnswer(item.a) } })),
   },
-];
-
-const campusLinks = [
-  { label: 'Trường Mầm non Việt Anh Gò Vấp - HCM', href: '/co-so/mam-non-go-vap' },
-  { label: 'Trường Liên Cấp Việt Anh Gò Vấp - HCM', href: '/co-so/lien-cap-go-vap' },
-  { label: 'Trường Liên Cấp Việt Anh Bình Tân - HCM', href: '/co-so/lien-cap-binh-tan' },
-  { label: 'Trường Mầm non Nhân Lễ - Tây Ninh', href: '/co-so/mam-non-nhan-le' },
-  { label: 'Trường Mầm non và Tiểu học Thái Sơn - Tây Ninh', href: '/co-so/thai-son' },
-  { label: 'Trường Mầm non và Tiểu học Mekong Xanh - TP Rạch Giá - An Giang', href: '/co-so/mekong-xanh' },
 ];
 
 // Section này thiết kế cho VIDEO clip phụ huynh — chỉ dùng dữ liệu CMS khi
@@ -148,7 +142,8 @@ const testimonials = cmsVideoTestimonials.length > 0
         <PrinciplesAlbum />
         <OutcomesSection />
         <TestimonialsSection testimonials={testimonials} />
-        <ProgramsSection campusLinks={campusLinks} />
+        <ProgramsSection />
+        <CampusMap />
         <BrochureFormSection />
         <FAQSectionHome />
         <CommitmentSection />
