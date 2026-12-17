@@ -24,6 +24,9 @@ export interface BaiKLTC {
   tieuDeNgan: string;
   /** Một câu mô tả — hiện dưới mục lục và làm meta description. */
   moTa: string;
+  /** <title> và meta description riêng cho máy tìm kiếm; bỏ trống thì ghép từ tieuDe và moTa. */
+  tieuDeSeo?: string;
+  moTaSeo?: string;
   /** File Word gốc trong public/downloads/kltc/. */
   docx: string;
 }
@@ -37,6 +40,9 @@ export const baiKLTC: BaiKLTC[] = [
     tieuDeNgan: 'Quy định hỗ trợ hành vi tích cực',
     moTa:
       'Văn bản gốc 17 điều: mục đích, năm niềm tin, mười nguyên tắc, năm câu hỏi vàng, 5 Nội quy, quy trình 6 bước, ba tầng hỗ trợ, biện pháp theo Thông tư 19, quyền của học sinh và gia đình.',
+    tieuDeSeo: 'Kỷ Luật Tích Cực Ở Trường Học: Quy Định 17 Điều Của Việt Anh',
+    moTaSeo:
+      'Kỷ luật tích cực là dạy hành vi mong đợi trước, khắc phục khi sai, đồng hành khi lặp lại. Đọc đủ 17 điều, quy trình 6 bước, 4 biện pháp theo Thông tư 19.',
     docx: 'TL01_Quy_dinh_ho_tro_hanh_vi_tich_cuc_v1.0.docx',
   },
   {
@@ -106,6 +112,9 @@ export const baiKLTC: BaiKLTC[] = [
     tieuDe: 'Phụ lục Nội trú',
     tieuDeNgan: 'Phụ lục Nội trú',
     moTa: 'Kỷ luật tích cực trong ký túc xá Việt Anh Gò Vấp và Việt Anh Bình Tân.',
+    tieuDeSeo: 'Nội Quy Ký Túc Xá Trường Việt Anh: Giờ Giấc, Quản Nhiệm',
+    moTaSeo:
+      'Phụ lục nội trú của Trường Việt Anh (Gò Vấp, Bình Tân): lịch ngày thường và cuối tuần, vai trò quản nhiệm, giờ dùng điện thoại, việc gì phải gọi ngay trong đêm.',
     docx: 'TL08_Phu_luc_noi_tru_v1.0.docx',
   },
 ];

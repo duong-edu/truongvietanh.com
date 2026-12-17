@@ -30,7 +30,16 @@ import FooterBase from '../components/FooterBase.astro';
 import FaqAccordion from '../components/FaqAccordion.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
 import { openingHours } from '../data/school-facts';
-import { HOC_PHI, AN_TIEU_HOC } from '../data/hoc-phi';
+import {
+  AN_NOI_TRU_12,
+  AN_TIEU_HOC,
+  AN_TRUNG_HOC_TOI,
+  HOC_PHI,
+  KIT_MAX,
+  KIT_MIN,
+  NOI_TRU_BINH_TAN,
+  NOI_TRU_GO_VAP,
+} from '../data/hoc-phi';
 
 const canonical = 'https://truongvietanh.com/hoc-phi';
 
@@ -46,9 +55,6 @@ const hpTong12Nam = HOC_PHI.reduce((s, h) => s + h.tien, 0);
 
 // ── CÁC KHOẢN NGOÀI HỌC PHÍ ─────────────────────────────────────────────────
 const OIC_PHU_THU = 20_000_000;
-// Nội trú thu khác nhau theo cơ sở — Bình Tân cao hơn Gò Vấp.
-const NOI_TRU_GO_VAP = 2_500_000;
-const NOI_TRU_BINH_TAN = 3_200_000;
 
 const CSVC_TIEU_HOC = 5_000_000;
 const CSVC_TRUNG_HOC = 6_000_000;
@@ -56,14 +62,10 @@ const TAI_LIEU = 2_000_000;
 const DA_NGOAI = 4_000_000;
 const BHYT = 572_000;
 const DONG_PHUC = 1_600_000;
-const KIT_MIN = 800_000;
-const KIT_MAX = 2_800_000;
 
 // AN_TIEU_HOC nhập từ src/data/hoc-phi.ts — trang Tiểu học dùng chung con số này.
 const AN_TRUNG_HOC = 27_144_000;
-const AN_TRUNG_HOC_TOI = 36_540_000;
 const AN_LOP_12 = 30_264_000;
-const AN_NOI_TRU_12 = 40_740_000;
 const CHENH_AN_TOI = AN_TRUNG_HOC_TOI - AN_TRUNG_HOC;
 
 // ── BA VÍ DỤ TỔNG CHI PHÍ NĂM ĐẦU ───────────────────────────────────────────
@@ -139,7 +141,7 @@ const faqs = [
   },
 ];
 
-const description = `Học phí Trường Việt Anh 2026–2027 và 2027–2028, lớp 1–12 tại Gò Vấp & Bình Tân. Năm 2026–2027 ${trieu(hpMin)}–${trieu(hpMax)} triệu đồng/năm; tổng chi phí thực tế ${Math.round(tongMin / 1e6)}–${Math.round(tongMax / 1e6)} triệu/năm, cam kết không phát sinh giữa năm.`;
+const description = `Bảng học phí Trường Việt Anh lớp 1–12 tại Gò Vấp, Bình Tân: năm 2026–2027 từ ${trieu(hpMin)} đến ${trieu(hpMax)} triệu/năm, kèm mức 2027–2028, phí ăn, phí đầu năm, nội trú.`;
 
 const structuredData = [
   {
@@ -196,7 +198,7 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title="Học Phí Trường Việt Anh 2026–2027 & 2027–2028 | Chi Phí Năm Học"
+  title="Học Phí Trường Việt Anh 2026–2027, 2027–2028: Bảng Từng Lớp"
   description={description}
   keywords="học phí Trường Việt Anh, học phí trường song ngữ TPHCM, bảng học phí lớp 1-12, tổng chi phí năm học, học phí 2026-2027, trường tư thục TPHCM"
   canonical={canonical}
@@ -460,7 +462,11 @@ const structuredData = [
         <!-- ══════════ 3. TỔNG CHI PHÍ ══════════ -->
         <section id="tong-chi-phi" class="gi-section">
           <h2>Tổng chi phí một năm học thực tế là bao nhiêu?</h2>
-          <p>Ghép lại thành ba ví dụ cụ thể cho năm đầu tiên nhập học:</p>
+          <p>
+            Ghép lại thành ba ví dụ cụ thể cho năm đầu tiên nhập học. Muốn xem kỹ vì sao năm đầu tốn hơn
+            các năm sau, đọc bài
+            {' '}<a href="/blog/tong-chi-phi-mot-nam-hoc-viet-anh">Tổng chi phí một năm học tại Trường Việt Anh gồm những gì</a>.
+          </p>
 
           <div class="gi-table-responsive">
             <table class="gi-table hp-table-tong">

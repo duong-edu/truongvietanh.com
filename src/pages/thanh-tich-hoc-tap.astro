@@ -3,10 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeaderBase from '../components/HeaderBase.astro';
 import FooterBase from '../components/FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
-import { getPillarPage } from '../lib/directus';
 
-const cmsPage = await getPillarPage('thanh-tich');
-const cmsFaqs = cmsPage?.faq_items || null;
+// 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
+// từng đè lên và đưa ra web số đã bị bỏ (học phí 5–8 triệu/tháng, 6 cơ sở, IELTS 6.0–8.0, tỉ lệ đậu 99%).
 
 const structuredData = [
   {
@@ -45,6 +44,11 @@ const structuredData = [
       },
       {
         "@type": "Question",
+        "name": "Trường Việt Anh có những hạng mục khen thưởng nào ngoài giải học thuật?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Năm học 2025-2026, ngoài 120 HS đạt giải học thuật, nhà trường còn vinh danh: 14 Hoa tiêu xuất sắc (HS tiêu biểu toàn diện), 22 Đôi bạn cùng tiến, 31 Học sinh tiến bộ, và 8 giải Việt Anh Voice (Nét Cọ Vàng + Ngòi Bút Vàng)." }
+      },
+      {
+        "@type": "Question",
         "name": "Trường Việt Anh có bao nhiêu cơ sở?",
         "acceptedAnswer": { "@type": "Answer", "text": "Trường Việt Anh có 2 cơ sở chính thức tại TP.HCM: cơ sở Gò Vấp (160/72 Phan Huy Ích) và cơ sở Bình Tân. Cùng chủ đầu tư với Trường Việt Anh có 4 trường: Mầm non Việt Anh (Gò Vấp), Mầm non Nhân Lễ, Mầm non và Tiểu học Thái Sơn (Cần Giuộc, Tây Ninh). Trường Việt Anh còn phụ trách vận hành Mầm non và Tiểu học Mekong Xanh (Rạch Giá, An Giang)." }
       },
@@ -67,8 +71,8 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title={cmsPage?.title || "Thành Tích Học Tập Trường Việt Anh — Vinh Danh NH 2025-2026"}
-  description={cmsPage?.description || "Thành tích NH 2025-2026 Trường Việt Anh: 120 HS được khen thưởng, 4 giải Cấp Quốc gia (IOE Tiếng Anh), 21 HS đạt IELTS 6.0+ (2 em IELTS 8.0). Danh sách có tên, có lớp."}
+  title="Thành Tích Học Tập Trường Việt Anh Năm Học 2025–2026"
+  description="Năm học 2025–2026, Trường Việt Anh có 120 học sinh được khen thưởng, 4 giải Quốc gia IOE, 21 em đạt IELTS 6.0+ (2 em 8.0). Danh sách có tên, có lớp."
   keywords="thành tích học sinh trường việt anh, vinh danh học sinh việt anh 2025-2026, IELTS trường việt anh, IOE tiếng anh, hoa tiêu xuất sắc"
   canonical="https://truongvietanh.com/thanh-tich-hoc-tap"
   ogImage="https://media.truongvietanh.com/images/extra-Than-Huong-Giang-11A3.webp"
@@ -88,7 +92,7 @@ const structuredData = [
           </nav>
 
           <h1 class="gi-h1">Thành Tích Học Tập Trường Việt Anh — Vinh Danh NH 2025-2026</h1>
-          <p class="gi-subtitle">Từ năm 2011 · 2 cơ sở chính thức tại TP.HCM</p>
+          <p class="gi-subtitle">Năm học 2025–2026, Trường Việt Anh khen thưởng 120 học sinh đạt giải các cuộc thi học thuật, trong đó có 4 giải cấp Quốc gia và 48 giải cấp Thành phố. Cùng năm, 21 học sinh đạt IELTS từ 6.0 trở lên, có 2 em đạt 8.0. Trang này ghi rõ tên, lớp và cuộc thi của từng em theo bảng tổng kết khen thưởng của nhà trường.</p>
           <p class="gi-last-updated">Cập nhật: Tháng 5/2026 — theo Bảng tổng kết khen thưởng chính thức của nhà trường</p>
 
           <div class="gi-trust-badges">
@@ -444,18 +448,6 @@ const structuredData = [
           <p>Tổng hợp những câu hỏi phụ huynh thường hỏi nhất khi tìm hiểu về kết quả đào tạo và thành tích của Trường Việt Anh.</p>
 
           <div class="gi-faq-list">
-            {cmsFaqs ? (
-              cmsFaqs.map((faq, i) => (
-                <details class="gi-faq-item" open={i === 0}>
-                  <summary>{faq.question}</summary>
-                  <div class="gi-faq-answer">
-                    <p set:html={faq.answer} />
-                  </div>
-                </details>
-              ))
-            ) : (
-              <>
-            
             <details class="gi-faq-item" open>
               <summary>Năm học 2025-2026, Trường Việt Anh có bao nhiêu học sinh được khen thưởng?</summary>
               <div class="gi-faq-answer">
@@ -492,8 +484,6 @@ const structuredData = [
                 <p>Phụ huynh đăng ký trực tuyến qua form ở đầu trang hoặc gọi <a href="tel:0916961409"><strong>0916 961 409</strong></a>. Đội ngũ tư vấn sẽ liên hệ trong 24 giờ và sắp xếp buổi gặp Hội đồng nhà trường để xem hồ sơ thành tích chi tiết của từng em.</p>
               </div>
             </details>
-              </>
-            )}
           </div>
         </section>
       </article>
@@ -509,7 +499,7 @@ const structuredData = [
 <div class="gi-next-step">
             <p class="gi-next-step-title">Bước Tiếp Theo</p>
             <div class="gi-next-step-links">
-              <a href="/tuyen-sinh" class="ns-tour">Đặt Lịch Tham Quan</a>
+              <a href="/dat-lich-tham-quan" class="ns-tour">Đặt Lịch Tham Quan</a>
               <a href="tel:0916961409" class="ns-phone">📞 0916 961 409</a>
               <a href="https://zalo.me/1678310120468101523" class="ns-zalo">💬 Nhắn Zalo</a>
             </div>

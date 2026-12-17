@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeaderBase from './HeaderBase.astro';
 import FooterBase from './FooterBase.astro';
+import { nhanNhomCoSo } from '../data/school-facts';
 
 export interface Props {
   campusName: string;
@@ -10,6 +11,8 @@ export interface Props {
   address: string;
   hotline: string;
   siSo: string;
+  /** Đoạn đầu trang: trường ở đâu, dạy cấp nào, quan hệ với Trường Việt Anh. Viết riêng từng cơ sở. */
+  intro: string;
   level: 'mam-non' | 'lien-cap' | 'mam-non-tieu-hoc';
   heroImage?: string;
   heroAlt?: string;
@@ -26,6 +29,7 @@ const {
   address,
   hotline,
   siSo,
+  intro,
   level,
   heroImage,
   heroAlt,
@@ -90,7 +94,7 @@ const structuredData = {
       <div class="hero-content">
         <div class="hero-eyebrow">{levelLabel[level]} · {cityRegion}</div>
         <h1 class="hero-title">{campusName}</h1>
-        <p class="hero-tagline">Đào tạo học sinh giỏi chuyên Anh — từ năm 2011</p>
+        <p class="hero-tagline">{intro}</p>
         <div class="hero-cta">
           <a href={zaloLink} class="btn btn-primary" target="_blank" rel="noopener">Nhắn Zalo đặt lịch tham quan</a>
           <a href={telLink} class="btn btn-secondary">Gọi {hotline}</a>
@@ -304,8 +308,8 @@ const structuredData = {
             </span>
           </div>
           <div class="info-row">
-            <span class="info-label">🏛️ Trực thuộc</span>
-            <span class="info-value">Hệ thống Trường Liên Cấp Việt Anh — từ năm 2011</span>
+            <span class="info-label">🏛️ Quan hệ</span>
+            <span class="info-value">{level === 'lien-cap' ? 'Cơ sở chính thức của Trường Việt Anh' : nhanNhomCoSo(`${campusName} ${cityRegion}`, 'mam-non')}</span>
           </div>
         </div>
         <p class="unity-note">

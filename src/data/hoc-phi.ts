@@ -31,6 +31,14 @@ export const HOC_PHI: MucHocPhi[] = [
 
 // Phí ăn bán trú, năm học 2026–2027. Chưa có số công bố cho 2027–2028.
 export const AN_TIEU_HOC = 19_836_000;
+export const AN_TRUNG_HOC_TOI = 36_540_000; // khối 6–11, có ăn tối
+export const AN_NOI_TRU_12 = 40_740_000; // lớp 12, nội trú toàn phần
+
+// Nội trú thu khác nhau theo cơ sở — Bình Tân cao hơn Gò Vấp. Trang /noi-tru dùng chung.
+export const NOI_TRU_GO_VAP = 2_500_000;
+export const NOI_TRU_BINH_TAN = 3_200_000;
+export const KIT_MIN = 800_000;
+export const KIT_MAX = 2_800_000;
 
 /** Khoảng học phí của một cấp, trả về [thấp nhất, cao nhất] theo năm học chỉ định. */
 export function khoangHocPhi(
