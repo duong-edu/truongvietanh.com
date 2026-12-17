@@ -19,6 +19,7 @@ import {
   mergeAeoIntoSitemapResponse,
   injectAeoCardsIntoBlogIndex,
 } from './lib/aeo-webhook.js';
+import { nhoLuotXem, nhanLuaChon, boSungLead } from './lib/khach-cookie.js';
 import { BROKEN_LINKS_2026_12_15, REDIRECTS_MERGED_2026_12_16 } from './lib/broken-blog-redirects.js';
 
 const GHL_LOCATION_ID = 'Mo8F9woTvjBHFakzawxY';
@@ -118,7 +119,7 @@ export default {
       const aeoBlogResp = await handleAeoBlogRequest(request, env, url);
       if (aeoBlogResp) {
         return aeoBlogResp.status === 200 && request.method === 'GET'
-          ? injectTelemetryScript(aeoBlogResp, request)
+          ? nhoLuotXem(injectTelemetryScript(aeoBlogResp, request), request, url)
           : aeoBlogResp;
       }
     }
@@ -153,7 +154,7 @@ export default {
         const h = new Headers(assetResp.headers);
         h.set('cache-control', 'public, max-age=0, must-revalidate');
         h.set('Strict-Transport-Security', 'max-age=31536000');
-        return injectTelemetryScript(new Response(assetResp.body, { status: 200, headers: h }), request);
+        return nhoLuotXem(injectTelemetryScript(new Response(assetResp.body, { status: 200, headers: h }), request), request, url);
       }
     }
 
@@ -522,6 +523,11 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
+    // Khách bấm Đồng ý hoặc Từ chối ở bảng cookie
+    if (request.method === 'POST' && url.pathname === '/api/cookie') {
+      return nhanLuaChon(request, url);
+    }
+
     // Handle lead form submissions
     if (request.method === 'POST' && url.pathname === '/api/lead') {
       return handleLeadSubmission(request, env);
@@ -576,8 +582,10 @@ export default {
       if (request.method === 'GET' && (url.pathname === '/blog' || url.pathname === '/blog/')) {
         htmlResp = await injectAeoCardsIntoBlogIndex(htmlResp, env);
       }
-      return injectTelemetryScript(htmlResp, request);
+      return nhoLuotXem(injectTelemetryScript(htmlResp, request), request, url);
     }
+    // Trình duyệt còn bản cũ của trang (304): vẫn là một lượt xem của khách đã đồng ý cookie
+    if (response.status === 304 && request.headers.get('Sec-Fetch-Dest') === 'document') return nhoLuotXem(response, request, url);
     return response;
   },
 
@@ -971,6 +979,8 @@ async function handleLeadSubmission(request, env) {
     }
 
     const data = normalizeFormData(rawData);
+    // Khách đã đồng ý cookie: thêm nguồn đã nhớ và hành trình. Lỗi ở đây không được làm rơi lead.
+    try { boSungLead(data, request.headers.get('Cookie')); } catch (err) { console.warn('[lead] cookie khách: ' + err.message); }
 
     // Chặn SĐT sai định dạng VN ngay tại cổng — tránh đổ rác vào CRM.
     // Có email thì vẫn nhận lead (bỏ số rác); chỉ có SĐT mà sai → trả 400 để form báo người dùng.
@@ -1224,11 +1234,12 @@ async function handleLeadSubmission(request, env) {
 
         // GHL không có custom field cho "khu vực"/"nhu cầu" → ghi thành Note gắn vào liên hệ.
         // try/catch RIÊNG: note hỏng thì lead vẫn nguyên vẹn, không đụng tới kết quả upsert.
-        if (contactId && (data.province || data.note)) {
+        if (contactId && (data.province || data.note || data.hanhTrinh)) {
           try {
             const lines = [];
             if (data.province) lines.push('Khu vực: ' + data.province);
             if (data.note) lines.push('Nhu cầu: ' + data.note);
+            if (data.hanhTrinh) lines.push(data.hanhTrinh);
             const noteRes = await fetch(`https://services.leadconnectorhq.com/contacts/${contactId}/notes`, {
               method: 'POST',
               headers: {
@@ -1255,7 +1266,7 @@ async function handleLeadSubmission(request, env) {
       if (!data.phone) {
         results.pancake = { skipped: true, reason: 'no_phone', note: 'Email-only lead → GHL only' };
       } else try {
-        const mktChannel = channelLabel(data.utmSource, data.utmMedium, data.page);
+        const mktChannel = data.kenhDaNho || channelLabel(data.utmSource, data.utmMedium, data.page);
         const record = {
           // Pancake bắt buộc có Tên. Form chỉ thu email/SĐT (popup exit-intent,
           // blog subscribe) không có tên → fallback để lead vẫn vào CRM, không bị 422.
@@ -1292,6 +1303,8 @@ async function handleLeadSubmission(request, env) {
           const lines = [];
           if (data.note) lines.push(data.note);
           if (data.province) lines.push('Khu vực: ' + data.province);
+          // Bước 1 chỉ có tên + SĐT thì CHƯA ghi: ô này có chữ rồi thì ghi chú ở bước 2 không vá vào được nữa.
+          if (data.hanhTrinh && !isPhonePartial) lines.push(data.hanhTrinh);
           if (lines.length) record.mo_ta_khach_hang = lines.join('\n');
         }
 
