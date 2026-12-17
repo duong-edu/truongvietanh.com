@@ -1,8 +1,8 @@
 ---
 /**
  * Các trường trong hệ thống: bản đồ bên trái, thẻ có ảnh bên phải.
- * Bấm một vùng trên bản đồ thì phóng vào khu phố của trường; đổi thẻ thì bản đồ đổi theo.
- * Bản đồ là hình vẽ vector từ dữ liệu OpenStreetMap (public/images/ban-do/, mỗi khu phố 4–15 KB), không dùng thư viện.
+ * Mỗi lần đổi trường, bản đồ lùi ra cả vùng rồi phóng vào khu phố của trường đó.
+ * Bản đồ là hình vẽ vector từ dữ liệu OpenStreetMap (public/images/ban-do/), không dùng thư viện. Giấy phép buộc ghi nguồn: ghi ở trang /co-so.
  */
 import { coSoBanDo as coSo, vungBanDo } from '../../data/co-so-ban-do';
 import banDo from '../../data/ban-do-nam-bo.json';
@@ -18,6 +18,14 @@ const vungCua = (ten: string) => vungBanDo.find((v) => v.tinh === ten)?.ma;
 const chiDuong = (lat: number, lng: number) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 ---
 <section class="cs" id="co-so" aria-labelledby="co-so-tieu-de">
+  <svg class="cs__nen" viewBox="0 0 1440 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <path class="cs__lop cs__lop--1" d="M-200 150C-40 60 110 190 280 130 470 62 560-30 760 40 960 110 960 250 1130 270 1330 294 1430 150 1640 210V700C1450 800 1330 640 1150 690 960 742 930 900 720 870 520 842 500 690 310 700 110 710 0 860-200 780Z" />
+    <path class="cs__lop cs__lop--2" d="M1130-90C1300-150 1600-120 1650 60 1700 250 1570 400 1410 380 1290 365 1290 240 1180 190 1060 136 980-38 1130-90Z" />
+    <path class="cs__lop cs__lop--2" d="M-120 500C20 410 150 500 190 610 226 706 380 690 440 780 500 872 380 1000 200 1000H-200C-280 840-240 574-120 500Z" />
+    <path class="cs__lop cs__lop--3" d="M1400-60C1530-60 1640 60 1600 180 1570 270 1450 270 1410 180 1380 112 1290 110 1280 30 1274-30 1330-60 1400-60Z" />
+    <path class="cs__lop cs__lop--3" d="M-80 690C20 640 110 700 120 770 130 840 250 820 270 900 290 980 160 1000 0 1000H-140C-180 900-160 730-80 690Z" />
+    <path class="cs__lop cs__lop--4" d="M640 800C700 740 830 750 860 820 884 880 820 930 740 924 650 917 590 850 640 800Z" />
+  </svg>
   <div class="cs__trai">
     <h2 id="co-so-tieu-de">Các trường trong hệ thống Việt&nbsp;Anh</h2>
     <div class="cs__khung">
@@ -43,7 +51,6 @@ const chiDuong = (lat: number, lng: number) => `https://www.google.com/maps/dir/
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         Toàn vùng
       </button>
-      <a class="cs__nguon" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener nofollow">© OpenStreetMap</a>
     </div>
   </div>
 
@@ -53,7 +60,6 @@ const chiDuong = (lat: number, lng: number) => `https://www.google.com/maps/dir/
         <li class="cs__the">
           <div class="cs__anh">
             <img src={`/images/co-so/${c.ma}-640.webp`} srcset={`/images/co-so/${c.ma}-640.webp 640w, /images/co-so/${c.ma}-1120.webp 1120w`} sizes="(max-width: 900px) 92vw, 560px" alt={c.alt} width="1120" height="694" loading="lazy" decoding="async" />
-            <span class="cs__nhom">{c.nhom}</span>
           </div>
           <div class="cs__than">
             <h3>{c.ten}</h3>
@@ -77,43 +83,34 @@ const chiDuong = (lat: number, lng: number) => `https://www.google.com/maps/dir/
       <button type="button" class="cs__mui" data-buoc="1" aria-label="Trường sau"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
     </div>
   </div>
-  <script type="application/json" class="cs__data" set:html={JSON.stringify(coSo.map((c) => [c.ma, c.vung]))} />
+  <a class="cs__hen" href={coSo[0].hen}>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16V20H4zM4 10.5h16M8 4v4M16 4v4M9 15l2.2 2.2L15.5 13" /></svg>
+    <span>Hẹn tham quan <b>{coSo[0].goi}</b></span>
+  </a>
+  <script type="application/json" class="cs__data" set:html={JSON.stringify(coSo.map((c) => [c.ma, c.vung, c.goi, c.hen]))} />
 </section>
 
 <script>
   const root = document.querySelector<HTMLElement>('.cs');
   if (root) {
-    const list: [string, string][] = JSON.parse(root.querySelector('.cs__data')!.textContent!);
+    const list: string[][] = JSON.parse(root.querySelector('.cs__data')!.textContent!); // [mã, vùng, tên gọi, trang hẹn]
     const frame = root.querySelector<HTMLElement>('.cs__khung')!;
     const street = root.querySelector<HTMLImageElement>('.cs__pho img')!;
     const back = root.querySelector<HTMLButtonElement>('.cs__lui')!;
     const row = root.querySelector<HTMLElement>('.cs__day')!;
+    const visit = root.querySelector<HTMLAnchorElement>('.cs__hen')!;
     const bars = [...root.querySelectorAll<HTMLButtonElement>('.cs__vach')];
     const spots = [...root.querySelectorAll<HTMLButtonElement>('.cs__diem')];
     const areas = [...root.querySelectorAll<SVGElement>('.cs__tinh--co')];
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     let now = 0;
     let near = false; // đang xem khu phố hay xem cả vùng
-    let turn = 0; // lượt tải bản đồ mới nhất, để ảnh tải chậm không đè ảnh đang xem
+    let turn = 0; // lượt bay mới nhất: bấm dồn thì chỉ lượt cuối được hạ xuống
+    let aim = -1; // thẻ đang lướt tới sau khi bấm nút; -1 là khách tự vuốt
 
-    const draw = async (i: number) => {
-      const mine = ++turn;
-      const url = `/images/ban-do/${list[i][0]}.svg`;
-      const ready = new Image();
-      ready.src = url;
-      await ready.decode().catch(() => {});
-      if (mine !== turn) return false;
-      if (near && !still.matches) await street.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished;
-      if (mine !== turn) return false;
-      street.src = url;
-      await street.decode().catch(() => {});
-      street.getAnimations().forEach((a) => a.cancel());
-      if (near && !still.matches) street.animate([{ opacity: 0, transform: 'scale(1.12)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
-      return mine === turn;
-    };
+    const rest = (ms: number) => new Promise((done) => setTimeout(done, still.matches ? 0 : ms));
     const mark = () => {
       const area = list[now][1];
-      bars.forEach((b, i) => b.toggleAttribute('aria-current', i === now));
       spots.forEach((s) => s.classList.toggle('is-on', s.dataset.vung === area));
       areas.forEach((a) => a.classList.toggle('is-on', a.dataset.vung === area));
       const spot = spots.find((s) => s.dataset.vung === area)!;
@@ -126,16 +123,43 @@ const chiDuong = (lat: number, lng: number) => `https://www.google.com/maps/dir/
       back.hidden = !on;
       spots.forEach((s) => { s.tabIndex = on ? -1 : 0; });
     };
-    const slide = (i: number) => {
+    /* Lùi ra cả vùng, sáng vùng mới, rồi phóng vào khu phố */
+    const fly = async () => {
+      const mine = ++turn;
+      const url = `/images/ban-do/${list[now][0]}.svg`;
+      const ready = new Image();
+      ready.src = url;
+      const loaded = ready.decode().catch(() => {});
+      if (near) {
+        zoom(false);
+        await rest(620);
+        if (mine !== turn) return;
+      }
+      mark();
+      await Promise.all([loaded, rest(260)]);
+      if (mine !== turn) return;
+      street.src = url;
+      await street.decode().catch(() => {});
+      if (mine === turn) zoom(true);
+    };
+    const pick = (i: number) => {
+      now = i;
+      bars.forEach((b, j) => b.toggleAttribute('aria-current', j === i));
+      visit.href = list[i][3];
+      visit.querySelector('b')!.textContent = list[i][2];
+      root.style.setProperty('--i', String(i));
+      fly();
+    };
+    const go = (i: number) => {
       const n = (i + list.length) % list.length;
+      if (n === now) { fly(); return; }
+      aim = n;
       row.scrollTo({ left: n * row.clientWidth, behavior: still.matches || Math.abs(n - now) > 1 ? 'instant' : 'smooth' });
+      pick(n);
     };
-    const enter = async (i: number) => {
-      if (list[now][1] !== list[i][1]) slide(i);
-      if (await draw(list[now][1] === list[i][1] ? now : i)) zoom(true);
-    };
+    const enter = (i: number) => go(list[now][1] === list[i][1] ? now : i);
 
-    /* Thẻ lướt tới đâu thì bản đồ theo tới đó */
+    /* Khách vuốt thẻ tới đâu thì bản đồ theo tới đó */
     let ticking = false;
     row.addEventListener('scroll', () => {
       if (ticking) return;
@@ -143,19 +167,19 @@ const chiDuong = (lat: number, lng: number) => `https://www.google.com/maps/dir/
       requestAnimationFrame(() => {
         ticking = false;
         const i = Math.max(0, Math.min(list.length - 1, Math.round(row.scrollLeft / row.clientWidth)));
-        if (i === now) return;
-        now = i;
-        mark();
-        if (near) draw(i);
+        if (aim >= 0) { if (i === aim) aim = -1; return; }
+        if (i !== now) pick(i);
       });
     }, { passive: true });
+    for (const kind of ['touchstart', 'wheel', 'keydown']) row.addEventListener(kind, () => { aim = -1; }, { passive: true });
     window.addEventListener('resize', () => row.scrollTo({ left: now * row.clientWidth, behavior: 'instant' }));
 
-    bars.forEach((b, i) => b.addEventListener('click', () => slide(i)));
-    root.querySelectorAll<HTMLButtonElement>('.cs__mui').forEach((m) => m.addEventListener('click', () => slide(now + Number(m.dataset.buoc))));
+    bars.forEach((b, i) => b.addEventListener('click', () => go(i)));
+    root.querySelectorAll<HTMLButtonElement>('.cs__mui').forEach((m) => m.addEventListener('click', () => go(now + Number(m.dataset.buoc))));
     spots.forEach((s) => s.addEventListener('click', () => enter(Number(s.dataset.toi))));
     areas.forEach((a) => a.addEventListener('click', () => enter(list.findIndex((l) => l[1] === a.dataset.vung))));
     back.addEventListener('click', () => {
+      turn++;
       zoom(false);
       spots.find((s) => s.classList.contains('is-on'))?.focus({ preventScroll: true });
     });
@@ -164,20 +188,29 @@ const chiDuong = (lat: number, lng: number) => `https://www.google.com/maps/dir/
 </script>
 
 <style>
-  .cs { --navy: #26275D; --yellow: #f9dd0e; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 3.5rem; align-items: center; background: #ffffff; }
+  .cs { --navy: #26275D; --yellow: #f9dd0e; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 1.5rem 3.5rem; align-items: center; position: relative; isolation: isolate; overflow: hidden; background: #121338 !important; }
   .cs :is(button, a) { font-family: inherit; }
-  .cs h2 { margin: 0 0 1.25rem; text-align: left; text-wrap: balance; }
+  .cs h2 { margin: 0 0 1.25rem; color: #ffffff !important; text-align: left; text-wrap: balance; }
+
+  /* Nền nhiều lớp: lớp uốn lượn, rồi các khối bo tròn; đổi trường thì mỗi lớp trôi một quãng khác nhau */
+  .cs__nen { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+  .cs__lop { transform: translateX(calc(var(--i, 0) * var(--troi))); transition: transform 1.4s cubic-bezier(0.3, 0.6, 0.2, 1); }
+  .cs__lop--1 { --troi: -8px; fill: #23266a; }
+  .cs__lop--2 { --troi: -18px; fill: #343893; }
+  .cs__lop--3 { --troi: -30px; fill: #4b50b4; }
+  .cs__lop--4 { --troi: 24px; fill: #343893; }
 
   /* ---- Bản đồ ---- */
   .cs__khung { position: relative; aspect-ratio: 640 / 564; overflow: hidden; border-radius: 20px; isolation: isolate; }
-  .cs__vung, .cs__pho { position: absolute; inset: 0; transition: transform 0.9s cubic-bezier(0.55, 0, 0.15, 1), opacity 0.5s, clip-path 0.9s cubic-bezier(0.55, 0, 0.15, 1), visibility 0s; }
+  .cs__vung, .cs__pho { position: absolute; inset: 0; transition: transform 0.6s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.35s, clip-path 0.6s cubic-bezier(0.5, 0, 0.2, 1), visibility 0s; }
+  .is-near :is(.cs__vung, .cs__pho) { transition-duration: 1s, 0.5s, 1s, 0s; }
   .cs__vung { transform-origin: var(--x, 50%) var(--y, 50%); }
   .cs__vung svg { display: block; width: 100%; height: 100%; }
-  .cs__bong { fill: #c8cce4; }
-  .cs__tinh { fill: #eceef7; stroke: #ffffff; stroke-width: 1.5; stroke-linejoin: round; transition: fill 0.3s; }
-  .cs__tinh--co { fill: #b9bfe0; cursor: pointer; }
-  .cs__tinh--co:hover { fill: #8f96c9; }
-  .cs__tinh--co.is-on { fill: var(--navy); }
+  .cs__bong { fill: #0c0d2c; }
+  .cs__tinh { fill: #4247a0; stroke: #121338; stroke-width: 1.5; stroke-linejoin: round; transition: fill 0.3s; }
+  .cs__tinh--co { fill: #858be0; cursor: pointer; }
+  .cs__tinh--co:hover { fill: #aab0f2; }
+  .cs__tinh--co.is-on { fill: #ffffff; }
 
   .cs__diem { position: absolute; width: 0; height: 0; padding: 0; border: 0; background: none; cursor: pointer; }
   .cs__cham { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border: 2px solid #ffffff; border-radius: 50%; background: var(--navy); box-shadow: 0 2px 6px rgba(16, 17, 47, 0.35); }
@@ -188,15 +221,15 @@ const chiDuong = (lat: number, lng: number) => `https://www.google.com/maps/dir/
   .cs__ten::after { content: ''; position: absolute; inset: -3px; }
   .cs__diem:hover .cs__ten, .cs__diem.is-on .cs__ten { background: var(--yellow); }
   .cs__diem:focus-visible { outline: none; }
-  .cs__diem:focus-visible .cs__ten { outline: 3px solid var(--navy); outline-offset: 2px; }
+  .cs__diem:focus-visible .cs__ten { outline: 3px solid #ffffff; outline-offset: 2px; }
 
   /* Khu phố mở ra từ đúng chỗ ghim */
-  .cs__pho { opacity: 0; visibility: hidden; transform: translate(calc(var(--x, 50%) - 50%), calc(var(--y, 50%) - 50%)) scale(0.35); clip-path: circle(0% at 50% 50%); transition-delay: 0s, 0s, 0s, 0.9s; background: #e3e6f2; }
+  .cs__pho { opacity: 0; visibility: hidden; transform: translate(calc(var(--x, 50%) - 50%), calc(var(--y, 50%) - 50%)) scale(0.35); clip-path: circle(0% at 50% 50%); transition-delay: 0s, 0.25s, 0s, 0.6s; background: #e3e6f2; }
   .cs__pho img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .cs__ghim { position: absolute; left: 50%; top: 50%; margin: -54px 0 0 -22px; filter: drop-shadow(0 5px 6px rgba(16, 17, 47, 0.35)); }
   .is-near .cs__vung { transform: scale(7); opacity: 0; visibility: hidden; transition-delay: 0s, 0.25s, 0s, 0.9s; }
-  .cs__diem { transition: opacity 0.2s; }
-  .is-near .cs__diem { opacity: 0; }
+  .cs__diem { transition: opacity 0.25s 0.45s; }
+  .is-near .cs__diem { opacity: 0; transition: opacity 0.15s; }
   .is-near .cs__pho { opacity: 1; visibility: visible; transform: none; clip-path: circle(75% at 50% 50%); transition-delay: 0s; }
   .is-near .cs__ghim { animation: cs-cam 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.6s backwards; }
   @keyframes cs-cam { from { transform: translateY(-40px); opacity: 0; } }
@@ -204,16 +237,14 @@ const chiDuong = (lat: number, lng: number) => `https://www.google.com/maps/dir/
   .cs__lui { position: absolute; z-index: 1; left: 0.9rem; top: 0.9rem; display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; padding: 0 1.1rem 0 0.7rem; border: 0; border-radius: 999px; background: #ffffff; box-shadow: 0 3px 14px rgba(16, 17, 47, 0.2); color: var(--navy); font-size: 1rem; cursor: pointer; }
   .cs__lui[hidden] { display: none; }
   .cs__lui:hover { background: var(--yellow); }
-  .cs__nguon { position: absolute; z-index: 1; right: 0.4rem; bottom: 0.3rem; padding: 0.15rem 0.45rem; border-radius: 6px; background: rgba(255, 255, 255, 0.85); color: #4a4f6b; font-size: 0.75rem; text-decoration: none; }
 
   /* ---- Thẻ trường ---- */
   .cs__phai { position: relative; container-type: inline-size; min-width: 0; }
-  .cs__day { display: flex; margin: 0; padding: 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 20px; background: #f2f3f9; }
+  .cs__day { display: flex; margin: 0; padding: 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 20px; background: #ffffff; }
   .cs__day::-webkit-scrollbar { display: none; }
   .cs__the { flex: 0 0 100%; display: flex; flex-direction: column; scroll-snap-align: start; scroll-snap-stop: always; }
   .cs__anh { position: relative; }
   .cs__anh img { display: block; width: 100%; height: auto; aspect-ratio: 1120 / 694; object-fit: cover; }
-  .cs__nhom { position: absolute; left: 1rem; bottom: 1rem; padding: 0.3rem 0.8rem; border-radius: 999px; background: #ffffff; color: var(--navy) !important; font-size: 0.9rem !important; font-weight: 500 !important; }
   .cs__than { display: flex; flex: 1; flex-direction: column; gap: 0.4rem; padding: 1.4rem 1.5rem 1.5rem; }
   .cs__than h3 { margin: 0 0 0.15rem; max-width: none; color: var(--navy) !important; font-size: 1.45rem !important; font-weight: 600 !important; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
   .cs__than p { margin: 0; color: #4a4f6b !important; font-size: 1rem !important; line-height: 1.5; }
@@ -237,9 +268,15 @@ const chiDuong = (lat: number, lng: number) => `https://www.google.com/maps/dir/
   .cs__mui[data-buoc="1"] { right: 0.9rem; }
   .cs__mui:hover { background: var(--yellow); }
   .cs__vach { width: 40px; }
-  .cs__vach span { width: 28px; height: 2px; background: #b9bfe0; transition: background-color 0.2s; }
-  .cs__vach[aria-current] span { background: var(--navy); }
-  .cs :is(.cs__mui, .cs__vach, .cs__lui, .cs__nut a, .cs__day, .cs__goi):focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+  .cs__vach span { width: 28px; height: 2px; background: #8f95dd; transition: background-color 0.2s; }
+  .cs__vach[aria-current] span { background: var(--yellow); }
+  .cs :is(.cs__mui, .cs__lui, .cs__nut a, .cs__goi):focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+  .cs :is(.cs__vach, .cs__day, .cs__hen):focus-visible { outline: 3px solid #ffffff; outline-offset: 2px; }
+
+  .cs__hen { grid-column: 1 / -1; justify-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem; min-height: 64px; padding: 0 2rem 0 1.6rem; border-radius: 999px; background: var(--yellow); color: var(--navy); font-size: 1.2rem; text-decoration: none; transition: background-color 0.2s; }
+  .cs__hen span { color: var(--navy) !important; font-size: 1.2rem !important; }
+  .cs__hen b { font-weight: 600; }
+  .cs__hen:hover { background: #ffffff; }
 
   @media (max-width: 900px) {
     .cs { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
@@ -251,6 +288,8 @@ const chiDuong = (lat: number, lng: number) => `https://www.google.com/maps/dir/
     .cs__ten { font-size: 0.92rem !important; }
     .cs__vach { width: 34px; }
     .cs__vach span { width: 22px; }
+    .cs__hen { width: 100%; min-height: 58px; padding: 0 1rem; }
+    .cs__hen span { font-size: 1.05rem !important; }
   }
-  @media (prefers-reduced-motion: reduce) { .cs__vung, .cs__pho { transition: none; } .is-near .cs__ghim { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .cs__vung, .cs__pho, .cs__lop { transition: none; } .is-near .cs__ghim { animation: none; } }
 </style>
