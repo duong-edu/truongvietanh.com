@@ -12,11 +12,23 @@
    Tham số link cho đội content — xem docs/qua-tang.md:
      ?nhom=  ?qua=  ?cs=  ?nguon=  (+ utm_* như thường lệ)
 
-   ⚠️ THÊM QUÀ MỚI: thêm một khối vào mảng QUA bên dưới. Món không có `link`
+   ⚠️ THÊM QUÀ MỚI: thêm một khối vào mảng QUA trong src/data/qua-tang.mjs. Món không có `link`
    hoặc `hien:false` tự bị loại khỏi kho, không bao giờ bốc trúng.
 */
 /* Tiêu đề và mô tả để literal trong thẻ <title>/<meta> bên dưới, không dùng
    biến — scripts/audit-pages.mjs đọc chúng bằng regex để dựng báo cáo trang. */
+import { NHOM, QUA } from '../data/qua-tang.mjs';
+
+// Danh sách dựng sẵn: mỗi món hiện một lần. Món hợp từ 3 giai đoạn trở lên gom về cuối.
+const kho = QUA.filter((q) => q.hien !== false && q.link);
+const nhieuTuoi = kho.filter((q) => q.nhom.length >= 3);
+const theoNhom = NHOM.map((n) => ({
+  ten: `${n.ten} (${n.phu.toLowerCase()})`,
+  qua: kho.filter((q) => q.nhom.length < 3 && q.nhom[0] === n.ma),
+})).filter((n) => n.qua.length);
+/** Thêm dấu chấm cuối câu, trừ khi đã có dấu kết câu. */
+const cau = (t) => (/[.?!…]$/.test(t) ? t : `${t}.`);
+const danhSach = [...theoNhom, { ten: 'Dùng được ở nhiều tuổi', qua: nhieuTuoi }];
 ---
 <!DOCTYPE html>
 <html lang="vi">
@@ -95,6 +107,15 @@ h1 u{text-decoration:none;border-bottom:3px solid rgba(249,221,14,.55)}
 .nhom .t b{display:block;font-family:'Montserrat',sans-serif;font-size:15.5px;font-weight:800;line-height:1.3}
 .nhom .t span{font-size:12.5px;color:var(--muted)}
 .nhom .mui{color:var(--yellow);font-weight:900;font-size:19px;flex:0 0 auto}
+
+/* --- Danh sách tài liệu dựng sẵn dưới màn 1 --- */
+.kho{margin-top:40px;padding-top:26px;border-top:1px solid var(--border);max-width:76ch}
+.kho h2{font-family:'Montserrat',sans-serif;font-size:1.25rem;font-weight:800;line-height:1.3;margin-bottom:8px}
+.kho h3{font-size:15px;font-weight:700;color:var(--yellow);margin:20px 0 8px}
+.kho ul{list-style:none;display:grid;gap:10px}
+.kho li{font-size:14px;color:var(--muted2);line-height:1.55}
+.kho li b{color:var(--text);font-weight:600}
+.kho li span{color:var(--muted)}
 
 /* --- Màn 2 --- */
 .lui{background:none;border:none;font-family:inherit;font-size:13.5px;font-weight:600;
@@ -274,6 +295,19 @@ input.err{border-color:var(--red);background:rgba(220,38,38,.1)}
         <div class="nhoms" id="nhoms"></div>
       </div>
     </div>
+
+    <div class="kho">
+      <h2>Trong kho có {kho.length} tài liệu nào?</h2>
+      <p class="sub">Checklist, lộ trình, bảng so sánh và trò chơi, từ mầm non tới THPT. Phần lớn là PDF in ra được, vài món làm ngay trên web. Ba mẹ chọn giai đoạn của con ở trên để nhận.</p>
+      {danhSach.map((n) => (
+        <>
+          <h3>{n.ten}</h3>
+          <ul>
+            {n.qua.map((q) => <li><b>{cau(q.ten)}</b> {cau(q.trong[0])} <span>{q.meta}</span></li>)}
+          </ul>
+        </>
+      ))}
+    </div>
   </section>
 
   <!-- ================= MÀN 2 ================= -->
@@ -369,7 +403,7 @@ input.err{border-color:var(--red);background:rgba(220,38,38,.1)}
   <p class="foot" id="foot"></p>
 </div>
 
-<script is:inline>
+<script is:inline define:vars={{ NHOM, QUA }}>
 /* ==========================================================================
    1. CẤU HÌNH
    ========================================================================== */
@@ -400,245 +434,7 @@ var COSO = {
   }
 };
 
-var NHOM = [
-  { ma:'mam-non',    icon:'🧸', ten:'Mầm non',           phu:'12 tháng đến 5 tuổi', level:'mam-non' },
-  { ma:'vao-lop-1',  icon:'🎒', ten:'Sắp vào lớp 1',     phu:'5 đến 6 tuổi',        level:'tieu-hoc' },
-  { ma:'tieu-hoc',   icon:'📖', ten:'Đang học tiểu học', phu:'Lớp 1 đến lớp 5',     level:'tieu-hoc' },
-  { ma:'len-lop-6',  icon:'🧭', ten:'Sắp lên lớp 6',     phu:'Đang lớp 5',          level:'thcs' },
-  { ma:'thcs',       icon:'🔬', ten:'Đang học THCS',     phu:'Lớp 6 đến lớp 9',     level:'thcs' },
-  { ma:'thpt-duhoc', icon:'🎓', ten:'THPT và du học',    phu:'Lớp 9 trở lên',       level:'thpt' }
-];
-
-/* ==========================================================================
-   2. KHO QUÀ  — nhom: mảng, một món nằm được ở nhiều giai đoạn
-                 uu:   trọng số bốc ngẫu nhiên (2 = ra nhiều gấp đôi)
-                 hien: false hoặc thiếu link  →  tự loại khỏi kho
-   ========================================================================== */
-var QUA = [
-  { id:'LM01', icon:'📋', loai:'Checklist in được',
-    ten:'15 tiêu chí chọn trường mầm non song ngữ',
-    loi:'Mang theo khi đi xem trường: 15 câu phải hỏi, và 5 dấu hiệu trường không ổn.',
-    trong:['Khung 5C — chương trình, giáo viên, văn hoá, chăm sóc, chi phí',
-           'Bảng chấm điểm 3 trường cạnh nhau để so cho khách quan',
-           '5 dấu hiệu cảnh báo, ví dụ trường chỉ cho xem phòng trống chứ không cho xem lớp đang học'],
-    meta:'PDF 14 trang · in ra mang đi tham quan', nhom:['mam-non'], uu:2,
-    link:'https://drive.google.com/file/d/1Kd8XdWSDU5zJnM3K1gyMETyJI4rz5oBT/view',
-    linkChu:'Mở checklist', hien:true },
-
-  { id:'LM02', icon:'🗣️', loai:'Cẩm nang',
-    ten:'Giai đoạn vàng học ngôn ngữ, từ 0 đến 6 tuổi',
-    loi:'Vì sao 6 năm đầu quyết định chuyện con nói tiếng Anh tự nhiên hay phải học vẹt về sau.',
-    trong:['Từng mốc một: 0–6 tháng, 6–12 tháng, 1–2, 2–3, 3–4, 4–5, 5–6 tuổi',
-           'Mỗi mốc kèm việc ba mẹ làm được ngay ở nhà',
-           'Dẫn nghiên cứu ĐH Cornell và GS. Erika Hoff'],
-    meta:'PDF · đọc 10 phút', nhom:['mam-non'], uu:1,
-    link:'https://drive.google.com/file/d/1sKp9oDZRP9ZCn8d_9Yca7Ad4wxJqV5mC/view',
-    linkChu:'Mở cẩm nang', hien:true },
-
-  { id:'LM03', icon:'🌱', loai:'Ebook',
-    ten:'9 lĩnh vực con cần phát triển ở tuổi mầm non',
-    loi:'Chọn trường mầm non mà chỉ hỏi "có học tiếng Anh không" là bỏ sót 8 thứ còn lại.',
-    trong:['Ngôn ngữ, thể chất, nhận thức, cảm xúc, sáng tạo, tự lập, đạo đức, khám phá, âm nhạc',
-           'Mỗi lĩnh vực có câu hỏi để ba mẹ tự soi con mình',
-           'Bảng chấm điểm tổng để biết con đang mạnh yếu chỗ nào'],
-    meta:'PDF 9 trang', nhom:['mam-non'], uu:1,
-    link:'https://drive.google.com/file/d/1QMwzwisZp4_Li8WKCmBf_Q5PLaqcrmos/view',
-    linkChu:'Mở ebook', hien:true },
-
-  { id:'Qua1', icon:'🌟', loai:'Cẩm nang 21 ngày',
-    ten:'21 ngày giúp con dạn dĩ hơn',
-    loi:'Con nhát, tới chỗ đông là bám mẹ — 21 hoạt động nhỏ, mỗi tối 10 phút.',
-    trong:['Tuần 1 an toàn trong nhà · tuần 2 dám nói với người quen · tuần 3 ra thế giới',
-           'Mỗi ngày một việc cụ thể, có sẵn câu để nói',
-           'Bằng khen dũng cảm in ra trao cho con ở ngày thứ 21'],
-    meta:'PDF · dùng dần trong 3 tuần', nhom:['mam-non'], uu:1,
-    link:'https://drive.google.com/file/d/1f9ByOmdUMq925h3Cm3dPjf48FR4O0aZ-/view',
-    linkChu:'Mở cẩm nang', hien:true },
-
-  { id:'Qua2', icon:'🍚', loai:'Thực đơn',
-    ten:'20 ngày thực đơn thật của bếp trường',
-    loi:'Hết cảnh tối nào cũng nghĩ "mai nấu gì cho con" — 4 tuần bếp bán trú đã nấu cho các con.',
-    trong:['20 ngày đủ 4 bữa: ăn sáng, trái cây, ăn trưa, ăn xế',
-           'Món mềm, dễ nhai, cân nhóm chất cho bé 1–5 tuổi',
-           '5 nguyên tắc bàn ăn các cô dùng mỗi ngày với bé biếng ăn'],
-    meta:'PDF · in ra dán bếp được', nhom:['mam-non'], uu:1,
-    /* ĐIỀN: upload PDF thực đơn, dán link vào đây rồi đổi hien thành true */
-    link:'', linkChu:'Mở thực đơn', hien:false },
-
-  { id:'BANGKIEM', icon:'✅', loai:'Công cụ trên web',
-    ten:'Bảng kiểm 5 phút: con đang phát triển đúng mốc chưa?',
-    loi:'Tick vài ô theo tuổi của con, biết ngay con vững chỗ nào và cần ba mẹ giúp chỗ nào.',
-    trong:['Mốc phát triển cho bé 24 tháng, 3 tuổi, 4 tuổi và 5 tuổi',
-           'Trả kết quả ngay trên màn hình, không chờ ai chấm',
-           'Gợi ý việc ba mẹ làm được ở nhà cho từng mốc còn yếu'],
-    meta:'Làm trên web · 5 phút · không cần tải app', nhom:['mam-non','vao-lop-1'], uu:1,
-    link:'https://truongthaison.com/bang-kiem', linkChu:'Làm bảng kiểm', hien:true },
-
-  { id:'LM17', icon:'🎒', loai:'Bảng kiểm',
-    ten:'10 kỹ năng con cần có trước khi vào lớp 1',
-    loi:'Không phải để lo, mà để biết tuần này nên tập cho con cái gì.',
-    trong:['Tự mặc đồ, cầm bút 3 ngón, đếm 1–20, nhận 26 chữ cái, ngồi tập trung 15 phút…',
-           'Mỗi kỹ năng có cách tập ở nhà và bài test để biết con đạt chưa',
-           'Ô đánh dấu: chưa bắt đầu — đang tập — đã đạt'],
-    meta:'PDF 11 trang · in ra dán tường', nhom:['vao-lop-1'], uu:2,
-    link:'https://drive.google.com/file/d/1AvTLkx0qbpaL0gHyunNdtdVZiTFcRqGx/view',
-    linkChu:'Mở bảng kiểm', hien:true },
-
-  { id:'LM13', icon:'📅', loai:'Hướng dẫn',
-    ten:'Chuyển trường cho con vào lớp 1',
-    loi:'Timeline 6 tháng, danh sách hồ sơ, và cách chuẩn bị tâm lý cho con.',
-    trong:['Việc cần làm từng tháng, từ tháng 1 tới tuần đầu nhập học',
-           'Checklist 12 loại giấy tờ nhập học lớp 1',
-           '5 bước chuẩn bị tâm lý — nói gì với con, và tuyệt đối tránh nói gì'],
-    meta:'PDF 13 trang', nhom:['vao-lop-1'], uu:1,
-    link:'https://drive.google.com/file/d/1tzyfRiNEaODB2eyhEqAWxhnT_G5gb6c-/view',
-    linkChu:'Mở hướng dẫn', hien:true },
-
-  { id:'SOTAY', icon:'📘', loai:'Trang web + PDF',
-    ten:'Xin học cho con khi mình là người xa quê',
-    loi:'Chưa có hộ khẩu ở đây: cần giấy gì, làm ở đâu, bị trả lời "trái tuyến" thì nói sao.',
-    trong:['Danh sách 9 loại giấy tờ, tích được từng ô ngay trên điện thoại',
-           '3 bước đăng ký tạm trú cho bé qua VNeID, không phải về quê',
-           'Câu nói khi trường từ chối vì trái tuyến'],
-    meta:'Đọc trên điện thoại · 6 phút · có bản PDF để in', nhom:['vao-lop-1','tieu-hoc'], uu:1,
-    link:'https://truongthaison.com/so-tay', linkChu:'Mở sổ tay',
-    linkPhu:{ url:'https://truongthaison.com/tai-lieu/so-tay-xin-hoc.pdf', chu:'Tải PDF để in' },
-    hien:true },
-
-  { id:'LM11', icon:'🅰️', loai:'Lộ trình',
-    ten:'Lộ trình tiếng Anh lớp 1 đến lớp 5',
-    loi:'Mỗi năm con cần đạt tới đâu — để biết con đang đi đúng hay đang chậm.',
-    trong:['Bảng 5 năm: số tiết, giáo trình, kỹ năng và số từ vựng từng lớp',
-           'Ví dụ thật: bài viết, bài thuyết trình của học sinh từng khối',
-           'Mốc cuối lớp 5 và chứng chỉ Cambridge Starters'],
-    meta:'PDF 10 trang', nhom:['tieu-hoc'], uu:1,
-    link:'https://drive.google.com/file/d/1afRFNB8MbDVInJBekc55qTC3ez30uo6M/view',
-    linkChu:'Mở lộ trình', hien:true },
-
-  { id:'LM15', icon:'📚', loai:'Thử thách 30 ngày',
-    ten:'Thử thách đọc sách 30 ngày cùng con',
-    loi:'Mỗi ngày một kiểu đọc khác nhau — để con thích sách chứ không phải bị bắt đọc.',
-    trong:['30 thử thách: đọc ngoài trời, đọc bằng đèn pin trong chăn, đọc cho gấu bông nghe',
-           'Bảng dán sticker để con tự nhìn thấy mình tiến bộ',
-           'Nhật ký đọc sách ghi lại từng cuốn con đã đọc'],
-    meta:'PDF 7 trang · in ra dùng trong 1 tháng', nhom:['tieu-hoc'], uu:1,
-    link:'https://drive.google.com/file/d/10l9yAS4aju3zGHisJpctw21-4HRi-Rb0/view',
-    linkChu:'Mở thử thách', hien:true },
-
-  { id:'Qua3', icon:'🎲', loai:'Bộ trò chơi',
-    ten:'10 trò chơi tiếng Anh 5 phút mỗi tối',
-    loi:'Ba mẹ không biết tiếng Anh vẫn chơi được — câu mẫu in sẵn, đọc theo là xong.',
-    trong:['10 trò, mỗi trò 5 phút: săn màu sắc, hộp bí mật, đèn giao thông…',
-           'Câu tiếng Anh in sẵn cho từng trò, không cần chuẩn bị gì',
-           'Mẹo: mỗi tối một trò, lặp lại 2–3 tối cho ngấm'],
-    meta:'PDF · dùng cho bé 1–5 tuổi', nhom:['mam-non','tieu-hoc'], uu:1,
-    link:'https://drive.google.com/file/d/17Zw7vEP2XU0jSUXYxrImjLaCY3-y7ySK/view',
-    linkChu:'Mở bộ trò chơi', hien:true },
-
-  { id:'LM47', icon:'💬', loai:'Thẻ in ra',
-    ten:'Bộ thẻ hỏi chuyện song ngữ với con',
-    loi:'Thay câu "hôm nay đi học vui không" bằng câu con thật sự muốn trả lời.',
-    trong:['5 chủ đề: cảm xúc, tương lai, kỷ niệm, sáng tạo, gia đình',
-           'In ra cắt thành thẻ, mỗi bữa tối rút một thẻ',
-           'Ba mẹ trả lời trước bằng tiếng Anh — con thấy ba mẹ cũng đang học thì đỡ ngại'],
-    meta:'PDF · in ra cắt thành thẻ', nhom:['tieu-hoc','len-lop-6'], uu:1,
-    link:'https://drive.google.com/file/d/1_7RWqcdzA1X7stu3TMgJP6jwJAiEq4hF/view',
-    linkChu:'Mở bộ thẻ', hien:true },
-
-  { id:'LM12', icon:'💰', loai:'Bảng so sánh',
-    ten:'Chi phí thật: trường công, song ngữ hay quốc tế',
-    loi:'Trường công 10 triệu, song ngữ 80 triệu — nhưng đó chưa phải con số thật.',
-    trong:['Bảng tính đủ mọi khoản: học thêm tiếng Anh, gia sư, ngoại khoá, xe đưa đón',
-           'Cột trống để ba mẹ tự điền trường đang cân nhắc',
-           'Tổng 5 năm của các lựa chọn đặt cạnh nhau'],
-    meta:'PDF 7 trang · in ra mang đi hỏi trường',
-    nhom:['mam-non','vao-lop-1','tieu-hoc','len-lop-6','thcs','thpt-duhoc'], uu:2,
-    link:'https://drive.google.com/file/d/1GmBTHdvOqhlLu0JZCPBr3v_gwgmJnmFs/view',
-    linkChu:'Mở bảng so sánh', hien:true },
-
-  { id:'BANDO', icon:'🧭', loai:'Công cụ trên web',
-    ten:'Bản đồ phát triển của con — trắc nghiệm 2 phút',
-    loi:'Trả lời vài câu, trang dựng cho con bản đồ riêng theo 4 trục: kiến thức, kỹ năng, tiếng Anh, thể chất.',
-    trong:['Thấy rõ con đang mạnh trục nào, hụt trục nào',
-           'Kết quả riêng cho con, không phải bài đọc chung chung',
-           'Xong là có ngay, ba mẹ chụp màn hình giữ lại được'],
-    meta:'Làm trên web · 2 phút',
-    nhom:['mam-non','vao-lop-1','tieu-hoc','len-lop-6','thcs'], uu:1,
-    link:'https://truongthaison.com/quiz', linkChu:'Làm trắc nghiệm', hien:true },
-
-  /* ---- 8 món dưới đây đã đối chiếu nội dung file ngày 12/08/2026 ---- */
-  { id:'LM19', icon:'🚸', loai:'Hướng dẫn', ten:'Chuyển trường vào lớp 6',
-    loi:'Từ một cô chủ nhiệm sang mười thầy cô bộ môn, từ 6 môn thành 13 — bốn tháng chuẩn bị để con không bị sốc lớp 6.',
-    trong:['Việc cần làm từng tháng, từ tháng 3 tới tuần đầu nhập học',
-           'Checklist 11 loại giấy tờ nhập học lớp 6',
-           'Phần tâm lý tuổi 11–12: một hai tháng đầu điểm tụt là bình thường, lúc đó nên nói gì với con'],
-    meta:'PDF 7 trang', nhom:['len-lop-6'], uu:2,
-    link:'https://drive.google.com/file/d/1mE21UB_cARAaLpargUpqRfScONjtMSh6/view',
-    linkChu:'Mở hướng dẫn', hien:true },
-
-  { id:'LM24', icon:'⚖️', loai:'Bảng so sánh', ten:'So sánh các trường THCS',
-    loi:'Bốn hệ đặt cạnh nhau trên 10 tiêu chí, và con số chi phí thật sau khi cộng cả học thêm.',
-    trong:['Công lập, tư thục, song ngữ, quốc tế — so trên 10 tiêu chí',
-           'Chi phí thật: học phí cộng học thêm tiếng Anh, gia sư, ngoại khoá',
-           'Mục "ai hợp trường nào" để ba mẹ tự soi hoàn cảnh nhà mình'],
-    meta:'PDF 4 trang', nhom:['len-lop-6','thcs'], uu:1,
-    link:'https://drive.google.com/file/d/1slvNyZN_5jLGMbg_UK2xJ-GCiBTHI_8-/view',
-    linkChu:'Mở bảng so sánh', hien:true },
-
-  { id:'LM21', icon:'🧠', loai:'Cẩm nang', ten:'Cách học cho con tuổi teen, lớp 6 đến lớp 9',
-    loi:'Con ngồi học ba bốn tiếng mỗi tối mà điểm không lên — thường là do cách học, không phải do lười.',
-    trong:['5 cách học có nghiên cứu đứng sau: tự nhớ lại, ôn theo lịch, học 25 phút nghỉ 5, sơ đồ tư duy, xen kẽ môn',
-           'Bảng tick để biết con đang mắc lỗi học nào',
-           'Thời gian biểu buổi tối mẫu, chia sẵn từng khung giờ'],
-    meta:'PDF 6 trang', nhom:['thcs'], uu:1,
-    link:'https://drive.google.com/file/d/1nUc-NxBhPnw84Ys-PjcUiCtYIUv0R31D/view',
-    linkChu:'Mở cẩm nang', hien:true },
-
-  { id:'LM20', icon:'📊', loai:'Lộ trình', ten:'Lộ trình IELTS cho học sinh THCS',
-    loi:'Bắt đầu từ lớp 6 thì mỗi năm nhích nửa band, nhẹ nhàng. Đợi lớp 11 mới học là phải nhồi.',
-    trong:['Từng lớp 6, 7, 8, 9 cần đạt gì: nghe, nói, đọc, viết, ngữ pháp, bao nhiêu từ vựng',
-           'Mốc kiểm tra mỗi năm và thời điểm thi thật',
-           'Đích cuối lớp 9: IELTS 5.0–5.5'],
-    meta:'PDF 6 trang', nhom:['thcs'], uu:1,
-    link:'https://drive.google.com/file/d/1jNwvwih_FeYRuUhV-iZmC3P0wTdPkJ86/view',
-    linkChu:'Mở lộ trình', hien:true },
-
-  { id:'LM26', icon:'🏫', loai:'Cẩm nang', ten:'Cẩm nang chọn trường THPT cho con',
-    loi:'Công lập top, song ngữ hay quốc tế — 12 tiêu chí và tổng tiền thật của cả ba năm.',
-    trong:['12 tiêu chí so ba hệ, kèm mức IELTS đầu ra thường thấy của từng hệ',
-           'Ba kịch bản chi phí trọn 3 năm, tính cả học thêm và luyện thi',
-           'Checklist 10 mục chấm điểm từng trường, thang 50 điểm'],
-    meta:'PDF 6 trang', nhom:['thpt-duhoc'], uu:2,
-    link:'https://drive.google.com/file/d/19sdEkc69pZVuE4OddBGfwSeOsnlUV2GY/view',
-    linkChu:'Mở cẩm nang', hien:true },
-
-  { id:'LM27', icon:'✈️', loai:'Lộ trình', ten:'Chuẩn bị du học từ lớp 10',
-    loi:'Đợi lớp 12 mới làm hồ sơ là chạy đua trong sáu tháng. Bắt đầu từ lớp 10 thì có trọn ba năm.',
-    trong:['Timeline ba năm chia theo từng quý: lúc nào thi IELTS, lúc nào thi SAT, lúc nào viết luận',
-           'Checklist hồ sơ riêng cho Mỹ, Úc, Anh, Canada — mỗi nước một yêu cầu khác nhau',
-           'Cách chọn ngoại khoá: hai ba việc gắn bó lâu, không phải mười việc mỗi thứ một tháng'],
-    meta:'PDF 6 trang', nhom:['thpt-duhoc'], uu:1,
-    link:'https://drive.google.com/file/d/1iOuMqRiarCqCW6HtIrMTvFxHygAv_CXB/view',
-    linkChu:'Mở lộ trình', hien:true },
-
-  { id:'LM29', icon:'🎓', loai:'Danh sách', ten:'50 trường đại học xét tuyển bằng IELTS',
-    loi:'Có IELTS rồi thì nộp được vào đâu — 50 trường, kèm điểm tối thiểu và cách quy đổi.',
-    trong:['Chia ba khu vực: TP.HCM 17 trường, Hà Nội 16, Đà Nẵng và các tỉnh 17',
-           'Mỗi trường ghi rõ ngành nào xét, IELTS tối thiểu, cộng mấy điểm hay xét thẳng',
-           'Bảng tóm tắt: đạt 5.0 mở được bao nhiêu trường, 6.0 và 6.5 thì bao nhiêu'],
-    meta:'PDF 9 trang · số liệu năm 2026', nhom:['thpt-duhoc'], uu:1,
-    link:'https://drive.google.com/file/d/1svZIlKNJlZ1h8gBezcR6dWITBAKc6cxT/view',
-    linkChu:'Mở danh sách', hien:true },
-
-  { id:'LM33', icon:'🌍', loai:'Bảng so sánh', ten:'Oxford, Cambridge hay IB — chương trình nào hợp con',
-    loi:'Ba cái tên hay nghe khi đi xem trường quốc tế: khác nhau chỗ nào, tốn bao nhiêu, hợp với nhà nào.',
-    trong:['15 tiêu chí so ba chương trình, gồm chi phí mỗi năm và mức giữ được tiếng Việt',
-           'Mục "chọn cái nào nếu…" theo ngân sách và mục tiêu của gia đình',
-           'Phần cuối là lý do Việt Anh chọn Oxford — trường nói rõ quan điểm của mình'],
-    meta:'PDF 6 trang', nhom:['thpt-duhoc'], uu:1,
-    link:'https://drive.google.com/file/d/1gNjAc22I4zyXiqnEEYUaf2otGTZZAkQ0/view',
-    linkChu:'Mở bảng so sánh', hien:true }
-];
+/* NHOM (6 giai đoạn) và QUA (kho quà) nhập từ src/data/qua-tang.mjs qua define:vars */
 
 /* ==========================================================================
    3. TIỆN ÍCH

@@ -18,6 +18,7 @@
  *   2. Change props to match the new campaign
  *   3. Done.
  */
+import { anKhoiGoogle } from '../data/landing-an-google';
 import { clampTitle, clampMetaDescription } from '../lib/seo-text';
 
 export interface PainItem  { icon: string; title: string; desc?: string }
@@ -162,7 +163,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <title>{seoTitle}</title>
 <meta name="description" content={seoDesc} />
 {keywords && <meta name="keywords" content={keywords} />}
-<meta name="robots" content="index, follow" />
+<meta name="robots" content={anKhoiGoogle(canonicalUrl) ? "noindex, follow" : "index, follow"} />
 <link rel="canonical" href={canonicalUrl} />
 <!-- OG -->
 <meta property="og:title" content={seoTitle} />

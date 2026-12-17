@@ -3,6 +3,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeaderBase from '../components/HeaderBase.astro';
 import FooterBase from '../components/FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
+import { schoolFacts } from '../data/school-facts';
+import { HOC_PHI } from '../data/hoc-phi';
+
+// Học phí tính từ bảng chung; cột trường công, trường quốc tế lấy theo mục so sánh ở /hoc-phi.
+const mucPhi = HOC_PHI.map((h) => h.tien);
+const trieu = (n: number) => (n / 1_000_000).toFixed(1).replace('.', ',');
+const phiNam = `${trieu(Math.min(...mucPhi))}–${trieu(Math.max(...mucPhi))}`;
+const phiThang = `${trieu(Math.min(...mucPhi) / 12)}–${trieu(Math.max(...mucPhi) / 12)}`;
 
 const structuredData = [
   { "@context": "https://schema.org", "@type": "WebPage", "name": "So Sánh Trường Việt Anh với Trường Công và Trường Quốc Tế", "url": "https://truongvietanh.com/so-sanh" },
@@ -14,8 +22,8 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title="So Sánh Trường Việt Anh với Trường Công và Quốc Tế — Bảng So Sánh Chi Tiết"
-  description="Bảng so sánh chi tiết Trường Việt Anh với trường công lập và trường quốc tế: học phí, tiếng Anh, chương trình, cơ sở vật chất, kết quả đầu ra."
+  title="So sánh Trường Việt Anh với trường công và trường quốc tế"
+  description="Trường Việt Anh là trường tư thục, khác trường công và trường quốc tế ra sao? So sánh học phí, chương trình, bằng cấp, tiếng Anh và cách chọn cho con."
   canonical="https://truongvietanh.com/so-sanh"
   structuredData={structuredData}
 >
@@ -34,6 +42,7 @@ const structuredData = [
 
     <section class="compare-section">
       <div class="cf-container">
+        <p class="compare-intro">Trường Việt Anh là trường tư thục liên cấp, dạy chương trình của Bộ GD&amp;ĐT. Học phí cao hơn trường công và thấp hơn phần lớn trường quốc tế; học sinh tốt nghiệp nhận bằng THPT của Bộ.</p>
         <div class="compare-table-wrap">
           <table class="compare-table">
             <thead>
@@ -45,28 +54,33 @@ const structuredData = [
               </tr>
             </thead>
             <tbody>
-              <tr><td>Học phí/tháng</td><td class="highlight"><strong>5–15 triệu</strong></td><td>Miễn phí – 500K</td><td>15–50 triệu</td></tr>
-              <tr><td>Tiếng Anh đầu ra</td><td class="highlight"><strong>IELTS 6.0+ có bảo hành</strong></td><td>A1–A2</td><td>IELTS 6.0–8.5</td></tr>
-              <tr><td>Giáo viên bản ngữ</td><td class="highlight"><strong>Full-time</strong></td><td>Không</td><td>Full-time</td></tr>
-              <tr><td>Sĩ số lớp</td><td class="highlight"><strong>20–35 em</strong></td><td>40–50 em</td><td>15–25 em</td></tr>
-              <tr><td>Chương trình</td><td class="highlight"><strong>Bộ GD + UK Oxford</strong></td><td>Bộ GD&ĐT</td><td>100% quốc tế</td></tr>
-              <tr><td>Bằng tốt nghiệp</td><td class="highlight"><strong>Bộ GD + IELTS</strong></td><td>Bộ GD&ĐT</td><td>IB/AP/A-Level</td></tr>
-              <tr><td>Kỹ năng thế kỷ 21</td><td class="highlight"><strong>16/16 WEF</strong></td><td>Hạn chế</td><td>Có</td></tr>
-              <tr><td>Leader in Me</td><td class="highlight"><strong>Bản quyền FC</strong></td><td>Không</td><td>Một số trường</td></tr>
-              <tr><td>STEM/Robotics</td><td class="highlight"><strong>Từ lớp 3</strong></td><td>Hạn chế</td><td>Có</td></tr>
-              <tr><td>Ngoại khóa</td><td class="highlight"><strong>20+ CLB</strong></td><td>3–5 CLB</td><td>15–30 CLB</td></tr>
-                            <tr><td>Du học</td><td class="highlight"><strong>30% học bổng</strong></td><td>Tự chuẩn bị</td><td>50%+</td></tr>
-              <tr><td>Xe đưa đón</td><td class="highlight"><strong>Có (GPS)</strong></td><td>Không</td><td>Có</td></tr>
-              <tr><td>Ăn bán trú</td><td class="highlight"><strong>3 bữa/ngày</strong></td><td>1 bữa</td><td>3 bữa/ngày</td></tr>
-              <tr><td>Cơ sở</td><td class="highlight"><strong>2 cơ sở chính thức</strong></td><td>1 campus</td><td>1–2 campus</td></tr>
+              <tr><td>Học phí lớp 1–12</td><td class="highlight"><strong>{phiNam} triệu/năm ({phiThang} triệu/tháng nếu chia 12), chưa gồm tiền ăn và phí dịch vụ</strong></td><td>Được miễn học phí từ năm học 2025–2026</td><td>227,8–999,3 triệu/năm (báo Tuổi Trẻ, 8/2026)</td></tr>
+              <tr><td>Chương trình</td><td class="highlight"><strong>100% chương trình Bộ GD&ĐT, bổ trợ học liệu Oxford International</strong></td><td>Chương trình Bộ GD&ĐT</td><td>Chương trình nước ngoài (IB, A-Level, AP…)</td></tr>
+              <tr><td>Bằng tốt nghiệp</td><td class="highlight"><strong>Bằng THPT của Bộ GD&ĐT</strong></td><td>Bằng THPT của Bộ GD&ĐT</td><td>Bằng của chương trình nước ngoài, tuỳ trường</td></tr>
+              <tr><td>Thời lượng tiếng Anh</td><td class="highlight"><strong>Khoảng 40% thời lượng, có giáo viên bản ngữ</strong></td><td>Theo chương trình của Bộ</td><td>Học phần lớn các môn bằng tiếng Anh</td></tr>
+              <tr><td>Tiếng Anh đầu ra</td><td class="highlight"><strong>Bảo hành IELTS {schoolFacts.ielts} ghi trong hợp đồng, có điều kiện</strong></td><td>Không có cam kết IELTS</td><td>Học bằng tiếng Anh, đầu ra tuỳ trường</td></tr>
+              <tr><td>Kỹ năng sống</td><td class="highlight"><strong>Leader in Me và 16 kỹ năng thế kỷ 21</strong></td><td>Tuỳ trường</td><td>Tuỳ trường</td></tr>
+              <tr><td>Khoản tiền ngoài học phí</td><td class="highlight"><strong>Tiền ăn, cơ sở vật chất, tài liệu, dã ngoại, đồng phục, đã công bố trước</strong></td><td>Thường là học thêm, trung tâm tiếng Anh, bán trú</td><td>Phí ghi danh, đặt cọc, ăn, xe tính riêng</td></tr>
+              <tr><td>Cơ sở tại TP.HCM</td><td class="highlight"><strong>2 cơ sở chính thức: Gò Vấp và Bình Tân</strong></td><td>Theo địa bàn tuyển sinh</td><td>Tuỳ trường</td></tr>
             </tbody>
           </table>
         </div>
 
         <div class="compare-verdict">
-          <h2>Kết luận</h2>
-          <p><strong>Trường Việt Anh</strong> mang đến chất lượng giáo dục tương đương trường quốc tế (giáo viên bản ngữ, IELTS, STEM, Leader in Me) nhưng với học phí thấp hơn — xem <a href="/hoc-phi">bảng so sánh có nguồn</a>. So với trường công, Việt Anh tốt hơn về tiếng Anh, kỹ năng mềm, ngoại khóa và tỷ lệ đỗ đại học.</p>
-          <p>Đây là lựa chọn <strong>"chất lượng quốc tế — học phí Việt Nam"</strong> dành cho gia đình muốn con phát triển toàn diện mà không phải trả mức phí quốc tế.</p>
+          <h2>Gia đình nào hợp với trường nào?</h2>
+          <h3>Nên chọn trường công lập</h3>
+          <p>Khi gia đình ưu tiên chi phí thấp, nhà trong địa bàn tuyển sinh và có thời gian kèm con học thêm tiếng Anh, kỹ năng ở ngoài.</p>
+          <h3>Nên chọn trường quốc tế</h3>
+          <p>Khi con chắc chắn du học sớm, cần bằng quốc tế ngay từ bậc phổ thông và gia đình theo được mức phí đó đến hết lớp 12.</p>
+          <h3>Nên chọn Trường Việt Anh</h3>
+          <p>Khi gia đình muốn con giữ bằng Bộ GD&amp;ĐT để còn đường thi đại học trong nước, đồng thời học tiếng Anh nhiều hơn trường công.</p>
+          <h2>Học Trường Việt Anh có lấy bằng THPT và thi đại học như trường công không?</h2>
+          <p>Có. Cả lớp thường và lớp tăng cường tiếng Anh đều học 100% chương trình của Bộ GD&amp;ĐT; học liệu Oxford và Cambridge chỉ là phần bổ trợ. Học xong lớp 12, con nhận bằng THPT của Bộ và xét tuyển đại học trong nước như học sinh trường công.</p>
+          <h2>Bảo hành IELTS 6.0+ nghĩa là gì?</h2>
+          <p>{schoolFacts.ieltsWarranty.full}</p>
+          <h2>So chi phí hai trường thế nào cho công bằng?</h2>
+          <p>Đừng chỉ đặt hai mức học phí cạnh nhau. Ba mẹ cộng trọn một năm của từng phương án: học phí, tiền ăn, học thêm, trung tâm tiếng Anh, đưa đón, rồi tính cả số giờ đi lại mỗi tuần. Nếu ngân sách chưa sẵn sàng cho mức trên 100 triệu một năm, trường công cộng với phần tiếng Anh tự bù bên ngoài vẫn là lựa chọn hợp lý.</p>
+          <p>Nguồn của các mức học phí nằm ở <a href="/hoc-phi/">trang học phí</a>. Muốn xem tận nơi, ba mẹ <a href="/dat-lich-tham-quan/">đặt lịch tham quan</a>.</p>
         </div>
       </div>
     </section>
@@ -87,5 +101,5 @@ const structuredData = [
   </div>
 </BaseLayout>
 
-<style>.cf-container{ max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }.text-center{ text-align: center; }.page-hero{ background: linear-gradient(135deg, #26275D, #26275D); color: #fff; padding: 3rem 0 2.5rem; }.page-title{ font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; margin: 0 0 0.5rem; font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif; }.page-desc{ font-size: 1.05rem; color: rgba(255,255,255,0.75); margin: 0; }.breadcrumb{ font-size: 1rem; margin-bottom: 1rem; color: rgba(255,255,255,0.6); }.breadcrumb a{ color: rgba(255,255,255,0.75); text-decoration: none; }.compare-section{ padding: 3rem 0; }.compare-table-wrap{ overflow-x: auto; margin-bottom: 2rem; }.compare-table{ width: 100%; border-collapse: collapse; font-size: 1rem; }.compare-table th, .compare-table td{ padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid #e2e8f0; }.compare-table th{ background: #f8fafc; font-weight: 700; color: #26275D; position: sticky; top: 0; }.compare-table th.highlight{ background: #26275D; color: #fff; }.compare-table td.highlight{ background: #f0f4ff; font-weight: 600; color: #26275D; }.compare-table tr:hover td{ background: #fafbff; }.compare-table tr:hover td.highlight{ background: #e8edff; }.compare-verdict{ background: #f8fafc; border-radius: 12px; padding: 2rem; max-width: 700px; }.compare-verdict h2{ font-size: 1.5rem; color: #26275D; margin: 0 0 0.75rem; }.compare-verdict p{ color: #475569; line-height: 1.7; margin: 0 0 0.75rem; font-size: 1rem; }
+<style>.cf-container{ max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }.text-center{ text-align: center; }.page-hero{ background: linear-gradient(135deg, #26275D, #26275D); color: #fff; padding: 3rem 0 2.5rem; }.page-title{ color: #fff; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; margin: 0 0 0.5rem; font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif; }.page-desc{ font-size: 1.05rem; color: rgba(255,255,255,0.75); margin: 0; }.breadcrumb{ font-size: 1rem; margin-bottom: 1rem; color: rgba(255,255,255,0.6); }.breadcrumb a{ color: rgba(255,255,255,0.75); text-decoration: none; }.compare-section{ padding: 3rem 0; }.compare-table-wrap{ overflow-x: auto; margin-bottom: 2rem; }.compare-table{ width: 100%; border-collapse: collapse; font-size: 1rem; }.compare-table th, .compare-table td{ padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid #e2e8f0; }.compare-table th{ background: #f8fafc; font-weight: 700; color: #26275D; position: sticky; top: 0; }.compare-table th.highlight{ background: #26275D; color: #fff; }.compare-table td.highlight{ background: #f0f4ff; font-weight: 600; color: #26275D; }.compare-table tr:hover td{ background: #fafbff; }.compare-table tr:hover td.highlight{ background: #e8edff; }.compare-verdict{ background: #f8fafc; border-radius: 12px; padding: 2rem; max-width: 700px; }.compare-verdict h2{ font-size: 1.5rem; color: #26275D; margin: 0 0 0.75rem; }.compare-intro{ font-size: 1.05rem; line-height: 1.7; color: #374151; max-width: 760px; margin: 0 0 1.5rem; }.compare-verdict h2:not(:first-child){ margin-top: 1.75rem; }.compare-verdict h3{ font-size: 1.1rem; color: #26275D; margin: 1rem 0 0.35rem; }.compare-verdict a{ color: #26275D; text-decoration: underline; }.compare-verdict p{ color: #475569; font-weight: 400; line-height: 1.7; margin: 0 0 0.75rem; font-size: 1rem; }
 </style>

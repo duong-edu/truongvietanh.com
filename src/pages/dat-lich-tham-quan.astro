@@ -1,9 +1,15 @@
 ---
 import MamNonHookLayout from '../layouts/MamNonHookLayout.astro';
+import LandingNoiDung from '../components/LandingNoiDung.astro';
+import { openingHours } from '../data/school-facts';
+import { nhomCoSo } from '../data/cong-khai';
+
+// Địa chỉ và số điện thoại lấy từ cùng nguồn với trang công khai.
+const noiThamQuan = [...nhomCoSo[0].coSo, nhomCoSo[1].coSo[0]];
 ---
 <MamNonHookLayout
   title="Đặt Lịch Tham Quan Trường 45–60 Phút Miễn Phí | Trường Việt Anh"
-  description="Đặt lịch tham quan Trường Việt Anh — tour 45-60 phút miễn phí, tư vấn cá nhân lộ trình học, ưu đãi học bổng tuần này Early Bird từ 6–46%. Slot có hạn."
+  description="Đặt lịch tham quan Trường Việt Anh — tour 45-60 phút miễn phí, tư vấn cá nhân lộ trình học, ưu đãi học phí Early Bird từ 6–46%. Thứ 2 – Thứ 7, 07:00 – 19:00."
   canonicalUrl="https://truongvietanh.com/dat-lich-tham-quan"
   location=""
   address=""
@@ -14,11 +20,44 @@ import MamNonHookLayout from '../layouts/MamNonHookLayout.astro';
   heroImage="https://media.truongvietanh.com/images/Block%20Hero%20_%20BG%20-%20website/banner-chinh.jpg"
   redirectUrl="/dat-lich-tham-quan-cam-on"
   schoolLevel="mix"
-  levelLabel="Đặt Lịch Tham Quan"
+  levelLabel="các cấp"
+  cardTitle="Đặt lịch tham quan Trường Việt Anh"
+  fomoText="Tham quan miễn phí · Thứ 2 – Thứ 7, 07:00 – 19:00"
   bullets={[
     { icon: '🚪', html: '<strong>Tour 45-60 phút miễn phí</strong> — tham quan trực tiếp cơ sở' },
     { icon: '💯', html: '<strong>Tư vấn cá nhân</strong> · lộ trình học cho từng bé' },
-    { icon: '🎁', html: '<strong>Ưu đãi học bổng tuần này</strong> — Early Bird từ 6–46%' },
-    { icon: '🔥', html: '<strong>Slot có hạn</strong> — Mầm non lớp &lt;15 bé đang nhanh hết chỗ' },
+    { icon: '🎁', html: '<strong>Ưu đãi học phí Early Bird</strong> — từ 6–46% khi đóng trước nhiều năm' },
+    { icon: '🗓️', html: '<strong>Thứ 2 – Thứ 7, 07:00 – 19:00</strong> — Chủ Nhật nhận khi hẹn trước' },
   ]}
-/>
+>
+  <LandingNoiDung>
+    <h2>Tham quan Trường Việt Anh vào giờ nào, ở đâu?</h2>
+    <p>Trường đón khách từ Thứ 2 đến Thứ 7, 07:00 – 19:00. {openingHours.sundayNote} Ba mẹ chọn nơi gần nhà; chưa biết nên đến đâu thì cứ để lại số điện thoại, chuyên viên tuyển sinh gọi lại và sắp lịch.</p>
+    <div class="ln-bang ln-xep">
+      <table>
+        <thead><tr><th scope="col">Nơi tham quan</th><th scope="col">Cấp học</th><th scope="col">Địa chỉ</th><th scope="col">Điện thoại</th></tr></thead>
+        <tbody>
+          {noiThamQuan.map((c) => (
+            <tr><td>{c.ten}</td><td>{c.cap}</td><td>{c.diaChi}, {c.tinh}</td><td><a href={`tel:${c.dienThoai.replace(/\s/g, '')}`}>{c.dienThoai}</a></td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>Mầm non Việt Anh là trường cùng chủ đầu tư với Trường Việt Anh. Bình Tân không có hệ mầm non. Con 4–6 tuổi ở khu vực này có <a href="/lop-4-6-tuoi-binh-tan/">ba lớp học theo buổi</a>. Đi ô tô thì cơ sở Gò Vấp và Bình Tân đều có bãi đỗ xe.</p>
+
+    <h2>Nên đến lúc nào để thấy được nhiều nhất?</h2>
+    <p>Ba mẹ nên xin đến vào giờ các con đang học. Lớp trống lúc tan học thì trường nào cũng gọn gàng; vào giờ học mới thấy cô trò nói chuyện với nhau ra sao, lớp ồn hay yên, các con có hỏi bài không. Cho con đi cùng nếu sắp xếp được, vì con là người sẽ học ở đó.</p>
+
+    <h2>Nên hỏi trường những gì?</h2>
+    <ul>
+      <li>Lớp con sẽ vào hiện có bao nhiêu bạn? Xin nhìn lớp thật đang học.</li>
+      <li>Một năm tổng cộng hết bao nhiêu, ngoài học phí còn khoản nào? Đối chiếu với <a href="/hoc-phi/">bảng học phí</a> trường đã công bố.</li>
+      <li>Con tiến bộ hay chậm lại thì ba mẹ biết bằng cách nào, mấy tuần một lần?</li>
+      <li>Nếu học rồi thấy không hợp thì hoàn tiền thế nào? Điều kiện ghi ở <a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau/">chính sách hoàn học phí 4 tuần đầu</a>.</li>
+      <li>Con đang học ở trường khác thì chuyển vào giữa năm cần giấy tờ gì?</li>
+    </ul>
+
+    <h2>Sau khi đăng ký thì sao?</h2>
+    <p>Bộ phận tuyển sinh gọi lại trong 24 giờ để chốt ngày, giờ và cơ sở. Tham quan miễn phí và không kèm điều kiện ghi danh. Cần đổi lịch, ba mẹ gọi 0916 961 409 hoặc nhắn Zalo của trường. Muốn biết trước sẽ xem những phòng nào, gặp những ai, mời ba mẹ đọc trang <a href="/tuyen-sinh/tham-quan-truong/">giới thiệu buổi tham quan</a>.</p>
+  </LandingNoiDung>
+</MamNonHookLayout>

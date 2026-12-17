@@ -6,6 +6,11 @@ import HeaderBase from '../../components/HeaderBase.astro';
 import FooterBase from '../../components/FooterBase.astro';
 import Quiz16 from '../../components/Quiz16.astro';
 import { SITE16 } from '../../data/quiz16-site.mjs';
+import { DOMAINS, DISCLAIMER, publicQuestions } from '../../data/quiz16-core.mjs';
+
+// Danh sách câu hỏi dựng sẵn để người đọc (và Google) thấy nội dung trước khi làm.
+// Chỉ dùng phần công khai; "Ở lớp 1" và việc làm tuần này vẫn nằm sau bước để lại thông tin.
+const cauHoi = publicQuestions();
 
 // TODO: ảnh OG 1200×630 "16 câu hỏi sẵn sàng vào lớp 1", không dùng ảnh mặt trẻ.
 const url = SITE16.origin + SITE16.path;
@@ -25,5 +30,30 @@ const structuredData = [
 <BaseLayout title={SITE16.title} description={SITE16.description} canonical={url} structuredData={structuredData}>
   <HeaderBase />
   <Quiz16 />
+  <section class="ds16">
+    <h2>16 câu hỏi gồm những gì?</h2>
+    <p>Bộ câu hỏi chia theo 4 lĩnh vực. Mỗi câu có ba mức trả lời; bạn chọn mức giống con nhất trong những ngày gần đây.</p>
+    {DOMAINS.map((d) => (
+      <>
+        <h3>{d.name}</h3>
+        <ul>
+          {cauHoi.filter((c) => c.code.startsWith(d.key)).map((c) => <li><strong>{c.short}.</strong> {c.q}</li>)}
+        </ul>
+      </>
+    ))}
+    <h2>Con chưa làm được vài câu thì có sao không?</h2>
+    <p>Không sao. {DISCLAIMER} Làm xong, bạn thấy ngay con vững bao nhiêu trong 16 năng lực và nên tập gì trước. Muốn có giáo viên quan sát cùng, bạn xem <a href="/school-ready">chương trình School Ready</a>; muốn biết lịch chuẩn bị từng tháng, đọc bài <a href="/blog/chuan-bi-gi-truoc-khi-vao-lop-1/">chuẩn bị gì trước khi vào lớp 1</a>.</p>
+  </section>
   <FooterBase />
 </BaseLayout>
+
+<style>
+  .ds16{ max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 4rem; color: #1a1a2e; line-height: 1.65; }
+  .ds16 h2{ font-size: 1.4rem; color: #26275D; margin: 1.5rem 0 .6rem; }
+  .ds16 h3{ font-size: 1.1rem; color: #26275D; margin: 1.25rem 0 .4rem; }
+  .ds16 ul{ margin: 0; padding-left: 1.2rem; }
+  .ds16 li{ margin: 0 0 .5rem; }
+  .ds16 a{ color: #26275D; font-weight: 600; text-decoration: underline; }
+  /* Đang làm quiz thì cất danh sách đi, tránh đọc trước câu sau. */
+  :global(#q16:has(#q16-intro[hidden])) ~ .ds16{ display: none; }
+</style>

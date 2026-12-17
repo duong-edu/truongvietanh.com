@@ -53,6 +53,11 @@ export type BaiHat = {
   danhMuc: MaDanhMuc;
   /** 1–2 câu về hoàn cảnh sáng tác — phần này giúp bài lên tốt trên Google/AI. */
   moTa?: string;
+  /**
+   * Dịp bài hát vang lên, viết từ tư liệu thật của trường (album ảnh, trang khác trên site).
+   * Hiện thành một mục riêng ở trang /am-nhac/<slug>/. Chưa rõ thì để trống, đừng đoán.
+   */
+  boiCanh?: { tieuDe: string; doan: string[]; lienKet: { chu: string; href: string }[] };
   /** URL file nhạc. Bắt buộc nếu trangThai = 'da-phat-hanh'. */
   audioUrl?: string;
   /** ID video YouTube (nếu ca khúc có MV). VD: 'Bt1yyMil3Tg' */
@@ -304,6 +309,19 @@ Việt Anh — cam kết — GIỮ LỜI!`,
     sangTac: 'Trường Việt Anh',
     danhMuc: 'su-kien',
     moTa: 'Ca khúc chủ đề cho Ngày hội Lãnh đạo (Leadership Day) của Trường Việt Anh.',
+    boiCanh: {
+      tieuDe: 'Ngày hội Lãnh đạo của Trường Việt Anh là ngày gì?',
+      doan: [
+        'Leadership Day là ngày hội cuối năm học, tổ chức trong tháng 5. Học sinh trình bày dự án của mình trước toàn trường; cha mẹ đến dự cùng con và họp phụ huynh luôn trong dịp này.',
+        'Năm 2026, cơ sở Bình Tân tổ chức ngày 16/5, khối THCS và THPT cơ sở Gò Vấp ngày 17/5, khối tiểu học ngày 18/5. Trại hè Lion Camp cũng khép lại bằng một Ngày hội Lãnh đạo vào 25/7. Năm 2025, ngày hội diễn ra ngày 17/5 và 24/5.',
+        'Tên ngày hội gắn với Leader in Me, chương trình rèn 7 thói quen mà học sinh Việt Anh thực hành hằng ngày.',
+      ],
+      lienKet: [
+        { chu: 'Các sự kiện trong năm của trường', href: '/su-kien' },
+        { chu: 'Album ảnh Ngày hội Lãnh đạo', href: '/hinh-anh/' },
+        { chu: 'Học bổng LEADERS cho dự án trình bày tại ngày hội', href: '/hoc-bong' },
+      ],
+    },
     audioUrl: 'https://media.truongvietanh.com/audio/leadership-day-song.mp3',
     anhBia: 'https://truongvietanh.com/am-nhac/leadership-day-song.webp',
     anhOg: 'https://truongvietanh.com/am-nhac/leadership-day-song-og.jpg',
@@ -317,6 +335,17 @@ Việt Anh — cam kết — GIỮ LỜI!`,
     sangTac: 'Trường Việt Anh',
     danhMuc: 'su-kien',
     moTa: 'Ca khúc chủ đề của trại hè Lion Camp — chương trình trải nghiệm ngoài lớp học của học sinh Việt Anh.',
+    boiCanh: {
+      tieuDe: 'Lion Camp là trại hè nào?',
+      doan: [
+        'Lion Camp là trại hè sáu tuần của Trường Việt Anh cho học sinh lớp 1 đến lớp 12. Mùa 2026 mở ngày 15/6 ở cả hai cơ sở Gò Vấp và Bình Tân, kết thúc ngày 25/7 bằng Ngày hội Lãnh đạo.',
+        'Một ngày trại có tiếng Anh qua dự án, giờ viết nhật ký xem hôm nay mình học được gì, rồi thể thao buổi chiều: bơi, bóng đá, cầu lông, võ.',
+      ],
+      lienKet: [
+        { chu: 'Chương trình trại hè Lion Camp', href: '/trai-he' },
+        { chu: 'Các sự kiện trong năm của trường', href: '/su-kien' },
+      ],
+    },
     audioUrl: 'https://media.truongvietanh.com/audio/lion-camp.mp3',
     anhBia: 'https://truongvietanh.com/am-nhac/lion-camp.webp',
     anhOg: 'https://truongvietanh.com/am-nhac/lion-camp-og.jpg',
@@ -330,6 +359,17 @@ Việt Anh — cam kết — GIỮ LỜI!`,
     sangTac: 'Trường Việt Anh',
     danhMuc: 'su-kien',
     moTa: 'Ca khúc dành cho lễ trưởng thành và buổi chia tay của học sinh khối 12 Trường Việt Anh.',
+    boiCanh: {
+      tieuDe: 'Bài hát vang lên vào dịp nào?',
+      doan: [
+        'Mỗi tháng 6, trường làm Lễ Tri ân và Trưởng thành cho học sinh lớp 12 trước khi các em ra trường. Lễ năm 2026 diễn ra ngày 6/6, năm 2025 là ngày 21/6.',
+        'Tháng 5/2026, trước ngày các con ra trường, phụ huynh lớp 12C1 viết thư cảm ơn thầy cô, trong đó có lá "Một chặng đường, vạn lời tri ân". Trường đăng nguyên văn trên trang đánh giá của phụ huynh.',
+      ],
+      lienKet: [
+        { chu: 'Đọc thư của phụ huynh lớp 12C1', href: '/danh-gia-cua-phu-huynh' },
+        { chu: 'Các sự kiện trong năm của trường', href: '/su-kien' },
+      ],
+    },
     audioUrl: 'https://media.truongvietanh.com/audio/tam-chia-tay-lop-12.mp3',
     anhBia: 'https://truongvietanh.com/am-nhac/tam-chia-tay-lop-12.webp',
     anhOg: 'https://truongvietanh.com/am-nhac/tam-chia-tay-lop-12-og.jpg',
@@ -346,6 +386,16 @@ Việt Anh — cam kết — GIỮ LỜI!`,
     danhMuc: 'su-kien',
     // File nằm ở public/am-nhac/ (worker tự cắt Range cho *.mp3) vì token Cloudflare
     // trong .env không còn ghi được vào bucket R2 của account trường — xem chú thích đầu file.
+    boiCanh: {
+      tieuDe: 'Ở Trường Việt Anh, "buddy" là ai?',
+      doan: [
+        'Buddy là người bạn đồng hành được ghép cặp. Học sinh mới chuyển trường có một bạn cùng lớp dẫn dắt trong hai tuần đầu để đỡ bỡ ngỡ. Trong năm học, mỗi tuần các em ngồi lại với buddy để nhìn lại việc mình đã làm.',
+      ],
+      lienKet: [
+        { chu: 'Chuyển trường về Việt Anh cơ sở Gò Vấp', href: '/chuyen-truong-go-vap' },
+        { chu: 'Học sinh nhìn lại mỗi tuần ra sao: hệ thống PDR', href: '/he-thong-pdr' },
+      ],
+    },
     audioUrl: 'https://truongvietanh.com/am-nhac/buddy.mp3',
     anhBia: 'https://truongvietanh.com/am-nhac/buddy.webp',
     anhOg: 'https://truongvietanh.com/am-nhac/buddy-og.jpg',
@@ -358,6 +408,15 @@ Việt Anh — cam kết — GIỮ LỜI!`,
     tieuDe: '1% Mỗi Ngày',
     sangTac: 'Trường Việt Anh',
     danhMuc: 'su-kien',
+    boiCanh: {
+      tieuDe: '"1% mỗi ngày" được làm thế nào ở lớp?',
+      doan: [
+        'Trường muốn mỗi học sinh thấy được mình tiến bộ, dù chỉ 1% mỗi ngày. Cách làm là nhịp Plan – Do – Review: con nói trước mình định làm gì, tự tay làm, rồi đối chiếu kết quả với kế hoạch và chọn một điều sẽ làm khác đi.',
+      ],
+      lienKet: [
+        { chu: 'PDR là gì, mỗi cấp học làm bao lâu một lần', href: '/he-thong-pdr' },
+      ],
+    },
     audioUrl: 'https://media.truongvietanh.com/audio/moi-ngay.mp3',
     anhBia: 'https://truongvietanh.com/am-nhac/moi-ngay.webp',
     anhOg: 'https://truongvietanh.com/am-nhac/moi-ngay-og.jpg',

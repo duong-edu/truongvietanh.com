@@ -1,30 +1,62 @@
 ---
 import MamNonHookLayout from '../layouts/MamNonHookLayout.astro';
+import LandingNoiDung from '../components/LandingNoiDung.astro';
+import { mnFacts as F } from '../data/mam-non-govap-facts';
+
+// Học phí mầm non theo tháng: cùng số với mục "Học phí từng khối" ở /hoc-phi.
+const goiHoc = [
+  { ten: 'Bilingual', phi: '7.996.000' },
+  { ten: 'Premium', phi: '10.178.000' },
+  { ten: 'International (giáo viên bản ngữ toàn thời gian)', phi: '11.978.000' },
+];
 ---
 <MamNonHookLayout
   title="Mầm non Việt Anh Gò Vấp — Bé 12 tháng – 5 tuổi | Trường Việt Anh"
-  description="Mẹ đi làm yên tâm tuyệt đối: camera 24/7, lớp siêu nhỏ <15 bé, cô tận tâm như mẹ thứ hai. Dinh dưỡng chuẩn, học qua chơi, phát triển toàn diện tại Gò Vấp."
+  description="Mầm non Việt Anh Gò Vấp, 573 Lê Đức Thọ: nhận bé từ 12 tháng, lớp 10–24 bé, học phí 8–12 triệu/tháng đã gồm ăn, camera toàn khu, bếp nấu tại trường."
   canonicalUrl="https://truongvietanh.com/mam-non-go-vap"
   location="Gò Vấp"
   locationSlug="go-vap"
-  address="573 Lê Đức Thọ, P.16, Q.Gò Vấp, TP.HCM"
+  address="573 Lê Đức Thọ, Phường An Hội Đông, TP.HCM"
   mapsUrl="https://maps.google.com/?q=573+Le+Duc+Tho+Go+Vap"
   hookHeadline={`Bé 12 tháng – 5 tuổi <span class="mark">cần trường nào</span> ở Gò Vấp?<em>Mẹ yên tâm, con vui mỗi ngày</em>`}
-  hookSubline="Mẹ đi làm mà vẫn yên tâm tuyệt đối với camera 24/7, lớp siêu nhỏ dưới 15 bé, cô giáo tận tâm như mẹ thứ hai. Bé được chăm sóc dinh dưỡng chuẩn, học qua chơi và phát triển toàn diện mỗi ngày tại Gò Vấp."
+  hookSubline="Mầm non Việt Anh ở 573 Lê Đức Thọ nhận bé từ 12 tháng. Lớp 10–24 bé tùy độ tuổi, học phí khoảng 8–12 triệu/tháng đã gồm ăn, camera 24/7 toàn khu và bếp nấu ngay tại trường."
   source="mam-non-go-vap"
   funnelCode="mam-non-go-vap"
   heroImage="https://media.truongvietanh.com/images/Block%20Hero%20_%20BG%20-%20website/mam-non-banner-chinh-1.jpg"
   redirectUrl="/mam-non-go-vap-cam-on"
-  testimonial1={{
-    quote: "Con tôi vào Việt Anh từ 3 tuổi. Điều tôi thích nhất là lớp nhỏ, cô để ý từng bé. Cô gắn bó như người nhà.",
-    author: "Chị Minh Thư, P.15 Gò Vấp · Phụ huynh Mầm non"
-  }}
-  testimonial2={{
-    quote: "Lớp ít bé, cô quan tâm từng đứa. Bé nhà mình từ nhút nhát giờ tự tin hát múa, nói tiếng Anh chào ông bà. Biết ơn các cô lắm!",
-    author: "Anh Quang Huy, Cityland Gò Vấp · Phụ huynh bé 4 tuổi"
-  }}
-  testimonial3={{
-    quote: "Bếp ăn riêng tại trường, con ăn ngon miệng, tăng cân đều. PDR hàng tuần giúp tôi biết con đang phát triển ra sao — rất minh bạch.",
-    author: "Chị Hoài Anh, P.12 Gò Vấp · Phụ huynh bé 3 tuổi"
-  }}
-/>
+  bullets={[
+    { icon: '📹', html: '<strong>Camera 24/7 toàn khu</strong> — gồm cả hành lang, có bảo vệ trực' },
+    { icon: '👶', html: `<strong>${F.classSizeLabel}</strong> · 1 cô chăm khoảng 8 bé` },
+    { icon: '🧩', html: '<strong>Học tập chủ động</strong> — bé tự chọn việc, tự làm rồi kể lại' },
+    { icon: '🍱', html: '<strong>Bếp nấu tại trường</strong> — thực đơn xoay vòng 4 tuần' },
+  ]}
+>
+  <LandingNoiDung>
+    <h2>Học phí mầm non Việt Anh Gò Vấp bao nhiêu một tháng?</h2>
+    <p>Học phí tính theo tháng, đã gồm tiền ăn. Ba mẹ chọn một trong ba gói:</p>
+    <div class="ln-bang">
+      <table>
+        <thead><tr><th scope="col">Gói học</th><th scope="col">Học phí mỗi tháng</th></tr></thead>
+        <tbody>{goiHoc.map((g) => <tr><td>{g.ten}</td><td>{g.phi}đ</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p>Chưa gồm: {F.feeExcludes.join('; ').toLowerCase()}. Bảng đầy đủ các khoản nằm ở <a href="/hoc-phi/">trang học phí</a>.</p>
+
+    <h2>Trường nhận bé mấy tuổi, lớp bao nhiêu bạn?</h2>
+    <p>Trường nhận bé từ 12 tháng. Mỗi lớp {F.classSize} bé tùy độ tuổi, trung bình một cô chăm 8 bé. Bé 3, 4 và 5 tuổi học chung một lớp; trong từng môn, cô xếp nhóm theo khả năng và đổi nhóm khi bé tiến bộ.</p>
+
+    <h2>Một ngày ở lớp bé làm gì?</h2>
+    <p>Trường dạy theo hướng học tập chủ động. Phần chính của ngày là giờ Plan – Do – Review:</p>
+    <ul>{F.pdrSteps.map((x) => <li><strong>{x.step}:</strong> {x.desc}.</li>)}</ul>
+    <p>Lớp chia thành nhiều góc: góc đóng vai, góc hình khối, góc đọc sách, góc khoa học, góc toán, góc tập viết. Bé tự chọn chỗ muốn làm. Ngoài lớp có thư viện, phòng thể chất {F.gymArea}, sân cỏ nhân tạo, hố cát và hồ bơi.</p>
+
+    <h2>An toàn và bữa ăn được lo thế nào?</h2>
+    <ul>
+      {F.safety.map((x) => <li>{x}.</li>)}
+      {F.nutrition.slice(0, 3).map((x) => <li>{x}.</li>)}
+    </ul>
+
+    <h2>Muốn xem trường trước khi quyết định thì làm sao?</h2>
+    <p>Trường ở {F.address}. Hotline riêng của cơ sở mầm non là <a href="tel:0774588988">{F.hotlineMamNon}</a>, Thứ 2 – Thứ 7, 07:00 – 19:00. Ba mẹ nên đến đúng giờ các bé đang sinh hoạt và cho bé đi cùng. Cần tìm hiểu kỹ hơn về triết lý và đội ngũ, mời ba mẹ xem <a href="/co-so/mam-non-go-vap/">trang cơ sở Mầm non Việt Anh Gò Vấp</a>; đang so nhiều trường thì đọc <a href="/blog/mam-non-go-vap/">cách chọn trường mầm non tư thục ở Gò Vấp</a>.</p>
+  </LandingNoiDung>
+</MamNonHookLayout>
