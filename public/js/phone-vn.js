@@ -4,6 +4,9 @@
  * KHÔNG reparent input (không phá validation .form-error / CSS child-combinator).
  * Tối ưu 07/12/2026: bỏ qua ô đang nằm trong khối [hidden] để KHÔNG gây forced reflow
  * lúc tải trang, và tách pha đọc/ghi trong requestAnimationFrame.
+ * 17/12/2026: chỉ đo vị trí ô khi ô sắp vào màn hình (IntersectionObserver). Trước đó mọi ô
+ * được đo ngay lúc tải, buộc trình duyệt dựng bố cục cả những khối đang content-visibility:auto
+ * (đo trên /noi-tru, CPU chậm x4: 430–600ms chặn luồng chính).
  */
 (function () {
   var SEL = 'input[type="tel"], input[name="phone"], input[name="parent_phone"], input[name="sdt"]';
@@ -13,6 +16,27 @@
 
   function isTreeHidden(el) {
     return !!(el.closest && el.closest('[hidden], .exit-popup:not(.is-open)'));
+  }
+
+  // Ô đang ở trong hoặc sát màn hình. Không có IntersectionObserver thì coi như mọi ô đều gần.
+  var io = 'IntersectionObserver' in window
+    ? new IntersectionObserver(function (entries) {
+        var cameNear = false;
+        for (var i = 0; i < entries.length; i++) {
+          entries[i].target.__vnPhoneNear = entries[i].isIntersecting;
+          if (entries[i].isIntersecting) cameNear = true;
+        }
+        if (cameNear) scheduleEnhance();
+      }, { rootMargin: '800px 0px' })
+    : null;
+
+  function isNear(input) {
+    if (!io) return true;
+    if (!input.__vnPhoneSeen) {
+      input.__vnPhoneSeen = true;
+      io.observe(input);
+    }
+    return input.__vnPhoneNear || document.activeElement === input;
   }
 
   function enhanceInputs(list) {
@@ -28,7 +52,7 @@
           input.setAttribute('placeholder', '0912 345 678');
         }
       }
-      if (!isTreeHidden(input)) visible.push(input);
+      if (isNear(input) && !isTreeHidden(input)) visible.push(input);
     }
     if (!visible.length) return;
 
