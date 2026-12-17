@@ -3,10 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import LeadFormTwoStepEmailFirst from '../../components/LeadFormTwoStepEmailFirst.astro';
-import { getPillarPage } from '../../lib/directus';
 
-const cmsPage = await getPillarPage('cap-hoc');
-const cmsFaqs = cmsPage?.faq_items || null;
+// 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
+// từng đè lên và đưa ra web số đã bị bỏ (99% đậu đại học, IELTS 6.0–8.0, học phí 5–8 triệu/tháng).
 
 const structuredData = [
     // Gỡ aggregateRating/review 27-28/08/2026: Google không chấp nhận self-serving review
@@ -44,8 +43,8 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title={cmsPage?.title || "Chương Trình Học Trường Việt Anh — 4 Cấp Liên Cấp Mầm Non đến THPT"}
-  description={cmsPage?.description || "4 cấp học liên cấp Trường Việt Anh: Mầm non, Tiểu học, THCS, THPT. Lộ trình song ngữ 1–18 tuổi, IELTS 6.0+. Đăng ký tham quan miễn phí."}
+  title="Chương Trình Học Trường Việt Anh — 4 Cấp Liên Cấp Mầm Non đến THPT"
+  description="4 cấp học liên cấp Trường Việt Anh: Mầm non, Tiểu học, THCS, THPT. Lộ trình song ngữ 1–18 tuổi, IELTS 6.0+. Đăng ký tham quan miễn phí."
   canonical="https://truongvietanh.com/chuong-trinh"
   ogImage="https://media.truongvietanh.com/images/extra-giao-vien-va-hoc-sinh-2.webp"
   structuredData={structuredData}
@@ -334,15 +333,6 @@ const structuredData = [
           <h2>Phụ huynh hỏi nhiều nhất về chương trình</h2>
         </div>
         <div class="ct-faq__list">
-          {cmsFaqs ? (
-            cmsFaqs.map((faq: any, i: number) => (
-              <details class="ct-faq__item" open={i === 0}>
-                <summary>{faq.question}</summary>
-                <div class="ct-faq__answer"><p set:html={faq.answer} /></div>
-              </details>
-            ))
-          ) : (
-            <>
           <details class="ct-faq__item" open>
             <summary>Trường Việt Anh có những chương trình học nào?</summary>
             <div class="ct-faq__answer"><p>4 cấp học liên tục: Mầm non (1–6 tuổi), Tiểu học (lớp 1–5), THCS (lớp 6–9) và THPT (lớp 10–12). Học sinh theo học xuyên suốt trong cùng hệ thống từ 1 đến 18 tuổi, không bị gián đoạn khi chuyển cấp.</p></div>
@@ -371,8 +361,6 @@ const structuredData = [
             <summary>Làm thế nào để đăng ký tham quan trường?</summary>
             <div class="ct-faq__answer"><p>Điền form trên trang này hoặc gọi <a href="tel:0916961409"><strong>0916 961 409</strong></a>. Buổi tham quan hoàn toàn miễn phí, không ràng buộc — phụ huynh thăm cơ sở, gặp giáo viên và tìm hiểu chương trình chi tiết từng cấp trong 60–90 phút.</p></div>
           </details>
-            </>
-          )}
         </div>
       </div>
     </section>

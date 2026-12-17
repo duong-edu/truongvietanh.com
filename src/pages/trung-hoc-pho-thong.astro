@@ -3,10 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeaderBase from '../components/HeaderBase.astro';
 import FooterBase from '../components/FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
-import { getPillarPage } from '../lib/directus';
 
-const cmsPage = await getPillarPage('trung-hoc-pho-thong');
-const cmsFaqs = cmsPage?.faq_items || null;
+// 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
+// từng đè lên và đưa ra web số đã bị bỏ (99% đậu đại học, IELTS 6.0–8.0, học phí 5–8 triệu/tháng).
 
 const structuredData = [
     // Gỡ aggregateRating/review 27-28/08/2026: Google không chấp nhận self-serving review
@@ -89,8 +88,8 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title={cmsPage?.title || "Trường THPT Việt Anh — Bảo Hành Đầu Ra IELTS 6.0+, Định Hướng Đại Học"}
-  description={cmsPage?.description || "Trường THPT Việt Anh TP.HCM: IELTS 6.0+ có bảo hành, du học profile, kỹ năng lãnh đạo. Giải pháp cho học sinh lớp 10. Đăng ký ngay."}
+  title="Trường THPT Việt Anh — Bảo Hành IELTS 6.0+, Định Hướng Đại Học"
+  description="Trường THPT Việt Anh TP.HCM: IELTS 6.0+ có bảo hành, du học profile, kỹ năng lãnh đạo. Giải pháp cho học sinh lớp 10. Đăng ký ngay."
   canonical="https://truongvietanh.com/trung-hoc-pho-thong"
   ogImage="https://media.truongvietanh.com/images/extra-20230311-DSC08612-scaled.webp"
   structuredData={structuredData}
@@ -535,18 +534,6 @@ const structuredData = [
           <p>Tổng hợp những câu hỏi phụ huynh và học sinh thường hỏi nhất khi tìm hiểu về chương trình THPT tại Trường Việt Anh.</p>
 
           <div class="gi-faq-list">
-            {cmsFaqs ? (
-              cmsFaqs.map((faq, i) => (
-                <details class="gi-faq-item" open={i === 0}>
-                  <summary>{faq.question}</summary>
-                  <div class="gi-faq-answer">
-                    <p set:html={faq.answer} />
-                  </div>
-                </details>
-              ))
-            ) : (
-              <>
-            
             <details class="gi-faq-item" open>
               <summary>Học sinh THPT Việt Anh tốt nghiệp đạt IELTS mấy điểm?</summary>
               <div class="gi-faq-answer">
@@ -602,8 +589,6 @@ const structuredData = [
                 <p><strong>Có.</strong> Học sinh THPT Việt Anh được chuẩn bị kỹ cho cả 2 hướng: (1) <strong>Thi tốt nghiệp THPT quốc gia</strong> — ôn luyện chuyên sâu các môn thi từ lớp 11, mô phỏng đề thi thật. (2) <strong>Xét tuyển đại học</strong> — chuẩn bị hồ sơ SAT/IELTS cho du học hoặc xét tuyển ĐH trong nước.</p>
               </div>
             </details>
-              </>
-            )}
           </div>
         </section>
         <img src="https://media.truongvietanh.com/images/olympic-06.webp" alt="Thành tích THPT Trường Việt Anh" loading="lazy" width="1200" height="auto" class="section-img" />

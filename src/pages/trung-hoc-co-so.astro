@@ -3,10 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeaderBase from '../components/HeaderBase.astro';
 import FooterBase from '../components/FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
-import { getPillarPage } from '../lib/directus';
 
-const cmsPage = await getPillarPage('trung-hoc-co-so');
-const cmsFaqs = cmsPage?.faq_items || null;
+// 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
+// từng đè lên và đưa ra web số đã bị bỏ (99% đậu đại học, IELTS 6.0–8.0, học phí 5–8 triệu/tháng).
 
 const structuredData = [
     // Gỡ aggregateRating/review 27-28/08/2026: Google không chấp nhận self-serving review
@@ -89,8 +88,8 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title={cmsPage?.title || "Trường THCS Việt Anh – Song Ngữ, IELTS &amp; Lãnh Đạo"}
-  description={cmsPage?.description || "Trường THCS Việt Anh TP.HCM: song ngữ, IELTS, 16 kỹ năng thế kỷ 21, Leader in Me. Lựa chọn hàng đầu chuyển cấp lớp 6. Đăng ký tham quan."}
+  title="Trường THCS Việt Anh – Song Ngữ, IELTS & Lãnh Đạo"
+  description="Trường THCS Việt Anh TP.HCM: song ngữ, IELTS, 16 kỹ năng thế kỷ 21, Leader in Me. Lựa chọn hàng đầu chuyển cấp lớp 6. Đăng ký tham quan."
   canonical="https://truongvietanh.com/trung-hoc-co-so"
   ogImage="https://media.truongvietanh.com/images/extra-20230311-DSC08612-scaled.webp"
   structuredData={structuredData}
@@ -573,18 +572,6 @@ const structuredData = [
           <p>Tổng hợp những câu hỏi phụ huynh thường hỏi nhất khi tìm hiểu về chương trình THCS tại Trường Việt Anh.</p>
 
           <div class="gi-faq-list">
-            {cmsFaqs ? (
-              cmsFaqs.map((faq, i) => (
-                <details class="gi-faq-item" open={i === 0}>
-                  <summary>{faq.question}</summary>
-                  <div class="gi-faq-answer">
-                    <p set:html={faq.answer} />
-                  </div>
-                </details>
-              ))
-            ) : (
-              <>
-            
             <details class="gi-faq-item" open>
               <summary>Chương trình chuyển cấp lớp 6 tại Trường Việt Anh như thế nào?</summary>
               <div class="gi-faq-answer">
@@ -640,8 +627,6 @@ const structuredData = [
                 <p>Khoảng <strong>85% học sinh THCS</strong> tiếp tục lên THPT tại Trường Việt Anh — tận dụng lợi thế liên cấp. Số còn lại chuyển sang trường chuyên (Lê Hồng Phong, Trần Đại Nghĩa) hoặc trường quốc tế. Nhờ nền tảng tiếng Anh B1-B2 và kỹ năng toàn diện, học sinh Việt Anh luôn có lợi thế cạnh tranh khi chuyển cấp.</p>
               </div>
             </details>
-              </>
-            )}
           </div>
         </section>
         <img src="https://media.truongvietanh.com/images/the-thao-04.webp" alt="Thể thao THCS Trường Việt Anh" loading="lazy" width="1200" height="auto" class="section-img" />
