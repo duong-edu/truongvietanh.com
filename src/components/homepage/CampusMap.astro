@@ -206,22 +206,22 @@ const chiDuong = (lat: number, lng: number) => `https://www.google.com/maps/dir/
   .is-near :is(.cs__vung, .cs__pho) { transition-duration: 1s, 0.5s, 1s, 0s; }
   .cs__vung { transform-origin: var(--x, 50%) var(--y, 50%); }
   .cs__vung svg { display: block; width: 100%; height: 100%; }
-  .cs__bong { fill: #0c0d2c; }
-  .cs__tinh { fill: #4247a0; stroke: #121338; stroke-width: 1.5; stroke-linejoin: round; transition: fill 0.3s; }
-  .cs__tinh--co { fill: #858be0; cursor: pointer; }
-  .cs__tinh--co:hover { fill: #aab0f2; }
-  .cs__tinh--co.is-on { fill: #ffffff; }
+  .cs__bong { fill: #0a0b28; }
+  .cs__tinh { fill: #ffffff; stroke: #b4b9de; stroke-width: 1.5; stroke-linejoin: round; transition: fill 0.3s; }
+  .cs__tinh--co { fill: #d3d7f3; cursor: pointer; }
+  .cs__tinh--co:hover { fill: #b9bfec; }
+  .cs__tinh--co.is-on { fill: var(--yellow); }
 
   .cs__diem { position: absolute; width: 0; height: 0; padding: 0; border: 0; background: none; cursor: pointer; }
   .cs__cham { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border: 2px solid #ffffff; border-radius: 50%; background: var(--navy); box-shadow: 0 2px 6px rgba(16, 17, 47, 0.35); }
-  .cs__diem.is-on .cs__cham { background: var(--yellow); }
-  .cs__ten { position: absolute; left: 0; bottom: 16px; display: inline-flex; align-items: center; gap: 0.45rem; height: 40px; padding: 0 0.5rem 0 0.95rem; border-radius: 999px; background: #ffffff; box-shadow: 0 3px 14px rgba(16, 17, 47, 0.2); color: var(--navy) !important; font-size: 0.98rem !important; font-weight: 500 !important; white-space: nowrap; transform: translateX(-50%); transition: background-color 0.2s; }
-  .cs__ten b { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: #e6e8f3; font-size: 0.85rem; font-weight: 600; }
+    .cs__ten { position: absolute; left: 0; bottom: 16px; display: inline-flex; align-items: center; gap: 0.45rem; height: 40px; padding: 0 0.5rem 0 0.95rem; border: 1.5px solid #ffffff; border-radius: 999px; background: var(--navy); box-shadow: 0 3px 14px rgba(16, 17, 47, 0.35); color: #ffffff !important; font-size: 0.98rem !important; font-weight: 500 !important; white-space: nowrap; transform: translateX(-50%); transition: background-color 0.2s; }
+  .cs__ten b { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 12px; background: #ffffff; color: var(--navy); font-size: 0.85rem; font-weight: 600; }
   .cs__diem--tn .cs__ten { bottom: auto; top: 14px; }
   .cs__ten::after { content: ''; position: absolute; inset: -3px; }
-  .cs__diem:hover .cs__ten, .cs__diem.is-on .cs__ten { background: var(--yellow); }
+  .cs__diem:hover .cs__ten { background: #3c40a0; }
+  .cs__diem.is-on .cs__ten b { background: var(--yellow); }
   .cs__diem:focus-visible { outline: none; }
-  .cs__diem:focus-visible .cs__ten { outline: 3px solid #ffffff; outline-offset: 2px; }
+  .cs__diem:focus-visible .cs__ten { outline: 3px solid var(--navy); outline-offset: 3px; }
 
   /* Khu phố mở ra từ đúng chỗ ghim */
   .cs__pho { opacity: 0; visibility: hidden; transform: translate(calc(var(--x, 50%) - 50%), calc(var(--y, 50%) - 50%)) scale(0.35); clip-path: circle(0% at 50% 50%); transition-delay: 0s, 0.25s, 0s, 0.6s; background: #e3e6f2; }
