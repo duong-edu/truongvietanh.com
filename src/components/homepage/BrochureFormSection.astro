@@ -1,197 +1,97 @@
 ---
-/**
- * Form nhận brochure dựng thành một phong bì: ba mẹ ghi lớp của con và email lên mặt bì, lá thư ló ra
- * cho thấy ngay học phí của lớp đó. Dùng chung bộ xử lý /js/lead-form-2step.js nên giữ nguyên các móc
- * data-step, data-action, tên ô (email, parent_name, phone, school_level) và funnel_code "home-brochure".
- */
-import { vaUtmFallbackJs } from '../../lib/gtm-loader';
-import { HOC_PHI, AN_TIEU_HOC, khoangHocPhi } from '../../data/hoc-phi';
+import LeadFormTwoStepEmailFirst from '../LeadFormTwoStepEmailFirst.astro';
 
-const tien = (n: number) => n.toLocaleString('vi-VN') + 'đ';
-const trieu = (n: number) => (Math.round(n / 100_000) / 10).toLocaleString('vi-VN');
-const [thap, cao] = khoangHocPhi(HOC_PHI.map((h) => h.lop));
-
-// value phải là khoá của KHOI_QUAN_TAM_MAP trong staging-worker.js ("all" = chưa rõ khối).
-const lops = [
-  { ma: 'all', ten: 'lớp mấy?', dong: 'Học phí lớp 1–12, năm học 2026–2027', so: `${trieu(thap)}–${trieu(cao)} triệu/năm`, phu: 'Chọn lớp để xem đúng lớp của con' },
-  { ma: 'mam-non', ten: 'mầm non', dong: 'Học phí Mầm non Việt Anh Gò Vấp', so: `từ ${tien(7_996_000)}/tháng`, phu: 'Đã gồm tiền ăn' },
-  ...HOC_PHI.map((h, i) => ({
-    ma: `lop-${i + 1}`,
-    ten: h.lop.toLowerCase(),
-    dong: `Học phí ${h.lop.toLowerCase()}, năm học 2026–2027`,
-    so: `${tien(h.tien)}/năm`,
-    phu: i < 5 ? `Ăn bán trú ${tien(AN_TIEU_HOC)}/năm` : 'Có nội trú: tiền ở 2,5–3,2 triệu/tháng',
-  })),
-];
-const id = 'brochure-form-home-brochure';
+// Dấu cách không ngắt giữ từ ghép (cá nhân hoá, lộ trình) khỏi bị tách hai dòng.
+const tieuDe = 'Đăng ký ngay để được tư\u00a0vấn cá\u00a0nhân\u00a0hoá 1:1 lộ\u00a0trình học\u00a0tập qua\u00a0Zalo';
 ---
 <section class="section-block anchor-section brochure-cta" id="brochure">
   <div class="brochure-cta__inner">
     <div class="brochure-cta__text">
       <h2>Nhận Brochure của Trường Việt Anh</h2>
-      <p class="brochure-cta__desc">Tài liệu đầy đủ về chương trình, học phí, cơ sở vật chất và lộ trình đầu ra, gửi qua email trong vài phút.</p>
+      <p class="brochure-cta__desc">Tài liệu đầy đủ về chương trình, học phí, cơ sở vật&nbsp;chất, lộ&nbsp;trình&nbsp;học và lộ&nbsp;trình đầu&nbsp;ra, được gửi qua email trong vài phút.</p>
       <ul class="brochure-cta__bullets">
-        <li>Chương trình và phương pháp theo từng cấp học</li>
+        <li>Chương trình &amp; phương&nbsp;pháp theo từng cấp&nbsp;học</li>
         <li>Bảng học phí và chính sách học bổng</li>
-        <li>Lịch tuyển sinh, ưu đãi Early bird từ 6–46%</li>
+        <li>Lịch tuyển sinh &amp; ưu&nbsp;đãi Early&nbsp;bird từ&nbsp;6–46%</li>
       </ul>
     </div>
-
-    <form id={id} class="lead-form thu" data-funnel-code="home-brochure" novalidate>
-      <div class="thu__nap" aria-hidden="true"></div>
-      <div class="thu__giay" aria-live="polite">
-        <span data-thu="dong">{lops[0].dong}</span>
-        <strong data-thu="so">{lops[0].so}</strong>
-        <span data-thu="phu">{lops[0].phu}</span>
-      </div>
-
-      <div class="thu__bi">
-        <div class="thu__tem" aria-hidden="true">
-          <img src="/images/tin-tuc/tem-go-vap.webp" alt="" width="200" height="240" loading="lazy" decoding="async" />
-        </div>
-        <svg class="thu__dau" viewBox="0 0 200 100" aria-hidden="true">
-          <g fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="150" cy="50" r="46" /><circle cx="150" cy="50" r="37" />
-            <path d="M6 26q12-9 24 0t24 0 24 0 24 0M6 42q12-9 24 0t24 0 24 0 22 0M6 58q12-9 24 0t24 0 24 0 22 0M6 74q12-9 24 0t24 0 24 0 24 0" />
-          </g>
-        </svg>
-
-        <div class="form-step" data-step="1">
-          <label class="thu__gui">
-            <span>Gửi ba mẹ của bạn</span>
-            <select name="school_level" data-thu-lop>
-              {lops.map((l) => <option value={l.ma} data-dong={l.dong} data-so={l.so} data-phu={l.phu}>{l.ten}</option>)}
-            </select>
-          </label>
-          <div class="thu__o">
-            <label for={`email-${id}`}>Email của ba mẹ</label>
-            <input type="email" id={`email-${id}`} name="email" class="form-input" autocomplete="email" inputmode="email" placeholder="ten@gmail.com" required />
-            <span class="form-error" role="alert"></span>
-          </div>
-          <button type="button" class="thu__nut" data-action="next-step">Gửi brochure cho tôi</button>
-          <p class="thu__ghi">Nhà trường phản hồi trong 24 giờ làm việc</p>
-        </div>
-
-        <div class="form-step" data-step="2" hidden>
-          <p class="thu__hoi">Ba mẹ tên gì, số nào tiện gọi?</p>
-          <div class="thu__o">
-            <label for={`parent-name-${id}`}>Họ và tên</label>
-            <input type="text" id={`parent-name-${id}`} name="parent_name" class="form-input" autocomplete="name" required />
-            <span class="form-error" role="alert"></span>
-          </div>
-          <div class="thu__o">
-            <label for={`phone-${id}`}>Số điện thoại</label>
-            <input type="tel" id={`phone-${id}`} name="phone" class="form-input" autocomplete="tel" inputmode="tel" pattern="[0-9\+\-\s\(\)]+" required />
-            <span class="form-error" role="alert"></span>
-          </div>
-          <div class="thu__hang">
-            <button type="button" class="thu__lui" data-action="prev-step">Quay lại</button>
-            <button type="submit" class="thu__nut form-btn--submit">Gửi thư</button>
-          </div>
-        </div>
-
-        <div class="form-step thu__xong" data-step="success" hidden>
-          <p class="thu__hoi">Thư đang tới hộp mail của ba mẹ</p>
-          <p class="success-next-step">Bước tiếp theo: Kiểm tra email và Zalo để nhận thông tin chi tiết</p>
-        </div>
-      </div>
-
-      <input type="hidden" name="funnel_code" value="home-brochure" />
-      <input type="hidden" name="source" value="squeeze-landing" />
-    </form>
+    <div class="brochure-cta__form lead-form-card--light" data-form-bg="light">
+      <LeadFormTwoStepEmailFirst
+        formId="brochure-form"
+        funnelCode="home-brochure"
+        schoolLevel="all"
+        title={tieuDe}
+      />
+    </div>
   </div>
 </section>
 
-<script is:inline set:html={vaUtmFallbackJs} />
-<script src="/js/lead-form-2step.min.js?v=3" is:inline defer></script>
-<script>
-  const thu = document.querySelector<HTMLFormElement>('form.thu');
-  const lop = thu?.querySelector<HTMLSelectElement>('[data-thu-lop]');
-  if (thu && lop) {
-    const giay = thu.querySelector<HTMLElement>('.thu__giay')!;
-    const viet = () => {
-      const o = lop.selectedOptions[0];
-      for (const k of ['dong', 'so', 'phu']) giay.querySelector(`[data-thu="${k}"]`)!.textContent = o.dataset[k] || '';
-      thu.classList.toggle('thu--chon', lop.value !== 'all');
-      giay.getAnimations().forEach((a) => a.cancel());
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-        giay.animate([{ transform: 'translateY(46px)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.22,.8,.3,1)' });
-    };
-    lop.addEventListener('change', viet);
-    thu.addEventListener('reset', () => setTimeout(viet));
-    // Thước tuổi ở khối tin tức chọn sẵn lớp.
-    document.addEventListener('va:lop', (e) => {
-      lop.value = (e as CustomEvent<string>).detail;
-      if (lop.selectedIndex < 0) lop.value = 'all';
-      viet();
-    });
+<style>
+  .brochure-cta {
+    background: linear-gradient(135deg, #26275D 0%, #26275D 100%);
+    border-radius: 18px;
+    padding: 3rem 2rem;
+    margin-top: 1rem;
   }
+  .brochure-cta__inner {
+    max-width: 1050px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  .brochure-cta__text h2 { font-size: 1.75rem; font-weight: 800; margin: .5rem 0 1rem; line-height: 1.3; color: #fff; }
+  .brochure-cta__desc { color: rgba(255,255,255,.85); line-height: 1.7; margin-bottom: 1.25rem; font-size: 1rem; }
+  .brochure-cta__bullets { list-style: none; padding: 0; margin: 0; }
+  .brochure-cta__bullets li { color: rgba(255,255,255,.9); padding: .35rem 0 .35rem 1.75rem; position: relative; font-size: 1rem; line-height: 1.5; }
+  .brochure-cta__bullets li::before { content: '✓'; position: absolute; left: 0; color: #f9dd0e; font-weight: 700; }
+  .brochure-cta__form { background: #fff; border-radius: 14px; padding: 1.75rem 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+
+  @media (max-width: 768px) {
+    .brochure-cta { padding: 2rem 1.25rem; }
+    .brochure-cta__inner { grid-template-columns: 1fr; gap: 1.75rem; }
+    .brochure-cta__text h2 { font-size: 1.5rem; }
+  }
+</style>
+
+<script>
+  // Bấm "Nhận học phí lớp …" ở khối tin tức: ghi kèm lớp đó vào thông tin gửi đi.
+  document.addEventListener('va:lop', (e) => {
+    const cap = document.querySelector<HTMLInputElement>('.brochure-cta input[name="school_level"]');
+    if (cap) cap.value = (e as CustomEvent<string>).detail;
+  });
+  // Các khối ở giữa chỉ có chiều cao thật khi cuộn qua, nên cuộn xong phải căn lại một lần.
+  document.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest?.('a[href="#brochure"]')) return;
+    addEventListener('scrollend', () => document.getElementById('brochure')!.scrollIntoView(), { once: true });
+  });
 </script>
 
 <style is:global>
-  .brochure-cta__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 4rem; align-items: center; }
-  .brochure-cta__text h2 { margin: 0 0 1rem; line-height: 1.3; color: #fff !important; }
-  .brochure-cta__desc { color: rgba(255, 255, 255, 0.85); line-height: 1.7; margin: 0 0 1.25rem; }
-  .brochure-cta__bullets { list-style: none; padding: 0; margin: 0; }
-  .brochure-cta__bullets li { position: relative; padding: 0.35rem 0 0.35rem 1.75rem; color: rgba(255, 255, 255, 0.9); line-height: 1.5; }
-  .brochure-cta__bullets li::before { content: ''; position: absolute; left: 0.2rem; top: 0.75rem; width: 11px; height: 6px; border-left: 2px solid #f9dd0e; border-bottom: 2px solid #f9dd0e; transform: rotate(-45deg); }
-
-  html .site-shell--home.site-shell--home.site-shell--home form.thu { position: relative; width: 100%; max-width: 560px; margin: 0 auto; padding-top: 148px; overflow: visible; color: #26275D; }
-  /* Nắp bì mở phía sau, lá thư ló ra, mặt bì che nửa dưới lá thư */
-  .thu__nap { position: absolute; left: 0; right: 0; top: 0; height: 149px; background: #d9bf00; clip-path: polygon(0 100%, 44% 8%, 47% 3%, 50% 1.5%, 53% 3%, 56% 8%, 100% 100%); }
-  .thu__giay { position: absolute; left: 7%; right: 7%; top: 34px; height: 190px; padding: 1.1rem 1.5rem; display: flex; flex-direction: column; gap: 0.15rem; background: #fff; border-radius: 8px 8px 0 0; box-shadow: 0 -6px 24px rgba(13, 14, 45, 0.22); }
-  .thu__giay span { color: #4a4f6b; font-size: 0.95rem; line-height: 1.4; }
-  .thu__giay strong { color: #26275D; font-size: clamp(1.35rem, 2.4vw, 1.8rem); font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
-  .thu__bi { position: relative; padding: 1.6rem 1.75rem 1.5rem; background: #f9dd0e; border-radius: 0 0 18px 18px; box-shadow: 0 -5px 14px rgba(13, 14, 45, 0.14), 0 24px 50px rgba(8, 9, 32, 0.35); }
-
-  /* Tem răng cưa và dấu bưu điện */
-  .thu__tem { position: absolute; right: 1.5rem; top: 1.4rem; width: 86px; padding: 7px; background: #fff; transform: rotate(2.5deg); }
-  .thu__tem::before { content: ''; position: absolute; inset: -4px; background: radial-gradient(circle, #fff 3px, transparent 3.5px) 0 0 / 9.4px 9.4px round; z-index: -1; }
-  .thu__tem img { display: block; width: 100%; height: auto; }
-  .thu__dau { position: absolute; right: 4.6rem; top: 4.2rem; width: 152px; height: 76px; color: #26275D; opacity: 0.5; transform: rotate(-9deg); pointer-events: none; }
-
-  .thu__gui { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; min-height: 92px; padding-right: 230px; font-size: 1.05rem; }
-  html .site-shell--home.site-shell--home.site-shell--home .thu select { appearance: none; -webkit-appearance: none; field-sizing: content; width: auto; max-width: 100%; min-height: 48px; margin: 0 0 0 -0.1rem; padding: 0 2.1rem 0 0.1rem; border: 0; border-radius: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none'%3E%3Cpath d='M1.5 1.5 8 8l6.5-6.5' stroke='%2326275D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 0.4rem center no-repeat; color: #26275D; font: inherit; font-size: 2rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
-  .thu select option { font-size: 1rem; font-weight: 400; background: #fff; }
-  .thu__o { display: flex; flex-direction: column; margin-top: 0.9rem; }
-  .thu__o label { font-size: 0.95rem; }
-  html .site-shell--home.site-shell--home.site-shell--home .thu .form-input { width: 100%; min-height: 54px; margin-top: 0.35rem; padding: 0 1rem; border: 2px solid transparent; border-radius: 10px; background: #fff; color: #26275D; font: inherit; font-size: 1.1rem; box-shadow: none; transform: none; }
-  html .site-shell--home.site-shell--home.site-shell--home .thu .form-input:focus, .thu select:focus-visible { outline: 3px solid #26275D; outline-offset: 2px; }
-  html .site-shell--home.site-shell--home.site-shell--home .thu .form-input.error { border-color: #b3261e; }
-  .thu .form-input::placeholder { color: #8b8fab; }
-  .thu .form-error { color: #9a1b14; font-size: 0.95rem; font-weight: 500; }
-  .thu .form-error:not(:empty) { margin-top: 0.3rem; }
-  html .site-shell--home.site-shell--home.site-shell--home .thu .thu__nut { width: 100%; min-height: 56px; margin-top: 0.9rem; border: 0; border-radius: 10px; background: #26275D; color: #fff; font: inherit; font-size: 1.1rem; font-weight: 600; box-shadow: none; cursor: pointer; transition: background 0.2s; }
-  html .site-shell--home.site-shell--home.site-shell--home .thu .thu__nut:hover { background: #17183f; transform: none; }
-  .thu .thu__nut:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-  .thu__ghi, .thu .success-next-step { margin: 0.8rem 0 0; color: #26275D; font-size: 0.95rem; line-height: 1.5; }
-  .thu__hoi { min-height: 92px; margin: 0; padding-right: 110px; color: #26275D; font-size: 1.4rem; font-weight: 600; line-height: 1.3; }
-  .thu__hang { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; }
-  html .site-shell--home.site-shell--home.site-shell--home .thu .thu__lui { min-height: 48px; margin-top: 0.9rem; padding: 0 0.5rem; border: 0; background: none; color: #26275D; font: inherit; cursor: pointer; }
-  .thu .form-step[hidden] { display: none; }
-  .thu__xong { min-height: 210px; }
-  .thu__xong .thu__hoi { min-height: 118px; }
-  /* Gửi xong: thư chui vào bì */
-  .thu:has([data-step='success']:not([hidden])) .thu__giay { transform: translateY(150px); transition: transform 0.6s cubic-bezier(0.5, 0, 0.3, 1); }
-  .thu:has([data-step='success']:not([hidden])) .thu__nap { transform: scaleY(0); transform-origin: bottom; transition: transform 0.35s 0.45s ease-in; }
-
-  @media (max-width: 1000px) { 
-    .brochure-cta__inner { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-    /* Điện thoại: phong bì lên ngay sau tiêu đề, danh sách trong brochure xuống dưới */
-    .brochure-cta__text { display: contents; }
-    html .site-shell--home.site-shell--home.site-shell--home .brochure-cta__text h2 { margin: 0; text-align: left; }
-    .brochure-cta__desc { margin: 0; }
-    .brochure-cta__bullets { order: 2; }
-  }
-  @media (max-width: 600px) {
-    html .site-shell--home.site-shell--home.site-shell--home form.thu { padding-top: 124px; }
-    .thu__nap { height: 125px; }
-    .thu__giay { left: 5%; right: 5%; top: 22px; padding: 0.9rem 1.1rem; }
-    .thu__giay span { font-size: clamp(0.78rem, 3.7vw, 0.9rem); white-space: nowrap; }
-    .thu__bi { padding: 1.25rem 1.1rem 1.25rem; }
-    .thu__tem { width: 70px; right: 1rem; top: 1.1rem; }
-    .thu__dau { width: 104px; height: 52px; right: 3.4rem; top: 4.3rem; }
-    .thu__gui, .thu__hoi { padding-right: 100px; min-height: 84px; }
-    .thu__hoi { font-size: 1.2rem; }
+  /* Căn chữ: mọi dòng trong thẻ thẳng một mép trái, hai bước nằm trên một hàng, khoảng cách theo nhóm */
+  html .site-shell--home.site-shell--home.site-shell--home .page-flow > .brochure-cta { content-visibility: visible; scroll-margin-top: 62px; }
+  html .site-shell--home.site-shell--home.site-shell--home .brochure-cta :is(h2, .brochure-cta__desc, li) { text-align: left; text-wrap: balance; }
+  html .site-shell--home.site-shell--home.site-shell--home .brochure-cta__form { padding: 2rem; }
+  .brochure-cta .form-step-content { gap: 0; }
+  .brochure-cta .form-progress { gap: 0.75rem; margin: 0 0 1.5rem; }
+  .brochure-cta .form-progress__step { flex-direction: row; gap: 0.55rem; }
+  html .site-shell--home.site-shell--home.site-shell--home .brochure-cta .form-progress__label { font-size: 1rem; line-height: 1.2; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  .brochure-cta .form-progress__dot { flex: none; width: 30px; height: 30px; line-height: 1; box-shadow: none !important; }
+  .brochure-cta .form-progress__line { flex: 1; width: auto; min-width: 0.75rem; height: 1px; margin: 0; background: #c9cce0; }
+  html .site-shell--home.site-shell--home.site-shell--home .brochure-cta .form-step-title { margin: 0; font-size: 1.35rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+  html .site-shell--home.site-shell--home.site-shell--home .brochure-cta .form-step-description { margin: 0.4rem 0 1.25rem; line-height: 1.5; text-wrap: balance; }
+  .brochure-cta .form-group { gap: 0; margin-bottom: 0.75rem; }
+  .brochure-cta .form-error { min-height: 0; }
+  .brochure-cta .form-error:not(:empty) { margin-top: 0.35rem; }
+  html .site-shell--home.site-shell--home.site-shell--home .brochure-cta :is(.form-btn--next, .form-btn--submit) { box-shadow: none; }
+  html .site-shell--home.site-shell--home.site-shell--home .brochure-cta .form-social-proof { align-items: flex-start; gap: 0.55rem; margin: 0.9rem 0 0; line-height: 1.4; text-wrap: balance; }
+  .brochure-cta .form-social-proof::before { flex: none; margin-top: calc(0.7em - 4px); }
+  .brochure-cta .form-btn--new { margin-top: 0.75rem; }
+  @media (max-width: 768px) {
+    html .site-shell--home.site-shell--home.site-shell--home .brochure-cta__form { padding: 1.5rem 1.15rem; }
+    html .site-shell--home.site-shell--home.site-shell--home .brochure-cta .form-step-title { font-size: 1.2rem; }
+    html .site-shell--home.site-shell--home.site-shell--home .brochure-cta .form-progress { gap: 0.5rem; }
+    html .site-shell--home.site-shell--home.site-shell--home .brochure-cta :is(.form-progress__label, .form-social-proof) { font-size: clamp(0.82rem, 3.9vw, 0.95rem); }
   }
 </style>

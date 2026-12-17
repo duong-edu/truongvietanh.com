@@ -116,7 +116,7 @@ const dauNhom = nhomCua(BAT_DAU);
     };
     keo.addEventListener('input', chon);
 
-    // "Nhận học phí lớp …": chọn sẵn lớp đó trên phong bì ở khối kế tiếp.
+    // "Nhận học phí lớp …": ghi kèm lớp đó vào form nhận brochure phía trên.
     khoi.addEventListener('click', (e) => {
       if (!(e.target as HTMLElement).closest('[data-tt-gui]')) return;
       document.dispatchEvent(new CustomEvent('va:lop', { detail: bang[Number(keo.value) - 1][1] }));
