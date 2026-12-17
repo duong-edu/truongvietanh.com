@@ -209,7 +209,8 @@ import SiteFooter from '../components/SiteFooter.astro';
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 28px;
+    flex: 0 0 28px;
+    width: 28px;
     height: 28px;
     border-radius: 50%;
     background: linear-gradient(135deg, #26275D, #363876);
@@ -222,7 +223,10 @@ import SiteFooter from '../components/SiteFooter.astro';
     color: #26275D;
     font-size: 1rem;
     margin-bottom: 0.2rem;
-  }.step-card p{
+  }/* Địa chỉ email dài: cho xuống dòng, không đẩy trang tràn ngang trên điện thoại */
+  .thankyou-grid > *, .step-card > *{ min-width: 0; }
+  .step-card, .thankyou-spam-notice{ overflow-wrap: anywhere; }
+  .step-card p{
     color: #5c6e80;
     font-size: 1rem;
     line-height: 1.45;
