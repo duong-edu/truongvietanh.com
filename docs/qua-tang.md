@@ -85,7 +85,7 @@ Link trần `/qua-tang` dùng cho bio và bài ghim.
 
 ## Thêm quà mới
 
-Thêm một khối vào mảng `QUA` trong file. Không phải dựng trang mới — món mới tự
+Thêm một khối vào mảng `QUA` trong `src/data/qua-tang.mjs`. Không phải dựng trang mới — món mới tự
 có link riêng `?qua=<id>`.
 
 ```js

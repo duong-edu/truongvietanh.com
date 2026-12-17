@@ -1,0 +1,27 @@
+---
+// Khối chữ nền trắng dưới màn đầu của MamNonHookLayout. Layout đó không nạp global.css và để
+// body chữ trắng nền xanh, nên khối này tự mang kiểu chữ cho h2, p, ul, bảng và link.
+---
+
+<div class="ln"><slot /></div>
+
+<style is:global>
+  .extra-sections > .ln{max-width:860px;padding:40px 20px 56px;color:#333;font-size:16px;line-height:1.7}
+  .ln h2{color:#26275D;font-size:clamp(1.25rem,3vw,1.6rem);margin:2rem 0 .6rem}
+  .ln h2:first-child{margin-top:0}
+  .ln p{margin:0 0 .9rem}
+  .ln ul,.ln ol{margin:0 0 1rem;padding-left:1.25rem}
+  .ln li{margin:0 0 .45rem}
+  .ln a{color:#26275D;font-weight:600;text-decoration:underline}
+  .ln-bang{overflow-x:auto;margin:0 0 1rem}
+  .ln table{width:100%;border-collapse:collapse}
+  .ln th,.ln td{text-align:left;vertical-align:top;padding:.65rem .75rem;border-bottom:1px solid #e5e7eb}
+  .ln th{color:#26275D}
+  /* Bảng nhiều cột: trên điện thoại mỗi hàng xếp thành một khối */
+  @media (max-width:640px){
+    .ln-xep thead{display:none}
+    .ln-xep tr{display:block;padding:.75rem 0;border-bottom:1px solid #e5e7eb}
+    .ln-xep td{display:block;padding:0;border:0}
+    .ln-xep td:first-child{font-weight:700;color:#26275D}
+  }
+</style>

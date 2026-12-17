@@ -140,6 +140,14 @@ const structuredData: Record<string, unknown>[] = [
           </div>
         </article>
 
+        {b.boiCanh && (
+          <div class="ab-them">
+            <h2>{b.boiCanh.tieuDe}</h2>
+            {b.boiCanh.doan.map((d) => <p>{d}</p>)}
+            <ul>{b.boiCanh.lienKet.map((l) => <li><a href={l.href}>{l.chu}</a></li>)}</ul>
+          </div>
+        )}
+
         {b.loiBaiHat && (
           <div class="ab-lyric">
             <h2>Lời bài hát</h2>
@@ -149,6 +157,15 @@ const structuredData: Record<string, unknown>[] = [
             </p>
           </div>
         )}
+
+        <div class="ab-them">
+          <h2>Nghe tiếp các ca khúc khác của trường</h2>
+          <ul>
+            {baiHatList.filter((x) => x.slug !== b.slug).map((x) => (
+              <li><a href={`/am-nhac/${x.slug}/`}>{x.tieuDe}</a>, {x.sangTac}{x.thoiLuong && ` (${x.thoiLuong})`}</li>
+            ))}
+          </ul>
+        </div>
 
         <p class="ab-back">
           Ca khúc nằm trong <a href="/am-nhac/">Thư viện Âm nhạc Trường Việt Anh</a> — nơi lưu giữ
@@ -236,6 +253,12 @@ const structuredData: Record<string, unknown>[] = [
     color: #334155; white-space: pre-wrap; margin: 0;
   }
   .ab-lyric__note { font-size: 0.82rem; color: #94a3b8; margin: 0.9rem 0 0; font-style: italic; }
+
+  .ab-them { margin-top: 1.75rem; color: #334155; line-height: 1.75; }
+  .ab-them h2 { font-size: 1.15rem; font-weight: 800; color: #26275D; margin: 0 0 0.6rem; }
+  .ab-them p { margin: 0 0 0.7rem; }
+  .ab-them ul { margin: 0; padding-left: 1.2rem; }
+  .ab-them a { color: #26275D; font-weight: 700; }
 
   .ab-back { font-size: 0.93rem; color: #64748b; line-height: 1.75; margin: 1.5rem 0 0; }
   .ab-back a { color: #26275D; font-weight: 700; }

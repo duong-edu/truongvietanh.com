@@ -1,4 +1,5 @@
 ---
+import { anKhoiGoogle } from '../data/landing-an-google';
 import { clampMetaDescription, clampTitle } from '../lib/seo-text';
 import '../styles/global.css';
 import FooterBase from '../components/FooterBase.astro';
@@ -31,7 +32,7 @@ const structuredData = JSON.stringify(Array.isArray(schemaData) ? schemaData : [
 <meta name="theme-color" content="#26275D" />
 <meta name="description" content={clampMetaDescription(description)} />
 <meta name="keywords" content={keywords} />
-<meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
+<meta name="robots" content={noindex || anKhoiGoogle(canonicalUrl) ? "noindex, follow" : "index, follow"} />
 {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
