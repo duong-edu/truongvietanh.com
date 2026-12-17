@@ -41,9 +41,15 @@ const slides = [
       </div>
     </div>
     <div class="album__nav">
+      <button type="button" class="album__arrow album__arrow--prev" aria-label="Ảnh trước">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
       {slides.map((s, i) => (
         <button type="button" class="album__dot" aria-label={'Nguyên tắc ' + (i + 1) + ': ' + s.title}><span></span></button>
       ))}
+      <button type="button" class="album__arrow album__arrow--next" aria-label="Ảnh sau">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
       <button type="button" class="album__skip">
         Bỏ qua
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
@@ -59,6 +65,8 @@ const slides = [
   const track = album?.querySelector<HTMLElement>('.album__track');
   if (album && stage && view && track) {
     const dots = [...album.querySelectorAll<HTMLButtonElement>('.album__dot')];
+    const prev = album.querySelector<HTMLButtonElement>('.album__arrow--prev');
+    const next = album.querySelector<HTMLButtonElement>('.album__arrow--next');
     const wide = matchMedia('(min-width: 1025px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)');
     const last = track.children.length - 1;
     const BAR = 60; // chiều cao menu dính trên cùng
@@ -66,6 +74,7 @@ const slides = [
     let seg = 1; // quãng cuộn dành cho mỗi ảnh
     let shown = -1;
     let queued = false;
+    let x: number | null = null; // nơi bắt đầu kéo chuột
 
     /* Tay lướt nhanh hay chậm, tính bằng điểm ảnh mỗi mili giây trong 120ms gần nhất */
     const trail: { t: number; y: number }[] = [];
@@ -115,6 +124,8 @@ const slides = [
       shown = now;
       track.style.transform = wide.matches ? 'translate3d(' + (-100 / (last + 1)) * now + '%,0,0)' : '';
       dots.forEach((d, i) => d.toggleAttribute('aria-current', i === Math.min(now, dots.length - 1)));
+      prev?.setAttribute('aria-disabled', String(now === 0));
+      next?.setAttribute('aria-disabled', String(now === last));
     };
     const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
     const layout = () => {
@@ -125,8 +136,8 @@ const slides = [
     };
     layout();
     window.addEventListener('resize', layout);
-    window.addEventListener('scroll', () => { note(); queue(); }, { passive: true });
-    view.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('scroll', () => { note(); queue(); rest(); }, { passive: true });
+    view.addEventListener('scroll', () => { queue(); rest(); }, { passive: true });
 
     const go = (i: number, speed = 1.2) => {
       measure();
@@ -136,6 +147,29 @@ const slides = [
       else view.scrollTo({ left: n * view.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     };
     dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    prev?.addEventListener('click', () => { if (shown > 0) go(shown - 1); });
+    next?.addEventListener('click', () => { if (shown < last) go(shown + 1); });
+
+    /* 4 giây không ai chạm thì tự sang ảnh sau; tới ảnh cuối thì dừng, không kéo khách quay lại đầu */
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let timer = 0;
+    const watching = () => {
+      const r = album.getBoundingClientRect();
+      if (wide.matches) return r.top <= BAR + 1 && r.bottom >= window.innerHeight - 1;
+      const spare = r.height * 0.3;
+      return r.top >= -spare && r.bottom <= window.innerHeight + spare;
+    };
+    function rest() {
+      clearTimeout(timer);
+      if (!calm.matches) timer = window.setTimeout(advance, 4000);
+    }
+    function advance() {
+      if (document.hidden || shown >= last || !watching()) return; // lần cuộn hay chạm kế tiếp sẽ hẹn giờ lại
+      if (x === null && !album!.querySelector(':focus-visible')) go(shown + 1, 0.5);
+      rest();
+    }
+    for (const type of ['pointerdown', 'pointerup', 'wheel', 'keydown', 'focusout']) album.addEventListener(type, rest, { passive: true });
+    document.addEventListener('visibilitychange', rest);
 
     album.querySelector('.album__skip')?.addEventListener('click', () => {
       let next = album.nextElementSibling as HTMLElement | null;
@@ -160,7 +194,6 @@ const slides = [
       swipe = e.timeStamp + 600; // mỗi cú vuốt ngang đúng một ảnh
       go(shown + (e.deltaX > 0 ? 1 : -1), Math.abs(e.deltaX) / 24);
     }, { passive: false });
-    let x: number | null = null;
     let pressed = 0;
     view.addEventListener('pointerdown', (e) => {
       if (wide.matches && e.pointerType === 'mouse' && e.button === 0 && !(e.target as HTMLElement).closest('a')) { x = e.clientX; pressed = e.timeStamp; }
@@ -208,10 +241,14 @@ const slides = [
   .album__btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
 
   .album__nav { position: absolute; z-index: 2; left: 50%; bottom: 1.5rem; display: flex; align-items: center; transform: translateX(-50%); }
+  .album__arrow { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: #ffffff; cursor: pointer; transition: background-color 0.2s, opacity 0.2s; }
+  .album__arrow:hover { background: rgba(255, 255, 255, 0.16); }
+  .album__arrow[aria-disabled='true'] { opacity: 0.35; background: none; cursor: default; }
+  .album__arrow:focus-visible { outline: 2px solid var(--yellow); outline-offset: -2px; }
   .album__dot { display: grid; place-items: center; width: 52px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; }
   .album__dot span { width: 40px; height: 2px; background: rgba(255, 255, 255, 0.4); }
   .album__dot[aria-current] span { background: #ffffff; }
-  .album__skip { display: none; align-items: center; gap: 0.35rem; height: 48px; margin-left: 1rem; padding: 0 0.75rem; border: 0; background: none; color: #ffffff; font: inherit; font-size: 1rem; cursor: pointer; }
+  .album__skip { position: absolute; left: calc(100% + 0.5rem); display: none; align-items: center; gap: 0.35rem; height: 48px; white-space: nowrap; padding: 0 0.75rem; border: 0; background: none; color: #ffffff; font: inherit; font-size: 1rem; cursor: pointer; }
   .album__skip:hover { color: var(--yellow); }
   .album__dot:focus-visible, .album__skip:focus-visible { outline: 2px solid var(--yellow); outline-offset: -4px; border-radius: 8px; }
 
@@ -238,5 +275,8 @@ const slides = [
     .film--end::after { background: linear-gradient(to top, rgba(16, 17, 47, 0.9), rgba(16, 17, 47, 0)); }
     .album__btn { bottom: 5.5rem; }
     .album__nav { bottom: 0.75rem; }
+    .album__arrow { width: 44px; }
+    .album__dot { width: 32px; }
+    .album__dot span { width: 24px; }
   }
 </style>
