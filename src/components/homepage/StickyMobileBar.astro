@@ -11,6 +11,9 @@
   const heroBtn = document.querySelector('.wp-hero__btn--primary');
   if (floating && heroBtn && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => floating.classList.toggle('is-on', !entry.isIntersecting)).observe(heroBtn);
+    // Thẻ trường đã có nút hẹn tham quan riêng: nút nổi nhường chỗ, khỏi đè lên.
+    const cards = document.querySelector('.cs__day');
+    if (cards) new IntersectionObserver(([entry]) => floating.classList.toggle('is-off', entry.isIntersecting), { threshold: 0.4 }).observe(cards);
   }
 </script>
 
@@ -83,6 +86,7 @@
       transition: opacity 0.2s, transform 1.3s cubic-bezier(0.45, 0, 0.15, 1);
     }
     .desk-book.is-on { visibility: visible; opacity: 1; }
+    .desk-book.is-off { visibility: hidden; opacity: 0; transition: opacity 0.2s, visibility 0s 0.2s; }
 
     /* Trong album năm nguyên tắc: ra giữa, to hơn, hai vòng sáng lan toả mời bấm */
     .desk-book.is-mid { transform: translate3d(var(--mid, 0), 0, 0) scale(1.16); transition: opacity 0.2s, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
