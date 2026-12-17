@@ -49,7 +49,7 @@ const structuredData = [
     "name": "Trường Việt Anh Gò Vấp",
     "telephone": "+84916961409",
     "address": { "@type": "PostalAddress", "streetAddress": "160/72 Phan Huy Ích", "addressLocality": "Gò Vấp", "addressRegion": "TP. Hồ Chí Minh", "addressCountry": "VN" },
-    "geo": { "@type": "GeoCoordinates", "latitude": "10.8321", "longitude": "106.6442" },
+    "geo": { "@type": "GeoCoordinates", "latitude": 10.831815, "longitude": 106.6378918 },
     "openingHoursSpecification": [
       openingHoursSpecification
     ],
@@ -61,6 +61,7 @@ const structuredData = [
     "name": "Trường Việt Anh Bình Tân",
     "telephone": "+84916961409",
     "address": { "@type": "PostalAddress", "streetAddress": "Số 7, Đường 38A, Tân Tạo", "addressLocality": "Bình Tân", "addressRegion": "TP. Hồ Chí Minh", "addressCountry": "VN" },
+    "geo": { "@type": "GeoCoordinates", "latitude": 10.7537199, "longitude": 106.6046052 },
     "openingHoursSpecification": [
       openingHoursSpecification
     ],
@@ -117,15 +118,15 @@ const structuredData = [
     "url": "https://truongvietanh.com",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "168/2 Phan Huy Ích",
+      "streetAddress": "160/72 Phan Huy Ích",
       "addressLocality": "Gò Vấp",
       "addressRegion": "TP. Hồ Chí Minh",
       "addressCountry": "VN"
     },
     "geo": {
       "@type": "GeoCoordinates",
-      "latitude": 10.8431,
-      "longitude": 106.6422
+      "latitude": 10.831815,
+      "longitude": 106.6378918
     },
     "openingHoursSpecification": openingHoursSpecification,
     "priceRange": "$$"
@@ -568,6 +569,8 @@ const structuredData = [
       </div>
     </section>
 
+    <p class="cs-nguon-ban-do">Bản đồ các trường ở trang chủ vẽ từ dữ liệu <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener nofollow">© OpenStreetMap</a></p>
+
     <FooterBase />
   </div>
 </BaseLayout>
@@ -659,6 +662,7 @@ const structuredData = [
   font-weight: bold;
 }
 
+.cs-nguon-ban-do{ margin: 0; padding: 1rem; text-align: center; font-size: 0.875rem; color: #475569; }
 @media (max-width: 1024px) {.cs-uniform-grid{
     grid-template-columns: repeat(2, 1fr) !important;
   }

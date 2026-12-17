@@ -2,16 +2,23 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import '../styles/trang-chu.css';
 import { defaultSiteUrl } from '../lib/site-content';
+import { homeFaq, plainAnswer } from '../data/home-faq';
+import { coSoBanDo } from '../data/co-so-ban-do';
 import { getTestimonials } from '../lib/directus';
 
 import HeroSection from '../components/homepage/HeroSection.astro';
 import WorriesSection from '../components/homepage/WorriesSection.astro';
 import StatsAndTrust from '../components/homepage/StatsAndTrust.astro';
 import PhilosophySection from '../components/homepage/PhilosophySection.astro';
+import PrinciplesAlbum from '../components/homepage/PrinciplesAlbum.astro';
 import OutcomesSection from '../components/homepage/OutcomesSection.astro';
 import TestimonialsSection from '../components/homepage/TestimonialsSection.astro';
 import ProgramsSection from '../components/homepage/ProgramsSection.astro';
+import CampusMap from '../components/homepage/CampusMap.astro';
+import TinTucTheoTuoi from '../components/homepage/TinTucTheoTuoi.astro';
+import HienTheoCuon from '../components/homepage/HienTheoCuon.astro';
 import BrochureFormSection from '../components/homepage/BrochureFormSection.astro';
 import FAQSectionHome from '../components/homepage/FAQSectionHome.astro';
 import CommitmentSection from '../components/homepage/CommitmentSection.astro';
@@ -27,11 +34,11 @@ const structuredData = [
     '@context': 'https://schema.org',
     '@type': 'EducationalOrganization',
     name: 'Trường Liên Cấp Việt Anh',
-    alternateName: 'Truong Viet Anh',
+    alternateName: ['Trường Việt Anh', 'Trường TH – THCS – THPT Việt Anh', 'Việt Anh School', 'Truong Viet Anh'],
     url: 'https://truongvietanh.com',
-    logo: 'https://truongvietanh.com/logo-crest-80.webp',
+    logo: 'https://truongvietanh.com/logo-vietanh.webp',
     telephone: '+84-916-961-409',
-    description: 'Hệ thống giáo dục liên cấp song ngữ K-12 tại TP.HCM — AI-Powered School: dạy học sinh làm chủ AI với 30 tiết AI/năm cho lớp 3–12, 16 kỹ năng thế kỷ 21, bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng và Cam kết Giá trị 4 Tuần hoàn 100% học phí.',
+    description: 'Hệ thống giáo dục liên cấp song ngữ K-12 tại TP.HCM: AI-Powered School: dạy học sinh làm chủ AI với 30 tiết AI/năm cho lớp 3–12, 16 kỹ năng thế kỷ 21, bảo hành đầu ra IELTS 6.0+ theo điều kiện ghi trong hợp đồng và Cam kết Giá trị 4 Tuần hoàn 100% học phí.',
     foundingDate: '2011',
     founder: {
       '@type': 'Person',
@@ -51,6 +58,7 @@ const structuredData = [
       { '@type': 'PostalAddress', streetAddress: '160/72 Phan Huy Ích, Phường An Hội Tây', addressLocality: 'Quận Gò Vấp', addressRegion: 'TP.HCM', addressCountry: 'VN' },
       { '@type': 'PostalAddress', streetAddress: 'Số 7, Đường 38A', addressLocality: 'Phường Tân Tạo', addressRegion: 'TP.HCM', addressCountry: 'VN' },
     ],
+    location: coSoBanDo.filter((c) => c.nhom === 'Cơ sở chính thức').map((c) => ({ '@type': 'Place', name: c.ten, address: c.diaChi, url: 'https://truongvietanh.com' + c.href, geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lng } })),
     sameAs: ['https://www.facebook.com/truongvietanhhcm', 'https://www.youtube.com/@truongvietanh', 'https://www.instagram.com/truongvietanh', 'https://zalo.me/0916961409'],
     numberOfEmployees: { '@type': 'QuantitativeValue', value: 500 },
     contactPoint: { '@type': 'ContactPoint', telephone: '+84916961409', contactType: 'customer service', areaServed: 'VN', availableLanguage: ['vi', 'en'] },
@@ -59,7 +67,7 @@ const structuredData = [
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'Trường Việt Anh',
-    alternateName: 'Trường Liên Cấp Việt Anh',
+    alternateName: ['Trường Liên Cấp Việt Anh', 'Việt Anh School'],
     url: 'https://truongvietanh.com',
     inLanguage: 'vi',
     description: 'Hệ thống giáo dục liên cấp song ngữ Anh-Việt từ Mầm Non đến THPT tại TP.HCM, Tây Ninh, An Giang.',
@@ -72,25 +80,8 @@ const structuredData = [
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: [
-      { '@type': 'Question', name: 'Trường Việt Anh dạy từ cấp nào đến cấp nào?', acceptedAnswer: { '@type': 'Answer', text: 'Trường Việt Anh là hệ thống giáo dục liên cấp, đào tạo từ Mầm Non (từ 12 tháng) đến THPT (lớp 12), tại 2 cơ sở chính thức ở TP.HCM (Gò Vấp, Bình Tân), cùng các trường cùng chủ đầu tư và trường do Việt Anh phụ trách vận hành tại TP.HCM, Tây Ninh và An Giang.' } },
-      { '@type': 'Question', name: 'Học phí Trường Việt Anh bao nhiêu?', acceptedAnswer: { '@type': 'Answer', text: 'Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng, chưa gồm tiền ăn và phí dịch vụ. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Các cơ sở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. Học phí đã gồm học liệu Oxford, giáo viên bản ngữ và 16 kỹ năng thế kỷ 21.' } },
-      { '@type': 'Question', name: 'Học sinh tốt nghiệp Trường Việt Anh đạt IELTS bao nhiêu?', acceptedAnswer: { '@type': 'Answer', text: 'Trường Việt Anh có lộ trình đảm bảo giúp học sinh có thể đạt IELTS 6.0+ trước khi tốt nghiệp THPT; bảo hành đầu ra được ghi trong hợp đồng.' } },
-      { '@type': 'Question', name: 'Trường Việt Anh có bao nhiêu cơ sở?', acceptedAnswer: { '@type': 'Answer', text: 'Trường Việt Anh có 2 cơ sở chính thức tại TP.HCM: cơ sở Gò Vấp (160/72 Phan Huy Ích) và cơ sở Bình Tân. Cùng chủ đầu tư với Trường Việt Anh có 4 trường: Mầm non Việt Anh (Gò Vấp), Mầm non Nhân Lễ, Mầm non và Tiểu học Thái Sơn (Cần Giuộc, Tây Ninh). Trường Việt Anh còn phụ trách vận hành Mầm non và Tiểu học Mekong Xanh (Rạch Giá, An Giang).' } },
-      { '@type': 'Question', name: 'Phương pháp giáo dục PDR của Trường Việt Anh là gì?', acceptedAnswer: { '@type': 'Answer', text: 'PDR (Plan – Do – Review) là hệ thống học tập của Trường Việt Anh, đặt học sinh làm trung tâm qua 3 giai đoạn: tự lập kế hoạch (Plan), thực hiện (Do) và nhìn lại để rút kinh nghiệm (Review).' } },
-      { '@type': 'Question', name: 'Làm sao để đăng ký tuyển sinh Trường Việt Anh?', acceptedAnswer: { '@type': 'Answer', text: 'Phụ huynh có thể đăng ký tư vấn tuyển sinh trực tiếp trên website truongvietanh.com, gọi hotline 0916 961 409, hoặc đặt lịch tham quan trường để được tư vấn chi tiết.' } },
-      { '@type': 'Question', name: 'Trình độ tiếng Anh đầu ra của học sinh Trường Việt Anh?', acceptedAnswer: { '@type': 'Answer', text: 'Lộ trình đảm bảo giúp học sinh có thể đạt IELTS 6.0+ trước khi tốt nghiệp THPT, bảo hành ghi trong hợp đồng. Đây là mức đủ để xét tuyển vào hầu hết đại học thế giới và nhận học bổng du học.' } },
-    ],
+    mainEntity: homeFaq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: plainAnswer(item.a) } })),
   },
-];
-
-const campusLinks = [
-  { label: 'Trường Mầm non Việt Anh Gò Vấp - HCM', href: '/co-so/mam-non-go-vap' },
-  { label: 'Trường Liên Cấp Việt Anh Gò Vấp - HCM', href: '/co-so/lien-cap-go-vap' },
-  { label: 'Trường Liên Cấp Việt Anh Bình Tân - HCM', href: '/co-so/lien-cap-binh-tan' },
-  { label: 'Trường Mầm non Nhân Lễ - Tây Ninh', href: '/co-so/mam-non-nhan-le' },
-  { label: 'Trường Mầm non và Tiểu học Thái Sơn - Tây Ninh', href: '/co-so/thai-son' },
-  { label: 'Trường Mầm non và Tiểu học Mekong Xanh - TP Rạch Giá - An Giang', href: '/co-so/mekong-xanh' },
 ];
 
 // Section này thiết kế cho VIDEO clip phụ huynh — chỉ dùng dữ liệu CMS khi
@@ -109,14 +100,14 @@ const testimonials = cmsVideoTestimonials.length > 0
     { name: 'Anh Trần Minh Công', role: 'Phụ huynh lớp 1 – chuyển từ mầm non Việt Anh', quote: 'Con luôn háo hức và mong chờ được đến trường mỗi ngày. Đi học vui vẻ, không áp lực.', img: 'https://img.youtube.com/vi/b9eNSFUDd98/hqdefault.jpg', videoUrl: 'https://www.youtube.com/watch?v=b9eNSFUDd98' },
     { name: 'Chị Mai', role: 'Mẹ học sinh lớp 3 – cơ sở Gò Vấp', quote: 'Sau 2 năm, con thay đổi rõ rệt cả về học tập và kỹ năng.', img: 'https://img.youtube.com/vi/3jwB87z-Keg/hqdefault.jpg', videoUrl: 'https://www.youtube.com/watch?v=3jwB87z-Keg' },
     { name: 'Chị Phạm Ngọc Quỳnh', role: 'Phụ huynh lớp 7 – chuyển trường mới', quote: 'Chỉ sau hơn 1 tháng, con đã hòa nhập rất tốt với bạn bè và học tập vui vẻ mỗi ngày.', img: 'https://img.youtube.com/vi/cZ6S_3MG1Vo/hqdefault.jpg', videoUrl: 'https://www.youtube.com/watch?v=cZ6S_3MG1Vo' },
-    { name: 'Anh Lê Trung Thành', role: 'Phụ huynh THPT – lựa chọn môi trường', quote: 'Gia đình chọn trường vì môi trường giúp con phát triển toàn diện — từ kiến thức đến thái độ.', img: 'https://img.youtube.com/vi/5T8j_k5VCW4/hqdefault.jpg', videoUrl: 'https://www.youtube.com/watch?v=5T8j_k5VCW4' },
+    { name: 'Anh Lê Trung Thành', role: 'Phụ huynh THPT – lựa chọn môi trường', quote: 'Gia đình chọn trường vì môi trường giúp con phát triển toàn diện, từ kiến thức đến thái độ.', img: 'https://img.youtube.com/vi/5T8j_k5VCW4/hqdefault.jpg', videoUrl: 'https://www.youtube.com/watch?v=5T8j_k5VCW4' },
     { name: 'Bạn Chu Anh Tài', role: 'Học sinh lớp 12 – Chủ tịch Hội học sinh', quote: 'Từ một người khép kín, em đã khám phá khả năng lãnh đạo và đảm nhận Chủ tịch Hội học sinh.', img: 'https://img.youtube.com/vi/NAYd7sM0d-8/hqdefault.jpg', videoUrl: 'https://www.youtube.com/watch?v=NAYd7sM0d-8' },
   ];
 ---
 
 <BaseLayout
-  title="Trường Việt Anh | Liên Cấp Song Ngữ Mầm Non Đến THPT TP.HCM"
-  description="Trường Việt Anh — AI-Powered School liên cấp K-12 tại TP.HCM: 30 tiết AI/năm, bảo hành IELTS 6.0+ trong hợp đồng, hoàn 100% học phí sau 4 tuần đầu."
+  title="Trường Việt Anh TP.HCM | Tư Thục Mầm Non, Tiểu Học, THCS, THPT"
+  description="Trường tư thục liên cấp Việt Anh tại Gò Vấp và Bình Tân, TP.HCM: mầm non đến lớp 12, nội trú từ lớp 6. Học phí lớp 1–12 từ 109,9 triệu đồng/năm."
   canonical="https://truongvietanh.com"
   noPopup={true}
   preloadImage="/hero-bg-home.webp"
@@ -132,11 +123,8 @@ const testimonials = cmsVideoTestimonials.length > 0
 
       <section class="aio-answer">
         <div class="aio-answer__inner">
-          <p class="aio-answer__eyebrow">Về Trường Việt Anh</p>
           {/* Bản anh Dương chốt 03/11/2026 — thay đoạn văn 3 đoạn của 01/09. */}
-          <p class="aio-answer__lead">
-            <strong>Trường Việt Anh:</strong> Nơi những đứa trẻ bình thường trở nên phi thường, bất kể hoàn cảnh hay điểm số
-          </p>
+          <h2 class="aio-answer__lead">Nơi những đứa trẻ bình thường trở nên phi thường, bất kể hoàn cảnh hay điểm số</h2>
           <ul class="aio-answer__list">
             <li>Thành lập từ 2011 và năm 2026 từ trường chuyên Anh trở thành một trong những trường AI Powered School đầu tiên của Việt Nam. Việt Anh không phải nơi dạy học thuần tuý, đó là nơi cung cấp sự lựa chọn, cơ hội lãnh đạo, sự đồng hành và kèm cặp.</li>
             <li><strong>Đặc trưng:</strong> Khác với thói quen tập trung vào kiến thức, học sinh được kèm cặp để phát triển toàn diện 4 lĩnh vực: Kiến thức, Kỹ năng lãnh đạo, Phẩm chất, Sức khoẻ. Khẩu hiệu của học sinh Việt Anh không phải là “Giỏi nhất” mà là “Tiến lên”.</li>
@@ -153,10 +141,13 @@ const testimonials = cmsVideoTestimonials.length > 0
         <WorriesSection />
         <StatsAndTrust />
         <PhilosophySection />
+        <PrinciplesAlbum />
         <OutcomesSection />
         <TestimonialsSection testimonials={testimonials} />
-        <ProgramsSection campusLinks={campusLinks} />
+        <ProgramsSection />
+        <CampusMap />
         <BrochureFormSection />
+        <TinTucTheoTuoi />
         <FAQSectionHome />
         <CommitmentSection />
         <ClosingCTASection />
@@ -165,6 +156,7 @@ const testimonials = cmsVideoTestimonials.length > 0
 
     <SiteFooter />
     <StickyMobileBar />
+    <HienTheoCuon />
   </div>
 </BaseLayout>
 
@@ -183,18 +175,8 @@ const testimonials = cmsVideoTestimonials.length > 0
     margin: 0 auto;
     background: #fff;
     border-radius: 20px;
-    border-top: 4px solid #f9dd0e;
     box-shadow: 0 18px 50px rgba(18, 27, 76, 0.16);
     padding: 2rem 2.75rem 2.25rem;
-  }
-  .aio-answer__eyebrow {
-    margin: 0 0 0.85rem;
-    text-align: center;
-    font-size: 0.8rem;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #26275D;
   }
   .aio-answer__note {
     margin: 1.25rem 0 0;
@@ -205,15 +187,6 @@ const testimonials = cmsVideoTestimonials.length > 0
     color: #4a4f6b;
   }
   .aio-answer__note strong { color: #26275D; }
-  .aio-answer__eyebrow::after {
-    content: '';
-    display: block;
-    width: 44px;
-    height: 3px;
-    background: #f9dd0e;
-    border-radius: 2px;
-    margin: 0.5rem auto 0;
-  }
   .aio-answer__text { margin: 0; }
   .aio-answer__lead {
     margin: 0 0 1rem;

@@ -1,158 +1,127 @@
 ---
-interface CampusLink { label: string; href: string; }
-interface Props { campusLinks: CampusLink[]; }
-const { campusLinks } = Astro.props;
+/* Ảnh lấy từ album sự kiện của trường (photos.truongvietanh.com), cắt sẵn khung 4:3 trong public/images/cap-hoc/ */
+const levels = [
+  {
+    href: '/mam-non', img: 'mam-non', alt: 'Bé mầm non Việt Anh vẽ pháo hoa bằng màu nước',
+    age: '12 tháng – 5 tuổi', name: 'Mầm Non Việt Anh', tagline: 'Học qua chơi, tiếng Anh từ sớm',
+    points: ['100% Tiếng Anh Immersion', 'Học tập chủ động (Plan–Do–Review)', 'Giáo viên bản ngữ', 'Lớp siêu nhỏ ≤ 15 bé'],
+  },
+  {
+    href: '/tieu-hoc', img: 'tieu-hoc', alt: 'Học sinh tiểu học Việt Anh giơ cao sản phẩm tự làm trong tiết STEAME',
+    age: 'Lớp 1 – 5', name: 'Tiểu Học Việt Anh', tagline: 'Nền tảng vững, kỹ năng thật',
+    points: ['UK Curriculum (Oxford)', 'STEM + Coding', '16 kỹ năng thế kỷ 21', 'Mục tiêu IELTS 4.0 lên lớp 5'],
+  },
+  {
+    href: '/trung-hoc-co-so', img: 'thcs', alt: 'Học sinh THCS Việt Anh trò chuyện trong lớp ở cuộc thi tiếng Anh',
+    age: 'Lớp 6 – 9', name: 'THCS Việt Anh', tagline: 'Tư duy sắc bén, lãnh đạo sớm',
+    points: ['Academic English chuyên sâu', 'Leader in Me', 'Dự án cộng đồng thực tế', 'Mục tiêu IELTS 5.5 lên lớp 9'],
+  },
+  {
+    href: '/trung-hoc-pho-thong', img: 'thpt', alt: 'Học sinh THPT Việt Anh mặc áo tốt nghiệp trong lễ trưởng thành 2026',
+    age: 'Lớp 10 – 12', name: 'THPT Việt Anh', tagline: 'IELTS 6.0+ · Định hướng đại học, du học',
+    points: ['Luyện IELTS chuyên sâu', 'Hướng nghiệp & du học', 'Cam kết IELTS 6.0+ đầu ra (theo điều khoản bảo hành)'],
+  },
+];
 ---
 <section class="section-block anchor-section" id="san-pham">
   <div class="section-heading">
     <p class="section-eyebrow">Chương trình đào tạo</p>
-    <h2>Liên Cấp Từ 1 Tuổi Đến Lớp 12</h2>
-    <p class="section-desc">Lộ trình học xuyên suốt — không đứt đoạn, không phải chuyển trường</p>
+    <h2>Trường Liên Cấp Việt Anh: Từ 1&nbsp;Tuổi Đến Lớp&nbsp;12</h2>
+    <p class="section-desc">Lộ trình học xuyên suốt: không đứt đoạn, không phải chuyển trường</p>
   </div>
 
   <div class="grade-level-grid">
-    <a href="/mam-non" class="grade-card grade-card--mn">
-      <div class="grade-card__top">
-        <span class="grade-card__icon">🌱</span>
-        <span class="grade-card__age">12 tháng – 5 tuổi</span>
-      </div>
-      <h3 class="grade-card__name">Mầm Non</h3>
-      <p class="grade-card__tagline">Học qua chơi — tiếng Anh từ sớm</p>
-      <ul class="grade-card__points">
-        <li>100% Tiếng Anh Immersion</li>
-        <li>Học tập chủ động (Plan–Do–Review)</li>
-        <li>Giáo viên bản ngữ</li>
-        <li>Lớp siêu nhỏ ≤ 15 bé</li>
-      </ul>
-      <span class="grade-card__cta">Tìm hiểu thêm →</span>
-    </a>
-
-    <a href="/tieu-hoc" class="grade-card grade-card--th">
-      <div class="grade-card__top">
-        <span class="grade-card__icon">📚</span>
-        <span class="grade-card__age">Lớp 1 – 5</span>
-      </div>
-      <h3 class="grade-card__name">Tiểu Học</h3>
-      <p class="grade-card__tagline">Nền tảng vững — kỹ năng thật</p>
-      <ul class="grade-card__points">
-        <li>UK Curriculum (Oxford)</li>
-        <li>STEM + Coding</li>
-        <li>16 kỹ năng thế kỷ 21</li>
-        <li>Mục tiêu IELTS 4.0 lên lớp 5</li>
-      </ul>
-      <span class="grade-card__cta">Tìm hiểu thêm →</span>
-    </a>
-
-    <a href="/trung-hoc-co-so" class="grade-card grade-card--thcs">
-      <div class="grade-card__top">
-        <span class="grade-card__icon">🔬</span>
-        <span class="grade-card__age">Lớp 6 – 9</span>
-      </div>
-      <h3 class="grade-card__name">THCS</h3>
-      <p class="grade-card__tagline">Tư duy sắc bén — lãnh đạo sớm</p>
-      <ul class="grade-card__points">
-        <li>Academic English chuyên sâu</li>
-        <li>Leader in Me</li>
-        <li>Dự án cộng đồng thực tế</li>
-        <li>Mục tiêu IELTS 5.5 lên lớp 9</li>
-      </ul>
-      <span class="grade-card__cta">Tìm hiểu thêm →</span>
-    </a>
-
-    <a href="/trung-hoc-pho-thong" class="grade-card grade-card--thpt">
-      <div class="grade-card__top">
-        <span class="grade-card__icon">🎯</span>
-        <span class="grade-card__age">Lớp 10 – 12</span>
-      </div>
-      <h3 class="grade-card__name">THPT</h3>
-      <p class="grade-card__tagline">IELTS 6.0+ · Định hướng đại học, du học</p>
-      <ul class="grade-card__points">
-        <li>Luyện IELTS chuyên sâu</li>
-        <li>Hướng nghiệp &amp; du học</li>
-        <li>Cam kết IELTS 6.0+ đầu ra (theo điều khoản bảo hành)</li>
-      </ul>
-      <span class="grade-card__cta">Tìm hiểu thêm →</span>
-    </a>
+    {levels.map((l) => (
+      <a href={l.href} class="grade-card">
+        <img class="grade-card__img" src={'/images/cap-hoc/' + l.img + '-480.webp'} srcset={'/images/cap-hoc/' + l.img + '-480.webp 480w, /images/cap-hoc/' + l.img + '-960.webp 960w'} sizes="(max-width: 640px) 160px, (max-width: 1024px) 46vw, 290px" alt={l.alt} width="960" height="720" loading="lazy" decoding="async" />
+        <div class="grade-card__body">
+          <p class="grade-card__age">{l.age}</p>
+          <h3 class="grade-card__name">{l.name}</h3>
+          <p class="grade-card__tagline">{l.tagline}</p>
+          <ul class="grade-card__points">
+            {l.points.map((p) => <li>{p}</li>)}
+          </ul>
+          <span class="grade-card__cta">
+            Tìm hiểu thêm
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </span>
+        </div>
+      </a>
+    ))}
   </div>
+
+  <a href="/noi-tru" class="board-card">
+    <h3 class="board-card__name">Trường nội trú tại TP.HCM, lớp 6–12</h3>
+    <ul class="board-card__facts">
+      <li><strong>2 cơ sở</strong><span>Gò Vấp, Bình Tân</span></li>
+      <li><strong>Mỗi tối</strong><span>giáo viên kèm bài</span></li>
+      <li><strong>2,5–3,2 triệu</strong><span>tiền ở mỗi tháng</span></li>
+    </ul>
+    <span class="board-card__cta">Xem nội trú</span>
+  </a>
 
   <div class="other-programs">
     <p class="other-programs__label">Chương trình bổ trợ:</p>
     <div class="other-programs__links">
-      <a href="/trai-he/" class="other-prog-link">🏕️ Trại hè Lion Camp</a>
-      <a href="/tuyen-sinh/tieng-anh-tre-em/" class="other-prog-link">🗣️ Tiếng Anh Trẻ Em</a>
-      <a href="/tuyen-sinh/toan-tu-duy/" class="other-prog-link">🧮 Toán Tư Duy SAM</a>
-      <a href="/tuyen-sinh/giai-ma-tiem-nang/" class="other-prog-link">🧠 Giải Mã Tiềm Năng</a>
+      <a href="/trai-he/" class="other-prog-link">Trại hè Lion Camp</a>
+      <a href="/tuyen-sinh/tieng-anh-tre-em/" class="other-prog-link">Tiếng Anh Trẻ Em</a>
+      <a href="/tuyen-sinh/toan-tu-duy/" class="other-prog-link">Toán Tư Duy SAM</a>
+      <a href="/tuyen-sinh/giai-ma-tiem-nang/" class="other-prog-link">Giải Mã Tiềm Năng</a>
     </div>
-  </div>
-
-  <div class="section-heading" style="margin-top:2.5rem">
-    <h2>Các trường trong hệ thống Việt Anh</h2>
-  </div>
-
-  <div class="program-grid program-grid--campuses">
-    {campusLinks.map((card) => (
-      <a class="program-card" href={card.href}>
-        <span class="program-card__label">{card.label}</span>
-        <span class="program-card__arrow">&#8594;</span>
-      </a>
-    ))}
   </div>
 </section>
 
 <style>
   /* GRADE LEVEL CARDS */
-  .grade-level-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 2rem; }
-  .grade-card {
-    display: flex; flex-direction: column; gap: 0.75rem;
-    padding: 1.5rem 1.25rem; border-radius: 20px; border: 2px solid transparent;
-    text-decoration: none; background: #ffffff;
-    box-shadow: 0 4px 20px rgba(38,39,93,0.06);
-    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-    position: relative; overflow: hidden;
+  .grade-level-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; }
+  .grade-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: #ffffff; color: #26275D; text-decoration: none; }
+  .grade-card:focus-visible { outline: 3px solid #26275D; outline-offset: 3px; }
+  .grade-card__img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .grade-card__body { position: relative; display: flex; flex: 1; flex-direction: column; padding: 1.25rem 1.25rem 1.1rem; background: #ffffff; }
+  .grade-card__age { margin: 0 0 0.2rem; color: #5a5f7d !important; font-size: 0.95rem !important; line-height: 1.4; }
+  .grade-card__name { margin: 0; max-width: none; color: #26275D !important; font-size: 1.4rem !important; font-weight: 600 !important; line-height: 1.25; letter-spacing: -0.01em; }
+  .grade-card__tagline { margin: 0.35rem 0 0; color: #26275D !important; font-size: 1rem !important; line-height: 1.45; text-wrap: balance; }
+  .grade-card__points { flex: 1; margin: 1rem 0 0; padding: 0; list-style: none; }
+  .grade-card__points li { padding: 0.5rem 0; border-top: 1px solid #e6e8f2; color: #4a4f6b !important; font-size: 0.95rem !important; line-height: 1.4; }
+  .grade-card__cta { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.75rem; color: #26275D !important; font-size: 1rem !important; font-weight: 600 !important; }
+  .grade-card__cta svg { transition: transform 0.25s; }
+  @media (hover: hover) {
+    .grade-card:hover .grade-card__img { transform: scale(1.04); }
+    .grade-card:hover .grade-card__cta svg { transform: translateX(4px); }
   }
-  .grade-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
-  .grade-card--mn::before { background: linear-gradient(90deg, #22c55e, #16a34a); }
-  .grade-card--th::before { background: linear-gradient(90deg, #3b82f6, #2563eb); }
-  .grade-card--thcs::before { background: linear-gradient(90deg, #8b5cf6, #7c3aed); }
-  .grade-card--thpt::before { background: linear-gradient(90deg, #f59e0b, #d97706); }
-  /* Nền tint theo màu cấp học — bớt trắng, dễ phân biệt */
-  .grade-card--mn { background: linear-gradient(180deg, #F1FBF4 0%, #E4F6EB 100%); }
-  .grade-card--th { background: linear-gradient(180deg, #EFF6FF 0%, #E1EEFE 100%); }
-  .grade-card--thcs { background: linear-gradient(180deg, #F6F3FF 0%, #ECE6FD 100%); }
-  .grade-card--thpt { background: linear-gradient(180deg, #FFFBEA 0%, #FDF1C2 100%); }
-  .grade-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(38,39,93,0.12); }
-  .grade-card--mn:hover { border-color: #22c55e; }
-  .grade-card--th:hover { border-color: #3b82f6; }
-  .grade-card--thcs:hover { border-color: #8b5cf6; }
-  .grade-card--thpt:hover { border-color: #f59e0b; }
-  .grade-card__top { display: flex; align-items: center; justify-content: space-between; }
-  .grade-card__icon { font-size: 2rem; line-height: 1; }
-  .grade-card__age { font-size: 0.8rem; font-weight: 700; color: #475569; background: rgba(255,255,255,0.75); padding: 0.25rem 0.6rem; border-radius: 999px; }
-  .grade-card__name { font-family: "Montserrat", "Be Vietnam Pro", sans-serif; font-size: 1.35rem; font-weight: 800; color: #26275D; margin: 0; }
-  .grade-card__tagline { font-size: 0.9rem; color: #475569; margin: 0; font-weight: 500; line-height: 1.4; }
-  .grade-card__points { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.3rem; flex: 1; }
-  .grade-card__points li { font-size: 0.88rem; color: #475569; padding-left: 1.1rem; position: relative; line-height: 1.4; }
-  .grade-card__points li::before { content: '✓'; position: absolute; left: 0; color: #26275D; font-weight: 700; font-size: 0.8rem; }
-  .grade-card__cta { font-size: 0.9rem; font-weight: 700; color: #26275D; margin-top: auto; padding-top: 0.5rem; border-top: 1px solid rgba(38,39,93,0.08); }
-  .grade-card:hover .grade-card__cta { text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { .grade-card__img, .grade-card__cta svg { transition: none; } }
 
   /* OTHER PROGRAMS */
+  .board-card { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.7fr) auto; align-items: center; gap: 2rem; margin: 1rem 0; padding: 1.5rem 1.75rem; border-radius: 16px; background: #26275D; text-decoration: none; transition: background-color 0.2s; }
+  .board-card:hover { background: #1c1d4a; }
+  .board-card__name { margin: 0; max-width: none; color: #ffffff !important; font-size: 1.4rem !important; font-weight: 600 !important; line-height: 1.3; text-wrap: balance; }
+  .board-card__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .board-card__facts strong { display: block; color: #f9dd0e !important; font-size: 1.15rem !important; font-weight: 600 !important; line-height: 1.3; }
+  .board-card__facts span { color: rgba(255, 255, 255, 0.82) !important; font-size: 0.95rem !important; }
+  .board-card__cta { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.4rem; border-radius: 999px; background: #ffffff; color: #26275D !important; font-size: 1rem !important; font-weight: 600 !important; white-space: nowrap; }
+  @media (max-width: 900px) {
+    .board-card { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.25rem; }
+    .board-card__facts { grid-template-columns: 0.85fr 1fr 1.2fr; gap: 0.5rem; }
+    .board-card__facts strong { font-size: 1rem !important; white-space: nowrap; }
+    .board-card__facts span { display: block; font-size: 0.85rem !important; line-height: 1.35 !important; }
+    .board-card__cta { justify-content: center; }
+  }
   .other-programs { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; padding: 1rem 1.25rem; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 0.5rem; }
   .other-programs__label { font-size: 0.9rem; font-weight: 700; color: #475569; white-space: nowrap; margin: 0; }
   .other-programs__links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .other-prog-link { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.4rem 0.9rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 999px; font-size: 0.9rem; font-weight: 600; color: #26275D; text-decoration: none; transition: border-color 0.2s, background 0.2s; }
   .other-prog-link:hover { border-color: #26275D; background: #f0f4ff; }
 
-  /* PROGRAM GRID */
-  .program-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
-  .program-grid--campuses { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .program-card { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.25rem; border-radius: 16px; border: 1px solid rgba(18, 57, 103, 0.1); border-left: 4px solid #f9dd0e; background: linear-gradient(180deg, #FDFDFF 0%, #F4F6FC 100%); box-shadow: 0 4px 12px rgba(18, 57, 103, 0.04); text-decoration: none; color: #26275D; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
-  .program-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(18, 57, 103, 0.1); border-color: #f9dd0e; }
-  .program-card__label { font-weight: 600; font-size: 1rem; line-height: 1.3; }
-  .program-card__arrow { color: #26275D; font-size: 1.1rem; font-weight: 700; }
-  .program-grid--campuses .program-card { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1rem; }
-
-  @media (max-width: 1024px) { .grade-level-grid { grid-template-columns: repeat(2, 1fr); } .program-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .program-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .program-grid--campuses { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 480px) { .grade-level-grid { grid-template-columns: 1fr; } .grade-card { flex-direction: row; flex-wrap: wrap; gap: 0.5rem; } .grade-card__points { display: none; } }
+  @media (max-width: 1024px) { .grade-level-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* Điện thoại: ảnh bên trái, chữ bên phải, bốn cấp nằm gọn trong một màn hình */
+  @media (max-width: 640px) {
+    .grade-level-grid { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+    .grade-card { display: grid; grid-template-columns: 36% minmax(0, 1fr); }
+    .grade-card__img { height: 100%; min-height: 132px; aspect-ratio: auto; }
+    .grade-card__body { justify-content: center; padding: 0.9rem 1rem; }
+    .grade-card__name { font-size: 1.2rem !important; }
+    .grade-card__tagline { font-size: 0.95rem !important; }
+    .grade-card__points, .grade-card__cta { display: none; }
+  }
+  @media (max-width: 768px) { a.other-prog-link { display: inline-flex; align-items: center; min-height: 44px; } }
 </style>

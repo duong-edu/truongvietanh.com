@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pruneNoindexFromSitemapDir, writeStaticBlogManifest } from './src/lib/sitemap-prune.mjs';
 import { fixCanonicalInDir } from './src/lib/canonical-slash.mjs';
@@ -80,6 +81,20 @@ export default defineConfig({
       hooks: {
         'astro:config:setup': ({ injectScript }) => {
           injectScript('page-ssr', "import '/src/styles/chong-mo-coi-chu.css';");
+          // Phông Apple + chữ mảnh cho toàn site, xem src/styles/phong-chu.css.
+          injectScript('page-ssr', "import '/src/styles/phong-chu.css';");
+        },
+        // Trang tĩnh trong public/ không qua Astro nên phải gắn quy định chữ sau khi dựng.
+        'astro:build:done': ({ dir }) => {
+          const style = '<style>' + readFileSync(new URL('./src/styles/phong-chu.css', import.meta.url), 'utf8') + '</style>';
+          const goc = fileURLToPath(dir);
+          for (const ten of readdirSync(goc, { recursive: true })) {
+            if (!ten.endsWith('.html')) continue;
+            const tep = join(goc, ten);
+            const html = readFileSync(tep, 'utf8');
+            if (html.includes('--phong-apple') || !html.includes('</head>') || html.includes('http-equiv="refresh"')) continue;
+            writeFileSync(tep, html.replace('</head>', () => style + '</head>'));
+          }
         },
       },
     },

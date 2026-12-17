@@ -64,8 +64,21 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
-function injectTelemetryScript(response) {
+// Khách đã bấm Từ chối ở bảng cookie: gỡ mọi mã đo lường, kể cả ở các trang tự nhúng GTM riêng.
+const REFUSED_GUARD = '<script>(function(w){w.__vaTrack=1;var p=HTMLScriptElement.prototype,o=Object.getOwnPropertyDescriptor(p,"src");Object.defineProperty(p,"src",{configurable:true,enumerable:true,get:o.get,set:function(v){if(!/googletagmanager\\.com/.test(v))o.set.call(this,v)}})})(window)</script>';
+function stripTracking(response) {
+  const out = new HTMLRewriter()
+    .on('head', { element(el) { el.prepend(REFUSED_GUARD, { html: true }); } })
+    .on('script[src*="googletagmanager.com"], script[src*="/js/va-track"]', { element(el) { el.remove(); } })
+    .transform(response);
+  const headers = new Headers(out.headers);
+  headers.set('Cache-Control', 'private, no-store');
+  return new Response(out.body, { status: out.status, headers });
+}
+
+function injectTelemetryScript(response, request) {
   if (response.status !== 200 || typeof HTMLRewriter !== 'function') return response;
+  if (/(?:^|;\s*)va_cookie=no/.test(request.headers.get('Cookie') || '')) return stripTracking(response);
   let hasTracker = false;
   return new HTMLRewriter()
     .on('script[src*="/js/va-track"]', {
@@ -105,7 +118,7 @@ export default {
       const aeoBlogResp = await handleAeoBlogRequest(request, env, url);
       if (aeoBlogResp) {
         return aeoBlogResp.status === 200 && request.method === 'GET'
-          ? injectTelemetryScript(aeoBlogResp)
+          ? injectTelemetryScript(aeoBlogResp, request)
           : aeoBlogResp;
       }
     }
@@ -140,7 +153,7 @@ export default {
         const h = new Headers(assetResp.headers);
         h.set('cache-control', 'public, max-age=0, must-revalidate');
         h.set('Strict-Transport-Security', 'max-age=31536000');
-        return injectTelemetryScript(new Response(assetResp.body, { status: 200, headers: h }));
+        return injectTelemetryScript(new Response(assetResp.body, { status: 200, headers: h }), request);
       }
     }
 
@@ -535,11 +548,11 @@ export default {
       return handleR2Media(request, env, url);
     }
 
-    // Audio tĩnh trong public/ (vd /am-nhac/*.mp3): Workers Assets KHÔNG tự trả 206
+    // Audio, video tĩnh trong public/ (vd /am-nhac/*.mp3, /videos/*.mp4): Workers Assets KHÔNG tự trả 206
     // (đã kiểm 11/09/2026 — ASSETS.fetch trả 200 nguyên file dù request có Range),
     // mà Safari/iPhone bắt buộc phải có Range mới phát được và thanh tua mới chạy.
     // Tự cắt byte theo Range tại đây.
-    if (request.method === 'GET' && /\.(mp3|m4a|wav|ogg)$/i.test(url.pathname)) {
+    if (request.method === 'GET' && /\.(mp3|m4a|wav|ogg|mp4|webm)$/i.test(url.pathname)) {
       return handleAssetAudioRange(request, env);
     }
 
@@ -563,7 +576,7 @@ export default {
       if (request.method === 'GET' && (url.pathname === '/blog' || url.pathname === '/blog/')) {
         htmlResp = await injectAeoCardsIntoBlogIndex(htmlResp, env);
       }
-      return injectTelemetryScript(htmlResp);
+      return injectTelemetryScript(htmlResp, request);
     }
     return response;
   },
@@ -2348,7 +2361,7 @@ async function sendLandingConfirmEmail(data, env, contactId, ghlApiKey) {
       Bộ phận tuyển sinh Trường Việt Anh sẽ <strong>gọi xác nhận lịch tham quan</strong> trong vòng <strong>24 giờ</strong>.
     </p>
 
-    <div style="background:#fafbff;border-left:4px solid #f9dd0e;border-radius:8px;padding:16px 18px;margin-bottom:20px;">
+    <div style="background:#fafbff;border-radius:8px;padding:16px 18px;margin-bottom:20px;">
       <div style="font-weight:800;color:#26275D;margin-bottom:10px;">📋 Các bước tiếp theo</div>
       <ol style="margin:0;padding-left:20px;font-size:14px;color:#333;line-height:1.8;">
         <li><strong>Tư vấn viên gọi xác nhận</strong> — chốt ngày & giờ tham quan phù hợp</li>
@@ -2434,7 +2447,7 @@ async function sendTraiHeConsultEmail(data, env, contactId, ghlApiKey) {
     </p>
 
     <!-- Next steps box -->
-    <div style="background:#f8faff;border-left:4px solid #f9dd0e;padding:18px 20px;border-radius:10px;margin-bottom:20px;">
+    <div style="background:#f8faff;padding:18px 20px;border-radius:10px;margin-bottom:20px;">
       <p style="font-weight:800;color:#1a1a5e;margin:0 0 12px;font-size:15px;">📋 Các bước tiếp theo:</p>
       <ol style="margin:0;padding-left:22px;font-size:14px;color:#2d2d42;line-height:1.9;">
         <li><strong>Tư vấn viên gọi/Zalo</strong> trong 24 giờ</li>
@@ -2870,10 +2883,10 @@ async function handleKhieuNaiSubmission(request, env) {
     </table>
 
     <h3 style="margin:18px 0 8px;color:#26275D;font-size:15px;">📝 Mô tả vụ việc</h3>
-    <div style="background:#f8fafc;padding:12px 14px;border-left:4px solid #26275D;border-radius:4px;white-space:pre-wrap;font-size:14px;line-height:1.6;">${escHtml(data.noi_dung)}</div>
+    <div style="background:#f8fafc;padding:12px 14px;border-radius:4px;white-space:pre-wrap;font-size:14px;line-height:1.6;">${escHtml(data.noi_dung)}</div>
 
     <h3 style="margin:18px 0 8px;color:#26275D;font-size:15px;">🎯 Mong muốn giải quyết</h3>
-    <div style="background:#f8fafc;padding:12px 14px;border-left:4px solid #f59e0b;border-radius:4px;white-space:pre-wrap;font-size:14px;line-height:1.6;">${escHtml(data.mong_muon || '(Không nêu)')}</div>
+    <div style="background:#f8fafc;padding:12px 14px;border-radius:4px;white-space:pre-wrap;font-size:14px;line-height:1.6;">${escHtml(data.mong_muon || '(Không nêu)')}</div>
 
     <div style="background:#fef3c7;border:1px solid #fbbf24;border-radius:6px;padding:12px;margin-top:18px;font-size:13px;color:#78350f;">
       <strong>⚠️ Hành động cần thực hiện (theo SLA):</strong><br>
@@ -2921,7 +2934,7 @@ async function handleKhieuNaiSubmission(request, env) {
     <h3 style="color:#26275D;font-size:15px;margin:20px 0 10px;">📎 Gửi tài liệu bổ sung</h3>
     <p style="font-size:14px;color:#334155;line-height:1.6;margin:0;">Nếu quý vị có tài liệu, hình ảnh, video chứng cứ, vui lòng gửi qua email <a href="mailto:${KHIEU_NAI_DPO_EMAIL}" style="color:#26275D;font-weight:600;">${KHIEU_NAI_DPO_EMAIL}</a> và <strong>ghi rõ mã ${escHtml(maKhieuNai)}</strong> trong tiêu đề email.</p>
 
-    <div style="background:#fef3c7;border-left:4px solid #f59e0b;padding:12px 16px;margin:20px 0;border-radius:4px;">
+    <div style="background:#fef3c7;padding:12px 16px;margin:20px 0;border-radius:4px;">
       <p style="margin:0;font-size:14px;color:#78350f;line-height:1.5;">
         <strong>⚠️ Nếu khẩn cấp về an toàn học sinh</strong>, vui lòng gọi ngay Hotline <a href="tel:0916961409" style="color:#b45309;font-weight:800;">0916&nbsp;961&nbsp;409</a> để được hỗ trợ ngay.
       </p>

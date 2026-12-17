@@ -1,0 +1,133 @@
+---
+/**
+ * Gương mặt học sinh, tự chuyển mỗi giây một em, có nút trái phải.
+ * Tên, lớp, giải lấy nguyên từ /thanh-tich-hoc-tap; sửa ở đó thì sửa cả ở đây.
+ * Chỉ đưa các em đã có ảnh trên trang đó. Khung thẻ giống trang đó, ảnh để nhỏ cho các em đỡ ngại.
+ */
+const photo = 'https://media.truongvietanh.com/images/vinh-danh-2025-2026/std/';
+const students = [
+  { img: 'nguyen-tri-dung', name: 'Nguyễn Trí Dũng', lop: '12C1', award: 'IELTS 8.0', more: 'Giải Nhì TP, IOE Tiếng Anh' },
+  { img: 'nguyen-tri-cuong', name: 'Nguyễn Trí Cường', lop: '11B1', award: 'IELTS 7.5', more: 'Giải Nhất TP, Khuyến khích Quốc gia, IOE Tiếng Anh' },
+  { img: 'tran-tu-nhi', name: 'Trần Tú Nhi', lop: '12C1', award: 'IELTS 7.5', more: 'Giải Nhì TP, IOE Tiếng Anh' },
+  { img: 'luong-do-mai-phuong', name: 'Lương Đỗ Mai Phương', lop: '12A1', award: 'IELTS 7.5', more: '' },
+  { img: 'huynh-hiep-tuan-khai', name: 'Huỳnh Hiệp Tuấn Khải', lop: '11A2', award: 'Giải Ba Quốc gia', more: 'IOE Tiếng Anh' },
+  { img: 'thieu-phuc-nguyen-dan', name: 'Thiều Phúc Nguyên Đan', lop: '12C2', award: 'IELTS 7.0', more: '' },
+  { img: 'ngo-duc-tan', name: 'Ngô Đức Tấn', lop: '12B2', award: 'IELTS 7.0', more: '' },
+  { img: 'nguyen-quincey', name: 'Nguyễn Quincey', lop: '7A3', award: 'Giải Nhất TP', more: 'Khuyến khích Quốc gia, IOE Tiếng Anh' },
+  { img: 'pham-quoc-vinh', name: 'Phạm Quốc Vinh', lop: '12A2', award: 'IELTS 7.0', more: '' },
+  { img: 'pham-vu-bao-tran', name: 'Phạm Vũ Bảo Trân', lop: '12A2', award: 'Giải Nhì TP', more: 'Học sinh giỏi Sinh học' },
+];
+---
+<div class="stu" role="group" aria-roledescription="carousel" aria-label="Học sinh đạt thành tích năm học 2025–2026">
+  <button type="button" class="stu__btn" data-step="-1" aria-label="Học sinh trước">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+  </button>
+  <div class="stu__view">
+    <ul class="stu__track">
+      {students.map((s) => (
+        <li class={'stu__item' + (s.award.startsWith('IELTS') ? ' stu__item--blue' : ' stu__item--gold')}>
+          <img src={photo + s.img + '.webp'} alt={'Em ' + s.name} width="360" height="360" loading="lazy" decoding="async" draggable="false" />
+          <div class="stu__info">
+            <strong>{s.award}</strong>
+            <span class="stu__name">{s.name}</span>
+            <span>Lớp {s.lop} · 2025–2026</span>
+            {s.more && <span>{s.more}</span>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <button type="button" class="stu__btn" data-step="1" aria-label="Học sinh sau">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+  </button>
+</div>
+
+<script>
+  const box = document.querySelector<HTMLElement>('.stu');
+  const view = box?.querySelector<HTMLElement>('.stu__view');
+  const track = box?.querySelector<HTMLElement>('.stu__track');
+  if (box && view && track) {
+    const EVERY = 1000; // mỗi 1 giây sang một em
+    const REST = 6000; // người xem vừa tự bấm hoặc vuốt thì nghỉ 6 giây
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let moving = false;
+    let hold = false;
+    let seen = false;
+    let restUntil = 0;
+
+    const width = () => (track.children[1] as HTMLElement).offsetLeft - (track.children[0] as HTMLElement).offsetLeft;
+    const place = (x: number, ms: number) => {
+      track.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      track.style.transform = x ? 'translateX(' + x + 'px)' : '';
+    };
+    const step = (dir: number) => {
+      if (moving) return;
+      const w = width();
+      const ms = calm.matches ? 0 : 450;
+      if (dir < 0) {
+        track.prepend(track.lastElementChild!);
+        place(-w, 0);
+        void track.offsetWidth;
+      }
+      moving = true;
+      place(dir < 0 ? 0 : -w, ms);
+      setTimeout(() => {
+        if (dir > 0) track.append(track.firstElementChild!);
+        place(0, 0);
+        moving = false;
+      }, ms);
+    };
+    const byHand = (dir: number) => { restUntil = Date.now() + REST; step(dir); };
+
+    box.querySelectorAll<HTMLButtonElement>('.stu__btn').forEach((b) => b.addEventListener('click', () => byHand(Number(b.dataset.step))));
+    box.addEventListener('mouseenter', () => { hold = true; });
+    box.addEventListener('mouseleave', () => { hold = false; });
+
+    let x = 0;
+    view.addEventListener('touchstart', (e) => { x = e.touches[0].clientX; restUntil = Date.now() + REST; }, { passive: true });
+    view.addEventListener('touchend', (e) => {
+      const d = x - e.changedTouches[0].clientX;
+      if (Math.abs(d) > 40) byHand(d > 0 ? 1 : -1);
+    }, { passive: true });
+
+    new IntersectionObserver((list) => {
+      seen = list[list.length - 1].isIntersecting;
+      if (seen) track.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
+    }, { threshold: 0.3 }).observe(box);
+    setInterval(() => {
+      if (!seen || hold || calm.matches || document.hidden || Date.now() < restUntil || box.querySelector(':focus-visible')) return;
+      step(1);
+    }, EVERY);
+  }
+</script>
+
+<style>
+  .stu { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 0.75rem; padding-top: 1.75rem; border-top: 1px solid rgba(255, 255, 255, 0.18); }
+  .stu__view { overflow: hidden; contain: content; }
+  .stu__track { --gap: 1.25rem; --n: 4; will-change: transform; display: flex; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
+  .stu__item { flex: 0 0 calc((100% - var(--gap) * (var(--n) - 1)) / var(--n)); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 1.25rem 0.9rem; border: 1px solid #e5e7eb; border-radius: 14px; background: #ffffff; text-align: center; }
+  .stu__item--blue { border-color: #3b82f6; background: linear-gradient(180deg, #eff6ff 0%, #fff 60%); }
+  .stu__item--gold { border-color: #fbbf24; background: linear-gradient(180deg, #fffbeb 0%, #fff 60%); }
+  .stu__item img { width: 72px; height: 72px; object-fit: cover; border: 3px solid #ffffff; border-radius: 50%; background: #e5e9ec; box-shadow: 0 0 0 2px #fbbf24; user-select: none; }
+  .stu__item--blue img { box-shadow: 0 0 0 2px #3b82f6; }
+  .stu .stu__info { display: grid; justify-items: center; gap: 0.2rem; }
+  .stu .stu__info span { font-size: 0.88rem; line-height: 1.45; color: #4b5563; text-wrap: balance; }
+  .stu .stu__info strong { margin-bottom: 0.3rem; padding: 0.25rem 0.8rem; border-radius: 999px; background: #b45309; color: #ffffff; font-size: 0.95rem; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+  .stu .stu__item--blue .stu__info strong { background: #1d4ed8; }
+  .stu .stu__info .stu__name { font-size: 1.08rem; color: #111827; }
+  .stu__btn { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 50%; background: none; color: #ffffff; cursor: pointer; }
+  .stu__btn:hover { background: #f9dd0e; border-color: #f9dd0e; color: #26275D; }
+  .stu__btn:focus-visible { outline: 3px solid #f9dd0e; outline-offset: 3px; }
+  @media (max-width: 900px) { .stu__track { --n: 3; } }
+  @media (max-width: 640px) {
+    .stu { grid-template-columns: 1fr 1fr; justify-items: center; }
+    .stu__view { grid-column: 1 / -1; grid-row: 1; width: 100%; }
+    .stu__btn[data-step="-1"] { justify-self: end; }
+    .stu__btn[data-step="1"] { justify-self: start; }
+    .stu__track { --n: 2; --gap: 0.75rem; }
+    .stu__item { padding: 1rem 0.6rem; }
+    .stu .stu__info span { font-size: 0.82rem; }
+    .stu .stu__info .stu__name { font-size: 0.98rem; }
+    .stu .stu__info strong { font-size: 0.85rem; padding: 0.25rem 0.6rem; }
+  }
+</style>

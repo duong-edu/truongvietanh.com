@@ -1,0 +1,68 @@
+---
+/**
+ * Lướt tới đâu nội dung trang chủ hiện tới đó: mỗi tiêu đề, thẻ, dòng trồi lên khi vào màn hình, thẻ cùng
+ * hàng hiện lần lượt. Chữ luôn có sẵn trong HTML; chỉ phần còn nằm DƯỚI màn hình mới bị giấu, nên máy tắt
+ * JavaScript, máy bật "giảm chuyển động" và phần đầu trang (LCP) không bị ảnh hưởng.
+ */
+---
+<script>
+  const MANH = [
+    '.hero-more__head > *', '.hero-pillars > li', '.hero-pledge',
+    '.aio-answer__lead', '.aio-answer__list > li', '.aio-answer__note',
+    '.section-heading > *', '.worry-card', '.stat-tile', '.trust-logos', '.why-block', '.outcome-tile', '.stu', '.outcomes-link',
+    '.testi-card', '.grade-card', '.board-card', '.other-programs',
+    '.cs__trai > h2', '.cs__khung', '.cs__phai',
+    '.brochure-cta__text > :not(ul)', '.brochure-cta__bullets > li', '.brochure-cta__form',
+    '#tt-tieu-de', '.tt__thuoc', '.tt__nhom:not([hidden])', '.tt__moi',
+    '.faq-item', '.commitment-eyebrow', '.commitment-item', '.commitment-cta', '.closing-cta__text > *', '.closing-cta__action',
+  ].join(',');
+
+  if ('IntersectionObserver' in window && 'animate' in Element.prototype && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const hien = new IntersectionObserver((ds) => {
+      const toi = ds.filter((d) => d.isIntersecting);
+      // Mảnh vào màn hình cùng lúc thì hiện theo thứ tự đọc: trên trước, trái trước.
+      toi.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
+      toi.forEach((d, i) => {
+        const el = d.target as HTMLElement;
+        hien.unobserve(el);
+        el.classList.remove('cho-hien');
+        el.animate([{ opacity: 0, translate: '0 36px' }, { translate: 'none' }], {
+          duration: 750, delay: Math.min(i, 6) * 90, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards',
+        });
+      });
+    }, { rootMargin: '0px 0px -14% 0px' });
+
+    // Khối đang nằm trong màn hình lúc mở trang: chỉ giấu những mảnh còn ở dưới mép.
+    const xetManh = new IntersectionObserver((ds) => ds.forEach((d) => {
+      xetManh.unobserve(d.target);
+      if (d.isIntersecting || d.boundingClientRect.top <= 0) return;
+      d.target.classList.add('cho-hien');
+      hien.observe(d.target);
+    }));
+    // Khối ở xa không được trình duyệt dựng (content-visibility), mảnh bên trong chưa có vị trí thật.
+    // Sắp lướt tới mới bắt dựng, rồi mới theo dõi từng mảnh.
+    const sapToi = new IntersectionObserver((ds) => ds.forEach((d) => {
+      if (!d.isIntersecting) return;
+      sapToi.unobserve(d.target);
+      (d.target as HTMLElement).style.setProperty('content-visibility', 'visible', 'important');
+      d.target.querySelectorAll('.cho-hien').forEach((m) => hien.observe(m));
+    }), { rootMargin: '50% 0px' });
+    const xetKhoi = new IntersectionObserver((ds) => ds.forEach((d) => {
+      xetKhoi.unobserve(d.target);
+      const manh = d.target.querySelectorAll(MANH);
+      if (d.isIntersecting) manh.forEach((m) => xetManh.observe(m));
+      else if (d.boundingClientRect.top > 0) {
+        manh.forEach((m) => m.classList.add('cho-hien'));
+        sapToi.observe(d.target);
+      }
+    }));
+    document.querySelectorAll('.hero-more, .aio-answer, .page-flow > section:not(.album)').forEach((k) => xetKhoi.observe(k));
+  }
+</script>
+
+<style is:global>
+  .cho-hien { opacity: 0 !important; }
+  /* Nền khối có sẵn, chỉ nội dung bên trong hiện dần (thay cho kiểu cả khối mờ dần của va-base.js) */
+  html .site-shell--home.site-shell--home.site-shell--home .page-flow > section.reveal { opacity: 1; transform: none; transition: none; }
+  @media print { .cho-hien { opacity: 1 !important; } }
+</style>

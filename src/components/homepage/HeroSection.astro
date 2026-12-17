@@ -1,4 +1,5 @@
 ---
+import { schoolFacts } from '../../data/school-facts';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -11,40 +12,77 @@ const mobileHeroDataUri =
 ---
 <section class="wp-hero wp-hero--split">
   <picture class="wp-hero__bg-wrap" aria-hidden="true">
-    <source media="(max-width: 768px)" srcset={mobileHeroDataUri} width="480" height="162" />
+    <source media="(max-width: 768px)" srcset={mobileHeroDataUri} width="780" height="478" />
     <img src="/hero-bg-home.webp" alt="Giáo viên và học sinh các cấp Trường Việt Anh TP.HCM" class="wp-hero__bg" width="1920" height="1080" fetchpriority="high" decoding="sync" />
   </picture>
-  <div class="wp-hero__overlay"></div>
   <div class="wp-container wp-hero__inner">
     <div class="wp-hero__left">
-      <p class="wp-hero__eyebrow">🏅 Hệ thống trường liên cấp K-12 (1–18 tuổi) · Thành lập năm 2011 tại TP.HCM</p>
-      <h1 class="wp-hero__title">Nơi Con Học Vui,<br class="hero-br"/>Lớn Lên Tự Tin,<br class="hero-br"/>Ra Đời Vững Vàng</h1>
-      <p class="wp-hero__subtitle">Trường Việt Anh — AI-Powered School</p>
-      <p class="hero-differentiator">
-        Dạy con <strong>làm chủ AI, không bị bỏ lại và cũng không lệ thuộc AI</strong><br/>
-        Học vui mỗi ngày, phát triển toàn diện, ra đời với quyền chọn của chính mình.
-      </p>
-      <ul class="wp-hero__proof">
-        <li><span class="proof-check">✓</span> <span>Bảo hành đầu ra <strong>IELTS 6.0+</strong> - chưa đạt, trường kèm miễn phí đến khi đạt</span></li>
-        <li><span class="proof-check">✓</span> <span><strong>30 tiết AI/năm</strong>, có sản phẩm cụ thể — gấp 2,5 lần mức Bộ GD-ĐT yêu cầu (<a href="/chinh-sach-ai">xem chính sách AI</a>)</span></li>
-        <li><span class="proof-check">✓</span> <span>Tiến bộ theo dõi <strong>hằng tuần</strong>, 4 lĩnh vực phát triển: Kiến thức · Kỹ năng lãnh đạo · Phẩm chất · Sức khỏe</span></li>
-      </ul>
-      <p class="hero-guarantee">
-        <span class="hero-guarantee__icon" aria-hidden="true">🛡️</span>
-        <span>
-          <strong>Cam kết Giá trị 4 Tuần</strong> — sau 4 tuần học đầu tiên, nếu chưa như kỳ vọng, trường hoàn 100% học phí.
-          <span class="hero-guarantee__terms">Áp dụng cho học sinh mới, đi học tối thiểu 18/20 ngày · hoàn trong 7 ngày làm việc · <a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau">xem điều khoản</a></span>
-        </span>
-      </p>
+      <h1 class="wp-hero__title"><span class="wp-hero__eyebrow">Trường Việt Anh · Tư thục liên cấp TP.HCM</span> Nơi Con Học Vui,<br class="hero-br"/>Lớn Lên Tự Tin,<br class="hero-br"/><span class="hero-accent">Ra Đời Vững Vàng</span></h1>
+      <p class="wp-hero__subtitle">AI-Powered School · Từ 2011</p>
       <div class="wp-hero__actions">
-        <a class="wp-hero__btn wp-hero__btn--primary" href="/tuyen-sinh/tham-quan-truong">
-          Đặt lịch tham quan miễn phí →
+        <a class="wp-hero__btn wp-hero__btn--primary" href="/tuyen-sinh/tham-quan-truong/#form-section">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Đặt lịch tham quan miễn phí
+          <span class="wp-hero__arrow" aria-hidden="true">→</span>
         </a>
-        <a class="wp-hero__btn wp-hero__btn--outline" href="/hoc-phi">Xem học phí</a>
+        <a class="wp-hero__link" href="/hoc-phi">Xem học phí</a>
       </div>
+      <ul class="hero-stats">
+        <li><strong>IELTS 6.0+</strong><span>bảo hành có điều kiện</span></li>
+        <li><strong>30 tiết AI</strong><span>mỗi năm học</span></li>
+        <li><a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau"><strong>Hoàn 100%</strong><span>học phí sau 4 tuần nếu chưa như kỳ vọng</span></a></li>
+      </ul>
     </div>
   </div>
 </section>
+
+<section class="hero-more">
+  <div class="hero-more__inner">
+    <header class="hero-more__head">
+      <h2>Dạy con <em>làm chủ AI</em>, không bị bỏ lại và cũng không lệ thuộc AI</h2>
+      <p>Học vui mỗi ngày, phát triển toàn diện, ra đời với quyền chọn của chính mình.</p>
+    </header>
+
+    <ul class="hero-pillars">
+      <li>
+        <strong>IELTS 6.0+</strong>
+        <h3>Bảo hành đầu ra</h3>
+        <p>Chưa đạt, trường kèm miễn phí đến khi đạt, {schoolFacts.ieltsWarranty.short}.</p>
+      </li>
+      <li>
+        <strong>30 tiết AI/năm</strong>
+        <h3>Có sản phẩm cụ thể</h3>
+        <p>Gấp 2,5 lần mức Bộ GD-ĐT yêu cầu. <a href="/chinh-sach-ai">Xem chính sách AI</a></p>
+      </li>
+      <li>
+        <strong>Hằng tuần</strong>
+        <h3>Theo dõi tiến bộ</h3>
+        <p>4 lĩnh vực: Kiến thức · Kỹ năng lãnh đạo · Phẩm chất · Sức khỏe.</p>
+      </li>
+    </ul>
+
+    <div class="hero-pledge">
+      <div>
+        <h3>Cam kết Giá trị 4 Tuần</h3>
+        <p>Sau 4 tuần học đầu tiên, nếu chưa như kỳ vọng, trường hoàn 100% học phí.</p>
+        <p class="hero-pledge__terms">Áp dụng cho học sinh mới, đi học đúng giờ, tối thiểu 18/20 ngày · hoàn trong 7 ngày làm việc</p>
+      </div>
+      <a class="hero-pledge__link" href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau">Xem điều khoản</a>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  // Lúc chưa cuộn, menu trong suốt và nằm đè lên ảnh; cuộn xuống thì về nền trắng.
+  (function () {
+    var header = document.getElementById('wp-header');
+    if (!header) return;
+    var top = null;
+    var sync = function () { var t = window.scrollY < 12; if (t !== top) { top = t; header.classList.toggle('over-hero', t); } };
+    sync();
+    window.addEventListener('scroll', sync, { passive: true });
+  })();
+</script>
 
 <style>
   .wp-hero {
@@ -96,75 +134,42 @@ const mobileHeroDataUri =
     margin: 0;
     letter-spacing: 0.02em;
   }
-  .hero-differentiator {
-    font-size: 1rem;
-    color: rgba(255, 255, 255, 0.9);
-    font-style: italic;
-    margin: 0;
-  }
-  .hero-differentiator strong { font-style: normal; color: #f9dd0e; }
   .wp-hero__actions {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    justify-content: center;
-    margin-top: 0.5rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.4rem 0;
   }
   .wp-hero__btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.85rem 1.6rem;
-    border-radius: 4px;
-    font-weight: 700;
-    font-size: 1rem;
+    gap: 0.6rem;
+    min-height: 64px;
+    min-width: 360px;
+    padding: 0.9rem 2rem;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 1.2rem;
     text-decoration: none;
     transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
   }
-  .wp-hero__btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
-  .wp-hero__btn--primary { background: #f9dd0e; color: #26275D; }
-  .wp-hero__btn--primary:hover { background: #fae34a; }
-  .wp-hero__btn--outline { background: transparent; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); }
-  .wp-hero__btn--outline:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.55); }
-  .wp-hero__proof {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    align-items: center;
+  .wp-hero__btn--primary { background: #f9dd0e; color: #26275D; box-shadow: 0 8px 28px rgba(249, 221, 14, 0.35); }
+  .wp-hero__btn--primary:hover { background: #fae34a; transform: translateY(-1px); }
+  .wp-hero__btn:focus-visible, .wp-hero__link:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+  .wp-hero__btn--primary { animation: cta-pulse 2.4s ease-out 2; }
+  .wp-hero__btn--primary:hover { box-shadow: 0 12px 36px rgba(249, 221, 14, 0.55); animation: none; }
+  .wp-hero__btn--primary:active { transform: scale(0.97); }
+  .wp-hero__arrow { display: inline-block; transition: transform 0.2s; }
+  .wp-hero__btn--primary:hover .wp-hero__arrow { transform: translateX(5px); }
+  @keyframes cta-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(249, 221, 14, 0.65); }
+    70%, 100% { box-shadow: 0 0 0 18px rgba(249, 221, 14, 0); }
   }
-  .wp-hero__proof li {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    color: rgba(255, 255, 255, 0.9);
-    font-size: 1rem;
-    line-height: 1.5;
-  }
-  .proof-check { color: #f9dd0e; font-weight: 700; flex-shrink: 0; margin-top: 0.1rem; }
-  .wp-hero__proof li strong { color: #ffffff; font-weight: 700; }
-  .wp-hero__proof li a { color: #f9dd0e; text-decoration: underline; text-underline-offset: 2px; }
-  .hero-guarantee {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    max-width: 640px;
-    margin: 0.35rem auto 0;
-    padding: 0.85rem 1.1rem;
-    border: 1px solid rgba(249, 221, 14, 0.55);
-    border-radius: 8px;
-    background: rgba(249, 221, 14, 0.10);
-    color: #ffffff;
-    font-size: 1rem;
-    line-height: 1.5;
-    text-align: left;
-  }
-  .hero-guarantee__icon { flex-shrink: 0; font-size: 1.15rem; line-height: 1.35; }
-  .hero-guarantee strong { color: #f9dd0e; }
-  .hero-guarantee__terms { display: block; margin-top: 0.3rem; font-size: 0.82rem; color: rgba(255, 255, 255, 0.78); }
-  .hero-guarantee__terms a { color: rgba(255, 255, 255, 0.92); text-decoration: underline; text-underline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .wp-hero__btn--primary { animation: none; } .wp-hero__btn, .wp-hero__arrow { transition: none; } }
+  @media (max-width: 400px) { .wp-hero__btn.wp-hero__btn--primary { font-size: 1.05rem; gap: 0.4rem; padding: 0.9rem 0.6rem; } .wp-hero__arrow { display: none; } }
+  .wp-hero__link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.75rem; color: #ffffff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .wp-hero__eyebrow { font-size: 0.95rem; font-weight: 600; color: rgba(255,255,255,0.75); letter-spacing: 0.02em; margin: 0; }
 
   /* Split layout */
@@ -193,9 +198,149 @@ const mobileHeroDataUri =
     .wp-hero__inner { padding: 2.5rem 1.5rem; }
   }
   @media (max-width: 640px) {
-    .wp-hero { min-height: 420px; padding: 2rem 1rem; }
-    .wp-hero__inner { padding: 2rem 1rem; }
-    .wp-hero__actions { flex-direction: column; width: 100%; }
-    .wp-hero__btn { width: 100%; }
+    .wp-hero { min-height: 420px; padding: 0; }
+    .wp-hero__inner { padding: 1rem 1rem 2rem; }
+    .wp-hero__actions { width: 100%; }
+    .wp-hero__btn { width: 100%; min-width: 0; }
   }
+
+  /* Màn hình đầu: ảnh hiện trọn ở đáy, không phóng to, không cắt; menu đè lên trên. */
+  .wp-hero.wp-hero--split {
+    --nav-h: 61px;
+    --bar-h: 41px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    margin-top: calc(-1 * var(--nav-h));
+    min-height: calc(100vh - var(--bar-h));
+    min-height: calc(100svh - var(--bar-h));
+    padding: 0;
+    background: #21205d;
+  }
+  .wp-hero--split .wp-hero__inner { padding: calc(var(--nav-h) + 1rem) 1rem 0; flex: 0 0 auto; }
+  .wp-hero--split .wp-hero__left { max-width: 600px; }
+  .wp-hero--split .wp-hero__bg-wrap {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: block;
+    width: 100%;
+    height: auto;
+    z-index: 1;
+  }
+  .wp-hero--split .wp-hero__bg {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 72vh;
+    object-fit: contain;
+    object-position: center bottom;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+  }
+  /* Ảnh chèn sau phần chữ khi chữ cao hơn chỗ trống: chữ luôn nằm trên. */
+  .wp-hero--split .wp-hero__inner { z-index: 2; }
+  .hero-stats { list-style: none; margin: 0.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; width: 100%; max-width: 560px; }
+  .hero-stats li { text-align: center; }
+  .hero-stats strong { display: block; color: #f9dd0e; font-family: "Montserrat", "Inter", sans-serif; font-size: 1.45rem; font-weight: 800; line-height: 1.2; }
+  .hero-stats span { display: block; margin-top: 0.15rem; color: rgba(255,255,255,0.9); font-size: 0.9rem; line-height: 1.35; }
+  .hero-stats a { display: block; text-decoration: none; }
+  .hero-stats a span { text-decoration: underline; text-decoration-color: rgba(255,255,255,0.45); text-underline-offset: 3px; }
+  @media (max-width: 768px) {
+    .wp-hero--split .wp-hero__left { gap: 0.6rem; }
+    .wp-hero--split .wp-hero__subtitle { font-size: 1rem; }
+    .hero-stats { gap: 0.5rem; }
+    .hero-stats strong { font-size: 1.1rem; }
+    .hero-stats span { font-size: 0.78rem; }
+  }
+  /* Điện thoại thấp: nhường chỗ cho ảnh */
+  @media (max-width: 768px) and (max-height: 620px) { .hero-stats, .wp-hero--split .wp-hero__subtitle { display: none; } }
+  /* Bố cục màn hình đầu */
+  .wp-hero--split .wp-hero__inner { flex: 1 0 auto; align-items: center; }
+  .wp-hero--split .wp-hero__left { gap: 0; max-width: 620px; width: 100%; }
+  .wp-hero--split .wp-hero__eyebrow { display: block; margin-bottom: 0.6rem; line-height: 1.4; font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.72); }
+  .wp-hero--split .wp-hero__title { margin-top: 0.75rem; font-size: clamp(2rem, 3.6vw, 3.75rem); line-height: 1.1; letter-spacing: -0.01em; }
+  .hero-accent { color: #ffffff; font-family: inherit; font-size: inherit; line-height: inherit; }
+  /* màn hình cao: khối chữ nhích lên trên tâm cho cân với ảnh ở đáy */
+  .wp-hero--split .wp-hero__inner { padding-bottom: clamp(0px, calc((100vh - 660px) * 0.45), 210px); }
+  .wp-hero--split .wp-hero__subtitle { margin-top: 0.75rem; font-size: 1.1rem; font-weight: 600; color: rgba(255,255,255,0.92); letter-spacing: 0.01em; }
+  .wp-hero--split .wp-hero__actions { flex-direction: row; justify-content: center; align-items: center; gap: 0.75rem; margin: 1.5rem 0 0; }
+  .wp-hero--split .wp-hero__btn { min-width: 0; min-height: 60px; font-size: 1.1rem; padding: 0 1.6rem; }
+  .wp-hero--split .wp-hero__link { min-height: 60px; padding: 0 1.4rem; border: 1.5px solid rgba(255,255,255,0.45); border-radius: 12px; text-decoration: none; transition: background-color 0.2s, border-color 0.2s; }
+  .wp-hero--split .wp-hero__link:hover { background: rgba(255,255,255,0.1); border-color: #ffffff; }
+  .wp-hero--split .hero-stats { margin-top: 1.75rem; gap: 0; max-width: 580px; }
+  .wp-hero--split .hero-stats li { padding: 0 0.9rem; }
+  .wp-hero--split .hero-stats li + li { box-shadow: -1px 0 0 rgba(255,255,255,0.18); }
+  .wp-hero--split .hero-stats strong { color: #ffffff; font-size: 1.55rem; }
+  .wp-hero--split .hero-stats span { color: rgba(255,255,255,0.72); font-size: 0.85rem; }
+  @media (max-width: 768px) {
+    .wp-hero--split .wp-hero__inner { align-items: flex-start; padding-left: 1rem; padding-right: 1rem; }
+    .wp-hero--split .wp-hero__eyebrow { margin-bottom: 0.4rem; font-size: 0.72rem; letter-spacing: 0.03em; white-space: nowrap; }
+    .wp-hero--split .wp-hero__title { font-size: clamp(1.85rem, 8.4vw, 2.4rem); margin-top: 0.5rem; }
+    .wp-hero--split .wp-hero__subtitle { display: none; }
+    .wp-hero--split .wp-hero__inner { padding-bottom: 0; }
+    .wp-hero--split .wp-hero__actions { flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+    .wp-hero--split .wp-hero__btn { width: 100%; }
+    .wp-hero--split .wp-hero__link { min-height: 40px; border: 0; text-decoration: underline; }
+    .wp-hero--split .hero-stats { margin-top: 0.75rem; }
+    .wp-hero--split .hero-stats li { padding: 0 0.4rem; }
+    .wp-hero--split .hero-stats strong { font-size: 1.1rem; }
+    .wp-hero--split .hero-stats span { font-size: 0.75rem; }
+  }
+  @media (max-width: 768px) {
+    /* chừa chỗ cho thanh Gọi / Zalo / Đặt lịch ở đáy */
+    .wp-hero.wp-hero--split { --nav-h: 57px; }
+    .wp-hero--split .wp-hero__bg-wrap { bottom: 72px; }
+    .wp-hero--split .wp-hero__inner { padding-top: calc(var(--nav-h) + 0.75rem); }
+  }
+  @media (max-width: 640px) { .wp-hero.wp-hero--split { --bar-h: 0px; } }
+  /* laptop nhỏ: hàng số hẹp lại để không chạm người hai bên */
+  @media (min-width: 1025px) and (max-width: 1220px) { .wp-hero--split .hero-stats { max-width: 44vw; } .wp-hero--split .hero-stats strong { font-size: 1.3rem; } }
+
+  /* Điện thoại: ảnh ghép hai nhóm, nằm ngay dưới ba con số; phần sau ảnh là nội dung tiếp theo, không chừa khoảng trống */
+  @media (max-width: 768px) {
+    .wp-hero.wp-hero--split { display: flex; flex-direction: column; min-height: 0; padding-bottom: 0; }
+    .wp-hero--split .wp-hero__inner { order: 1; padding-bottom: 0; }
+    .wp-hero--split .wp-hero__bg-wrap { order: 2; position: static; width: 100%; margin-top: 0.25rem; }
+    .wp-hero--split .wp-hero__bg { width: 100%; height: auto; max-height: none; aspect-ratio: 780 / 478; object-fit: cover; }
+  }
+
+  /* Khối ngay dưới màn hình đầu: câu chủ đề, ba cột cam kết, dải hoàn học phí */
+  .hero-more { background: #21205d; color: #ffffff; padding: 4rem 1.5rem; }
+  .hero-more__inner { max-width: 1040px; margin: 0 auto; }
+  .hero-more__head { max-width: 720px; margin: 0 auto 2.5rem; text-align: center; }
+  .hero-more__head h2 { margin: 0; font-family: "Montserrat", "Inter", sans-serif; font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-weight: 800; line-height: 1.3; color: #ffffff; text-wrap: balance; }
+  .hero-more__head em { font-style: normal; color: #f9dd0e; }
+  .hero-more__head p { margin: 0.75rem 0 0; font-size: 1.05rem; color: rgba(255,255,255,0.8); text-wrap: balance; }
+  .hero-pillars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .hero-pillars li { padding: 1.75rem 1.5rem; border-radius: 16px; background: rgba(255,255,255,0.07); }
+  .hero-pillars strong { display: block; font-family: "Montserrat", "Inter", sans-serif; font-size: 1.75rem; font-weight: 800; line-height: 1.2; color: #f9dd0e; }
+  .hero-pillars h3 { margin: 0.75rem 0 0.35rem; font-size: 1.05rem; font-weight: 700; color: #ffffff; }
+  .hero-pillars p { margin: 0; font-size: 0.95rem; line-height: 1.6; color: rgba(255,255,255,0.78); }
+  .hero-pillars a { font-size: inherit; color: #ffffff; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .hero-pledge { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; margin-top: 1.25rem; padding: 1.5rem; border-radius: 16px; background: #ffffff; color: #26275D; }
+  .hero-pledge h3 { margin: 0; font-family: "Montserrat", "Inter", sans-serif; font-size: 1.25rem; font-weight: 800; color: #26275D; }
+  .hero-pledge p { margin: 0.35rem 0 0; font-size: 1rem; }
+  .hero-pledge .hero-pledge__terms { font-size: 0.85rem; color: #5b6079; }
+  .hero-pledge__link { display: inline-flex; align-items: center; min-height: 44px; color: #26275D; text-decoration: underline; text-underline-offset: 4px; }
+  .hero-pledge__link:hover { text-decoration-thickness: 2px; }
+  @media (max-width: 768px) {
+    .hero-more { padding: 2.5rem 1rem 3rem; }
+    .hero-more__head { margin-bottom: 1.5rem; }
+    .hero-pillars { grid-template-columns: 1fr; gap: 0.75rem; }
+    .hero-pillars li { padding: 1.25rem; }
+    .hero-pledge { padding: 1.25rem; }
+  }
+  @media (max-width: 768px) { .wp-hero--split .wp-hero__link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; } }
+</style>
+
+<style is:global>
+  .site-shell--home .wp-header { transition: background-color 0.25s, border-color 0.25s, box-shadow 0.25s; }
+  .site-shell--home .wp-header.over-hero:not(:has(.is-open)) { background: transparent; border-bottom-color: transparent; box-shadow: none; }
+  .site-shell--home .wp-header.over-hero:not(:has(.is-open)) .wp-nav__list > li > .wp-nav__link { color: #ffffff; }
+  .site-shell--home .wp-header.over-hero:not(:has(.is-open)) .wp-hamburger span { background: #ffffff; }
+  .site-shell--home .wp-nav__logo img { border-radius: 10px; }
+  .site-shell--home .wp-header.over-hero:not(:has(.is-open)) .wp-nav__logo img { background: #ffffff; padding: 2px 8px; box-sizing: border-box; height: 54px; width: auto; }
+  body:has(.wp-header.over-hero) .zalo-float { display: none; }
 </style>

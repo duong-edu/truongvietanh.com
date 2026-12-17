@@ -1,0 +1,339 @@
+---
+/**
+ * Năm nguyên tắc giáo dục: mỗi nguyên tắc một ảnh phủ kín màn hình, chữ ở dưới, mặt người để trống.
+ * Máy tính: khối đứng yên, cuộn xuống thì đổi từng ảnh; có nút Bỏ qua.
+ *   Cuộn chỉ chọn ảnh số mấy, ảnh tự trượt trọn một nhịp, nên không bao giờ dừng ở giữa hai ảnh.
+ *   Nhịp trượt nhanh chậm theo tay lướt: lướt nhẹ thì trôi thong thả, hất mạnh thì sang nhanh.
+ * Điện thoại, máy thấp, hoặc người dùng tắt hiệu ứng: vuốt ngang bình thường.
+ */
+/* Ảnh gốc 5.000-6.000 điểm lấy từ album của trường (photos.truongvietanh.com), nén sẵn ba cỡ trong public/images/nguyen-tac/ */
+const file = (img: string, w: number) => `/images/nguyen-tac/${img}-${w}.webp`;
+const set = (img: string) => [1100, 1920, 2560].map((w) => `${file(img, w)} ${w}w`).join(', ');
+const sizes = '(max-width: 600px) 170vw, 100vw';
+const slides = [
+  { num: '01', title: 'Tiếp thu tinh hoa thế giới, nhưng triển khai phù hợp với Việt Nam', lead: 'Trường Việt Anh học hỏi từ thế giới, không phải "bắt chước".', text: 'Chúng ta chọn cái tiến bộ nhất của thế giới, rồi biến nó thành trải nghiệm học tập thực sự vận hành được với học sinh Việt Nam và gia đình Việt Nam.', img: '1-giao-luu-singapore', alt: 'Học sinh Trường Việt Anh trò chuyện cùng học sinh Singapore trong buổi giao lưu', pos: '50% 80%', posM: '30% 50%' },
+  { num: '02', title: 'Chất lượng cao nhưng không xây trên logic xa xỉ', lead: 'Giáo dục tốt không nên là đặc quyền của nhà giàu.', text: 'Chúng ta xây dựng nền giáo dục chất lượng, nhưng chỉ có giá trị nếu vẫn trong tầm với của những gia đình trung lưu có trách nhiệm.', img: '2-ban-go', alt: 'Ba học sinh tiểu học Trường Việt Anh làm đồ thủ công quanh bàn gỗ', pos: '50% 80%', posM: '52% 50%' },
+  { num: '03', title: 'Không hy sinh tuổi thơ để đổi lấy thành tích', lead: 'Trẻ em xứng đáng có được niềm vui học tập, sự an toàn cảm xúc, và động lực phát triển bền vững.', text: 'Chúng ta không để đứa trẻ nào phải trả giá bằng sự mệt mỏi để có kết quả.', video: 'tuoi-tho', img: '', alt: 'Học sinh Trường Việt Anh đeo kính tập bơi, chạy đùa dưới vòi nước và chơi phao ở hồ', pos: '50% 50%', posM: '50% 50%' },
+  { num: '04', title: 'Học là để dùng được, sống được, phát triển được', lead: 'Thực dụng là chỉ học cái có giá trị thật, rèn cái dùng được thật, phát triển cái giúp trẻ sống tốt thật.', text: 'Năng lực học tập không chỉ thể hiện trên bài thi, mà phải có thể chuyển hóa thành kết quả dài hạn.', img: '4-steame', alt: 'Học sinh Trường Việt Anh tự tay trang trí sản phẩm trong tiết STEAME', pos: '50% 100%', posM: '38% 50%' },
+  { num: '05', title: 'Tạo ra những lãnh đạo tự thân, không phải đi theo một con đường duy nhất', lead: 'Chúng ta không tạo ra những sản phẩm đồng bộ.', text: 'Chúng ta phát triển những nhà lãnh đạo tự thân đủ tự tin, đủ phẩm chất, đủ năng lực để quyết định những ngã rẽ riêng, kiến tạo cuộc đời và sống hạnh phúc, vinh quang theo cách của riêng mình.', img: '5-hung-bien', alt: 'Hai học sinh Trường Việt Anh dẫn chương trình cuộc thi hùng biện tiếng Anh', pos: '50% 90%', posM: '25% 50%' },
+];
+---
+<section class="album" id="nguyen-tac" aria-label="Năm nguyên tắc giáo dục của Trường Việt Anh">
+  <div class="album__stage">
+    <div class="album__view" tabindex="0" role="group" aria-label="Năm nguyên tắc, lướt ngang để xem">
+      <div class="album__track">
+        {slides.map((s) => (
+          <article class:list={['film', s.video && 'film--video']} style={'--pos:' + s.pos + ';--pos-m:' + s.posM}>
+            {s.video ? (
+              <Fragment>
+                <picture>
+                  <source media="(max-width: 600px)" srcset={`/videos/${s.video}-dung.webp`} width="720" height="768" />
+                  <img src={`/videos/${s.video}-rong.webp`} alt={s.alt} width="1600" height="666" loading="lazy" decoding="async" draggable="false" />
+                </picture>
+                <video data-video={s.video} muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+                <button type="button" class="film__pause" aria-label="Tạm dừng video" hidden>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="film__ii" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /><path class="film__go" d="M8 5l11 7-11 7z" /></svg>
+                </button>
+              </Fragment>
+            ) : (
+              <img src={file(s.img, 1920)} srcset={set(s.img)} sizes={sizes} alt={s.alt} width="2560" height="1707" loading="lazy" decoding="async" draggable="false" />
+            )}
+            <div class="film__text">
+              <h3><span class="film__num">{s.num}</span>{s.title}</h3>
+              <div>
+                <p class="film__lead">{s.lead}</p>
+                <p>{s.text}</p>
+              </div>
+            </div>
+          </article>
+        ))}
+        <div class="film film--end" style="--pos:50% 60%;--pos-m:60% 50%">
+          <img src={file('6-khai-giang', 1920)} srcset={set('6-khai-giang')} sizes={sizes} alt="Cô trò Trường Việt Anh trong lễ khai giảng năm học 2026–2027" width="2560" height="1707" loading="lazy" decoding="async" draggable="false" />
+          <a class="album__btn" href="/hinh-anh/">Xem hình ảnh</a>
+        </div>
+      </div>
+    </div>
+    <div class="album__nav">
+      <button type="button" class="album__arrow album__arrow--prev" aria-label="Ảnh trước">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      {slides.map((s, i) => (
+        <button type="button" class="album__dot" aria-label={'Nguyên tắc ' + (i + 1) + ': ' + s.title}><span></span></button>
+      ))}
+      <button type="button" class="album__arrow album__arrow--next" aria-label="Ảnh sau">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
+      <button type="button" class="album__skip">
+        Bỏ qua
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const album = document.querySelector<HTMLElement>('.album');
+  const stage = album?.querySelector<HTMLElement>('.album__stage');
+  const view = album?.querySelector<HTMLElement>('.album__view');
+  const track = album?.querySelector<HTMLElement>('.album__track');
+  if (album && stage && view && track) {
+    const dots = [...album.querySelectorAll<HTMLButtonElement>('.album__dot')];
+    const prev = album.querySelector<HTMLButtonElement>('.album__arrow--prev');
+    const next = album.querySelector<HTMLButtonElement>('.album__arrow--next');
+    const wide = matchMedia('(min-width: 1025px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)');
+    const last = track.children.length - 1;
+    const BAR = 60; // chiều cao menu dính trên cùng
+    let start = 0; // vị trí cuộn nơi khối bắt đầu đứng yên
+    let seg = 1; // quãng cuộn dành cho mỗi ảnh
+    let shown = -1;
+    let queued = false;
+    let x: number | null = null; // nơi bắt đầu kéo chuột
+
+    /* Tay lướt nhanh hay chậm, tính bằng điểm ảnh mỗi mili giây trong 120ms gần nhất */
+    const trail: { t: number; y: number }[] = [];
+    let forced = 0; // tốc độ đặt sẵn khi đổi ảnh bằng nút, kéo chuột hay vuốt ngang
+    const note = () => {
+      const t = performance.now();
+      const before = trail[trail.length - 1];
+      if (before && t - before.t > 120) trail.splice(0, trail.length, { t: t - 16, y: before.y }); // vừa nghỉ tay, tính lại từ đầu
+      trail.push({ t, y: window.scrollY });
+      while (trail.length > 2 && t - trail[0].t > 120) trail.shift();
+    };
+    const pace = () => {
+      if (forced) { const v = forced; forced = 0; return v; }
+      const a = trail[0];
+      const b = trail[trail.length - 1];
+      return a && b && b.t > a.t ? Math.abs(b.y - a.y) / Math.max(16, b.t - a.t) : 1;
+    };
+    /* 0,4 trở xuống là lướt rất nhẹ: 0,9 giây. 5 trở lên là hất mạnh: 0,28 giây */
+    const lasting = (v: number) => {
+      const k = Math.log(Math.max(0.4, Math.min(5, v)) / 0.4) / Math.log(5 / 0.4);
+      return Math.round(900 - 620 * k);
+    };
+
+    const measure = () => {
+      start = Math.round(album.getBoundingClientRect().top + window.scrollY - BAR);
+      seg = (album.offsetHeight - stage.offsetHeight) / (last + 1);
+    };
+    const pick = () => Math.max(0, Math.min(last, wide.matches
+      ? Math.floor((BAR - album.getBoundingClientRect().top) / seg) // đo tại chỗ: các phần phía trên có thể đổi chiều cao
+      : Math.round(view.scrollLeft / view.clientWidth)));
+    /* Nút Đặt lịch nổi: vào album thì trượt ra giữa, ra khỏi album thì trượt êm về góc (kiểu ở StickyMobileBar) */
+    const book = document.getElementById('desk-book');
+    const callBook = () => {
+      if (!book) return;
+      const r = album.getBoundingClientRect();
+      const mid = wide.matches && r.top <= BAR + 120 && r.bottom >= window.innerHeight - 40;
+      if (mid === book.classList.contains('is-mid')) return;
+      if (mid) book.style.setProperty('--mid', document.documentElement.clientWidth / 2 - book.offsetLeft - book.offsetWidth / 2 + 'px');
+      book.classList.toggle('is-mid', mid);
+    };
+    const paint = () => {
+      queued = false;
+      callBook();
+      const now = pick();
+      if (now === shown) { forced = 0; return; }
+      track.style.transitionDuration = (shown < 0 ? 0 : lasting(pace())) + 'ms';
+      shown = now;
+      track.style.transform = wide.matches ? 'translate3d(' + (-100 / (last + 1)) * now + '%,0,0)' : '';
+      dots.forEach((d, i) => d.toggleAttribute('aria-current', i === Math.min(now, dots.length - 1)));
+      prev?.setAttribute('aria-disabled', String(now === 0));
+      next?.setAttribute('aria-disabled', String(now === last));
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+    const layout = () => {
+      book?.classList.remove('is-mid');
+      measure();
+      shown = -1;
+      queue();
+    };
+    layout();
+    window.addEventListener('resize', layout);
+    window.addEventListener('scroll', () => { note(); queue(); rest(); }, { passive: true });
+    view.addEventListener('scroll', () => { queue(); rest(); }, { passive: true });
+
+    const go = (i: number, speed = 1.2) => {
+      measure();
+      forced = wide.matches ? speed : 0;
+      const n = Math.max(0, Math.min(last, i));
+      if (wide.matches) window.scrollTo({ top: start + (n + 0.5) * seg, behavior: 'instant' });
+      else view.scrollTo({ left: n * view.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    };
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    prev?.addEventListener('click', () => { if (shown > 0) go(shown - 1); });
+    next?.addEventListener('click', () => { if (shown < last) go(shown + 1); });
+
+    /* 4 giây không ai chạm thì tự sang ảnh sau; tới ảnh cuối thì dừng, không kéo khách quay lại đầu */
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const clip = track.querySelector<HTMLVideoElement>('video[data-video]');
+    let timer = 0;
+    const watching = () => {
+      const r = album.getBoundingClientRect();
+      if (wide.matches) return r.top <= BAR + 1 && r.bottom >= window.innerHeight - 1;
+      const spare = r.height * 0.3;
+      return r.top >= -spare && r.bottom <= window.innerHeight + spare;
+    };
+    function rest() {
+      clearTimeout(timer);
+      if (!calm.matches) timer = window.setTimeout(advance, clip && !clip.paused && track!.children[shown]?.contains(clip) ? 8400 : 4000); // video dài 8 giây, chờ chiếu trọn một vòng
+    }
+    function advance() {
+      if (document.hidden || shown >= last || !watching()) return; // lần cuộn hay chạm kế tiếp sẽ hẹn giờ lại
+      if (x === null && !album!.querySelector(':focus-visible')) go(shown + 1, 0.5);
+      rest();
+    }
+    for (const type of ['pointerdown', 'pointerup', 'wheel', 'keydown', 'focusout']) album.addEventListener(type, rest, { passive: true });
+    document.addEventListener('visibilitychange', rest);
+
+    album.querySelector('.album__skip')?.addEventListener('click', () => {
+      let next = album.nextElementSibling as HTMLElement | null;
+      while (next && next.tagName !== 'SECTION') next = next.nextElementSibling as HTMLElement | null;
+      window.scrollTo({ top: album.getBoundingClientRect().bottom + window.scrollY - BAR, behavior: 'instant' });
+      if (!next) return;
+      next.tabIndex = -1;
+      next.focus({ preventScroll: true });
+    });
+
+    /* Khi đang đứng yên: phím mũi tên, vuốt ngang trên bàn di và kéo chuột */
+    view.addEventListener('keydown', (e) => {
+      if (!wide.matches || e.target !== view || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      e.preventDefault();
+      go(shown + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    let swipe = 0;
+    view.addEventListener('wheel', (e) => {
+      if (!wide.matches || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      if (Math.abs(e.deltaX) < 8 || e.timeStamp < swipe) return;
+      swipe = e.timeStamp + 600; // mỗi cú vuốt ngang đúng một ảnh
+      go(shown + (e.deltaX > 0 ? 1 : -1), Math.abs(e.deltaX) / 24);
+    }, { passive: false });
+    let pressed = 0;
+    view.addEventListener('pointerdown', (e) => {
+      if (wide.matches && e.pointerType === 'mouse' && e.button === 0 && !(e.target as HTMLElement).closest('a, button')) { x = e.clientX; pressed = e.timeStamp; }
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (x === null) return;
+      const d = x - e.clientX;
+      x = null;
+      if (Math.abs(d) > 50) go(shown + (d > 0 ? 1 : -1), Math.abs(d) / Math.max(16, e.timeStamp - pressed) * 1.5);
+    });
+    track.querySelector('.album__btn')?.addEventListener('focus', () => {
+      if (!wide.matches) return;
+      view.scrollLeft = 0;
+      if (shown !== last) go(last);
+    });
+
+    /* Video: chỉ tải khi khách đã vào album, chỉ chạy khi đang hiện trên màn hình. Khách tiết kiệm dữ liệu hoặc tắt hiệu ứng thì xem ảnh tĩnh */
+    const thrifty = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (clip && !calm.matches && !thrifty) {
+      const pause = track.querySelector<HTMLButtonElement>('.film__pause')!;
+      let stopped = false; // khách tự bấm dừng
+      let seen = false;
+      const sync = () => {
+        if (seen && !stopped && !document.hidden) clip.play().catch(() => {});
+        else clip.pause();
+      };
+      clip.addEventListener('playing', () => { clip.classList.add('is-on'); pause.hidden = false; }, { once: true });
+      clip.addEventListener('play', rest); // mỗi lần bắt đầu chạy thì tính lại giờ; lặp vòng không bắn sự kiện này
+      pause.addEventListener('click', () => {
+        stopped = !stopped;
+        pause.classList.toggle('is-stopped', stopped);
+        pause.setAttribute('aria-label', stopped ? 'Chạy video' : 'Tạm dừng video');
+        sync();
+      });
+      document.addEventListener('visibilitychange', sync);
+      new IntersectionObserver(async (seenAlbum, io) => {
+        if (!seenAlbum.some((s) => s.isIntersecting)) return;
+        io.disconnect();
+        const base = '/videos/' + clip.dataset.video + (matchMedia('(max-width: 600px)').matches ? '-dung' : '-rong');
+        /* Bản .webm nhẹ hơn khoảng 30%, chỉ dùng khi máy có phần cứng giải nén; còn lại dùng .mp4 */
+        const light = await navigator.mediaCapabilities?.decodingInfo({ type: 'file', video: { contentType: 'video/webm; codecs="av01.0.08M.10"', width: 1600, height: 666, bitrate: 1500000, framerate: 24 } }).catch(() => null);
+        clip.preload = 'auto';
+        clip.src = base + (light?.supported && light.powerEfficient ? '.webm' : '.mp4');
+        new IntersectionObserver(([s]) => { seen = s.intersectionRatio >= 0.5; sync(); }, { threshold: [0, 0.5] }).observe(clip);
+      }).observe(album);
+    }
+
+    /* Tải và giải nén ảnh trước khi tới khối, để lúc lướt không khựng */
+    new IntersectionObserver((seen, io) => {
+      if (!seen.some((s) => s.isIntersecting)) return;
+      io.disconnect();
+      track.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; img.decode().catch(() => {}); });
+    }, { rootMargin: '1200px 0px' }).observe(album);
+  }
+</script>
+
+<style>
+  .album { --ink: #10112f; --yellow: #f9dd0e; position: relative; background: var(--ink); }
+  .album__stage { position: relative; height: max(540px, min(calc(100svh - 130px), 660px)); overflow: hidden; }
+  .album__view { height: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .album__view::-webkit-scrollbar { display: none; }
+  .album__view:focus-visible { outline: 2px solid var(--yellow); outline-offset: -2px; }
+  .album__track { display: flex; width: 600%; height: 100%; }
+
+  .film { position: relative; flex: 0 0 calc(100% / 6); height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; }
+  .film img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos); user-select: none; }
+  .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s; }
+  .film video.is-on { opacity: 1; }
+  /* Khung phim rộng nằm ở phần trên, mặt các bé không bị chữ che, mép dưới tan vào nền */
+  .film--video { background: var(--ink); }
+  .film--video :is(img, video) { height: 78%; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+  .film__pause { position: absolute; z-index: 2; right: 1.5rem; top: 1.5rem; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(16, 17, 47, 0.55); color: #ffffff; cursor: pointer; }
+  .film__pause[hidden] { display: none; }
+  .film__pause:hover { background: var(--ink); }
+  .film__pause:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  .film__go, .film__pause.is-stopped .film__ii { display: none; }
+  .film__pause.is-stopped .film__go { display: block; }
+  .film::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(to top, rgba(16, 17, 47, 0.96) 24%, rgba(16, 17, 47, 0.8) 56%, rgba(16, 17, 47, 0)); }
+  .film__text { position: absolute; z-index: 1; left: max(4rem, calc((100% - 1200px) / 2)); right: max(4rem, calc((100% - 1200px) / 2)); bottom: 11.25rem; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 4rem; align-items: end; color: #ffffff; }
+  .film .film__text h3 { margin: 0; color: #ffffff; font-size: clamp(2rem, 3.5vw, 3.4rem); font-weight: 400 !important; line-height: 1.2; letter-spacing: -0.025em; text-wrap: balance; }
+  .film .film__text .film__num { display: block; margin-bottom: 0.9rem; color: var(--yellow); font-size: 1.1rem; font-weight: 500 !important; line-height: 1; letter-spacing: 0.08em; }
+  .film .film__text p { margin: 0; color: rgba(255, 255, 255, 0.82); font-size: 1.05rem; line-height: 1.65; text-wrap: pretty; }
+  .film .film__text .film__lead { margin-bottom: 0.4rem; color: #ffffff; font-size: 1.15rem; }
+
+  .album__btn { position: absolute; z-index: 1; left: 50%; bottom: 11.75rem; display: inline-flex; align-items: center; min-height: 60px; padding: 0 2.5rem; border-radius: 999px; background: #ffffff; color: #26275D; font-size: 1.2rem; white-space: nowrap; text-decoration: none; transform: translateX(-50%); }
+  .album__btn:hover { background: var(--yellow); color: #26275D; }
+  .album__btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; }
+
+  .album__nav { position: absolute; z-index: 2; left: 50%; bottom: 1.5rem; display: flex; align-items: center; transform: translateX(-50%); }
+  .album__arrow { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; color: #ffffff; cursor: pointer; transition: background-color 0.2s, opacity 0.2s; }
+  .album__arrow:hover { background: rgba(255, 255, 255, 0.16); }
+  .album__arrow[aria-disabled='true'] { opacity: 0.35; background: none; cursor: default; }
+  .album__arrow:focus-visible { outline: 2px solid var(--yellow); outline-offset: -2px; }
+  .album__dot { display: grid; place-items: center; width: 52px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; }
+  .album__dot span { width: 40px; height: 2px; background: rgba(255, 255, 255, 0.4); }
+  .album__dot[aria-current] span { background: #ffffff; }
+  .album__skip { position: absolute; left: calc(100% + 0.5rem); display: none; align-items: center; gap: 0.35rem; height: 48px; white-space: nowrap; padding: 0 0.75rem; border: 0; background: none; color: #ffffff; font: inherit; font-size: 1rem; cursor: pointer; }
+  .album__skip:hover { color: var(--yellow); }
+  .album__dot:focus-visible, .album__skip:focus-visible { outline: 2px solid var(--yellow); outline-offset: -4px; border-radius: 8px; }
+
+  /* Máy tính: khối đứng yên, mỗi ảnh chiếm nửa màn hình cuộn */
+  @media (min-width: 1025px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .album { height: calc(100vh - 60px + 6 * 50vh); }
+    .album__stage { position: sticky; top: 60px; height: calc(100vh - 60px); }
+    .album__view { overflow: hidden; scroll-snap-type: none; cursor: grab; }
+    .album__view:active { cursor: grabbing; }
+    .album__track { will-change: transform; transition: transform 0.65s cubic-bezier(0.3, 0.1, 0.1, 1); }
+    .album__skip { display: inline-flex; }
+  }
+
+  @media (max-width: 1024px) {
+    .film { background: var(--ink); }
+    .film :is(img, video) { height: 64%; object-position: var(--pos-m); }
+    .film__pause { right: 0.75rem; top: 0.75rem; width: 44px; height: 44px; }
+    .film::after { inset: 24% 0 0; background: linear-gradient(to top, var(--ink) 48%, rgba(16, 17, 47, 0)); }
+    .film__text { left: 1.25rem; right: 1.25rem; bottom: 4.5rem; display: block; }
+    .film .film__text h3 { margin-bottom: 0.75rem; font-size: clamp(1.5rem, 6.4vw, 2.5rem); }
+    .film .film__text .film__num { margin-bottom: 0.5rem; font-size: 1rem; }
+    .film .film__text p { font-size: 0.98rem; line-height: 1.5; }
+    .film .film__text .film__lead { font-size: 1.02rem; }
+    .film--end img { height: 100%; }
+    .film--end::after { background: linear-gradient(to top, rgba(16, 17, 47, 0.9), rgba(16, 17, 47, 0)); }
+    .album__btn { bottom: 5.5rem; }
+    .album__nav { bottom: 0.75rem; }
+    .album__arrow { width: 44px; }
+    .album__dot { width: 32px; }
+    .album__dot span { width: 24px; }
+  }
+</style>

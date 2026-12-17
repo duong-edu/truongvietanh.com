@@ -3,43 +3,27 @@ import { schoolFacts } from '../../data/school-facts';
 ---
 <section class="section-block commitment-section anchor-section" id="cam-ket">
   <div class="commitment-inner">
-    <div class="refund-panel">
-      <span class="refund-panel__icon" aria-hidden="true">🛡️</span>
-      <h2>Cam kết hoàn 100% học phí</h2>
-      <p class="refund-panel__sub">
-        Sau 4 tuần học, nếu học sinh/phụ huynh không cảm nhận được giá trị,
-        trường hoàn lại <strong>100% học phí</strong> theo điều kiện trong chính sách.
-      </p>
-      <a class="commitment-btn" href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau/">
-        Xem chi tiết chính sách tại đây →
-      </a>
-    </div>
-
-    <p class="commitment-eyebrow">Và những cam kết khác — đều có văn bản ký kết</p>
+    <h2 class="commitment-eyebrow">Những cam kết đều có văn bản ký kết</h2>
     <ul class="commitment-list">
       <li class="commitment-item">
-        <span class="commitment-item__icon">📜</span>
         <div>
           <strong>Lộ trình đảm bảo giúp học sinh có thể đạt IELTS {schoolFacts.ieltsFloor}+ trước khi tốt nghiệp THPT</strong>
           <p>Bảo hành đầu ra ghi trong hợp đồng, kèm điều kiện: {schoolFacts.ieltsWarranty.short}.</p>
         </div>
       </li>
       <li class="commitment-item">
-        <span class="commitment-item__icon">🎯</span>
         <div>
           <strong>Đồng hành đến khi đạt mục tiêu</strong>
           <p>Lộ trình cá nhân hoá; nhà trường theo sát từng học sinh cho tới khi đạt chuẩn cam kết.</p>
         </div>
       </li>
       <li class="commitment-item">
-        <span class="commitment-item__icon">💎</span>
         <div>
           <strong>Học phí minh bạch, công bố từ đầu</strong>
           <p>Bảng phí rõ ràng theo từng cấp học, không phát sinh bất ngờ trong năm học.</p>
         </div>
       </li>
       <li class="commitment-item">
-        <span class="commitment-item__icon">🤝</span>
         <div>
           <strong>Lộ trình liên cấp xuyên suốt 1–18 tuổi</strong>
           <p>Con học một mạch từ Mầm Non đến THPT, không gián đoạn, không phải chuyển trường.</p>
@@ -47,7 +31,7 @@ import { schoolFacts } from '../../data/school-facts';
       </li>
     </ul>
     <div class="commitment-cta">
-      <a class="commitment-btn commitment-btn--outline" href="/tuyen-sinh/tham-quan-truong">Đặt lịch tham quan để tìm hiểu chi tiết →</a>
+      <a class="commitment-btn commitment-btn--outline" href="/tuyen-sinh/tham-quan-truong">Đặt lịch tham quan để tìm hiểu chi tiết</a>
     </div>
   </div>
 </section>
@@ -61,26 +45,6 @@ import { schoolFacts } from '../../data/school-facts';
     padding: clamp(2rem, 5vw, 3.25rem);
   }
 
-  /* Khối hoàn học phí — điểm nhấn chính của section */
-  .refund-panel {
-    text-align: center;
-    max-width: 660px;
-    margin: 0 auto 2.25rem;
-    padding: clamp(1.5rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2rem);
-    border: 1px solid rgba(249, 221, 14, 0.55);
-    border-radius: 18px;
-    background: rgba(249, 221, 14, 0.09);
-  }
-  .refund-panel__icon { display: block; font-size: 2.2rem; line-height: 1; margin-bottom: 0.7rem; }
-  .refund-panel h2 { color: #f9dd0e; margin: 0 auto 0.75rem; max-width: 20ch; }
-  .refund-panel__sub {
-    color: rgba(255, 255, 255, 0.88);
-    margin: 0 auto 1.4rem;
-    max-width: 560px;
-    line-height: 1.65;
-    font-size: 1.05rem;
-  }
-  .refund-panel__sub strong { color: #fff; }
 
   .commitment-eyebrow {
     text-align: center;
@@ -108,7 +72,6 @@ import { schoolFacts } from '../../data/school-facts';
     border-radius: 14px;
     padding: 1.15rem 1.25rem;
   }
-  .commitment-item__icon { font-size: 1.6rem; line-height: 1.1; flex-shrink: 0; }
   .commitment-item strong { display: block; color: #fff; font-size: 1.04rem; margin-bottom: 0.25rem; }
   .commitment-item p { margin: 0; color: rgba(255,255,255,0.72); font-size: 0.9rem; line-height: 1.5; }
   .commitment-cta { text-align: center; }

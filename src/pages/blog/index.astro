@@ -400,7 +400,6 @@ const structuredData = [
   .bi-posts { padding: 2.5rem 0 3rem; background: var(--bg); }
   .bi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
   .bi-card { display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; text-decoration: none; color: inherit; transition: transform .2s, box-shadow .2s; position: relative; }
-  .bi-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--gold), #fae34a); transform: scaleX(0); transition: transform .25s; border-radius: 0 0 var(--radius) var(--radius); }
   .bi-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(38,39,93,.09); }
   .bi-card:hover::after { transform: scaleX(1); }
   .bi-card__top { margin-bottom: .65rem; }

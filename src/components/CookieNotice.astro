@@ -1,0 +1,60 @@
+---
+/**
+ * Bảng hỏi cookie. Chọn xong nhớ 180 ngày trong cookie `va_cookie` (yes | no).
+ * Từ chối: xoá cookie đo lường rồi tải lại trang, từ đó GTM và va-track không chạy nữa
+ * (src/lib/gtm-loader.ts và src/staging-worker.js cùng đọc cookie này).
+ * Trang Chính sách bảo mật có nút [data-cookie-mo] để chọn lại.
+ */
+---
+<div class="ck" role="region" aria-label="Lựa chọn cookie" hidden>
+  <p>Website dùng cookie để cải thiện kết quả tìm kiếm và tư vấn phù hợp hơn cho anh/chị.</p>
+  <div class="ck__nut">
+    <button type="button" data-ck="no">Từ chối</button>
+    <button type="button" data-ck="yes" class="ck__ok">Đồng ý</button>
+  </div>
+</div>
+
+<script>
+  const box = document.querySelector<HTMLElement>('.ck');
+  if (box) {
+    const open = () => { box.hidden = false; };
+    const write = (pair: string, age: number, domain = '') =>
+      { document.cookie = `${pair}; path=/; max-age=${age}; SameSite=Lax${domain}${location.protocol === 'https:' ? '; Secure' : ''}`; };
+    if (!/(?:^|; )va_cookie=/.test(document.cookie)) setTimeout(open, 1500);
+    document.querySelectorAll('[data-cookie-mo]').forEach((b) => b.addEventListener('click', open));
+    box.addEventListener('click', (e) => {
+      const pick = (e.target as HTMLElement).closest<HTMLElement>('[data-ck]')?.dataset.ck;
+      if (!pick) return;
+      const before = /(?:^|; )va_cookie=no/.test(document.cookie);
+      write('va_cookie=' + pick, 180 * 86400);
+      box.hidden = true;
+      if (pick === 'no') {
+        const root = '; domain=.' + location.hostname.split('.').slice(-2).join('.');
+        for (const part of document.cookie.split('; ')) {
+          const name = part.split('=')[0];
+          if (!/^(_ga|_gid|_gat|_gcl|_fbp|_fbc|_tt|_clck|_clsk)/.test(name)) continue;
+          write(name + '=', 0);
+          write(name + '=', 0, root);
+        }
+        try { localStorage.removeItem('va_t_vid'); } catch { /* trình duyệt chặn lưu trữ */ }
+      }
+      /* Mã đo lường đã chạy thì không rút lại được, nên tải lại trang để lựa chọn có hiệu lực ngay */
+      if ((pick === 'no') !== before) location.reload();
+    });
+  }
+</script>
+
+<style>
+  .ck { position: fixed; z-index: 10001; left: 1.5rem; bottom: 1.5rem; width: min(380px, calc(100vw - 3rem)); padding: 1.1rem 1.25rem; border-radius: 16px; background: #ffffff; box-shadow: 0 10px 40px rgba(16, 17, 47, 0.28); animation: ck-len 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .ck[hidden] { display: none; }
+  .ck p { margin: 0 0 0.9rem; color: #26275D; font-size: 0.98rem; line-height: 1.5; text-wrap: pretty; }
+  .ck__nut { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .ck button { min-height: 44px; border: 0; border-radius: 999px; background: #eceef7; color: #26275D; font: inherit; font-size: 1rem; font-weight: 500; cursor: pointer; transition: background-color 0.2s; }
+  .ck button:hover { background: #d9ddee; }
+  .ck .ck__ok { background: #26275D; color: #ffffff; }
+  .ck .ck__ok:hover { background: #1c1d4a; }
+  .ck button:focus-visible { outline: 3px solid #f9dd0e; outline-offset: 2px; }
+  @keyframes ck-len { from { transform: translateY(24px); opacity: 0; } }
+  @media (max-width: 768px) { .ck { left: 0.75rem; bottom: calc(88px + env(safe-area-inset-bottom)); width: calc(100vw - 1.5rem); padding: 0.9rem 1rem; } .ck p { margin-bottom: 0.7rem; font-size: 0.93rem; } }
+  @media (prefers-reduced-motion: reduce) { .ck { animation: none; } }
+</style>

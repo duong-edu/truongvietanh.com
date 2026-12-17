@@ -235,7 +235,6 @@ const relatedCats = CATEGORIES.slice(1).filter(c => c.slug !== category.slug).sl
   .ca-posts { padding: 3rem 0 4rem; background: var(--bg); }
   .ca-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
   .ca-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; transition: transform .2s, box-shadow .2s; position: relative; }
-  .ca-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--gold), #F5DC85); transform: scaleX(0); transition: transform .25s; border-radius: 0 0 var(--radius) var(--radius); }
   .ca-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(38,39,93,.09); }
   .ca-card:hover::after { transform: scaleX(1); }
   .ca-card__title { font-size: .95rem; font-weight: 700; color: var(--navy); line-height: 1.4; margin: 0 0 .5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }

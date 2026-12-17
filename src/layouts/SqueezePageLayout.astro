@@ -10,8 +10,8 @@ const gtmInlineJs = gtmHeadScript(['GTM-TMPPWX29', 'GTM-KPL2NSR9']);
 const settings = await getSiteSettings();
 const hotline = settings?.hotline || '0916 961 409';
 
-type Props = { title?: string; description?: string; keywords?: string; schoolLevel?: 'mau-non' | 'tieu-hoc' | 'thcs' | 'thpt'; funnelCode?: string; ogImage?: string; canonicalUrl?: string; hideUrgency?: boolean; noindex?: boolean; /* gỡ tên/email/SĐT khỏi URL trước GTM; mảng = khoá cần giữ trong window.__vaQS */ stripUrlPii?: string[]; };
-const { title = 'Trường Việt Anh', description = 'Website Trường Việt Anh với cấu trúc tối ưu cho SEO, AI Overviews và tốc độ tải.', keywords = 'trường, tiếng Anh, song ngữ, Việt Anh', schoolLevel = 'tieu-hoc', funnelCode = 'squeeze-landing', ogImage = 'https://truongvietanh.com/og-image.png', canonicalUrl = 'https://truongvietanh.com', hideUrgency = false, noindex = false, stripUrlPii } = Astro.props;
+type Props = { title?: string; description?: string; keywords?: string; schoolLevel?: 'mau-non' | 'tieu-hoc' | 'thcs' | 'thpt'; funnelCode?: string; ogImage?: string; canonicalUrl?: string; hideUrgency?: boolean; noindex?: boolean; mobileCtaText?: string; /* gỡ tên/email/SĐT khỏi URL trước GTM; mảng = khoá cần giữ trong window.__vaQS */ stripUrlPii?: string[]; };
+const { title = 'Trường Việt Anh', description = 'Website Trường Việt Anh với cấu trúc tối ưu cho SEO, AI Overviews và tốc độ tải.', keywords = 'trường, tiếng Anh, song ngữ, Việt Anh', schoolLevel = 'tieu-hoc', funnelCode = 'squeeze-landing', ogImage = 'https://truongvietanh.com/og-image.png', canonicalUrl = 'https://truongvietanh.com', hideUrgency = false, mobileCtaText = '🎯 Đánh giá miễn phí ngay', noindex = false, stripUrlPii } = Astro.props;
 const stripUrlPiiJs = stripUrlPii ? stripUrlPiiScript(stripUrlPii) : null;
 const phoneIntl = `+84${hotline.replace(/\s/g,'').replace(/^0/,'')}`;
 const levelNames: Record<string, string> = { 'mam-non': 'Mầm Non', 'tieu-hoc': 'Tiểu Học', 'thcs': 'THCS', 'thpt': 'THPT' };
@@ -182,7 +182,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div></section>
 <section class="squeeze-faq"><slot name="faq" /></section>
 <div class="squeeze-mobile-cta"><div class="squeeze-mobile-cta__inner">
-<a href="#form-section" class="squeeze-mobile-cta__btn">🎯 Đánh giá miễn phí ngay</a>
+<a href="#form-section" class="squeeze-mobile-cta__btn">{mobileCtaText}</a>
 <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener noreferrer" class="squeeze-mobile-cta__zalo">💬 Zalo</a>
 </div></div>
 </main>

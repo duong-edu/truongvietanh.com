@@ -1,15 +1,18 @@
 ---
 import LeadFormTwoStepEmailFirst from '../LeadFormTwoStepEmailFirst.astro';
+
+// Dấu cách không ngắt giữ từ ghép (cá nhân hoá, lộ trình) khỏi bị tách hai dòng.
+const tieuDe = 'Đăng ký ngay để được tư\u00a0vấn cá\u00a0nhân\u00a0hoá 1:1 lộ\u00a0trình học\u00a0tập qua\u00a0Zalo';
 ---
 <section class="section-block anchor-section brochure-cta" id="brochure">
   <div class="brochure-cta__inner">
     <div class="brochure-cta__text">
       <h2>Nhận Brochure của Trường Việt Anh</h2>
-      <p class="brochure-cta__desc">Tài liệu đầy đủ về chương trình, học phí, cơ sở vật chất, lộ trình học và lộ trình đầu ra — được gửi qua email trong vài phút.</p>
+      <p class="brochure-cta__desc">Tài liệu đầy đủ về chương trình, học phí, cơ sở vật&nbsp;chất, lộ&nbsp;trình&nbsp;học và lộ&nbsp;trình đầu&nbsp;ra, được gửi qua email trong vài phút.</p>
       <ul class="brochure-cta__bullets">
-        <li>Chương trình &amp; phương pháp theo từng cấp học</li>
+        <li>Chương trình &amp; phương&nbsp;pháp theo từng cấp&nbsp;học</li>
         <li>Bảng học phí và chính sách học bổng</li>
-        <li>Lịch tuyển sinh &amp; ưu đãi Early bird từ 6–46%</li>
+        <li>Lịch tuyển sinh &amp; ưu&nbsp;đãi Early&nbsp;bird từ&nbsp;6–46%</li>
       </ul>
     </div>
     <div class="brochure-cta__form lead-form-card--light" data-form-bg="light">
@@ -17,6 +20,7 @@ import LeadFormTwoStepEmailFirst from '../LeadFormTwoStepEmailFirst.astro';
         formId="brochure-form"
         funnelCode="home-brochure"
         schoolLevel="all"
+        title={tieuDe}
       />
     </div>
   </div>
@@ -48,5 +52,46 @@ import LeadFormTwoStepEmailFirst from '../LeadFormTwoStepEmailFirst.astro';
     .brochure-cta { padding: 2rem 1.25rem; }
     .brochure-cta__inner { grid-template-columns: 1fr; gap: 1.75rem; }
     .brochure-cta__text h2 { font-size: 1.5rem; }
+  }
+</style>
+
+<script>
+  // Bấm "Nhận học phí lớp …" ở khối tin tức: ghi kèm lớp đó vào thông tin gửi đi.
+  document.addEventListener('va:lop', (e) => {
+    const cap = document.querySelector<HTMLInputElement>('.brochure-cta input[name="school_level"]');
+    if (cap) cap.value = (e as CustomEvent<string>).detail;
+  });
+  // Các khối ở giữa chỉ có chiều cao thật khi cuộn qua, nên cuộn xong phải căn lại một lần.
+  document.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest?.('a[href="#brochure"]')) return;
+    addEventListener('scrollend', () => document.getElementById('brochure')!.scrollIntoView(), { once: true });
+  });
+</script>
+
+<style is:global>
+  /* Căn chữ: mọi dòng trong thẻ thẳng một mép trái, hai bước nằm trên một hàng, khoảng cách theo nhóm */
+  html .site-shell--home.site-shell--home.site-shell--home .page-flow > .brochure-cta { content-visibility: visible; scroll-margin-top: 62px; }
+  html .site-shell--home.site-shell--home.site-shell--home .brochure-cta :is(h2, .brochure-cta__desc, li) { text-align: left; text-wrap: balance; }
+  html .site-shell--home.site-shell--home.site-shell--home .brochure-cta__form { padding: 2rem; }
+  .brochure-cta .form-step-content { gap: 0; }
+  .brochure-cta .form-progress { gap: 0.75rem; margin: 0 0 1.5rem; }
+  .brochure-cta .form-progress__step { flex-direction: row; gap: 0.55rem; }
+  html .site-shell--home.site-shell--home.site-shell--home .brochure-cta .form-progress__label { font-size: 1rem; line-height: 1.2; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  .brochure-cta .form-progress__dot { flex: none; width: 30px; height: 30px; line-height: 1; box-shadow: none !important; }
+  .brochure-cta .form-progress__line { flex: 1; width: auto; min-width: 0.75rem; height: 1px; margin: 0; background: #c9cce0; }
+  html .site-shell--home.site-shell--home.site-shell--home .brochure-cta .form-step-title { margin: 0; font-size: 1.35rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+  html .site-shell--home.site-shell--home.site-shell--home .brochure-cta .form-step-description { margin: 0.4rem 0 1.25rem; line-height: 1.5; text-wrap: balance; }
+  .brochure-cta .form-group { gap: 0; margin-bottom: 0.75rem; }
+  .brochure-cta .form-error { min-height: 0; }
+  .brochure-cta .form-error:not(:empty) { margin-top: 0.35rem; }
+  html .site-shell--home.site-shell--home.site-shell--home .brochure-cta :is(.form-btn--next, .form-btn--submit) { box-shadow: none; }
+  html .site-shell--home.site-shell--home.site-shell--home .brochure-cta .form-social-proof { align-items: flex-start; gap: 0.55rem; margin: 0.9rem 0 0; line-height: 1.4; text-wrap: balance; }
+  .brochure-cta .form-social-proof::before { flex: none; margin-top: calc(0.7em - 4px); }
+  .brochure-cta .form-btn--new { margin-top: 0.75rem; }
+  @media (max-width: 768px) {
+    html .site-shell--home.site-shell--home.site-shell--home .brochure-cta__form { padding: 1.5rem 1.15rem; }
+    html .site-shell--home.site-shell--home.site-shell--home .brochure-cta .form-step-title { font-size: 1.2rem; }
+    html .site-shell--home.site-shell--home.site-shell--home .brochure-cta .form-progress { gap: 0.5rem; }
+    html .site-shell--home.site-shell--home.site-shell--home .brochure-cta :is(.form-progress__label, .form-social-proof) { font-size: clamp(0.82rem, 3.9vw, 0.95rem); }
   }
 </style>
