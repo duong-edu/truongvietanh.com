@@ -3,6 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { pruneNoindexFromSitemapDir, writeStaticBlogManifest } from './src/lib/sitemap-prune.mjs';
+import { fixCanonicalInDir } from './src/lib/canonical-slash.mjs';
 
 // Bài blog văn mẫu (noindex, chờ viết lại) — loại khỏi sitemap
 const NOINDEX_BLOG = new Set(
@@ -140,6 +141,15 @@ export default defineConfig({
         );
       },
     }),
+    // Canonical, hreflang, og:url phải là địa chỉ thật có "/" cuối, không phải bản bị chuyển hướng 307.
+    {
+      name: 'canonical-co-gach-cuoi',
+      hooks: {
+        'astro:build:done': ({ dir, logger }) => {
+          logger.info(`Đã thêm "/" cuối vào địa chỉ chính thức của ${fixCanonicalInDir(fileURLToPath(dir))} trang`);
+        },
+      },
+    },
     // Loại tự động mọi trang noindex, canonical khác trang, hoặc đang có luật redirect 3xx
     // khỏi sitemap-*.xml sau khi build (AEO #1, #2, #3).
     {

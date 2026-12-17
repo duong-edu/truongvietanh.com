@@ -388,10 +388,10 @@ export default {
       '/blog/diem-chuan-vao-lop-10-tphcm-nam-2015': '/blog/cua-hep-vao-lop-10/',
       '/blog/tp-hcm-da-co-diem-chuan-vao-lop-10-thpt': '/blog/cua-hep-vao-lop-10/',
       '/blog/chi-tieu-tuyen-sinh-vao-lop-10-tai-tp-hcm-nam-2015': '/blog/cua-hep-vao-lop-10/',
-      // 3 URL → /blog/chuong-trinh-tieu-hoc-song-ngu-la-gi
-      '/blog/blog-tieu-hoc-song-ngu-vs-thuong': '/blog/chuong-trinh-tieu-hoc-song-ngu-la-gi/',
-      '/blog/loi-ich-cua-chuong-trinh-song-ngu-truong-quoc-te-2018': '/blog/chuong-trinh-tieu-hoc-song-ngu-la-gi/',
-      '/blog/so-sanh-truong-song-ngu-tphcm': '/blog/chuong-trinh-tieu-hoc-song-ngu-la-gi/',
+      // 3 URL → /blog/top-truong-song-ngu-tphcm-2026-2027 (bài "là gì" đã gộp vào đây 17/12/2026)
+      '/blog/blog-tieu-hoc-song-ngu-vs-thuong': '/blog/top-truong-song-ngu-tphcm-2026-2027/',
+      '/blog/loi-ich-cua-chuong-trinh-song-ngu-truong-quoc-te-2018': '/blog/top-truong-song-ngu-tphcm-2026-2027/',
+      '/blog/so-sanh-truong-song-ngu-tphcm': '/blog/top-truong-song-ngu-tphcm-2026-2027/',
       // 2 URL → /blog/truong-viet-anh-dung-ai-nhu-the-nao
       '/blog/hoc-sinh-truong-quoc-te-viet-anh-hoc-tieng-anh-nhu-the-nao': '/blog/truong-viet-anh-dung-ai-nhu-the-nao/',
       '/blog/chon-truong-va-nganh-nhu-the-nao-khi-du-hoc-uc': '/blog/truong-viet-anh-dung-ai-nhu-the-nao/',
