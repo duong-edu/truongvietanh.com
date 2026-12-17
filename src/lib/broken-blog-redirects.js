@@ -39,15 +39,25 @@ export const REDIRECTS_MERGED_2026_12_16 = {
   '/tuyen-sinh/trai-he': '/trai-he/',
   '/trai-he-2026': '/trai-he/',
   '/blog/hoc-phi-truong-tu-thuc-tphcm': '/blog/blog-hoc-phi-truong-tu-thuc-tphcm-2026/',
+  // 17/12/2026: 1 lượt bấm trong 92 ngày, bài không trả lời "là gì"; trang giữ có sẵn mục "Trường song ngữ là gì?".
+  '/blog/chuong-trinh-tieu-hoc-song-ngu-la-gi': '/blog/top-truong-song-ngu-tphcm-2026-2027/',
 };
 
 /**
  * Thay thế các liên kết nội bộ trỏ tới 26 URL đã hỏng thành URL sống tương ứng
  * (giữ nguyên tên miền nếu gốc dùng URL tuyệt đối và giữ nguyên query/hash nếu có).
+ * selfPath: địa chỉ của chính bài đang dựng; gạch đầu dòng dẫn tới trang đã gộp vào bài này thì bỏ,
+ * nếu không bài sẽ tự dẫn về mình.
  */
-export function rewriteBrokenBlogLinks(html) {
+export function rewriteBrokenBlogLinks(html, selfPath = '') {
   if (!html || typeof html !== 'string') return html || '';
-  return html.replace(
+  const source = selfPath
+    ? html.replace(/<li\b[^>]*>(?:(?!<\/?li\b)[\s\S])*<\/li>/gi, (li) => {
+        const m = li.match(/\bhref\s*=\s*["'](?:https?:\/\/(?:www\.)?truongvietanh\.com)?(\/blog\/[a-z0-9-]+)\/?["'?#]/i);
+        return m && REDIRECTS_MERGED_2026_12_16[m[1].toLowerCase()] === selfPath ? '' : li;
+      })
+    : html;
+  return source.replace(
     /(<a\b[^>]*?\bhref\s*=\s*)(["'])(https?:\/\/(?:www\.)?truongvietanh\.com)?(\/(?:blog\/[a-z0-9-]+|chi-phi-that-12-nam))\/?([?#][^"']*)?\2/gi,
     (full, prefix, quote, origin, rawPath, suffix) => {
       const key = rawPath.toLowerCase();
@@ -57,4 +67,18 @@ export function rewriteBrokenBlogLinks(html) {
       return `${prefix}${quote}${base}${target}${suffix || ''}${quote}`;
     },
   );
+}
+
+/**
+ * Link viết kiểu Markdown còn sót trong thân bài CMS, vd [bài riêng](/blog/abc/), đang hiện nguyên dấu ngoặc
+ * cho người đọc: đổi thành link thật (chỉ link nội bộ). Bỏ luôn dấu ">" thừa ở đầu bài.
+ */
+export function renderStrayMarkdown(html) {
+  if (!html || typeof html !== 'string') return html || '';
+  return html
+    .replace(/^(\s*<p[^>]*>\s*)(?:&gt;|>)\s+/i, '$1')
+    .replace(
+      /\[([^\[\]<>]{2,160})\]\(((?:https:\/\/truongvietanh\.com)?\/[a-z0-9/-]*)\)/gi,
+      (_, text, href) => `<a href="${href}">${text}</a>`,
+    );
 }

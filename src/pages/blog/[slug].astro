@@ -9,7 +9,7 @@ import { createCmsClient, getDirectusUrl } from '../../lib/directus';
 import { CATEGORIES, detectCategory, getCategoryBySlug } from '../../lib/blog-categories';
 import noindexSlugs from '../../data/blog-noindex-slugs.json';
 import blogRedirects from '../../data/blog-redirects.json';
-import { rewriteBrokenBlogLinks } from '../../lib/broken-blog-redirects.js';
+import { renderStrayMarkdown, rewriteBrokenBlogLinks } from '../../lib/broken-blog-redirects.js';
 import { normalizeHeadingHierarchy } from '../../lib/blog-html.js';
 import { applyBlogIntent, BLOG_INTENT, isMergedPost } from '../../lib/blog-intent';
 
@@ -182,7 +182,7 @@ function cleanContent(html: string | null | undefined): string {
       html += '</tbody></table></div>';
       return html;
     });
-  return normalizeHeadingHierarchy(rewriteBrokenBlogLinks(cleaned));
+  return normalizeHeadingHierarchy(rewriteBrokenBlogLinks(cleaned, `/blog/${post.slug}/`));
 }
 
 
@@ -228,7 +228,7 @@ const isAeoPost = Boolean(post.aeo_id || post.meta_title || post.meta_descriptio
 const bodySource = isAeoPost
   ? String(post.content || '').replace(/<h1[^>]*>[\s\S]*?<\/h1>\s*/i, '')
   : cleanContent(post.content);
-const { html: cleanedContent, headings: tocHeadings } = withHeadingAnchors(bodySource);
+const { html: cleanedContent, headings: tocHeadings } = withHeadingAnchors(renderStrayMarkdown(bodySource));
 const showToc = tocHeadings.filter((h) => h.level === 2).length >= 3;
 const pageTitle = intent?.title
   ? intent.title
@@ -530,9 +530,7 @@ const finalStructuredData: Record<string, unknown>[] = [
             {post.excerpt && (
               <p class="blog-article__excerpt">{post.excerpt}</p>
             )}
-            {intent?.pair && (
-              <p>{intent.pair.lead} <a href={intent.pair.href}>{intent.pair.label}</a></p>
-            )}
+            {intent?.links?.map((l) => (<p>{l.lead} <a href={l.href}>{l.label}</a></p>))}
 
             <!-- Auto TOC (mobile inline; desktop sticky in sidebar) -->
             {showToc && (

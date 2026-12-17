@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BROKEN_LINKS_2026_12_15, REDIRECTS_MERGED_2026_12_16, rewriteBrokenBlogLinks } from './broken-blog-redirects.js';
+import { BROKEN_LINKS_2026_12_15, REDIRECTS_MERGED_2026_12_16, renderStrayMarkdown, rewriteBrokenBlogLinks } from './broken-blog-redirects.js';
 
 describe('BROKEN_LINKS_2026_12_15 (#25)', () => {
   it('chứa đủ 26 URL, đích kết thúc bằng / và không tự chuyển hướng', () => {
@@ -41,5 +41,22 @@ describe('REDIRECTS_MERGED_2026_12_16 (#8)', () => {
     expect(rewriteBrokenBlogLinks('<a href="/blog/hoc-phi-truong-tu-thuc-tphcm/">x</a>')).toContain(
       'href="/blog/blog-hoc-phi-truong-tu-thuc-tphcm-2026/"',
     );
+  });
+  it('bài giữ bỏ dòng dẫn tới trang đã gộp vào chính nó, không tự dẫn về mình', () => {
+    const self = '/blog/top-truong-song-ngu-tphcm-2026-2027/';
+    const html =
+      '<ul><li><a href="https://truongvietanh.com/blog/chuong-trinh-tieu-hoc-song-ngu-la-gi">x</a>: ghi chú.</li><li><a href="/blog/khac/">y</a></li></ul>';
+    expect(rewriteBrokenBlogLinks(html, self)).toBe('<ul><li><a href="/blog/khac/">y</a></li></ul>');
+    expect(rewriteBrokenBlogLinks(html, '/blog/khac/')).toContain(`href="https://truongvietanh.com${self}"`);
+  });
+});
+
+describe('renderStrayMarkdown', () => {
+  it('đổi link nội bộ kiểu Markdown, bỏ dấu > đầu bài, không đụng ngoặc thường', () => {
+    expect(renderStrayMarkdown('<p>&gt; Mở bài [bài riêng](/blog/abc-1/).</p>')).toBe(
+      '<p>Mở bài <a href="/blog/abc-1/">bài riêng</a>.</p>',
+    );
+    const giu = '<p>Nguồn [1] (xem mục 2), [ngoài](https://example.com/a)</p>';
+    expect(renderStrayMarkdown(giu)).toBe(giu);
   });
 });
