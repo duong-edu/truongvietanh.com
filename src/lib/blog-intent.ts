@@ -331,6 +331,42 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     description:
       'Từ năm học 2026–2027, cả nước dùng chung bộ "Kết nối tri thức với cuộc sống" theo Quyết định 3588. Vì sao đổi, sách cũ để làm gì và 6 việc phụ huynh nên làm.',
   },
+  // ── Hiện nhiều mà ít người bấm, đợt 3: title chung chung hoặc bị cắt giữa câu ──
+  'khong-dau-lop-10-nen-hoc-truong-gi': {
+    title: 'Không đậu lớp 10 nên học trường gì? 4 hướng vẫn lên được đại học',
+    description:
+      'Không đậu lớp 10 công lập, con còn 4 hướng: nguyện vọng bổ sung, giáo dục thường xuyên, trường nghề, trường tư. Cách chọn và việc cần làm trước trong tuần này.',
+  },
+  'bang-dai-hoc-top-68-du-hoc-ban-phan': {
+    title: 'Du học bán phần là gì? Điều kiện và cách chuẩn bị từ lớp 6',
+    description:
+      'Du học bán phần là học 2–3 năm đầu ở Việt Nam rồi chuyển tiếp sang trường đối tác nhận bằng. Cần IELTS từ 6.0, tư duy độc lập và thói quen tự quản lý.',
+  },
+  'kinh-nghiem-lam-bai-thi-mon-toan': {
+    title: 'Hiểu bài mà thi Toán vẫn mất điểm? 7 kinh nghiệm làm bài',
+    description:
+      'Câu chắc làm trước, câu khó làm sau, viết đủ từng bước để giữ điểm thành phần. 7 kinh nghiệm làm bài thi Toán và cách chữa lỗi hiểu bài nhưng hay tính sai.',
+  },
+  'bi-quyet-hoc-gioi-cho-hoc-sinh-lop-10': {
+    title: 'Lớp 9 học giỏi, lên lớp 10 đuối? 7 cách học cho con theo kịp',
+    description:
+      'Đầu lớp 10 điểm tụt là chuyện thường gặp. 7 cách học giỏi lớp 10: tự học 30–60 phút mỗi tối, hiểu bản chất, học nhóm đúng cách, và phần việc của cha mẹ.',
+  },
+  'thoi-gian-hoc-bai-tot-nhat-va-phuong-phap-hoc-tap-nho-bai-lau': {
+    title: 'Học bài lúc mấy giờ dễ nhớ nhất? Cách tìm giờ vàng của con',
+    description:
+      'Sáng hay tối đều được, miễn là lúc con tỉnh táo nhất. Cách tìm khung giờ đó, học 45–50 phút nghỉ 10 phút, và lịch ôn sau 1 ngày, vài ngày, 1 tuần để nhớ lâu.',
+  },
+  'phuong-phap-lay-hoc-sinh-lam-trung-tam': {
+    title: 'Lấy học sinh làm trung tâm là gì? Đặc điểm và cách nhận biết',
+    description:
+      'Lấy học sinh làm trung tâm là dạy theo nhu cầu và cách học của từng em, giáo viên hướng dẫn. 4 đặc điểm, khác gì lớp truyền thống, dấu hiệu khi đi thăm lớp.',
+  },
+  'cach-hoc-gioi-mon-toan-lop-10-hieu-qua': {
+    title: 'Mất gốc Toán, lên lớp 10 học lại kịp không? 6 cách học',
+    description:
+      'Học lại kịp nếu lấp lỗ hổng từ gốc. 6 cách học Toán lớp 10: ôn lại phần yếu ở cấp 2, hiểu công thức, luyện từ dễ đến khó, giữ một cuốn sổ ghi lỗi sai.',
+  },
 };
 
 /** Bài đã gộp (301) không hiện trong trang blog, danh mục và mục bài liên quan. */
