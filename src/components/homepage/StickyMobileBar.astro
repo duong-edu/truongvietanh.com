@@ -11,9 +11,13 @@
   const heroBtn = document.querySelector('.wp-hero__btn--primary');
   if (floating && heroBtn && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => floating.classList.toggle('is-on', !entry.isIntersecting)).observe(heroBtn);
-    // Thẻ trường đã có nút hẹn tham quan riêng: nút nổi nhường chỗ, khỏi đè lên.
-    const cards = document.querySelector('.cs__day');
-    if (cards) new IntersectionObserver(([entry]) => floating.classList.toggle('is-off', entry.isIntersecting), { threshold: 0.4 }).observe(cards);
+    // Thẻ trường và phong bì nhận brochure có nút riêng: nút nổi nhường chỗ, khỏi đè lên.
+    const dangThay = new Set<Element>();
+    const nhuong = new IntersectionObserver((ds) => {
+      ds.forEach((d) => (d.isIntersecting ? dangThay.add(d.target) : dangThay.delete(d.target)));
+      floating.classList.toggle('is-off', dangThay.size > 0);
+    }, { threshold: 0.3 });
+    document.querySelectorAll('.cs__day, form.thu').forEach((el) => nhuong.observe(el));
   }
 </script>
 
