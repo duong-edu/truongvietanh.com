@@ -60,7 +60,7 @@ const structuredData = [
       { '@type': 'PostalAddress', streetAddress: '160/72 Phan Huy Ích, Phường An Hội Tây', addressLocality: 'Quận Gò Vấp', addressRegion: 'TP.HCM', addressCountry: 'VN' },
       { '@type': 'PostalAddress', streetAddress: 'Số 7, Đường 38A', addressLocality: 'Phường Tân Tạo', addressRegion: 'TP.HCM', addressCountry: 'VN' },
     ],
-    location: coSoBanDo.filter((c) => c.nhom === 'Cơ sở chính thức').map((c) => ({ '@type': 'Place', name: c.ten, address: c.diaChi, url: 'https://truongvietanh.com' + c.href, geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lng } })),
+    location: coSoBanDo.filter((c) => c.nhom === 'Cơ sở chính thức').map((c) => ({ '@type': 'Place', name: c.ten, address: c.diaChi, url: 'https://truongvietanh.com' + c.href, geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lng }, hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.maps)}` })),
     sameAs: ['https://www.facebook.com/truongvietanhhcm', 'https://www.youtube.com/@truongvietanhhcm', 'https://zalo.me/0916961409'],
     numberOfEmployees: { '@type': 'QuantitativeValue', value: 500 },
     contactPoint: { '@type': 'ContactPoint', telephone: '+84916961409', contactType: 'customer service', areaServed: 'VN', availableLanguage: ['vi', 'en'] },

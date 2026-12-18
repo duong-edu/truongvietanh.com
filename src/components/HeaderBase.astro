@@ -3,6 +3,7 @@
 // logo ở giữa, hamburger trên điện thoại. 18/12/2026 chủ trường yêu cầu đưa lại menu cho mọi trang.
 import { getSiteSettings } from '../lib/directus';
 import { mainNavLeft, mainNavRight } from '../lib/site-content';
+import ThanhVang from './ThanhVang.astro';
 
 type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -14,27 +15,7 @@ const hotline = settings?.hotline || '0916 961 409';
 const logoUrl = "/logo-vietanh-gon.webp"; // logo đã cắt sát viền, 334x112
 ---
 
-<div class="top-bar">
-  <div class="cf-container top-bar-inner">
-    <a href={`tel:${hotline.replace(/\s/g, '')}`} class="tb-phone" aria-label={`Gọi hotline ${hotline}`}>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-      <span class="tb-phone__chu"><span class="d-none-mo">Hotline&nbsp;</span><strong>{hotline}</strong></span>
-    </a>
-    <div class="tb-tin" aria-label="Thông tin nhanh">
-      <div class="tb-tin__chay"><div class="tb-tin__nhom"><a href="/dat-lich-tham-quan/">Tham quan trường miễn phí: Thứ 2 – Thứ 7, 07:00 – 19:00</a><a href="/co-so/">2 cơ sở chính thức tại TP.HCM: Gò Vấp và Bình Tân</a><a href="/hoc-phi/">Học phí công khai cho từng khối lớp</a><a href="/noi-tru/">Nội trú từ lớp 6 đến lớp 12</a><a href="/gioi-thieu/">15 năm đồng hành cùng học sinh từ 2011</a></div><div class="tb-tin__nhom" aria-hidden="true"><a href="/dat-lich-tham-quan/" tabindex="-1">Tham quan trường miễn phí: Thứ 2 – Thứ 7, 07:00 – 19:00</a><a href="/co-so/" tabindex="-1">2 cơ sở chính thức tại TP.HCM: Gò Vấp và Bình Tân</a><a href="/hoc-phi/" tabindex="-1">Học phí công khai cho từng khối lớp</a><a href="/noi-tru/" tabindex="-1">Nội trú từ lớp 6 đến lớp 12</a><a href="/gioi-thieu/" tabindex="-1">15 năm đồng hành cùng học sinh từ 2011</a></div></div>
-    </div>
-    <div class="top-right">
-      <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="tb-link d-none-mo">Zalo OA</a>
-      <a href="https://m.me/truongvietanhhcm" target="_blank" rel="noopener" class="tb-link d-none-mo">Messenger</a>
-      <button aria-label="Tìm kiếm trên website" class="search-btn d-none-mo">
-         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-      </button>
-      <!-- Nút chọn ngôn ngữ — hiện cả trên mobile. Xem public/js/va-lang.js -->
-      <div data-va-lang data-nen="sang"></div>
-      <a href="/dat-lich-tham-quan/" class="tb-cta" data-track="topbar-tham-quan">Đặt lịch<span class="d-none-mo">&nbsp;tham quan</span></a>
-    </div>
-  </div>
-</div>
+<ThanhVang />
 
 <header class="main-header">
   <nav class="nav-grid" aria-label="Điều hướng chính">
@@ -57,6 +38,7 @@ const logoUrl = "/logo-vietanh-gon.webp"; // logo đã cắt sát viền, 334x11
        </a>
      </div>
 
+     <div class="hb-phai">
      <ul class="nav-links right-nav">
        {(mainNavRight as NavItem[]).map((item) => (
          <li class:list={['hb-item', { 'hb-item--dd': item.children, 'is-active': dangO(item) }]}>
@@ -69,6 +51,11 @@ const logoUrl = "/logo-vietanh-gon.webp"; // logo đã cắt sát viền, 334x11
          </li>
        ))}
      </ul>
+     <div class="hb-tools">
+       <button type="button" aria-label="Tìm kiếm trên website" class="search-btn hb-tool"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+       <div data-va-lang></div>
+     </div>
+     </div>
 
      <!-- Mobile hamburger -->
      <button class="mobile-menu-btn" aria-label="Mở menu" aria-expanded="false">
@@ -446,4 +433,5 @@ const logoUrl = "/logo-vietanh-gon.webp"; // logo đã cắt sát viền, 334x11
   html.hb-gon .main-header{ box-shadow:0 6px 20px rgba(15,23,42,.08); padding-top:2px !important; padding-bottom:2px !important; }
   html.hb-gon .main-header .nav-grid{ min-height:44px; }
   @media (max-width: 768px){ .top-bar-inner{ flex-wrap:nowrap !important; gap:.6rem; } .tb-cta{ height:30px; line-height:30px; padding:0 10px; } .tb-phone__chu{ display:none; } .tb-phone{ width:30px; height:30px; justify-content:center; border-radius:6px; background:rgba(38,39,93,.08); } }
+.hb-phai{ display:flex; align-items:center; gap:1rem; min-width:0; }.hb-phai .right-nav{ flex:1 1 auto; }.hb-tools{ display:flex; align-items:center; gap:.5rem; margin-left:auto; flex:none; }.hb-tool{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border:0; border-radius:50%; background:transparent; color:#26275D; cursor:pointer; }.hb-tool:hover{ background:#f1f5f9; }.hb-tools [data-va-lang]{ display:inline-flex; min-width:72px; min-height:32px; }@media (max-width:1024px){ .hb-phai{ justify-content:flex-end; } }
 </style>
