@@ -1,0 +1,160 @@
+---
+/**
+ * Khuôn bài blog DÙNG CHUNG (18/12/2026). Mọi phần thay đổi theo bài do
+ * src/lib/bai-viet/khuon-bai.mjs dựng (JS thuần), nên:
+ *   - Bài tĩnh:  <KhuonBaiViet bai={dungBaiViet(...)} />   (src/pages/blog/[slug].astro, lúc build)
+ *   - Khuôn AEO: <KhuonBaiViet shell />                      (src/pages/aeo-blog-shell.astro)
+ *     → để lại các chỗ trống <!--__AEO_*__-->, worker điền bằng ĐÚNG các hàm đó lúc chạy
+ *       (renderAeoArticleHtml trong src/lib/aeo-webhook.js).
+ * Sửa giao diện bài: sửa khuon-bai.mjs / bai-viet.css là cả hai đường đổi theo.
+ */
+import HeaderBase from '../HeaderBase.astro';
+import FooterBase from '../FooterBase.astro';
+import LeadFormTwoStepEmailFirst from '../LeadFormTwoStepEmailFirst.astro';
+import '../../styles/bai-viet.css';
+import { CHO, veKetBai, veLoiMoi } from '../../lib/bai-viet/khuon-bai.mjs';
+
+interface Props {
+  bai?: { breadcrumbHtml: string; mainHtml: string; tocHtml: string; relatedHtml: string };
+  shell?: boolean;
+  currentPath?: string;
+  /** Mã chuyên mục: ghi vào data-bv-cat để aeo-static-posts.json biết chuyên mục của bài tĩnh. */
+  danhMuc?: string;
+}
+
+const { bai, shell = false, currentPath = '/blog', danhMuc } = Astro.props;
+const phan = shell
+  ? { breadcrumbHtml: CHO.breadcrumb, mainHtml: CHO.main, tocHtml: CHO.toc, relatedHtml: CHO.related }
+  : bai!;
+---
+
+<div class="cf-layout page-wrapper bv-page">
+  <HeaderBase currentPath={currentPath} />
+  <Fragment set:html={phan.breadcrumbHtml} />
+
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress__bar" id="readingBar"></div>
+  </div>
+
+  {/* Máy tính: .bv-grid = cột bài + cột bên (mục lục và form dính khi cuộn, chỉ trong phạm vi bài).
+      Điện thoại: .bv-grid "tan" ra (display: contents) để xếp lại: bài → dải kêu gọi → bài liên quan → form. */}
+  <div class="bv-khung">
+    <div class="bv-grid">
+      <article class="bv-main" data-bv-cat={danhMuc}>
+        <Fragment set:html={phan.mainHtml} />
+      </article>
+
+      <aside class="bv-side" aria-label="Mục lục và tư vấn">
+        <Fragment set:html={phan.tocHtml} />
+        <div class="bv-form">
+          <p class="bv-form__tieu-de">Nhận tư vấn chọn trường cho con</p>
+          <LeadFormTwoStepEmailFirst
+            formId="blog-side-form"
+            funnelCode="blog-sidebar"
+            schoolLevel="lien-cap"
+            title=""
+            description=""
+            socialProof=""
+            submitText="Đăng ký tư vấn"
+            successMessage="Cảm ơn ba mẹ! Đội tuyển sinh sẽ liên hệ trong 24 giờ làm việc."
+          />
+        </div>
+      </aside>
+    </div>
+
+    <Fragment set:html={veKetBai()} />
+    <Fragment set:html={phan.relatedHtml} />
+  </div>
+
+  <Fragment set:html={veLoiMoi()} />
+
+  <FooterBase />
+</div>
+
+<script src="/js/blog-tour-invite.min.js?v=2" is:inline defer></script>
+<script>
+// @ts-nocheck
+  const dl = (o) => { try { (window.dataLayer = window.dataLayer || []).push(o); } catch (e) {} };
+  const body = document.querySelector('.bv-body');
+
+  // Thanh tiến độ đọc
+  const bar = document.getElementById('readingBar');
+  if (bar && body) {
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const r = body.getBoundingClientRect();
+        const total = r.height - window.innerHeight * 0.5;
+        const pct = Math.max(0, Math.min(1, -r.top / (total || 1)));
+        bar.style.width = (pct * 100).toFixed(1) + '%';
+        ticking = false;
+      });
+    }, { passive: true });
+  }
+
+  // Sao chép đường dẫn
+  document.querySelectorAll('[data-copy-link]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(location.href.split('#')[0]); } catch (e) { return; }
+      btn.classList.add('is-done');
+      setTimeout(() => btn.classList.remove('is-done'), 2000);
+    });
+  });
+
+  // Mục lục cột bên: đánh dấu mục đang đọc
+  const tocLinks = Array.from(document.querySelectorAll('#bvTocList a'));
+  if (tocLinks.length && 'IntersectionObserver' in window) {
+    const byId = new Map(tocLinks.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const a = byId.get(en.target.id);
+        if (!a) return;
+        tocLinks.forEach((x) => x.classList.toggle('is-active', x === a));
+        // Mục lục dài hơn khung: cuộn riêng hộp mục lục cho mục đang đọc nằm giữa (không cuộn trang)
+        const hop = a.closest('.bv-toc');
+        if (hop && hop.scrollHeight > hop.clientHeight) hop.scrollTop = a.offsetTop - hop.clientHeight / 2;
+      });
+    }, { rootMargin: '-90px 0px -70% 0px' });
+    byId.forEach((_, id) => { const h = document.getElementById(id); if (h) io.observe(h); });
+  }
+
+  // Mục lục điện thoại: chọn một mục thì gập hộp lại
+  document.querySelectorAll('.bv-toc-m a').forEach((a) => {
+    a.addEventListener('click', () => { const d = a.closest('details'); if (d) d.open = false; });
+  });
+
+  // Bấm nút kêu gọi → dataLayer (mã data-cta giữ như mẫu cũ để báo cáo không đứt)
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('[data-cta]');
+    if (a) dl({ event: 'cta_click', cta_text: (a.textContent || '').trim().slice(0, 50), cta_id: a.getAttribute('data-cta'), page: 'blog_post' });
+  });
+
+  // Vào bằng link neo #faq-... thì mở sẵn câu đó. Chỉ bật `open`, không sinh chữ (câu trả lời có sẵn trong HTML).
+  const moTheoNeo = () => {
+    if (!location.hash || location.hash.length < 2) return;
+    let el = null;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { return; }
+    const d = el && (el.tagName === 'DETAILS' ? el : el.closest('details'));
+    if (d && !d.open) { d.open = true; d.scrollIntoView({ block: 'start' }); }
+  };
+  window.addEventListener('hashchange', moTheoNeo);
+  moTheoNeo();
+
+  // Hộp nền tối viết thẳng trong style="" của bài CMS cũ: ép chữ trắng cho đọc được.
+  if (body) {
+    body.querySelectorAll('[style*="background"]').forEach((el) => {
+      const bg = window.getComputedStyle(el).backgroundColor;
+      if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') return;
+      const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!m) return;
+      const lum = (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]) / 255;
+      if (lum < 0.45) {
+        el.style.setProperty('color', '#ffffff', 'important');
+        el.querySelectorAll('p, span, li, h1, h2, h3, h4, strong, em, b, a').forEach((c) => c.style.setProperty('color', '#ffffff', 'important'));
+      }
+    });
+  }
+</script>

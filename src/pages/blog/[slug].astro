@@ -1,17 +1,20 @@
 ---
+/**
+ * Trang bài blog tĩnh (bài Directus dựng lúc build). Từ 18/12/2026 dùng KHUÔN CHUNG với bài AEO:
+ *   - dựng thân bài + schema: src/lib/bai-viet/khuon-bai.mjs (dungBaiViet)
+ *   - giao diện:             src/components/bai-viet/KhuonBaiViet.astro + src/styles/bai-viet.css
+ * Bài AEO (worker dựng lúc chạy, src/lib/aeo-webhook.js) đi qua đúng các hàm đó nên hai loại bài
+ * luôn giống nhau. Sửa giao diện bài ở khuôn chung, đừng sửa riêng ở đây.
+ */
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import HeaderBase from '../../components/HeaderBase.astro';
-import FooterBase from '../../components/FooterBase.astro';
-import LeadFormTwoStepEmailFirst from '../../components/LeadFormTwoStepEmailFirst.astro';
-import '../../styles/blog-rebrand.css';
+import KhuonBaiViet from '../../components/bai-viet/KhuonBaiViet.astro';
 import { readItems } from '@directus/sdk';
 import { createCmsClient, getDirectusUrl } from '../../lib/directus';
-import { CATEGORIES, detectCategory, getCategoryBySlug } from '../../lib/blog-categories';
+import { detectCategory, getCategoryBySlug } from '../../lib/blog-categories';
 import noindexSlugs from '../../data/blog-noindex-slugs.json';
 import blogRedirects from '../../data/blog-redirects.json';
-import { renderStrayMarkdown, rewriteBrokenBlogLinks } from '../../lib/broken-blog-redirects.js';
-import { normalizeHeadingHierarchy, polishBlogBody } from '../../lib/blog-html.js';
 import { applyBlogIntent, BLOG_INTENT, isMergedPost } from '../../lib/blog-intent';
+import { dungBaiViet, ANH_MAC_DINH } from '../../lib/bai-viet/khuon-bai.mjs';
 
 // Bài văn mẫu (ruột placeholder từ đợt migrate cũ) — noindex chờ viết lại.
 // Danh sách sinh bởi audit chữ ký nội dung; xoá slug khỏi file JSON để mở index lại.
@@ -113,149 +116,40 @@ const allPosts = rawAllPosts.map((p) => applyBlogIntent({ ...p, title: fixKnownP
 const post = applyBlogIntent({ ...rawPost, title: fixKnownPostTitle(rawPost.title, rawPost.slug) });
 const intent = BLOG_INTENT[rawPost.slug];
 
-function formatDate(dateStr?: string | null): string {
-  if (!dateStr) return '';
-  try {
-    return new Date(dateStr).toLocaleDateString('vi-VN', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  } catch {
-    return '';
-  }
-}
-
-function formatISO(dateStr?: string | null): string {
-  if (!dateStr) return '';
-  try {
-    return new Date(dateStr).toISOString();
-  } catch {
-    return '';
-  }
-}
-
-// Clean CMS content: remove duplicate H1, fix placeholder phone/zalo
-function cleanContent(html: string | null | undefined): string {
-  if (!html) return '';
-  let cleaned = html
-    // Remove first H1 (template already has H1)
-    .replace(/<h1[^>]*>[\s\S]*?<\/h1>\s*/i, '')
-    // Remove CMS "Bước Tiếp Theo" section (template already has this)
-    .replace(/<h2[^>]*>\s*Bước Tiếp Theo\s*<\/h2>[\s\S]*?(?=<h2|$)/i, '')
-    // Fix placeholder phone numbers
-    .replace(/0909\.xxx\.xxx/g, '0916 961 409')
-    .replace(/0909\.?xxx\.?xxx/g, '0916 961 409')
-    .replace(/href="tel:0909[^"]*"/g, 'href="tel:0916961409"')
-    // Fix wrong Zalo links
-    .replace(/zalo\.me\/truongvietanh/g, 'zalo.me/1678310120468101523')
-    .replace(/zalo\.me\/0916961409/g, 'zalo.me/1678310120468101523')
-    // Fix typo years
-    .replace(/\b20011\b/g, '2011')
-    // Fix old address
-    .replace(/269A\s*Nguyễn\s*Trọng\s*Tuyển[^<,\n"]{0,120}(Hồ\s*Chí\s*Minh|HCM|TPHCM)/gi, '160/72 Phan Huy Ích, phường An Hội Tây, Thành phố Hồ Chí Minh')
-    .replace(/269A\s*Nguyễn\s*Trọng\s*Tuyển[^<"\n]{0,80}/gi, '160/72 Phan Huy Ích, phường An Hội Tây, Thành phố Hồ Chí Minh')
-    // Convert markdown-style tables to HTML tables
-    .replace(/(<p>)?\|([^\n]+)\|\s*\n\s*\|[-\s|]+\|\s*\n((?:\s*\|[^\n]+\|\s*\n?)+)(<\/p>)?/g, (_match, _p1, headerRow, bodyRows) => {
-      const headers = headerRow.split('|').map((h: string) => h.trim()).filter(Boolean);
-      const rows = bodyRows.trim().split('\n').map((row: string) =>
-        row.split('|').map((c: string) => c.trim()).filter(Boolean)
-      );
-      let html = '<div class="blog-table-wrap"><table><thead><tr>';
-      headers.forEach((h: string) => { html += `<th>${h}</th>`; });
-      html += '</tr></thead><tbody>';
-      rows.forEach((cols: string[]) => {
-        html += '<tr>';
-        cols.forEach((c: string) => { html += `<td>${c}</td>`; });
-        html += '</tr>';
-      });
-      html += '</tbody></table></div>';
-      return html;
-    });
-  return normalizeHeadingHierarchy(rewriteBrokenBlogLinks(cleaned, `/blog/${post.slug}/`));
-}
-
-
-// Gắn id cho H2/H3 ngay trong HTML tĩnh + rút mục lục.
-// Trước đây mục lục do JS sinh ở client → crawler AI (GPTBot/ClaudeBot/PerplexityBot)
-// không chạy JS nên không thấy anchor, không trích được đúng đoạn. Nay làm ở build.
-function slugifyVi(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .slice(0, 80);
-}
-
-function withHeadingAnchors(html: string): { html: string; headings: { level: number; id: string; text: string }[] } {
-  const headings: { level: number; id: string; text: string }[] = [];
-  const used = new Set<string>();
-  const out = html.replace(
-    /<h([23])([^>]*)>([\s\S]*?)<\/h\1>/gi,
-    (match, lvl: string, attrs: string, inner: string) => {
-      const text = inner.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-      if (!text) return match;
-      const existing = /\sid\s*=\s*["']([^"']+)["']/i.exec(attrs);
-      let id = existing ? existing[1] : slugifyVi(text) || `muc-${headings.length + 1}`;
-      let n = 2;
-      while (used.has(id)) id = `${slugifyVi(text) || 'muc'}-${n++}`;
-      used.add(id);
-      headings.push({ level: Number(lvl), id, text });
-      const cleanAttrs = attrs.replace(/\sid\s*=\s*["'][^"']*["']/i, '');
-      return `<h${lvl} id="${id}"${cleanAttrs}>${inner}</h${lvl}>`;
-    },
-  );
-  return { html: out, headings };
-}
-
 const isAeoPost = Boolean(post.aeo_id || post.meta_title || post.meta_description || post.schema_json);
-const bodySource = isAeoPost
-  ? String(post.content || '').replace(/<h1[^>]*>[\s\S]*?<\/h1>\s*/i, '')
-  : cleanContent(post.content);
-// Bỏ <style>/mục lục/nhãn nội bộ/emoji của CMS, nhấc khối "bài liên quan" ra (xem polishBlogBody).
-const { html: polishedBody, relatedLinks: bodyRelatedLinks } = polishBlogBody(bodySource);
-const { html: cleanedContent, headings: tocHeadings } = withHeadingAnchors(renderStrayMarkdown(polishedBody));
-// Mục lục chỉ lấy H2: bài dài có 20–30 H3, mục lục đủ cả hai cấp dài hơn màn hình.
-const tocItems = tocHeadings.filter((h) => h.level === 2);
-const showToc = tocItems.length >= 3;
-const plainText = cleanedContent.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-const readMinutes = Math.max(1, Math.round(plainText.split(' ').length / 220));
+const catOf = (p: Post) => p.category || detectCategory(p.title, p.excerpt ?? undefined);
+const categorySlug = catOf(post);
+const categoryInfo = getCategoryBySlug(categorySlug);
 
-// ===== Bài liên quan =====
-// Ưu tiên 1: các bài tác giả tự chọn trong thân bài (khối "bài khác cùng chủ đề" của CMS).
-// Ưu tiên 2: cùng danh mục + trùng nhiều cụm từ trong tên bài. Cuối cùng: bài mới cùng danh mục.
-const otherPosts = allPosts.filter((p: Post) => p.slug !== post.slug && !isMergedPost(p));
-const STOP = new Set(['trường', 'những', 'không', 'tphcm', 'tp.hcm', 'được', 'thế', 'nào', 'của', 'cho', 'với', 'khi', 'phải', 'là', 'và', 'có', 'gì', 'con', 'cha', 'mẹ', 'phụ', 'huynh', 'năm', 'học', 'bao', 'nhiêu', 'nên', 'hay', 'một', 'các', 'này', 'để', 'từ', 'trong']);
-const words = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}\s.]/gu, ' ').split(/\s+/).filter((w) => w && !STOP.has(w) && !/^\d{4}$/.test(w));
-const bigrams = (ws: string[]) => ws.slice(1).map((w, i) => ws[i] + ' ' + w);
-const myWords = new Set(words(post.title));
-const myBigrams = new Set(bigrams(words(post.title)));
-const myCategory = post.category || detectCategory(post.title, post.excerpt ?? undefined);
-const curatedSlugs = bodyRelatedLinks
-  .map((l) => (/^\/blog\/([^/?#]+)\/?$/.exec(l.href) || [])[1])
-  .filter(Boolean) as string[];
-const curated = curatedSlugs
-  .map((slug) => otherPosts.find((p) => p.slug === slug))
-  .filter(Boolean) as Post[];
-const scoredRelated = otherPosts
-  .filter((p) => !curated.includes(p))
-  .map((p) => {
-    const ws = words(p.title);
-    const shared = ws.filter((w) => myWords.has(w)).length;
-    const sharedBi = bigrams(ws).filter((b) => myBigrams.has(b)).length;
-    const sameCat = (p.category || detectCategory(p.title, p.excerpt ?? undefined)) === myCategory ? 1 : 0;
-    return { post: p, score: shared + sharedBi * 2 + sameCat * 2, date: p.published_at || '' };
-  })
-  .sort((a, b) => b.score - a.score || (a.date < b.date ? 1 : -1));
-const relatedAll = [...curated, ...scoredRelated.map((s) => s.post)].slice(0, 7);
-const nextRead = relatedAll[0];
-const relatedPosts = relatedAll.slice(1, 7);
+// Ảnh đại diện: tệp Directus (cắt theo cỡ) hoặc địa chỉ ảnh đầy đủ
+const DIRECTUS_URL = getDirectusUrl() || '';
+const laAnhNgoai = (id?: string | null) => !!id && /^https?:\/\//i.test(id);
+function anhDirectus(id: string | null | undefined, transform: string): string | null {
+  if (!id) return null;
+  if (laAnhNgoai(id)) return id;
+  if (!DIRECTUS_URL) return null;
+  return `${DIRECTUS_URL}/assets/${id}?${transform}`;
+}
+const anhLon = anhDirectus(post.featured_image, 'width=1440&height=810&fit=cover&format=webp&quality=82');
+const anh = anhLon
+  ? {
+      url: anhLon,
+      width: 1440,
+      height: 810,
+      srcset: laAnhNgoai(post.featured_image)
+        ? undefined
+        : `${anhDirectus(post.featured_image, 'width=720&height=405&fit=cover&format=webp&quality=80')} 720w, ${anhLon} 1440w`,
+      sizes: '(max-width: 760px) 100vw, 720px',
+      alt: post.title,
+    }
+  : null;
+const anhChiaSe = post.featured_image
+  ? laAnhNgoai(post.featured_image)
+    ? { url: post.featured_image as string }
+    : anhDirectus(post.featured_image, 'width=1200&height=630&fit=cover&format=webp')
+      ? { url: anhDirectus(post.featured_image, 'width=1200&height=630&fit=cover&format=webp') as string, width: 1200, height: 630 }
+      : ANH_MAC_DINH
+  : ANH_MAC_DINH;
 
 const pageTitle = intent?.title
   ? intent.title
@@ -267,902 +161,66 @@ const pageDesc = intent?.description
   : post.meta_description?.trim()
   ? post.meta_description.trim()
   : (post.excerpt || `${post.title} — Tìm hiểu chi tiết tại blog Trường Việt Anh.`);
-const canonicalUrl = `https://truongvietanh.com/blog/${post.slug}`;
 
-// Category: prefer CMS field, fallback to keyword detection
-const categorySlug = post.category || detectCategory(post.title, post.excerpt ?? undefined);
-const categoryInfo = getCategoryBySlug(categorySlug);
-// Featured image: prefer CMS file, fallback to default
-const DIRECTUS_URL = getDirectusUrl() || '';
-const featuredIsExternal = !!post.featured_image && /^https?:\/\//i.test(post.featured_image);
-function featuredSrc(transform: string): string | null {
-  if (!post.featured_image) return null;
-  if (featuredIsExternal) return post.featured_image;
-  if (!DIRECTUS_URL) return null;
-  return `${DIRECTUS_URL}/assets/${post.featured_image}?${transform}`;
-}
-const ogImage = featuredSrc('width=1200&height=630&fit=cover&format=webp')
-  || 'https://media.truongvietanh.com/images/extra-giao-vien-va-hoc-sinh-2.webp';
-
-// Skip the template hero if the article body already shows an image near the top
-// (avoids duplicate banner when CMS post embeds its own hero in content).
-// Strategy: if any <img> appears within the first ~1500 chars of the body, OR if
-// the featured image URL itself is referenced in the body, the body owns the hero.
-const contentHead = cleanedContent.slice(0, 1500);
-const hasEarlyImage = /<img\b/i.test(contentHead);
-const featuredInBody = !!post.featured_image && featuredIsExternal && cleanedContent.includes(post.featured_image);
-const showHero = !!post.featured_image && !hasEarlyImage && !featuredInBody;
-
-// FAQ schema theo đúng nội dung bài.
-// Bài nào có mục "Câu hỏi thường gặp" (h2) với các cặp h3 hỏi + đáp thì phát FAQPage
-// bằng chính các câu đó; bài không có thì giữ nguyên khối FAQ chung như trước.
-// Chỉ lấy phần nằm giữa h2 FAQ và h2 kế tiếp — không quét lẫn h3 của mục khác.
-// Google chỉ dùng 1 FAQPage mỗi trang, nên hai nguồn này loại trừ nhau, không phát cả hai.
-function stripTags(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function extractPostFaq(html: string): { q: string; a: string }[] {
-  if (!html) return [];
-  const heading = /<h2[^>]*>[^<]*câu hỏi thường gặp[^<]*<\/h2>/i.exec(html);
-  if (!heading) return [];
-  const after = html.slice(heading.index + heading[0].length);
-  const nextH2 = after.search(/<h2[\s>]/i);
-  const scope = nextH2 === -1 ? after : after.slice(0, nextH2);
-  const pairs: { q: string; a: string }[] = [];
-  const re = /<h3[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3[\s>]|$)/gi;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(scope)) !== null) {
-    // bỏ số thứ tự "1." / "2)" nếu tác giả đánh số câu hỏi trong bài
-    const q = stripTags(m[1]).replace(/^\d+\s*[.)]\s*/, '');
-    const a = stripTags(m[2]);
-    // bỏ cặp rỗng hoặc câu trả lời cụt — schema thiếu nội dung còn hại hơn không có
-    if (q.length > 5 && a.length > 20) pairs.push({ q, a: a.slice(0, 1200) });
-  }
-  return pairs.length >= 2 ? pairs : [];
-}
-
-const postFaq = extractPostFaq(cleanedContent);
-
-const structuredData = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: post.title,
-    description: pageDesc,
-    datePublished: formatISO(post.published_at),
-    dateModified: formatISO(post.date_updated || post.published_at),
-    url: canonicalUrl,
-    inLanguage: 'vi',
-    wordCount: cleanedContent ? cleanedContent.replace(/<[^>]*>/g, '').split(/\s+/).length : 0,
-    author: {
-      '@type': 'Person',
-      '@id': 'https://nguyenmanhduong.com/#person',
-      name: 'Nguyễn Mạnh Dương',
-      url: 'https://nguyenmanhduong.com',
-      jobTitle: 'Nhà sáng lập & Chủ tịch Hệ thống Giáo dục K-12 Việt Anh',
-      worksFor: { '@type': 'EducationalOrganization', name: 'Trường Việt Anh', url: 'https://truongvietanh.com' },
-      sameAs: [
-        'https://nguyenmanhduong.com',
-        'https://www.facebook.com/nguyenmanhduong1101/',
-        'https://www.youtube.com/@nguyenmanhduong1101',
-        'https://www.linkedin.com/in/nguyenmanhduong',
-      ],
-    },
-    publisher: {
-      '@type': 'EducationalOrganization',
-      '@id': 'https://truongvietanh.com/#organization',
-      name: 'Trường Việt Anh',
-      url: 'https://truongvietanh.com',
-      logo: {
-        '@type': 'ImageObject',
-        url: 'https://truongvietanh.com/logo-crest-80.webp',
-      },
-    },
-    ...(ogImage ? { image: { '@type': 'ImageObject', url: ogImage } } : {}),
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': canonicalUrl,
-    },
-    speakable: {
-      '@type': 'SpeakableSpecification',
-      cssSelector: ['.blog-article h1', '.blog-article > p:first-of-type'],
-    },
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://truongvietanh.com/' },
-      { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://truongvietanh.com/blog' },
-      { '@type': 'ListItem', position: 3, name: categoryInfo.label, item: `https://truongvietanh.com/blog/danh-muc/${categorySlug}` },
-      { '@type': 'ListItem', position: 4, name: post.title, item: canonicalUrl },
-    ],
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: postFaq.length ? postFaq.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })) : [
-      {
-        '@type': 'Question',
-        name: 'Trường Việt Anh dạy chương trình gì?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          // Giữa "và" và "Computing." bên dưới là ký tự U+00A0 (dấu cách KHÔNG ngắt),
-          // không phải dấu cách thường — đừng gõ đè lên. Nó buộc hai từ đi cùng nhau, không
-          // thì "Computing." rớt lẻ xuống dòng cuối trên điện thoại. Chuỗi này phải trùng y
-          // hệt câu trả lời hiển thị bên dưới (bên đó viết &nbsp;).
-          text: 'Trường Việt Anh dạy 100% chương trình Bộ GD&ĐT Việt Nam, bổ trợ bằng học liệu Oxford International cho các môn Toán, Khoa học, ICT và Computing.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Học sinh tốt nghiệp đạt IELTS bao nhiêu?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng — không đạt trường kèm miễn phí cho đến khi đạt (theo điều kiện trong hợp đồng). Điều kiện gồm đi học đủ, dự đủ các buổi kèm bổ sung và làm hết bài tập giáo viên giao.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Học phí Trường Việt Anh bao nhiêu?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng, chưa gồm tiền ăn và phí dịch vụ. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Các cơ sở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. Học phí đã gồm giáo viên bản ngữ, chương trình Oxford và 16 kỹ năng thế kỷ 21 theo WEF.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Trường có bao nhiêu cơ sở?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Năm học 2026–2027, Trường Việt Anh có 2 cơ sở chính thức tại TP.HCM, cùng các trường cùng chủ đầu tư và trường do Việt Anh phụ trách vận hành. Cơ sở chính thức (TP.HCM): Cơ sở Gò Vấp (160/72 Phan Huy Ích), Cơ sở Bình Tân. Cùng chủ đầu tư: Mầm non Việt Anh (Gò Vấp); Mầm non Nhân Lễ, Mầm non và Tiểu học Thái Sơn (Cần Giuộc, Tây Ninh). Do Việt Anh phụ trách vận hành: Mầm non và Tiểu học Mekong Xanh (Rạch Giá, An Giang).',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Làm sao để đăng ký tuyển sinh?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Phụ huynh có thể đăng ký tư vấn trên trang tuyển sinh, gọi hotline 0916 961 409, hoặc đặt lịch tham quan trường.',
-        },
-      },
-    ],
-  },
-];
-
-// Schema JSON-LD do AEO gửi: chèn từng phần tử thành <script type="application/ld+json"> riêng,
-// tránh trùng với schema Article/BlogPosting, BreadcrumbList hay FAQPage sẵn có của mẫu.
+// Schema JSON-LD do AEO gửi (bài AEO đã lưu vào Directus): khuôn chỉ bù phần còn thiếu, không phát trùng loại.
 const aeoSchemas: Record<string, unknown>[] = (() => {
-  if (!post.schema_json) return [];
-  if (Array.isArray(post.schema_json)) {
-    return post.schema_json.filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object' && !Array.isArray(x)));
+  const raw = post.schema_json;
+  if (!raw) return [];
+  let list: unknown = raw;
+  if (typeof raw === 'string') {
+    try { list = JSON.parse(raw); } catch { return []; }
   }
-  if (typeof post.schema_json === 'string') {
-    try {
-      const parsed = JSON.parse(post.schema_json);
-      return Array.isArray(parsed)
-        ? parsed.filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object' && !Array.isArray(x)))
-        : [];
-    } catch {
-      return [];
-    }
-  }
-  return [];
+  return Array.isArray(list) ? list.filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object' && !Array.isArray(x))) : [];
 })();
 
-const hasAeoSchemaType = (types: string[]) =>
-  aeoSchemas.some((node) => {
-    const t = node['@type'];
-    const list = Array.isArray(t) ? t : [t];
-    return list.some((v) => typeof v === 'string' && types.includes(v));
-  });
+// Bài để chọn "Xem thêm" và "Bài viết liên quan": bỏ bài đã gộp và bài đang noindex
+const ungVien = allPosts
+  .filter((p) => p.slug !== post.slug && !isMergedPost(p))
+  .map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    category: catOf(p),
+    nhan: getCategoryBySlug(catOf(p)).label,
+    published_at: p.published_at,
+    image: anhDirectus(p.featured_image, 'width=480&height=270&fit=cover&format=webp&quality=72'),
+    noindex: !p.aeo_id && NOINDEX_SLUGS.has(p.slug),
+  }));
 
-const finalStructuredData: Record<string, unknown>[] = [
-  ...aeoSchemas,
-  ...(!hasAeoSchemaType(['Article', 'BlogPosting', 'NewsArticle']) ? [structuredData[0]] : []),
-  ...(!hasAeoSchemaType(['BreadcrumbList']) ? [structuredData[1]] : []),
-  ...(!hasAeoSchemaType(['FAQPage']) ? [structuredData[2]] : []),
-];
-// Khối "Câu hỏi thường gặp về Trường Việt Anh" chỉ hiện khi schema FAQ chung được phát —
-// chữ hiển thị và chữ trong schema luôn đi cùng nhau. Bài có FAQ riêng thì không lặp khối chung.
-const showGenericFaq = postFaq.length === 0 && !hasAeoSchemaType(['FAQPage']);
-const categoryCrumbLabel = categoryInfo.label;
-const updatedIso = post.date_updated || post.published_at;
+const bai = dungBaiViet({
+  title: post.title,
+  slug: post.slug,
+  excerpt: post.excerpt,
+  content: post.content || '',
+  nguon: isAeoPost ? 'aeo' : 'cms',
+  danhMuc: { slug: categoryInfo.slug, label: categoryInfo.label },
+  ngayDang: post.published_at,
+  ngayCapNhat: post.date_updated || post.published_at,
+  anh,
+  anhChiaSe,
+  seoTitle: pageTitle,
+  seoDesc: pageDesc,
+  aeoSchemas,
+  ungVien,
+  yDinh: intent?.links,
+});
 ---
 
 <BaseLayout
-  title={pageTitle}
-  description={pageDesc}
-  canonical={canonicalUrl}
-  structuredData={finalStructuredData}
-  ogImage={ogImage}
+  title={bai.seo.title}
+  description={bai.seo.description}
+  canonical={bai.seo.canonical}
+  structuredData={bai.schemas}
+  ogImage={bai.seo.ogImage}
+  ogImageWidth={bai.seo.ogImageWidth ?? undefined}
+  ogImageHeight={bai.seo.ogImageHeight ?? undefined}
   ogType="article"
+  articlePublishedTime={bai.seo.published || undefined}
+  articleModifiedTime={bai.seo.modified || undefined}
+  articleSection={bai.seo.section}
+  articleAuthor={bai.seo.author}
   rawSeo={isAeoPost}
   noindex={!post.aeo_id && NOINDEX_SLUGS.has(post.slug)}
 >
-  <div class="cf-layout page-wrapper bp-page">
-    <HeaderBase currentPath={`/blog/${post.slug}`} />
-
-    <div class="reading-progress" aria-hidden="true">
-      <div class="reading-progress__bar" id="readingBar"></div>
-    </div>
-
-    <nav class="blog-breadcrumb" aria-label="Breadcrumb">
-      <div class="bp-wrap">
-        <ol class="blog-breadcrumb__list">
-          <li><a href="/">Trang chủ</a></li>
-          <li><a href="/blog/">Blog</a></li>
-          <li><a href={`/blog/danh-muc/${categorySlug}/`}>{categoryCrumbLabel}</a></li>
-          <li aria-current="page">{post.title}</li>
-        </ol>
-      </div>
-    </nav>
-
-    <article class="blog-article">
-      <div class="bp-wrap bp-grid">
-        <div class="blog-main">
-          <header class="bp-head">
-            <a class="bp-cat" href={`/blog/danh-muc/${categorySlug}/`}>{categoryInfo.label}</a>
-            <h1 class="blog-article__title">{post.title}</h1>
-            <p class="bp-meta">
-              <a class="bp-meta__author notranslate" translate="no" href="https://nguyenmanhduong.com" rel="noopener">Nguyễn Mạnh Dương</a>
-              <span class="bp-meta__sub">
-                {updatedIso && (<>Cập nhật <time datetime={formatISO(updatedIso)}>{formatDate(updatedIso)}</time><span class="bp-meta__dot" aria-hidden="true">·</span></>)}
-                {readMinutes} phút đọc
-              </span>
-            </p>
-          </header>
-
-          {showHero && (
-            <figure class="bp-hero">
-              <img
-                src={featuredSrc('width=1440&height=810&fit=cover&format=webp&quality=82')!}
-                alt={post.title}
-                width="1440" height="810" fetchpriority="high" decoding="async"
-                srcset={featuredIsExternal ? undefined : `${DIRECTUS_URL}/assets/${post.featured_image}?width=720&height=405&fit=cover&format=webp&quality=80 720w, ${DIRECTUS_URL}/assets/${post.featured_image}?width=1440&height=810&fit=cover&format=webp&quality=82 1440w`}
-                sizes="(max-width: 760px) 100vw, 720px"
-              />
-            </figure>
-          )}
-
-          {post.excerpt && <p class="blog-article__excerpt">{post.excerpt}</p>}
-          {intent?.links?.map((l) => (<p class="bp-intent">{l.lead} <a href={l.href}>{l.label}</a></p>))}
-
-          {showToc && (
-            <details class="bp-toc-m">
-              <summary>
-                <span>Mục lục</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-              </summary>
-              <ol class="bp-toc__list">
-                {tocItems.map((h) => (<li><a href={`#${h.id}`}>{h.text}</a></li>))}
-              </ol>
-            </details>
-          )}
-
-          <div class="blog-article__body" id="blogArticleBody" set:html={cleanedContent} />
-
-          <!-- Thẻ mời tham quan giữa bài: JS đặt vào khoảng 40–50% bài -->
-          <template id="midCtaTpl">
-            <aside class="bp-consult" aria-label="Tham quan trường">
-              <p class="bp-consult__text">Đến trường một buổi sáng, ba mẹ sẽ thấy tận mắt lớp học, bữa trưa và cách thầy cô làm việc với con.</p>
-              <div class="bp-actions">
-                <a class="bp-btn bp-btn--primary" href="/dat-lich-tham-quan/" data-cta="blog-inline-tour">Đặt lịch tham quan</a>
-                <a class="bp-btn bp-btn--ghost" href="tel:0916961409" data-cta="blog-inline-phone">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                  0916 961 409
-                </a>
-              </div>
-            </aside>
-          </template>
-
-          <div class="bp-share" aria-label="Chia sẻ bài viết">
-            <a class="bp-share__btn" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(canonicalUrl)}`} target="_blank" rel="noopener" aria-label="Chia sẻ lên Facebook">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
-            </a>
-            <a class="bp-share__btn" href={`https://zalo.me/share?url=${encodeURIComponent(canonicalUrl)}`} target="_blank" rel="noopener" aria-label="Chia sẻ qua Zalo">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-            </a>
-            <button type="button" class="bp-share__btn" id="copyLink" aria-label="Sao chép đường dẫn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            </button>
-          </div>
-
-          <aside class="blog-author">
-            <img class="blog-author__avatar" src="/nguyen-manh-duong-160.webp" alt="Nguyễn Mạnh Dương" width="64" height="64" loading="lazy" decoding="async" />
-            <div>
-              <p class="blog-author__name notranslate" translate="no"><a href="https://nguyenmanhduong.com" rel="noopener">Nguyễn Mạnh Dương</a></p>
-              <p class="blog-author__role">Nhà sáng lập &amp; Chủ tịch Hệ thống Giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.</p>
-            </div>
-          </aside>
-
-          {showGenericFaq && (
-            <section class="blog-faq">
-              <h2 class="blog-faq__title">Câu hỏi thường gặp về Trường Việt Anh</h2>
-              <div class="blog-faq__list">
-                <details class="blog-faq__item">
-                  <summary class="blog-faq__question">Trường Việt Anh dạy chương trình gì?</summary>
-                  <p class="blog-faq__answer">Trường Việt Anh dạy 100% chương trình <a href="https://moet.gov.vn" target="_blank" rel="noopener">Bộ GD&ĐT Việt Nam</a>, bổ trợ bằng học liệu Oxford International cho các môn Toán, Khoa học, ICT và&nbsp;Computing.</p>
-                </details>
-                <details class="blog-faq__item">
-                  <summary class="blog-faq__question">Học sinh tốt nghiệp đạt IELTS bao nhiêu?</summary>
-                  <p class="blog-faq__answer">Bảo hành đầu ra <a href="https://www.ielts.org" target="_blank" rel="noopener">IELTS</a> 6.0+ ghi trong hợp đồng — không đạt trường kèm miễn phí cho đến khi đạt (theo điều kiện trong hợp đồng). Điều kiện gồm đi học đủ, dự đủ các buổi kèm bổ sung và làm hết bài tập giáo viên giao.</p>
-                </details>
-                <details class="blog-faq__item">
-                  <summary class="blog-faq__question">Học phí Trường Việt Anh bao nhiêu?</summary>
-                  <p class="blog-faq__answer">Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng, chưa gồm tiền ăn và phí dịch vụ. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Các cơ sở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. Học phí đã gồm giáo viên bản ngữ, chương trình Oxford và 16 kỹ năng thế kỷ 21 theo <a href="https://www.weforum.org" target="_blank" rel="noopener">WEF</a>.</p>
-                </details>
-                <details class="blog-faq__item">
-                  <summary class="blog-faq__question">Trường có bao nhiêu cơ sở?</summary>
-                  <div class="blog-faq__answer">
-                    <p>Năm học 2026–2027, Trường Việt Anh có <strong>2 cơ sở chính thức</strong> tại TP.HCM, cùng các trường cùng chủ đầu tư và trường do Việt Anh phụ trách vận hành:</p>
-                    <ul>
-                      <li><strong>Cơ sở chính thức (TP.HCM):</strong> Cơ sở Gò Vấp (160/72 Phan Huy Ích), Cơ sở Bình Tân</li>
-                      <li><strong>Cùng chủ đầu tư:</strong> Mầm non Việt Anh (Gò Vấp); Mầm non Nhân Lễ, Mầm non và Tiểu học Thái Sơn (Cần Giuộc, Tây Ninh)</li>
-                      <li><strong>Do Việt Anh phụ trách vận hành:</strong> Mầm non và Tiểu học Mekong Xanh (Rạch Giá, An Giang)</li>
-                    </ul>
-                  </div>
-                </details>
-                <details class="blog-faq__item">
-                  <summary class="blog-faq__question">Làm sao để đăng ký tuyển sinh?</summary>
-                  <p class="blog-faq__answer">Phụ huynh có thể đăng ký tư vấn trên <a href="/tuyen-sinh/">trang tuyển sinh</a>, gọi hotline <a href="tel:0916961409">0916 961 409</a>, hoặc <a href="/dat-lich-tham-quan/">đặt lịch tham quan trường</a>.</p>
-                </details>
-              </div>
-            </section>
-          )}
-
-          <section class="bp-end" aria-labelledby="bpEndTitle">
-            <h2 class="bp-end__title" id="bpEndTitle">Gặp trực tiếp đội tuyển sinh Việt Anh</h2>
-            <p class="bp-end__text">Ba mẹ đi một vòng trường cùng tư vấn viên, hỏi thẳng những điều bài viết chưa trả lời: lộ trình của con, học phí, xe đưa đón.</p>
-            <div class="bp-actions">
-              <a class="bp-btn bp-btn--primary" href="/dat-lich-tham-quan/" data-cta="blog-end-tour">Đặt lịch tham quan</a>
-              <a class="bp-btn bp-btn--ghost" href="tel:0916961409" data-cta="blog-end-phone">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                0916 961 409
-              </a>
-              <a class="bp-btn bp-btn--ghost" href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" data-cta="blog-end-zalo">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                Zalo
-              </a>
-            </div>
-          </section>
-
-          {nextRead && (
-            <a class="bp-next" href={`/blog/${nextRead.slug}/`}>
-              <span class="bp-next__label">Đọc tiếp</span>
-              <span class="bp-next__title">{nextRead.title}</span>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </a>
-          )}
-        </div>
-
-        <aside class="blog-sidebar" aria-label="Mục lục và tư vấn">
-          {showToc && (
-            <nav class="bp-toc" aria-label="Mục lục bài viết">
-              <p class="bp-toc__title">Mục lục</p>
-              <ol class="bp-toc__list" id="bpTocList">
-                {tocItems.map((h) => (<li><a href={`#${h.id}`}>{h.text}</a></li>))}
-              </ol>
-            </nav>
-          )}
-          <div class="bp-side" data-form-bg="light">
-            <p class="bp-side__title">Nhận tư vấn chọn trường cho con</p>
-            <LeadFormTwoStepEmailFirst
-              formId="blog-side-form"
-              funnelCode="blog-sidebar"
-              schoolLevel="lien-cap"
-              title=""
-              description=""
-              socialProof=""
-              submitText="Đăng ký tư vấn"
-              successMessage="Cảm ơn ba mẹ! Đội tuyển sinh sẽ liên hệ trong 24 giờ làm việc."
-            />
-          </div>
-        </aside>
-      </div>
-
-      {relatedPosts.length > 0 && (
-        <section class="blog-related" aria-labelledby="bpRelatedTitle">
-          <div class="bp-wrap">
-            <h2 class="blog-related__title" id="bpRelatedTitle">Bài viết liên quan</h2>
-            <div class="blog-related__grid">
-              {relatedPosts.map((rp) => {
-                const rc = getCategoryBySlug(rp.category || detectCategory(rp.title, rp.excerpt ?? undefined));
-                return (
-                  <a href={`/blog/${rp.slug}/`} class="blog-related__card">
-                    <span class="blog-related__cat">{rc.label}</span>
-                    <h3 class="blog-related__card-title">{rp.title}</h3>
-                    {rp.excerpt && <p class="blog-related__card-excerpt">{rp.excerpt}</p>}
-                    {rp.published_at && (
-                      <time class="blog-related__card-date" datetime={formatISO(rp.published_at)}>{formatDate(rp.published_at)}</time>
-                    )}
-                  </a>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
-    </article>
-
-    <!-- Lời mời tham quan: thẻ nhỏ, không chắn bài. Hiện/ẩn do /js/blog-tour-invite.min.js -->
-    <div class="bp-invite" id="bpInvite" role="dialog" aria-modal="false" aria-labelledby="bpInviteTitle" hidden>
-      <button type="button" class="bp-invite__x" data-invite="close" aria-label="Đóng">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-      <p class="bp-invite__title" id="bpInviteTitle">Mời ba mẹ ghé thăm Trường Việt Anh</p>
-      <p class="bp-invite__text">Một buổi sáng đi xem lớp học, nhà ăn và trò chuyện với thầy cô — trước khi quyết định cho con.</p>
-      <div class="bp-actions">
-        <a class="bp-btn bp-btn--primary" href="/dat-lich-tham-quan/" data-invite="go">Đặt lịch tham quan</a>
-        <button type="button" class="bp-btn bp-btn--text" data-invite="later">Để sau</button>
-      </div>
-    </div>
-
-    <FooterBase />
-  </div>
+  <KhuonBaiViet bai={bai} currentPath={`/blog/${post.slug}`} danhMuc={categoryInfo.slug} />
+  <script src="/js/va-utm.js" is:inline></script>
 </BaseLayout>
-
-<style is:global>
-  /* ===== BLOG POST — bố cục đọc (18/12/2026) =====
-     Nền trắng, viền 1px, cột đọc ~720px, mục lục dính bên phải từ 1100px. */
-  .bp-page{background:#fff}
-  .bp-wrap{max-width:1180px;margin:0 auto;padding:0 1.25rem}
-
-  .blog-breadcrumb{background:#fff;border-bottom:1px solid #eef0f4;padding:.7rem 0}
-  .blog-breadcrumb__list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;font-size:.875rem;color:#6b7280}
-  .blog-breadcrumb__list li{min-width:0}
-  .blog-breadcrumb__list li:not(:last-child)::after{content:'/';margin-left:.35rem;color:#c4c8d2}
-  .blog-breadcrumb__list a{color:#4b5068;text-decoration:none}
-  .blog-breadcrumb__list a:hover{color:#26275D;text-decoration:underline}
-  .blog-breadcrumb__list li[aria-current="page"]{color:#9aa0b0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:28ch}
-
-  .blog-article{padding:2.25rem 0 0}
-  .bp-grid{display:grid;grid-template-columns:minmax(0,720px);justify-content:center;gap:0}
-  .blog-main{min-width:0}
-  @media (min-width:1100px){
-    .bp-grid{grid-template-columns:minmax(0,720px) 320px;justify-content:space-between;column-gap:4rem}
-    .blog-sidebar{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;gap:1.25rem;max-height:calc(100vh - 112px)}
-    .bp-toc-m{display:none}
-  }
-  @media (max-width:1099px){
-    .bp-toc{display:none}
-    .blog-sidebar{margin-top:2.5rem}
-  }
-
-  /* Đầu bài */
-  .bp-head{margin:0 0 1.75rem}
-  .bp-cat{display:inline-block;font-size:.8125rem;font-weight:600;letter-spacing:.02em;color:#26275D;text-decoration:none;border-bottom:2px solid #f9dd0e;padding-bottom:1px;margin-bottom:.9rem}
-  .blog-article__title{font-size:clamp(1.625rem,1.15rem + 1.6vw,2.25rem);line-height:1.25;font-weight:800;letter-spacing:-.015em;color:#1d1e4a;margin:0 0 1rem;text-wrap:balance}
-  .bp-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem 1.25rem;margin:0;font-size:.9rem;color:#6b7280}
-  .bp-meta__dot{margin:0 .45rem;color:#c4c8d2}
-  .bp-meta__author{color:#26275D;font-weight:600;text-decoration:none}
-  .bp-meta__author:hover{text-decoration:underline}
-  .bp-hero{margin:0 0 1.75rem}
-  .bp-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#f3f4f7}
-  .blog-article__excerpt{font-size:1.1875rem;line-height:1.65;color:#3b3f55;margin:0 0 1.5rem}
-  .bp-intent{font-size:1rem;color:#4b5068;margin:0 0 .75rem}
-  .bp-intent a{color:#26275D;font-weight:600}
-
-  /* Mục lục điện thoại: gập sẵn */
-  .bp-toc-m{border:1px solid #e6e8ef;border-radius:8px;margin:0 0 2rem}
-  .bp-toc-m summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 1rem;font-weight:700;color:#26275D;cursor:pointer;list-style:none}
-  .bp-toc-m summary::-webkit-details-marker{display:none}
-  .bp-toc-m svg{transition:transform .2s}
-  .bp-toc-m[open] svg{transform:rotate(180deg)}
-  .bp-toc-m .bp-toc__list{padding:0 1rem .9rem}
-
-  .bp-toc__list{list-style:none;margin:0;padding:0}
-  .bp-toc__list li{margin:0}
-  .bp-toc__list a{display:block;padding:.4rem .6rem;border-radius:6px;color:#4b5068;text-decoration:none;font-size:.9rem;line-height:1.45}
-  .bp-toc__list a:hover{color:#26275D}
-  .bp-toc__list a.is-active{background:#f3f4f8;color:#26275D}
-  .bp-toc{min-height:0;overflow:auto;overscroll-behavior:contain}
-  .bp-toc__title{font-size:.8125rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#9aa0b0;margin:0 0 .6rem}
-
-  /* ===== Thân bài ===== */
-  .blog-article__body{font-size:1.0625rem;line-height:1.75;color:#24263a;overflow-wrap:break-word}
-  @media (min-width:768px){.blog-article__body{font-size:1.125rem}}
-  .blog-article__body > *:first-child{margin-top:0}
-  .blog-article__body p{margin:0 0 1.15em}
-  .blog-article__body h2{font-size:1.5rem;line-height:1.3;font-weight:750;letter-spacing:-.01em;color:#1d1e4a;margin:2.4em 0 .7em;scroll-margin-top:96px}
-  .blog-article__body h3{font-size:1.2rem;line-height:1.4;font-weight:700;color:#1d1e4a;margin:1.9em 0 .5em;scroll-margin-top:96px}
-  .blog-article__body h4{font-size:1.05rem;font-weight:700;color:#1d1e4a;margin:1.5em 0 .4em}
-  @media (min-width:768px){.blog-article__body h2{font-size:1.75rem}.blog-article__body h3{font-size:1.3rem}}
-  .blog-article__body strong,.blog-article__body b{font-weight:700;color:inherit}
-  .blog-article__body a{color:#26275D;text-decoration:underline;text-decoration-color:rgba(38,39,93,.35);text-underline-offset:3px;text-decoration-thickness:1px}
-  .blog-article__body a:hover{text-decoration-color:#26275D}
-  .blog-article__body ul,.blog-article__body ol{margin:0 0 1.2em;padding-left:1.35em}
-  .blog-article__body li{margin:0 0 .4em}
-  .blog-article__body li::marker{color:#8a8fa3}
-  .blog-article__body blockquote,.blog-article__body .brand-quote{margin:1.75em 0;padding:1.1rem 1.25rem;border:1px solid #e6e8ef;border-radius:8px;color:#3b3f55;font-style:normal;background:#fafbfd}
-  .blog-article__body blockquote > *:last-child{margin-bottom:0}
-  .blog-article__body img{max-width:100%;height:auto;border-radius:8px}
-  .blog-article__body figure{margin:1.75em 0}
-  .blog-article__body figure img{display:block;width:100%}
-  .blog-article__body figcaption{font-size:.875rem;line-height:1.5;color:#6b7280;margin-top:.6em;text-align:center}
-  .blog-article__body iframe{width:100%;max-width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:8px;margin:1.5em 0}
-  .blog-article__body audio,.blog-article__body video{display:block;width:100%;margin:1.5em 0;border-radius:8px}
-  .blog-article__body hr{border:0;border-top:1px solid #e6e8ef;margin:2.5em 0}
-
-  /* Bảng: cuộn ngang trên điện thoại */
-  .blog-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;margin:1.75em 0;border:1px solid #e6e8ef;border-radius:8px}
-  .blog-article__body table{width:100%;border-collapse:collapse;margin:0;font-size:.9375rem;line-height:1.55;background:#fff}
-  .blog-article__body th,.blog-article__body td{border-bottom:1px solid #eef0f4;padding:.7rem .9rem;text-align:left;vertical-align:top;color:#24263a}
-  .blog-article__body th{background:#f7f8fb;color:#1d1e4a;font-weight:700}
-  .blog-article__body tr:last-child td{border-bottom:0}
-  @media (max-width:767px){.blog-table-wrap th,.blog-table-wrap td{min-width:9rem}}
-
-  /* Khối trình bày cũ của CMS — đưa về cùng một kiểu nhẹ */
-  .blog-article__body .tldr,
-  .blog-article__body .highlight-box,
-  .blog-article__body .checklist-box,
-  .blog-article__body .cost-card,
-  .blog-article__body .info-card,
-  .blog-article__body .observe-item,
-  .blog-article__body .feature-item{border:1px solid #e6e8ef;border-radius:8px;padding:1.1rem 1.25rem;margin:1.5em 0;background:#fff}
-  .blog-article__body .tldr{background:#fafbfd}
-  .blog-article__body .tldr > *:last-child,.blog-article__body .highlight-box > *:last-child,.blog-article__body .checklist-box > *:last-child{margin-bottom:0}
-  .blog-article__body .tldr-title,.blog-article__body .highlight-title,.blog-article__body .checklist-title{font-weight:700;color:#1d1e4a;margin:0 0 .4em}
-  .blog-article__body .quick-answer{background:#fffbe6;border-radius:8px;padding:.9rem 1.1rem;margin:0 0 1.4em;color:#24263a}
-  .blog-article__body .quick-answer > *:last-child{margin-bottom:0}
-  .blog-article__body .hero-section{margin:0 0 1.5em}
-  .blog-article__body .hero-sub{font-size:1.1em;color:#3b3f55}
-  .blog-article__body .feature-grid,.blog-article__body .info-grid,.blog-article__body .observe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem;margin:1.5em 0}
-  .blog-article__body .feature-grid > *,.blog-article__body .info-grid > *,.blog-article__body .observe-grid > *{margin:0}
-  .blog-article__body .feature-item{display:flex;flex-direction:column;gap:.3rem;font-size:.95em}
-  .blog-article__body .author-quote{display:flex;gap:1rem;align-items:flex-start;margin:1.75em 0;padding:1.1rem 0;border-top:1px solid #e6e8ef;border-bottom:1px solid #e6e8ef}
-  .blog-article__body .author-quote .avatar-q{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:50% 30%;margin:0;flex-shrink:0}
-  .blog-article__body .q-label{font-size:.85rem;font-weight:700;color:#26275D;margin-bottom:.25rem}
-  .blog-article__body .q-text{color:#3b3f55}
-  .blog-article__body .cost-list{list-style:none;padding:0;margin:0}
-  .blog-article__body .cost-list li{display:flex;justify-content:space-between;gap:1rem;padding:.45rem 0;border-bottom:1px solid #eef0f4;margin:0}
-  .blog-article__body .cost-list li:last-child{border-bottom:0;font-weight:700}
-  .blog-article__body .cta-block,.blog-article__body .cta-section,.blog-article__body .cta-box,.blog-article__body .closing-section{border:1px solid #e6e8ef;border-radius:10px;padding:1.4rem 1.5rem;margin:2em 0;background:#fff;color:#24263a;text-align:left}
-  .blog-article__body .cta-block h3,.blog-article__body .cta-section h2,.blog-article__body .cta-section h3{margin-top:0}
-  .blog-article__body .cta-block br{display:none}
-  .blog-article__body a.cta-btn,.blog-article__body a.cta-button{display:inline-flex;align-items:center;min-height:44px;padding:.6rem 1.1rem;border-radius:8px;background:#26275D;color:#fff;text-decoration:none;font-weight:600;font-size:.95rem;margin:.25rem .75rem .25rem 0}
-  .blog-article__body a.cta-btn:hover,.blog-article__body a.cta-button:hover{background:#1d1e4a;color:#fff}
-  .blog-article__body a.cta-phone{display:inline-flex;align-items:center;min-height:44px}
-  .blog-article__body .signature{margin:2.5em 0 0;font-size:.9rem;color:#6b7280}
-  /* Hộp CTA cũ trong bài có nền tối viết thẳng vào style="" */
-  .blog-article__body .blog-cta-inline{margin:2em 0 !important}
-  .blog-article__body .blog-cta-inline__inner{background:#fff !important;color:#24263a !important;border:1px solid #e6e8ef;text-align:left !important;padding:1.2rem 1.4rem !important}
-  .blog-article__body .blog-cta-inline__inner *{color:inherit !important}
-
-  /* FAQ (CMS + FAQ chung): gập lại, viền 1px */
-  .blog-faq{margin:3rem 0 0}
-  .blog-faq__title{font-size:1.375rem;font-weight:750;color:#1d1e4a;margin:0 0 1rem}
-  .blog-faq__item{border-top:1px solid #e6e8ef;margin:0}
-  .blog-faq__item:last-child{border-bottom:1px solid #e6e8ef}
-  .blog-faq__question{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;font-weight:650;color:#1d1e4a;cursor:pointer;list-style:none;font-size:1rem;line-height:1.45}
-  .blog-faq__question::-webkit-details-marker{display:none}
-  .blog-faq__question::after{content:'';flex-shrink:0;width:9px;height:9px;border-right:1.5px solid #6b7280;border-bottom:1.5px solid #6b7280;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
-  .blog-faq__item[open] .blog-faq__question::after{transform:rotate(-135deg) translateY(-3px)}
-  .blog-faq__answer{padding:0 0 1.1rem;margin:0;font-size:1rem;line-height:1.7;color:#3b3f55}
-  .blog-faq__answer p{margin:0 0 .6em}
-  .blog-faq__answer ul{margin:0;padding-left:1.2em}
-  .blog-faq__answer a{color:#26275D}
-  .blog-article__body .blog-faq__item{margin:0}
-  .blog-article__body .blog-faq__question > h3,
-  .blog-article__body .blog-faq__question > h4,
-  .blog-article__body .blog-faq__question > .blog-faq__q-text{margin:0;padding:0;border:0;font-size:1rem;font-weight:650;color:#1d1e4a;line-height:1.45;flex:1}
-  .blog-article__body .blog-faq__answer > *:first-child{margin-top:0}
-  .blog-article__body .blog-faq__answer > *:last-child{margin-bottom:0}
-  .blog-article__body .faq-section,.blog-article__body .faq-list,.blog-article__body .faq-block{margin:1em 0 2em}
-  /* <details> do CMS viết sẵn (vd .faq-list > details.faq-item): cùng kiểu với FAQ của mẫu */
-  .blog-article__body details:not(.blog-faq__item){border:0;border-top:1px solid #e6e8ef;border-radius:0;background:none;box-shadow:none;padding:0;margin:0}
-  .blog-article__body details:not(.blog-faq__item):last-child{border-bottom:1px solid #e6e8ef}
-  .blog-article__body details:not(.blog-faq__item) > summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;color:#1d1e4a;cursor:pointer;list-style:none;font-size:1rem;line-height:1.45}
-  .blog-article__body details:not(.blog-faq__item) > summary::-webkit-details-marker{display:none}
-  .blog-article__body details:not(.blog-faq__item) > summary::after{content:'';flex-shrink:0;width:9px;height:9px;border-right:1.5px solid #6b7280;border-bottom:1.5px solid #6b7280;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
-  .blog-article__body details[open]:not(.blog-faq__item) > summary::after{transform:rotate(-135deg) translateY(-3px)}
-  .blog-article__body details:not(.blog-faq__item) > :not(summary){padding-bottom:.6rem}
-  .blog-article__body details:not(.blog-faq__item) > :not(summary) p{font-size:1rem}
-
-  /* Nút dùng chung */
-  .bp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
-  .bp-btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:.6rem 1.15rem;border-radius:8px;font:inherit;font-size:.95rem;font-weight:600;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s,color .15s}
-  .bp-btn--primary{background:#26275D;color:#fff}
-  .bp-btn--primary:hover{background:#1d1e4a;color:#fff}
-  .bp-btn--ghost{background:#fff;color:#26275D;border-color:#d9dce5}
-  .bp-btn--ghost:hover{border-color:#26275D}
-  .bp-btn--text{background:none;color:#4b5068;padding-left:.5rem;padding-right:.5rem}
-  .bp-btn--text:hover{color:#26275D}
-  .bp-btn:focus-visible,.bp-share__btn:focus-visible,.bp-invite__x:focus-visible{outline:2px solid #26275D;outline-offset:2px}
-  .blog-article__body .bp-btn--primary{color:#fff;text-decoration:none}
-  .blog-article__body .bp-btn--ghost{color:#26275D;text-decoration:none}
-
-  /* Thẻ mời giữa bài */
-  .bp-consult{margin:2.25em 0;padding:1.25rem 1.4rem;border:1px solid #e6e8ef;border-radius:10px;background:#fafbfd}
-  .blog-article__body .bp-consult__text,.bp-consult__text{margin:0 0 .9rem;font-size:1rem;line-height:1.6;color:#24263a}
-
-  /* Chia sẻ + tác giả */
-  .bp-share{display:flex;gap:.5rem;margin:2.5rem 0 0;padding-top:1.5rem;border-top:1px solid #eef0f4}
-  .bp-share__btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid #e1e4eb;background:#fff;color:#4b5068;cursor:pointer;text-decoration:none;transition:border-color .15s,color .15s}
-  .bp-share__btn:hover{border-color:#26275D;color:#26275D}
-  .bp-share__btn.is-done{border-color:#16a34a;color:#16a34a}
-  .blog-author{display:flex;gap:1rem;align-items:flex-start;margin:1.5rem 0 0}
-  .blog-author__avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#f3f4f7}
-  .blog-author__name{margin:0 0 .15rem;font-weight:700;font-size:1rem}
-  .blog-author__name a{color:#1d1e4a;text-decoration:none}
-  .blog-author__name a:hover{text-decoration:underline}
-  .blog-author__role{margin:0;font-size:.9rem;line-height:1.55;color:#6b7280}
-
-  /* Khối cuối bài */
-  .bp-end{margin:3rem 0 0;padding:1.75rem;border:1px solid #e6e8ef;border-radius:10px}
-  .bp-end__title{margin:0 0 .4rem;font-size:1.3rem;font-weight:750;color:#1d1e4a;line-height:1.35}
-  .bp-end__text{margin:0 0 1.1rem;color:#4b5068;line-height:1.6}
-
-  .bp-next{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.2rem 1rem;margin:1.25rem 0 0;padding:1.1rem 1.25rem;border:1px solid #e6e8ef;border-radius:10px;text-decoration:none;color:#1d1e4a;transition:border-color .15s}
-  .bp-next:hover{border-color:#26275D}
-  .bp-next__label{grid-column:1;font-size:.8125rem;color:#6b7280}
-  .bp-next__title{grid-column:1;font-weight:700;line-height:1.4}
-  .bp-next svg{grid-column:2;grid-row:1 / span 2;color:#26275D}
-
-  /* Thẻ tư vấn bên cạnh (giữ khung form 2 bước) */
-  .bp-side{border:1px solid #e6e8ef;border-radius:10px;padding:1.25rem;background:#fff;flex-shrink:0}
-  .bp-side__title{margin:0 0 .75rem;font-weight:700;font-size:1.05rem;line-height:1.35;color:#1d1e4a}
-  .bp-side .lead-form{max-width:none;margin:0}
-
-  /* Bài liên quan */
-  .blog-related{margin:4rem 0 0;padding:3rem 0 3.5rem;border-top:1px solid #eef0f4;background:#fafbfd}
-  .blog-related__title{font-size:1.375rem;font-weight:750;color:#1d1e4a;margin:0 0 1.25rem}
-  .blog-related__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
-  .blog-related__card{display:flex;flex-direction:column;gap:.45rem;padding:1.15rem 1.2rem;border:1px solid #e6e8ef;border-radius:10px;background:#fff;text-decoration:none;color:inherit;transition:border-color .15s}
-  .blog-related__card:hover{border-color:#26275D}
-  .blog-related__cat{font-size:.78rem;font-weight:600;color:#6b7280}
-  .blog-related__card-title{margin:0;font-size:1.02rem;line-height:1.4;font-weight:700;color:#1d1e4a;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  .blog-related__card-excerpt{margin:0;font-size:.9rem;line-height:1.55;color:#4b5068;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .blog-related__card-date{margin-top:auto;padding-top:.3rem;font-size:.8rem;color:#9aa0b0}
-  @media (max-width:900px){.blog-related__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:600px){.blog-related__grid{grid-template-columns:1fr}.blog-related__card:nth-child(n+5){display:none}}
-
-  /* Thanh tiến độ đọc */
-  .reading-progress{position:fixed;top:0;left:0;right:0;z-index:9999;height:2px;pointer-events:none}
-  .reading-progress__bar{height:100%;width:0;background:#26275D}
-
-  /* Lời mời tham quan */
-  .bp-invite{position:fixed;z-index:10001;right:5.25rem;bottom:1.5rem;width:min(340px,calc(100vw - 2rem));padding:1.15rem 1.25rem 1rem;background:#fff;border:1px solid #e1e4eb;border-radius:12px;box-shadow:0 12px 32px rgba(29,30,74,.12);opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease}
-  .bp-invite--in{opacity:1;transform:none}
-  .bp-invite[hidden]{display:none}
-  .bp-invite__x{position:absolute;top:.5rem;right:.5rem;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;color:#6b7280;border-radius:50%;cursor:pointer}
-  .bp-invite__x:hover{color:#1d1e4a;background:#f3f4f7}
-  .bp-invite__title{margin:0 2rem .35rem 0;font-weight:700;color:#1d1e4a;line-height:1.35}
-  .bp-invite__text{margin:0 0 .9rem;font-size:.92rem;line-height:1.55;color:#4b5068}
-  @media (max-width:768px){
-    .bp-invite{left:.5rem;right:.5rem;width:auto;bottom:calc(4.75rem + env(safe-area-inset-bottom,0px));border-radius:14px}
-    .bp-invite-open .zalo-float,.bp-invite-open .back-to-top{visibility:hidden}
-  }
-  @media (prefers-reduced-motion:reduce){.bp-invite{transition:none;transform:none}.bp-toc-m svg,.blog-faq__question::after{transition:none}}
-
-  @media (max-width:767px){
-    .blog-article{padding-top:1.5rem}
-    .bp-wrap{padding:0 1rem}
-    .bp-end{padding:1.25rem}
-    .bp-end .bp-btn--primary,.bp-consult .bp-btn--primary{flex:1 1 100%}
-    .blog-breadcrumb__list li[aria-current="page"]{display:none}
-    .blog-breadcrumb__list li:nth-last-child(2)::after{content:none}
-  }
-
-  @media print{
-    .reading-progress,.bp-share,.blog-sidebar,.blog-related,.bp-end,.bp-next,.bp-invite,.bp-consult,.bp-toc-m{display:none !important}
-    .bp-grid{display:block}
-  }
-</style>
-
-<script src="/js/va-utm.js" is:inline></script>
-<script src="/js/blog-tour-invite.min.js?v=1" is:inline defer></script>
-<script>
-// @ts-nocheck
-  const dl = (o) => { try { (window.dataLayer = window.dataLayer || []).push(o); } catch (e) {} };
-
-  // Thanh tiến độ đọc
-  const bar = document.getElementById('readingBar');
-  const articleBody = document.querySelector('.blog-article__body');
-  if (bar && articleBody) {
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const r = articleBody.getBoundingClientRect();
-        const total = r.height - window.innerHeight * 0.5;
-        const pct = Math.max(0, Math.min(1, -r.top / (total || 1)));
-        bar.style.width = (pct * 100).toFixed(1) + '%';
-        ticking = false;
-      });
-    }, { passive: true });
-  }
-
-  // Sao chép đường dẫn
-  const copyBtn = document.getElementById('copyLink');
-  if (copyBtn) {
-    copyBtn.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(location.href.split('#')[0]); } catch (e) { return; }
-      copyBtn.classList.add('is-done');
-      setTimeout(() => copyBtn.classList.remove('is-done'), 2000);
-    });
-  }
-
-  // Đánh dấu mục đang đọc trong mục lục bên cạnh
-  const tocLinks = Array.from(document.querySelectorAll('#bpTocList a'));
-  if (tocLinks.length && 'IntersectionObserver' in window) {
-    const byId = new Map(tocLinks.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const a = byId.get(en.target.id);
-        if (!a) return;
-        tocLinks.forEach((x) => x.classList.toggle('is-active', x === a));
-      });
-    }, { rootMargin: '-90px 0px -70% 0px' });
-    byId.forEach((_, id) => { const h = document.getElementById(id); if (h) io.observe(h); });
-  }
-
-  // Bấm nút trong bài → dataLayer
-  document.addEventListener('click', (e) => {
-    const a = e.target.closest && e.target.closest('[data-cta]');
-    if (a) dl({ event: 'cta_click', cta_text: (a.textContent || '').trim().slice(0, 50), cta_id: a.getAttribute('data-cta'), page: 'blog_post' });
-  });
-
-  // ===== Gập mục "Câu hỏi thường gặp" nằm trong nội dung bài =====
-  // Nội dung từ CMS có 4 kiểu FAQ khác nhau (h3 phẳng / bọc .faq-block /
-  // .faq-list đã dùng <details open> / .faq-section dùng .q + .a). Chuẩn hoá
-  // hết về <details class="blog-faq__item">. Chữ đã nằm sẵn trong HTML, JS chỉ đổi khung.
-  // CHẠY TRƯỚC đoạn chèn thẻ mời bên dưới: nếu chạy sau, thẻ có thể nằm giữa một
-  // cặp hỏi–đáp rồi bị nuốt vào phần trả lời.
-  if (articleBody) {
-    const FAQ_RE = /câu hỏi thường gặp|(^|\s)faq(\s|:|$)|hỏi\s*[-–&]?\s*đáp/i;
-    const isCta = (el) => el.classList && el.classList.contains('bp-consult');
-
-    const makeDetails = (questionNode, answerNodes) => {
-      const det = document.createElement('details');
-      det.className = 'blog-faq__item';
-      const sum = document.createElement('summary');
-      sum.className = 'blog-faq__question';
-      const ans = document.createElement('div');
-      ans.className = 'blog-faq__answer';
-      answerNodes.forEach((n) => ans.appendChild(n));
-      sum.appendChild(questionNode);
-      det.appendChild(sum);
-      det.appendChild(ans);
-      return det;
-    };
-
-    Array.from(articleBody.querySelectorAll('h2, h3')).filter((h) => FAQ_RE.test(h.textContent)).forEach((head) => {
-      const lvl = +head.tagName[1];
-      const blocks = [];
-      let n = head.nextElementSibling;
-      while (n && !(/^H[1-6]$/.test(n.tagName) && +n.tagName[1] <= lvl)) { blocks.push(n); n = n.nextElementSibling; }
-      if (!blocks.length) return;
-
-      const isFaqHost = (el) => {
-        if (!el || el.tagName !== 'DIV') return false;
-        return Array.from(el.children).some((k) =>
-          k.tagName === 'DETAILS'
-          || /^H[3-6]$/.test(k.tagName)
-          || (k.querySelector && k.querySelector(':scope > .q') && k.querySelector(':scope > .a')));
-      };
-      // Kiểu nhiều <div class="faq-item"> liền nhau, mỗi div bọc một cặp h3 + p
-      const wrapped = blocks.filter((el) => el.tagName === 'DIV' && el.firstElementChild && /^H[3-6]$/.test(el.firstElementChild.tagName) && el.children.length > 1);
-      if (wrapped.length >= 2) {
-        wrapped.forEach((el) => {
-          const q = el.firstElementChild;
-          el.replaceWith(makeDetails(q, Array.from(el.children).slice(1)));
-        });
-        return;
-      }
-
-      const host = blocks.find(isFaqHost) || null;
-      const scope = host ? Array.from(host.children) : blocks;
-      const parent = host || head.parentNode;
-
-      const opened = scope.filter((el) => el.tagName === 'DETAILS');
-      if (opened.length) { opened.forEach((el) => el.removeAttribute('open')); return; }
-
-      const qaItems = scope.filter((el) => el.querySelector && el.querySelector(':scope > .q') && el.querySelector(':scope > .a'));
-      if (qaItems.length) {
-        qaItems.forEach((el) => {
-          const q = el.querySelector(':scope > .q');
-          const a = el.querySelector(':scope > .a');
-          q.classList.add('blog-faq__q-text');
-          el.replaceWith(makeDetails(q, [a]));
-        });
-        return;
-      }
-
-      scope.filter((el) => /^H[3-6]$/.test(el.tagName)).forEach((qh) => {
-        const answer = [];
-        let m = qh.nextElementSibling;
-        while (m && !/^H[1-6]$/.test(m.tagName) && !isCta(m)) { const next = m.nextElementSibling; answer.push(m); m = next; }
-        if (!answer.length) return;
-        const mark = document.createComment('faq');
-        parent.insertBefore(mark, qh);
-        parent.replaceChild(makeDetails(qh, answer), mark);
-      });
-    });
-  }
-
-  // Thẻ mời tham quan: một thẻ duy nhất ở khoảng 45% bài, trước một H2 hoặc đoạn văn.
-  if (articleBody) {
-    const ANCHOR_SEL = ':scope > p, :scope > h2, :scope > section';
-    let contentRoot = articleBody;
-    let anchors = Array.from(contentRoot.querySelectorAll(ANCHOR_SEL));
-    if (anchors.length < 3) {
-      let bestN = anchors.length;
-      articleBody.querySelectorAll('article, main, div, section').forEach((el) => {
-        const n = el.querySelectorAll(ANCHOR_SEL).length;
-        if (n > bestN) { bestN = n; contentRoot = el; }
-      });
-      anchors = Array.from(contentRoot.querySelectorAll(ANCHOR_SEL));
-    }
-    const tpl = document.getElementById('midCtaTpl');
-    if (tpl && anchors.length >= 4) {
-      const start = Math.floor(anchors.length * 0.42);
-      // Ưu tiên chèn ngay trước một H2 gần mốc 42–60% để không cắt ngang một ý
-      const h2 = anchors.slice(start, Math.ceil(anchors.length * 0.6)).find((el) => el.tagName === 'H2');
-      const target = h2 || anchors[start];
-      if (target) target.parentNode.insertBefore(tpl.content.cloneNode(true), target);
-    }
-  }
-
-  // Ảnh trong bài: tải lười
-  document.querySelectorAll('.blog-article__body img').forEach((img) => {
-    if (!img.hasAttribute('loading')) img.setAttribute('loading', 'lazy');
-  });
-
-  // Bảng: bọc khung cuộn ngang
-  document.querySelectorAll('.blog-article__body table').forEach((table) => {
-    if (!table.parentElement?.classList.contains('blog-table-wrap')) {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'blog-table-wrap';
-      table.parentNode?.insertBefore(wrapper, table);
-      wrapper.appendChild(table);
-    }
-  });
-
-  // Hộp nền tối viết thẳng trong style="" của CMS: ép chữ trắng cho đọc được.
-  (function applyAutoContrast() {
-    if (!articleBody) return;
-    articleBody.querySelectorAll('[style*="background"]').forEach(function (el) {
-      const bg = window.getComputedStyle(el).backgroundColor;
-      if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') return;
-      const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-      if (!m) return;
-      const lum = (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]) / 255;
-      if (lum < 0.45) {
-        el.style.setProperty('color', '#ffffff', 'important');
-        el.querySelectorAll('p, span, li, h1, h2, h3, h4, strong, em, b, a').forEach(function (child) {
-          child.style.setProperty('color', '#ffffff', 'important');
-        });
-      }
-    });
-  })();
-
-  // Số điện thoại mẫu "0909.xxx.xxx" còn sót trong CMS: chỉ sửa text node + href,
-  // KHÔNG gán lại innerHTML (làm mất listener của các phần tử trong bài).
-  if (articleBody) {
-    const walker = document.createTreeWalker(articleBody, NodeFilter.SHOW_TEXT);
-    const texts = [];
-    while (walker.nextNode()) texts.push(walker.currentNode);
-    texts.forEach((node) => {
-      if (node.nodeValue.indexOf('0909') === -1) return;
-      node.nodeValue = node.nodeValue.replace(/0909\.?xxx\.?xxx/g, '0916 961 409');
-    });
-    articleBody.querySelectorAll('a[href^="tel:0909"]').forEach((a) => a.setAttribute('href', 'tel:0916961409'));
-  }
-</script>

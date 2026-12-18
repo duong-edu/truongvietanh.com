@@ -131,6 +131,30 @@ describe('sitemap-prune', () => {
       expect(count).toBe(1);
       const manifest = JSON.parse(fs.readFileSync(path.join(tmp, 'aeo-static-posts.json'), 'utf8'));
       expect(manifest[0].title).toBe('"Cửa sổ vàng" học ngôn ngữ đóng lúc nào? Hai mốc tuổi');
+      expect(manifest[0].category).toBeUndefined();
+      expect(manifest[0].noindex).toBeUndefined();
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('danh sách bài tĩnh ghi thêm chuyên mục, ảnh đại diện thật và cờ noindex (khuôn bài chung)', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'va-manifest-'));
+    try {
+      const viet = (slug: string, html: string) => {
+        fs.mkdirSync(path.join(tmp, 'blog', slug), { recursive: true });
+        fs.writeFileSync(path.join(tmp, 'blog', slug, 'index.html'), html);
+      };
+      viet('co-anh', '<html><head><meta name="robots" content="index, follow"><meta property="og:image" content="https://cms.example/assets/0b7c6f0e-1111-2222-3333-444455556666?width=1200&amp;height=630"></head><body><article class="bv-main" data-bv-cat="tuyen-sinh"><h1 class="bv-title">Bài có ảnh</h1></article></body></html>');
+      viet('an', '<html><head><meta name="robots" content="noindex, nofollow"><meta property="og:image" content="https://media.truongvietanh.com/images/extra-giao-vien-va-hoc-sinh-2.webp"></head><body><h1>Bài ẩn</h1></body></html>');
+      writeStaticBlogManifest(tmp);
+      const ds = JSON.parse(fs.readFileSync(path.join(tmp, 'aeo-static-posts.json'), 'utf8'));
+      const coAnh = ds.find((x: { slug: string }) => x.slug === 'co-anh');
+      expect(coAnh).toMatchObject({ category: 'tuyen-sinh', image: 'https://cms.example/assets/0b7c6f0e-1111-2222-3333-444455556666?width=1200&height=630' });
+      expect(coAnh.noindex).toBeUndefined();
+      const an = ds.find((x: { slug: string }) => x.slug === 'an');
+      expect(an).toMatchObject({ noindex: true });
+      expect(an.image).toBeUndefined();
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

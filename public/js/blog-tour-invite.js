@@ -1,9 +1,10 @@
 /* Lời mời tham quan trường trên trang bài blog (18/12/2026).
- * Không phải popup chắn màn hình: thẻ nhỏ góc phải (máy tính) / tấm dưới đáy, nằm trên thanh gọi (điện thoại).
+ * Không phải popup chắn màn hình: thẻ navy nhỏ góc phải (máy tính) / tấm dưới đáy, nằm trên thanh gọi (điện thoại).
  * Hiện khi đọc quá nửa bài HOẶC sau 40 giây; tối đa 1 lần / 7 ngày; không hiện nếu đã gửi form,
- * và chờ bảng cookie (.ck) đóng xong. Đóng bằng × / "Để sau" / Esc. Markup nằm sẵn trong HTML (#bpInvite). */
+ * và chờ bảng cookie (.ck) đóng xong. Đóng bằng × / "Để sau" / Esc. Markup nằm sẵn trong HTML (#bvInvite,
+ * dựng ở src/lib/bai-viet/khuon-bai.mjs → veLoiMoi). Sửa file này xong phải dựng lại .min.js và tăng ?v=. */
 (function () {
-  var el = document.getElementById('bpInvite');
+  var el = document.getElementById('bvInvite');
   if (!el) return;
   var KEY = 'va_tour_invite', WEEK = 7 * 864e5, shown = false, armed = false;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -29,19 +30,22 @@
   function show() {
     if (shown || blocked()) return;
     if (cookieOpen()) { setTimeout(show, 2000); return; }
+    // Đang gõ vào form (form tư vấn bên cạnh bài) thì chờ, không chen ngang
+    var ae = document.activeElement;
+    if (ae && ae.closest && ae.closest('form')) { setTimeout(show, 4000); return; }
     shown = true;
     el.hidden = false;
-    document.documentElement.classList.add('bp-invite-open');
-    requestAnimationFrame(function () { el.classList.add('bp-invite--in'); });
+    document.documentElement.classList.add('bv-invite-open');
+    requestAnimationFrame(function () { el.classList.add('bv-invite--in'); });
     ls(KEY, String(Date.now()));
     dl({ event: 'tour_invite', action: 'show' });
     document.addEventListener('keydown', onKey);
   }
   function hide(action) {
     var hadFocus = el.contains(document.activeElement);
-    el.classList.remove('bp-invite--in');
+    el.classList.remove('bv-invite--in');
     el.hidden = true;
-    document.documentElement.classList.remove('bp-invite-open');
+    document.documentElement.classList.remove('bv-invite-open');
     document.removeEventListener('keydown', onKey);
     if (hadFocus) { var h = document.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
     dl({ event: 'tour_invite', action: action });
@@ -59,7 +63,10 @@
   function arm() {
     if (armed) return;
     armed = true;
-    var body = document.querySelector('.blog-article__body');
+    // Ảnh nhỏ của thẻ chỉ tải khi đã chắc sẽ có lúc mời (không tải cho người đã gửi form / vừa thấy lời mời)
+    var img = el.querySelector('img[data-src]');
+    if (img) { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); }
+    var body = document.querySelector('.bv-body') || document.querySelector('.blog-article__body');
     setTimeout(show, 40000);
     if (!body) return;
     function onScroll() {
