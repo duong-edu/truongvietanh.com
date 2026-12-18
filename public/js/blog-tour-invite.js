@@ -9,7 +9,10 @@
   var KEY = 'va_tour_invite', WEEK = 7 * 864e5, shown = false, armed = false, nen = null;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function dl(o) { try { (window.dataLayer = window.dataLayer || []).push(o); } catch (e) {} }
+  // Xem thử: thêm ?xem-loi-moi vào địa chỉ để bỏ qua giới hạn 7 ngày / đã gửi form.
+  var XEM_THU = /[?&]xem-loi-moi/.test(location.search);
   function blocked() {
+    if (XEM_THU) return false;
     if (ls('va_form_submitted')) return true;
     var last = +ls(KEY) || 0;
     return Date.now() - last < WEEK;
