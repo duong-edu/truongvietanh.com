@@ -442,8 +442,7 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
   /* Menu thu gọn khi cuộn xuống */
   .main-header{ transition: box-shadow .2s ease; }
   .main-header .nav-grid{ transition: min-height .2s ease; }
-  html.hb-gon .main-header{ box-shadow:0 6px 20px rgba(15,23,42,.08); padding-top:2px !important; padding-bottom:2px !important; }
-  html.hb-gon .main-header .nav-grid{ min-height:44px; }
+  /* Không đổi chiều cao menu khi cuộn: menu nằm trong dòng chảy trang, đổi cao làm trang giật lên xuống (18/12/2026). */
   @media (max-width: 768px){ .top-bar-inner{ flex-wrap:nowrap !important; gap:.6rem; } .tb-cta{ height:30px; line-height:30px; padding:0 10px; } .tb-phone__chu{ display:none; } .tb-phone{ width:30px; height:30px; justify-content:center; border-radius:6px; background:rgba(38,39,93,.08); } }
 .hb-phai{ display:flex; align-items:center; gap:1rem; min-width:0; }.hb-phai .right-nav{ flex:1 1 auto; }.hb-tools{ display:flex; align-items:center; gap:.5rem; margin-left:auto; flex:none; }.hb-tool{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border:0; border-radius:50%; background:transparent; color:#26275D; cursor:pointer; }.hb-tool:hover{ background:#f1f5f9; }.hb-tools [data-va-lang]{ display:inline-flex; min-width:72px; min-height:32px; }@media (max-width:1024px){ .hb-phai{ justify-content:flex-end; } }
 </style>
