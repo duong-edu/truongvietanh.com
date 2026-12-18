@@ -29,7 +29,7 @@ const tin = [
     </div>
     <div class="tv-phai">
       <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="tv-icon tv-icon--zalo" aria-label="Nhắn Zalo OA Trường Việt Anh" data-track="topbar-zalo">
-        <span aria-hidden="true">Zalo</span>
+        <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#0068ff"/><path d="M18 11h12c6.1 0 11 4.6 11 10.3s-4.9 10.3-11 10.3H21.5l-6.8 4.6c-.6.4-1.3-.1-1.1-.8l1.4-4.6C11.1 29.1 7 25.5 7 21.3 7 15.6 11.9 11 18 11Z" fill="#fff"/><text x="24" y="25.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#0068ff">Zalo</text></svg>
       </a>
       <a href="https://m.me/truongvietanhhcm" target="_blank" rel="noopener" class="tv-icon tv-icon--mess" aria-label="Nhắn Messenger Trường Việt Anh" data-track="topbar-messenger">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.14.26.35.27.57l.05 1.78a.8.8 0 0 0 1.13.71l1.99-.88a.8.8 0 0 1 .54-.04c.91.25 1.88.39 2.88.39 5.64 0 10-4.13 10-9.7S17.64 2 12 2Zm6 7.46-2.94 4.66a1.5 1.5 0 0 1-2.17.4l-2.34-1.75a.6.6 0 0 0-.72 0l-3.16 2.4c-.42.32-.97-.18-.69-.63l2.94-4.66a1.5 1.5 0 0 1 2.17-.4l2.34 1.75a.6.6 0 0 0 .72 0l3.16-2.4c.42-.32.97.18.69.63Z"/></svg>
@@ -45,6 +45,13 @@ const tin = [
   .tv-hotline{ display:inline-flex; align-items:center; gap:8px; flex:none; color:#26275D; text-decoration:none; }
   .tv-hotline__nut{ display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:#26275D; color:#f9dd0e; }
   .tv-hotline__so{ font-size:17px; font-weight:800; letter-spacing:.01em; white-space:nowrap; }
+  /* Gợi chú ý nhẹ: vòng sóng lan ra quanh nút gọi + chuông lắc nhẹ, nghỉ giữa các nhịp. Không nháy màu. */
+  .tv-hotline__nut{ position:relative; }
+  .tv-hotline__nut::after{ content:""; position:absolute; inset:0; border-radius:50%; border:2px solid #26275D; opacity:0; animation:tv-song 2.8s ease-out infinite; }
+  .tv-hotline__nut svg{ animation:tv-lac 2.8s ease-in-out infinite; transform-origin:50% 50%; }
+  @keyframes tv-song{ 0%{ transform:scale(1); opacity:.55; } 70%,100%{ transform:scale(1.7); opacity:0; } }
+  @keyframes tv-lac{ 0%,60%,100%{ transform:rotate(0); } 64%{ transform:rotate(-14deg); } 68%{ transform:rotate(12deg); } 72%{ transform:rotate(-10deg); } 76%{ transform:rotate(6deg); } 80%{ transform:rotate(0); } }
+  @media (prefers-reduced-motion: reduce){ .tv-hotline__nut::after, .tv-hotline__nut svg{ animation:none; } }
   .tv-hotline:hover .tv-hotline__so{ text-decoration:underline; text-underline-offset:3px; }
   .tv-tin{ flex:1 1 auto; min-width:0; overflow:hidden; -webkit-mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent); mask-image:linear-gradient(90deg,transparent,#000 20px,#000 calc(100% - 20px),transparent); }
   .tv-tin__chay{ display:flex; width:max-content; animation:tv-chay 45s linear infinite; }
@@ -58,7 +65,7 @@ const tin = [
   .tv-phai{ display:flex; align-items:center; gap:8px; flex:none; }
   .tv-icon{ display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; color:#fff; text-decoration:none; transition:transform .15s; }
   .tv-icon:hover{ transform:translateY(-1px); }
-  .tv-icon--zalo{ width:auto; padding:0 10px; border-radius:15px; background:#0068ff; font:700 12.5px/1 Inter,system-ui,sans-serif !important; letter-spacing:0; }
+  .tv-icon--zalo{ background:none; padding:0; }
   .tv-icon--mess{ background:#0084ff; }
   .tv-cta{ display:inline-block; height:32px; line-height:32px; padding:0 14px; margin-left:4px; border-radius:6px; background:#26275D; color:#fff; font-weight:600; text-decoration:none; white-space:nowrap; transition:background .15s; }
   .tv-cta:hover{ background:#1a1b45; color:#fff; }

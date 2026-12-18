@@ -17,7 +17,8 @@ type Props = {
   provincePlaceholder?: string;
   mode?: 'email' | 'tuoi';       // 'tuoi' = bước 1 chọn tuổi con, bước 2 họ tên + SĐT + email (giống /school-ready)
   // Đảo thứ tự: bước 1 hỏi HỌ TÊN + SĐT (bắt buộc), bước 2 hỏi EMAIL (không bắt buộc).
-  // Mặc định false = giữ nguyên hành vi cũ (email trước) cho mọi trang khác.
+  // 18/12/2026 chủ trường: MẶC ĐỊNH hỏi họ tên + SĐT trước, email sau và không bắt buộc
+  // (nhiều phụ huynh ở tỉnh không dùng email). Truyền phoneFirst={false} nếu thật sự cần email trước.
   // Không dùng chung với mode='tuoi'.
   phoneFirst?: boolean;
   // Trang bán nhiều cấp (vd /noi-tru: cấp 2 + cấp 3) thì KHÔNG đoán được khối quan tâm.
@@ -41,10 +42,11 @@ const {
   provinceLabel = 'Tỉnh/Thành phố',
   provincePlaceholder = 'VD: Cà Mau, Kiên Giang, Đà Nẵng...',
   mode = 'email',
-  phoneFirst = false,
+  phoneFirst: phoneFirstProp,
   levelChoice = false,
 } = Astro.props;
 const isTuoi = mode === 'tuoi';
+const phoneFirst = phoneFirstProp ?? !isTuoi;
 const tuoiOptions = ['12 – 23 tháng', '2 tuổi', '3 tuổi', '4 tuổi', '5 tuổi'];
 
 // Khối lớp cho bước 2 khi levelChoice. value PHẢI là key của KHOI_QUAN_TAM_MAP trong

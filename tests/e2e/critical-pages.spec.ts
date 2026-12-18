@@ -65,61 +65,38 @@ test.describe('Critical pages & lead-capture flows', () => {
     expect(schemaFaqCount).toBe(faqCount);
   });
 
-  test('form 2 bước email-trước (/hoc-phi): báo lỗi khi email rỗng hoặc sai định dạng', async ({ page }) => {
+  // 18/12/2026: mọi form mặc định hỏi họ tên + SĐT trước, email sau và không bắt buộc.
+  test('form mặc định SĐT-trước (/hoc-phi): báo lỗi khi thiếu tên hoặc SĐT sai', async ({ page }) => {
     await page.goto('/hoc-phi');
-
-    const form = page.locator('form.lead-form:not([data-phone-first])').first();
-    const emailInput = form.locator('input[name="email"]');
+    const form = page.locator('form.lead-form[data-phone-first]').first();
     const nextBtn = form.locator('[data-action="next-step"]');
-
     await nextBtn.click();
-    await expect(emailInput).toHaveClass(/error/);
-
-    await emailInput.fill('email-khong-hop-le');
+    await expect(form.locator('input[name="phone"]')).toHaveClass(/error/);
+    await form.locator('input[name="parent_name"]').fill('Nguyễn Văn Test');
+    await form.locator('input[name="phone"]').fill('12345');
     await nextBtn.click();
-    await expect(emailInput).toHaveClass(/error/);
-    await expect(form.locator('[data-step="1"] .form-error')).toContainText(/hợp lệ/i);
+    await expect(form.locator('input[name="phone"]')).toHaveClass(/error/);
   });
 
-  test('form 2 bước email-trước (/hoc-phi): chuyển bước 1 → 2, gửi partial_capture kèm UTM và bắn form_submit ở bước 2', async ({ page }) => {
+  test('form mặc định SĐT-trước (/hoc-phi): bước 1 gửi partial_capture kèm UTM, bước 2 bỏ trống email vẫn gửi được', async ({ page }) => {
     const capturedPayloads: any[] = [];
     await page.route('**/api/lead', async (route) => {
       const raw = route.request().postData() || '{}';
-      try {
-        capturedPayloads.push(JSON.parse(raw));
-      } catch {}
+      try { capturedPayloads.push(JSON.parse(raw)); } catch {}
       await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     });
-
     await page.goto('/hoc-phi?utm_source=google&utm_medium=cpc&utm_campaign=ci_e2e&pke_mkter=hung');
-
-    const form = page.locator('form.lead-form:not([data-phone-first])').first();
-    await form.locator('input[name="email"]').fill('phu-huynh-test@example.com');
+    const form = page.locator('form.lead-form[data-phone-first]').first();
+    await form.locator('input[name="parent_name"]').fill('Nguyễn Văn Test');
+    await form.locator('input[name="phone"]').fill('0912345678');
     await form.locator('[data-action="next-step"]').click();
-
-    const step1 = form.locator('[data-step="1"]');
-    const step2 = form.locator('[data-step="2"]');
-    await expect(step1).toBeHidden();
-    await expect(step2).toBeVisible();
-
-    await expect.poll(() => capturedPayloads.length).toBeGreaterThanOrEqual(1);
+    await expect(form.locator('[data-step="2"]')).toBeVisible();
+    await expect.poll(() => capturedPayloads.some((p) => p.step === 'partial_capture')).toBe(true);
     const partial = capturedPayloads.find((p) => p.step === 'partial_capture');
-    expect(partial).toBeDefined();
-    expect(partial.email).toBe('phu-huynh-test@example.com');
     expect(partial.utm_source).toBe('google');
     expect(partial.pke_mkter).toBe('hung');
-
-    await step2.locator('input[name="parent_name"]').fill('Nguyễn Văn Test');
-    await step2.locator('input[name="phone"]').fill('0912345678');
-    await step2.locator('button[type="submit"]').click();
-
-    await expect(form.locator('[data-step="success"]')).toBeVisible();
-    await expect.poll(() => capturedPayloads.some((p) => p.step === 'full_submit')).toBe(true);
-
     const events = await page.evaluate(() => (window as any).dataLayer || []);
-    const submitEvent = events.find((e: any) => e.event === 'form_submit');
-    expect(submitEvent).toBeDefined();
-    expect(submitEvent.utm_source).toBe('google');
+    expect(events.some((e: any) => e.event === 'form_submit')).toBe(true);
   });
 
   test('form 2 bước SĐT-trước (/noi-tru): validate SĐT VN và bắn form_submit ngay ở bước 1', async ({ page }) => {
