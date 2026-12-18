@@ -1,0 +1,82 @@
+---
+// Nút tư vấn nổi góc trái (18/12/2026, thay nút "Chat Zalo OA"): ảnh tư vấn viên + huy hiệu Zalo.
+// Bấm mở thẻ nhỏ: nhắn Zalo OA, gọi hotline, hoặc để lại họ tên + SĐT (form chung của site, SĐT trước).
+// Ảnh là ảnh minh hoạ: không gắn tên người.
+import LeadFormTwoStepEmailFirst from './LeadFormTwoStepEmailFirst.astro';
+const { zaloUrl } = Astro.props as { zaloUrl: string };
+---
+<div class="zalo-float tvn" data-tvn>
+  <div class="tvn__the" id="tvnThe" role="dialog" aria-labelledby="tvnTieuDe" hidden>
+    <button type="button" class="tvn__x" data-tvn-dong aria-label="Đóng">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="tvn__dau">
+      <img src="/images/tu-van-vien.webp" alt="" width="48" height="48" loading="lazy" decoding="async">
+      <div><p class="tvn__tieu-de" id="tvnTieuDe">Tư vấn tuyển sinh</p><p class="tvn__phu">Trường Việt Anh</p></div>
+    </div>
+    <div class="tvn__nut-hang">
+      <a class="tvn__zalo" href={zaloUrl} target="_blank" rel="noopener" data-track="tvn-zalo">
+        <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path d="M18 11h12c6.1 0 11 4.6 11 10.3s-4.9 10.3-11 10.3H21.5l-6.8 4.6c-.6.4-1.3-.1-1.1-.8l1.4-4.6C11.1 29.1 7 25.5 7 21.3 7 15.6 11.9 11 18 11Z" fill="#fff"/><text x="24" y="25.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#0068ff">Zalo</text></svg>
+        Nhắn Zalo ngay
+      </a>
+      <a class="tvn__goi" href="tel:0916961409" data-track="tvn-goi">Gọi 0916 961 409</a>
+    </div>
+    <p class="tvn__chia">hoặc để lại số, trường gọi lại</p>
+    <LeadFormTwoStepEmailFirst formId="tu-van-noi" funnelCode="tu-van-noi" title="" socialProof="" submitText="Gửi" nextText="Gọi lại cho tôi" />
+  </div>
+  <button type="button" class="tvn__mo" aria-expanded="false" aria-controls="tvnThe" data-track="tvn-mo">
+    <span class="tvn__anh">
+      <img src="/images/tu-van-vien.webp" alt="" width="60" height="60" decoding="async">
+      <span class="tvn__huy-hieu" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#0068ff"/><path d="M18 13h12c5.5 0 10 4.2 10 9.3s-4.5 9.3-10 9.3h-7.8l-6 4c-.5.4-1.2-.1-1-.7l1.2-4C12.6 29 9 25.9 9 22.3 9 17.2 12.5 13 18 13Z" fill="#fff"/></svg></span>
+    </span>
+    <span class="tvn__nhan"><span>Tư vấn tuyển sinh</span><strong>Nhắn Zalo</strong></span>
+  </button>
+</div>
+<script is:inline>
+(function(){var w=document.querySelector('[data-tvn]');if(!w)return;var the=w.querySelector('#tvnThe'),mo=w.querySelector('.tvn__mo');
+function dl(o){try{(window.dataLayer=window.dataLayer||[]).push(o)}catch(e){}}
+function dat(on){the.hidden=!on;mo.setAttribute('aria-expanded',on?'true':'false');w.classList.toggle('tvn--mo',on);if(on){dl({event:'tvn_open'});var z=the.querySelector('.tvn__zalo');z&&z.focus({preventScroll:true})}}
+mo.addEventListener('click',function(){dat(the.hidden)});
+w.querySelector('[data-tvn-dong]').addEventListener('click',function(){dat(false);mo.focus()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!the.hidden){dat(false);mo.focus()}});
+document.addEventListener('click',function(e){if(!the.hidden&&!w.contains(e.target))dat(false)});
+})();
+</script>
+<style is:global>
+  .zalo-float.tvn{ background:none; padding:0; box-shadow:none; animation:none; border-radius:0; display:block; bottom:2rem; left:1.5rem; }
+  .zalo-float.tvn:hover{ transform:none; box-shadow:none; }
+  .tvn__mo{ display:flex; align-items:center; gap:.6rem; padding:0; border:0; background:none; cursor:pointer; font:inherit; text-align:left; }
+  .tvn__anh{ position:relative; flex:none; width:60px; height:60px; border-radius:50%; border:3px solid #fff; box-shadow:0 6px 20px rgba(15,16,48,.25); background:#e8eaf3; }
+  .tvn__anh img{ width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
+  .tvn__anh::after{ content:""; position:absolute; inset:-3px; border-radius:50%; border:2px solid #0068ff; opacity:0; animation:tvn-song 3s ease-out infinite; }
+  @keyframes tvn-song{ 0%{ transform:scale(1); opacity:.6; } 70%,100%{ transform:scale(1.35); opacity:0; } }
+  .tvn__huy-hieu{ position:absolute; right:-4px; bottom:-4px; width:24px; height:24px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; }
+  .tvn__nhan{ display:flex; flex-direction:column; background:#fff; border-radius:12px; padding:.45rem .8rem; box-shadow:0 6px 20px rgba(15,16,48,.16); line-height:1.25; }
+  .tvn__nhan span{ font-size:.78rem; color:#64748b; }
+  .tvn__nhan strong{ font-size:.95rem; color:#0068ff; }
+  .tvn--mo .tvn__nhan{ display:none; }
+  .tvn__the{ position:absolute; left:0; bottom:76px; width:min(340px,calc(100vw - 1.5rem)); max-height:calc(100vh - 140px); overflow:auto; background:#fff; border-radius:16px; box-shadow:0 18px 44px rgba(15,16,48,.28); padding:1rem 1rem .75rem; }
+  .tvn__the[hidden]{ display:none; }
+  .tvn__x{ position:absolute; top:.4rem; right:.4rem; width:36px; height:36px; border:0; border-radius:50%; background:none; color:#64748b; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .tvn__x:hover{ background:#f1f5f9; color:#0f172a; }
+  .tvn__dau{ display:flex; align-items:center; gap:.7rem; margin:0 2rem .9rem 0; }
+  .tvn__dau img{ width:48px; height:48px; border-radius:50%; object-fit:cover; }
+  .tvn__tieu-de{ margin:0; font-weight:800; color:#26275D; font-size:1rem; }
+  .tvn__phu{ margin:0; font-size:.82rem; color:#64748b; }
+  .tvn__nut-hang{ display:grid; gap:.5rem; }
+  .tvn__zalo,.tvn__goi{ display:flex; align-items:center; justify-content:center; gap:.5rem; min-height:46px; border-radius:10px; font-weight:800; text-decoration:none; font-size:.98rem; }
+  .tvn__zalo{ background:#0068ff; color:#fff !important; }
+  .tvn__zalo:hover{ background:#0057d6; }
+  .tvn__goi{ border:1.5px solid #26275D; color:#26275D !important; }
+  .tvn__goi:hover{ background:#f5f6fb; }
+  .tvn__chia{ margin:.9rem 0 .25rem; text-align:center; font-size:.85rem; color:#64748b; }
+  .tvn__the .form-progress{ display:none; }
+  .tvn__the .lead-form{ margin:0; padding:0; box-shadow:none; border:0; background:none; }
+  @media (max-width:768px){
+    .zalo-float.tvn{ bottom:5.5rem; left:.75rem; padding:0; border-radius:0; }
+    .tvn__anh{ width:54px; height:54px; }
+    .tvn__nhan{ display:none; }
+    .tvn__the{ bottom:68px; }
+  }
+  @media (prefers-reduced-motion: reduce){ .tvn__anh::after{ animation:none; } }
+</style>
