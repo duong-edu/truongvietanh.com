@@ -109,12 +109,10 @@ describe('dungBaiViet', () => {
     expect(b.mainHtml.match(/<details class="bv-faq__item"/g)).toHaveLength(2);
     expect(b.mainHtml).not.toContain('bv-faq-chung');
   });
-  it('bài không có hỏi đáp → hỏi đáp chung, chữ schema trùng chữ hiển thị (kể cả &nbsp;)', () => {
+  it('bài không có hỏi đáp → hiện hỏi đáp chung nhưng KHÔNG đánh dấu FAQPage (khối này lặp trên nhiều bài)', () => {
     const b = dung({ content: THAN.slice(0, THAN.indexOf('<h2>Câu hỏi thường gặp</h2>')) });
-    const faq = b.schemas.find((n: { '@type': string }) => n['@type'] === 'FAQPage');
-    expect(faq.mainEntity).toHaveLength(FAQ_CHUNG.length);
+    expect(b.schemas.find((n: { '@type': string }) => n['@type'] === 'FAQPage')).toBeUndefined();
     expect(b.mainHtml.match(/<details class="bv-faq__item"/g)).toHaveLength(FAQ_CHUNG.length);
-    expect(faq.mainEntity[0].acceptedAnswer.text).toContain('ICT và\u00a0Computing.');
   });
   it('BlogPosting đủ trường; tác giả là người thật; một BreadcrumbList 4 bậc', () => {
     const b = dung();
@@ -141,10 +139,12 @@ describe('dungBaiViet', () => {
     for (const s of b.than.xemThem) expect(b.relatedHtml).not.toContain(`href="/blog/${s}/"`);
     expect(b.relatedHtml).not.toContain('bai-an');
   });
-  it('ảnh đại diện có chú thích khi thân bài không tự có ảnh đầu bài', () => {
-    const b = dung({ anh: { url: 'https://media.truongvietanh.com/a.webp', width: 1200, height: 630 } });
-    expect(b.mainHtml).toMatch(/<figure class="bv-hero"><img src="https:\/\/media\.truongvietanh\.com\/a\.webp"[^>]*fetchpriority="high"[^>]*><figcaption>/);
-    expect(b.seo.ogImageWidth).toBe(1200);
+  it('ảnh đại diện: có chú thích thật thì hiện, không có thì không tự bịa', () => {
+    const khong = dung({ anh: { url: 'https://media.truongvietanh.com/a.webp', width: 1200, height: 630 } });
+    expect(khong.mainHtml).toMatch(/<figure class="bv-hero"><img src="https:\/\/media\.truongvietanh\.com\/a\.webp"[^>]*fetchpriority="high"[^>]*><\/figure>/);
+    expect(khong.seo.ogImageWidth).toBe(1200);
+    const co = dung({ anh: { url: 'https://media.truongvietanh.com/a.webp', width: 1200, height: 630, chuThich: 'Học sinh lớp 6 trong giờ STEM' } });
+    expect(co.mainHtml).toContain('<figcaption>Học sinh lớp 6 trong giờ STEM</figcaption>');
   });
 });
 

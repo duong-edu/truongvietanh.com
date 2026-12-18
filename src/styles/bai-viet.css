@@ -46,7 +46,7 @@
 
 /* Hộp trả lời nhanh: chủ thể nổi bật đầu tiên */
 .bv-tra-loi{margin:0 0 1.75rem;padding:1.1rem 1.3rem 1.2rem;background:var(--bv-vang-nhat);border:1px solid #f1e3a1;border-radius:14px;color:var(--bv-navy)}
-.bv-tra-loi__nhan{margin:0 0 .4rem;font-size:.78rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--bv-navy)}
+.bv-tra-loi__nhan{margin:0 0 .4rem;font-size:.9375rem;font-weight:800;color:var(--bv-navy)}
 .bv-tra-loi__noi-dung{margin:0;font-size:1.0625rem;line-height:1.7;font-weight:500;color:var(--bv-navy)}
 .bv-tra-loi__noi-dung > :first-child{margin-top:0}
 .bv-tra-loi__noi-dung > :last-child{margin-bottom:0}
@@ -128,7 +128,7 @@
 .bv-page .bv-toc-m .bv-toc__ds{padding:0 1.1rem 1rem 2.5rem;margin:0}
 @media (min-width:1100px){.bv-toc-m{display:none}}
 .bv-toc{position:relative;flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:1rem 1rem .8rem;background:var(--bv-navy-nhat);border-radius:14px}
-.bv-toc__tieu-de{margin:0 0 .45rem;font-size:.78rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--bv-navy)}
+.bv-toc__tieu-de{margin:0 0 .45rem;font-size:.9375rem;font-weight:800;color:var(--bv-navy)}
 .bv-page .bv-toc__ds{margin:0;padding:0 0 0 1.4rem;list-style:decimal}
 .bv-page .bv-toc__ds li{margin:0;padding:0}
 .bv-page .bv-toc__ds li::marker{color:var(--bv-navy);font-weight:700;font-size:.85em}

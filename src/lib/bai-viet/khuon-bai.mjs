@@ -301,8 +301,9 @@ export function dungBaiViet(p) {
   let hero = '';
   if (than.hienAnhDaiDien && p.anh?.url) {
     const a = p.anh;
-    const chuThich = a.chuThich || `Ảnh minh hoạ: ${title}`;
-    hero = `<figure class="bv-hero"><img src="${escapeHtml(a.url)}"${a.srcset ? ` srcset="${escapeHtml(a.srcset)}" sizes="${escapeHtml(a.sizes || '(max-width: 760px) 100vw, 720px')}"` : ''} alt="${escapeHtml(a.alt || title)}" width="${a.width || 1200}" height="${a.height || 630}" fetchpriority="high" decoding="async"><figcaption>${escapeHtml(chuThich)}</figcaption></figure>`;
+    // Không tự bịa chú thích: chỉ hiện khi bài có chú thích thật.
+    const chuThich = (a.chuThich || '').trim();
+    hero = `<figure class="bv-hero"><img src="${escapeHtml(a.url)}"${a.srcset ? ` srcset="${escapeHtml(a.srcset)}" sizes="${escapeHtml(a.sizes || '(max-width: 760px) 100vw, 720px')}"` : ''} alt="${escapeHtml(a.alt || title)}" width="${a.width || 1200}" height="${a.height || 630}" fetchpriority="high" decoding="async">${chuThich ? `<figcaption>${escapeHtml(chuThich)}</figcaption>` : ''}</figure>`;
   }
 
   const yDinh = (p.yDinh || []).map((l) => `<p class="bv-xem-them bv-xem-them--dau">${escapeHtml(l.lead)} <a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a></p>`).join('');
@@ -371,7 +372,8 @@ export function dungBaiViet(p) {
     ...(p.tuKhoa && p.tuKhoa.length ? { keywords: p.tuKhoa.join(', ') } : {}),
     speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.bv-title', '.bv-tra-loi'] },
   };
-  const hoiDap = hienFaqChung ? FAQ_CHUNG : than.faq;
+  // FAQPage chỉ cho hỏi đáp riêng của bài. Khối hỏi đáp chung của trường lặp trên nhiều bài nên không đánh dấu.
+  const hoiDap = than.faq;
   const cuaKhuon = [baiViet, nutBreadcrumbList(duong)];
   if (hoiDap.length) {
     cuaKhuon.push({

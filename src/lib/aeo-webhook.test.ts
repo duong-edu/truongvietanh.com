@@ -436,12 +436,12 @@ describe('handleAeoWebhook — chế độ R2-native (Phương án B, không c�
     expect(html).toContain('width="1200"');
     expect(html).toContain('height="630"');
     // Tách từng phần tử schema thành thẻ ld+json riêng, KHÔNG chèn trùng BlogPosting vì AEO đã có Article.
-    // FAQPage rỗng của AEO bị bỏ; bài không có hỏi đáp nên khuôn hiện hỏi đáp chung + FAQPage khớp với nó.
+    // FAQPage rỗng của AEO bị bỏ; bài không có hỏi đáp nên khuôn hiện hỏi đáp chung nhưng không đánh dấu FAQPage.
     const ldBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
-    expect(ldBlocks.map((b) => b['@type'])).toEqual(['Article', 'BreadcrumbList', 'FAQPage']);
+    expect(ldBlocks.map((b) => b['@type'])).toEqual(['Article', 'BreadcrumbList']);
     expect(ldBlocks[0].author['@type']).toBe('Person');
     expect(ldBlocks[0].image.width).toBe(1200);
-    expect(ldBlocks[2].mainEntity.length).toBe((html.match(/<details class="bv-faq__item"/g) || []).length);
+    expect(html).toContain('<details class="bv-faq__item"'); // khối hỏi đáp chung vẫn hiện cho người đọc
 
     // Kiểm sitemap-0.xml có URL bài mới kèm lastmod
     const baseSitemap = new Response('<?xml version="1.0"?><urlset><url><loc>https://truongvietanh.com/</loc><lastmod>2026-12-07</lastmod></url></urlset>', { status: 200 });
