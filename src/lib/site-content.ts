@@ -132,7 +132,7 @@ export const mainNavLeft = [
   { label: 'Đánh giá', href: '/danh-gia-cua-phu-huynh' },
   {
     label: 'Chương trình',
-    href: '/cap-hoc',
+    href: '/chuong-trinh/',
     children: [
       { label: 'Mầm non', href: '/mam-non' },
       { label: 'School Ready', href: '/school-ready' },
