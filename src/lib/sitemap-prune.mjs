@@ -423,7 +423,20 @@ export function writeStaticBlogManifest(distDir) {
           .trim();
       const title = normalizeBlogTitle(rawTitle, entry.name);
       const publishedAt = extractHtmlContentDate(html) || null;
-      items.push({ slug: entry.name, title, published_at: publishedAt });
+      // Thêm cho bài AEO chọn "Xem thêm"/"Bài viết liên quan" (khuôn bài chung, 18/12/2026):
+      // chuyên mục (data-bv-cat do khuôn ghi), ảnh đại diện (bỏ ảnh mặc định), cờ noindex.
+      const category = html.match(/\bdata-bv-cat="([a-z0-9-]+)"/i)?.[1] || null;
+      const og = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i)?.[1] || '';
+      const image = og && !/extra-giao-vien-va-hoc-sinh-2\.webp/i.test(og) ? og.replace(/&amp;/g, '&') : null;
+      const noindex = /<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html);
+      items.push({
+        slug: entry.name,
+        title,
+        published_at: publishedAt,
+        ...(category ? { category } : {}),
+        ...(image ? { image } : {}),
+        ...(noindex ? { noindex: true } : {}),
+      });
     }
   }
   items.sort((a, b) => String(b.published_at || '').localeCompare(String(a.published_at || '')));

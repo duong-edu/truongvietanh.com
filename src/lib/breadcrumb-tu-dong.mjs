@@ -1,5 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { chuanTen, veBreadcrumb, schemaBreadcrumb, CSS_VA_BC } from './va-bc.mjs';
+
+// Phần vẽ + CSS nằm ở va-bc.mjs (JS thuần) để worker vẽ được breadcrumb cho bài AEO lúc chạy.
+export { chuanTen, veBreadcrumb, schemaBreadcrumb };
 
 /**
  * Thanh breadcrumb chung cho mọi trang chưa tự có (18/12/2026: 80 trang tuyển sinh, cơ sở, quảng cáo
@@ -7,8 +11,6 @@ import path from 'node:path';
  * Trang đã có breadcrumb riêng (hơn 15 kiểu khác nhau, có cái nằm trong ảnh bìa) thì lấy lại các mục
  * của nó, gỡ nó đi và vẽ bằng thanh chung, để cả site một kiểu (18/12/2026).
  */
-const ORIGIN = 'https://truongvietanh.com';
-
 export const TEN_DOAN = {
   'tuyen-sinh': 'Tuyển sinh',
   'mam-non': 'Mầm non',
@@ -37,21 +39,6 @@ export const TEN_DOAN = {
   'hoc-phi': 'Học phí',
 };
 
-// Tên riêng giữ chữ hoa khi đưa tên trang về kiểu viết thường như câu.
-const TEN_RIENG = ['Trường Việt Anh', 'Việt Anh', 'Gò Vấp', 'Bình Tân', 'Cần Giuộc', 'Nhân Lễ', 'Thái Sơn', 'Long Hậu', 'Rạch Giá', 'Tân Phú', 'TP.HCM', 'TPHCM', 'Lion Camp', 'Oxford', 'Cambridge', 'Singapore', 'Montessori', 'Birmingham', 'Phan Huy Ích', 'Việt Nam', 'tiếng Anh', 'IELTS', 'STEAM'];
-
-/** "Tham Quan Mầm Non Việt Anh" → "Tham quan mầm non Việt Anh"; tên đã viết kiểu câu thì để nguyên. */
-export function chuanTen(ten) {
-  const tu = ten.split(/\s+/);
-  const hoa = tu.filter((w) => /^\p{Lu}\p{Ll}/u.test(w)).length;
-  if (tu.length < 2 || hoa / tu.length < 0.6) return ten;
-  let out = tu.map((w, i) => (i === 0 || !/^\p{Lu}\p{Ll}+[\p{P}]*$/u.test(w) ? w : w.toLowerCase())).join(' ');
-  for (const r of TEN_RIENG)
-    out = out.replace(new RegExp(r.replace(/[.]/g, '\\.'), 'giu'), (m, i) => (i === 0 ? m[0] + r.slice(1) : r));
-  return out;
-}
-
-const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const decode = (s) =>
   String(s)
     .replace(/<[^>]+>/g, ' ')
@@ -128,42 +115,6 @@ export function dungDuong(pathname, html, docTrang) {
   return out;
 }
 
-const CSS =
-  '<style>.va-bc{background:#fff;border-bottom:1px solid #eef1f5}' +
-  '.va-bc ol{max-width:1200px;margin:0 auto;padding:11px 1rem;list-style:none;display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;font:500 13.5px/1.4 Inter,system-ui,sans-serif;color:#64748b}' +
-  '.va-bc li{white-space:nowrap!important;margin:0;padding:0;font-size:inherit;line-height:inherit;display:flex;align-items:center;gap:8px;flex-shrink:0;min-width:0}' +
-  '.va-bc li:last-child{flex-shrink:1}' +
-  '.va-bc li+li::before{content:"";flex:none;width:5px;height:5px;border-right:1.5px solid #cbd5e1;border-top:1.5px solid #cbd5e1;transform:rotate(45deg);margin-right:3px}' +
-  '.va-bc a,.va-bc span{font:inherit;letter-spacing:0}.va-bc [aria-current]{font-weight:600}' +
-  '.va-bc a{color:#64748b;text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:4px 0;transition:color .15s}' +
-  '.va-bc a:hover{color:#26275D;text-decoration:underline;text-underline-offset:3px}' +
-  '.va-bc svg{width:14px;height:14px;flex:none}' +
-  '.va-bc [aria-current]{display:block;color:#26275D;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}' +
-  '@media(max-width:640px){.va-bc ol{padding:9px 1rem;font-size:13px}.va-bc li:not(:first-child):not(:last-child) a{max-width:34vw;overflow:hidden;text-overflow:ellipsis;display:block}.va-bc .va-bc-home{display:none}}</style>';
-const NHA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>';
-
-export function veBreadcrumb(duong) {
-  duong = duong.map((d) => ({ ...d, name: chuanTen(d.name) }));
-  const li = duong
-    .map((d, i) =>
-      i === duong.length - 1
-        ? `<li><span aria-current="page">${escHtml(d.name)}</span></li>`
-        : i === 0
-          ? `<li><a href="${d.href}">${NHA}<span class="va-bc-home">${escHtml(d.name)}</span></a></li>`
-          : `<li><a href="${d.href}">${escHtml(d.name)}</a></li>`)
-    .join('');
-  return `${CSS}<nav class="va-bc" aria-label="Breadcrumb"><ol>${li}</ol></nav>`;
-}
-
-export function schemaBreadcrumb(duong) {
-  duong = duong.map((d) => ({ ...d, name: chuanTen(d.name) }));
-  return `<script type="application/ld+json">${JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: duong.map((d, i) => ({ '@type': 'ListItem', position: i + 1, name: d.name, item: ORIGIN + d.href })),
-  }).replace(/</g, '\\u003c')}</script>`;
-}
-
 /** Chèn ngay dưới header của web (</header> đầu tiên), không có thì đầu <main>, rồi đầu <body>. */
 export function chenBreadcrumb(html, duong) {
   const bar = veBreadcrumb(duong);
@@ -200,7 +151,8 @@ export function breadcrumbTuDong(distDir) {
         const cu = coBreadcrumb(html) ? layBreadcrumbCu(html) : null;
         if (coBreadcrumb(html) && !cu) { boQua.push(pathname); continue; }
         if (cu) {
-          goc = html.slice(0, cu.start) + html.slice(cu.end);
+          // Trang tự vẽ sẵn thanh này (khuôn bài blog) thì bỏ luôn khối CSS đi kèm, khỏi lặp hai lần.
+          goc = (html.slice(0, cu.start) + html.slice(cu.end)).split(CSS_VA_BC).join('');
           if (cu.items.length >= 2) {
             const laHome = (h) => /^(https?:\/\/[^/]+)?\/?$/.test(h || 'x');
             duong = cu.items.map((d) => ({ name: d.name, href: d.href || pathname }));

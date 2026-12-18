@@ -28,8 +28,10 @@ html body :where(*) {
   font-weight: 400 !important;
 }
 
-/* Bậc 1: tiêu đề mục phụ và chỗ nhấn trong câu — đậm vừa */
-html body :where(h3, h3 *, h4, h4 *, strong, b, th) {
+/* Bậc 1: tiêu đề mục phụ và chỗ nhấn trong câu — đậm vừa.
+   Bài blog: chữ có link đậm vừa để cùng với màu xanh nhận ra ngay chỗ bấm được (src/styles/bai-viet.css). */
+html body :where(h3, h3 *, h4, h4 *, strong, b, th,
+  .bv-body a:not(.bv-nut), .bv-tra-loi a, .bv-faq__a a, .bv-xem-them a) {
   font-weight: 500 !important;
 }
 
@@ -40,7 +42,7 @@ html body :where(
   .wp-hero__btn--primary, .wp-hero__btn--primary *,
   .smb-btn--book, .desk-book,
   .squeeze-mobile-cta__btn, .mobile-sticky-cta__register,
-  .bp-btn--primary
+  .bv-nut--vang, .bi-btn--primary, .bi-feature__doc
 ) {
   font-weight: 600 !important;
 }

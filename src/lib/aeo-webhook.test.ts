@@ -338,8 +338,9 @@ describe('handleAeoWebhook — chế độ R2-native (Phương án B, không c�
     const staticManifest = customStaticManifest || [
       { slug: 'bai-cu-directus', title: 'Bài cũ Directus', published_at: '2026-04-01' },
     ];
+    // Khuôn tối giản cùng chỗ trống với dist/aeo-blog-shell/index.html (src/pages/aeo-blog-shell.astro)
     const shellHtml =
-      '<!doctype html><html lang="vi"><head><title>__AEO_SEO_TITLE__</title><meta name="description" content="__AEO_SEO_DESC__"><link rel="canonical" href="__AEO_CANONICAL__"><meta name="robots" content="noindex, nofollow"><meta property="og:image" content="__AEO_OG_IMAGE__"></head><body><!--__AEO_SCHEMAS__--><!--__AEO_CAT_LINK__--><!--__AEO_HERO_IMG__--><h1>__AEO_H1__</h1><!--__AEO_META_DATES__--><!--__AEO_CAT_BADGE__--><!--__AEO_BODY__--></body></html>';
+      '<!doctype html><html lang="vi"><head><title>__AEO_SEO_TITLE__</title><meta name="description" content="__AEO_SEO_DESC__"><link rel="canonical" href="__AEO_CANONICAL__"><meta name="robots" content="noindex, nofollow"><meta property="og:url" content="__AEO_CANONICAL__"><meta property="og:image" content="__AEO_OG_IMAGE__"><meta property="og:image:width" content="__AEO_OG_W__"><meta property="og:image:height" content="__AEO_OG_H__"><meta property="article:published_time" content="__AEO_PUB__"><meta property="article:modified_time" content="__AEO_MOD__"><meta property="article:section" content="__AEO_SECTION__"><meta property="article:author" content="__AEO_AUTHOR__"></head><body><!--__AEO_BREADCRUMB__--><div class="bv-grid"><article class="bv-main"><!--__AEO_MAIN__--></article><!--__AEO_RELATED__--><aside class="bv-side"><!--__AEO_TOC__--></aside></div></body></html>';
 
     const env = {
       AEO_WEBHOOK_SECRET: secret,
@@ -426,13 +427,21 @@ describe('handleAeoWebhook — chế độ R2-native (Phương án B, không c�
     expect(html).toContain('<title>Meta Title Chính Xác Của AEO</title>');
     expect(html).toContain('content="Meta Description Chính Xác Của AEO Không Bị Viết Lại."');
     expect(html).toContain('<meta name="robots" content="index, follow" />');
-    expect(html).toContain('<h1>H1 Chuẩn Từ AEO</h1>');
+    expect(html).toContain('<h1 class="bv-title">H1 Chuẩn Từ AEO</h1>');
+    expect(html).not.toContain('__AEO_');
+    expect(html).toContain('<nav class="va-bc" aria-label="Breadcrumb">');
+    expect(html).toContain('<link rel="canonical" href="https://truongvietanh.com/blog/bai-test-r2-aeo/">');
+    expect(html).toContain('<meta property="article:section" content="Tuyển sinh">');
     expect(html).toContain('https://truongvietanh.com/media/aeo/');
     expect(html).toContain('width="1200"');
     expect(html).toContain('height="630"');
-    // Tách từng phần tử schema thành thẻ ld+json riêng, KHÔNG chèn trùng BlogPosting vì AEO đã có Article
+    // Tách từng phần tử schema thành thẻ ld+json riêng, KHÔNG chèn trùng BlogPosting vì AEO đã có Article.
+    // FAQPage rỗng của AEO bị bỏ; bài không có hỏi đáp nên khuôn hiện hỏi đáp chung + FAQPage khớp với nó.
     const ldBlocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
-    expect(ldBlocks.map((b) => b['@type'])).toEqual(['Article', 'FAQPage', 'BreadcrumbList']);
+    expect(ldBlocks.map((b) => b['@type'])).toEqual(['Article', 'BreadcrumbList', 'FAQPage']);
+    expect(ldBlocks[0].author['@type']).toBe('Person');
+    expect(ldBlocks[0].image.width).toBe(1200);
+    expect(ldBlocks[2].mainEntity.length).toBe((html.match(/<details class="bv-faq__item"/g) || []).length);
 
     // Kiểm sitemap-0.xml có URL bài mới kèm lastmod
     const baseSitemap = new Response('<?xml version="1.0"?><urlset><url><loc>https://truongvietanh.com/</loc><lastmod>2026-12-07</lastmod></url></urlset>', { status: 200 });
@@ -443,7 +452,8 @@ describe('handleAeoWebhook — chế độ R2-native (Phương án B, không c�
 
     // Kiểm /blog/ chèn thẻ bài AEO mới
     const blogHtml = await (await injectAeoCardsIntoBlogIndex(new Response('<div class="bi-grid" id="biGrid"></div>', { status: 200 }), env)).text();
-    expect(blogHtml).toContain('href="/blog/bai-test-r2-aeo"');
+    expect(blogHtml).toContain('href="/blog/bai-test-r2-aeo/"');
+    expect(blogHtml).toContain('<span class="bi-card__cat">Tuyển sinh</span>');
 
     // Kiểm article.list trả cả bài AEO (id='r2-101') và bài cũ tĩnh (id=null), không trùng
     const listResp = await handleAeoWebhook(await signedRequest({ event: 'article.list' }, secret, now), env, null, { fetchImpl, nowSec: now });

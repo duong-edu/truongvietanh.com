@@ -22,6 +22,8 @@
  *   chỉ cho phép iframe YouTube nhúng.
  */
 
+import { dungBaiViet, dienKhuon, theSchema, ngayVN, CHO, ANH_MAC_DINH } from './bai-viet/khuon-bai.mjs';
+
 const SITE_ORIGIN = 'https://truongvietanh.com';
 const AEO_MEDIA_HOST = 'aeo.vietanh.org';
 const AEO_MEDIA_PREFIX = '/api/media/';
@@ -33,26 +35,25 @@ const IMAGE_MAP_PREFIX = 'aeo/map/';
 const ARTICLE_BY_ID_PREFIX = 'aeo/articles/by-id/';
 const ARTICLE_BY_SLUG_PREFIX = 'aeo/articles/by-slug/';
 const ARTICLE_INDEX_KEY = 'aeo/articles/index.json';
-const DEFAULT_OG_IMAGE = 'https://media.truongvietanh.com/images/extra-giao-vien-va-hoc-sinh-2.webp';
 
 const CATEGORY_META = new Map([
-  ['giao-duc', { label: 'Giáo dục', icon: '📚' }],
-  ['tuyen-sinh', { label: 'Tuyển sinh', icon: '📝' }],
-  ['phu-huynh', { label: 'Phụ huynh', icon: '👨‍👩‍👧' }],
-  ['hoc-sinh', { label: 'Học sinh', icon: '🎒' }],
-  ['tin-tuc', { label: 'Tin tức', icon: '📰' }],
-  ['hoat-dong', { label: 'Hoạt động', icon: '🏫' }],
-  ['kinh-nghiem', { label: 'Kinh nghiệm', icon: '💡' }],
-  ['hoc-bong', { label: 'Học bổng', icon: '🏆' }],
-  ['tieng-anh', { label: 'Tiếng Anh', icon: '🌍' }],
-  ['mam-non', { label: 'Mầm non', icon: '🌱' }],
-  ['tieu-hoc', { label: 'Tiểu học', icon: '✏️' }],
-  ['thcs', { label: 'THCS', icon: '📐' }],
-  ['thpt', { label: 'THPT', icon: '🎓' }],
-  ['ky-nang-song', { label: 'Kỹ năng sống', icon: '⭐' }],
-  ['chuyen-cap', { label: 'Chuyển cấp', icon: '🎒' }],
-  ['hoc-thuat', { label: 'Học thuật', icon: '📖' }],
-  ['du-hoc', { label: 'Du học', icon: '✈️' }],
+  ['giao-duc', { label: 'Giáo dục' }],
+  ['tuyen-sinh', { label: 'Tuyển sinh' }],
+  ['phu-huynh', { label: 'Phụ huynh' }],
+  ['hoc-sinh', { label: 'Học sinh' }],
+  ['tin-tuc', { label: 'Tin tức' }],
+  ['hoat-dong', { label: 'Hoạt động' }],
+  ['kinh-nghiem', { label: 'Kinh nghiệm' }],
+  ['hoc-bong', { label: 'Học bổng' }],
+  ['tieng-anh', { label: 'Tiếng Anh' }],
+  ['mam-non', { label: 'Mầm non' }],
+  ['tieu-hoc', { label: 'Tiểu học' }],
+  ['thcs', { label: 'THCS' }],
+  ['thpt', { label: 'THPT' }],
+  ['ky-nang-song', { label: 'Kỹ năng sống' }],
+  ['chuyen-cap', { label: 'Chuyển cấp' }],
+  ['hoc-thuat', { label: 'Học thuật' }],
+  ['du-hoc', { label: 'Du học' }],
 ]);
 
 const ALLOWED_IMAGE_MIME = new Map([
@@ -825,112 +826,98 @@ export async function checkAeoGoneResponse(pathname, env) {
 // RENDER BÀI VIẾT AEO CHUẨN SEO + GHÉP SITEMAP & TRANG /blog/
 // =====================================================================
 
-function formatViDate(dateStr) {
-  if (!dateStr) return '';
-  try {
-    return new Date(dateStr).toLocaleDateString('vi-VN', { year: 'numeric', month: 'long', day: 'numeric' });
-  } catch {
-    return '';
-  }
+/** Nhãn chuyên mục (không emoji): mã lạ thì về "Tin tức". */
+function danhMucCua(article) {
+  const slug = article.category || detectBlogCategory(article.title, article.excerpt || '');
+  return CATEGORY_META.has(slug) ? { slug, label: CATEGORY_META.get(slug).label } : { slug: 'tin-tuc', label: 'Tin tức' };
 }
 
-function hasSchemaType(list, types) {
-  return list.some((node) => {
-    const t = node?.['@type'];
-    const arr = Array.isArray(t) ? t : [t];
-    return arr.some((v) => typeof v === 'string' && types.includes(v));
-  });
+/** Ảnh thẻ bài liên quan: ảnh Directus thì lấy bản nhỏ, ảnh nơi khác giữ nguyên. */
+function anhTheBai(url) {
+  if (!url || typeof url !== 'string' || !/^https:\/\//i.test(url)) return null;
+  return url.replace(/(\/assets\/[0-9a-f-]{20,})(?:\?[^"'\s]*)?$/i, '$1?width=480&height=270&fit=cover&format=webp&quality=72');
 }
 
 /**
- * Dựng HTML hoàn chỉnh chuẩn SEO cho một bài AEO bằng shell giao diện blog của trường.
+ * Dựng HTML hoàn chỉnh cho một bài AEO bằng KHUÔN CHUNG với bài tĩnh
+ * (src/lib/bai-viet/khuon-bai.mjs + dist/aeo-blog-shell/index.html).
+ * @param {object} article bản ghi bài trong R2
+ * @param {string} shellHtml HTML khuôn (dist/aeo-blog-shell/index.html); rỗng thì trả bản tối giản
+ * @param {{ ungVien?: object[] }} [opts] các bài để chọn "Xem thêm" / "Bài viết liên quan"
  */
-export function renderAeoArticleHtml(article, shellHtml) {
-  const canonicalUrl = `${SITE_ORIGIN}/blog/${article.slug}`;
-  const seoTitle = article.meta_title || article.title;
-  const seoDesc = article.meta_description || article.excerpt || '';
-  const ogImage = article.featured_image || DEFAULT_OG_IMAGE;
-  const catSlug = article.category || detectBlogCategory(article.title, article.excerpt || '');
-  const catMeta = CATEGORY_META.get(catSlug) || { label: 'Tin tức', icon: '📰' };
+export function renderAeoArticleHtml(article, shellHtml, opts = {}) {
+  const danhMuc = danhMucCua(article);
+  const rong = Number(article.featured_image_width) || null;
+  const cao = Number(article.featured_image_height) || null;
+  const anh = article.featured_image
+    ? { url: article.featured_image, width: rong || 1200, height: cao || 630, alt: article.title }
+    : null;
+  const bai = dungBaiViet({
+    title: article.title,
+    slug: article.slug,
+    excerpt: article.excerpt,
+    content: article.content,
+    nguon: 'aeo',
+    danhMuc,
+    ngayDang: article.published_at || article.updated_at,
+    ngayCapNhat: article.updated_at || article.published_at,
+    anh,
+    anhChiaSe: anh ? { url: anh.url, width: rong, height: cao } : ANH_MAC_DINH,
+    seoTitle: article.meta_title || article.title,
+    seoDesc: article.meta_description || article.excerpt || '',
+    aeoSchemas: Array.isArray(article.schema_json) ? article.schema_json : [],
+    ungVien: opts.ungVien || [],
+  });
 
-  const aeoSchemas = Array.isArray(article.schema_json) ? article.schema_json : [];
-  const schemas = [...aeoSchemas];
+  if (shellHtml && shellHtml.includes(CHO.main)) return dienKhuon(shellHtml, bai, article.title);
 
-  if (!hasSchemaType(aeoSchemas, ['Article', 'BlogPosting', 'NewsArticle'])) {
-    schemas.push({
-      '@context': 'https://schema.org',
-      '@type': 'BlogPosting',
-      headline: article.title,
-      description: seoDesc,
-      datePublished: article.published_at || article.updated_at || new Date().toISOString(),
-      dateModified: article.updated_at || article.published_at || new Date().toISOString(),
-      url: canonicalUrl,
-      inLanguage: 'vi',
-      image: { '@type': 'ImageObject', url: ogImage },
-      publisher: {
-        '@type': 'EducationalOrganization',
-        '@id': `${SITE_ORIGIN}/#organization`,
-        name: 'Trường Việt Anh',
-        url: SITE_ORIGIN,
-        logo: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/logo-crest-80.webp` },
-      },
-      mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
-    });
+  // Bản tối giản khi không đọc được khuôn (môi trường thử, ASSETS lỗi): vẫn đủ thẻ SEO và nội dung.
+  const s = bai.seo;
+  const meta = [
+    `<title>${escapeHtml(s.title)}</title>`,
+    `<meta name="description" content="${escapeAttr(s.description)}">`,
+    `<link rel="canonical" href="${escapeAttr(s.canonical)}">`,
+    '<meta name="robots" content="index, follow">',
+    '<meta property="og:type" content="article">',
+    `<meta property="og:title" content="${escapeAttr(s.title)}">`,
+    `<meta property="og:description" content="${escapeAttr(s.description)}">`,
+    `<meta property="og:url" content="${escapeAttr(s.canonical)}">`,
+    `<meta property="og:image" content="${escapeAttr(s.ogImage)}">`,
+    s.published ? `<meta property="article:published_time" content="${escapeAttr(s.published)}">` : '',
+    s.modified ? `<meta property="article:modified_time" content="${escapeAttr(s.modified)}">` : '',
+    `<meta property="article:section" content="${escapeAttr(s.section)}">`,
+    '<meta name="twitter:card" content="summary_large_image">',
+  ].join('');
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${meta}${theSchema(bai.schemas)}</head><body class="bv-page">${bai.breadcrumbHtml}<main class="bv-main">${bai.mainHtml}</main>${bai.relatedHtml}</body></html>`;
+}
+
+/** Bài để chọn "Xem thêm"/"Bài viết liên quan" cho bài AEO: bài tĩnh (danh sách lúc build) + bài AEO đã đăng. */
+const _baiTinhCache = new WeakMap();
+async function layUngVienLienQuan(env) {
+  const now = Date.now();
+  let tinh = _baiTinhCache.get(env);
+  if (!tinh || now - tinh.at > 10 * 60 * 1000) {
+    tinh = { at: now, ds: await loadStaticPostsManifest(env) };
+    _baiTinhCache.set(env, tinh);
   }
-
-  if (!hasSchemaType(aeoSchemas, ['BreadcrumbList'])) {
-    schemas.push({
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${SITE_ORIGIN}/` },
-        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_ORIGIN}/blog` },
-        { '@type': 'ListItem', position: 3, name: catMeta.label, item: `${SITE_ORIGIN}/blog/danh-muc/${catSlug}` },
-        { '@type': 'ListItem', position: 4, name: article.title, item: canonicalUrl },
-      ],
-    });
+  const r2 = await r2ReadArticleIndex(env).catch(() => []);
+  const nhan = (slug) => (CATEGORY_META.get(slug) || { label: '' }).label;
+  const out = [];
+  const daCo = new Set();
+  for (const a of r2) {
+    if (!a || a.status !== 'published' || !a.slug || daCo.has(a.slug)) continue;
+    daCo.add(a.slug);
+    const cat = a.category || detectBlogCategory(a.title, a.excerpt || '');
+    out.push({ slug: a.slug, title: normalizeListTitle(a.title, a.slug), category: cat, nhan: nhan(cat), published_at: a.published_at || a.updated_at, image: anhTheBai(a.featured_image) });
   }
-
-  const schemaTags = schemas
-    .map((node) => `<script type="application/ld+json">${JSON.stringify(node).replace(/<\/script/gi, '<\\/script')}</script>`)
-    .join('\n    ');
-
-  const bodyHtml = String(article.content || '').replace(/<h1[^>]*>[\s\S]*?<\/h1>\s*/i, '');
-  const bodyHasEarlyImg = /<img\b/i.test(bodyHtml.slice(0, 1500)) || (article.featured_image && bodyHtml.includes(article.featured_image));
-  const heroHtml =
-    article.featured_image && !bodyHasEarlyImg
-      ? `<div class="blog-hero-img"><img src="${escapeAttr(article.featured_image)}" alt="${escapeAttr(article.title)}"${article.featured_image_width ? ` width="${article.featured_image_width}"` : ' width="1200"'}${article.featured_image_height ? ` height="${article.featured_image_height}"` : ' height="630"'} fetchpriority="high" decoding="async" /></div>`
-      : '';
-
-  const pubDate = formatViDate(article.published_at);
-  const modDate = formatViDate(article.updated_at || article.published_at);
-  const datesHtml = [
-    pubDate ? `<time class="blog-article__date" datetime="${escapeAttr(article.published_at)}">📅 Đăng: ${escapeHtml(pubDate)}</time>` : '',
-    modDate ? `<span class="blog-article__updated">🔄 Cập nhật lần cuối: ${escapeHtml(modDate)}</span>` : '',
-  ].filter(Boolean).join(' ');
-
-  const catLinkHtml = `<a href="/blog/danh-muc/${escapeAttr(catSlug)}">${catMeta.icon} ${escapeHtml(catMeta.label)}</a>`;
-  const catBadgeHtml = `<a href="/blog/danh-muc/${escapeAttr(catSlug)}" class="blog-article__badge">${catMeta.icon} ${escapeHtml(catMeta.label)}</a>`;
-
-  if (shellHtml && shellHtml.includes('__AEO_SEO_TITLE__')) {
-    return shellHtml
-      .replaceAll('__AEO_SEO_TITLE__', escapeHtml(seoTitle))
-      .replaceAll('__AEO_SEO_DESC__', escapeAttr(seoDesc))
-      .replaceAll('__AEO_CANONICAL__', escapeAttr(canonicalUrl))
-      .replaceAll('__AEO_OG_IMAGE__', escapeAttr(ogImage))
-      .replaceAll('__AEO_H1__', escapeHtml(article.title))
-      .replace(/<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i, '<meta name="robots" content="index, follow" />')
-      .replace('<!--__AEO_SCHEMAS__-->', '')
-      .replace('</head>', `    ${schemaTags}\n  </head>`)
-      .replace('<!--__AEO_CAT_LINK__-->', catLinkHtml)
-      .replace('<!--__AEO_CAT_BADGE__-->', catBadgeHtml)
-      .replace('<!--__AEO_HERO_IMG__-->', heroHtml)
-      .replace('<!--__AEO_META_DATES__-->', datesHtml)
-      .replace('<!--__AEO_BODY__-->', bodyHtml);
+  for (const p of tinh.ds) {
+    if (!p || !p.slug || !p.title || p.noindex || daCo.has(p.slug)) continue;
+    daCo.add(p.slug);
+    const title = normalizeListTitle(p.title, p.slug);
+    const cat = p.category || detectBlogCategory(title);
+    out.push({ slug: p.slug, title, category: cat, nhan: nhan(cat), published_at: p.published_at, image: anhTheBai(p.image) });
   }
-
-  // Fallback HTML độc lập khi môi trường test không có shell asset
-  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>${escapeHtml(seoTitle)}</title><meta name="description" content="${escapeAttr(seoDesc)}"><link rel="canonical" href="${escapeAttr(canonicalUrl)}"><meta name="robots" content="index, follow"><meta property="og:type" content="article"><meta property="og:title" content="${escapeAttr(seoTitle)}"><meta property="og:description" content="${escapeAttr(seoDesc)}"><meta property="og:image" content="${escapeAttr(ogImage)}">${schemaTags}</head><body><main><article><h1>${escapeHtml(article.title)}</h1>${heroHtml}<div class="blog-article__body">${bodyHtml}</div></article></main></body></html>`;
+  return out;
 }
 
 /**
@@ -968,17 +955,18 @@ export async function handleAeoBlogRequest(request, env, url) {
     return new Response('Not Found', { status: 404 });
   }
 
-  let shellHtml = '';
-  if (env.ASSETS) {
+  const docKhuon = async () => {
+    if (!env.ASSETS) return '';
     try {
       const shellRes = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/aeo-blog-shell/index.html`));
-      if (shellRes.ok) shellHtml = await shellRes.text();
+      return shellRes.ok ? await shellRes.text() : '';
     } catch {
-      shellHtml = '';
+      return '';
     }
-  }
+  };
+  const [shellHtml, ungVien] = await Promise.all([docKhuon(), layUngVienLienQuan(env).catch(() => [])]);
 
-  const html = renderAeoArticleHtml(article, shellHtml);
+  const html = renderAeoArticleHtml(article, shellHtml, { ungVien });
   return new Response(request.method === 'HEAD' ? null : html, {
     status: 200,
     headers: {
@@ -1047,16 +1035,17 @@ export async function injectAeoCardsIntoBlogIndex(response, env) {
 
   const cards = [];
   for (const a of list) {
-    if (html.includes(`href="/blog/${a.slug}"`)) continue;
-    const catSlug = a.category || detectBlogCategory(a.title, a.excerpt || '');
-    const catMeta = CATEGORY_META.get(catSlug) || { label: 'Tin tức', icon: '📰' };
-    const dateStr = formatViDate(a.published_at || a.updated_at);
+    if (html.includes(`href="/blog/${a.slug}"`) || html.includes(`href="/blog/${a.slug}/"`)) continue;
+    const { slug: catSlug, label } = danhMucCua(a);
+    const title = normalizeListTitle(a.title, a.slug);
+    const anh = anhTheBai(a.featured_image);
     cards.push(
-      `<a href="/blog/${escapeAttr(a.slug)}" class="bi-card" data-cat="${escapeAttr(catSlug)}" data-title="${escapeAttr(String(a.title || '').toLowerCase())}" data-excerpt="${escapeAttr(String(a.excerpt || '').toLowerCase())}">` +
-      `<div class="bi-card__top"><span class="bi-cat-badge">${catMeta.icon} ${escapeHtml(catMeta.label)}</span></div>` +
-      `<h3 class="bi-card__title">${escapeHtml(a.title)}</h3>` +
+      `<a href="/blog/${escapeAttr(a.slug)}/" class="bi-card${anh ? ' bi-card--anh' : ''}" data-cat="${escapeAttr(catSlug)}" data-title="${escapeAttr(title.toLowerCase())}" data-excerpt="${escapeAttr(String(a.excerpt || '').toLowerCase())}">` +
+      (anh ? `<img class="bi-card__img" src="${escapeAttr(anh)}" alt="" width="480" height="270" loading="lazy" decoding="async">` : '') +
+      `<span class="bi-card__cat">${escapeHtml(label)}</span>` +
+      `<h3 class="bi-card__title">${escapeHtml(title)}</h3>` +
       (a.excerpt ? `<p class="bi-card__excerpt">${escapeHtml(a.excerpt)}</p>` : '') +
-      `<div class="bi-card__footer"><time class="bi-card__date">${escapeHtml(dateStr)}</time><span class="bi-card__read">Đọc bài →</span></div>` +
+      `<time class="bi-card__date"${a.published_at ? ` datetime="${escapeAttr(a.published_at)}"` : ''}>${escapeHtml(ngayVN(a.published_at || a.updated_at))}</time>` +
       `</a>`,
     );
   }
