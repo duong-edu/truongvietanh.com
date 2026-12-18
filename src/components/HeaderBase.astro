@@ -1,4 +1,5 @@
 ---
+import MenuAnHien from './MenuAnHien.astro';
 // src/components/HeaderBase.astro — header trang trong: menu 8 mục như trang chủ (site-content.ts),
 // logo ở giữa, hamburger trên điện thoại. 18/12/2026 chủ trường yêu cầu đưa lại menu cho mọi trang.
 import { getSiteSettings } from '../lib/directus';
@@ -16,6 +17,7 @@ const logoUrl = "/logo-vietanh-gon.webp"; // logo đã cắt sát viền, 334x11
 ---
 
 <ThanhVang />
+<MenuAnHien />
 
 <header class="main-header">
   <nav class="nav-grid" aria-label="Điều hướng chính">

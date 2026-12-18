@@ -1,0 +1,19 @@
+---
+// Menu ẩn khi kéo xuống, hiện lại ngay khi kéo lên một chút (18/12/2026). Dùng chung cho HeaderBase và SiteHeader.
+---
+<script is:inline>
+(function(){if(window.__menuAn)return;window.__menuAn=1;var h=document.documentElement,last=scrollY,t=false;
+function dangMo(){return document.querySelector('body.menu-open, .main-header .is-open, .wp-header .is-open, .mobile-nav.is-open, .mobile-menu.is-open, .search-modal.is-open')}
+function f(){t=false;var y=scrollY,d=y-last;
+  if(y<160||dangMo()){h.classList.remove('menu-an');last=y;return}
+  if(d>8){h.classList.add('menu-an');last=y}else if(d<-8){h.classList.remove('menu-an');last=y}}
+addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(f)}},{passive:true});
+document.addEventListener('focusin',function(e){if(e.target.closest&&e.target.closest('.main-header,.wp-header'))h.classList.remove('menu-an')});})();
+</script>
+<style is:global>
+  .main-header, .wp-header{ transition:transform .28s ease, box-shadow .2s ease !important; box-shadow:0 4px 16px rgba(15,23,42,.10) !important; }
+  html.hb-gon .main-header{ box-shadow:0 8px 24px rgba(15,23,42,.16) !important; }
+  html.menu-an .main-header, html.menu-an .wp-header{ transform:translateY(calc(-100% - 4px)); box-shadow:none !important; }
+  .site-shell--home .wp-header.over-hero:not(:has(.is-open)){ box-shadow:none !important; }
+  @media (prefers-reduced-motion: reduce){ .main-header, .wp-header{ transition:none !important; } }
+</style>

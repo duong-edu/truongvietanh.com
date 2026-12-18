@@ -1,4 +1,5 @@
 ---
+import MenuAnHien from './MenuAnHien.astro';
 import { contactLinks, mainNavLeft, mainNavRight } from '../lib/site-content';
 import ThanhVang from './ThanhVang.astro';
 import { getSiteSettings } from '../lib/directus';
@@ -38,6 +39,7 @@ function isChildActive(item: NavItem, path: string): boolean {
 <script src="/js/va-lang.min.js?v=3" is:inline defer></script>
 
 <!-- MAIN NAVIGATION -->
+<MenuAnHien />
 <header class="wp-header" id="wp-header">
   <nav class="wp-container wp-nav" aria-label="Điều hướng chính">
     <!-- Left nav items -->
