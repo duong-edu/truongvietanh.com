@@ -50,7 +50,11 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     ],
   },
   'top-truong-thcs-tu-thuc-tphcm': {
-    title: 'Top 10 Trường THCS Tư Thục TPHCM 2026: Đánh Giá Theo 5 Tiêu Chí',
+    // Phụ huynh gõ "trường cấp 2 tư thục" (≥2.000 lượt hiện/3 tháng) nhiều hơn "THCS", nên tên bài có cả hai.
+    h1: 'Top 10 Trường Cấp 2 (THCS) Tư Thục TPHCM 2026: Đánh Giá Theo 5 Tiêu Chí',
+    title: 'Top 10 Trường Cấp 2 Tư Thục TPHCM 2026: Đánh Giá 5 Tiêu Chí',
+    description:
+      '10 trường cấp 2 tư thục TPHCM: Việt Anh, Nguyễn Khuyến, Hồng Đức, Ngô Thời Nhiệm, Trần Cao Vân, Quốc Trí... So theo chương trình, ngoại ngữ, ngoại khoá.',
     links: [
       { lead: 'Chưa chắc trường tư có hợp với con?', label: 'Có nên cho con học THCS tư thục', href: '/blog/truong-thcs-tu-thuc-tphcm/' },
       { lead: 'Tìm trường cho con vào lớp 10?', label: 'Top 10 trường THPT tư thục TP.HCM', href: '/blog/top-truong-thpt-tu-thuc-tphcm/' },
@@ -67,8 +71,8 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
   },
   'top-truong-tieu-hoc-tu-thuc-tphcm': {
     // Danh sách trong bài có 6 trường và 2 nhóm trường, nên không ghi "Top 8 trường".
-    h1: 'Top Trường Tiểu Học Tư Thục TPHCM 2026: Chọn Theo Tính Cách Và Nhu Cầu Của Con',
-    title: 'Top Trường Tiểu Học Tư Thục TPHCM 2026: Chọn Theo Tính Cách Con',
+    h1: 'Top Trường Tiểu Học (Cấp 1) Tư Thục TPHCM 2026: Chọn Theo Tính Cách Và Nhu Cầu Của Con',
+    title: 'Top Trường Tiểu Học (Cấp 1) Tư Thục TPHCM 2026: Chọn Theo Con',
     description:
       'Trường tiểu học tư thục TPHCM 2026: Việt Anh, Ngô Thời Nhiệm, Ruby School, Thanh Bình, Nguyễn Tri Phương... Nên chọn nơi nào khi con hiếu động hay nhút nhát?',
     links: [
