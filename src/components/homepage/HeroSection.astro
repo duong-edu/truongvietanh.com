@@ -345,4 +345,13 @@ const mobileHeroDataUri =
   .site-shell--home .wp-header.over-hero:not(:has(.is-open)) .wp-nav__logo .logo-thuong { display: none; }
   .site-shell--home .wp-header.over-hero:not(:has(.is-open)) .wp-nav__logo .logo-sang { display: block; }
   body:has(.wp-header.over-hero) .zalo-float { display: none; }
+
+  /* Điện thoại: nút Đặt lịch xuống dưới cùng phần đầu trang (tầm ngón cái); số liệu và "Xem học phí" lên trên (18/12/2026) */
+  @media (max-width: 768px){
+    .wp-hero__left{ display:flex; flex-direction:column; }
+    .wp-hero__left > .hero-stats{ order:2; margin-top:1.25rem; }
+    .wp-hero__left > .wp-hero__actions{ order:3; display:flex !important; flex-direction:column !important; align-items:stretch; gap:.9rem; margin-top:1.4rem; }
+    .wp-hero__actions .wp-hero__link{ order:1; align-self:center; }
+    .wp-hero__actions .wp-hero__btn--primary{ order:2; }
+  }
 </style>
