@@ -14,6 +14,14 @@ const dangO = (item: NavItem) => den(item.href) || !!item.children?.some((c) => 
 const settings = await getSiteSettings();
 const hotline = settings?.hotline || '0916 961 409';
 const logoUrl = "/logo-vietanh-gon.webp"; // logo đã cắt sát viền, 334x112
+// Menu thả xuống hai cột + ảnh học sinh (18/12/2026)
+const ANH_MENU: Record<string, { src: string; alt: string }> = {
+  'Giới thiệu': { src: '/images/cap-hoc/thcs-480.webp', alt: 'Học sinh Trường Việt Anh trong giờ học nhóm' },
+  'Chương trình': { src: '/images/cap-hoc/tieu-hoc-480.webp', alt: 'Học sinh tiểu học Trường Việt Anh' },
+  'Tuyển sinh': { src: '/images/cap-hoc/mam-non-480.webp', alt: 'Bé mầm non Trường Việt Anh' },
+};
+const anhMenu = (label: string) => ANH_MENU[label] || { src: '/images/cap-hoc/thpt-480.webp', alt: 'Học sinh Trường Việt Anh' };
+const hangMenu = (n: number) => Math.ceil(n / 2);
 ---
 
 <ThanhVang />
@@ -28,6 +36,7 @@ const logoUrl = "/logo-vietanh-gon.webp"; // logo đã cắt sát viền, 334x11
            {item.children && (
              <ul class="hb-dd">
                {item.children.map((c) => <li><a href={c.href} aria-current={den(c.href) ? 'page' : undefined}>{c.label}</a></li>)}
+               <li class="dd-anh" aria-hidden="true" style={`grid-row:1 / span ${hangMenu(item.children.length)}`}><img src={anhMenu(item.label).src} alt="" width="480" height="360" loading="lazy" decoding="async" /></li>
              </ul>
            )}
          </li>
@@ -48,6 +57,7 @@ const logoUrl = "/logo-vietanh-gon.webp"; // logo đã cắt sát viền, 334x11
            {item.children && (
              <ul class="hb-dd">
                {item.children.map((c) => <li><a href={c.href} aria-current={den(c.href) ? 'page' : undefined}>{c.label}</a></li>)}
+               <li class="dd-anh" aria-hidden="true" style={`grid-row:1 / span ${hangMenu(item.children.length)}`}><img src={anhMenu(item.label).src} alt="" width="480" height="360" loading="lazy" decoding="async" /></li>
              </ul>
            )}
          </li>

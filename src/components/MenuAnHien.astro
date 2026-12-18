@@ -16,4 +16,28 @@ document.addEventListener('focusin',function(e){if(e.target.closest&&e.target.cl
   html.menu-an .main-header, html.menu-an .wp-header{ transform:translateY(calc(-100% - 4px)); box-shadow:none !important; }
   .site-shell--home .wp-header.over-hero:not(:has(.is-open)){ box-shadow:none !important; }
   @media (prefers-reduced-motion: reduce){ .main-header, .wp-header{ transition:none !important; } }
+
+  /* Màu khi rê chuột: xanh trên nền trắng, vàng trên nền xanh (đầu trang chủ) */
+  .nav-links > .hb-item > a:hover, .wp-nav__list > li > .wp-nav__link:hover{ color:#1d4ed8 !important; }
+  .site-shell--home .wp-header.over-hero .wp-nav__list > li > .wp-nav__link:hover{ color:#f9dd0e !important; }
+  /* Đầu trang chủ: mở menu thả xuống thì cả thanh menu chuyển trắng */
+  .site-shell--home .wp-header.over-hero:has(.wp-nav__item--dropdown:hover){ background:#fff !important; border-bottom-color:#e2e8f0 !important; box-shadow:0 4px 16px rgba(15,23,42,.10) !important; }
+  .site-shell--home .wp-header.over-hero:has(.wp-nav__item--dropdown:hover) .wp-nav__list > li > .wp-nav__link,
+  .site-shell--home .wp-header.over-hero:has(.wp-nav__item--dropdown:hover) .wp-nav__tools{ color:#26275D !important; }
+  .site-shell--home .wp-header.over-hero:has(.wp-nav__item--dropdown:hover) .wp-nav__list > li > .wp-nav__link:hover{ color:#1d4ed8 !important; }
+  .site-shell--home .wp-header.over-hero:has(.wp-nav__item--dropdown:hover) .wp-nav__logo .logo-thuong{ display:block !important; }
+  .site-shell--home .wp-header.over-hero:has(.wp-nav__item--dropdown:hover) .wp-nav__logo .logo-sang{ display:none !important; }
+
+  /* Menu thả xuống: bảng trắng, hai cột chữ + ảnh học sinh, cách thanh menu 2px */
+  .dd-anh{ display:none; }
+  @media (min-width:1025px){
+    .hb-dd, .wp-dropdown{ top:calc(100% + 2px) !important; display:grid !important; grid-template-columns:205px 205px 220px; column-gap:.25rem; row-gap:.1rem; width:max-content; min-width:0 !important; padding:.8rem !important; background:#fff !important; border:1px solid #e8ebf3 !important; border-radius:14px !important; box-shadow:0 18px 44px rgba(15,23,42,.16) !important; }
+    .hb-dd::before, .wp-dropdown::before{ content:""; position:absolute; left:0; right:0; top:-10px; height:10px; }
+    .right-nav .hb-dd, .wp-nav__list--right .wp-dropdown{ left:auto !important; right:-12px !important; }
+    .hb-dd > li > a, .wp-dropdown > li > a{ display:block; padding:.6rem .85rem !important; border-left:0 !important; border-radius:8px; white-space:normal !important; font-size:.95rem !important; font-weight:600 !important; line-height:1.35; color:#26275D !important; }
+    .hb-dd > li > a:hover, .wp-dropdown > li > a:hover{ background:#f1f4fb !important; color:#1d4ed8 !important; }
+    .hb-dd > li > a[aria-current], .wp-dropdown > li > a.is-active{ background:#fffbe0 !important; color:#26275D !important; }
+    .dd-anh{ display:block; grid-column:3; margin-left:.55rem; min-height:170px; border-radius:10px; overflow:hidden; background:#e8eaf3; }
+    .dd-anh img{ display:block; width:100%; height:100%; object-fit:cover; }
+  }
 </style>
