@@ -1,0 +1,33 @@
+---
+// Lời mời đặt lịch tham quan cho MỌI trang (18/12/2026, chủ trường): hiện khi khách cuộn tới giữa trang.
+// Cùng giao diện và cùng tệp JS với lời mời trên bài blog (/js/blog-tour-invite.min.js); tối đa 1 lần/7 ngày,
+// không hiện nếu khách đã gửi form. BaseLayout quyết định trang nào KHÔNG hiện (trang đặt lịch, cảm ơn, bài blog).
+import { veLoiMoi } from '../lib/bai-viet/khuon-bai.mjs';
+---
+<div class="lm-tq" set:html={veLoiMoi()} />
+<script src="/js/blog-tour-invite.min.js?v=3" is:inline defer></script>
+<style is:global>
+.lm-tq{--bv-navy:#26275D;--bv-navy-dam:#1d1e4a;--bv-vang:#F9DD0E}
+.bv-nut-hang{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.bv-nut{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:46px;padding:.65rem 1.2rem;border:1.5px solid transparent;border-radius:10px;font:inherit;font-size:.975rem;font-weight:700;line-height:1.2;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.lm-tq .bv-nut{text-decoration:none}
+.lm-tq .bv-nut--vang{background:var(--bv-vang);color:var(--bv-navy)}
+.lm-tq .bv-nut--vang:hover{background:#ffe94a;color:var(--bv-navy)}
+.lm-tq .bv-nut--vien{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
+.lm-tq .bv-nut--vien:hover{background:rgba(255,255,255,.08);border-color:#fff;color:#fff}
+.lm-tq .bv-nut--chu{background:none;padding-left:.6rem;padding-right:.6rem;color:rgba(255,255,255,.82)}
+.lm-tq .bv-nut--chu:hover{color:#fff;text-decoration:underline}
+.bv-invite{position:fixed;z-index:10001;right:5.25rem;bottom:1.5rem;width:min(372px,calc(100vw - 2rem));display:grid;grid-template-columns:80px minmax(0,1fr);gap:.9rem;padding:1.1rem 1.15rem 1rem;background:var(--bv-navy);color:#fff;border-radius:16px;box-shadow:0 18px 40px rgba(15,16,48,.28);opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease}
+.bv-invite--in{opacity:1;transform:none}
+.bv-invite[hidden]{display:none}
+.bv-invite__anh{width:80px;height:80px;border-radius:12px;object-fit:cover;background:#34356f}
+.bv-invite__x{position:absolute;z-index:2;top:.35rem;right:.35rem;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:none;color:rgba(255,255,255,.75);cursor:pointer}
+.bv-invite__x:hover{background:rgba(255,255,255,.1);color:#fff}
+.bv-invite__title{margin:0 2rem .3rem 0;font-weight:800;font-size:1.02rem;line-height:1.35;color:#fff}
+.bv-invite__text{margin:0 0 .85rem;font-size:.9rem;line-height:1.5;color:rgba(255,255,255,.84)}
+.bv-invite .bv-nut{min-height:44px;padding:.55rem 1rem;font-size:.95rem}
+
+
+
+
+</style>

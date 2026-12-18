@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import LoiMoiThamQuan from '../components/LoiMoiThamQuan.astro';
 import { getSiteSettings } from '../lib/directus';
 import { GOOGLE_SITE_VERIFICATION } from '../data/school-facts';
 import CookieNotice from '../components/CookieNotice.astro';
@@ -95,6 +96,8 @@ const schemaPayloads = structuredData
       .filter((item) => item && typeof item === 'object')
       .map((item) => JSON.stringify(item).replace(/<\/script/gi, '<\\/script'))
   : [];
+// Lời mời tham quan cả site: bỏ ở trang đặt lịch, trang cảm ơn/xác nhận, bài blog (khuôn bài tự có lời mời).
+const khongMoi = /^\/(blog\/[^/]+\/?$|aeo-blog-shell|dat-lich-tham-quan|tuyen-sinh\/tham-quan-truong)|cam-on|xac-nhan|thank/.test(Astro.url.pathname);
 ---
 
 <!doctype html>
@@ -253,5 +256,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     
       <script src="/js/phone-vn.js?v=5" defer></script>
       <script src="/js/va-track.min.js?v=1" defer></script>
+    {!khongMoi && <LoiMoiThamQuan />}
   </body>
 </html>

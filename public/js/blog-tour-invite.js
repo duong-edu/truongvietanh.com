@@ -56,7 +56,7 @@
     var t = e.target.closest('[data-invite]');
     if (!t) return;
     var a = t.getAttribute('data-invite');
-    if (a === 'go') { dl({ event: 'tour_invite', action: 'click' }); dl({ event: 'cta_click', cta_text: 'Đặt lịch tham quan', cta_id: 'blog-tour-invite', page: 'blog_post' }); return; }
+    if (a === 'go') { dl({ event: 'tour_invite', action: 'click' }); dl({ event: 'cta_click', cta_text: 'Đặt lịch tham quan', cta_id: 'tour-invite', page: location.pathname }); return; }
     hide('dismiss');
   });
 
@@ -68,10 +68,12 @@
     if (img) { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); }
     var body = document.querySelector('.bv-body') || document.querySelector('.blog-article__body');
     setTimeout(show, 40000);
-    if (!body) return;
+    // Trang không phải bài blog (18/12/2026, cả site): hiện khi khách cuộn tới giữa trang.
     function onScroll() {
-      var r = body.getBoundingClientRect();
-      if (r.height && (window.innerHeight - r.top) / r.height >= 0.5) { window.removeEventListener('scroll', onScroll); show(); }
+      var qua;
+      if (body) { var r = body.getBoundingClientRect(); qua = r.height && (window.innerHeight - r.top) / r.height >= 0.5; }
+      else { var h = document.documentElement.scrollHeight; qua = h > window.innerHeight * 1.5 && (window.scrollY + window.innerHeight) / h >= 0.5; }
+      if (qua) { window.removeEventListener('scroll', onScroll); show(); }
     }
     window.addEventListener('scroll', onScroll, { passive: true });
   }
