@@ -2,8 +2,8 @@
 /**
  * Bảng hỏi cookie. Chọn xong nhớ 180 ngày trong cookie `va_cookie` (yes | no).
  * Đồng ý: /api/cookie ghi thêm cookie `va_kh` nhớ nguồn, số lần ghé, chủ đề quan tâm (src/lib/khach-cookie.js).
- * Từ chối: xoá cookie đo lường rồi tải lại trang, từ đó GTM và va-track không chạy nữa
- * (src/lib/gtm-loader.ts và src/staging-worker.js cùng đọc cookie này).
+ * Từ chối: web không nhớ khách và không tối ưu thêm cho quảng cáo; quảng cáo, đo lường vẫn chạy như
+ * khách chưa chọn (chủ trường chốt 18/12/2026).
  * Trang Chính sách bảo mật có nút [data-cookie-mo] để chọn lại.
  */
 ---
@@ -20,29 +20,16 @@
   if (box) {
     const open = () => { box.hidden = false; };
     const write = (pair: string, age: number, domain = '') =>
-      { document.cookie = `${pair}; path=/; max-age=${age}; SameSite=Lax${domain}${location.protocol === 'https:' ? '; Secure' : ''}`; };
+      { document.cookie = `${pair}; path=/; max-age=${age}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; };
     if (!/(?:^|; )va_cookie=/.test(document.cookie)) setTimeout(open, 1500);
     document.querySelectorAll('[data-cookie-mo]').forEach((b) => b.addEventListener('click', open));
-    box.addEventListener('click', async (e) => {
+    box.addEventListener('click', (e) => {
       const pick = (e.target as HTMLElement).closest<HTMLElement>('[data-ck]')?.dataset.ck;
       if (!pick) return;
-      const before = /(?:^|; )va_cookie=no/.test(document.cookie);
       write('va_cookie=' + pick, 180 * 86400);
       box.hidden = true;
       const utm = (window as unknown as { __vaUTM?: () => Record<string, string> }).__vaUTM?.() ?? { page_url: location.href };
-      const sent = fetch('/api/cookie', { method: 'POST', keepalive: true, body: JSON.stringify({ chon: pick, utm, ref: document.referrer, path: location.pathname }) }).catch(() => {});
-      if (pick === 'no') {
-        const root = '; domain=.' + location.hostname.split('.').slice(-2).join('.');
-        for (const part of document.cookie.split('; ')) {
-          const name = part.split('=')[0];
-          if (!/^(_ga|_gid|_gat|_gcl|_fbp|_fbc|_tt|_clck|_clsk)/.test(name)) continue;
-          write(name + '=', 0);
-          write(name + '=', 0, root);
-        }
-        try { localStorage.removeItem('va_t_vid'); } catch { /* trình duyệt chặn lưu trữ */ }
-      }
-      /* Mã đo lường đã chạy thì không rút lại được, nên tải lại trang để lựa chọn có hiệu lực ngay */
-      if ((pick === 'no') !== before) { await sent; location.reload(); }
+      fetch('/api/cookie', { method: 'POST', keepalive: true, body: JSON.stringify({ chon: pick, utm, ref: document.referrer, path: location.pathname }) }).catch(() => {});
     });
   }
 </script>

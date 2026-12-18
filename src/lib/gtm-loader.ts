@@ -11,8 +11,8 @@
  *    - 6.500ms sau sự kiện `window.load` (khi toàn bộ trang đã vẽ & ổn định hoàn toàn,
  *      nhưng khách đọc thụ động vẫn bắn đủ page_view).
  *
- * Khách đã bấm Từ chối ở bảng cookie (va_cookie=no): không nạp GTM, và đặt sẵn __vaTrack để va-track.js tự thôi.
- * Trang nào không đi qua hàm này thì src/staging-worker.js chặn giúp.
+ * Bảng cookie không đổi gì ở đây: chưa chọn hay Từ chối thì quảng cáo vẫn chạy như nhau (chủ trường chốt
+ * 18/12/2026). Đồng ý thì có thêm phần tối ưu quảng cáo, xem src/lib/khach-cookie.js.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -30,5 +30,5 @@ export const vaUtmFallbackJs = `if(!window.__vaUTM){${vaUtmInlineJs}}`;
 
 export function gtmHeadScript(containerIds: string[] = ['GTM-TMPPWX29']): string {
   const idsJson = JSON.stringify(containerIds);
-  return `(function(w,d,ids){w.dataLayer=w.dataLayer||[];if(/(?:^|; )va_cookie=no/.test(d.cookie)){w.__vaTrack=1;return;}var t=new Date().getTime();for(var k=0;k<ids.length;k++){w.dataLayer.push({'gtm.start':t,event:'gtm.js'});}var loaded=false,tm;function inject(i){if(i>=ids.length)return;var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+ids[i];d.head.appendChild(s);if(i+1<ids.length)setTimeout(function(){inject(i+1);},400);}function load(fromUi){if(loaded)return;loaded=true;if(tm)clearTimeout(tm);evs.forEach(function(e){w.removeEventListener(e,onUi,opts);});if(fromUi&&w.requestAnimationFrame){w.requestAnimationFrame(function(){setTimeout(function(){inject(0);},50);});}else{inject(0);}}function onUi(){load(true);}var evs=['pointerdown','touchstart','mousemove','keydown','scroll','wheel','focusin'];var opts={passive:true,capture:true};evs.forEach(function(e){w.addEventListener(e,onUi,opts);});function arm(){tm=setTimeout(function(){load(false);},6500);}if(d.readyState==='complete'){arm();}else{w.addEventListener('load',arm,{once:true});}})(window,document,${idsJson});`;
+  return `(function(w,d,ids){w.dataLayer=w.dataLayer||[];var t=new Date().getTime();for(var k=0;k<ids.length;k++){w.dataLayer.push({'gtm.start':t,event:'gtm.js'});}var loaded=false,tm;function inject(i){if(i>=ids.length)return;var s=d.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id='+ids[i];d.head.appendChild(s);if(i+1<ids.length)setTimeout(function(){inject(i+1);},400);}function load(fromUi){if(loaded)return;loaded=true;if(tm)clearTimeout(tm);evs.forEach(function(e){w.removeEventListener(e,onUi,opts);});if(fromUi&&w.requestAnimationFrame){w.requestAnimationFrame(function(){setTimeout(function(){inject(0);},50);});}else{inject(0);}}function onUi(){load(true);}var evs=['pointerdown','touchstart','mousemove','keydown','scroll','wheel','focusin'];var opts={passive:true,capture:true};evs.forEach(function(e){w.addEventListener(e,onUi,opts);});function arm(){tm=setTimeout(function(){load(false);},6500);}if(d.readyState==='complete'){arm();}else{w.addEventListener('load',arm,{once:true});}})(window,document,${idsJson});`;
 }

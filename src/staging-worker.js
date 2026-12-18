@@ -65,21 +65,8 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Headers': 'Content-Type',
 };
 
-// Khách đã bấm Từ chối ở bảng cookie: gỡ mọi mã đo lường, kể cả ở các trang tự nhúng GTM riêng.
-const REFUSED_GUARD = '<script>(function(w){w.__vaTrack=1;var p=HTMLScriptElement.prototype,o=Object.getOwnPropertyDescriptor(p,"src");Object.defineProperty(p,"src",{configurable:true,enumerable:true,get:o.get,set:function(v){if(!/googletagmanager\\.com/.test(v))o.set.call(this,v)}})})(window)</script>';
-function stripTracking(response) {
-  const out = new HTMLRewriter()
-    .on('head', { element(el) { el.prepend(REFUSED_GUARD, { html: true }); } })
-    .on('script[src*="googletagmanager.com"], script[src*="/js/va-track"]', { element(el) { el.remove(); } })
-    .transform(response);
-  const headers = new Headers(out.headers);
-  headers.set('Cache-Control', 'private, no-store');
-  return new Response(out.body, { status: out.status, headers });
-}
-
 function injectTelemetryScript(response, request) {
   if (response.status !== 200 || typeof HTMLRewriter !== 'function') return response;
-  if (/(?:^|;\s*)va_cookie=no/.test(request.headers.get('Cookie') || '')) return stripTracking(response);
   let hasTracker = false;
   return new HTMLRewriter()
     .on('script[src*="/js/va-track"]', {
