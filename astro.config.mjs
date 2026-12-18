@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { pruneNoindexFromSitemapDir, writeStaticBlogManifest } from './src/lib/sitemap-prune.mjs';
 import { fixCanonicalInDir } from './src/lib/canonical-slash.mjs';
 import { optimizeDist } from './src/lib/toi-uu-html.mjs';
+import { breadcrumbTuDong } from './src/lib/breadcrumb-tu-dong.mjs';
 
 // Bài blog văn mẫu (noindex, chờ viết lại) — loại khỏi sitemap
 const NOINDEX_BLOG = new Set(
@@ -178,6 +179,16 @@ export default defineConfig({
           logger.info(
             `Đã loại ${removedNoindex.length} URL noindex, ${removedNonCanonical.length} URL canonical khác trang, ${removedRedirected.length} URL redirect 3xx, gắn ${lastmodAdded} lastmod thật trong sitemap-*.xml và xuất ${staticPostsCount} bài blog tĩnh vào aeo-static-posts.json`
           );
+        },
+      },
+    },
+    // Breadcrumb chung cho trang chưa tự có (src/lib/breadcrumb-tu-dong.mjs).
+    {
+      name: 'breadcrumb-tu-dong',
+      hooks: {
+        'astro:build:done': ({ dir, logger }) => {
+          const { them, boQua } = breadcrumbTuDong(fileURLToPath(dir));
+          logger.info(`Đã thêm breadcrumb cho ${them} trang${boQua.length ? ', không chèn được: ' + boQua.join(' ') : ''}`);
         },
       },
     },

@@ -447,8 +447,8 @@ h4{
   background-color: #18193a;
   background-image: linear-gradient(160deg, rgba(24,25,58,0.62) 0%, rgba(38,39,93,0.50) 50%, rgba(16,16,36,0.68) 100%),
     url('/hero-banner-chinh.webp');
-  background-position: center, center;
-  background-size: cover, contain;
+  background-position: center, center 35%;
+  background-size: cover, cover;
   background-repeat: no-repeat;
   color: #fff; padding: 3.5rem 0 2.75rem;
   overflow: hidden;
