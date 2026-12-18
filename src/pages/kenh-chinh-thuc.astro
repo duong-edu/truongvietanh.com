@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeaderBase from '../components/HeaderBase.astro';
+import FooterBase from '../components/FooterBase.astro';
+import BieuTuongMxh from '../components/BieuTuongMxh.astro';
+import { KENH_CO_LINK, TEN_NEN_TANG, SAME_AS_TRUONG, type NhomKenh } from '../data/kenh-chinh-thuc';
+
+const NHOM: { ten: NhomKenh; mo: string }[] = [
+  { ten: 'Trường Việt Anh', mo: 'Trường Liên cấp Việt Anh, cơ sở Gò Vấp và Bình Tân.' },
+  { ten: 'Mầm non Việt Anh', mo: 'Khối mầm non của Trường Việt Anh.' },
+  { ten: 'Trường cùng chủ đầu tư', mo: 'Trường riêng, cùng chủ đầu tư với Trường Việt Anh.' },
+  { ten: 'Nhà sáng lập', mo: 'Thầy Nguyễn Mạnh Dương, nhà sáng lập Trường Việt Anh.' },
+];
+const nhom = NHOM.map((n) => ({ ...n, kenh: KENH_CO_LINK.filter((k) => k.nhom === n.ten) })).filter((n) => n.kenh.length);
+const tenHien = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Kênh chính thức của Trường Việt Anh',
+    url: 'https://truongvietanh.com/kenh-chinh-thuc/',
+    about: { '@type': 'EducationalOrganization', name: 'Trường Việt Anh', url: 'https://truongvietanh.com/', sameAs: SAME_AS_TRUONG },
+  },
+];
+---
+<BaseLayout
+  title="Kênh chính thức của Trường Việt Anh: Facebook, YouTube, Zalo"
+  description="Danh sách trang Facebook, YouTube, Instagram, Zalo OA do Trường Việt Anh quản lý. Kiểm tra tại đây trước khi nhắn tin hay chuyển khoản theo một trang mang tên trường."
+  canonical="https://truongvietanh.com/kenh-chinh-thuc/"
+  structuredData={structuredData}
+>
+  <div class="cf-layout page-wrapper">
+    <HeaderBase />
+    <main class="kct">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Trang chủ</a> <span>/</span> <span>Kênh chính thức</span></nav>
+      <h1 class="kct__h1">Kênh chính thức của Trường Việt Anh</h1>
+      <p class="kct__mo">Nhà trường chỉ quản lý các trang dưới đây. Trang khác dùng tên hoặc logo trường để xin thông tin hay thu tiền, ba mẹ gọi <a href="tel:0916961409">0916 961 409</a> để kiểm tra trước.</p>
+
+      {nhom.map((n) => (
+        <section class="kct__nhom" aria-labelledby={`kct-${n.ten}`}>
+          <h2 class="kct__h2" id={`kct-${n.ten}`}>{n.ten}</h2>
+          <p class="kct__nhom-mo">{n.mo}</p>
+          <ul class="kct__luoi">
+            {n.kenh.map((k) => (
+              <li>
+                <a class={`kct__the kct__the--${k.nenTang}`} href={k.url} target="_blank" rel="noopener" data-track={`kenh-${k.nenTang}`}>
+                  <span class="kct__icon"><BieuTuongMxh nenTang={k.nenTang} size={22} /></span>
+                  <span class="kct__chu">
+                    <span class="kct__nen">{TEN_NEN_TANG[k.nenTang]}</span>
+                    <strong class="kct__ten">{k.ten}</strong>
+                    <span class="kct__url">{tenHien(k.url)}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </main>
+    <FooterBase />
+  </div>
+</BaseLayout>
+
+<style>
+  .kct{ max-width:960px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+  .kct .breadcrumb{ font-size:.9rem; color:#64748b; margin-bottom:1rem; }
+  .kct .breadcrumb a{ color:#64748b; }
+  .kct__h1{ font-size:clamp(1.6rem,3.2vw,2.2rem); line-height:1.25; color:#26275D; margin:0 0 .75rem; }
+  .kct__mo{ font-size:1.05rem; line-height:1.65; color:#334155; max-width:46rem; margin:0 0 2.25rem; }
+  .kct__mo a{ color:#d0021b; font-weight:800; white-space:nowrap; }
+  .kct__nhom{ margin:0 0 2.25rem; }
+  .kct__h2{ font-size:1.2rem; color:#26275D; margin:0 0 .25rem; }
+  .kct__nhom-mo{ color:#64748b; margin:0 0 1rem; font-size:.95rem; }
+  .kct__luoi{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:.75rem; }
+  .kct__the{ display:flex; align-items:center; gap:.85rem; padding:.9rem 1rem; border:1px solid #e2e8f0; border-radius:12px; background:#fff; color:#0f172a; text-decoration:none; transition:border-color .15s, box-shadow .15s; min-height:72px; }
+  .kct__the:hover{ border-color:#26275D; box-shadow:0 6px 18px rgba(38,39,93,.08); }
+  .kct__the:focus-visible{ outline:2px solid #26275D; outline-offset:2px; }
+  .kct__icon{ flex:none; width:44px; height:44px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; --zl-chu:#0068ff; }
+  .kct__the--facebook .kct__icon{ background:#1877f2; }
+  .kct__the--youtube .kct__icon{ background:#ff0000; }
+  .kct__the--instagram .kct__icon{ background:#d62976; }
+  .kct__the--tiktok .kct__icon{ background:#000; }
+  .kct__the--zalo .kct__icon{ background:#0068ff; color:#fff; }
+  .kct__chu{ display:flex; flex-direction:column; min-width:0; }
+  .kct__nen{ font-size:.78rem; color:#64748b; }
+  .kct__ten{ font-size:1rem; color:#26275D; line-height:1.3; }
+  .kct__url{ font-size:.82rem; color:#2563eb; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+</style>
