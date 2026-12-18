@@ -86,3 +86,35 @@ describe('cookie nhớ khách', () => {
     expect(nguonTuReferrer('')).toBe('Vào thẳng');
   });
 });
+
+describe('quảng cáo tối ưu hơn cho khách đã đồng ý', () => {
+  it('gia hạn cookie quảng cáo 90 ngày, đúng tên miền; không đụng cookie khác', () => {
+    const r = xem('/', 'va_cookie=yes; _gcl_aw=GCL.1.abc; _fbp=fb.1.2.3; _ga=GA1.1.9; la=<x>; _fbc=bad value', G0);
+    const c = r.headers.getSetCookie().filter((x) => !x.startsWith('va_kh'));
+    expect(c).toEqual([
+      '_gcl_aw=GCL.1.abc; Path=/; Max-Age=7776000; SameSite=Lax; Secure; Domain=truongvietanh.com',
+      '_fbp=fb.1.2.3; Path=/; Max-Age=7776000; SameSite=Lax; Secure; Domain=truongvietanh.com',
+    ]);
+  });
+  it('chưa chọn hoặc từ chối: không gia hạn gì', () => {
+    for (const ck of ['_gcl_aw=GCL.1.abc', 'va_cookie=no; _gcl_aw=GCL.1.abc']) expect(xem('/', ck, G0).headers.getSetCookie()).toEqual([]);
+  });
+  it('mã băm chạy được và băm đúng chuẩn Google/Meta', async () => {
+    const { MA_DONG_Y } = await import('./khach-cookie.js');
+    const code = MA_DONG_Y.replace(/^<script>|<\/script>$/g, '');
+    const nghe: Record<string, (e: any) => void> = {};
+    const w: any = { dataLayer: [], crypto: globalThis.crypto, TextEncoder };
+    const store: Record<string, string> = {};
+    (globalThis as any).sessionStorage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; } };
+    new Function('window', 'document', code)(w, { addEventListener: (t: string, f: any) => { nghe[t] = f; } });
+    nghe.change({ target: { tagName: 'INPUT', type: 'email', name: 'email', value: ' Thu.Nghiem@Gmail.com ' } });
+    nghe.change({ target: { tagName: 'INPUT', type: 'tel', name: 'phone', value: '0912 345 678' } });
+    await new Promise((r) => setTimeout(r, 50));
+    const sha = async (s: string) => Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))).toString('hex');
+    const cuoi = w.dataLayer.at(-1);
+    expect(w.dataLayer[0]).toEqual({ va_dong_y: true });
+    expect(cuoi.user_data).toEqual({ sha256_email_address: await sha('thunghiem@gmail.com'), sha256_phone_number: await sha('+84912345678') });
+    expect(cuoi.meta_user_data).toEqual({ em: await sha('thunghiem@gmail.com'), ph: await sha('84912345678') });
+    expect(JSON.stringify(w.dataLayer)).not.toMatch(/0912|Gmail|gmail/);
+  });
+});

@@ -120,8 +120,11 @@ export function nhoLuotXem(response, request, url, giay = Math.floor(Date.now() 
   if (/prefetch|prerender/.test((request.headers.get('Sec-Purpose') || '') + (request.headers.get('Purpose') || ''))) return response;
   const headers = new Headers(response.headers);
   headers.append('Set-Cookie', setKhach(ghiLuotXem(docKhach(ck), { path: url.pathname.toLowerCase(), params: url.searchParams, referrer: request.headers.get('Referer') || '', giay })));
+  for (const c of giaHanQuangCao(ck, url.hostname)) headers.append('Set-Cookie', c);
   headers.set('Cache-Control', 'private, max-age=60'); // có cookie riêng của khách thì không để máy trung gian giữ bản chung
-  return new Response(response.body, { status: response.status, headers });
+  const out = new Response(response.body, { status: response.status, headers });
+  if (response.status !== 200 || typeof HTMLRewriter !== 'function') return out;
+  return new HTMLRewriter().on('head', { element(el) { el.prepend(MA_DONG_Y, { html: true }); } }).transform(out);
 }
 
 /** POST /api/cookie {chon, utm, ref, path}: khách vừa bấm nút ở bảng cookie. */
@@ -172,3 +175,29 @@ export function boSungLead(data, header, giay = Math.floor(Date.now() / 1000)) {
   ].filter(Boolean).join(' · ');
   return data;
 }
+
+/* ───────── Quảng cáo tối ưu hơn cho khách đã đồng ý ─────────
+ * 1. Gia hạn cookie quảng cáo (_gcl_*, _fbp, _fbc, _ttp) bằng máy chủ: Safari xoá cookie do mã
+ *    quảng cáo tự ghi sau 7 ngày, nên phụ huynh quay lại sau một tuần bị coi như khách mới.
+ * 2. Email/SĐT khách gõ vào form được băm SHA-256 ngay trên máy khách rồi đặt vào dataLayer
+ *    (`user_data` cho Google, `meta_user_data` cho Facebook). Thẻ chuyển đổi trong GTM đọc được
+ *    thì Google/Facebook khớp lead với người đã bấm quảng cáo. Không gửi chữ gốc.
+ * Khách chưa chọn: mọi thứ y như cũ. Khách từ chối: không có gì ở đây chạy.
+ */
+const COOKIE_QC = /^(_gcl_(aw|au|gb|dc|gs)|_fbp|_fbc|_ttp)$/;
+const HAN_QC = 90 * NGAY;
+
+export function giaHanQuangCao(header, hostname) {
+  const out = [];
+  const domain = /(^|\.)truongvietanh\.com$/.test(hostname) ? '; Domain=truongvietanh.com' : '';
+  for (const p of String(header || '').split(';')) {
+    const i = p.indexOf('=');
+    const ten = p.slice(0, i).trim();
+    const gt = p.slice(i + 1).trim();
+    if (i > 0 && COOKIE_QC.test(ten) && /^[\w.\-~]{1,300}$/.test(gt)) out.push(`${ten}=${gt}; Path=/; Max-Age=${HAN_QC}; SameSite=Lax; Secure${domain}`);
+  }
+  return out;
+}
+
+/** Chạy trước GTM. Viết tay ES5 để chạy trên máy cũ. */
+export const MA_DONG_Y = `<script>(function(w,d){var L=w.dataLayer=w.dataLayer||[];L.push({va_dong_y:true});var C=w.crypto&&w.crypto.subtle;if(!C||!w.TextEncoder)return;var K='va_ud',u={},da='';try{u=JSON.parse(sessionStorage.getItem(K)||'{}')}catch(e){}function h(s){return C.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){var o='',a=new Uint8Array(b);for(var i=0;i<a.length;i++)o+=(a[i]+256).toString(16).slice(1);return o})}function day(){var k=(u.e||'')+(u.g||'');if(!k||k===da)return;da=k;var g={},m={};if(u.e){g.sha256_email_address=u.e;m.em=u.e}if(u.g){g.sha256_phone_number=u.g;m.ph=u.m}L.push({event:'va_user_data',user_data:g,meta_user_data:m});try{sessionStorage.setItem(K,JSON.stringify(u))}catch(e){}}function doc(t){if(!t||t.tagName!=='INPUT')return;var v=String(t.value||'').trim(),n=(t.type+' '+t.name+' '+t.id+' '+t.autocomplete).toLowerCase();if(/mail/.test(n)){v=v.toLowerCase();var p=v.split('@');if(p.length!==2||!/^[^\\s@]+$/.test(p[0])||!/^[^\\s@]+\\.[a-z]{2,}$/.test(p[1]))return;if(/^(gmail|googlemail)\\.com$/.test(p[1]))p[0]=p[0].replace(/\\./g,'');h(p.join('@')).then(function(x){u.e=x;day()})}else if(/tel|phone|sdt|dien/.test(n)){v=v.replace(/\\D/g,'');if(/^84\\d{9}$/.test(v))v='0'+v.slice(2);if(!/^0[35789]\\d{8}$/.test(v))return;Promise.all([h('+84'+v.slice(1)),h('84'+v.slice(1))]).then(function(x){u.g=x[0];u.m=x[1];day()})}}d.addEventListener('change',function(e){doc(e.target)},true);d.addEventListener('focusout',function(e){doc(e.target)},true);d.addEventListener('submit',function(e){var f=e.target.elements||[];for(var i=0;i<f.length;i++)doc(f[i])},true);day()})(window,document)</script>`;
