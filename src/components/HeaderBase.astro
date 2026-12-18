@@ -16,23 +16,22 @@ const logoUrl = "/logo-vietanh.webp";
 
 <div class="top-bar">
   <div class="cf-container top-bar-inner">
-    <div class="top-left">
-      <a href={`tel:${hotline.replace(/\s/g, '')}`} class="icon-text text-nowrap" style="text-decoration:none;color:inherit">
-         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
-         Hotline: {hotline}
-      </a>
-      <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="icon-text d-none-mo text-nowrap" style="margin-left:1.5rem;text-decoration:none;color:inherit">
-         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-         Zalo OA
-      </a>
+    <a href={`tel:${hotline.replace(/\s/g, '')}`} class="tb-phone" aria-label={`Gọi hotline ${hotline}`}>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+      <span class="tb-phone__chu"><span class="d-none-mo">Hotline&nbsp;</span><strong>{hotline}</strong></span>
+    </a>
+    <div class="tb-tin" aria-label="Thông tin nhanh">
+      <div class="tb-tin__chay"><div class="tb-tin__nhom"><a href="/dat-lich-tham-quan/">Tham quan trường miễn phí: Thứ 2 – Thứ 7, 07:00 – 19:00</a><a href="/co-so/">2 cơ sở chính thức tại TP.HCM: Gò Vấp và Bình Tân</a><a href="/hoc-phi/">Học phí công khai cho từng khối lớp</a><a href="/noi-tru/">Nội trú từ lớp 6 đến lớp 12</a><a href="/gioi-thieu/">15 năm đồng hành cùng học sinh từ 2011</a></div><div class="tb-tin__nhom" aria-hidden="true"><a href="/dat-lich-tham-quan/" tabindex="-1">Tham quan trường miễn phí: Thứ 2 – Thứ 7, 07:00 – 19:00</a><a href="/co-so/" tabindex="-1">2 cơ sở chính thức tại TP.HCM: Gò Vấp và Bình Tân</a><a href="/hoc-phi/" tabindex="-1">Học phí công khai cho từng khối lớp</a><a href="/noi-tru/" tabindex="-1">Nội trú từ lớp 6 đến lớp 12</a><a href="/gioi-thieu/" tabindex="-1">15 năm đồng hành cùng học sinh từ 2011</a></div></div>
     </div>
     <div class="top-right">
+      <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="tb-link d-none-mo">Zalo OA</a>
+      <a href="https://m.me/truongvietanhhcm" target="_blank" rel="noopener" class="tb-link d-none-mo">Messenger</a>
       <button aria-label="Tìm kiếm trên website" class="search-btn d-none-mo">
          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
       </button>
-      <a href="https://m.me/truongvietanhhcm" target="_blank" rel="noopener" class="btn-yellow d-none-mo">Facebook Chat ↗</a>
       <!-- Nút chọn ngôn ngữ — hiện cả trên mobile. Xem public/js/va-lang.js -->
-      <div data-va-lang></div>
+      <div data-va-lang data-nen="sang"></div>
+      <a href="/dat-lich-tham-quan/" class="tb-cta" data-track="topbar-tham-quan">Đặt lịch<span class="d-none-mo">&nbsp;tham quan</span></a>
     </div>
   </div>
 </div>
@@ -167,6 +166,7 @@ const logoUrl = "/logo-vietanh.webp";
 </div>
 
 <script src="/js/va-lang.min.js?v=3" is:inline defer></script>
+<script is:inline>(function(){var h=document.documentElement,c=false,t=false;function f(){t=false;var g=scrollY>120;if(g!==c){c=g;h.classList.toggle('hb-gon',g)}}addEventListener('scroll',function(){if(!t){t=true;requestAnimationFrame(f)}},{passive:true});f()})();</script>
 
 <script>
   // Search data - all main pages
@@ -277,7 +277,7 @@ const logoUrl = "/logo-vietanh.webp";
 
 <style>/* UTILS for header */
   .cf-container{ max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }.text-center{ text-align: center; }.text-nowrap{ white-space: nowrap; }/* TOP BAR */
-  .top-bar{ background: var(--cf-blue, #26275D); color: #e2e8f0; font-size: 1rem; padding: 0.4rem 0; font-weight: 400; font-family: 'Inter', sans-serif;}.top-bar-inner{ display: flex; justify-content: space-between; align-items: center; }.top-left{ display: flex; align-items: center; gap: 1.25rem; }.top-left .icon-text{ display: inline-flex; align-items: center; gap: 0.4rem; }.top-right{ display: flex; align-items: center; gap: 1rem; }.search-btn{ background: none; border: none; color: #fff; cursor: pointer; display: flex; align-items: center; }.btn-yellow{ background: var(--pri-yellow, #fde047); color: #000; font-weight: 600; text-decoration: none; padding: 0.4rem 1rem; border-radius:3px; font-size: 1rem; border: none; cursor:pointer;}.btn-yellow:hover{ background: #fef08a; }/* Nút chọn ngôn ngữ: giữ chỗ sẵn để thanh không xô lệch khi va-lang.js dựng nút */
+  .top-bar{ background:#f9dd0e; color:#26275D; font:500 14px/1.3 Inter,system-ui,sans-serif; padding:6px 0; }.top-bar-inner{ display:flex; align-items:center; gap:1.25rem; }.top-left{ display: flex; align-items: center; gap: 1.25rem; }.top-left .icon-text{ display: inline-flex; align-items: center; gap: 0.4rem; }.top-right{ display: flex; align-items: center; gap: 1rem; }.search-btn{ background:none; border:none; color:#26275D; cursor:pointer; display:flex; align-items:center; padding:4px; }.btn-yellow{ background: var(--pri-yellow, #fde047); color: #000; font-weight: 600; text-decoration: none; padding: 0.4rem 1rem; border-radius:3px; font-size: 1rem; border: none; cursor:pointer;}.btn-yellow:hover{ background: #fef08a; }/* Nút chọn ngôn ngữ: giữ chỗ sẵn để thanh không xô lệch khi va-lang.js dựng nút */
   .top-right [data-va-lang]{ display: inline-flex; min-width: 72px; min-height: 30px; }/* MAIN NAV */
   .main-header{ background: #ffffff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 15px rgba(0,0,0,0.03); font-family: 'Inter', sans-serif; padding-top: 6px !important; padding-bottom: 6px !important; height: auto !important; overflow: visible; }.nav-grid{ max-width: 1200px; margin: 0 auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 50px; gap: 1rem; overflow: visible; }.nav-links{ list-style: none; padding: 0; margin: 0; display: flex; gap: 1.25rem; align-items: center; }.right-nav{ justify-content: flex-start; }.left-nav{ justify-content: flex-end; }.nav-links li{ position: relative; }.nav-links a{ text-decoration: none; color: var(--pri-blue, #232252); font-weight: 600; font-size: 1rem; white-space: nowrap; transition: color 0.2s; display: flex; align-items: center; padding: 0.5rem 0; }.nav-links a:hover{ color: var(--cf-blue, #26275D); }.hb-item{ position: relative; }.hb-item > a{ gap: 4px; border-bottom: 2px solid transparent; }.hb-item.is-active > a{ border-bottom-color: #f9dd0e; }.hb-chev{ opacity: .6; }.hb-dd{ position: absolute; top: 100%; left: -12px; min-width: 220px; list-style: none; margin: 0; padding: .4rem 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; box-shadow: 0 12px 30px rgba(15,23,42,.10); opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .15s, transform .15s, visibility .15s; z-index: 200; }.hb-item--dd:hover > .hb-dd, .hb-item--dd:focus-within > .hb-dd{ opacity: 1; visibility: visible; transform: none; }.hb-dd a{ display: block; padding: .5rem 1.1rem; font-weight: 500; border-left: 3px solid transparent; }.hb-dd a:hover, .hb-dd a[aria-current]{ background: #f8fafc; border-left-color: #f9dd0e; }/* DROPDOWN */
   /* LOGO ENLARGED */
@@ -422,4 +422,30 @@ const logoUrl = "/logo-vietanh.webp";
      ẩn trên mobile. Giờ thanh có thêm nút ngôn ngữ, không ẩn thật thì tràn ngang màn hình. */
   @media (max-width: 768px) {.d-none-mo, .top-left .d-none-mo{ display: none; }.top-bar-inner{ gap: .5rem; flex-wrap: wrap; }
   }
+
+  /* Dải trên cùng (18/12/2026): nền vàng thương hiệu, nút tham quan nền navy (tương phản mạnh nhất trên vàng), tin chạy ngang. */
+  .tb-phone{ display:inline-flex; align-items:center; gap:6px; color:#26275D; text-decoration:none; white-space:nowrap; flex:none; }
+  .tb-phone strong{ font-weight:700; }
+  .tb-tin{ flex:1 1 auto; min-width:0; overflow:hidden; -webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent); mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent); }
+  .tb-tin__chay{ display:flex; width:max-content; animation:tb-chay 45s linear infinite; }
+  .tb-tin:hover .tb-tin__chay, .tb-tin:focus-within .tb-tin__chay{ animation-play-state:paused; }
+  .tb-tin__nhom{ display:flex; }
+  .tb-tin a{ color:#26275D; text-decoration:none; white-space:nowrap; padding:0 18px; position:relative; }
+  .tb-tin a::after{ content:""; position:absolute; right:-2px; top:50%; width:4px; height:4px; margin-top:-2px; border-radius:50%; background:rgba(38,39,93,.45); }
+  .tb-tin a:hover{ text-decoration:underline; text-underline-offset:3px; }
+  @keyframes tb-chay{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce){ .tb-tin__chay{ animation:none; } }
+  .top-right{ display:flex; align-items:center; gap:.9rem; flex:none; }
+  .tb-link{ color:#26275D; text-decoration:none; font-weight:500; white-space:nowrap; }
+  .tb-link:hover{ text-decoration:underline; text-underline-offset:3px; }
+  .tb-cta{ display:inline-block; line-height:32px; height:32px; padding:0 14px; border-radius:6px; background:#26275D; color:#fff; font-weight:600; text-decoration:none; white-space:nowrap; transition:background .15s; }
+  .tb-cta:hover{ background:#1a1b45; color:#fff; }
+  /* Menu thu gọn khi cuộn xuống */
+  .main-header{ transition: box-shadow .2s ease; }
+  .main-header .nav-grid{ transition: min-height .2s ease; }
+  .official-logo{ transition: height .2s ease; }
+  html.hb-gon .main-header{ box-shadow:0 6px 20px rgba(15,23,42,.08); padding-top:2px !important; padding-bottom:2px !important; }
+  html.hb-gon .main-header .nav-grid{ min-height:44px; }
+  html.hb-gon .official-logo{ height:52px; }
+  @media (max-width: 768px){ .top-bar-inner{ flex-wrap:nowrap !important; gap:.6rem; } .tb-cta{ height:30px; line-height:30px; padding:0 10px; } .tb-phone__chu{ display:none; } .tb-phone{ width:30px; height:30px; justify-content:center; border-radius:6px; background:rgba(38,39,93,.08); } html.hb-gon .official-logo{ height:44px; } }
 </style>

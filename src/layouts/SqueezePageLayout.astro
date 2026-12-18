@@ -1,4 +1,5 @@
 ---
+import HeaderBase from '../components/HeaderBase.astro';
 import { anKhoiGoogle } from '../data/landing-an-google';
 import { clampMetaDescription, clampTitle } from '../lib/seo-text';
 import '../styles/global.css';
@@ -149,14 +150,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KPL2NSR9"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-<header class="squeeze-header"><div class="squeeze-header__inner">
-  <a href="/" class="squeeze-brand"><img src="/logo-vietanh.webp" alt="Trường Việt Anh" class="squeeze-brand__img" width="180" height="52" loading="eager" /></a>
-  <div class="squeeze-header__contacts">
-    <a href="tel:+84916961409" class="squeeze-hdr-link">📞 Hotline: {hotline}</a>
-    <span class="squeeze-hdr-sep">|</span>
-    <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener noreferrer" class="squeeze-hdr-link">💬 <span class="squeeze-hdr-link--zalo-text">Zalo OA</span></a>
-  </div>
-</div></header>
+<HeaderBase currentPath={Astro.url.pathname} />
 
 <main>
 <section class="squeeze-hero"><div class="squeeze-hero__content"><slot name="hero" /></div></section>

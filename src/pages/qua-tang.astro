@@ -1,4 +1,5 @@
 ---
+import HeaderBase from '../components/HeaderBase.astro';
 /* /qua-tang — TRANG QUÀ TẶNG TỔNG HỢP
    Một link duy nhất dán được ở mọi kênh MXH. Luồng 3 màn:
      1. Bé nhà mình đang ở giai đoạn nào?  (6 nút)
@@ -272,7 +273,7 @@ input.err{border-color:var(--red);background:rgba(220,38,38,.1)}
      ĐỪNG đổi sang logo-vietanh-header.webp: file đó chỉ 81x40, phóng lên 56px
      là nhoè hết chữ trong logo. width/height để đúng kích thước gốc cho trình
      duyệt giữ chỗ theo tỷ lệ, kích thước hiển thị thật do CSS quyết định. -->
-<div class="lbar"><img src="/logo-vietanh.webp" alt="Trường Việt Anh" width="440" height="215" /></div>
+<HeaderBase currentPath={Astro.url.pathname} />
 
 <div class="wrap">
 

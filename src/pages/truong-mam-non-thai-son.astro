@@ -1,4 +1,5 @@
 ---
+import HeaderBase from '../components/HeaderBase.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
 
@@ -46,6 +47,7 @@ const structuredData = [
   ogImage={ogImage}
   structuredData={structuredData}
 >
+  <HeaderBase />
   <main class="mn-ts">
 
     <!-- ============== SECTION 1: HERO ============== -->

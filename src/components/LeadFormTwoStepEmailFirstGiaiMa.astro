@@ -484,6 +484,19 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
       margin: 0 .65rem;
     }
   }
+  /* ===== CHUẨN CHUNG (18/12/2026): thanh bước một dòng, nhãn chữ thường, không xuống dòng.
+     Đặt cuối và dùng .lead-form để thắng các bản ghi đè cũ ở từng trang. ===== */
+  .lead-form .form-progress{ display:flex; align-items:center; gap:10px; margin:0 0 .85rem; }
+  .lead-form .form-progress .form-progress__step{ flex-direction:row; align-items:center; gap:8px; flex:none; }
+  .lead-form .form-progress .form-progress__dot{ width:24px; height:24px; font:600 13px/1 Inter,system-ui,sans-serif; box-shadow:none; background:#eef1f5; color:#94a3b8; }
+  .lead-form .form-progress .form-progress__step--active .form-progress__dot{ background:#26275D; color:#fff; }
+  .lead-form .form-progress .form-progress__step--done .form-progress__dot{ background:#16a34a; color:#fff; }
+  .lead-form .form-progress .form-progress__label{ font:500 13.5px/1.3 Inter,system-ui,sans-serif; text-transform:none; letter-spacing:0; white-space:nowrap; }
+  .lead-form .form-progress .form-progress__line{ flex:1 1 auto; width:auto; min-width:16px; max-width:64px; height:1px; margin:0; border-radius:0; background:#e2e8f0; }
+  .lead-form .form-progress .form-progress__line--active{ background:#26275D; }
+  .lead-form .form-step-title{ font-family:Inter,system-ui,sans-serif; font-size:1.25rem; line-height:1.35; font-weight:700; letter-spacing:-.01em; }
+  .lead-form .form-step-description{ font-size:15px; line-height:1.55; }
+  .lead-form .form-social-proof{ font-size:14px; }
 </style>
 
 <script src="/js/va-utm.js" is:inline></script>

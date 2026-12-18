@@ -1,4 +1,5 @@
 ---
+import HeaderBase from '../components/HeaderBase.astro';
 import { clampMetaDescription, clampTitle } from '../lib/seo-text';
 /* =====================================================================
    AdsLandingLayout — layout riêng cho landing page chạy Google Ads.
@@ -92,18 +93,7 @@ const schema = [
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TMPPWX29" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
-<header class="ad-nav">
-  <div class="ad-nav__in">
-    <a href="/" class="ad-nav__brand">
-      <img src="/logo-vietanh.webp" alt="Trường Việt Anh" width="132" height="34" />
-    </a>
-    <div class="ad-nav__right">
-      <span class="ad-nav__addr">{mnFacts.addressShort}</span>
-      <a href={telHref} class="ad-nav__tel">{mnFacts.hotlineMamNon}</a>
-      <a href="#dang-ky" class="ad-nav__cta">Đăng ký tư vấn</a>
-    </div>
-  </div>
-</header>
+<HeaderBase currentPath={Astro.url.pathname} />
 
 <section class="hero">
   <div class="hero__in">

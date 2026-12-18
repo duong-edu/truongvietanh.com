@@ -1,4 +1,5 @@
 ---
+import HeaderBase from '../../../../components/HeaderBase.astro';
 /* Sales Page — Chương Trình Mầm Non Việt Anh */
 const pageTitle = 'Chương Trình Mầm Non Việt Anh — Nơi Con Yêu Phát Triển Toàn Diện';
 const pageDescription = 'Khám phá chương trình mầm non song ngữ Oxford tại Trường Việt Anh. Môi trường an toàn, yêu thương, phát triển toàn diện cho bé từ 12 tháng.';
@@ -267,9 +268,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
-  <div class="nav">
-    <img src="/logo-vietanh-yellow.png" alt="Trường Việt Anh" />
-  </div>
+  <HeaderBase currentPath={Astro.url.pathname} />
 
   <!-- Hero -->
   <div class="hero">

@@ -1,4 +1,5 @@
 ---
+import HeaderBase from '../components/HeaderBase.astro';
 import { anKhoiGoogle } from '../data/landing-an-google';
 import { clampMetaDescription, clampTitle } from '../lib/seo-text';
 import { nhanNhomCoSo } from '../data/school-facts';
@@ -213,22 +214,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KPL2NSR9" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
-<!-- TOP BAR -->
-<div class="topbar">
-  <div class="wrap">
-    <span>{location ? `📍 Cơ sở ${location} · ` : '📍 '}Đang nhận hồ sơ {levelLabel} 2026</span>
-    <span>📞 Hotline: <a href={`tel:${HOTLINE_TEL}`}>{HOTLINE}</a></span>
-  </div>
-</div>
-
 <!-- HEADER -->
-<header class="header">
-  <div class="wrap">
-    <a href="/" class="brand" aria-label="Trường Việt Anh">
-      <img src="/logo-vietanh.webp" alt="Trường Việt Anh" width="200" height="60" loading="eager" fetchpriority="high" />
-    </a>
-  </div>
-</header>
+<HeaderBase currentPath={Astro.url.pathname} />
 
 <!-- HERO -->
 <section class={`hero${heroImage ? ' has-img' : ''}`}>

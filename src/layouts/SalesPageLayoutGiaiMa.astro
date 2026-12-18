@@ -1,4 +1,5 @@
 ---
+import HeaderBase from '../components/HeaderBase.astro';
 import { clampMetaDescription, clampTitle } from '../lib/seo-text';
 // src/layouts/SalesPageLayout.astro — 11-block sales page layout
 import { getSiteSettings } from '../lib/directus';
@@ -148,23 +149,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KPL2NSR9" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
-<!-- NAV -->
-<nav class="sp-nav">
-  <div class="sp-nav__inner">
-    <div></div>
-    <a href="/" class="sp-nav__brand">
-      <img src={logoSrc} alt={logoAlt} class="sp-nav__logo" height="52" />
-    </a>
-    <div class="sp-nav__btns">
-      <a href={`tel:${phoneClean}`} class="sp-btn sp-btn--gold">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        {hotline}
-      </a>
-      <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="sp-btn sp-btn--ghost sp-btn--zalo">Zalo OA</a>
-      <a href="https://m.me/truongvietanhhcm" target="_blank" rel="noopener" class="sp-btn sp-btn--ghost">Messenger</a>
-    </div>
-  </div>
-</nav>
+<!-- NAV: menu chung của site (18/12/2026) -->
+<HeaderBase currentPath={Astro.url.pathname} />
 
 <!-- BLOCK 1: HERO -->
 <section class={heroClass} id="sp-hero">
