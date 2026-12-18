@@ -60,13 +60,13 @@ const structuredData = [
   },
 ];
 
+// Danh sách hiện trên trang. Câu "đặt lịch tham quan trước khi nhập học" trùng ý câu đầu nên đã gộp vào câu đầu (18/12/2026).
 const faqItems = [
-  { question: 'Phụ huynh có thể đến tham quan trường Việt Anh trước khi đăng ký không?', answer: 'Có. Trường Việt Anh mở cửa đón phụ huynh tham quan tại cả 2 cơ sở (Gò Vấp, Bình Tân). Quý phụ huynh đăng ký lịch tham quan qua hotline 0916 961 409 hoặc form trên website để được đội ngũ tuyển sinh hướng dẫn chi tiết.' },
-  { question: 'Cơ sở vật chất Trường Việt Anh có gì nổi bật?', answer: 'Trường Việt Anh đầu tư đồng bộ phòng lab STEM, thư viện song ngữ hàng nghìn đầu sách, sân thể thao đa năng, bể bơi, phòng nhạc – mỹ thuật, nhà ăn đạt chuẩn vệ sinh an toàn thực phẩm, và hệ thống camera giám sát 24/7 tại tất cả 2 campus.' },
+  { question: 'Phụ huynh có thể đến tham quan trường Việt Anh trước khi đăng ký không?', answer: 'Có. Trường Việt Anh đón phụ huynh tham quan tại cả 2 cơ sở (Gò Vấp, Bình Tân). Phụ huynh đăng ký lịch tham quan qua hotline 0916 961 409, form trên website hoặc nhắn tin fanpage; đội ngũ tuyển sinh sẽ giới thiệu cơ sở vật chất và tư vấn chương trình phù hợp với con.' },
+  { question: 'Cơ sở vật chất Trường Việt Anh có gì nổi bật?', answer: 'Trường Việt Anh có phòng lab STEM, thư viện song ngữ hàng nghìn đầu sách, sân thể thao đa năng, bể bơi, phòng nhạc – mỹ thuật, nhà ăn đạt chuẩn vệ sinh an toàn thực phẩm và camera giám sát 24/7 tại cả 2 cơ sở.' },
   { question: 'Trường Việt Anh có bao nhiêu cơ sở tại TP.HCM?', answer: 'Hiện tại Trường Việt Anh có 2 cơ sở tại TP.HCM: Cơ sở 1 tại Gò Vấp (160/72 Phan Huy Ích, phường An Hội Tây) và Cơ sở 2 tại Bình Tân, đào tạo liên cấp từ Mầm non đến THPT.' },
-  { question: 'Trường có tổ chức hoạt động ngoại khóa nào cho học sinh?', answer: 'Trường Việt Anh tổ chức 20+ câu lạc bộ ngoại khóa bao gồm: bóng đá, bóng rổ, bơi lội, cầu lông, dance, nhạc cụ, mỹ thuật, robotics, coding, và nhiều hơn nữa. Mỗi năm học sinh tham gia 4-6 chuyến dã ngoại, tham quan học tập và trải nghiệm thực tế.' },
-  { question: 'Trường Việt Anh có cho phụ huynh xem hình ảnh hoạt động hàng ngày không?', answer: 'Có. Ngoài thư viện hình ảnh trên website, phụ huynh còn nhận cập nhật hình ảnh qua nhóm Zalo lớp, fanpage Facebook và bản tin định kỳ. Giáo viên chủ nhiệm gửi ảnh hoạt động hàng tuần để phụ huynh nắm được con đang học gì.' },
-  { question: 'Phụ huynh có thể đặt lịch tham quan trường trước khi quyết định cho con nhập học không?', answer: 'Hoàn toàn có thể. Phụ huynh đăng ký tham quan trường qua hotline 0916 961 409, form trên website hoặc nhắn tin fanpage. Đội ngũ tuyển sinh sẽ đón tiếp, giới thiệu cơ sở vật chất và tư vấn chương trình phù hợp với con.' },
+  { question: 'Trường có tổ chức hoạt động ngoại khóa nào cho học sinh?', answer: 'Trường Việt Anh có 20+ câu lạc bộ ngoại khóa: bóng đá, bóng rổ, bơi lội, cầu lông, dance, nhạc cụ, mỹ thuật, robotics, coding và các CLB khác. Mỗi năm học sinh tham gia 4-6 chuyến dã ngoại, tham quan học tập và trải nghiệm thực tế.' },
+  { question: 'Trường Việt Anh có cho phụ huynh xem hình ảnh hoạt động hàng ngày không?', answer: 'Có. Ngoài thư viện hình ảnh trên website, phụ huynh còn nhận ảnh qua nhóm Zalo lớp, fanpage Facebook và bản tin định kỳ. Giáo viên chủ nhiệm gửi ảnh hoạt động hàng tuần để phụ huynh biết con đang học gì.' },
 ];
 
 
@@ -85,10 +85,16 @@ const faqItems = [
     <section class="page-hero">
       <div class="cf-container text-center">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Trang chủ</a> <span>/</span> <span>Hình Ảnh</span>
+          <a href="/">Trang chủ</a> <span>/</span> <span>Hình ảnh</span>
         </nav>
-        <h1 class="page-title">Hình Ảnh Trường Việt Anh</h1>
-        <p class="page-desc">Khám phá không gian học tập, hoạt động và sự kiện nổi bật tại Trường Liên Cấp Việt Anh qua thư viện hình ảnh.</p>
+        <h1 class="page-title">Hình ảnh Trường Việt Anh</h1>
+        <p class="page-desc">Ảnh sự kiện và hoạt động của Trường Việt Anh, xếp theo từng album trên thư viện ảnh của trường.</p>
+        <div class="hero-actions">
+          <a class="photos-btn photos-btn--primary" href="https://photos.truongvietanh.com" target="_blank" rel="noopener">
+            Xem toàn bộ album ảnh
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -96,15 +102,15 @@ const faqItems = [
     {fotoowlAlbums.length > 0 && (
       <section class="albums-section" id="album-su-kien">
         <div class="cf-container">
-          <h2 class="section-title">Album Sự Kiện Trường Việt Anh</h2>
-          <p class="section-desc">Toàn bộ {fotoowlAlbums.length} album ảnh sự kiện từ <a href="https://photos.truongvietanh.com" target="_blank" rel="noopener" style="color:#26275D;font-weight:600;">photos.truongvietanh.com</a> — lễ tổng kết, trưởng thành, dã ngoại, kỷ yếu, ngày hội lãnh đạo và nhiều hoạt động khác. Bấm vào từng album để xem và tải ảnh chất lượng cao.</p>
+          <h2 class="section-title">Album sự kiện Trường Việt Anh</h2>
+          <p class="section-desc">{fotoowlAlbums.length} album ảnh sự kiện trên <a href="https://photos.truongvietanh.com" target="_blank" rel="noopener" style="color:#26275D;font-weight:600;">photos.truongvietanh.com</a>: lễ tổng kết, trưởng thành, dã ngoại, kỷ yếu, ngày hội lãnh đạo và nhiều hoạt động khác. Mỗi album mở trên thư viện ảnh của trường, có thể xem và tải ảnh chất lượng cao.</p>
           <div class="albums-grid">
             {fotoowlAlbums.map((album, i) => (
               <a class="album-card" href={album.link} target="_blank" rel="noopener">
                 <div class="album-thumb">
                   {album.cover
                     ? <img src={album.cover} alt={`Album: ${album.name} — Trường Việt Anh`} loading={i < 8 ? 'eager' : 'lazy'} fetchpriority={i < 4 ? 'high' : 'auto'} width="400" height="260" />
-                    : <div class="album-thumb-placeholder"><span>📷</span><small>{album.name}</small></div>}
+                    : <div class="album-thumb-placeholder"><small>{album.name}</small></div>}
                 </div>
                 <div class="album-info">
                   <strong class="album-name">{album.name}</strong>
@@ -113,6 +119,12 @@ const faqItems = [
               </a>
             ))}
           </div>
+          <div class="albums-more">
+            <a class="photos-btn photos-btn--navy" href="https://photos.truongvietanh.com" target="_blank" rel="noopener">
+              Xem tất cả album trên photos.truongvietanh.com
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+            </a>
+          </div>
         </div>
       </section>
     )}
@@ -120,19 +132,17 @@ const faqItems = [
     <!-- AIO intro -->
     <section class="gallery-intro">
       <div class="cf-container">
-        <p>Trường Việt Anh tự hào sở hữu khuôn viên rộng rãi, trang thiết bị hiện đại và môi trường giáo dục năng động. Dưới đây là hình ảnh tiêu biểu từ cơ sở vật chất, lớp học, sự kiện trường và các hoạt động ngoại khóa — phản ánh cam kết đào tạo toàn diện cho học sinh từ Mầm Non đến THPT.</p>
-        <p style="margin-top:0.75rem;">Hệ thống 2 cơ sở tại TP.HCM (Gò Vấp, Bình Tân) được đầu tư đồng bộ với phòng lab STEM, thư viện song ngữ, sân thể thao, bể bơi và nhà ăn đạt chuẩn vệ sinh an toàn thực phẩm. Phụ huynh có thể <a href="/tuyen-sinh" style="color:#26275D;font-weight:600;">đăng ký tham quan trực tiếp</a> để trải nghiệm không gian học tập thực tế.</p>
+        <p>Trường Việt Anh dạy liên cấp từ Mầm non đến THPT. Hai cơ sở tại TP.HCM (Gò Vấp, Bình Tân) có phòng lab STEM, thư viện song ngữ, sân thể thao, bể bơi và nhà ăn đạt chuẩn vệ sinh an toàn thực phẩm. Phụ huynh có thể <a href="/tuyen-sinh" style="color:#26275D;font-weight:600;">đăng ký tham quan trực tiếp</a> để xem tận nơi.</p>
       </div>
     </section>
 
-    <!-- Quick stats for AIO -->
+    <!-- Quick stats for AIO. Số để tĩnh (lớp stat-so): lớp stat-num bị bộ đếm trong public/js/va-base.js đọc "1.000+" thành "1.0+" (18/12/2026). Bỏ ô "6 cơ sở" vì school-facts.ts cấm con số này. -->
     <section class="gallery-stats">
       <div class="cf-container">
         <div class="stats-row">
-          <div class="stat-item"><span class="stat-num">6</span><span class="stat-label">Cơ sở tại TP.HCM, Tây Ninh, An Giang</span></div>
-          <div class="stat-item"><span class="stat-num">20+</span><span class="stat-label">CLB ngoại khóa</span></div>
-          <div class="stat-item"><span class="stat-num">1.000+</span><span class="stat-label">Học sinh đang theo học</span></div>
-          <div class="stat-item"><span class="stat-num">15+</span><span class="stat-label">Năm hoạt động</span></div>
+          <div class="stat-item"><span class="stat-so">20+</span><span class="stat-label">CLB ngoại khóa</span></div>
+          <div class="stat-item"><span class="stat-so">1.000+</span><span class="stat-label">Học sinh đang theo học</span></div>
+          <div class="stat-item"><span class="stat-so">15+</span><span class="stat-label">Năm hoạt động</span></div>
         </div>
       </div>
     </section>
@@ -140,37 +150,30 @@ const faqItems = [
     <!-- Điểm nhấn cơ sở vật chất -->
     <section class="facilities-highlight">
       <div class="cf-container">
-        <h2 class="section-title" style="text-align:center">Điểm Nhấn Cơ Sở Vật Chất</h2>
-        <p style="text-align:center;color:#475569;max-width:700px;margin:0 auto 1.5rem;font-size:1rem;line-height:1.7">Trường Việt Anh đầu tư mạnh vào cơ sở vật chất nhằm mang đến môi trường học tập tốt nhất. Mỗi cơ sở đều được trang bị đầy đủ tiện nghi hiện đại phục vụ giảng dạy và sinh hoạt.</p>
+        <h2 class="section-title" style="text-align:center;margin-bottom:1.5rem">Điểm nhấn cơ sở vật chất</h2>
         <div class="facilities-grid">
           <div class="facility-card">
-            <span class="facility-icon">🔬</span>
-            <strong>Phòng Lab STEM</strong>
-            <p>Trang bị đầy đủ thiết bị thí nghiệm Vật lý, Hóa học, Sinh học và bộ kit Robotics, Coding cho học sinh thực hành từ Tiểu Học.</p>
+            <strong>Phòng lab STEM</strong>
+            <p>Thiết bị thí nghiệm Vật lý, Hóa học, Sinh học và bộ kit Robotics, Coding để học sinh thực hành từ Tiểu học.</p>
           </div>
           <div class="facility-card">
-            <span class="facility-icon">📚</span>
-            <strong>Thư Viện Song Ngữ</strong>
-            <p>Hàng nghìn đầu sách tiếng Việt và tiếng Anh, không gian đọc yên tĩnh, phòng đa phương tiện hỗ trợ tự học và nghiên cứu.</p>
+            <strong>Thư viện song ngữ</strong>
+            <p>Hàng nghìn đầu sách tiếng Việt và tiếng Anh, không gian đọc yên tĩnh, phòng đa phương tiện cho học sinh tự học và nghiên cứu.</p>
           </div>
           <div class="facility-card">
-            <span class="facility-icon">🏊</span>
-            <strong>Bể Bơi & Sân Thể Thao</strong>
+            <strong>Bể bơi và sân thể thao</strong>
             <p>Sân bóng đá, bóng rổ, cầu lông đạt chuẩn. Bể bơi an toàn với huấn luyện viên chuyên nghiệp cho mọi cấp học.</p>
           </div>
           <div class="facility-card">
-            <span class="facility-icon">🍽️</span>
-            <strong>Nhà Ăn Đạt Chuẩn</strong>
+            <strong>Nhà ăn đạt chuẩn</strong>
             <p>Nhà ăn đạt chuẩn vệ sinh an toàn thực phẩm, thực đơn dinh dưỡng được chuyên gia tư vấn, phục vụ 3 bữa/ngày cho học sinh bán trú.</p>
           </div>
           <div class="facility-card">
-            <span class="facility-icon">🎵</span>
-            <strong>Phòng Nhạc & Mỹ Thuật</strong>
-            <p>Phòng nhạc cách âm, phòng vẽ sáng tạo với đầy đủ dụng cụ cho học sinh phát triển năng khiếu nghệ thuật, biểu diễn và triển lãm.</p>
+            <strong>Phòng nhạc và mỹ thuật</strong>
+            <p>Phòng nhạc cách âm và phòng vẽ có đủ dụng cụ để học sinh tập luyện, biểu diễn và triển lãm.</p>
           </div>
           <div class="facility-card">
-            <span class="facility-icon">📷</span>
-            <strong>Camera Giám Sát 24/7</strong>
+            <strong>Camera giám sát 24/7</strong>
             <p>Camera giám sát tại khu vực sinh hoạt của học sinh.</p>
           </div>
         </div>
@@ -205,7 +208,7 @@ const faqItems = [
     <!-- FAQ -->
     <section class="faq-section">
       <div class="cf-container">
-        <h2 class="section-title">Câu Hỏi Thường Gặp</h2>
+        <h2 class="section-title">Câu hỏi thường gặp</h2>
         <div class="faq-list">
           {faqItems.map((faq) => (
             <details class="faq-item">
@@ -219,8 +222,8 @@ const faqItems = [
 
     <!-- CTA -->
     <section style="max-width: 600px; margin: 0 auto 3rem; padding: 0 1.5rem; text-align: center;">
-      <h2 style="font-size: 1.4rem; font-weight: 700; color: #26275D; margin-bottom: 0.5rem;">Muốn tham quan trường trực tiếp?</h2>
-      <p style="color: #64748b; margin-bottom: 1.5rem; font-size: 1rem;">Đăng ký để đội ngũ tuyển sinh sắp xếp lịch tham quan cơ sở gần nhất</p>
+      <h2 style="font-size: 1.4rem; font-weight: 700; color: #26275D; margin-bottom: 0.5rem;">Đặt lịch tham quan trường</h2>
+      <p style="color: #64748b; margin-bottom: 1.5rem; font-size: 1rem;">Đội ngũ tuyển sinh sẽ xếp lịch tham quan ở cơ sở gần nhà.</p>
       <LeadFormTwoStepEmailFirst
         formId="hinh-anh-form"
         funnelCode="gallery"
@@ -238,7 +241,7 @@ const faqItems = [
     margin-bottom: 1rem;
     color: rgba(255, 255, 255, 0.6);
   }.breadcrumb a{ color: rgba(255, 255, 255, 0.75); text-decoration: none; }.breadcrumb a:hover{ text-decoration: underline; }.breadcrumb span{ margin: 0 0.35rem; }.page-hero{
-    background: linear-gradient(135deg, #26275D, #26275D);
+    background: #26275D;
     color: #fff;
     padding: 3rem 0 2.5rem;
   }.page-title{
@@ -261,7 +264,7 @@ const faqItems = [
     max-width: 800px;
     margin: 0 auto;
     text-align: center;
-  }.gallery-stats{ padding: 1.5rem 0 0; }.stats-row{ display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }.stat-item{ text-align: center; min-width: 100px; }.stat-num{ display: block; font-size: 1.8rem; font-weight: 800; color: #26275D; }.stat-label{ font-size: 1rem; color: #64748b; }.facilities-highlight{ padding: 2.5rem 0; background: #fff; }.facilities-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }.facility-card{ background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.25rem; text-align: center; }.facility-icon{ font-size: 2rem; display: block; margin-bottom: 0.5rem; }.facility-card strong{ font-size: 1rem; color: #26275D; display: block; margin-bottom: 0.4rem; }.facility-card p{ font-size: 1rem; color: #475569; line-height: 1.6; margin: 0; }
+  }.gallery-stats{ padding: 1.5rem 0 0; }.stats-row{ display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }.stat-item{ text-align: center; min-width: 100px; }.stat-so{ display: block; font-size: 1.8rem; font-weight: 800; color: #26275D; }.stat-label{ font-size: 1rem; color: #64748b; }.facilities-highlight{ padding: 2.5rem 0; background: #fff; }.facilities-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }.facility-card{ background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.25rem; text-align: center; }.facility-card strong{ font-size: 1rem; color: #26275D; display: block; margin-bottom: 0.4rem; }.facility-card p{ font-size: 1rem; color: #475569; line-height: 1.6; margin: 0; }
 
   @media (max-width: 900px) {.facilities-grid{ grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 600px) {.facilities-grid{ grid-template-columns: 1fr; } }.gallery-section{
@@ -325,5 +328,16 @@ const faqItems = [
     text-decoration: none;
     color: inherit;
     transition: box-shadow 0.2s, transform 0.2s;
-  }.album-card:hover{ box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); transform: translateY(-3px); }.album-thumb{ aspect-ratio: 3 / 2; overflow: hidden; background: #f1f5f9; }.album-thumb img{ width: 100%; height: 100%; object-fit: cover; display: block; }.album-thumb-placeholder{ width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; padding: 1rem; text-align: center; background: linear-gradient(135deg, #26275D, #3a3c80); color: #fff; }.album-thumb-placeholder span{ font-size: 2rem; }.album-thumb-placeholder small{ font-size: 0.85rem; line-height: 1.35; opacity: 0.9; }.album-info{ padding: 0.85rem 1rem 1rem; display: flex; flex-direction: column; gap: 0.3rem; }.album-name{ font-size: 0.98rem; line-height: 1.4; color: #26275D; font-weight: 600; }.album-date{ font-size: 0.85rem; color: #64748b; }.faq-section{ padding: 2.5rem 0; }.faq-list{ max-width: 800px; }.faq-item{ border-bottom: 1px solid #e2e8f0; padding: 1rem 0; }.faq-question{ font-weight: 600; color: #26275D; cursor: pointer; font-size: 1rem; line-height: 1.5; }.faq-question:hover{ color: #2563eb; }.faq-answer{ color: #475569; line-height: 1.7; margin: 0.75rem 0 0; font-size: 1rem; }
+  }.album-card:hover{ box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); transform: translateY(-3px); }.album-thumb{ aspect-ratio: 3 / 2; overflow: hidden; background: #f1f5f9; }.album-thumb img{ width: 100%; height: 100%; object-fit: cover; display: block; }.album-thumb-placeholder{ width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; padding: 1rem; text-align: center; background: #26275D; color: #fff; }.album-thumb-placeholder small{ font-size: 0.85rem; line-height: 1.35; opacity: 0.9; }.album-info{ padding: 0.85rem 1rem 1rem; display: flex; flex-direction: column; gap: 0.3rem; }.album-name{ font-size: 0.98rem; line-height: 1.4; color: #26275D; font-weight: 600; }.album-date{ font-size: 0.85rem; color: #64748b; }.faq-section{ padding: 2.5rem 0; }.faq-list{ max-width: 800px; }.faq-item{ border-bottom: 1px solid #e2e8f0; padding: 1rem 0; }.faq-question{ font-weight: 600; color: #26275D; cursor: pointer; font-size: 1rem; line-height: 1.5; }.faq-question:hover{ color: #2563eb; }.faq-answer{ color: #475569; line-height: 1.7; margin: 0.75rem 0 0; font-size: 1rem; }
+  /* Lối sang thư viện ảnh photos.truongvietanh.com: nút đầu trang và nút cuối danh sách album */
+  .hero-actions{ margin-top: 1.5rem; }
+  .photos-btn{ display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.85rem 1.5rem; border-radius: 8px; font-size: 1rem; font-weight: 700; line-height: 1.35; text-align: center; text-decoration: none; }
+  .photos-btn svg{ flex-shrink: 0; }
+  .photos-btn--primary{ background: #f9dd0e; color: #26275D; }
+  .photos-btn--primary:hover{ background: #ffe84a; }
+  .photos-btn--primary:focus-visible{ outline: 3px solid #fff; outline-offset: 3px; }
+  .photos-btn--navy{ background: #26275D; color: #fff; }
+  .photos-btn--navy:hover{ background: #1b1c47; }
+  .photos-btn--navy:focus-visible{ outline: 3px solid #26275D; outline-offset: 3px; }
+  .albums-more{ margin-top: 2rem; text-align: center; }
 </style>

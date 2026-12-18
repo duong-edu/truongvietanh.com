@@ -11,7 +11,7 @@ const dangO = (item: NavItem) => den(item.href) || !!item.children?.some((c) => 
 
 const settings = await getSiteSettings();
 const hotline = settings?.hotline || '0916 961 409';
-const logoUrl = "/logo-vietanh.webp";
+const logoUrl = "/logo-vietanh-gon.webp"; // logo đã cắt sát viền, 334x112
 ---
 
 <div class="top-bar">
@@ -53,7 +53,7 @@ const logoUrl = "/logo-vietanh.webp";
 
      <div class="header-logo text-center">
        <a href="/">
-          <img src={logoUrl} srcset="/logo-vietanh-280.webp 280w, /logo-vietanh.webp 440w" sizes="(max-width: 768px) 136px, 220px" alt="Trường Liên Cấp Việt Anh" class="official-logo" width="180" height="120" decoding="async" />
+          <img src={logoUrl} alt="Trường Liên Cấp Việt Anh" class="official-logo" width="334" height="112" decoding="async" />
        </a>
      </div>
 
@@ -281,7 +281,7 @@ const logoUrl = "/logo-vietanh.webp";
   .top-right [data-va-lang]{ display: inline-flex; min-width: 72px; min-height: 30px; }/* MAIN NAV */
   .main-header{ background: #ffffff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 15px rgba(0,0,0,0.03); font-family: 'Inter', sans-serif; padding-top: 6px !important; padding-bottom: 6px !important; height: auto !important; overflow: visible; }.nav-grid{ max-width: 1200px; margin: 0 auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 50px; gap: 1rem; overflow: visible; }.nav-links{ list-style: none; padding: 0; margin: 0; display: flex; gap: 1.25rem; align-items: center; }.right-nav{ justify-content: flex-start; }.left-nav{ justify-content: flex-end; }.nav-links li{ position: relative; }.nav-links a{ text-decoration: none; color: var(--pri-blue, #232252); font-weight: 600; font-size: 1rem; white-space: nowrap; transition: color 0.2s; display: flex; align-items: center; padding: 0.5rem 0; }.nav-links a:hover{ color: var(--cf-blue, #26275D); }.hb-item{ position: relative; }.hb-item > a{ gap: 4px; border-bottom: 2px solid transparent; }.hb-item.is-active > a{ border-bottom-color: #f9dd0e; }.hb-chev{ opacity: .6; }.hb-dd{ position: absolute; top: 100%; left: -12px; min-width: 220px; list-style: none; margin: 0; padding: .4rem 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; box-shadow: 0 12px 30px rgba(15,23,42,.10); opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .15s, transform .15s, visibility .15s; z-index: 200; }.hb-item--dd:hover > .hb-dd, .hb-item--dd:focus-within > .hb-dd{ opacity: 1; visibility: visible; transform: none; }.hb-dd a{ display: block; padding: .5rem 1.1rem; font-weight: 500; border-left: 3px solid transparent; }.hb-dd a:hover, .hb-dd a[aria-current]{ background: #f8fafc; border-left-color: #f9dd0e; }/* DROPDOWN */
   /* LOGO ENLARGED */
-  .header-logo{ display: flex; justify-content: center; align-items: center; width: 100%; height: 50px; min-width: 200px; overflow: visible; position: relative; }.official-logo{ height: 80px; width: auto; object-fit: contain; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 5; }/* SEARCH MODAL */
+  .header-logo{ display: flex; justify-content: center; align-items: center; width: 100%; height: 50px; min-width: 200px; overflow: visible; position: relative; }.official-logo{ height: 40px; width: auto; object-fit: contain; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 5; }/* SEARCH MODAL */
   .search-overlay{
     display: none; position: fixed; inset: 0; z-index: 9999;
     background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
@@ -415,7 +415,7 @@ const logoUrl = "/logo-vietanh.webp";
   }
 
   /* RESPONSIVE */
-  @media (max-width: 1024px) {.nav-grid{ grid-template-columns: auto 1fr auto; justify-content: space-between; }.left-nav, .right-nav{ display: none; }.mobile-menu-btn{ display: flex; }.mobile-nav-drawer{ display: block; }.header-logo{ justify-content: flex-start; height: 44px; min-width: 120px; }.official-logo{ height: 64px; left: 0; transform: translate(0, -50%); }
+  @media (max-width: 1024px) {.nav-grid{ grid-template-columns: auto 1fr auto; justify-content: space-between; }.left-nav, .right-nav{ display: none; }.mobile-menu-btn{ display: flex; justify-self: end; }.mobile-nav-drawer{ display: block; }.header-logo{ justify-content: flex-start; height: 44px; min-width: 120px; }.official-logo{ height: 32px; left: 0; transform: translate(0, -50%); }
   }
 
   /* .top-left .icon-text (2 class) thắng .d-none-mo (1 class) nên trước đây "Zalo OA" KHÔNG hề
@@ -443,9 +443,7 @@ const logoUrl = "/logo-vietanh.webp";
   /* Menu thu gọn khi cuộn xuống */
   .main-header{ transition: box-shadow .2s ease; }
   .main-header .nav-grid{ transition: min-height .2s ease; }
-  .official-logo{ transition: height .2s ease; }
   html.hb-gon .main-header{ box-shadow:0 6px 20px rgba(15,23,42,.08); padding-top:2px !important; padding-bottom:2px !important; }
   html.hb-gon .main-header .nav-grid{ min-height:44px; }
-  html.hb-gon .official-logo{ height:52px; }
-  @media (max-width: 768px){ .top-bar-inner{ flex-wrap:nowrap !important; gap:.6rem; } .tb-cta{ height:30px; line-height:30px; padding:0 10px; } .tb-phone__chu{ display:none; } .tb-phone{ width:30px; height:30px; justify-content:center; border-radius:6px; background:rgba(38,39,93,.08); } html.hb-gon .official-logo{ height:44px; } }
+  @media (max-width: 768px){ .top-bar-inner{ flex-wrap:nowrap !important; gap:.6rem; } .tb-cta{ height:30px; line-height:30px; padding:0 10px; } .tb-phone__chu{ display:none; } .tb-phone{ width:30px; height:30px; justify-content:center; border-radius:6px; background:rgba(38,39,93,.08); } }
 </style>

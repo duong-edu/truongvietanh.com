@@ -289,6 +289,7 @@ export default {
       '/tuyen-sinh/thcs/phu-huynh-noi-gi': '/trung-hoc-co-so/',
       '/tuyen-sinh/thcs/cam-on': '/trung-hoc-co-so/',
       '/tuyen-sinh/thcs/hoc-phi': '/hoc-phi/',
+      '/tuyen-sinh/tieu-hoc/hoc-phi': '/hoc-phi/', // 18/12/2026: trang tĩnh cũ ghi học phí 2-5 triệu/tháng, sai bảng chính thức
       // 09/11/2026 — gop /ban-lanh-dao vao /doi-ngu (doi tu /giao-vien ngay 08/12/2026)
       '/ban-lanh-dao': '/doi-ngu/',
       // 08/12/2026 — doi /giao-vien sang /doi-ngu (bao ham BGH, giao vien, tu van & cac phong ban)

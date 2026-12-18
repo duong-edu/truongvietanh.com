@@ -3,9 +3,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeaderBase from '../components/HeaderBase.astro';
 import FooterBase from '../components/FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
+import { khoangHocPhi, LOP_THCS } from '../data/hoc-phi';
 
 // 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
 // từng đè lên và đưa ra web số đã bị bỏ (99% đậu đại học, IELTS 6.0–8.0, học phí 5–8 triệu/tháng).
+
+// 18/12/2026: học phí lấy từ src/data/hoc-phi.ts, nêu theo năm học như bảng chính thức /hoc-phi.
+// Trước đó trang ghi tay "7-10tr/tháng" và "9-11 triệu/tháng", lệch xa bảng phí. Đừng gõ lại số.
+const trieu = (n: number) => (n / 1_000_000).toFixed(1).replace('.', ',').replace(/,0$/, '');
+const [hpMin, hpMax] = khoangHocPhi(LOP_THCS, 'tien');
+const [hp2728Min, hp2728Max] = khoangHocPhi(LOP_THCS, 'tien2728');
+const hpThcs = `${trieu(hpMin)}–${trieu(hpMax)}`;
 
 const structuredData = [
     // Gỡ aggregateRating/review 27-28/08/2026: Google không chấp nhận self-serving review
@@ -29,7 +37,7 @@ const structuredData = [
     "areaServed": ["TP. Hồ Chí Minh", "Tây Ninh", "An Giang"],
     "educationalLevel": "Middle School",
     "teaches": ["Bilingual Education", "IELTS Preparation", "STEM", "Coding", "Leadership", "Debate"],
-    "offers": { "@type": "Offer", "category": "THCS Song Ngữ", "price": "9000000", "priceCurrency": "VND", "priceValidUntil": "2027-08-31", "description": "Học phí THCS từ 9-11 triệu VND/tháng" },
+    "offers": { "@type": "Offer", "category": "THCS Song Ngữ", "price": String(hpMin), "priceCurrency": "VND", "priceValidUntil": "2027-08-31", "description": `Học phí THCS (lớp 6–9) năm học 2026–2027 từ ${trieu(hpMin)} đến ${trieu(hpMax)} triệu đồng/năm tùy khối, chưa gồm tiền ăn và các khoản khác` },
     "speakable": { "@type": "SpeakableSpecification", "cssSelector": [".gi-h1", ".gi-subtitle"] }
   },
   {
@@ -109,7 +117,7 @@ const structuredData = [
             <span>THCS</span>
           </nav>
 
-          <h1 class="gi-h1">Trường THCS Việt Anh: Phát Triển Toàn Diện, Sẵn Sàng Tương Lai</h1>
+          <h1 class="gi-h1">Trường THCS Việt Anh: phát triển toàn diện, sẵn sàng tương lai</h1>
           <p class="gi-subtitle"><strong>Trường THCS Việt Anh</strong> (lớp 6–9 tại Gò Vấp và Bình Tân, TP.HCM) đào tạo song ngữ theo chương trình Bộ GD&amp;ĐT kết hợp học liệu Oxford, lộ trình tiếng Anh tiến tới IELTS 6.0+, 30 tiết AI/năm và kỹ năng lãnh đạo Franklin Covey; có bán trú và nội trú từ lớp 6.</p>
           <p class="gi-last-updated">Cập nhật lần cuối: Tháng 4, 2026</p>
 
@@ -117,8 +125,8 @@ const structuredData = [
           <div class="gi-trust-badges">
             <div class="gi-badge"><strong>Song ngữ</strong> Bộ GD + UK</div>
             <div class="gi-badge"><strong>IELTS</strong> B1-B2</div>
-            <div class="gi-badge"><strong>16</strong> Kỹ năng TK21</div>
-            <div class="gi-badge"><strong>7-10tr</strong> /tháng</div>
+            <div class="gi-badge"><strong>16</strong> kỹ năng TK21</div>
+            <div class="gi-badge"><strong>{hpThcs} triệu</strong> /năm học 2026–2027</div>
           </div>
         </div>
 
@@ -161,10 +169,10 @@ const structuredData = [
         <!-- Section 1: Chương trình THCS khác biệt -->
         <section id="khac-biet" class="gi-section">
           <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>Chương trình THCS tại Trường Việt Anh có gì khác biệt?</h2>
-          <p>Chương trình THCS tại Trường Việt Anh được xây dựng trên nền tảng <strong>song ngữ trên nền chương trình Bộ Giáo dục Việt Nam, bổ trợ bằng học liệu Oxford International</strong>. Học sinh không chỉ hoàn thành đầy đủ chương trình chuẩn quốc gia mà còn được tiếp cận phương pháp giảng dạy quốc tế, phát triển tư duy phản biện và kỹ năng giải quyết vấn đề từ giai đoạn trung học cơ sở.</p>
-          <p>Khác với nhiều trường THCS chỉ dạy tiếng Anh như một môn học, tại Việt Anh <strong>tiếng Anh là ngôn ngữ giảng dạy</strong> cho hàng loạt môn học quan trọng: Khoa học, Toán nâng cao, STEM, Coding và các môn kỹ năng. Điều này giúp học sinh không chỉ giỏi tiếng Anh mà còn thành thạo tiếng Anh học thuật — nền tảng thiết yếu cho kỳ thi IELTS và du học tương lai.</p>
-          <p>Chương trình THCS Việt Anh tích hợp 4 trụ cột chính: <strong>Học thuật song ngữ</strong> (chương trình Bộ Giáo dục, bổ trợ học liệu Oxford), <strong>Tiếng Anh hướng IELTS</strong> (lộ trình rõ ràng từ lớp 6 đến lớp 9), <strong>STEM và Coding</strong> (tư duy logic, lập trình, dự án thực hành), và <strong>Kỹ năng lãnh đạo</strong> (Leader in Me nâng cao, Student Council, dự án cộng đồng). Bốn trụ cột này tạo thành một hệ sinh thái giáo dục hoàn chỉnh, giúp học sinh THCS phát triển toàn diện và sẵn sàng cho bất kỳ lựa chọn nào ở bậc THPT.</p>
-          <p>Đặc biệt, chương trình THCS Việt Anh đưa <strong>Debate (tranh biện)</strong> và <strong>Public Speaking (thuyết trình)</strong> vào chương trình chính khoá. Đây không phải là hoạt động ngoại khoá tuỳ chọn mà là môn học bắt buộc — giúp mọi học sinh đều được rèn kỹ năng lập luận, phản biện và trình bày ý tưởng một cách mạch lạc bằng cả tiếng Anh và tiếng Việt.</p>
+          <p>Chương trình THCS tại Trường Việt Anh là chương trình <strong>song ngữ trên nền chương trình Bộ Giáo dục Việt Nam, bổ trợ bằng học liệu Oxford International</strong>. Học sinh học đủ chương trình chuẩn quốc gia, đồng thời được tiếp cận phương pháp giảng dạy quốc tế, rèn tư duy phản biện và kỹ năng giải quyết vấn đề ngay từ bậc trung học cơ sở.</p>
+          <p>Khác với nhiều trường THCS chỉ dạy tiếng Anh như một môn học, tại Việt Anh <strong>tiếng Anh là ngôn ngữ giảng dạy</strong> cho nhiều môn: Khoa học, Toán nâng cao, STEM, Coding và các môn kỹ năng. Nhờ vậy học sinh dùng được tiếng Anh học thuật, nền tảng cần cho kỳ thi IELTS và du học sau này.</p>
+          <p>Chương trình THCS Việt Anh gồm 4 trụ cột: <strong>Học thuật song ngữ</strong> (chương trình Bộ Giáo dục, bổ trợ học liệu Oxford), <strong>Tiếng Anh hướng IELTS</strong> (lộ trình rõ ràng từ lớp 6 đến lớp 9), <strong>STEM và Coding</strong> (tư duy logic, lập trình, dự án thực hành), và <strong>Kỹ năng lãnh đạo</strong> (Leader in Me nâng cao, Student Council, dự án cộng đồng). Bốn trụ cột này giúp học sinh sẵn sàng cho bất kỳ lựa chọn nào ở bậc THPT.</p>
+          <p>Chương trình THCS Việt Anh đưa <strong>Debate (tranh biện)</strong> và <strong>Public Speaking (thuyết trình)</strong> vào chính khoá. Đây là môn bắt buộc chứ không phải hoạt động ngoại khoá tuỳ chọn, nên mọi học sinh đều được rèn cách lập luận, phản biện và trình bày ý tưởng mạch lạc bằng cả tiếng Anh và tiếng Việt.</p>
 
           <div class="gi-evidence-bar">
             <div class="gi-evidence-item">
@@ -186,13 +194,13 @@ const structuredData = [
           </div>
 
           <p>Chương trình STEM tại THCS Việt Anh bao gồm 3 mảng chính: <strong>Coding</strong> (Scratch cho lớp 6, Python cho lớp 7-8, dự án ứng dụng cho lớp 9), <strong>Robotics</strong> (lắp ráp và lập trình robot, tham gia các cuộc thi robotics cấp thành phố), và <strong>Science Fair</strong> (dự án khoa học hàng năm với đề tài do chính học sinh đề xuất và thực hiện). Tất cả các hoạt động STEM đều được giảng dạy bằng tiếng Anh, giúp học sinh vừa phát triển tư duy logic vừa nâng cao vốn tiếng Anh chuyên ngành.</p>
-          <p>Mỗi học kỳ, học sinh THCS tham gia ít nhất 1 dự án liên môn (Project-Based Learning) kéo dài 4-6 tuần. Ví dụ: dự án "Smart City" yêu cầu học sinh kết hợp kiến thức Toán, Khoa học, Coding và tiếng Anh để thiết kế mô hình thành phố thông minh. Kết quả được trình bày trước hội đồng giáo viên và phụ huynh bằng tiếng Anh — rèn kỹ năng thuyết trình, làm việc nhóm và tư duy tổng hợp.</p>
+          <p>Mỗi học kỳ, học sinh THCS tham gia ít nhất 1 dự án liên môn (Project-Based Learning) kéo dài 4-6 tuần. Ví dụ: dự án "Smart City" yêu cầu học sinh kết hợp kiến thức Toán, Khoa học, Coding và tiếng Anh để thiết kế mô hình thành phố thông minh. Kết quả được trình bày trước hội đồng giáo viên và phụ huynh bằng tiếng Anh, qua đó học sinh rèn kỹ năng thuyết trình, làm việc nhóm và tư duy tổng hợp.</p>
         </section>
 
         <!-- Section 2: Lộ trình tiếng Anh IELTS -->
         <section id="tieng-anh-ielts" class="gi-section">
           <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></span>Lộ trình tiếng Anh THCS hướng tới IELTS như thế nào?</h2>
-          <p>Tại Trường THCS Việt Anh, tiếng Anh không chỉ là một môn học mà là <strong>công cụ học tập và giao tiếp hàng ngày</strong>. Chương trình tiếng Anh THCS được thiết kế với lộ trình rõ ràng từ lớp 6 đến lớp 9, kết hợp phát triển cả 4 kỹ năng: Nghe - Nói - Đọc - Viết, hướng tới mục tiêu B1-B2 theo khung CEFR (tương đương <a href="https://www.ielts.org" target="_blank" rel="noopener">IELTS</a> 4.5-5.5) cuối lớp 9. Lộ trình này kết hợp chuẩn đánh giá của Oxford International để đảm bảo chất lượng đầu ra quốc tế.</p>
+          <p>Ở Trường THCS Việt Anh, tiếng Anh là <strong>công cụ học tập và giao tiếp hằng ngày</strong>, không chỉ là một môn học. Chương trình tiếng Anh THCS có lộ trình từ lớp 6 đến lớp 9, phát triển đủ 4 kỹ năng nghe, nói, đọc, viết, hướng tới mức B1-B2 theo khung CEFR (tương đương <a href="https://www.ielts.org" target="_blank" rel="noopener">IELTS</a> 4.5-5.5) vào cuối lớp 9. Lộ trình dùng chuẩn đánh giá của Oxford International.</p>
 
           <p>Lộ trình tiếng Anh THCS Việt Anh chia thành 2 giai đoạn chính: <strong>Giai đoạn 1 (lớp 6-7)</strong> tập trung xây dựng nền tảng giao tiếp tự tin và tiếng Anh học thuật cơ bản; <strong>Giai đoạn 2 (lớp 8-9)</strong> nâng cao kỹ năng viết luận, đọc hiểu học thuật và chuẩn bị trực tiếp cho kỳ thi IELTS tại THPT.</p>
 
@@ -201,31 +209,31 @@ const structuredData = [
             <div class="gi-roadmap-grid">
               <div class="gi-roadmap-item">
                 <div class="gi-roadmap-badge">L6</div>
-                <strong>Lớp 6 — Nền tảng giao tiếp</strong>
+                <strong>Lớp 6: nền tảng giao tiếp</strong>
                 <p>Củng cố 4 kỹ năng cơ bản, mở rộng vốn từ vựng học thuật. Học sinh làm quen với đọc hiểu văn bản dài và viết đoạn văn 100-150 từ. Mục tiêu: A2+ theo CEFR. Các môn Khoa học và STEM được dạy bằng tiếng Anh, giúp học sinh tiếp xúc tiếng Anh chuyên ngành ngay từ đầu cấp.</p>
               </div>
               <div class="gi-roadmap-item">
                 <div class="gi-roadmap-badge">L7</div>
-                <strong>Lớp 7 — Giao tiếp và học thuật</strong>
+                <strong>Lớp 7: giao tiếp và học thuật</strong>
                 <p>Phát triển kỹ năng thuyết trình bằng tiếng Anh, viết bài luận ngắn (200-250 từ), đọc hiểu bài báo và văn bản khoa học. Mục tiêu: B1 theo CEFR (tương đương IELTS 4.0-4.5). Bắt đầu tham gia debate bằng tiếng Anh với chủ đề phù hợp lứa tuổi.</p>
               </div>
               <div class="gi-roadmap-item">
                 <div class="gi-roadmap-badge">L8</div>
-                <strong>Lớp 8 — Nâng cao và phản biện</strong>
+                <strong>Lớp 8: nâng cao và phản biện</strong>
                 <p>Viết luận phân tích 300+ từ, đọc hiểu văn bản học thuật, thảo luận và debate chủ đề phức tạp. Mục tiêu: B1+ theo CEFR (tương đương IELTS 4.5-5.0). Học sinh bắt đầu làm quen với dạng bài IELTS Reading và Listening thông qua các bài kiểm tra mock test hàng tháng.</p>
               </div>
               <div class="gi-roadmap-item">
                 <div class="gi-roadmap-badge">L9</div>
-                <strong>Lớp 9 — Chuẩn bị IELTS</strong>
+                <strong>Lớp 9: chuẩn bị IELTS</strong>
                 <p>Hoàn thiện 4 kỹ năng ở trình độ B2, viết luận 400+ từ, đọc hiểu tài liệu học thuật phức tạp. Mục tiêu: B2 theo CEFR (tương đương IELTS 5.0-5.5). Học sinh xuất sắc có thể đạt IELTS 6.0+, sẵn sàng cho chương trình IELTS nâng cao ở THPT hướng tới 6.5-7.5.</p>
               </div>
             </div>
           </div>
 
-          <p>Điểm khác biệt quan trọng trong chương trình tiếng Anh THCS Việt Anh là <strong>học tiếng Anh qua nội dung thực tế</strong> (Content-Based Instruction). Thay vì chỉ học ngữ pháp và từ vựng rời rạc, học sinh sử dụng tiếng Anh để học Khoa học, thảo luận về các vấn đề xã hội, nghiên cứu dự án STEM và trình bày ý tưởng trước lớp. Phương pháp này giúp tiếng Anh trở thành kỹ năng sống thực sự, không chỉ là môn thi trên giấy.</p>
+          <p>Điểm khác biệt quan trọng trong chương trình tiếng Anh THCS Việt Anh là <strong>học tiếng Anh qua nội dung thực tế</strong> (Content-Based Instruction). Thay vì chỉ học ngữ pháp và từ vựng rời rạc, học sinh dùng tiếng Anh để học Khoa học, thảo luận các vấn đề xã hội, làm dự án STEM và trình bày ý tưởng trước lớp. Nhờ vậy tiếng Anh thành kỹ năng dùng hằng ngày, không chỉ là môn thi trên giấy.</p>
 
           <div class="gi-comparison-box">
-            <h3>So sánh: Tiếng Anh THCS Việt Anh vs Trường công lập vs Trung tâm IELTS</h3>
+            <h3>So sánh tiếng Anh ở THCS Việt Anh, trường công lập và trung tâm IELTS</h3>
             <div class="gi-table-responsive">
               <table class="gi-table">
                 <thead>
@@ -268,24 +276,24 @@ const structuredData = [
                     <td>Tuỳ thời gian học</td>
                   </tr>
                   <tr>
-                    <td>Chi phí hàng tháng</td>
-                    <td>7-10 triệu (đã bao gồm)</td>
-                    <td>1-2 triệu + phí TA ngoài</td>
-                    <td>3-6 triệu (chỉ TA)</td>
+                    <td>Chi phí</td>
+                    <td>{hpThcs} triệu/năm, năm học 2026–2027 (đã bao gồm)</td>
+                    <td>1-2 triệu/tháng + phí TA ngoài</td>
+                    <td>3-6 triệu/tháng (chỉ TA)</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <p>Kết quả thực tế tại Trường Việt Anh: nhiều học sinh đạt IELTS 5.5-6.0 ngay từ cuối cấp THCS. Đây là nền tảng để các em tiếp tục chương trình IELTS ở THPT, nơi trường bảo hành đầu ra IELTS 6.0+ theo điều kiện trong hợp đồng — đủ điều kiện vào hầu hết các trường đại học quốc tế không cần học thêm dự bị tiếng Anh.</p>
-          <p>Ngoài tiếng Anh, học sinh THCS Việt Anh còn được học thêm <strong>tiếng Nhật hoặc tiếng Trung</strong> như ngoại ngữ 2 từ lớp 7. Việc thành thạo 2-3 ngôn ngữ giúp học sinh có lợi thế cạnh tranh rõ ràng khi xét tuyển đại học và ứng tuyển việc làm trong tương lai.</p>
+          <p>Kết quả thực tế tại Trường Việt Anh: nhiều học sinh đạt IELTS 5.5-6.0 ngay từ cuối cấp THCS. Đây là nền tảng để các em tiếp tục chương trình IELTS ở THPT, nơi trường bảo hành đầu ra IELTS 6.0+ theo điều kiện trong hợp đồng. Mức này đủ điều kiện vào hầu hết các trường đại học quốc tế mà không cần học dự bị tiếng Anh.</p>
+          <p>Ngoài tiếng Anh, học sinh THCS Việt Anh còn được học <strong>tiếng Nhật hoặc tiếng Trung</strong> làm ngoại ngữ 2 từ lớp 7. Biết 2-3 ngôn ngữ là lợi thế khi xét tuyển đại học và đi làm sau này.</p>
         </section>
 
         <!-- Section 3: Chuyển cấp lớp 6 -->
         <section id="chuyen-cap" class="gi-section">
           <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></span>Trường Việt Anh chuẩn bị gì cho học sinh chuyển cấp lớp 6?</h2>
-          <p>Chuyển cấp từ tiểu học lên THCS là bước ngoặt quan trọng trong hành trình học tập của trẻ. Nhiều phụ huynh lo lắng: con có thích nghi được với môi trường mới không? Áp lực học tập tăng lên có quá sức không? Trường Việt Anh hiểu rõ những lo lắng này và đã xây dựng <strong>chương trình chuyển cấp toàn diện</strong> giúp học sinh hoà nhập nhanh chóng và tự tin bước vào cấp THCS.</p>
+          <p>Chuyển từ tiểu học lên THCS là một bước ngoặt với trẻ. Phụ huynh thường lo con có thích nghi được với môi trường mới không, áp lực học tăng lên có quá sức không. Vì vậy Trường Việt Anh có <strong>chương trình chuyển cấp 4 bước</strong> để học sinh hoà nhập nhanh và tự tin vào cấp THCS.</p>
 
           <div class="gi-roadmap">
             <h3>4 bước chuyển cấp tại Trường Việt Anh</h3>
@@ -303,7 +311,7 @@ const structuredData = [
               <div class="gi-roadmap-item">
                 <div class="gi-roadmap-badge">B3</div>
                 <strong>Chương trình Orientation 2 tuần</strong>
-                <p>2 tuần đầu tiên tại THCS Việt Anh là chương trình orientation đặc biệt: làm quen với trường, giáo viên, bạn bè mới; học cách tổ chức thời gian học tập; rèn kỹ năng ghi chép, quản lý bài tập; và trải nghiệm các hoạt động team-building. Mục tiêu: học sinh cảm thấy "đây là ngôi trường của mình" ngay từ tuần đầu tiên.</p>
+                <p>2 tuần đầu tiên tại THCS Việt Anh là chương trình orientation: làm quen với trường, giáo viên, bạn bè mới; học cách tổ chức thời gian học tập; rèn kỹ năng ghi chép, quản lý bài tập; và trải nghiệm các hoạt động team-building. Mục tiêu: học sinh cảm thấy "đây là ngôi trường của mình" ngay từ tuần đầu tiên.</p>
               </div>
               <div class="gi-roadmap-item">
                 <div class="gi-roadmap-badge">B4</div>
@@ -313,23 +321,23 @@ const structuredData = [
             </div>
           </div>
 
-          <p>Đối với học sinh từ hệ thống tiểu học Việt Anh chuyển lên, quá trình chuyển cấp diễn ra rất suôn sẻ nhờ <strong>sự liên tục về chương trình và phương pháp</strong>. Các em đã quen với môi trường song ngữ, hệ thống giá trị cốt lõi và phương pháp học tập chủ động — nên bước lên THCS là sự nối tiếp tự nhiên chứ không phải bắt đầu lại từ đầu.</p>
+          <p>Học sinh từ tiểu học Việt Anh lên lớp 6 thường chuyển cấp suôn sẻ nhờ <strong>chương trình và phương pháp liền mạch</strong>. Các em đã quen môi trường song ngữ, các giá trị của trường và cách học chủ động, nên lên THCS là học tiếp chứ không phải bắt đầu lại.</p>
           <p>Đối với học sinh từ trường khác, Trường Việt Anh có <strong>chương trình Bridge (bắc cầu)</strong> kéo dài 4-8 tuần đầu: bổ sung tiếng Anh cho học sinh chưa đạt trình độ yêu cầu, hướng dẫn phương pháp học tập mới, và hỗ trợ hoà nhập với bạn bè và văn hoá trường. Hơn 90% học sinh chuyển từ trường khác hoà nhập thành công trong 2 tháng đầu tiên.</p>
 
           <h3>Chính sách học bổng chuyển cấp lớp 6</h3>
-          <p>Từ năm học 2026–2027, Trường Việt Anh tách bạch hai thứ mà phần lớn trường tư gộp chung. <strong>Ưu đãi học phí</strong> là quyết định của cha mẹ — ký là có ngay, không phải thi:</p>
+          <p>Từ năm học 2026–2027, Trường Việt Anh tách bạch hai thứ mà phần lớn trường tư gộp chung. <strong>Ưu đãi học phí</strong> là quyết định của cha mẹ: ký là có ngay, không phải thi.</p>
           <ul class="thcs-scholarship-list">
-            <li><strong>Anh chị em ruột:</strong> con thứ hai giảm <strong>50%</strong>, con thứ ba giảm <strong>25%</strong> học phí — chỉ cần các con cùng học trong hệ thống, không bắt buộc cùng cơ sở hay cùng cấp học.</li>
+            <li><strong>Anh chị em ruột:</strong> con thứ hai giảm <strong>50%</strong>, con thứ ba giảm <strong>25%</strong> học phí. Chỉ cần các con cùng học trong hệ thống, không bắt buộc cùng cơ sở hay cùng cấp học.</li>
             <li><strong>Đóng trọn năm giảm 6%</strong>, đóng trọn học kỳ giảm 2%.</li>
-            <li><strong>Early Bird:</strong> đóng trước tối đa 5 năm, mức giảm tăng dần 6% → 46%, đồng thời khoá giá học phí theo năm đầu.</li>
+            <li><strong>Early Bird:</strong> đóng trước tối đa 5 năm, mức giảm tăng dần từ 6% đến 46%, đồng thời khoá giá học phí theo năm đầu.</li>
           </ul>
           <p><strong>Học bổng</strong> thì con phải tự giành trong quá trình học, không còn xét theo điểm test đầu vào:</p>
           <ul class="thcs-scholarship-list">
             <li><strong>GRIT:</strong> giữ chuỗi rèn giũa tối thiểu 60 phút mỗi ngày; đủ 4 tuần liên tục nhận 400.000đ, từ tuần thứ 5 mỗi tuần đạt cộng thêm 100.000đ.</li>
             <li><strong>CHAMPIONS (2–20 triệu đồng):</strong> cho học sinh đạt giải trong danh mục kỳ thi được trường công nhận.</li>
-            <li><strong>LEADERS (10 triệu đồng mỗi suất):</strong> hai bảng — CHO ĐI (chỉ nhận đề cử) và DẪN DẮT (tự đăng ký dự án).</li>
+            <li><strong>LEADERS (10 triệu đồng mỗi suất):</strong> hai bảng CHO ĐI (chỉ nhận đề cử) và DẪN DẮT (tự đăng ký dự án).</li>
             <li><strong>TALENTS (25–100 triệu đồng):</strong> dành cho học sinh ngoài trường từ lớp 6, mỗi tỉnh đúng một suất.</li>
-            <li><strong>Quỹ LOVE:</strong> miễn 50–100% học phí khi gia đình gặp biến cố — không cần làm đơn xin, chỉ cần báo giáo viên chủ nhiệm.</li>
+            <li><strong>Quỹ LOVE:</strong> miễn 50–100% học phí khi gia đình gặp biến cố. Không cần làm đơn xin, chỉ cần báo giáo viên chủ nhiệm.</li>
           </ul>
           <p>Xem đủ 9 chính sách, luật cộng dồn và bảng tính bằng số tại <a href="/hoc-bong">trang Học bổng &amp; ưu đãi học phí &rarr;</a></p>
         </section>
@@ -339,11 +347,11 @@ const structuredData = [
           <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></span>Kỹ năng lãnh đạo được rèn luyện như thế nào ở THCS?</h2>
           <p>Ở bậc THCS, chương trình <strong>Leader in Me</strong> (Franklin Covey) được nâng cấp từ mức cơ bản ở tiểu học lên <strong>mức nâng cao</strong>, phù hợp với sự trưởng thành về tư duy và nhận thức xã hội của học sinh 11-15 tuổi. Thay vì chỉ rèn 7 thói quen cá nhân, học sinh THCS được phát triển thêm <strong>kỹ năng lãnh đạo nhóm, quản lý dự án, và tạo ảnh hưởng tích cực đến cộng đồng</strong>.</p>
 
-          <p>Chương trình lãnh đạo THCS Việt Anh hoạt động qua 3 trụ cột chính: <strong>Leadership Class</strong> (tiết học chính khoá), <strong>Student Council</strong> (Hội đồng học sinh), và <strong>Community Projects</strong> (Dự án cộng đồng). Mỗi trụ cột bổ sung cho nhau, giúp học sinh phát triển kỹ năng lãnh đạo từ lý thuyết đến thực hành.</p>
+          <p>Chương trình lãnh đạo THCS Việt Anh hoạt động qua 3 trụ cột chính: <strong>Leadership Class</strong> (tiết học chính khoá), <strong>Student Council</strong> (Hội đồng học sinh), và <strong>Community Projects</strong> (Dự án cộng đồng). Ba phần này bổ sung cho nhau, đi từ lý thuyết đến thực hành.</p>
 
           <div class="gi-leader-grid">
             <div class="gi-leader-card">
-              <h3>Leadership Class — Tiết học lãnh đạo hàng tuần</h3>
+              <h3>Leadership Class: tiết học lãnh đạo hằng tuần</h3>
               <ul>
                 <li>7 thói quen hiệu quả (Stephen Covey) ở mức nâng cao</li>
                 <li>Kỹ năng giao tiếp và thuyết phục (persuasion)</li>
@@ -354,42 +362,38 @@ const structuredData = [
               </ul>
             </div>
             <div class="gi-leader-card">
-              <h3>Student Council — Hội đồng Học sinh</h3>
+              <h3>Student Council: Hội đồng học sinh</h3>
               <ul>
                 <li>Bầu cử dân chủ: ứng cử, vận động, bỏ phiếu kín</li>
                 <li>Quản lý ngân sách hoạt động CLB và sự kiện</li>
                 <li>Tổ chức sự kiện toàn trường (lễ hội, sports day, charity)</li>
-                <li>Đại diện học sinh trong các cuộc họp với Ban Lãnh Đạo</li>
+                <li>Đại diện học sinh trong các cuộc họp với Ban lãnh đạo</li>
                 <li>Cố vấn cho học sinh lớp dưới (peer mentoring)</li>
                 <li>Đánh giá và đề xuất cải thiện môi trường học tập</li>
               </ul>
             </div>
           </div>
 
-          <h3>Dự án cộng đồng — Leadership in Action</h3>
-          <p>Mỗi học kỳ, học sinh THCS thực hiện ít nhất 1 <strong>dự án cộng đồng</strong> do chính các em khởi xướng và quản lý. Đây không phải là hoạt động tình nguyện đơn lẻ mà là dự án có quy trình bài bản: xác định vấn đề cộng đồng, nghiên cứu giải pháp, lập kế hoạch thực hiện, huy động nguồn lực, triển khai và đánh giá kết quả.</p>
+          <h3>Dự án cộng đồng (Leadership in Action)</h3>
+          <p>Mỗi học kỳ, học sinh THCS thực hiện ít nhất 1 <strong>dự án cộng đồng</strong> do chính các em khởi xướng và quản lý. Đây là dự án có quy trình rõ ràng, không phải hoạt động tình nguyện đơn lẻ: xác định vấn đề cộng đồng, nghiên cứu giải pháp, lập kế hoạch thực hiện, huy động nguồn lực, triển khai và đánh giá kết quả.</p>
 
           <p>Ví dụ các dự án cộng đồng đã được học sinh THCS Việt Anh thực hiện:</p>
           <div class="gi-values-grid">
             <h3>Dự án cộng đồng tiêu biểu</h3>
             <div class="gi-values-items">
               <div class="gi-value-card">
-                <span class="gi-value-icon">&#9851;</span>
                 <strong>Green Campus</strong>
                 <p>Dự án phân loại rác và tái chế tại trường. Học sinh lớp 8 thiết kế hệ thống phân loại rác, tuyên truyền cho toàn trường, và đo lường lượng rác giảm mỗi tháng.</p>
               </div>
               <div class="gi-value-card">
-                <span class="gi-value-icon">&#9829;</span>
                 <strong>Books for All</strong>
                 <p>Quyên góp và tổ chức thư viện di động cho trẻ em vùng khó khăn. Học sinh lớp 9 quản lý toàn bộ dự án: thu gom sách, phân loại, vận chuyển và tổ chức đọc sách tại điểm trường.</p>
               </div>
               <div class="gi-value-card">
-                <span class="gi-value-icon">&#9733;</span>
                 <strong>English Buddy</strong>
                 <p>Dạy tiếng Anh miễn phí cho học sinh trường công lập lân cận. Học sinh THCS Việt Anh soạn giáo án, thiết kế trò chơi và trực tiếp giảng dạy mỗi cuối tuần.</p>
               </div>
               <div class="gi-value-card">
-                <span class="gi-value-icon">&#9878;</span>
                 <strong>Tech for Good</strong>
                 <p>Sử dụng kỹ năng coding để giải quyết vấn đề thực tế. Học sinh lớp 8-9 phát triển ứng dụng quản lý rác thải, theo dõi chất lượng không khí, hoặc hỗ trợ người khuyết tật.</p>
               </div>
@@ -398,18 +402,16 @@ const structuredData = [
 
           <img src="https://media.truongvietanh.com/images/thuyet-trinh-08.webp" alt="Học sinh THCS thuyết trình" loading="lazy" width="1200" height="auto" class="section-img" />
 
-          <p>Qua chương trình lãnh đạo, học sinh THCS Việt Anh phát triển được <strong>16 kỹ năng thế kỷ 21</strong> mà các nhà tuyển dụng và trường đại học hàng đầu thế giới đánh giá cao: tư duy phản biện, sáng tạo, giao tiếp, hợp tác, kiên trì, tò mò, chủ động, linh hoạt, lãnh đạo, nhận thức xã hội, trách nhiệm cá nhân, quản lý thời gian, giải quyết vấn đề, ra quyết định, trí tuệ cảm xúc và tư duy toàn cầu.</p>
+          <p>Qua chương trình lãnh đạo, học sinh THCS Việt Anh phát triển được <strong>16 kỹ năng thế kỷ 21</strong> mà nhà tuyển dụng và các trường đại học đánh giá cao: tư duy phản biện, sáng tạo, giao tiếp, hợp tác, kiên trì, tò mò, chủ động, linh hoạt, lãnh đạo, nhận thức xã hội, trách nhiệm cá nhân, quản lý thời gian, giải quyết vấn đề, ra quyết định, trí tuệ cảm xúc và tư duy toàn cầu.</p>
         </section>
 
         <!-- Section 5: Học phí -->
         <section id="hoc-phi" class="gi-section">
           <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></span>Học phí THCS Việt Anh bao nhiêu?</h2>
-          <p>Học phí THCS tại Trường Việt Anh dao động từ <strong>7 đến 10 triệu đồng mỗi tháng</strong> tuỳ theo chương trình và cơ sở. Mức học phí này đã bao gồm toàn bộ chi phí chương trình song ngữ, STEM, coding, Leader in Me, các hoạt động ngoại khoá cơ bản và ăn trưa dinh dưỡng. Phụ huynh không phải lo phát sinh thêm phí "lạ" ngoài dự kiến.</p>
-
-          <p>So với các trường tư thục song ngữ khác (15-25 triệu/tháng) và trường quốc tế (25-50 triệu/tháng), Trường Việt Anh mang đến chất lượng giáo dục tương đương — giáo viên bản ngữ, chương trình song ngữ chuẩn, STEM và kỹ năng lãnh đạo — nhưng với mức học phí phù hợp hơn nhiều cho gia đình Việt Nam.</p>
+          <p>Năm học 2026–2027, học phí THCS (lớp 6–9) tại Trường Việt Anh từ <strong>{trieu(hpMin)} đến {trieu(hpMax)} triệu đồng/năm</strong> tùy khối, áp dụng chung cho cơ sở Gò Vấp và Bình Tân. Năm học 2027–2028, mức tương ứng là {trieu(hp2728Min)} đến {trieu(hp2728Max)} triệu đồng/năm. Mức học phí này đã bao gồm toàn bộ chi phí chương trình song ngữ, STEM, coding, Leader in Me và các hoạt động ngoại khoá cơ bản. Tiền ăn và các khoản ngoài học phí (cơ sở vật chất, tài liệu, dã ngoại, đồng phục, bảo hiểm y tế) tính riêng, liệt kê đủ trong <a href="/hoc-phi">bảng học phí</a>. Phụ huynh không phải lo phát sinh thêm phí "lạ" ngoài dự kiến.</p>
 
           <div class="gi-comparison-box">
-            <h3>So sánh học phí THCS: Việt Anh vs Công lập vs Trường Quốc tế</h3>
+            <h3>So sánh học phí THCS: Việt Anh, công lập và trường quốc tế</h3>
             <div class="gi-table-responsive">
               <table class="gi-table">
                 <thead>
@@ -417,15 +419,15 @@ const structuredData = [
                     <th>Tiêu chí</th>
                     <th>Công lập</th>
                     <th>Việt Anh</th>
-                    <th>Trường Quốc tế</th>
+                    <th>Trường quốc tế</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td>Học phí/tháng</td>
-                    <td>1-3 triệu</td>
-                    <td>7-10 triệu</td>
-                    <td>25-50 triệu</td>
+                    <td>Học phí</td>
+                    <td>1-3 triệu/tháng</td>
+                    <td>{hpThcs} triệu/năm (năm học 2026–2027)</td>
+                    <td>25-50 triệu/tháng</td>
                   </tr>
                   <tr>
                     <td>Chương trình song ngữ</td>
@@ -460,7 +462,7 @@ const structuredData = [
                   <tr>
                     <td>Bao gồm ăn trưa</td>
                     <td>Có (chất lượng hạn chế)</td>
-                    <td>Có (dinh dưỡng cao)</td>
+                    <td>Có (dinh dưỡng cao), phí ăn tính riêng</td>
                     <td>Có</td>
                   </tr>
                   <tr>
@@ -489,12 +491,10 @@ const structuredData = [
           <h3>Học phí bao gồm những gì?</h3>
           <ul class="thcs-fee-includes">
             <li><strong>Chương trình chính khoá song ngữ:</strong> Toàn bộ môn học theo chương trình Bộ GD và các môn UK Curriculum bằng tiếng Anh</li>
-            <li><strong>STEM & Coding:</strong> Scratch, Python, Robotics, Science Fair — tất cả bằng tiếng Anh</li>
+            <li><strong>STEM & Coding:</strong> Scratch, Python, Robotics, Science Fair, tất cả bằng tiếng Anh</li>
             <li><strong>Leader in Me nâng cao:</strong> Tiết leadership hàng tuần, Student Council, dự án cộng đồng</li>
             <li><strong>Debate & Public Speaking:</strong> Chương trình chính khoá phát triển kỹ năng tranh biện và thuyết trình</li>
-            <li><strong>Ăn trưa dinh dưỡng:</strong> Thực đơn do chuyên gia dinh dưỡng thiết kế, phù hợp lứa tuổi THCS</li>
             <li><strong>Ngoại khoá cơ bản:</strong> CLB thể thao, nghệ thuật, STEM và các hoạt động sau giờ học</li>
-            <li><strong>Tài liệu học tập:</strong> Sách giáo khoa, sách bổ trợ, tài liệu STEM và coding</li>
             <li><strong>Bảo hiểm:</strong> Bảo hiểm tai nạn cho học sinh trong thời gian tại trường</li>
           </ul>
 
@@ -504,7 +504,7 @@ const structuredData = [
         <!-- Section 6: Đánh giá phụ huynh -->
         <section id="danh-gia" class="gi-section">
           <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>Phụ huynh đánh giá THCS Việt Anh thế nào?</h2>
-          <p>Trường THCS Việt Anh tự hào với phản hồi tích cực từ phụ huynh trên Google và các nền tảng đánh giá. Dưới đây là những chia sẻ tiêu biểu từ phụ huynh có con đang theo học bậc THCS.</p>
+          <p>Phụ huynh để lại nhiều phản hồi tích cực về THCS Việt Anh trên Google và các nền tảng đánh giá. Dưới đây là một số chia sẻ của phụ huynh và học sinh bậc THCS.</p>
 
 
           <div class="gi-testimonials">
@@ -575,7 +575,7 @@ const structuredData = [
             <details class="gi-faq-item" open>
               <summary>Chương trình chuyển cấp lớp 6 tại Trường Việt Anh như thế nào?</summary>
               <div class="gi-faq-answer">
-                <p>Trường Việt Anh có chương trình chuyển cấp toàn diện gồm 4 bước: <strong>(1) Test đầu vào</strong> đánh giá năng lực tiếng Anh, Toán và tư duy — không phải thi tuyển loại mà là công cụ xếp lớp phù hợp; <strong>(2) Hỗ trợ tâm lý</strong> với đội ngũ tâm lý học đường đồng hành suốt giai đoạn chuyển cấp; <strong>(3) Orientation 2 tuần</strong> làm quen trường, bạn bè, giáo viên và phương pháp học tập mới; <strong>(4) Mentor 1-1</strong> trong 3 tháng đầu giúp học sinh hoà nhập nhanh chóng. Học sinh tiểu học từ Việt Anh được ưu tiên xét tuyển thẳng.</p>
+                <p>Trường Việt Anh có chương trình chuyển cấp gồm 4 bước: <strong>(1) Test đầu vào</strong> đánh giá năng lực tiếng Anh, Toán và tư duy, dùng để xếp lớp phù hợp chứ không phải thi tuyển loại; <strong>(2) Hỗ trợ tâm lý</strong> với đội ngũ tâm lý học đường đồng hành suốt giai đoạn chuyển cấp; <strong>(3) Orientation 2 tuần</strong> làm quen trường, bạn bè, giáo viên và phương pháp học tập mới; <strong>(4) Mentor 1-1</strong> trong 3 tháng đầu giúp học sinh hoà nhập nhanh chóng. Học sinh tiểu học từ Việt Anh được ưu tiên xét tuyển thẳng.</p>
               </div>
             </details>
             <details class="gi-faq-item">
@@ -587,7 +587,7 @@ const structuredData = [
             <details class="gi-faq-item">
               <summary>Học sinh THCS Việt Anh đạt IELTS mấy điểm?</summary>
               <div class="gi-faq-answer">
-                <p>Mục tiêu IELTS theo lộ trình: <strong>Lớp 6-7: B1 (IELTS 4.0-4.5)</strong> — giao tiếp tự tin, đọc hiểu văn bản học thuật cơ bản. <strong>Lớp 8-9: B2 (IELTS 5.0-5.5)</strong> — viết luận phân tích, debate, đọc tài liệu chuyên ngành. Nhiều học sinh xuất sắc đạt <strong>IELTS 6.0+</strong> cuối lớp 9. Đây là nền tảng cho chương trình IELTS ở THPT, nơi trường bảo hành đầu ra IELTS 6.0+ theo điều kiện trong hợp đồng.</p>
+                <p>Mục tiêu IELTS theo lộ trình: <strong>Lớp 6-7: B1 (IELTS 4.0-4.5)</strong>, giao tiếp tự tin, đọc hiểu văn bản học thuật cơ bản. <strong>Lớp 8-9: B2 (IELTS 5.0-5.5)</strong>, viết luận phân tích, debate, đọc tài liệu chuyên ngành. Nhiều học sinh xuất sắc đạt <strong>IELTS 6.0+</strong> cuối lớp 9. Đây là nền tảng cho chương trình IELTS ở THPT, nơi trường bảo hành đầu ra IELTS 6.0+ theo điều kiện trong hợp đồng.</p>
               </div>
             </details>
             <details class="gi-faq-item">
@@ -599,13 +599,13 @@ const structuredData = [
             <details class="gi-faq-item">
               <summary>THCS Việt Anh có những hoạt động ngoại khoá nào?</summary>
               <div class="gi-faq-answer">
-                <p>Hoạt động ngoại khoá THCS phong phú và đa dạng: <strong>CLB tiếng Anh</strong> (Debate Club, Public Speaking, Drama, English Writing); <strong>CLB STEM</strong> (Coding Club, Robotics Team, Science Fair, Math Olympiad); <strong>CLB thể thao</strong> (bóng rổ, bóng đá, bơi lội, cầu lông, võ thuật); <strong>CLB nghệ thuật</strong> (âm nhạc, mỹ thuật, nhảy hiện đại, nhiếp ảnh); và <strong>dự án cộng đồng</strong> hàng quý. Mỗi học sinh tham gia ít nhất 2 CLB mỗi học kỳ để phát triển toàn diện ngoài giờ học.</p>
+                <p>Hoạt động ngoại khoá THCS gồm: <strong>CLB tiếng Anh</strong> (Debate Club, Public Speaking, Drama, English Writing); <strong>CLB STEM</strong> (Coding Club, Robotics Team, Science Fair, Math Olympiad); <strong>CLB thể thao</strong> (bóng rổ, bóng đá, bơi lội, cầu lông, võ thuật); <strong>CLB nghệ thuật</strong> (âm nhạc, mỹ thuật, nhảy hiện đại, nhiếp ảnh); và <strong>dự án cộng đồng</strong> hàng quý. Mỗi học sinh tham gia ít nhất 2 CLB mỗi học kỳ.</p>
               </div>
             </details>
             <details class="gi-faq-item">
               <summary>Nếu con rớt lớp 10 công lập thì sao?</summary>
               <div class="gi-faq-answer">
-                <p>Học sinh THCS Việt Anh có <strong>lợi thế lớn khi thi tuyển sinh lớp 10</strong>: nền tảng tiếng Anh tốt hơn (IELTS 5.0-6.0 so với A2 của trường công), tư duy logic từ chương trình STEM, và kỹ năng làm bài thi bài bản. Tỷ lệ đỗ lớp 10 trường chuyên và trường tốp đầu của học sinh Việt Anh luôn ở mức cao. Ngoài ra, Trường Việt Anh có <strong>hệ thống THPT liên cấp</strong> — học sinh THCS Việt Anh được <strong>ưu tiên xét tuyển thẳng lên THPT Việt Anh</strong> mà không cần thi tuyển, đảm bảo tính liên tục trong chương trình học.</p>
+                <p>Học sinh THCS Việt Anh có <strong>lợi thế lớn khi thi tuyển sinh lớp 10</strong>: nền tảng tiếng Anh tốt hơn (IELTS 5.0-6.0 so với A2 của trường công), tư duy logic từ chương trình STEM, và kỹ năng làm bài thi bài bản. Tỷ lệ đỗ lớp 10 trường chuyên và trường tốp đầu của học sinh Việt Anh luôn ở mức cao. Ngoài ra, Trường Việt Anh có <strong>hệ thống THPT liên cấp</strong>: học sinh THCS Việt Anh được <strong>ưu tiên xét tuyển thẳng lên THPT Việt Anh</strong> mà không cần thi tuyển, đảm bảo tính liên tục trong chương trình học.</p>
               </div>
             </details>
             <details class="gi-faq-item">
@@ -624,7 +624,7 @@ const structuredData = [
             <details class="gi-faq-item">
               <summary>Học sinh THCS Việt Anh tốt nghiệp đi đâu?</summary>
               <div class="gi-faq-answer">
-                <p>Khoảng <strong>85% học sinh THCS</strong> tiếp tục lên THPT tại Trường Việt Anh — tận dụng lợi thế liên cấp. Số còn lại chuyển sang trường chuyên (Lê Hồng Phong, Trần Đại Nghĩa) hoặc trường quốc tế. Nhờ nền tảng tiếng Anh B1-B2 và kỹ năng toàn diện, học sinh Việt Anh luôn có lợi thế cạnh tranh khi chuyển cấp.</p>
+                <p>Khoảng <strong>85% học sinh THCS</strong> tiếp tục lên THPT tại Trường Việt Anh nhờ lợi thế liên cấp. Số còn lại chuyển sang trường chuyên (Lê Hồng Phong, Trần Đại Nghĩa) hoặc trường quốc tế. Với nền tảng tiếng Anh B1-B2, học sinh Việt Anh có lợi thế khi chuyển cấp.</p>
               </div>
             </details>
           </div>
@@ -647,7 +647,7 @@ const structuredData = [
         <a href="/tieu-hoc" class="paa-card"><strong>Tiểu học Việt Anh có gì đặc biệt?</strong><span>UK Oxford, song ngữ, STEM từ lớp 3, Leader in Me</span></a>
         <a href="/trung-hoc-pho-thong" class="paa-card"><strong>Lên THPT Việt Anh có lợi thế gì?</strong><span>Ưu tiên liên cấp, luyện IELTS sâu, hỗ trợ du học</span></a>
         <a href="/thanh-tich-hoc-tap" class="paa-card"><strong>Học sinh THCS đạt thành tích gì?</strong><span>30+ giải Olympic/năm, B1-B2 tiếng Anh, Debate & MUN</span></a>
-        <a href="/hoc-phi" class="paa-card"><strong>Học phí THCS song ngữ bao nhiêu?</strong><span>9-11 triệu/tháng — bao gồm STEM, ngoại khóa cơ bản</span></a>
+        <a href="/hoc-phi" class="paa-card"><strong>Học phí THCS song ngữ bao nhiêu?</strong><span>{hpThcs} triệu/năm (năm học 2026–2027), gồm STEM và ngoại khóa cơ bản</span></a>
         <a href="/noi-tru" class="paa-card"><strong>Con lớp 6 ở nội trú thì sống thế nào?</strong><span>Kèm homework mỗi tối, nề nếp sống khỏe, tiền ở 2,5–3,2 triệu/tháng</span></a>
       </div>
     </section>
@@ -672,28 +672,24 @@ const structuredData = [
     <section class="gi-block-links" aria-label="Cơ sở và chương trình liên quan">
       <div class="gi-container">
         <h2 class="gi-block-links__heading">Cơ sở THCS Việt Anh</h2>
-        <div class="gi-block-links__grid">
-          <a href="/co-so" class="gi-block-link">
-            <span class="gi-block-link__icon">🏫</span>
+        <div class="gi-block-links__grid paa-grid">
+          <a href="/co-so" class="gi-block-link paa-card">
             <strong>Việt Anh Gò Vấp HCM</strong>
             <span>160/72 Phan Huy Ích, Q. Gò Vấp</span>
           </a>
-          <a href="/co-so" class="gi-block-link">
-            <span class="gi-block-link__icon">🏫</span>
+          <a href="/co-so" class="gi-block-link paa-card">
             <strong>Việt Anh Bình Tân HCM</strong>
             <span>Q. Bình Tân, TP.HCM</span>
           </a>
         </div>
 
         <h2 class="gi-block-links__heading" style="margin-top:2.5rem">Chương trình nổi bật</h2>
-        <div class="gi-block-links__grid">
-          <a href="/chuong-trinh" class="gi-block-link">
-            <span class="gi-block-link__icon">🔢</span>
-            <strong>Toán Tư Duy</strong>
+        <div class="gi-block-links__grid paa-grid">
+          <a href="/chuong-trinh" class="gi-block-link paa-card">
+            <strong>Toán tư duy</strong>
             <span>Tư duy logic và toán học nâng cao cấp THCS</span>
           </a>
-          <a href="/chuong-trinh" class="gi-block-link">
-            <span class="gi-block-link__icon">🦁</span>
+          <a href="/chuong-trinh" class="gi-block-link paa-card">
             <strong>Trại hè Lion Camp</strong>
             <span>Lãnh đạo, tiếng Anh và kỹ năng sống mùa hè</span>
           </a>
@@ -704,14 +700,14 @@ const structuredData = [
     <!-- Blog nội bộ: Kiến thức THCS -->
     <section style="background:#f8f9fc;padding:3rem 0;border-top:1px solid #e5e7eb">
       <div style="max-width:1200px;margin:0 auto;padding:0 1.5rem">
-        <h2 style="font-size:1.4rem;font-weight:800;color:#26275D;margin:0 0 0.5rem">📚 Kiến thức cho học sinh THCS</h2>
-        <p style="color:#5a5a7a;font-size:1rem;margin:0 0 1.5rem">Chuẩn bị vào lớp 10, học thuật chuyên sâu, kỹ năng lãnh đạo và định hướng tương lai cho học sinh lớp 6–9.</p>
+        <h2 style="font-size:1.4rem;font-weight:800;color:#26275D;margin:0 0 0.5rem">Kiến thức cho học sinh THCS</h2>
+        <p style="color:#5a5a7a;font-size:1rem;margin:0 0 1.5rem">Chuẩn bị vào lớp 10, học thuật, kỹ năng lãnh đạo và định hướng cho học sinh lớp 6–9.</p>
         <div style="display:flex;flex-wrap:wrap;gap:0.75rem">
-          <a href="/blog/danh-muc/chuyen-cap" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">🎒 Chuyển Cấp</a>
-          <a href="/blog/danh-muc/hoc-thuat" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">📚 Học Thuật</a>
-          <a href="/blog/danh-muc/ky-nang-song" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">⭐ Kỹ Năng Sống</a>
-          <a href="/blog/danh-muc/du-hoc" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">✈️ Du Học</a>
-          <a href="/blog" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#26275D;border:1px solid #26275D;border-radius:50px;text-decoration:none;color:#fff;font-weight:700;font-size:0.9rem">📰 Tất Cả Bài Viết →</a>
+          <a href="/blog/danh-muc/chuyen-cap" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">Chuyển cấp</a>
+          <a href="/blog/danh-muc/hoc-thuat" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">Học thuật</a>
+          <a href="/blog/danh-muc/ky-nang-song" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">Kỹ năng sống</a>
+          <a href="/blog/danh-muc/du-hoc" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">Du học</a>
+          <a href="/blog" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#26275D;border:1px solid #26275D;border-radius:50px;text-decoration:none;color:#fff;font-weight:700;font-size:0.9rem">Tất cả bài viết →</a>
         </div>
       </div>
     </section>
@@ -759,5 +755,13 @@ const structuredData = [
   left: 0;
   color: #f9dd0e;
   font-weight: 700;
+}/* Block links: cơ sở và chương trình */
+.gi-block-links{
+  padding: 2.5rem 0;
+}.gi-block-links__heading{
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #26275D;
+  margin: 0 0 1rem;
 }
 </style>

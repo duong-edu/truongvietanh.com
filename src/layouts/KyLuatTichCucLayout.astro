@@ -169,7 +169,7 @@ const structuredData = {
             : <span></span>}
           {sau
             ? <a href={sau.path} class="kltc-nav-next"><small>Bài {sau.so} →</small>{sau.tieuDeNgan}</a>
-            : <a href={KLTC_BASE} class="kltc-nav-next"><small>Về đầu bộ →</small>Bài 01 — Quy định gốc</a>}
+            : <a href={KLTC_BASE} class="kltc-nav-next"><small>Về đầu bộ →</small>Bài 01: Quy định gốc</a>}
         </nav>
       </article>
     </div>
@@ -181,8 +181,8 @@ const structuredData = {
 <style is:global>
   /* Hero */
   .kltc-kicker {
-    color: #f9dd0e; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-    font-size: 0.85rem; margin: 0 0 0.5rem;
+    color: #f9dd0e; font-weight: 700;
+    font-size: 0.95rem; margin: 0 0 0.5rem;
   }
   .kltc-lead {
     font-size: 1.05rem; line-height: 1.65; color: rgba(255,255,255,0.92);
@@ -199,7 +199,7 @@ const structuredData = {
   .kltc > p:first-child { font-size: 1.1rem; font-weight: 600; color: #26275D; }
   .kltc h2 {
     font-size: 1.45rem; font-weight: 800; color: #26275D; margin: 2em 0 0.7em;
-    padding-bottom: 0.35em; border-bottom: 3px solid #f9dd0e; line-height: 1.3;
+    padding-bottom: 0.35em; border-bottom: 1px solid #e5e7eb; line-height: 1.3;
   }
   .kltc h3 { font-size: 1.15rem; font-weight: 700; color: #26275D; margin: 1.5em 0 0.5em; }
   .kltc p { margin: 0 0 0.9em; }
@@ -237,14 +237,14 @@ const structuredData = {
   .kltc-dl-note a { color: #26275D; }
 
   .kltc-nav {
-    display: flex; justify-content: space-between; gap: 1rem; margin: 1.5rem 0 0;
+    display: flex; justify-content: space-between; gap: 1rem; margin: 1.5rem 0 3rem;
     padding-top: 1.25rem; border-top: 1px solid #e5e7eb;
   }
   .kltc-nav a {
     display: flex; flex-direction: column; gap: 0.15rem; text-decoration: none; color: #26275D;
     font-weight: 700; max-width: 48%; line-height: 1.35;
   }
-  .kltc-nav a small { font-size: 0.8rem; font-weight: 700; color: #a3890a; text-transform: uppercase; letter-spacing: 0.06em; }
+  .kltc-nav a small { font-size: 0.85rem; font-weight: 600; color: #64748b; }
   .kltc-nav-next { text-align: right; align-items: flex-end; margin-left: auto; }
 
   @media (hover: hover) {

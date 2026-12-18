@@ -4,9 +4,15 @@ import HeaderBase from '../components/HeaderBase.astro';
 import FooterBase from '../components/FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
 import { openingHoursSpecification, schoolFacts } from '../data/school-facts';
+import { HOC_PHI } from '../data/hoc-phi';
 
 // 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
 // từng đè lên và đưa ra web số đã bị bỏ (học phí 5–8 triệu/tháng, 6 cơ sở, IELTS 6.0–8.0, tỉ lệ đậu 99%).
+
+// 18/12/2026: priceRange hai cơ sở lấy từ src/data/hoc-phi.ts (lớp 1–12, năm học 2026–2027).
+// Bản cũ ghi tay "5.000.000 - 15.000.000 VND/tháng", lệch bảng phí. Đừng gõ lại số.
+const vnd = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const priceRange = `${vnd(Math.min(...HOC_PHI.map((h) => h.tien)))} - ${vnd(Math.max(...HOC_PHI.map((h) => h.tien)))} VND/năm (lớp 1–12, năm học 2026–2027)`;
 
 const structuredData = [
   {
@@ -53,7 +59,7 @@ const structuredData = [
     "openingHoursSpecification": [
       openingHoursSpecification
     ],
-    "priceRange": "5.000.000 - 15.000.000 VND/tháng"
+    priceRange
   },
   {
     "@context": "https://schema.org",
@@ -65,7 +71,7 @@ const structuredData = [
     "openingHoursSpecification": [
       openingHoursSpecification
     ],
-    "priceRange": "5.000.000 - 15.000.000 VND/tháng"
+    priceRange
   },
   {
     "@context": "https://schema.org",

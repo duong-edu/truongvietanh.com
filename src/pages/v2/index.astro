@@ -4,6 +4,12 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import LeadFormTwoStepEmailFirst from '../../components/LeadFormTwoStepEmailFirst.astro';
 import { getTestimonials } from '../../lib/directus';
+import { HOC_PHI } from '../../data/hoc-phi';
+
+// Học phí lấy từ src/data/hoc-phi.ts (năm học 2026–2027), nêu theo năm như /hoc-phi.
+const trieu = (n: number) => (n / 1_000_000).toFixed(1).replace('.', ',');
+const hpMin = trieu(Math.min(...HOC_PHI.map((h) => h.tien)));
+const hpMax = trieu(Math.max(...HOC_PHI.map((h) => h.tien)));
 
 const cmsTestimonials = await getTestimonials('index');
 
@@ -48,7 +54,7 @@ const pillars = [
 
 <BaseLayout
   title="Trường Việt Anh — Tổng Quan Hệ Thống Liên Cấp Song Ngữ (Bản V2)"
-  description="Giới thiệu hệ thống liên cấp song ngữ Trường Việt Anh TP.HCM (bản V2): lộ trình IELTS 6.0+, kỹ năng thế kỷ 21, học phí lớp 1–12 từ 9,2–13,7 triệu/tháng."
+  description={`Giới thiệu hệ thống liên cấp song ngữ Trường Việt Anh TP.HCM (bản V2): lộ trình IELTS 6.0+, kỹ năng thế kỷ 21, học phí lớp 1–12 năm học 2026–2027 từ ${hpMin} đến ${hpMax} triệu/năm.`}
   canonical="https://truongvietanh.com/v2/"
   noindex={true}
   noPopup={true}
@@ -376,7 +382,7 @@ const pillars = [
             <a href="/hoc-phi" class="v2-paa">
               <span class="v2-paa__emoji">💰</span>
               <strong>So sánh học phí Trường Việt Anh với trường quốc tế?</strong>
-              <span>5 đến 15 triệu/tháng tùy cấp học — xem bảng học phí</span>
+              <span>Lớp 1–12 năm học 2026–2027 từ {hpMin} đến {hpMax} triệu đồng/năm, xem bảng học phí</span>
             </a>
             <a href="/triet-ly-giao-duc" class="v2-paa">
               <span class="v2-paa__emoji">🧩</span>

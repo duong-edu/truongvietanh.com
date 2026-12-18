@@ -3,9 +3,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HeaderBase from '../components/HeaderBase.astro';
 import FooterBase from '../components/FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
+import { HOC_PHI, khoangHocPhi, LOP_THPT } from '../data/hoc-phi';
 
 // 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
 // từng đè lên và đưa ra web số đã bị bỏ (99% đậu đại học, IELTS 6.0–8.0, học phí 5–8 triệu/tháng).
+
+// 18/12/2026: học phí lấy từ src/data/hoc-phi.ts, nêu theo năm học như bảng chính thức /hoc-phi.
+// Trước đó trang ghi tay "8-12tr/tháng", "11-15 triệu/tháng" và 3 năm "288-432 triệu", lệch xa
+// bảng phí. Tổng 3 năm = cộng học phí lớp 10, 11, 12 theo bảng 2026–2027. Đừng gõ lại số.
+const trieu = (n: number) => (n / 1_000_000).toFixed(1).replace('.', ',').replace(/,0$/, '');
+const [hpMin, hpMax] = khoangHocPhi(LOP_THPT, 'tien');
+const [hp2728Min, hp2728Max] = khoangHocPhi(LOP_THPT, 'tien2728');
+const hpThpt = `${trieu(hpMin)}–${trieu(hpMax)}`;
+const hp3Nam = HOC_PHI.filter((h) => LOP_THPT.includes(h.lop)).reduce((s, h) => s + h.tien, 0);
 
 const structuredData = [
     // Gỡ aggregateRating/review 27-28/08/2026: Google không chấp nhận self-serving review
@@ -29,7 +39,7 @@ const structuredData = [
     "areaServed": ["TP. Hồ Chí Minh", "Tây Ninh", "An Giang"],
     "educationalLevel": "High School",
     "teaches": ["IELTS Preparation", "SAT Prep", "Leadership Skills", "University Placement", "Study Abroad Profile"],
-    "offers": { "@type": "Offer", "category": "THPT Song Ngữ", "price": "11000000", "priceCurrency": "VND", "priceValidUntil": "2027-08-31", "description": "Học phí THPT từ 11-15 triệu VND/tháng, bao gồm luyện IELTS" },
+    "offers": { "@type": "Offer", "category": "THPT Song Ngữ", "price": String(hpMin), "priceCurrency": "VND", "priceValidUntil": "2027-08-31", "description": `Học phí THPT (lớp 10–12) năm học 2026–2027 từ ${trieu(hpMin)} đến ${trieu(hpMax)} triệu đồng/năm tùy khối, bao gồm luyện IELTS, chưa gồm tiền ăn và các khoản khác` },
     "speakable": { "@type": "SpeakableSpecification", "cssSelector": [".gi-h1", ".gi-subtitle"] }
   },
   {
@@ -109,16 +119,15 @@ const structuredData = [
             <span>THPT</span>
           </nav>
 
-          <h1 class="gi-h1">Trường THPT Việt Anh: Bảo Hành Đầu Ra IELTS 6.0+ Và Định Hướng Đại Học</h1>
+          <h1 class="gi-h1">Trường THPT Việt Anh: bảo hành đầu ra IELTS 6.0+ và định hướng đại học</h1>
           <p class="gi-subtitle"><strong>Trường THPT Việt Anh</strong> (lớp 10–12 tại Gò Vấp và Bình Tân, TP.HCM) bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng (chưa đạt trường kèm miễn phí), tích hợp 30 tiết AI/năm, định hướng xét tuyển đại học &amp; hồ sơ du học, hỗ trợ bán trú và nội trú.</p>
           <p class="gi-last-updated">Cập nhật lần cuối: Tháng 4, 2026</p>
 
 
           <div class="gi-trust-badges">
             <div class="gi-badge"><strong>IELTS</strong> 6.0+ có bảo hành</div>
-            <div class="gi-badge"><strong>6.0+</strong> IELTS có bảo hành</div>
-            <div class="gi-badge"><strong>Du học</strong> Profile</div>
-            <div class="gi-badge"><strong>8-12tr</strong> /tháng</div>
+            <div class="gi-badge"><strong>Du học</strong> profile</div>
+            <div class="gi-badge"><strong>{hpThpt} triệu</strong> /năm học 2026–2027</div>
           </div>
         </div>
 
@@ -161,10 +170,10 @@ const structuredData = [
         <!-- Section 1: Chương trình khác biệt -->
         <section id="khac-biet" class="gi-section">
           <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>Chương trình THPT tại Trường Việt Anh có gì khác biệt?</h2>
-          <p>Chương trình THPT tại Trường Việt Anh không chỉ dừng lại ở chương trình Bộ Giáo dục và Đào tạo. Trường tích hợp thêm <strong>luyện thi IELTS chuyên sâu</strong>, xây dựng du học profile toàn diện, hướng nghiệp và phát triển kỹ năng lãnh đạo — giúp học sinh không chỉ tốt nghiệp THPT mà còn sẵn sàng cho đại học trong nước và du học quốc tế.</p>
-          <p>Khác với nhiều trường THPT tư thục chỉ dạy theo chương trình chuẩn, tại Việt Anh, học sinh được học song song hai hệ: <strong>chương trình Bộ GD&ĐT đảm bảo bằng tốt nghiệp THPT quốc gia</strong> và chương trình IELTS intensive với giáo viên bản ngữ. Kết quả là học sinh vừa có bằng THPT, vừa có chứng chỉ IELTS khi tốt nghiệp — một lợi thế cạnh tranh rất lớn khi xét tuyển đại học.</p>
-          <p>Đặc biệt, chương trình hướng nghiệp tại Trường Việt Anh bắt đầu từ lớp 10. Học sinh được làm bài trắc nghiệm nghề nghiệp chuyên sâu, tham gia các workshop với chuyên gia từ nhiều ngành nghề, thực tập ngắn hạn tại doanh nghiệp đối tác và xây dựng portfolio cá nhân. Đến lớp 12, mỗi học sinh đã có định hướng nghề nghiệp rõ ràng và kế hoạch cụ thể cho con đường sau THPT.</p>
-          <p>Mô hình giáo dục THPT tại Việt Anh dựa trên 4 trụ cột: <strong>Học thuật</strong> (chương trình Bộ GD + IELTS), <strong>Phát triển bản thân</strong> (kỹ năng lãnh đạo, quản lý thời gian, tư duy phản biện), <strong>Hoạt động ngoại khoá</strong> (20+ CLB, dự án cộng đồng, MUN) và <strong>Hướng nghiệp</strong> (du học profile, recommendation letters, SAT prep). Bốn trụ cột này tạo nên lợi thế toàn diện cho học sinh khi bước vào đời.</p>
+          <p>Ngoài chương trình Bộ Giáo dục và Đào tạo, THPT Việt Anh dạy thêm <strong>luyện thi IELTS chuyên sâu</strong>, cùng học sinh xây dựng hồ sơ du học, hướng nghiệp và rèn kỹ năng lãnh đạo, để học sinh tốt nghiệp THPT và sẵn sàng cho đại học trong nước hoặc du học.</p>
+          <p>Khác với nhiều trường THPT tư thục chỉ dạy theo chương trình chuẩn, tại Việt Anh, học sinh được học song song hai hệ: <strong>chương trình Bộ GD&ĐT đảm bảo bằng tốt nghiệp THPT quốc gia</strong> và chương trình IELTS intensive với giáo viên bản ngữ. Khi tốt nghiệp, học sinh có cả bằng THPT và chứng chỉ IELTS, một lợi thế lớn khi xét tuyển đại học.</p>
+          <p>Chương trình hướng nghiệp tại Trường Việt Anh bắt đầu từ lớp 10. Học sinh được làm bài trắc nghiệm nghề nghiệp chuyên sâu, tham gia các workshop với chuyên gia từ nhiều ngành nghề, thực tập ngắn hạn tại doanh nghiệp đối tác và xây dựng portfolio cá nhân. Đến lớp 12, mỗi học sinh đã có định hướng nghề nghiệp rõ ràng và kế hoạch cụ thể cho con đường sau THPT.</p>
+          <p>Mô hình giáo dục THPT tại Việt Anh dựa trên 4 trụ cột: <strong>Học thuật</strong> (chương trình Bộ GD + IELTS), <strong>Phát triển bản thân</strong> (kỹ năng lãnh đạo, quản lý thời gian, tư duy phản biện), <strong>Hoạt động ngoại khoá</strong> (20+ CLB, dự án cộng đồng, MUN) và <strong>Hướng nghiệp</strong> (du học profile, recommendation letters, SAT prep).</p>
 
           <div class="gi-evidence-bar">
             <div class="gi-evidence-item">
@@ -185,14 +194,14 @@ const structuredData = [
             </div>
           </div>
 
-          <p>Ngoài kiến thức học thuật, Trường Việt Anh đặc biệt chú trọng phát triển <strong>kỹ năng mềm</strong> cho học sinh THPT. Chương trình Leader in Me (FranklinCovey) được tích hợp vào hoạt động hàng tuần, giúp học sinh rèn luyện 7 thói quen hiệu quả: chủ động, bắt đầu từ mục tiêu, ưu tiên điều quan trọng, tư duy cùng thắng, lắng nghe thấu hiểu, hợp lực sáng tạo và rèn luyện bản thân. Đây chính là nền tảng giúp học sinh Việt Anh tự tin, bản lĩnh và thành công trong bất kỳ môi trường nào.</p>
-          <p>Sĩ số lớp THPT tại Việt Anh chỉ <strong>24 học sinh</strong>, đảm bảo giáo viên có thể quan tâm sát sao đến từng em. Mỗi học sinh có một giáo viên chủ nhiệm kiêm mentor, theo dõi sự phát triển toàn diện — từ kết quả học tập, tiến độ IELTS, đến tâm lý và định hướng tương lai. Phụ huynh nhận báo cáo định kỳ hàng tháng về mọi khía cạnh phát triển của con.</p>
+          <p>Ngoài kiến thức học thuật, Trường Việt Anh đặc biệt chú trọng phát triển <strong>kỹ năng mềm</strong> cho học sinh THPT. Chương trình Leader in Me (FranklinCovey) được tích hợp vào hoạt động hàng tuần, giúp học sinh rèn luyện 7 thói quen hiệu quả: chủ động, bắt đầu từ mục tiêu, ưu tiên điều quan trọng, tư duy cùng thắng, lắng nghe thấu hiểu, hợp lực sáng tạo và rèn luyện bản thân.</p>
+          <p>Sĩ số lớp THPT tại Việt Anh chỉ <strong>24 học sinh</strong>, để giáo viên theo sát từng em. Mỗi học sinh có một giáo viên chủ nhiệm kiêm mentor, theo dõi cả kết quả học tập, tiến độ IELTS, tâm lý và định hướng tương lai. Phụ huynh nhận báo cáo định kỳ hàng tháng về mọi khía cạnh phát triển của con.</p>
         </section>
 
         <!-- Section 2: IELTS -->
         <section id="ielts" class="gi-section">
           <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></span>Học sinh THPT Việt Anh đạt IELTS bao nhiêu khi tốt nghiệp?</h2>
-          <p>Đây là câu hỏi được phụ huynh quan tâm nhất. Câu trả lời: <strong>Bảo hành đầu ra <a href="https://www.ielts.org" target="_blank" rel="noopener">IELTS</a> 6.0+ ghi trong hợp đồng</strong> — không đạt trường kèm miễn phí cho đến khi đạt (theo điều kiện trong hợp đồng). Nền tảng này đến từ lộ trình luyện thi IELTS chuyên sâu 3 năm, với giáo viên bản ngữ có chứng chỉ CELTA/DELTA và kinh nghiệm luyện thi IELTS chuyên&nbsp;nghiệp.</p>
+          <p>Trường <strong>bảo hành đầu ra <a href="https://www.ielts.org" target="_blank" rel="noopener">IELTS</a> 6.0+ ghi trong hợp đồng</strong>: nếu chưa đạt, trường kèm miễn phí cho đến khi đạt (theo điều kiện trong hợp đồng). Nền tảng này đến từ lộ trình luyện thi IELTS chuyên sâu 3 năm, với giáo viên bản ngữ có chứng chỉ CELTA/DELTA và kinh nghiệm luyện thi IELTS chuyên&nbsp;nghiệp.</p>
 
 
           <div class="gi-roadmap">
@@ -200,24 +209,24 @@ const structuredData = [
             <div class="gi-roadmap-grid">
               <div class="gi-roadmap-item">
                 <div class="gi-roadmap-badge">L10</div>
-                <strong>Lớp 10: Xây nền tảng (IELTS 4.0-5.0)</strong>
+                <strong>Lớp 10: xây nền tảng (IELTS 4.0-5.0)</strong>
                 <p>Học kỹ năng tiếng Anh nền tảng với giáo viên bản ngữ. Tập trung vào 4 kỹ năng: Listening, Reading, Writing, Speaking. Bổ trợ ngữ pháp, từ vựng academic. Thi thử IELTS lần đầu cuối học kỳ 2 để đánh giá xuất phát điểm chính xác. Học sinh yếu được bổ trợ thêm ngoài giờ.</p>
               </div>
               <div class="gi-roadmap-item">
                 <div class="gi-roadmap-badge">L11</div>
-                <strong>Lớp 11: Luyện chuyên sâu (IELTS 5.0-6.5)</strong>
-                <p>Tăng cường luyện đề IELTS thực tế. Luyện Writing Task 1 & Task 2 chuyên sâu với feedback cá nhân hoá. Speaking practice hàng tuần với giáo viên bản ngữ theo format thi thật. Thi IELTS chính thức lần 1 vào cuối lớp 11 — nhiều học sinh đã đạt 6.0-6.5 ở giai đoạn này.</p>
+                <strong>Lớp 11: luyện chuyên sâu (IELTS 5.0-6.5)</strong>
+                <p>Tăng cường luyện đề IELTS thực tế. Luyện Writing Task 1 & Task 2 chuyên sâu với feedback cá nhân hoá. Speaking practice hàng tuần với giáo viên bản ngữ theo format thi thật. Thi IELTS chính thức lần 1 vào cuối lớp 11; nhiều học sinh đã đạt 6.0-6.5 ở giai đoạn này.</p>
               </div>
               <div class="gi-roadmap-item">
                 <div class="gi-roadmap-badge">L12</div>
-                <strong>Lớp 12: Đạt target (IELTS 6.0+)</strong>
+                <strong>Lớp 12: đạt mục tiêu (IELTS 6.0+)</strong>
                 <p>Luyện đề intensive, mock test hàng tuần, coaching 1-1 cho từng kỹ năng yếu. Thi IELTS chính thức lần 2-3 để đạt target cá nhân. Học sinh xuất sắc hướng tới IELTS 7.0-8.0. Kết hợp luyện SAT cho học sinh du học Mỹ. Kết quả IELTS được dùng xét tuyển đại học ngay.</p>
               </div>
             </div>
           </div>
 
           <div class="gi-comparison-box">
-            <h3>Kết quả IELTS đầu ra — Việt Anh so với mặt bằng chung</h3>
+            <h3>Kết quả IELTS đầu ra: Việt Anh so với mặt bằng chung</h3>
             <div class="gi-table-responsive">
               <table class="gi-table">
                 <thead>
@@ -272,17 +281,17 @@ const structuredData = [
 
           <img src="https://media.truongvietanh.com/images/thuyet-trinh-13.webp" alt="Học sinh THPT chuẩn bị IELTS" loading="lazy" width="1200" height="auto" class="section-img" />
 
-          <p>Điểm khác biệt lớn nhất: tại Trường Việt Anh, chi phí luyện thi IELTS đã <strong>nằm trong học phí</strong>. Phụ huynh không cần cho con đi học thêm IELTS ở trung tâm ngoài — tiết kiệm 50-120 triệu đồng trong 3 năm THPT. Đồng thời, việc luyện IELTS được tích hợp vào thời khoá biểu chính khoá, không làm quá tải lịch học của học sinh.</p>
+          <p>Tại Trường Việt Anh, chi phí luyện thi IELTS đã <strong>nằm trong học phí</strong>. Phụ huynh không cần cho con học thêm IELTS ở trung tâm ngoài, tiết kiệm 50-120 triệu đồng trong 3 năm THPT. Giờ luyện IELTS nằm trong thời khoá biểu chính khoá nên lịch học của học sinh không bị quá tải.</p>
 
-          <p>Nhiều học sinh dùng điểm IELTS để xét tuyển thẳng vào các đại học top như Bách Khoa, Ngoại Thương, RMIT, Fulbright — không cần thi tốt nghiệp môn tiếng Anh.</p>
+          <p>Nhiều học sinh dùng điểm IELTS để xét tuyển thẳng vào các đại học như Bách Khoa, Ngoại Thương, RMIT, Fulbright, không cần thi tốt nghiệp môn tiếng Anh.</p>
         </section>
 
         <!-- Section 3: Rớt lớp 10 -->
         <section id="rot-lop-10" class="gi-section">
           <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 010-5H6"/><path d="M18 9h1.5a2.5 2.5 0 000-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 22"/><path d="M18 2H6v7a6 6 0 0012 0V2z"/></svg></span>Rớt lớp 10 công lập thì nên học ở đâu?</h2>
-          <p>Mỗi năm tại TP.HCM, hàng chục ngàn học sinh không đậu lớp 10 công lập. Đây không phải là thất bại — mà là cơ hội để lựa chọn một con đường giáo dục phù hợp hơn. <strong>Trường THPT Việt Anh là lựa chọn hàng đầu cho học sinh rớt lớp 10 công lập</strong>, với môi trường học tập chất lượng, hỗ trợ tâm lý và lộ trình phát triển rõ ràng.</p>
+          <p>Mỗi năm tại TP.HCM, hàng chục ngàn học sinh không đậu lớp 10 công lập. Đây không phải thất bại, mà là lúc chọn một con đường học phù hợp hơn. <strong>Trường THPT Việt Anh nhận học sinh rớt lớp 10 công lập</strong>, có hỗ trợ tâm lý và lộ trình học rõ ràng cho từng em.</p>
 
-          <p>Tại sao Việt Anh phù hợp? Vì trường không đánh giá học sinh qua một kỳ thi duy nhất. Quá trình xét tuyển tại Việt Anh bao gồm bài đánh giá năng lực (Toán + Anh), phỏng vấn cá nhân và xem xét hồ sơ học tập THCS. Mục đích không phải để "loại" mà để <strong>hiểu rõ năng lực và nhu cầu của từng em</strong>, từ đó xếp lớp và thiết kế lộ trình hỗ trợ phù hợp.</p>
+          <p>Trường không đánh giá học sinh qua một kỳ thi duy nhất. Quá trình xét tuyển tại Việt Anh bao gồm bài đánh giá năng lực (Toán + Anh), phỏng vấn cá nhân và xem xét hồ sơ học tập THCS. Mục đích không phải để "loại" mà để <strong>hiểu rõ năng lực và nhu cầu của từng em</strong>, từ đó xếp lớp và thiết kế lộ trình hỗ trợ phù hợp.</p>
 
           <div class="gi-leader-grid">
             <div class="gi-leader-card">
@@ -292,7 +301,7 @@ const structuredData = [
                 <li><strong>Bổ trợ học thuật:</strong> Lớp phụ đạo Toán, Anh văn cho học sinh cần củng cố nền tảng, lịch linh hoạt ngoài giờ chính khoá</li>
                 <li><strong>Mentor cá nhân:</strong> Mỗi học sinh có giáo viên chủ nhiệm kiêm mentor, theo dõi tiến bộ hàng tuần và phối hợp với phụ huynh</li>
                 <li><strong>Hoà nhập nhanh:</strong> Các hoạt động team-building, CLB, trại hè giúp học sinh kết bạn và gắn kết với môi trường mới</li>
-                <li><strong>Không kỳ thị:</strong> Văn hoá Việt Anh tôn trọng mọi xuất phát điểm — quan trọng là hành trình phát triển, không phải điểm đầu vào</li>
+                <li><strong>Không kỳ thị:</strong> Việt Anh tôn trọng mọi xuất phát điểm; điều được nhìn vào là con tiến bộ thế nào, không phải điểm đầu vào</li>
               </ul>
             </div>
             <div class="gi-leader-card">
@@ -307,32 +316,32 @@ const structuredData = [
             </div>
           </div>
 
-          <p>Thực tế cho thấy, <strong>rớt lớp 10 công lập không quyết định tương lai của con</strong>. Nhiều học sinh "rớt" đã thành công vượt bậc khi được đặt vào môi trường phù hợp — nơi có sự quan tâm cá nhân hoá, áp lực thi cử vừa phải, và lộ trình phát triển toàn diện. Trường Việt Anh đã chứng minh điều này qua nhiều khoá học sinh.</p>
+          <p><strong>Rớt lớp 10 công lập không quyết định tương lai của con</strong>. Nhiều học sinh "rớt" đã tiến bộ rõ khi được học trong môi trường có người theo sát từng em, áp lực thi cử vừa phải và lộ trình rõ ràng. Trường Việt Anh đã thấy điều này qua nhiều khoá học sinh.</p>
 
-          <p>Điều quan trọng nhất phụ huynh cần làm lúc này: <strong>đừng để con mất thêm thời gian</strong>. Giai đoạn THPT chỉ 3 năm — nếu chọn đúng trường ngay từ đầu, con sẽ có đủ thời gian để xây dựng nền tảng vững chắc, đạt IELTS mục tiêu và chuẩn bị tốt cho đại học.</p>
+          <p>Việc phụ huynh cần làm lúc này là <strong>đừng để con mất thêm thời gian</strong>. THPT chỉ có 3 năm; chọn đúng trường ngay từ đầu thì con đủ thời gian xây nền tảng, đạt IELTS mục tiêu và chuẩn bị cho đại học.</p>
         </section>
 
         <!-- Section 4: Du học -->
         <section id="du-hoc" class="gi-section">
           <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></span>Trường THPT Việt Anh hỗ trợ du học như thế nào?</h2>
-          <p>Du học không chỉ là có điểm IELTS cao. Các đại học quốc tế đánh giá ứng viên qua nhiều tiêu chí: điểm GPA, chứng chỉ tiếng Anh, hoạt động ngoại khoá, thư giới thiệu, bài luận cá nhân và phỏng vấn. Trường THPT Việt Anh hỗ trợ học sinh xây dựng <strong>du học profile toàn diện</strong> ngay từ lớp 10, không phải gấp rút chuẩn bị vào lớp 12.</p>
+          <p>Du học cần nhiều hơn điểm IELTS. Các đại học quốc tế đánh giá ứng viên qua điểm GPA, chứng chỉ tiếng Anh, hoạt động ngoại khoá, thư giới thiệu, bài luận cá nhân và phỏng vấn. Trường THPT Việt Anh cùng học sinh xây dựng <strong>hồ sơ du học (profile)</strong> từ lớp 10, để không phải chuẩn bị gấp vào lớp 12.</p>
 
           <div class="gi-roadmap">
             <h3>Lộ trình xây dựng du học profile 3 năm</h3>
             <div class="gi-roadmap-grid">
               <div class="gi-roadmap-item">
                 <div class="gi-roadmap-badge">L10</div>
-                <strong>Lớp 10: Khám phá & Định hướng</strong>
+                <strong>Lớp 10: tìm hiểu và định hướng</strong>
                 <p>Trắc nghiệm nghề nghiệp, xác định quốc gia và ngành học mục tiêu. Bắt đầu tham gia CLB ngoại khoá phù hợp (Debate, MUN, STEM, Tình nguyện). Duy trì GPA cao. Bắt đầu lộ trình IELTS. Xây dựng portfolio hoạt động từ năm đầu tiên.</p>
               </div>
               <div class="gi-roadmap-item">
                 <div class="gi-roadmap-badge">L11</div>
-                <strong>Lớp 11: Tích luỹ & Chuẩn bị</strong>
+                <strong>Lớp 11: tích luỹ và chuẩn bị</strong>
                 <p>Giữ vai trò lãnh đạo trong CLB. Tham gia dự án cộng đồng có tầm ảnh hưởng. Luyện SAT (nếu du học Mỹ). Đạt IELTS 6.0+ lần thi đầu. Viết bản nháp bài luận cá nhân. Tham gia university fair và workshop với đại diện trường quốc tế tại Việt Anh.</p>
               </div>
               <div class="gi-roadmap-item">
                 <div class="gi-roadmap-badge">L12</div>
-                <strong>Lớp 12: Nộp hồ sơ & Kết quả</strong>
+                <strong>Lớp 12: nộp hồ sơ và nhận kết quả</strong>
                 <p>Hoàn thiện bài luận, recommendation letters từ giáo viên. Nộp hồ sơ đại học (Early Decision / Regular). Phỏng vấn đại học (nếu cần). Nhận offer và chọn trường. Tư vấn visa, chỗ ở, học bổng. Đội ngũ tư vấn du học đồng hành đến khi học sinh lên máy bay.</p>
               </div>
             </div>
@@ -342,29 +351,24 @@ const structuredData = [
           <div class="gi-values-grid">
             <div class="gi-values-items">
               <div class="gi-value-card">
-                <span class="gi-value-icon">&#9997;</span>
                 <strong>Recommendation Letters</strong>
-                <p>Giáo viên bản ngữ viết thư giới thiệu bằng tiếng Anh chuẩn quốc tế. Thư được cá nhân hoá theo từng học sinh, nêu bật thế mạnh và đóng góp cụ thể — không phải mẫu chung chung.</p>
+                <p>Giáo viên bản ngữ viết thư giới thiệu bằng tiếng Anh. Mỗi thư viết riêng cho từng học sinh, nêu thế mạnh và đóng góp cụ thể của em, không dùng mẫu chung.</p>
               </div>
               <div class="gi-value-card">
-                <span class="gi-value-icon">&#9998;</span>
                 <strong>Essay Coaching</strong>
                 <p>Hướng dẫn viết Common App Essay, supplemental essays cho từng trường đại học. Qua 3-5 vòng chỉnh sửa với mentor, bài luận phản ánh đúng cá tính và câu chuyện riêng của học sinh.</p>
               </div>
               <div class="gi-value-card">
-                <span class="gi-value-icon">&#127891;</span>
                 <strong>SAT/ACT Prep</strong>
                 <p>Lớp luyện SAT/ACT dành cho học sinh du học Mỹ, tích hợp trong chương trình lớp 11-12. Giáo viên bản ngữ giảng dạy, kết hợp luyện đề và mock test định kỳ. Mục tiêu SAT&nbsp;1200-1400+.</p>
               </div>
               <div class="gi-value-card">
-                <span class="gi-value-icon">&#127758;</span>
                 <strong>University Placement</strong>
-                <p>Đội ngũ tư vấn du học riêng tại trường, kết nối trực tiếp với hơn 100 đại học đối tác tại Mỹ, Anh, Úc, Canada, Nhật, Hàn, Singapore. Hỗ trợ nộp hồ sơ, visa, học bổng từ A đến Z.</p>
+                <p>Đội ngũ tư vấn du học riêng tại trường, kết nối trực tiếp với hơn 100 đại học đối tác tại Mỹ, Anh, Úc, Canada, Nhật, Hàn, Singapore. Hỗ trợ nộp hồ sơ, visa và học bổng.</p>
               </div>
               <div class="gi-value-card">
-                <span class="gi-value-icon">&#127942;</span>
                 <strong>Extracurricular Portfolio</strong>
-                <p>20+ CLB ngoại khoá: Debate Club, MUN (Model United Nations), Robotics, STEM, Tình nguyện, Doanh nhân trẻ, Photography, Drama. Mỗi hoạt động được ghi nhận vào portfolio chuyên&nbsp;nghiệp.</p>
+                <p>20+ CLB ngoại khoá: Debate Club, MUN (Model United Nations), Robotics, STEM, Tình nguyện, Doanh nhân trẻ, Photography, Drama. Mỗi hoạt động được ghi vào portfolio của học sinh.</p>
               </div>
             </div>
           </div>
@@ -375,27 +379,27 @@ const structuredData = [
         <!-- Section 5: Học phí -->
         <section id="hoc-phi" class="gi-section">
           <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></span>Học phí THPT Việt Anh bao nhiêu?</h2>
-          <p>Học phí THPT tại Trường Việt Anh dao động từ <strong>8 đến 12 triệu đồng mỗi tháng</strong> tuỳ theo chương trình và cơ sở. Mức học phí này đã bao gồm: học phí chính khoá (chương trình Bộ GD&ĐT), luyện thi IELTS với giáo viên bản ngữ, hoạt động ngoại khoá cơ bản, tư vấn hướng nghiệp và hỗ trợ du học. Không phát sinh phí ngoài dự kiến.</p>
+          <p>Năm học 2026–2027, học phí THPT (lớp 10–12) tại Trường Việt Anh từ <strong>{trieu(hpMin)} đến {trieu(hpMax)} triệu đồng/năm</strong> tùy khối, áp dụng chung cho cơ sở Gò Vấp và Bình Tân. Năm học 2027–2028, mức tương ứng là {trieu(hp2728Min)} đến {trieu(hp2728Max)} triệu đồng/năm. Mức học phí này đã bao gồm: học phí chính khoá (chương trình Bộ GD&ĐT), luyện thi IELTS với giáo viên bản ngữ, hoạt động ngoại khoá cơ bản, tư vấn hướng nghiệp và hỗ trợ du học. Tiền ăn và các khoản ngoài học phí (cơ sở vật chất, tài liệu, dã ngoại, đồng phục, bảo hiểm y tế) tính riêng, liệt kê đủ trong <a href="/hoc-phi">bảng học phí</a>. Không phát sinh phí ngoài dự kiến.</p>
 
-          <p>Khi so sánh toàn diện, học phí tại Việt Anh là <strong>cực kỳ hợp lý</strong> so với giá trị nhận được. Nếu học sinh học trường công lập và đi học thêm IELTS ở trung tâm ngoài, chi phí 3 năm có thể lên đến 80-150 triệu đồng chỉ riêng tiền IELTS — chưa kể SAT prep, tư vấn du học, essay coaching. Tại Việt Anh, tất cả đã nằm trong một gói học phí duy nhất.</p>
+          <p>Nếu học sinh học trường công lập và đi học thêm IELTS ở trung tâm ngoài, chi phí 3 năm có thể lên đến 80-150 triệu đồng chỉ riêng tiền IELTS, chưa kể SAT prep, tư vấn du học, essay coaching. Tại Việt Anh, các khoản này nằm chung trong một gói học phí.</p>
 
           <div class="gi-comparison-box">
-            <h3>So sánh tổng chi phí 3 năm THPT: Việt Anh vs Các lựa chọn khác</h3>
+            <h3>So sánh tổng chi phí 3 năm THPT: Việt Anh và các lựa chọn khác</h3>
             <div class="gi-table-responsive">
               <table class="gi-table">
                 <thead>
                   <tr>
                     <th>Hạng mục</th>
-                    <th>THPT Công lập + Học thêm</th>
+                    <th>THPT công lập + học thêm</th>
                     <th>THPT Việt Anh</th>
-                    <th>Trường Quốc tế</th>
+                    <th>Trường quốc tế</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td>Học phí 3 năm</td>
                     <td>15-25 triệu</td>
-                    <td>288-432 triệu</td>
+                    <td>Khoảng {trieu(hp3Nam)} triệu (theo bảng phí 2026–2027)</td>
                     <td>900-1.500 triệu</td>
                   </tr>
                   <tr>
@@ -425,7 +429,7 @@ const structuredData = [
                   <tr>
                     <td>Tổng chi phí ước tính</td>
                     <td>155-315 triệu</td>
-                    <td>288-432 triệu</td>
+                    <td>Khoảng {trieu(hp3Nam)} triệu, chưa gồm tiền ăn và các khoản ngoài học phí</td>
                     <td>900-1.500 triệu</td>
                   </tr>
                   <tr>
@@ -445,9 +449,8 @@ const structuredData = [
             </div>
           </div>
 
-          <h3>ROI — Phân tích hiệu quả đầu tư giáo dục</h3>
-          <p>Nếu phụ huynh nhìn vào <strong>tổng chi phí toàn phần</strong> (học phí + IELTS + SAT + du học tư vấn + ngoại khoá), THPT Việt Anh chỉ cao hơn khoảng 120-170 triệu so với phương án công lập + học thêm, nhưng mang lại giá trị đo được: IELTS đầu ra cam kết, du học profile chuyên nghiệp, sĩ số nhỏ và mentor cá nhân.</p>
-          <p>So với trường quốc tế (900-1.500 triệu cho 3 năm THPT), Việt Anh tiết kiệm 600-1.000 triệu đồng mà chất lượng đầu ra tương đương — đặc biệt về IELTS, du học profile và tỷ lệ đậu đại học.</p>
+          <h3>Chi phí so với những gì nhận được</h3>
+          <p>Nếu tính <strong>tổng chi phí toàn phần</strong> (học phí + IELTS + SAT + du học tư vấn + ngoại khoá), THPT Việt Anh cao hơn phương án công lập + học thêm. Đổi lại, học sinh có IELTS đầu ra cam kết, hồ sơ du học được chuẩn bị bài bản, sĩ số nhỏ và mentor cá nhân.</p>
 
           <h3>Học phí bao gồm những gì?</h3>
           <ul class="thpt-fee-includes">
@@ -465,8 +468,8 @@ const structuredData = [
 
         <!-- Section 6: Đánh giá -->
         <section id="danh-gia" class="gi-section">
-          <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>Phụ huynh và cựu học sinh nói gì?</h2>
-          <p>Trường THPT Việt Anh tự hào với đánh giá cao từ phụ huynh và cựu học sinh trên Google và các nền tảng khác. Dưới đây là những chia sẻ tiêu biểu từ phụ huynh có con đang học và cựu học sinh đã tốt nghiệp bậc THPT.</p>
+          <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>Phụ huynh và học sinh nói gì?</h2>
+          <p>THPT Việt Anh được phụ huynh và cựu học sinh đánh giá cao trên Google và các nền tảng khác. Dưới đây là một số chia sẻ của phụ huynh và học sinh đang học bậc THPT.</p>
 
 
           <div class="gi-testimonials">
@@ -549,7 +552,7 @@ const structuredData = [
             <details class="gi-faq-item">
               <summary>Trường THPT Việt Anh hỗ trợ du học nước nào?</summary>
               <div class="gi-faq-answer">
-                <p>Trường hỗ trợ du học tại nhiều quốc gia: <strong>Mỹ, Anh, Úc, Canada, Nhật Bản, Hàn Quốc, Singapore</strong> và các nước Châu Âu. Đội ngũ tư vấn du học tại trường kết nối trực tiếp với hơn 100 đại học đối tác quốc tế. Hỗ trợ toàn diện: xây dựng du học profile từ lớp 10, essay coaching, recommendation letters, SAT/TOEFL prep, nộp hồ sơ, visa và học bổng.</p>
+                <p>Trường hỗ trợ du học tại nhiều quốc gia: <strong>Mỹ, Anh, Úc, Canada, Nhật Bản, Hàn Quốc, Singapore</strong> và các nước Châu Âu. Đội ngũ tư vấn du học tại trường kết nối trực tiếp với hơn 100 đại học đối tác quốc tế. Trường hỗ trợ xây dựng du học profile từ lớp 10, essay coaching, recommendation letters, SAT/TOEFL prep, nộp hồ sơ, visa và học bổng.</p>
               </div>
             </details>
             <details class="gi-faq-item">
@@ -568,25 +571,25 @@ const structuredData = [
             <details class="gi-faq-item">
               <summary>Trường THPT Việt Anh có những hoạt động ngoại khoá gì?</summary>
               <div class="gi-faq-answer">
-                <p>Hơn <strong>20 câu lạc bộ ngoại khoá</strong> đa dạng: Debate Club (tranh biện tiếng Anh), MUN (Model United Nations — mô phỏng Liên Hợp Quốc), Robotics & STEM, Coding Club, Câu lạc bộ Doanh nhân trẻ, Photography, Drama Club, Band/Âm nhạc, Bóng đá, Bóng rổ, Bơi lội, Cầu lông, Yoga, Tình nguyện cộng đồng, Môi trường xanh, Đọc sách, và nhiều CLB khác. Mỗi học sinh được khuyến khích tham gia ít nhất 2-3 CLB để xây dựng portfolio ngoại khoá phong phú — đặc biệt quan trọng cho du học profile.</p>
+                <p>Hơn <strong>20 câu lạc bộ ngoại khoá</strong>: Debate Club (tranh biện tiếng Anh), MUN (Model United Nations, mô phỏng Liên Hợp Quốc), Robotics & STEM, Coding Club, Câu lạc bộ Doanh nhân trẻ, Photography, Drama Club, Band/Âm nhạc, Bóng đá, Bóng rổ, Bơi lội, Cầu lông, Yoga, Tình nguyện cộng đồng, Môi trường xanh, Đọc sách, và nhiều CLB khác. Mỗi học sinh được khuyến khích tham gia ít nhất 2-3 CLB để có portfolio ngoại khoá, phần rất quan trọng trong hồ sơ du học.</p>
               </div>
             </details>
             <details class="gi-faq-item">
               <summary>Học sinh rớt lớp 10 công lập có được nhận vào THPT Việt Anh không?</summary>
               <div class="gi-faq-answer">
-                <p><strong>Có.</strong> Trường Việt Anh nhận học sinh rớt lớp 10 công lập. Quy trình xét tuyển bao gồm: bài đánh giá năng lực Toán và Anh văn, phỏng vấn cá nhân, và xem xét hồ sơ học tập THCS. Mục đích không phải để loại mà để hiểu rõ năng lực hiện tại của em, từ đó xếp lớp và thiết kế lộ trình hỗ trợ phù hợp. Trường có phòng tâm lý học đường hỗ trợ học sinh vượt qua áp lực, lớp phụ đạo bổ trợ kiến thức nền tảng, và hệ thống mentor cá nhân giúp em hoà nhập nhanh chóng. Thực tế, nhiều học sinh từng rớt lớp 10 đã đạt IELTS 6.5-7.0 và đậu đại học top khi tốt nghiệp tại Việt Anh.</p>
+                <p><strong>Có.</strong> Trường Việt Anh nhận học sinh rớt lớp 10 công lập. Quy trình xét tuyển bao gồm: bài đánh giá năng lực Toán và Anh văn, phỏng vấn cá nhân, và xem xét hồ sơ học tập THCS. Mục đích không phải để loại mà để hiểu rõ năng lực hiện tại của em, từ đó xếp lớp và thiết kế lộ trình hỗ trợ phù hợp. Trường có phòng tâm lý học đường hỗ trợ học sinh vượt qua áp lực, lớp phụ đạo bổ trợ kiến thức nền tảng và mentor cá nhân giúp em hoà nhập nhanh. Nhiều học sinh từng rớt lớp 10 đã đạt IELTS 6.5-7.0 và đậu các đại học top khi tốt nghiệp tại Việt Anh.</p>
               </div>
             </details>
             <details class="gi-faq-item">
               <summary>THPT Việt Anh hỗ trợ du học như thế nào?</summary>
               <div class="gi-faq-answer">
-                <p>Trường có <strong>Phòng Tư vấn Du học</strong> hỗ trợ toàn diện: (1) Luyện thi IELTS chuyên sâu từ lớp 10, (2) Tư vấn chọn trường và ngành học phù hợp, (3) Hỗ trợ viết essay và chuẩn bị hồ sơ ứng tuyển, (4) Kết nối với đối tác đại học tại Úc, Mỹ, Anh, Canada, Nhật, Singapore. Khoảng 30% học sinh mỗi khóa nhận học bổng du học từ bán phần đến toàn phần.</p>
+                <p>Trường có <strong>Phòng Tư vấn Du học</strong> hỗ trợ 4 việc: (1) Luyện thi IELTS chuyên sâu từ lớp 10, (2) Tư vấn chọn trường và ngành học phù hợp, (3) Hỗ trợ viết essay và chuẩn bị hồ sơ ứng tuyển, (4) Kết nối với đối tác đại học tại Úc, Mỹ, Anh, Canada, Nhật, Singapore. Khoảng 30% học sinh mỗi khóa nhận học bổng du học từ bán phần đến toàn phần.</p>
               </div>
             </details>
             <details class="gi-faq-item">
               <summary>Chương trình THPT có chuẩn bị cho kỳ thi tốt nghiệp THPT quốc gia không?</summary>
               <div class="gi-faq-answer">
-                <p><strong>Có.</strong> Học sinh THPT Việt Anh được chuẩn bị kỹ cho cả 2 hướng: (1) <strong>Thi tốt nghiệp THPT quốc gia</strong> — ôn luyện chuyên sâu các môn thi từ lớp 11, mô phỏng đề thi thật. (2) <strong>Xét tuyển đại học</strong> — chuẩn bị hồ sơ SAT/IELTS cho du học hoặc xét tuyển ĐH trong nước.</p>
+                <p><strong>Có.</strong> Học sinh THPT Việt Anh được chuẩn bị kỹ cho cả 2 hướng: (1) <strong>Thi tốt nghiệp THPT quốc gia</strong>: ôn luyện chuyên sâu các môn thi từ lớp 11, làm đề mô phỏng đề thi thật. (2) <strong>Xét tuyển đại học</strong>: chuẩn bị hồ sơ SAT/IELTS cho du học hoặc xét tuyển ĐH trong nước.</p>
               </div>
             </details>
           </div>
@@ -607,7 +610,7 @@ const structuredData = [
       <div class="paa-grid">
         <a href="/trung-hoc-co-so" class="paa-card"><strong>THCS Việt Anh có gì nổi bật?</strong><span>Song ngữ, IELTS chuẩn bị, Debate, Robotics, Olympic</span></a>
         <a href="/thanh-tich-hoc-tap" class="paa-card"><strong>Thành tích học sinh THPT</strong><span>Kết quả IELTS, giải thưởng, dữ liệu cụ thể</span></a>
-        <a href="/hoc-phi" class="paa-card"><strong>Học phí THPT bao nhiêu?</strong><span>11-15 triệu/tháng — bao gồm luyện IELTS chuyên sâu</span></a>
+        <a href="/hoc-phi" class="paa-card"><strong>Học phí THPT bao nhiêu?</strong><span>{hpThpt} triệu/năm (năm học 2026–2027), gồm luyện IELTS chuyên sâu</span></a>
         <a href="/tuyen-sinh" class="paa-card"><strong>Con rớt lớp 10 công lập có được nhận?</strong><span>Có. Kiểm tra năng lực, hỗ trợ hòa nhập, mentor cá nhân</span></a>
         <a href="/noi-tru" class="paa-card"><strong>Nội trú THPT Việt Anh ra sao?</strong><span>Nhà xa vẫn học được: kèm homework mỗi tối, tiền ở 2,5–3,2 triệu/tháng</span></a>
       </div>
@@ -633,29 +636,25 @@ const structuredData = [
     <section class="gi-block-links" aria-label="Cơ sở và chương trình liên quan">
       <div class="gi-container">
         <h2 class="gi-block-links__heading">Cơ sở THPT Việt Anh</h2>
-        <div class="gi-block-links__grid">
-          <a href="/co-so" class="gi-block-link">
-            <span class="gi-block-link__icon">🏫</span>
+        <div class="gi-block-links__grid paa-grid">
+          <a href="/co-so" class="gi-block-link paa-card">
             <strong>Việt Anh Gò Vấp HCM</strong>
             <span>160/72 Phan Huy Ích, Q. Gò Vấp</span>
           </a>
-          <a href="/co-so" class="gi-block-link">
-            <span class="gi-block-link__icon">🏫</span>
+          <a href="/co-so" class="gi-block-link paa-card">
             <strong>Việt Anh Bình Tân HCM</strong>
             <span>Q. Bình Tân, TP.HCM</span>
           </a>
         </div>
 
         <h2 class="gi-block-links__heading" style="margin-top:2.5rem">Chương trình nổi bật</h2>
-        <div class="gi-block-links__grid">
-          <a href="/chuong-trinh" class="gi-block-link">
-            <span class="gi-block-link__icon">🦁</span>
+        <div class="gi-block-links__grid paa-grid">
+          <a href="/chuong-trinh" class="gi-block-link paa-card">
             <strong>Trại hè Lion Camp</strong>
             <span>Lãnh đạo, tiếng Anh và kỹ năng sống mùa hè</span>
           </a>
-          <a href="/chuong-trinh" class="gi-block-link">
-            <span class="gi-block-link__icon">✈️</span>
-            <strong>Tư vấn Du học</strong>
+          <a href="/chuong-trinh" class="gi-block-link paa-card">
+            <strong>Tư vấn du học</strong>
             <span>Lộ trình IELTS và du học cá nhân hoá cho THPT</span>
           </a>
         </div>
@@ -665,14 +664,14 @@ const structuredData = [
     <!-- Blog nội bộ: Kiến thức THPT -->
     <section style="background:#f8f9fc;padding:3rem 0;border-top:1px solid #e5e7eb">
       <div style="max-width:1200px;margin:0 auto;padding:0 1.5rem">
-        <h2 style="font-size:1.4rem;font-weight:800;color:#26275D;margin:0 0 0.5rem">📚 Kiến thức cho học sinh THPT</h2>
-        <p style="color:#5a5a7a;font-size:1rem;margin:0 0 1.5rem">IELTS, du học, định hướng đại học, kỹ năng lãnh đạo và chuẩn bị sự nghiệp cho học sinh lớp&nbsp;10–12.</p>
+        <h2 style="font-size:1.4rem;font-weight:800;color:#26275D;margin:0 0 0.5rem">Kiến thức cho học sinh THPT</h2>
+        <p style="color:#5a5a7a;font-size:1rem;margin:0 0 1.5rem">IELTS, du học, định hướng đại học, kỹ năng lãnh đạo và chuẩn bị nghề nghiệp cho học sinh lớp&nbsp;10–12.</p>
         <div style="display:flex;flex-wrap:wrap;gap:0.75rem">
-          <a href="/blog/danh-muc/hoc-thuat" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">📚 Học Thuật</a>
-          <a href="/blog/danh-muc/du-hoc" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">✈️ Du Học</a>
-          <a href="/blog/danh-muc/ky-nang-song" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">⭐ Kỹ Năng Sống</a>
-          <a href="/blog/danh-muc/chuyen-cap" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">🎒 Chuyển Cấp</a>
-          <a href="/blog" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#26275D;border:1px solid #26275D;border-radius:50px;text-decoration:none;color:#fff;font-weight:700;font-size:0.9rem">📰 Tất Cả Bài Viết →</a>
+          <a href="/blog/danh-muc/hoc-thuat" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">Học thuật</a>
+          <a href="/blog/danh-muc/du-hoc" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">Du học</a>
+          <a href="/blog/danh-muc/ky-nang-song" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">Kỹ năng sống</a>
+          <a href="/blog/danh-muc/chuyen-cap" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">Chuyển cấp</a>
+          <a href="/blog" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#26275D;border:1px solid #26275D;border-radius:50px;text-decoration:none;color:#fff;font-weight:700;font-size:0.9rem">Tất cả bài viết →</a>
         </div>
       </div>
     </section>
@@ -711,5 +710,13 @@ const structuredData = [
   left: 0;
   color: #f9dd0e;
   font-weight: 700;
+}/* Block links: cơ sở và chương trình */
+.gi-block-links{
+  padding: 2.5rem 0;
+}.gi-block-links__heading{
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #26275D;
+  margin: 0 0 1rem;
 }
 </style>

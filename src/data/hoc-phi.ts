@@ -51,3 +51,5 @@ export function khoangHocPhi(
 }
 
 export const LOP_TIEU_HOC = ['Lớp 1', 'Lớp 2', 'Lớp 3', 'Lớp 4', 'Lớp 5'];
+export const LOP_THCS = ['Lớp 6', 'Lớp 7', 'Lớp 8', 'Lớp 9'];
+export const LOP_THPT = ['Lớp 10', 'Lớp 11', 'Lớp 12'];

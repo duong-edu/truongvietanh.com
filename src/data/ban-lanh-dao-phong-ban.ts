@@ -4,8 +4,8 @@
 export const banLanhDao = [
   {
     name: 'Nguyễn Mạnh Dương',
-    title: 'Chủ Tịch',
-    org: 'Hệ Thống Trường Việt Anh',
+    title: 'Chủ tịch',
+    org: 'Hệ thống Trường Việt Anh',
     role: 'chairman',
     initials: 'NMD',
     photo: '/nguyen-manh-duong.jpg',
@@ -13,8 +13,8 @@ export const banLanhDao = [
   },
   {
     name: 'Phạm Thị Cẩm Tú',
-    title: 'Phó Chủ Tịch',
-    org: 'Hội Đồng Trường Việt Anh',
+    title: 'Phó Chủ tịch',
+    org: 'Hội đồng trường Việt Anh',
     role: 'vice-chairman',
     initials: 'PTCT',
     photo: '/pham-thi-cam-tu.jpg',
@@ -22,8 +22,8 @@ export const banLanhDao = [
   },
   {
     name: 'Nguyễn Thùy Anh',
-    title: 'Viện Trưởng',
-    org: 'Viện Nghiên Cứu và Phát Triển MERDI',
+    title: 'Viện trưởng',
+    org: 'Viện Nghiên cứu và Phát triển MERDI',
     role: 'research',
     initials: 'NTA',
     photo: '/nguyen-thuy-anh.jpg',
@@ -32,7 +32,7 @@ export const banLanhDao = [
   },
   {
     name: 'Trần Thị Ngọc Tuyền',
-    title: 'Hiệu Trưởng',
+    title: 'Hiệu trưởng',
     org: 'Trường TH - THCS - THPT Việt Anh',
     role: 'principal',
     initials: 'TTNT',
@@ -42,7 +42,7 @@ export const banLanhDao = [
   },
   {
     name: 'Nguyễn Thị Ái Hoa',
-    title: 'Phó Hiệu Trưởng',
+    title: 'Phó Hiệu trưởng',
     org: 'Trường TH - THCS - THPT Việt Anh',
     role: 'vice-principal',
     initials: 'NTAH',
@@ -52,7 +52,7 @@ export const banLanhDao = [
   },
   {
     name: 'Nguyễn Thị Lan',
-    title: 'Phó Hiệu Trưởng',
+    title: 'Phó Hiệu trưởng',
     org: 'Trường TH - THCS - THPT Việt Anh',
     role: 'vice-principal',
     initials: 'NTL',
@@ -63,7 +63,7 @@ export const banLanhDao = [
   {
     name: 'Nguyễn Duy Khải',
     title: 'Regional Manager',
-    org: 'Khu Vực Cần Giuộc',
+    org: 'Khu vực Cần Giuộc',
     role: 'regional-manager',
     initials: 'NDK',
     photo: '/nguyen-duy-khai.jpg',

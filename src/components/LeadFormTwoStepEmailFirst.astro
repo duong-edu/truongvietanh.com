@@ -34,8 +34,8 @@ const {
   nextText = 'Nhận tư vấn ngay',
   successMessage = 'Cảm ơn bạn đã đăng ký! Chúng tôi sẽ liên hệ với bạn trong 24 giờ.',
   redirectUrl = '',
-  title = 'Đăng ký ngay để được tư vấn cá nhân hoá 1:1 lộ trình học tập qua Zalo',
-  description = 'Đảm bảo tối ưu hóa lợi ích và phù hợp nhất cho con.',
+  title = 'Nhận tư vấn lộ trình học cho con qua Zalo',
+  description = '',
   socialProof = 'Nhà trường phản hồi trong 24 giờ làm việc',
   askProvince = false,
   provinceLabel = 'Tỉnh/Thành phố',
@@ -458,17 +458,6 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
     white-space: normal;
     word-wrap: break-word;
     max-width: 100%;
-  }.form-social-proof::before{
-    content: '';
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    background: #27ae60;
-    border-radius: 50%;
-    animation: proofPulse 2s ease-in-out 2;
-  }
-
-  @keyframes proofPulse {0%, 100%{ opacity: 1; }50%{ opacity: .4; }
   }/* ===== FORM GROUPS ===== */
   .form-group{
     display: flex;

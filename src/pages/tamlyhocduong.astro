@@ -66,36 +66,30 @@ const phongTamLy = [
 // ── NĂM HOẠT ĐỘNG ──────────────────────────────────────────────────────────
 const hoatDong = [
   {
-    icon: '💬',
     ten: 'Tham vấn cá nhân',
     mo: 'Có những chuyện khiến bạn rối nhưng chưa biết phải bắt đầu từ đâu. Chuyên viên tâm lý ngồi lại, lắng nghe và cùng bạn tìm một hướng đi phù hợp với điều bạn đang gặp phải.',
   },
   {
-    icon: '👥',
     ten: 'Tham vấn nhóm / chuyên đề nhóm',
     mo: 'Các buổi tham vấn nhóm để cùng chia sẻ, lắng nghe và cùng tìm giải pháp cho những vấn đề chung: học tập, các mối quan hệ, áp lực thi cử, định hướng cá nhân.',
   },
   {
-    icon: '🏫',
     ten: 'Chương trình tâm lý toàn trường',
-    mo: 'Workshop, minigame và hoạt động trải nghiệm tổ chức cho tất cả học sinh về cảm xúc, các mối quan hệ, sức khỏe tinh thần và chính mình — để việc hiểu bản thân không chỉ nằm trong sách vở.',
+    mo: 'Workshop, minigame và hoạt động trải nghiệm cho tất cả học sinh, về cảm xúc, các mối quan hệ, sức khỏe tinh thần và về chính mình.',
   },
   {
-    icon: '📻',
     ten: 'Phát thanh tâm lý',
     mo: 'Một góc nhỏ trên sóng phát thanh toàn trường, nơi Phòng Tâm lý gửi tới học sinh những nhắn nhủ từ biểu mẫu chia sẻ ẩn danh, câu chuyện, thông điệp và góc nhìn tâm lý mỗi tuần.',
   },
   {
-    icon: '😊',
     ten: 'Check-in cảm xúc',
-    mo: '“How do you ‘phiêu’ today?” — dừng lại một chút và thử lắng nghe xem hôm nay mình đang cảm thấy thế nào. Ghé phòng tâm lý hoặc sảnh trường, chọn một chiếc sticker và để lại mood của bạn trong “chiếc hộp cảm xúc”.',
+    mo: '“How do you ‘phiêu’ today?”: dừng lại một chút và thử lắng nghe xem hôm nay mình đang cảm thấy thế nào. Ghé phòng tâm lý hoặc sảnh trường, chọn một chiếc sticker và để lại mood của bạn trong “chiếc hộp cảm xúc”.',
   },
 ];
 
 // ── KÊNH KẾT NỐI ───────────────────────────────────────────────────────────
 const kenh = [
   {
-    icon: '✉️',
     ten: 'Nhắn tin cho Phòng Tâm lý',
     mo: 'Nhắn tin trực tiếp qua fanpage chính thức của Phòng Tâm lý học đường.',
     nhan: 'Mở Facebook của Phòng Tâm lý',
@@ -103,7 +97,6 @@ const kenh = [
     ngoai: true,
   },
   {
-    icon: '🤫',
     ten: 'Chia sẻ ẩn danh (confession)',
     mo: 'Nơi học sinh gửi tâm tư mà không cần để lại tên. Những chia sẻ được chọn sẽ lên sóng phát thanh tâm lý.',
     nhan: 'Mở biểu mẫu ẩn danh',
@@ -111,7 +104,6 @@ const kenh = [
     ngoai: true,
   },
   {
-    icon: '📅',
     ten: 'Đặt lịch hẹn tham vấn',
     mo: 'Học sinh đến trực tiếp Phòng Tâm lý hoặc liên hệ giáo viên chủ nhiệm để đặt lịch với chuyên viên tâm lý.',
     nhan: '',
@@ -223,18 +215,12 @@ const structuredData = [
           </nav>
 
           <h1 class="gi-h1">Phòng Tâm lý học đường Trường Việt Anh</h1>
-          <p class="gi-subtitle tl-slogan">Lắng nghe — Thấu hiểu — Đồng hành</p>
+          <p class="gi-subtitle tl-slogan">Lắng nghe, thấu hiểu, đồng hành</p>
           <p class="tl-hero-body">
             Một nơi trong trường để học sinh được kể ra điều khó nói. Hai phòng tâm lý ở hai cơ sở,
             một chuyên viên tâm lý trực, năm hoạt động thường xuyên và những kênh nhắn tin, chia sẻ
             ẩn danh cho các bạn chưa sẵn sàng bước vào phòng.
           </p>
-
-          <div class="gi-trust-badges">
-            <div class="gi-badge"><strong>2 phòng tâm lý</strong> An Hội Tây &amp; Bình Tân</div>
-            <div class="gi-badge"><strong>5 hoạt động</strong> Cá nhân · nhóm · toàn trường</div>
-            <div class="gi-badge"><strong>Chia sẻ ẩn danh</strong> Không cần để lại tên</div>
-          </div>
 
           <div class="tl-hero-actions">
             <a href={FORM_AN_DANH} target="_blank" rel="noopener" class="tl-btn tl-btn-primary">
@@ -264,7 +250,7 @@ const structuredData = [
 
       <article class="gi-main" id="main-content" data-no-collapse>
         <p class="tl-lead">
-          Phòng Tâm lý học đường là nơi học sinh Trường Việt Anh được lắng nghe — lúc vui, lúc buồn,
+          Phòng Tâm lý học đường là nơi học sinh Trường Việt Anh được lắng nghe lúc vui, lúc buồn,
           lúc giận hờn hay khi thất vọng. Trường có hai phòng tâm lý: <strong>P.407</strong> tại cơ sở
           An Hội Tây và <strong>A.504B</strong> tại cơ sở Bình Tân, do chuyên viên tâm lý
           <strong> Nguyễn Thị Ngọc</strong> phụ trách.
@@ -272,7 +258,7 @@ const structuredData = [
 
         {/* Mục lục cho mobile — sidebar .gi-toc bị ẩn dưới 1024px. */}
         <details class="tl-toc-mobile">
-          <summary>Nhảy nhanh tới mục cần xem</summary>
+          <summary>Mục lục</summary>
           <ol>
             <li><a href="#phong-tam-ly-la-gi">Phòng Tâm lý là nơi thế nào</a></li>
             <li><a href="#hai-phong">Hai phòng, hai cơ sở</a></li>
@@ -298,12 +284,12 @@ const structuredData = [
           </blockquote>
 
           <p>
-            Phòng Tâm lý học đường không phải nơi chỉ dành cho học sinh “có vấn đề” mà là nơi bất kỳ
-            bạn nào cũng có thể ghé thăm để chia sẻ một câu chuyện, để lại một chiếc sticker cảm xúc,
-            tham gia một trò chơi nhóm, hoặc đơn giản là ngồi thư giãn một lát rồi đi ra.
+            Bạn nào cũng có thể ghé Phòng Tâm lý, không riêng học sinh “có vấn đề”: để kể một câu
+            chuyện, để lại một chiếc sticker cảm xúc, chơi một trò chơi nhóm, hoặc chỉ ngồi thư giãn
+            một lát rồi đi ra.
           </p>
           <p>
-            Với những bạn chưa muốn nói chuyện trực tiếp, Phòng Tâm lý mở sẵn hai cánh cửa khác:
+            Bạn nào chưa muốn nói chuyện trực tiếp thì có hai cách khác:
             <strong>nhắn tin qua trang Facebook chính thức</strong> hoặc
             <strong>biểu mẫu chia sẻ ẩn danh (Confession)</strong>.
           </p>
@@ -318,7 +304,7 @@ const structuredData = [
               decoding="async"
             />
             <figcaption>
-              Buổi sinh hoạt do Phòng Tâm lý học đường tổ chức — học sinh Trường Việt Anh ngồi quây tròn chia sẻ.
+              Buổi sinh hoạt do Phòng Tâm lý học đường tổ chức, học sinh ngồi quây tròn chia sẻ.
             </figcaption>
           </figure>
         </section>
@@ -337,9 +323,7 @@ const structuredData = [
                 <p class="tl-room-ma">{p.ma}</p>
                 <p class="tl-room-coso">{p.coSo}</p>
                 <p class="tl-room-loi">{p.loi}</p>
-                <p class="tl-room-diachi">
-                  <span aria-hidden="true">📍</span> {p.diaChi}
-                </p>
+                <p class="tl-room-diachi">{p.diaChi}</p>
                 <a href={p.linkCoSo} class="tl-room-link">Xem cơ sở này →</a>
               </div>
             ))}
@@ -350,14 +334,13 @@ const structuredData = [
         <section id="hoat-dong" class="gi-section">
           <h2>Năm hoạt động của Phòng Tâm lý</h2>
           <p>
-            Phòng Tâm lý không chỉ ngồi đợi học sinh tìm đến. Mỗi tuần và mỗi học kỳ, phòng chủ động
-            mang các hoạt động tâm lý tới lớp học, sân trường và cả sóng phát thanh.
+            Ngoài việc tiếp học sinh tại phòng, mỗi tuần và mỗi học kỳ Phòng Tâm lý tổ chức hoạt động
+            ở lớp học, sân trường và trên sóng phát thanh của trường.
           </p>
 
           <div class="tl-acts">
             {hoatDong.map((h) => (
               <div class="tl-act">
-                <span class="tl-act-icon" aria-hidden="true">{h.icon}</span>
                 <h3>{h.ten}</h3>
                 <p>{h.mo}</p>
               </div>
@@ -367,7 +350,7 @@ const structuredData = [
 
         <!-- ══════════ 4. CLB TÂM LÝ ══════════ -->
         <section id="clb-tam-ly" class="gi-section">
-          <h2>CLB Tâm lý — học sinh tự làm</h2>
+          <h2>CLB Tâm lý do học sinh tự làm</h2>
           <p>
             Bên cạnh Phòng Tâm lý còn có <strong>CLB Tâm lý</strong>: nơi học sinh quan tâm tới sức
             khỏe tinh thần cùng nhau tổ chức hoạt động cho chính bạn bè mình, dưới sự đồng hành của
@@ -412,9 +395,6 @@ const structuredData = [
         <!-- ══════════ 5. KẾT NỐI ══════════ -->
         <section id="ket-noi" class="gi-section">
           <h2>Kết nối với Phòng Tâm lý</h2>
-          <p>
-            Hãy bắt đầu bằng một cú click theo dõi để gặp nhau thường xuyên hơn nhé!
-          </p>
 
           <div class="tl-channels">
             {kenh.map((k) => {
@@ -426,7 +406,6 @@ const structuredData = [
                 target={k.ngoai ? '_blank' : undefined}
                 rel={k.ngoai ? 'noopener' : undefined}
               >
-                <span class="tl-channel-icon" aria-hidden="true">{k.icon}</span>
                 <span class="tl-channel-body">
                   <span class="tl-channel-ten">{k.ten}</span>
                   <span class="tl-channel-mo">{k.mo}</span>
@@ -454,7 +433,7 @@ const structuredData = [
           <p>
             Tuổi học trò có những khúc mắc mà con không kể ở nhà: một mối quan hệ trong lớp, một kỳ
             thi, một thay đổi trong gia đình. Phòng Tâm lý học đường là chỗ dựa thứ hai bên cạnh ba
-            mẹ — ở ngay trong trường, gặp con mỗi ngày.
+            mẹ, ở ngay trong trường và gặp con mỗi ngày.
           </p>
           <p>
             Theo nguyên tắc của Phòng Tâm lý, chuyên viên tâm lý không liên hệ trực tiếp với phụ
@@ -475,7 +454,7 @@ const structuredData = [
         <!-- ══════════ 7. FAQ ══════════ -->
         <section id="faq" class="gi-section">
           <h2>Câu hỏi thường gặp</h2>
-          <FaqAccordion faqs={faqs} />
+          <FaqAccordion faqs={faqs} hint="" />
         </section>
 
         <!-- ══════════ 8. ĐỌC THÊM ══════════ -->
@@ -671,17 +650,6 @@ const structuredData = [
     box-shadow: 0 10px 26px rgba(16, 40, 72, 0.08);
     transform: translateY(-2px);
   }
-  .tl-act-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: var(--tl-green-soft);
-    font-size: 1.4rem;
-    margin-bottom: 0.65rem;
-  }
   .tl-page .tl-act h3 {
     font-size: 1.12rem;
     margin: 0 0 0.45rem;
@@ -744,10 +712,6 @@ const structuredData = [
     border-color: var(--tl-green);
     box-shadow: 0 8px 22px rgba(16, 40, 72, 0.07);
   }
-  .tl-channel-icon {
-    font-size: 1.5rem;
-    line-height: 1.4;
-  }
   .tl-channel-body {
     display: block;
   }
@@ -798,7 +762,7 @@ const structuredData = [
 
   /* ---------- BA MẸ ---------- */
   .tl-parents {
-    background: linear-gradient(135deg, #ffffff 0%, var(--tl-green-soft) 100%);
+    background: #f6fbf8;
   }
 
   .tl-more {

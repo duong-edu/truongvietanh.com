@@ -180,23 +180,35 @@
         var text = el.textContent.trim();
         var match = text.match(/^([\d,.]+)(\+?)(.*)$/);
         if(!match) return;
-        var target = parseFloat(match[1].replace(/,/g, ''));
+        // 18/12/2026: "1.000+" là cách viết số nghìn kiểu Việt, trước đây bị đọc thành 1.0 → hiện "1.0+".
+        // Giữ nguyên số thật trong HTML (Google đọc đúng); chỉ đếm khi khách cuộn tới.
+        var raw = match[1];
+        var grouped = /^\d{1,3}([.,]\d{3})+$/.test(raw);
+        var decComma = !grouped && /^\d+,\d{1,2}$/.test(raw);
+        var sepOut = raw.indexOf('.') > -1 ? '.' : ',';
+        var decimals = grouped ? 0 : decComma ? raw.split(',')[1].length : (raw.split('.')[1] || '').length;
+        var target = grouped ? parseInt(raw.replace(/[.,]/g, ''), 10) : parseFloat(decComma ? raw.replace(',', '.') : raw.replace(/,/g, ''));
+        if (!isFinite(target)) return;
         var suffix = (match[2] || '') + (match[3] || '');
-        var isFloat = match[1].indexOf('.') > -1;
-        el.textContent = '0' + suffix;
+        var fmt = function(v){
+          if (decimals) { var t = v.toFixed(decimals); return decComma ? t.replace('.', ',') : t; }
+          var n = String(Math.round(v));
+          return grouped ? n.replace(/\B(?=(\d{3})+(?!\d))/g, sepOut) : n;
+        };
         var counted = false;
         var cobs = new IntersectionObserver(function(entries){
           if(entries[0].isIntersecting && !counted){
             counted = true; cobs.disconnect();
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             var start = performance.now();
             var duration = 1200;
             function step(now){
               var p = Math.min((now - start) / duration, 1);
               var ease = 1 - Math.pow(1 - p, 3);
-              var val = ease * target;
-              el.textContent = (isFloat ? val.toFixed(1) : Math.round(val)) + suffix;
+              el.textContent = p < 1 ? fmt(ease * target) + suffix : text;
               if(p < 1) requestAnimationFrame(step);
             }
+            el.textContent = fmt(0) + suffix;
             requestAnimationFrame(step);
           }
         }, { threshold: 0.3 });

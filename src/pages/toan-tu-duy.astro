@@ -13,23 +13,23 @@ const structuredData = {
 };
 
 const features = [
-  { icon: '🇸🇬', title: 'Chuẩn Singapore SAM', desc: 'Hệ thống Toán tư duy hàng đầu, phát triển theo triết lý Singapore Math — Top 1 TIMSS, Top 3 PISA toàn cầu liên tiếp nhiều năm.' },
-  { icon: '🧠', title: 'Học từ Bản Chất', desc: 'Không học thuộc công thức. Không luyện bài theo mẫu. Trẻ được dẫn dắt để tự nhìn ra quy luật và tìm cách giải.' },
-  { icon: '👁️', title: 'Tư Duy Trực Quan CPA', desc: 'Concrete → Pictorial → Abstract. Hiểu bằng vật thể và hình ảnh trước, rồi mới chuyển sang ký hiệu số học trừu tượng.' },
-  { icon: '🎯', title: 'Giải Quyết Vấn Đề', desc: 'Mỗi bài toán là một thử thách thực. Trẻ học cách đặt câu hỏi, phân tích và xây dựng chiến lược giải — không chỉ tìm đáp án.' },
-  { icon: '📐', title: 'Cá Nhân Hóa Lộ Trình', desc: 'Mỗi trẻ được kiểm tra đầu vào và xếp lớp phù hợp. Tốc độ học theo từng em — không học đại trà theo độ tuổi.' },
-  { icon: '🏆', title: 'Kết Quả Đo Được', desc: 'Thay đổi tư duy rõ ràng sau 2–4 tuần. Điểm Toán trường, ôn thi chuyên, Olympic — đều cải thiện khi nền tảng tư duy vững.' },
+  { title: 'Chuẩn Singapore SAM', desc: 'Phát triển theo triết lý Singapore Math. Singapore đứng đầu TIMSS và nằm trong top 3 PISA toàn cầu nhiều năm liên tiếp.' },
+  { title: 'Học từ bản chất', desc: 'Không học thuộc công thức, không luyện bài theo mẫu. Trẻ được dẫn dắt để tự nhìn ra quy luật và tìm cách giải.' },
+  { title: 'Tư duy trực quan CPA', desc: 'Concrete → Pictorial → Abstract. Hiểu bằng vật thể và hình ảnh trước, rồi mới chuyển sang ký hiệu số học trừu tượng.' },
+  { title: 'Giải quyết vấn đề', desc: 'Mỗi bài toán là một thử thách thực. Trẻ học cách đặt câu hỏi, phân tích và xây dựng cách giải, không chỉ tìm đáp án.' },
+  { title: 'Lộ trình theo từng trẻ', desc: 'Mỗi trẻ được kiểm tra đầu vào và xếp lớp phù hợp. Tốc độ học theo từng em, không học đại trà theo độ tuổi.' },
+  { title: 'Kết quả đo được', desc: 'Tư duy thay đổi rõ sau 2–4 tuần. Khi nền tảng tư duy vững, điểm Toán ở trường, ôn thi chuyên và thi Olympic đều cải thiện.' },
 ];
 
 const ageGroups = [
-  { age: '4–6 tuổi', level: 'Mầm Non', color: '#e67e22', icon: '🌱', items: ['Nền tảng số và hình học', 'Tư duy logic qua trò chơi', 'Phương pháp Concrete (vật thể thật)'] },
-  { age: '6–9 tuổi', level: 'Tiểu Học Sớm', color: '#27ae60', icon: '📚', items: ['Số học, phép tính, phân số', 'Tư duy trực quan (hình ảnh)', 'Giải toán có lời văn'] },
-  { age: '9–12 tuổi', level: 'Tiểu Học Nâng Cao', color: '#2980b9', icon: '📐', items: ['Tỉ lệ, diện tích, thống kê', 'Luyện Olympic Toán', 'Abstract — ký hiệu & công thức'] },
-  { age: '12–15 tuổi', level: 'THCS', color: '#8e44ad', icon: '🔢', items: ['Đại số, hình học, phương trình', 'Ôn thi vào 10, thi chuyên', 'Tư duy toán học bậc cao'] },
+  { age: '4–6 tuổi', level: 'Mầm non', color: '#e67e22', items: ['Nền tảng số và hình học', 'Tư duy logic qua trò chơi', 'Phương pháp Concrete (vật thể thật)'] },
+  { age: '6–9 tuổi', level: 'Tiểu học sớm', color: '#27ae60', items: ['Số học, phép tính, phân số', 'Tư duy trực quan (hình ảnh)', 'Giải toán có lời văn'] },
+  { age: '9–12 tuổi', level: 'Tiểu học nâng cao', color: '#2980b9', items: ['Tỉ lệ, diện tích, thống kê', 'Luyện Olympic Toán', 'Abstract: ký hiệu và công thức'] },
+  { age: '12–15 tuổi', level: 'THCS', color: '#8e44ad', items: ['Đại số, hình học, phương trình', 'Ôn thi vào 10, thi chuyên', 'Tư duy toán học bậc cao'] },
 ];
 
 const comparisons = [
-  { aspect: 'Cách học', traditional: 'Ghi nhớ công thức, làm theo mẫu', sam: 'Tự khám phá, nhìn ra bản chất' },
+  { aspect: 'Cách học', traditional: 'Ghi nhớ công thức, làm theo mẫu', sam: 'Tự tìm tòi, nhìn ra bản chất' },
   { aspect: 'Khi gặp bài mới', traditional: 'Không giải được vì chưa thấy mẫu', sam: 'Tự phân tích và xây dựng chiến lược' },
   { aspect: 'Động lực học', traditional: 'Học vì bắt buộc, sợ điểm kém', sam: 'Học vì tò mò, thích thử thách' },
   { aspect: 'Kết quả lâu dài', traditional: 'Mất gốc sau hè, cần học lại', sam: 'Nền tảng vững, tự học được ở cấp cao hơn' },
@@ -37,10 +37,10 @@ const comparisons = [
 ];
 
 const faqs = [
-  { q: 'Con tôi học yếu Toán có phù hợp không?', a: 'Càng phù hợp. Học yếu Toán thường là do cách học, không phải do con thiếu thông minh. SAM bắt đầu lại từ nền tảng đúng cách — trẻ yếu Toán thường tiến bộ rất nhanh trong 4–6 tuần đầu.' },
+  { q: 'Con tôi học yếu Toán có phù hợp không?', a: 'Càng phù hợp. Học yếu Toán thường là do cách học, không phải do con thiếu thông minh. SAM cho con học lại từ nền tảng, và trẻ yếu Toán thường tiến bộ rất nhanh trong 4–6 tuần đầu.' },
   { q: 'Bao lâu thấy kết quả rõ?', a: 'Thay đổi tư duy thường thấy sau 2–4 tuần đầu. Điểm trường cải thiện sau 1–2 tháng. Trẻ tự giải được bài mới mà không cần hỏi là dấu hiệu rõ nhất.' },
-  { q: 'Toán SAM khác gì học thêm truyền thống?', a: 'Học thêm truyền thống: giải thêm bài, luyện thêm đề, làm quen thêm dạng. SAM: dạy cách suy nghĩ — một nền tảng áp dụng được cho mọi dạng toán, không cần "học trước" từng dạng.' },
-  { q: 'Con đang học tốt có cần học SAM không?', a: 'Nếu con học tốt nhờ luyện nhiều (nhưng vẫn cần hỏi khi gặp bài mới), SAM sẽ đưa con lên tầm khác — tự giải được bài lạ, luyện Olympic, và không bao giờ mất gốc ở cấp học cao hơn.' },
+  { q: 'Toán SAM khác gì học thêm truyền thống?', a: 'Học thêm truyền thống là giải thêm bài, luyện thêm đề, làm quen thêm dạng. SAM dạy cách suy nghĩ, một nền tảng áp dụng được cho mọi dạng toán, không cần "học trước" từng dạng.' },
+  { q: 'Con đang học tốt có cần học SAM không?', a: 'Nếu con học tốt nhờ luyện nhiều nhưng vẫn phải hỏi khi gặp bài mới, SAM giúp con tự giải được bài lạ, luyện thi Olympic và không bị mất gốc khi lên cấp học cao hơn.' },
   { q: 'Học ở đâu? Online hay offline?', a: 'Việt Anh có lớp Toán SAM tại cơ sở Gò Vấp và Bình Tân. Liên hệ hotline để được tư vấn lịch học và xếp lớp phù hợp theo năng lực của con.' },
 ];
 ---
@@ -66,42 +66,35 @@ const faqs = [
         </nav>
         <div class="tt-hero__inner">
           <div class="tt-hero__text">
-            <div class="tt-hero__tag">🇸🇬 Phương pháp Singapore SAM</div>
+            <div class="tt-hero__tag">Phương pháp Singapore SAM</div>
             <h1 class="tt-hero__title">
-              Toán Tư Duy<br/>
-              <span class="tt-hero__accent">Không Học Vẹt — Hiểu Bản Chất</span>
+              Toán tư duy<br/>
+              <span class="tt-hero__accent">Không học vẹt — hiểu bản chất</span>
             </h1>
             <p class="tt-hero__subtitle">
-              Trẻ không sợ Toán — trẻ chỉ sợ <em>cách học Toán hiện tại</em>.<br/>
-              SAM dạy con <strong>tự nhìn ra quy luật và tự tìm cách giải</strong> — không cần học trước từng dạng bài.
+              Trẻ không sợ Toán, trẻ chỉ sợ cách học Toán hiện tại. SAM dạy con <strong>tự nhìn ra quy luật và tự tìm cách giải</strong>, không cần học trước từng dạng bài.
             </p>
-            <div class="tt-hero__badges">
-              <span class="tt-badge">🧠 Tư duy logic</span>
-              <span class="tt-badge">📐 Trực quan CPA</span>
-              <span class="tt-badge">🎯 4–15 tuổi</span>
-              <span class="tt-badge">🏆 Top 1 TIMSS thế giới</span>
-            </div>
             <div class="tt-hero__ctas">
-              <a href="tel:+84916961409" class="tt-btn tt-btn--primary">📞 Đăng ký tư vấn miễn phí</a>
+              <a href="tel:+84916961409" class="tt-btn tt-btn--primary"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Đăng ký tư vấn miễn phí</a>
               <a href="#so-sanh" class="tt-btn tt-btn--outline">Xem so sánh ↓</a>
             </div>
           </div>
           <div class="tt-hero__stats">
             <div class="tt-stat">
               <strong>#1</strong>
-              <span>TIMSS Toán học quốc tế — Singapore liên tiếp 10+ năm</span>
+              <span>TIMSS Toán học quốc tế, Singapore liên tiếp 10+ năm</span>
             </div>
             <div class="tt-stat">
               <strong>Top 3</strong>
-              <span>PISA toàn cầu — tư duy phản biện & giải quyết vấn đề</span>
+              <span>PISA toàn cầu về tư duy phản biện và giải quyết vấn đề</span>
             </div>
             <div class="tt-stat">
               <strong>2–4 tuần</strong>
-              <span>Thời gian thay đổi tư duy rõ ràng đầu tiên</span>
+              <span>Để thấy tư duy thay đổi rõ lần đầu</span>
             </div>
             <div class="tt-stat">
               <strong>4–15</strong>
-              <span>Tuổi — từ Mầm Non đến THCS</span>
+              <span>Tuổi, từ mầm non đến THCS</span>
             </div>
           </div>
         </div>
@@ -113,18 +106,18 @@ const faqs = [
       <div class="tt-container">
         <div class="tt-problem">
           <div class="tt-problem__text">
-            <h2>Không phải trẻ không giỏi Toán —<br/>trẻ đang <em>học sai cách</em></h2>
+            <h2>Không phải trẻ không giỏi Toán, mà trẻ đang học sai cách</h2>
             <p>Hầu hết trẻ em học Toán theo cách:</p>
             <ul class="tt-problem__list tt-problem__list--bad">
-              <li>❌ Ghi nhớ công thức theo thầy cô</li>
-              <li>❌ Làm bài theo mẫu có sẵn</li>
-              <li>❌ Luyện thật nhiều dạng bài khác nhau</li>
-              <li>❌ Gặp bài mới → hỏi, tra, copy đáp án</li>
+              <li>Ghi nhớ công thức theo thầy cô</li>
+              <li>Làm bài theo mẫu có sẵn</li>
+              <li>Luyện thật nhiều dạng bài khác nhau</li>
+              <li>Gặp bài mới thì hỏi, tra, chép đáp án</li>
             </ul>
             <div class="tt-callout">
-              Kết quả: điểm ổn khi học bài quen · "đứng hình" khi gặp bài lạ · <strong>mất gốc sau kỳ nghỉ hè</strong>
+              Kết quả: điểm ổn khi gặp bài quen, "đứng hình" khi gặp bài lạ và <strong>mất gốc sau kỳ nghỉ hè</strong>.
             </div>
-            <p>Vấn đề không nằm ở con. Mà nằm ở <strong>cách học chưa bao giờ được dạy đúng</strong>.</p>
+            <p>Vấn đề không nằm ở con, mà ở <strong>cách học chưa được dạy đúng</strong>.</p>
           </div>
           <div class="tt-problem__right">
             <img src="https://media.truongvietanh.com/images/thuyet-trinh-09.webp" alt="Học sinh học Toán tư duy Singapore tại Việt Anh" width="560" height="380" loading="lazy" />
@@ -136,12 +129,11 @@ const faqs = [
     <!-- ===== TÍNH NĂNG ===== -->
     <section class="tt-section">
       <div class="tt-container">
-        <h2 class="tt-section__title">Toán SAM Khác Biệt Như Thế Nào?</h2>
-        <p class="tt-section__desc">6 nguyên tắc cốt lõi của phương pháp Singapore — áp dụng tại Việt Anh</p>
+        <h2 class="tt-section__title">Toán SAM khác biệt như thế nào?</h2>
+        <p class="tt-section__desc">6 nguyên tắc của phương pháp Singapore mà Việt Anh áp dụng</p>
         <div class="tt-feat-grid">
           {features.map(f => (
             <div class="tt-feat-card">
-              <div class="tt-feat__icon">{f.icon}</div>
               <h3 class="tt-feat__title">{f.title}</h3>
               <p class="tt-feat__desc">{f.desc}</p>
             </div>
@@ -153,13 +145,12 @@ const faqs = [
     <!-- ===== ĐỘ TUỔI ===== -->
     <section class="tt-section tt-section--light">
       <div class="tt-container">
-        <h2 class="tt-section__title">Chương Trình Theo Độ Tuổi</h2>
-        <p class="tt-section__desc">Lộ trình học Toán bài bản từ 4 đến 15 tuổi — mỗi cấp xây nền cho cấp tiếp theo</p>
+        <h2 class="tt-section__title">Chương trình theo độ tuổi</h2>
+        <p class="tt-section__desc">Lộ trình học Toán từ 4 đến 15 tuổi, cấp trước làm nền cho cấp sau</p>
         <div class="tt-age-grid">
           {ageGroups.map(g => (
             <div class="tt-age-card" style={`--age-color: ${g.color}`}>
               <div class="tt-age__header">
-                <span class="tt-age__icon">{g.icon}</span>
                 <div>
                   <div class="tt-age__range">{g.age}</div>
                   <div class="tt-age__level">{g.level}</div>
@@ -177,8 +168,8 @@ const faqs = [
     <!-- ===== SO SÁNH ===== -->
     <section class="tt-section" id="so-sanh">
       <div class="tt-container">
-        <h2 class="tt-section__title">SAM vs Học Thêm Truyền Thống</h2>
-        <p class="tt-section__desc">Sự khác biệt không phải ở khối lượng bài tập — mà ở cách tư duy được xây dựng</p>
+        <h2 class="tt-section__title">SAM so với học thêm truyền thống</h2>
+        <p class="tt-section__desc">Khác nhau ở cách xây dựng tư duy, không phải ở khối lượng bài tập</p>
         <div class="tt-compare">
           <div class="tt-compare__header">
             <div class="tt-compare__col-head"></div>
@@ -188,8 +179,8 @@ const faqs = [
           {comparisons.map(row => (
             <div class="tt-compare__row">
               <div class="tt-compare__aspect">{row.aspect}</div>
-              <div class="tt-compare__cell tt-compare__cell--bad">❌ {row.traditional}</div>
-              <div class="tt-compare__cell tt-compare__cell--good">✅ {row.sam}</div>
+              <div class="tt-compare__cell tt-compare__cell--bad"><svg class="tt-compare__ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>{row.traditional}</div>
+              <div class="tt-compare__cell tt-compare__cell--good"><svg class="tt-compare__ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{row.sam}</div>
             </div>
           ))}
         </div>
@@ -199,21 +190,18 @@ const faqs = [
     <!-- ===== SINGAPORE STATS ===== -->
     <section class="tt-section tt-section--navy">
       <div class="tt-container">
-        <h2 class="tt-section__title tt-section__title--white">Vì Sao Singapore Dẫn Đầu Thế Giới Về Toán?</h2>
-        <p class="tt-section__desc tt-section__desc--white">Không phải vì học nhiều hơn — mà vì học đúng cách hơn</p>
+        <h2 class="tt-section__title tt-section__title--white">Vì sao Singapore dẫn đầu thế giới về Toán?</h2>
+        <p class="tt-section__desc tt-section__desc--white">Không phải vì học nhiều hơn, mà vì học đúng cách hơn</p>
         <div class="tt-stats-grid">
           <div class="tt-stat-card">
-            <div class="tt-stat-card__icon">🏆</div>
             <strong>TIMSS 2011, 2015, 2019</strong>
-            <p>Top 1 thế giới về Toán học — học sinh Singapore dẫn đầu về giải quyết vấn đề và tư duy logic</p>
+            <p>Top 1 thế giới về Toán học. Học sinh Singapore dẫn đầu về giải quyết vấn đề và tư duy logic.</p>
           </div>
           <div class="tt-stat-card">
-            <div class="tt-stat-card__icon">📊</div>
             <strong>PISA 2012, 2015, 2018</strong>
-            <p>Top 3 toàn cầu — điểm Toán cao nhất thế giới, dẫn đầu về tư duy phản biện và suy luận</p>
+            <p>Top 3 toàn cầu, điểm Toán cao nhất thế giới, dẫn đầu về tư duy phản biện và suy luận.</p>
           </div>
           <div class="tt-stat-card">
-            <div class="tt-stat-card__icon">🌍</div>
             <strong>70+ quốc gia áp dụng</strong>
             <p>Phương pháp Singapore Math được Mỹ, Anh, Úc, Canada áp dụng vào hệ thống giáo dục quốc gia</p>
           </div>
@@ -224,7 +212,7 @@ const faqs = [
     <!-- ===== FAQ ===== -->
     <section class="tt-section tt-section--light">
       <div class="tt-container tt-faq-wrap">
-        <h2 class="tt-section__title">Câu Hỏi Thường Gặp</h2>
+        <h2 class="tt-section__title">Câu hỏi thường gặp</h2>
         <div class="tt-faq">
           {faqs.map((f, i) => (
             <details class="tt-faq__item" open={i === 0}>
@@ -240,12 +228,12 @@ const faqs = [
     <section class="tt-cta">
       <div class="tt-container tt-cta__inner">
         <div class="tt-cta__text">
-          <h2>Đăng ký khảo sát Tư Duy Toán Học miễn phí</h2>
-          <p>Chuyên viên sẽ kiểm tra năng lực tư duy của con và tư vấn lộ trình học phù hợp — hoàn toàn miễn phí, không ràng buộc.</p>
+          <h2>Đăng ký khảo sát tư duy toán học miễn phí</h2>
+          <p>Chuyên viên sẽ kiểm tra năng lực tư duy của con và tư vấn lộ trình học phù hợp, miễn phí và không ràng buộc.</p>
         </div>
         <div class="tt-cta__actions">
-          <a href="tel:+84916961409" class="tt-btn tt-btn--gold">📞 0916 961 409</a>
-          <a href="https://zalo.me/0916961409" class="tt-btn tt-btn--zalo" target="_blank" rel="noopener">💬 Zalo OA</a>
+          <a href="tel:+84916961409" class="tt-btn tt-btn--gold">Gọi 0916 961 409</a>
+          <a href="https://zalo.me/0916961409" class="tt-btn tt-btn--zalo" target="_blank" rel="noopener">Zalo OA</a>
         </div>
       </div>
     </section>
@@ -293,10 +281,8 @@ const faqs = [
   .tt-hero__title { font-family: 'Montserrat', sans-serif; font-size: clamp(1.8rem, 3.5vw, 2.75rem); font-weight: 900; color: #fff; line-height: 1.15; margin: 0 0 1rem; }
   .tt-hero__accent { color: var(--gold); }
   .tt-hero__subtitle { font-size: 1.05rem; color: rgba(255,255,255,.85); line-height: 1.75; margin: 0 0 1.5rem; }
-  .tt-hero__badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.75rem; }
-  .tt-badge { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #fff; padding: .35rem .85rem; border-radius: 50px; font-size: .8rem; font-weight: 600; }
   .tt-hero__ctas { display: flex; gap: 1rem; flex-wrap: wrap; }
-  .tt-hero__stats { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: var(--radius); padding: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; backdrop-filter: blur(8px); }
+  .tt-hero__stats { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: var(--radius); padding: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
   .tt-stat { text-align: center; }
   .tt-stat strong { display: block; font-family: 'Montserrat', sans-serif; font-size: 1.5rem; font-weight: 900; color: var(--gold); line-height: 1; }
   .tt-stat span { font-size: .75rem; color: rgba(255,255,255,.75); line-height: 1.4; margin-top: .25rem; display: block; }
@@ -304,11 +290,11 @@ const faqs = [
   /* BUTTONS */
   .tt-btn { display: inline-flex; align-items: center; gap: .5rem; padding: .75rem 1.75rem; border-radius: 10px; font-weight: 700; font-size: 1rem; text-decoration: none; transition: all .2s; }
   .tt-btn--primary { background: var(--gold); color: var(--navy-dk); }
-  .tt-btn--primary:hover { background: #F5DC85; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(249,221,14,.4); }
+  .tt-btn--primary:hover { background: #F5DC85; transform: translateY(-2px); }
   .tt-btn--outline { background: transparent; border: 2px solid rgba(255,255,255,.4); color: #fff; }
   .tt-btn--outline:hover { border-color: var(--gold); color: var(--gold); }
-  .tt-btn--gold { background: linear-gradient(135deg, var(--gold), #f9dd0e); color: var(--navy-dk); }
-  .tt-btn--gold:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(249,221,14,.4); }
+  .tt-btn--gold { background: var(--gold); color: var(--navy-dk); }
+  .tt-btn--gold:hover { transform: translateY(-2px); }
   .tt-btn--zalo { background: #0068FF; color: #fff; }
   .tt-btn--zalo:hover { background: #0056D6; transform: translateY(-2px); }
 
@@ -325,8 +311,10 @@ const faqs = [
   .tt-problem { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
   .tt-problem__text h2 { font-family: 'Montserrat', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--navy); margin: 0 0 1rem; }
   .tt-problem__text p { font-size: 1rem; color: #555; line-height: 1.7; margin: 0 0 1rem; }
-  .tt-problem__list { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: .5rem; }
+  .tt-problem__list { list-style: disc outside; padding: 0 0 0 1.25rem; margin: 0 0 1rem; }
   .tt-problem__list li { font-size: .95rem; line-height: 1.5; }
+  .tt-problem__list li + li { margin-top: .5rem; }
+  .tt-problem__list li::marker { color: var(--red); }
   .tt-callout { background: #fff3cd; border-radius: 8px; padding: .9rem 1.25rem; font-size: .95rem; color: #7a5f00; font-weight: 500; margin: 1rem 0; line-height: 1.6; }
   .tt-problem__right img { width: 100%; height: 320px; object-fit: cover; border-radius: var(--radius); box-shadow: 0 12px 40px rgba(38,39,93,.12); }
 
@@ -334,7 +322,6 @@ const faqs = [
   .tt-feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
   .tt-feat-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem 1.5rem; transition: all .25s; }
   .tt-feat-card:hover { transform: translateY(-5px); box-shadow: 0 12px 32px rgba(38,39,93,.1); border-color: var(--gold); }
-  .tt-feat__icon { font-size: 2rem; margin-bottom: .75rem; display: block; }
   .tt-feat__title { font-family: 'Montserrat', sans-serif; font-size: 1rem; font-weight: 800; color: var(--navy); margin: 0 0 .6rem; }
   .tt-feat__desc { font-size: .9rem; color: #555; line-height: 1.65; margin: 0; }
 
@@ -343,7 +330,6 @@ const faqs = [
   .tt-age-card { background: var(--white); border: 2px solid var(--border); border-radius: var(--radius); padding: 1.5rem 1.25rem; transition: all .25s; }
   .tt-age-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(38,39,93,.1); }
   .tt-age__header { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
-  .tt-age__icon { font-size: 1.75rem; }
   .tt-age__range { font-family: 'Montserrat', sans-serif; font-size: .9rem; font-weight: 900; color: var(--age-color, var(--navy)); }
   .tt-age__level { font-size: .8rem; font-weight: 600; color: var(--sub); }
   .tt-age__list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .5rem; }
@@ -359,14 +345,14 @@ const faqs = [
   .tt-compare__row { display: grid; grid-template-columns: 160px 1fr 1fr; border-top: 1px solid var(--border); }
   .tt-compare__row:nth-child(even) { background: var(--bg); }
   .tt-compare__aspect { padding: 1rem 1.25rem; font-size: .875rem; font-weight: 700; color: var(--navy); border-right: 1px solid var(--border); display: flex; align-items: center; }
-  .tt-compare__cell { padding: 1rem 1.25rem; font-size: .875rem; line-height: 1.55; display: flex; align-items: center; }
+  .tt-compare__cell { padding: 1rem 1.25rem; font-size: .875rem; line-height: 1.55; display: flex; align-items: center; gap: .5rem; }
+  .tt-compare__ico { flex-shrink: 0; }
   .tt-compare__cell--bad { color: #b91c1c; border-right: 1px solid var(--border); }
   .tt-compare__cell--good { color: #15803d; font-weight: 500; }
 
   /* STATS NAVY */
   .tt-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
   .tt-stat-card { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); border-radius: var(--radius); padding: 1.75rem 1.5rem; text-align: center; }
-  .tt-stat-card__icon { font-size: 2rem; margin-bottom: .75rem; }
   .tt-stat-card strong { display: block; font-family: 'Montserrat', sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--gold); margin-bottom: .6rem; }
   .tt-stat-card p { font-size: .9rem; color: rgba(255,255,255,.8); line-height: 1.65; margin: 0; }
 

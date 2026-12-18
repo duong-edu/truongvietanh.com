@@ -21,6 +21,20 @@ import {
 
 const URL_TRANG = 'https://truongvietanh.com/am-nhac';
 
+// Biểu tượng nét mảnh (kiểu Lucide) thay cho emoji và ký tự trang trí (nút phát, nút trình phát, nhãn bản quyền).
+const svg = (inner: string, size = 16) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+const ICON = {
+  play: svg('<polygon points="6 3 20 12 6 21 6 3"/>'),
+  pause: svg('<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>'),
+  prev: svg('<polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/>', 18),
+  next: svg('<polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/>', 18),
+  close: svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', 18),
+  music: svg('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>', 20),
+  yes: svg('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>', 20),
+  ask: svg('<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>', 20),
+};
+
 const baiHat = sapXepBaiHat(baiHatList);
 const baiDaPhatHanh = baiHat.filter((b) => b.trangThai === 'da-phat-hanh');
 const coBaiHat = baiHat.length > 0;
@@ -169,12 +183,11 @@ if (baiDaPhatHanh.length > 0) {
       <div class="am-hero__staff" aria-hidden="true"></div>
       <div class="cf-container am-hero__inner">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Trang chủ</a> <span>/</span> <span>Âm Nhạc</span>
+          <a href="/">Trang chủ</a> <span>/</span> <span>Âm nhạc</span>
         </nav>
-        <span class="am-hero__eyebrow">🎵 Thư viện bản quyền</span>
-        <h1 class="am-hero__title">Âm Nhạc Trường Việt Anh</h1>
+        <h1 class="am-hero__title">Âm nhạc Trường Việt Anh</h1>
         <p class="am-hero__desc">
-          Nơi lưu giữ những ca khúc mang bản quyền của Trường Việt Anh — và là sân khấu chung cho
+          Nơi lưu giữ những ca khúc mang bản quyền của Trường Việt Anh, cũng là sân khấu chung cho
           <strong>mọi sáng tác của thầy cô nhà trường</strong>. Mỗi bài hát ở đây đều được ghi rõ tên
           người viết, người hát và câu chuyện đứng sau nó.
         </p>
@@ -186,11 +199,11 @@ if (baiDaPhatHanh.length > 0) {
             <div class="am-stat"><span class="am-stat__num">{danhMucList.length}</span><span class="am-stat__label">Danh mục</span></div>
           </div>
         ) : (
-          <p class="am-hero__note">Thư viện vừa mở — những ca khúc đầu tiên đang được hoàn tất thu âm.</p>
+          <p class="am-hero__note">Thư viện vừa mở, những ca khúc đầu tiên đang được hoàn tất thu âm.</p>
         )}
 
         <div class="am-hero__cta">
-          <a class="am-btn am-btn--gold" href="#thu-vien">▶ Nghe thư viện</a>
+          <a class="am-btn am-btn--gold" href="#thu-vien"><Fragment set:html={ICON.play} />Nghe thư viện</a>
           <a class="am-btn am-btn--ghost" href="#gui-tac-pham">Thầy cô gửi tác phẩm</a>
         </div>
       </div>
@@ -201,19 +214,16 @@ if (baiDaPhatHanh.length > 0) {
       <div class="cf-container">
         <div class="am-why__grid">
           <div class="am-why__card">
-            <span class="am-why__icon">©</span>
             <strong>Giữ bản quyền đúng chỗ</strong>
-            <p>Mỗi ca khúc có một địa chỉ chính thức trên tên miền của trường, ghi rõ tác giả và điều khoản sử dụng — thay vì trôi nổi trong các nhóm Zalo hay ổ đĩa cá nhân.</p>
+            <p>Mỗi ca khúc có một địa chỉ chính thức trên tên miền của trường, ghi rõ tác giả và điều khoản sử dụng, thay vì trôi nổi trong các nhóm Zalo hay ổ đĩa cá nhân.</p>
           </div>
           <div class="am-why__card">
-            <span class="am-why__icon">🎼</span>
-            <strong>Tôn vinh thầy cô sáng tác</strong>
-            <p>Thầy cô Việt Anh không chỉ đứng lớp. Những bài hát viết cho học trò, cho mùa chia tay, cho ngôi trường mình gắn bó xứng đáng được nghe và được nhớ tên người viết.</p>
+            <strong>Ghi tên thầy cô sáng tác</strong>
+            <p>Ngoài giờ đứng lớp, có thầy cô Việt Anh viết nhạc. Những bài hát viết cho học trò, cho mùa chia tay, cho ngôi trường mình gắn bó xứng đáng được nghe và được nhớ tên người viết.</p>
           </div>
           <div class="am-why__card">
-            <span class="am-why__icon">🔊</span>
-            <strong>Một nơi để lan toả</strong>
-            <p>Phụ huynh, học sinh và giáo viên chỉ cần một đường dẫn duy nhất để nghe lại, tải về và chia sẻ — dùng cho tiết học, cho video kỷ niệm hay cho chương trình văn nghệ của lớp.</p>
+            <strong>Một chỗ để nghe và chia sẻ</strong>
+            <p>Phụ huynh, học sinh và giáo viên chỉ cần một đường dẫn để nghe lại, tải về và chia sẻ, dùng cho tiết học, video kỷ niệm hay chương trình văn nghệ của lớp.</p>
           </div>
         </div>
       </div>
@@ -225,7 +235,7 @@ if (baiDaPhatHanh.length > 0) {
         <h2 class="am-h2">Thư viện ca khúc</h2>
         <p class="am-lead">
           {coBaiHat
-            ? 'Bấm nút phát để nghe ngay trên trang. Trình phát nhỏ ở đáy màn hình cho phép tua, chuyển bài và nghe tiếp trong lúc bạn cuộn xem phần khác.'
+            ? 'Nghe ngay trên trang. Trình phát nhỏ ở đáy màn hình cho phép tua, chuyển bài và nghe tiếp trong lúc bạn xem phần khác.'
             : 'Mỗi ca khúc khi lên trang sẽ nghe được ngay tại đây, kèm tên tác giả, lời bài hát và đường dẫn riêng để thầy cô chia sẻ cho lớp mình.'}
         </p>
 
@@ -240,7 +250,7 @@ if (baiDaPhatHanh.length > 0) {
                   const soBai = baiHat.filter((b) => b.danhMuc === d.ma).length;
                   return soBai > 0 ? (
                     <button class="am-tab" type="button" data-cat={d.ma} aria-selected="false">
-                      <span aria-hidden="true">{d.icon}</span> {d.ten} <span class="am-tab__count">{soBai}</span>
+                      {d.ten} <span class="am-tab__count">{soBai}</span>
                     </button>
                   ) : null;
                 })}
@@ -294,8 +304,8 @@ if (baiDaPhatHanh.length > 0) {
                               decoding="async"
                             />
                           )}
-                          <span class="am-track__icon-play" aria-hidden="true">▶</span>
-                          <span class="am-track__icon-pause" aria-hidden="true">❚❚</span>
+                          <span class="am-track__icon-play" aria-hidden="true" set:html={ICON.play}></span>
+                          <span class="am-track__icon-pause" aria-hidden="true" set:html={ICON.pause}></span>
                           <span class="am-eq" aria-hidden="true"><i></i><i></i><i></i></span>
                         </button>
                       ) : (
@@ -306,7 +316,7 @@ if (baiDaPhatHanh.length > 0) {
                           {b.anhBia ? (
                             <img class="am-track__cover" src={b.anhBia} alt={`Ảnh bìa ca khúc ${b.tieuDe} — Trường Việt Anh`} width="64" height="64" loading="lazy" decoding="async" />
                           ) : (
-                            '🎵'
+                            <Fragment set:html={ICON.music} />
                           )}
                         </span>
                       )}
@@ -326,14 +336,14 @@ if (baiDaPhatHanh.length > 0) {
                         {b.moTa && <p class="am-track__desc">{b.moTa}</p>}
                         {b.aiHoTro && (
                           <p class="am-track__ai">
-                            <span class="am-badge am-badge--ai">✦ Có dùng AI</span>
+                            <span class="am-badge am-badge--ai">Có dùng AI</span>
                             <span>{b.aiGhiChu || 'Ca khúc có dùng công cụ AI trong khâu phối khí và dựng bản thu.'}</span>
                           </p>
                         )}
                       </div>
 
                       <div class="am-track__side">
-                        {dm && <span class="am-badge am-badge--cat">{dm.icon} {dm.ten}</span>}
+                        {dm && <span class="am-badge am-badge--cat">{dm.ten}</span>}
                         {b.thoiLuong && <span class="am-track__time">{b.thoiLuong}</span>}
                       </div>
                     </div>
@@ -346,7 +356,7 @@ if (baiDaPhatHanh.length > 0) {
                       )}
                       {b.youtubeId && (
                         <a class="am-linkbtn" href={`https://www.youtube.com/watch?v=${b.youtubeId}`} target="_blank" rel="noopener">
-                          Xem video ▶
+                          Xem video
                         </a>
                       )}
                       {choTai && (
@@ -372,7 +382,6 @@ if (baiDaPhatHanh.length > 0) {
           </>
         ) : (
           <div class="am-empty">
-            <span class="am-empty__icon" aria-hidden="true">🎧</span>
             <strong>Thư viện đang được xây dựng</strong>
             <p>
               Những ca khúc đầu tiên của Trường Việt Anh sẽ lên sóng ngay khi hoàn tất khâu thu âm và
@@ -389,7 +398,6 @@ if (baiDaPhatHanh.length > 0) {
           <div class="am-cats__grid">
             {danhMucList.map((d) => (
               <div class="am-cat">
-                <span class="am-cat__icon" aria-hidden="true">{d.icon}</span>
                 <strong>{d.ten}</strong>
                 <p>{d.moTa}</p>
               </div>
@@ -402,21 +410,21 @@ if (baiDaPhatHanh.length > 0) {
     <!-- ============ BẢN QUYỀN ============ -->
     <section class="am-rights" id="ban-quyen">
       <div class="cf-container">
-        <h2 class="am-h2">Bản quyền &amp; Điều khoản sử dụng</h2>
+        <h2 class="am-h2">Bản quyền &amp; điều khoản sử dụng</h2>
         <p class="am-lead">
           Toàn bộ ca khúc trên trang này thuộc bản quyền của Trường Việt Anh và các tác giả là thầy cô
-          nhà trường. Chúng tôi muốn nhạc được hát càng nhiều càng tốt — chỉ cần đúng người, đúng chỗ.
+          nhà trường. Chúng tôi muốn nhạc được hát càng nhiều càng tốt, miễn là đúng người, đúng chỗ.
         </p>
 
         <div class="am-rights__grid">
           <div class="am-rights__card am-rights__card--yes">
-            <h3><span aria-hidden="true">✓</span> Được sử dụng tự do</h3>
+            <h3><Fragment set:html={ICON.yes} />Được sử dụng tự do</h3>
             <ul>
               {duocPhep.map((d) => <li>{d}</li>)}
             </ul>
           </div>
           <div class="am-rights__card am-rights__card--no">
-            <h3><span aria-hidden="true">!</span> Cần xin phép trước</h3>
+            <h3><Fragment set:html={ICON.ask} />Cần xin phép trước</h3>
             <ul>
               {canXinPhep.map((d) => <li>{d}</li>)}
             </ul>
@@ -435,10 +443,10 @@ if (baiDaPhatHanh.length > 0) {
 
         {soBaiAI > 0 && (
           <div class="am-ainote">
-            <span class="am-badge am-badge--ai">✦ Có dùng AI</span>
+            <span class="am-badge am-badge--ai">Có dùng AI</span>
             <p>
               <strong>Minh bạch về AI.</strong> Trong thư viện hiện có <strong>{soBaiAI} ca khúc</strong> mà
-              phần phối khí và bản thu được dựng bằng công cụ AI — lời bài hát vẫn do thầy cô và
+              phần phối khí và bản thu được dựng bằng công cụ AI; lời bài hát vẫn do thầy cô và
               bộ phận truyền thông Trường Việt Anh viết. Những bài này được gắn nhãn ngay trên thẻ
               bài hát, đúng tinh thần <a href="/chinh-sach-ai">Chính sách AI</a> của nhà trường:
               dùng AI thì nói rõ là có dùng.
@@ -462,7 +470,7 @@ if (baiDaPhatHanh.length > 0) {
         <h2 class="am-h2 am-h2--light">Gửi ca khúc của thầy cô lên thư viện</h2>
         <p class="am-lead am-lead--light">
           Không cần bản thu phòng studio, không cần biết phối khí. Một bản ghi bằng điện thoại kèm lời
-          bài hát là đủ để bắt đầu — phần còn lại nhà trường lo.
+          bài hát là đủ để bắt đầu, phần còn lại nhà trường lo.
         </p>
 
         <div class="am-steps">
@@ -484,15 +492,15 @@ if (baiDaPhatHanh.length > 0) {
           </div>
           <div class="am-submit__box">
             <h3>Gửi về đâu?</h3>
-            <p>Chọn kênh nào thuận tiện nhất — cả hai đều về cùng một bộ phận.</p>
+            <p>Chọn kênh nào thuận tiện, cả hai đều về cùng một bộ phận.</p>
             <a class="am-btn am-btn--gold am-btn--block" href={mailtoGuiBai}>
-              ✉ Soạn email gửi tác phẩm
+              Soạn email gửi tác phẩm
             </a>
             <a class="am-btn am-btn--ghost am-btn--block" href={zaloBanQuyen} target="_blank" rel="noopener">
               Nhắn Zalo Trường Việt Anh
             </a>
             <p class="am-submit__note">
-              Nút email đã điền sẵn khung thông tin cần khai — thầy cô chỉ việc điền vào chỗ trống và
+              Email soạn sẵn đã có khung thông tin cần khai, thầy cô chỉ việc điền vào chỗ trống và
               đính kèm file.
             </p>
           </div>
@@ -512,7 +520,7 @@ if (baiDaPhatHanh.length > 0) {
       <div class="cf-container">
         <h2 class="am-h2">Câu hỏi thường gặp</h2>
         <div class="am-faq__list">
-          <FaqAccordion faqs={faqItems} />
+          <FaqAccordion faqs={faqItems} hint="" />
         </div>
       </div>
     </section>
@@ -520,14 +528,14 @@ if (baiDaPhatHanh.length > 0) {
     <!-- ============ LIÊN KẾT NỘI BỘ ============ -->
     <section class="am-links">
       <div class="cf-container">
-        <h2 class="am-h2">Khám phá thêm về Trường Việt Anh</h2>
+        <h2 class="am-h2">Xem thêm về Trường Việt Anh</h2>
         <div class="am-links__grid">
           <a href="/ngoai-khoa" class="am-link-card">
-            <strong>Ngoại khoá &amp; Câu lạc bộ</strong>
+            <strong>Ngoại khoá &amp; câu lạc bộ</strong>
             <span>CLB nhạc cụ, thể thao và các hoạt động phát triển năng khiếu</span>
           </a>
           <a href="/hinh-anh" class="am-link-card">
-            <strong>Hình ảnh &amp; Sự kiện</strong>
+            <strong>Hình ảnh &amp; sự kiện</strong>
             <span>Album ảnh lễ hội, văn nghệ và hoạt động của học sinh</span>
           </a>
           <a href="/gioi-thieu" class="am-link-card">
@@ -545,12 +553,12 @@ if (baiDaPhatHanh.length > 0) {
     <!-- ============ TRÌNH PHÁT NHỎ (sticky) ============ -->
     <div class="am-player" id="am-player" hidden>
       <div class="am-player__inner">
-        <button class="am-player__btn am-player__btn--prev" type="button" aria-label="Bài trước">⏮</button>
+        <button class="am-player__btn am-player__btn--prev" type="button" aria-label="Bài trước" set:html={ICON.prev}></button>
         <button class="am-player__btn am-player__btn--toggle" type="button" aria-label="Tạm dừng">
-          <span class="am-player__icon-play" aria-hidden="true">▶</span>
-          <span class="am-player__icon-pause" aria-hidden="true">❚❚</span>
+          <span class="am-player__icon-play" aria-hidden="true" set:html={ICON.play}></span>
+          <span class="am-player__icon-pause" aria-hidden="true" set:html={ICON.pause}></span>
         </button>
-        <button class="am-player__btn am-player__btn--next" type="button" aria-label="Bài kế tiếp">⏭</button>
+        <button class="am-player__btn am-player__btn--next" type="button" aria-label="Bài kế tiếp" set:html={ICON.next}></button>
 
         <div class="am-player__meta">
           <strong id="am-player-title">—</strong>
@@ -564,7 +572,7 @@ if (baiDaPhatHanh.length > 0) {
           <span class="am-player__time" id="am-player-dur">0:00</span>
         </div>
 
-        <button class="am-player__btn am-player__btn--close" type="button" aria-label="Đóng trình phát">✕</button>
+        <button class="am-player__btn am-player__btn--close" type="button" aria-label="Đóng trình phát" set:html={ICON.close}></button>
       </div>
       <audio id="am-audio" preload="none"></audio>
     </div>
@@ -584,7 +592,7 @@ if (baiDaPhatHanh.length > 0) {
   .am-hero {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #1d1e48 0%, #26275D 55%, #33356f 100%);
+    background: #26275D;
     color: #fff;
     padding: 3.25rem 0 3rem;
   }
@@ -602,15 +610,6 @@ if (baiDaPhatHanh.length > 0) {
   .breadcrumb a { color: rgba(255,255,255,0.78); text-decoration: none; }
   .breadcrumb a:hover { text-decoration: underline; }
   .breadcrumb span { margin: 0 0.35rem; }
-  .am-hero__eyebrow {
-    display: inline-block;
-    background: rgba(249, 221, 14, 0.16);
-    border: 1px solid rgba(249, 221, 14, 0.45);
-    color: #f9dd0e;
-    font-size: 0.85rem; font-weight: 700; letter-spacing: 0.02em;
-    padding: 0.35rem 0.9rem; border-radius: 999px;
-    margin-bottom: 0.9rem;
-  }
   .am-hero__title {
     font-family: Montserrat, Inter, sans-serif;
     font-size: clamp(1.9rem, 4.6vw, 3rem);
@@ -647,7 +646,7 @@ if (baiDaPhatHanh.length > 0) {
     transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
   }
   .am-btn:hover { transform: translateY(-2px); }
-  .am-btn--gold { background: #f9dd0e; color: #26275D; box-shadow: 0 8px 24px rgba(249,221,14,0.28); }
+  .am-btn--gold { background: #f9dd0e; color: #26275D; }
   .am-btn--gold:hover { background: #ffe93d; }
   .am-btn--ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,0.45); }
   .am-btn--ghost:hover { background: rgba(255,255,255,0.1); }
@@ -673,12 +672,6 @@ if (baiDaPhatHanh.length > 0) {
   .am-why__card {
     background: #f8fafc; border: 1px solid #e2e8f0;
     border-radius: 16px; padding: 1.5rem;
-  }
-  .am-why__icon {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 44px; height: 44px; border-radius: 12px;
-    background: #26275D; color: #f9dd0e; font-size: 1.35rem; font-weight: 800;
-    margin-bottom: 0.85rem;
   }
   .am-why__card strong { display: block; font-size: 1.05rem; color: #26275D; margin-bottom: 0.4rem; }
   .am-why__card p { font-size: 0.95rem; line-height: 1.7; color: #475569; margin: 0; }
@@ -742,6 +735,7 @@ if (baiDaPhatHanh.length > 0) {
   .am-track__play:hover { background: #1d1e48; transform: scale(1.06); }
   .am-track__play--soon { background: #e2e8f0; color: #94a3b8; cursor: default; }
   .am-track__icon-pause, .am-track__icon-play { font-size: 0.85rem; }
+  .am-track__play svg, .am-player__btn svg { display: block; }
   .am-track__icon-pause { display: none; }
   .am-track.is-playing .am-track__icon-play { display: none; }
   .am-track.is-playing .am-track__icon-pause { display: inline; }
@@ -771,7 +765,7 @@ if (baiDaPhatHanh.length > 0) {
   .am-track__play--anh .am-track__icon-play,
   .am-track__play--anh .am-track__icon-pause {
     position: relative; z-index: 2;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
     font-size: 1.05rem;
   }
   .am-track__play--anh .am-eq { z-index: 2; }
@@ -839,14 +833,12 @@ if (baiDaPhatHanh.length > 0) {
     background: #fff; border: 1px dashed #cbd5e1; border-radius: 20px;
     padding: 2.75rem 1.5rem; text-align: center; max-width: 680px; margin: 0 auto;
   }
-  .am-empty__icon { font-size: 2.6rem; display: block; margin-bottom: 0.75rem; }
   .am-empty strong { display: block; font-size: 1.2rem; color: #26275D; margin-bottom: 0.55rem; }
   .am-empty p { font-size: 0.98rem; line-height: 1.75; color: #475569; margin: 0 auto 1.4rem; max-width: 520px; }
 
   .am-cats { margin-top: 2.75rem; padding-top: 2.25rem; border-top: 1px solid #e2e8f0; }
   .am-cats__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
   .am-cat { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.15rem; }
-  .am-cat__icon { font-size: 1.6rem; display: block; margin-bottom: 0.45rem; }
   .am-cat strong { display: block; font-size: 0.98rem; color: #26275D; margin-bottom: 0.35rem; }
   .am-cat p { font-size: 0.88rem; line-height: 1.65; color: #64748b; margin: 0; }
 
@@ -858,19 +850,14 @@ if (baiDaPhatHanh.length > 0) {
     font-size: 1.05rem; font-weight: 800; margin: 0 0 0.9rem;
     display: flex; align-items: center; gap: 0.5rem;
   }
-  .am-rights__card h3 span {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 24px; height: 24px; border-radius: 50%; font-size: 0.85rem; color: #fff;
-  }
+  .am-rights__card h3 svg { flex: none; }
   .am-rights__card ul { margin: 0; padding-left: 1.15rem; }
   .am-rights__card li { font-size: 0.94rem; line-height: 1.7; margin-bottom: 0.6rem; color: #475569; }
   .am-rights__card li:last-child { margin-bottom: 0; }
   .am-rights__card--yes { background: #f0fdf4; border-color: #bbf7d0; }
   .am-rights__card--yes h3 { color: #15803d; }
-  .am-rights__card--yes h3 span { background: #16a34a; }
   .am-rights__card--no { background: #fff7ed; border-color: #fed7aa; }
   .am-rights__card--no h3 { color: #c2410c; }
-  .am-rights__card--no h3 span { background: #ea580c; }
 
   .am-credit {
     display: flex; align-items: center; justify-content: space-between;
@@ -887,10 +874,10 @@ if (baiDaPhatHanh.length > 0) {
   .am-rights__contact a { color: #26275D; font-weight: 700; }
 
   /* ---------- GỬI TÁC PHẨM ---------- */
-  .am-submit { padding: 3rem 0; background: linear-gradient(135deg, #1d1e48, #26275D); color: #fff; }
+  .am-submit { padding: 3rem 0; background: #26275D; color: #fff; }
   .am-submit__eyebrow {
-    display: inline-block; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em;
-    text-transform: uppercase; color: #f9dd0e; margin-bottom: 0.5rem;
+    display: inline-block; font-size: 0.95rem; font-weight: 700;
+    color: #f9dd0e; margin-bottom: 0.5rem;
   }
   .am-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
   .am-step { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 1.25rem; }
@@ -944,8 +931,7 @@ if (baiDaPhatHanh.length > 0) {
      Chiều cao thật do JS đo rồi ghi vào --am-cta-h / --am-player-h. */
   .am-player {
     position: fixed; left: 0; right: 0; bottom: var(--am-cta-h, 0px); z-index: 995;
-    background: rgba(29, 30, 72, 0.97);
-    backdrop-filter: blur(10px);
+    background: #1d1e48;
     border-top: 2px solid #f9dd0e;
     box-shadow: 0 -8px 30px rgba(0,0,0,0.22);
     color: #fff;
@@ -1256,7 +1242,7 @@ if (baiDaPhatHanh.length > 0) {
     function copy(btn: HTMLElement, text: string, nhanGoc: string) {
       navigator.clipboard?.writeText(text).then(
         () => {
-          btn.textContent = '✓ Đã sao chép';
+          btn.textContent = 'Đã sao chép';
           setTimeout(() => { btn.textContent = nhanGoc; }, 1800);
         },
         () => { btn.textContent = 'Không sao chép được'; setTimeout(() => { btn.textContent = nhanGoc; }, 1800); },

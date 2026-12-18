@@ -24,7 +24,7 @@ interface Props {
   hint?: string;
 }
 
-const { faqs, hint = 'Bấm vào câu hỏi để xem câu trả lời.' } = Astro.props;
+const { faqs, hint = '' } = Astro.props;
 ---
 
 {hint && <p class="gi-faq-hint">{hint}</p>}

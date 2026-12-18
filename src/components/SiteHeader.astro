@@ -86,7 +86,8 @@ function isChildActive(item: NavItem, path: string): boolean {
     <!-- Center logo -->
     <div class="wp-nav__logo">
       <a href="/">
-        <img src="/logo-vietanh.webp" srcset="/logo-vietanh-280.webp 280w, /logo-vietanh.webp 440w" sizes="(max-width: 768px) 136px, 220px" alt="Trường Việt Anh" width="440" height="215" decoding="async" />
+        <img class="logo-thuong" src="/logo-vietanh-gon.webp" alt="Trường Việt Anh" width="334" height="112" decoding="async" />
+        <img class="logo-sang" src="/logo-vietanh-vang-gon.png" alt="" aria-hidden="true" width="333" height="112" decoding="async" />
       </a>
     </div>
 
@@ -279,7 +280,6 @@ function isChildActive(item: NavItem, path: string): boolean {
     .wp-nav .wp-nav__list { gap: 0; }
     .wp-nav .wp-nav__link { padding: 0.5rem 0.3rem; font-size: 0.85rem; gap: 0.15rem; }
     .wp-nav__end { gap: 0.25rem; }
-    .wp-nav .wp-nav__logo img { max-width: 104px; }
   }
   @media (max-width: 1024px) {
     .wp-nav__end { margin-right: 48px; }

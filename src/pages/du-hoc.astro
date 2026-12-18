@@ -11,68 +11,69 @@ const structuredData = {
   "url": "https://truongvietanh.com/du-hoc"
 };
 
+// Biểu tượng nét mảnh (kiểu Lucide) thay cho emoji điện thoại/tin nhắn cũ, dùng chung trong trang.
+const ICON_PHONE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+const ICON_CHAT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>';
+
 const destinations = [
-  { flag: '🇺🇸', country: 'Mỹ', schools: 'Ivy League, UC System, George Mason' },
-  { flag: '🇬🇧', country: 'Anh', schools: 'Russell Group, G5 Universities' },
-  { flag: '🇦🇺', country: 'Úc', schools: 'Go8, Macquarie, RMIT, Monash' },
-  { flag: '🇨🇦', country: 'Canada', schools: 'U15, UBC, McGill, Toronto' },
-  { flag: '🇯🇵', country: 'Nhật', schools: 'Waseda, Keio, Tokyo Daigaku' },
-  { flag: '🇸🇬', country: 'Singapore', schools: 'NUS, NTU, SMU' },
+  { country: 'Mỹ', schools: 'Ivy League, UC System, George Mason' },
+  { country: 'Anh', schools: 'Russell Group, G5 Universities' },
+  { country: 'Úc', schools: 'Go8, Macquarie, RMIT, Monash' },
+  { country: 'Canada', schools: 'U15, UBC, McGill, Toronto' },
+  { country: 'Nhật', schools: 'Waseda, Keio, Tokyo Daigaku' },
+  { country: 'Singapore', schools: 'NUS, NTU, SMU' },
 ];
 
 const roadmap = [
   {
     grade: 'Lớp 10',
     color: '#26275D',
-    icon: '🌱',
     title: 'Xây nền tảng',
     items: [
-      'Luyện IELTS chính khóa → mục tiêu 5.5–6.0',
-      'Tham gia 2–3 CLB: Debate, MUN, Tình nguyện…',
-      'Xác định nước & ngành du học mục tiêu',
+      'Luyện IELTS chính khóa, mục tiêu 5.5–6.0',
+      'Tham gia 2–3 CLB: Debate, MUN, tình nguyện…',
+      'Xác định nước và ngành du học mục tiêu',
       'Cùng chuyên viên lập kế hoạch 3 năm',
     ],
   },
   {
     grade: 'Lớp 11',
     color: '#1F2050',
-    icon: '📈',
     title: 'Tăng tốc',
     items: [
-      'Thi IELTS chính thức → mục tiêu 6.5–7.5',
+      'Thi IELTS chính thức, mục tiêu 6.5–7.5',
       'Luyện SAT / AP nếu du học Mỹ',
       'Thực hiện dự án ngoại khóa có chiều sâu',
-      'Chọn 5–8 trường ĐH & phác thảo essay',
+      'Chọn 5–8 trường ĐH, phác thảo essay',
     ],
   },
   {
     grade: 'Lớp 12',
     color: '#363876',
-    icon: '🎯',
     title: 'Chốt hồ sơ',
     items: [
-      'Hoàn thiện essay — review 3–5 lần với giáo viên',
-      'Nộp hồ sơ theo deadline từng trường',
+      'Hoàn thiện essay, sửa 3–5 lần với giáo viên',
+      'Nộp hồ sơ theo hạn của từng trường',
       'Chuẩn bị visa, chứng minh tài chính',
-      'Nhận Offer Letter & lên đường!',
+      'Nhận thư mời nhập học (offer letter) và lên đường',
     ],
   },
 ];
 
 const services = [
-  { icon: '📝', title: 'IELTS Tích Hợp Chính Khóa', desc: 'Không cần học thêm trung tâm. Luyện Academic Writing & Speaking chuyên sâu ngay trong giờ học chính — mục tiêu IELTS 7.0+ cho nhóm du học.' },
-  { icon: '🏆', title: 'Portfolio Ngoại Khóa', desc: '15+ CLB: Debate, MUN, Robotics, Tình nguyện quốc tế. Hoạt động phong phú giúp con nổi bật trong mắt các ĐH Mỹ, Anh — được đánh giá ngang điểm số.' },
-  { icon: '✍️', title: 'Essay & Motivation Letter', desc: 'Giáo viên viết cùng con, chỉnh sửa 3–5 lần, đảm bảo essay thể hiện đúng cá tính và câu chuyện riêng của con. Không copy template, không viết hộ.' },
-  { icon: '🎓', title: 'Học Bổng 50–100%', desc: 'Chuyên viên tìm học bổng phù hợp với profile của con. Nhiều em Việt Anh nhận học bổng toàn phần tại Mỹ, Úc, Canada — hướng dẫn essay học bổng riêng.' },
-  { icon: '🤝', title: '50+ Trường ĐH Đối Tác', desc: 'George Mason, Macquarie, Waseda, RMIT… Học sinh Việt Anh được ưu tiên xét tuyển, yêu cầu điểm linh hoạt và cơ hội học bổng dành riêng.' },
-  { icon: '📋', title: 'Visa A–Z', desc: 'Chuẩn bị giấy tờ, chứng minh tài chính, luyện phỏng vấn visa. Chuyên viên đồng hành từ ngày nộp hồ sơ đến ngày con lên máy bay.' },
+  { title: 'IELTS trong giờ chính khóa', desc: 'Không cần học thêm ở trung tâm. Con luyện Academic Writing và Speaking ngay trong giờ học chính, mục tiêu IELTS 7.0+ cho nhóm du học.' },
+  { title: 'Portfolio ngoại khóa', desc: '15+ CLB: Debate, MUN, Robotics, tình nguyện quốc tế. Đại học Mỹ, Anh xét hoạt động ngoại khóa ngang với điểm số.' },
+  { title: 'Essay và motivation letter', desc: 'Giáo viên cùng con viết và sửa 3–5 lần, để bài essay nói đúng cá tính và câu chuyện riêng của con. Không dùng bài mẫu, không viết hộ.' },
+  { title: 'Học bổng 50–100%', desc: 'Chuyên viên tìm học bổng hợp với hồ sơ của con và hướng dẫn riêng phần essay xin học bổng. Nhiều em Việt Anh đã nhận học bổng toàn phần tại Mỹ, Úc, Canada.' },
+  { title: '50+ trường ĐH đối tác', desc: 'George Mason, Macquarie, Waseda, RMIT… Học sinh Việt Anh được ưu tiên xét tuyển, yêu cầu điểm linh hoạt và có học bổng dành riêng.' },
+  { title: 'Hồ sơ visa', desc: 'Chuẩn bị giấy tờ, chứng minh tài chính, luyện phỏng vấn visa. Chuyên viên làm cùng gia đình từ ngày nộp hồ sơ đến ngày con lên máy bay.' },
 ];
 
 const faqs = [
-  { q: 'Con tôi lớp 10 bắt đầu xây profile có muộn không?', a: 'Lớp 10 là thời điểm lý tưởng nhất. Nếu chờ đến lớp 12 mới bắt đầu, con sẽ không đủ thời gian xây portfolio ngoại khóa — yếu tố ĐH Mỹ/Anh coi trọng ngang điểm số. 3 năm THPT là khoảng thời gian vừa đủ để xây profile bài bản, có chiều sâu.' },
-  { q: 'Việt Anh hỗ trợ du học những nước nào?', a: 'Mỹ, Anh, Úc, Canada, Nhật, Hàn Quốc, Singapore. Chuyên viên sẽ giúp con chọn quốc gia và trường phù hợp với năng lực, ngân sách và định hướng ngành nghề — không chọn quá sức để bị từ chối.' },
-  { q: 'Chi phí rất cao — Việt Anh có hỗ trợ học bổng không?', a: 'Có. Nhiều em Việt Anh đã nhận học bổng 50–100% tại Mỹ, Úc, Canada nhờ hồ sơ ấn tượng và essay xuất sắc. Ngoài ra, các trường đối tác có học bổng dành riêng cho học sinh Việt Anh với yêu cầu linh hoạt hơn.' },
-  { q: 'Nếu du học không thành công thì sao?', a: 'Luôn có phương án B. Con vừa xây profile du học, vừa chuẩn bị THPTQG song song. Nếu kế hoạch thay đổi, con vẫn có IELTS 6.0+, điểm THPTQG ổn định, và kỹ năng mềm vượt trội — không bao giờ trắng tay.' },
+  { q: 'Con tôi lớp 10 bắt đầu xây profile có muộn không?', a: 'Lớp 10 là thời điểm hợp lý nhất. Nếu chờ đến lớp 12 mới bắt đầu, con sẽ không đủ thời gian xây portfolio ngoại khóa, thứ mà ĐH Mỹ/Anh coi trọng ngang điểm số. 3 năm THPT là vừa đủ để xây một hồ sơ có chiều sâu.' },
+  { q: 'Việt Anh hỗ trợ du học những nước nào?', a: 'Mỹ, Anh, Úc, Canada, Nhật, Hàn Quốc, Singapore. Chuyên viên giúp con chọn quốc gia và trường hợp với năng lực, ngân sách và định hướng ngành nghề, không chọn trường quá sức rồi bị từ chối.' },
+  { q: 'Chi phí rất cao, Việt Anh có hỗ trợ học bổng không?', a: 'Có. Nhiều em Việt Anh đã nhận học bổng 50–100% tại Mỹ, Úc, Canada nhờ hồ sơ và bài essay tốt. Ngoài ra, các trường đối tác có học bổng dành riêng cho học sinh Việt Anh với yêu cầu linh hoạt hơn.' },
+  { q: 'Nếu du học không thành công thì sao?', a: 'Luôn có phương án B. Con vừa xây hồ sơ du học, vừa chuẩn bị thi THPTQG song song. Nếu kế hoạch thay đổi, con vẫn có IELTS 6.0+, điểm THPTQG ổn định và kỹ năng mềm, không bao giờ trắng tay.' },
   { q: 'Năm lớp 12 bắt đầu có kịp không?', a: 'Khó tối ưu hồ sơ trong 1 năm, nhưng vẫn có thể nộp được. Chúng tôi sẽ tập trung vào IELTS, essay và chọn trường phù hợp với profile hiện tại của con. Tốt nhất vẫn là bắt đầu từ lớp 10 hoặc 11.' },
 ];
 ---
@@ -94,26 +95,20 @@ const faqs = [
         <nav class="dh-breadcrumb" aria-label="Breadcrumb">
           <a href="/">Trang chủ</a>
           <span>/</span>
-          <span>Du Học</span>
+          <span>Du học</span>
         </nav>
         <div class="dh-hero__inner">
           <div class="dh-hero__text">
             <h1 class="dh-hero__title">
-              Du Học Quốc Tế<br/>
-              <span class="dh-hero__accent">Cùng Trường Việt Anh</span>
+              Du học quốc tế<br/>
+              <span class="dh-hero__accent">cùng Trường Việt Anh</span>
             </h1>
             <p class="dh-hero__subtitle">
-              Lộ trình 3 năm xây hồ sơ bài bản từ lớp 10 — IELTS, Portfolio, Essay, Visa A–Z.
+              Lộ trình 3 năm xây hồ sơ từ lớp 10: IELTS, portfolio, essay và visa.
               <strong>30% học sinh du học thành công</strong> mỗi năm tại Mỹ, Anh, Úc, Canada, Nhật.
             </p>
-            <div class="dh-hero__badges">
-              <span class="dh-badge">🎯 IELTS 7.0+</span>
-              <span class="dh-badge">🌍 30% Du học/năm</span>
-              <span class="dh-badge">🏛️ 50+ ĐH đối tác</span>
-              <span class="dh-badge">🎓 Học bổng 50–100%</span>
-            </div>
             <div class="dh-hero__ctas">
-              <a href="tel:+84916961409" class="dh-btn dh-btn--primary">📞 Tư vấn ngay</a>
+              <a href="tel:+84916961409" class="dh-btn dh-btn--primary"><Fragment set:html={ICON_PHONE} />Tư vấn ngay</a>
               <a href="#lo-trinh" class="dh-btn dh-btn--outline">Xem lộ trình ↓</a>
             </div>
           </div>
@@ -142,12 +137,11 @@ const faqs = [
     <!-- ===== ĐIỂM ĐẾN ===== -->
     <section class="dh-section dh-section--light">
       <div class="dh-container">
-        <h2 class="dh-section__title">Điểm Đến Du Học</h2>
-        <p class="dh-section__desc">Hỗ trợ toàn diện tại 6 quốc gia với 50+ trường đại học đối tác</p>
+        <h2 class="dh-section__title">Điểm đến du học</h2>
+        <p class="dh-section__desc">6 quốc gia, 50+ trường đại học đối tác</p>
         <div class="dh-dest-grid">
           {destinations.map(d => (
             <div class="dh-dest-card">
-              <span class="dh-dest__flag">{d.flag}</span>
               <strong class="dh-dest__country">{d.country}</strong>
               <p class="dh-dest__schools">{d.schools}</p>
             </div>
@@ -159,12 +153,11 @@ const faqs = [
     <!-- ===== DỊCH VỤ ===== -->
     <section class="dh-section">
       <div class="dh-container">
-        <h2 class="dh-section__title">Việt Anh Hỗ Trợ Gì?</h2>
-        <p class="dh-section__desc">Từ A đến Z — tất cả được đồng hành bởi đội ngũ chuyên viên giàu kinh nghiệm</p>
+        <h2 class="dh-section__title">Việt Anh hỗ trợ gì?</h2>
+        <p class="dh-section__desc">Chuyên viên của trường làm cùng con từ lúc lập kế hoạch ở lớp 10 đến ngày con lên máy bay.</p>
         <div class="dh-service-grid">
           {services.map(s => (
             <div class="dh-service-card">
-              <div class="dh-service__icon">{s.icon}</div>
               <h3 class="dh-service__title">{s.title}</h3>
               <p class="dh-service__desc">{s.desc}</p>
             </div>
@@ -176,13 +169,12 @@ const faqs = [
     <!-- ===== LỘ TRÌNH 3 NĂM ===== -->
     <section class="dh-section dh-section--light" id="lo-trinh">
       <div class="dh-container">
-        <h2 class="dh-section__title">Lộ Trình 3 Năm Xây Hồ Sơ</h2>
-        <p class="dh-section__desc">Mỗi năm một mục tiêu rõ ràng — con không bao giờ không biết mình cần làm gì tiếp theo</p>
+        <h2 class="dh-section__title">Lộ trình 3 năm xây hồ sơ</h2>
+        <p class="dh-section__desc">Mỗi năm có một mục tiêu riêng, nên con luôn biết việc tiếp theo cần làm.</p>
         <div class="dh-roadmap">
-          {roadmap.map((step, i) => (
+          {roadmap.map((step) => (
             <div class="dh-roadmap__step" style={`--step-color: ${step.color}`}>
               <div class="dh-roadmap__header">
-                <span class="dh-roadmap__icon">{step.icon}</span>
                 <div>
                   <div class="dh-roadmap__grade">{step.grade}</div>
                   <div class="dh-roadmap__label">{step.title}</div>
@@ -193,7 +185,6 @@ const faqs = [
                   <li>{item}</li>
                 ))}
               </ul>
-              {i < roadmap.length - 1 && <div class="dh-roadmap__arrow">→</div>}
             </div>
           ))}
         </div>
@@ -204,15 +195,15 @@ const faqs = [
     <section class="dh-section">
       <div class="dh-container dh-proof">
         <div class="dh-proof__text">
-          <h2>Học Sinh Việt Anh<br/>Đã Du Học Thành Công</h2>
+          <h2>Học sinh Việt Anh<br/>đã du học thành công</h2>
           <p>Mỗi năm 30% học sinh khối THPT Việt Anh chọn con đường du học và đạt được học bổng tại các trường đại học uy tín ở Mỹ, Anh, Úc, Canada và Nhật Bản.</p>
           <ul class="dh-proof__list">
-            <li>✅ IELTS 7.0–8.0 tốt nghiệp</li>
-            <li>✅ Học bổng 50–100% học phí</li>
-            <li>✅ Nhận offer từ các ĐH top 100 thế giới</li>
-            <li>✅ Phương án B luôn sẵn sàng nếu thay đổi kế hoạch</li>
+            <li>IELTS 7.0–8.0 khi tốt nghiệp</li>
+            <li>Học bổng 50–100% học phí</li>
+            <li>Nhận thư mời nhập học từ các ĐH top 100 thế giới</li>
+            <li>Có sẵn phương án B nếu kế hoạch thay đổi</li>
           </ul>
-          <a href="tel:+84916961409" class="dh-btn dh-btn--primary" style="display:inline-flex;margin-top:1.5rem">📞 Đăng ký tư vấn miễn phí</a>
+          <a href="tel:+84916961409" class="dh-btn dh-btn--primary" style="display:inline-flex;margin-top:1.5rem"><Fragment set:html={ICON_PHONE} />Đăng ký tư vấn miễn phí</a>
         </div>
         <div class="dh-proof__img">
           <div class="dh-proof__img-frame">
@@ -222,13 +213,6 @@ const faqs = [
               width="600" height="400" loading="lazy"
               class="dh-proof__photo"
             />
-            <div class="dh-proof__badge">
-              <img src="/logo-crest-80.webp" alt="Trường Việt Anh" width="40" height="40" />
-              <div>
-                <div class="dh-proof__badge-name">Trường Việt Anh</div>
-                <div class="dh-proof__badge-sub">30% THPT chọn du học</div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -237,7 +221,7 @@ const faqs = [
     <!-- ===== FAQ ===== -->
     <section class="dh-section dh-section--light">
       <div class="dh-container dh-faq-wrap">
-        <h2 class="dh-section__title">Câu Hỏi Thường Gặp</h2>
+        <h2 class="dh-section__title">Câu hỏi thường gặp</h2>
         <div class="dh-faq">
           {faqs.map((f, i) => (
             <details class="dh-faq__item" open={i === 0}>
@@ -253,12 +237,12 @@ const faqs = [
     <section class="dh-cta">
       <div class="dh-container dh-cta__inner">
         <div class="dh-cta__text">
-          <h2>Bắt đầu hành trình du học ngay hôm nay</h2>
-          <p>Đặt lịch tư vấn miễn phí — chuyên viên sẽ phân tích profile hiện tại và đề xuất lộ trình phù hợp nhất cho con.</p>
+          <h2>Đặt lịch tư vấn du học</h2>
+          <p>Tư vấn miễn phí. Chuyên viên xem hồ sơ hiện tại của con và đề xuất lộ trình phù hợp.</p>
         </div>
         <div class="dh-cta__actions">
-          <a href="tel:+84916961409" class="dh-btn dh-btn--gold">📞 0916 961 409</a>
-          <a href="https://zalo.me/0916961409" class="dh-btn dh-btn--zalo" target="_blank" rel="noopener">💬 Zalo OA</a>
+          <a href="tel:+84916961409" class="dh-btn dh-btn--gold"><Fragment set:html={ICON_PHONE} />0916 961 409</a>
+          <a href="https://zalo.me/0916961409" class="dh-btn dh-btn--zalo" target="_blank" rel="noopener"><Fragment set:html={ICON_CHAT} />Zalo OA</a>
         </div>
       </div>
     </section>
@@ -292,7 +276,7 @@ const faqs = [
 
   /* ===== HERO ===== */
   .dh-hero {
-    background: linear-gradient(135deg, var(--navy-dk) 0%, #2E2F6B 50%, var(--navy) 100%);
+    background: var(--navy);
     padding: 4rem 0 5rem;
     position: relative; overflow: hidden;
   }
@@ -305,12 +289,10 @@ const faqs = [
   .dh-hero__title { font-family: 'Montserrat', sans-serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; color: #fff; line-height: 1.15; margin: 0 0 1rem; }
   .dh-hero__accent { color: var(--gold); }
   .dh-hero__subtitle { font-size: 1.1rem; color: rgba(255,255,255,.85); line-height: 1.7; margin: 0 0 1.5rem; }
-  .dh-hero__badges { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.75rem; }
-  .dh-badge { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); color: #fff; padding: .35rem .85rem; border-radius: 50px; font-size: .875rem; font-weight: 600; }
   .dh-hero__ctas { display: flex; gap: 1rem; flex-wrap: wrap; }
 
   /* Stats box */
-  .dh-hero__stats { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: var(--radius); padding: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; backdrop-filter: blur(8px); }
+  .dh-hero__stats { background: var(--navy-dk); border: 1px solid rgba(255,255,255,.15); border-radius: var(--radius); padding: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
   .dh-stat { text-align: center; }
   .dh-stat strong { display: block; font-family: 'Montserrat', sans-serif; font-size: 1.6rem; font-weight: 900; color: var(--gold); line-height: 1; }
   .dh-stat span { font-size: .78rem; color: rgba(255,255,255,.75); line-height: 1.4; margin-top: .25rem; display: block; }
@@ -318,13 +300,13 @@ const faqs = [
   /* ===== BUTTONS ===== */
   .dh-btn { display: inline-flex; align-items: center; gap: .5rem; padding: .75rem 1.75rem; border-radius: 10px; font-weight: 700; font-size: 1rem; text-decoration: none; transition: all .2s; }
   .dh-btn--primary { background: var(--gold); color: var(--navy-dk); }
-  .dh-btn--primary:hover { background: #fae34a; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(249,221,14,.45); }
+  .dh-btn--primary:hover { background: #fae34a; }
   .dh-btn--outline { background: transparent; border: 2px solid rgba(255,255,255,.4); color: #fff; }
   .dh-btn--outline:hover { border-color: var(--gold); color: var(--gold); }
-  .dh-btn--gold { background: linear-gradient(135deg, var(--gold), var(--gold-dk)); color: var(--navy-dk); }
-  .dh-btn--gold:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(249,221,14,.45); }
+  .dh-btn--gold { background: var(--gold); color: var(--navy-dk); }
+  .dh-btn--gold:hover { background: #fae34a; }
   .dh-btn--zalo { background: #0068FF; color: #fff; }
-  .dh-btn--zalo:hover { background: #0056D6; transform: translateY(-2px); }
+  .dh-btn--zalo:hover { background: #0056D6; }
 
   /* ===== SECTIONS ===== */
   .dh-section { padding: 4rem 0; }
@@ -336,7 +318,6 @@ const faqs = [
   .dh-dest-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; }
   .dh-dest-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1rem; text-align: center; transition: all .25s; }
   .dh-dest-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(38,39,93,.12); border-color: var(--gold); }
-  .dh-dest__flag { font-size: 2rem; display: block; margin-bottom: .5rem; }
   .dh-dest__country { font-family: 'Montserrat', sans-serif; font-size: 1rem; font-weight: 800; color: var(--navy); display: block; margin-bottom: .35rem; }
   .dh-dest__schools { font-size: .75rem; color: var(--sub); line-height: 1.4; margin: 0; }
 
@@ -344,7 +325,6 @@ const faqs = [
   .dh-service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
   .dh-service-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem 1.5rem; transition: all .25s; }
   .dh-service-card:hover { transform: translateY(-5px); box-shadow: 0 12px 32px rgba(38,39,93,.12); border-color: var(--gold); }
-  .dh-service__icon { font-size: 2rem; margin-bottom: .75rem; }
   .dh-service__title { font-family: 'Montserrat', sans-serif; font-size: 1.05rem; font-weight: 800; color: var(--navy); margin: 0 0 .65rem; }
   .dh-service__desc { font-size: .9rem; color: #555; line-height: 1.65; margin: 0; }
 
@@ -352,29 +332,20 @@ const faqs = [
   .dh-roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; position: relative; }
   .dh-roadmap__step { background: var(--white); border: 2px solid var(--border); border-radius: var(--radius); padding: 1.75rem 1.5rem; position: relative; }
   .dh-roadmap__header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
-  .dh-roadmap__icon { font-size: 2rem; }
   .dh-roadmap__grade { font-family: 'Montserrat', sans-serif; font-size: 1rem; font-weight: 900; color: var(--step-color, var(--navy)); }
   .dh-roadmap__label { font-size: .9rem; font-weight: 600; color: var(--sub); }
   .dh-roadmap__list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .6rem; }
   .dh-roadmap__list li { font-size: .9rem; color: #444; line-height: 1.5; padding-left: 1.25rem; position: relative; }
   .dh-roadmap__list li::before { content: '✓'; position: absolute; left: 0; color: var(--step-color, var(--navy)); font-weight: 700; }
-  .dh-roadmap__arrow { display: none; }
 
   /* ===== PROOF ===== */
   .dh-proof { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
   .dh-proof__text h2 { font-family: 'Montserrat', sans-serif; font-size: 1.75rem; font-weight: 800; color: var(--navy); margin: 0 0 1rem; }
   .dh-proof__text p { font-size: 1rem; color: var(--sub); line-height: 1.7; margin: 0 0 1.25rem; }
-  .dh-proof__list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .6rem; }
+  .dh-proof__list { list-style: disc; padding: 0 0 0 1.2rem; margin: 0; display: flex; flex-direction: column; gap: .6rem; }
   .dh-proof__list li { font-size: 1rem; color: #333; line-height: 1.5; }
   .dh-proof__img-frame { position: relative; border-radius: var(--radius); overflow: hidden; box-shadow: 0 16px 50px rgba(38,39,93,.2); }
   .dh-proof__photo { width: 100%; height: 340px; object-fit: cover; object-position: center 70%; display: block; border-radius: var(--radius); }
-  /* Gradient overlay: darken bottom for badge readability */
-  .dh-proof__img-frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 40%, rgba(31,32,80,.5) 100%); border-radius: var(--radius); pointer-events: none; }
-  /* Badge overlaid on image bottom-left */
-  .dh-proof__badge { position: absolute; bottom: 1rem; left: 1rem; display: flex; align-items: center; gap: .65rem; background: rgba(255,255,255,.95); backdrop-filter: blur(6px); border-radius: 10px; padding: .55rem .85rem; box-shadow: 0 4px 16px rgba(0,0,0,.15); z-index: 2; }
-  .dh-proof__badge img { width: 38px; height: 38px; object-fit: contain; flex-shrink: 0; }
-  .dh-proof__badge-name { font-weight: 800; color: #26275D; font-size: .85rem; line-height: 1.2; }
-  .dh-proof__badge-sub { font-size: .75rem; color: #64748b; margin-top: .1rem; }
 
   /* ===== FAQ ===== */
   .dh-faq-wrap { max-width: 800px; }
@@ -387,7 +358,7 @@ const faqs = [
   .dh-faq__a { padding: 0 1.5rem 1.25rem; font-size: .95rem; color: #555; line-height: 1.7; margin: 0; }
 
   /* ===== CTA ===== */
-  .dh-cta { background: linear-gradient(135deg, var(--navy-dk), var(--navy)); padding: 3.5rem 0; }
+  .dh-cta { background: var(--navy); padding: 3.5rem 0; }
   .dh-cta__inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
   .dh-cta__text h2 { font-family: 'Montserrat', sans-serif; font-size: 1.5rem; font-weight: 800; color: #fff; margin: 0 0 .5rem; }
   .dh-cta__text p { font-size: 1rem; color: rgba(255,255,255,.8); line-height: 1.65; margin: 0; }

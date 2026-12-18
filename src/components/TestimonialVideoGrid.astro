@@ -13,9 +13,8 @@ const filters = [
 <section class="tv-section" id="video-testimonials">
   <div class="tv-container">
     <header class="tv-header">
-      <span class="tv-eyebrow">Câu chuyện thật · Video thật</span>
       <h2 class="tv-h2">Video phụ huynh &amp; học sinh chia sẻ</h2>
-      <p class="tv-sub">{videoTestimonials.length} chia sẻ thực tế từ phụ huynh và học sinh ở 4 cấp học — quay tại các sự kiện và buổi gặp gỡ tại trường, không dàn dựng.</p>
+      <p class="tv-sub">{videoTestimonials.length} chia sẻ của phụ huynh và học sinh ở 4 cấp học, quay tại các sự kiện và buổi gặp gỡ ở trường.</p>
     </header>
 
     <div class="tv-filter" role="tablist" aria-label="Lọc theo cấp học">
@@ -46,7 +45,7 @@ const filters = [
           >
             <img
               src={`https://i.ytimg.com/vi/${t.videoId}/hqdefault.jpg`}
-              alt={`Video chia sẻ — ${t.name}`}
+              alt={`Video chia sẻ của ${t.name}`}
               loading="lazy"
               decoding="async"
               width="480"
@@ -120,18 +119,6 @@ const filters = [
 
   /* Header */
   .tv-header { text-align: center; margin-bottom: 2rem; }
-  .tv-eyebrow {
-    display: inline-block;
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #26275D;
-    background: #f9dd0e;
-    padding: 0.3rem 0.85rem;
-    border-radius: 999px;
-    margin-bottom: 0.85rem;
-  }
   .tv-h2 {
     font-size: clamp(1.6rem, 2.8vw, 2.2rem);
     font-weight: 800;
@@ -140,15 +127,6 @@ const filters = [
     letter-spacing: -0.015em;
     position: relative;
     display: inline-block;
-  }
-  .tv-h2::after {
-    content: '';
-    display: block;
-    width: 60px;
-    height: 4px;
-    background: #f9dd0e;
-    border-radius: 2px;
-    margin: 0.85rem auto 0;
   }
   .tv-sub {
     font-size: 1.02rem;
@@ -263,9 +241,8 @@ const filters = [
     font-weight: 800;
     padding: 0.28rem 0.7rem;
     border-radius: 999px;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    letter-spacing: 0;
+    text-transform: none;
   }
   .tv-card__iframe {
     width: 100%;
@@ -281,18 +258,6 @@ const filters = [
     gap: 0.8rem;
     flex: 1;
     position: relative;
-  }
-  .tv-card__body::before {
-    content: '"';
-    position: absolute;
-    top: -0.2rem;
-    right: 0.9rem;
-    font-family: Georgia, serif;
-    font-size: 4.5rem;
-    color: rgba(249, 221, 14, 0.5);
-    line-height: 1;
-    pointer-events: none;
-    font-weight: 700;
   }
   .tv-card__short {
     font-size: 1.02rem;
@@ -317,15 +282,6 @@ const filters = [
     padding-top: 0.85rem;
     border-top: 2px solid #f1f5f9;
     position: relative;
-  }
-  .tv-card__meta::before {
-    content: '';
-    position: absolute;
-    top: -2px;
-    left: 0;
-    width: 32px;
-    height: 2px;
-    background: #f9dd0e;
   }
   .tv-card__name {
     font-weight: 800;

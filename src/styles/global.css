@@ -272,9 +272,9 @@ h4{
   padding: 0 1rem;
   overflow: visible;
 }.wp-nav__logo img{
-  height: 92px;
+  height: 40px;
   width: auto;
-  max-width: 280px;
+  max-width: none;
   object-fit: contain;
   position: absolute;
   top: 50%;
@@ -426,8 +426,8 @@ h4{
     min-width: 140px;
     justify-content: flex-start;
   }.wp-nav__logo img{
-    height: 76px;
-    max-width: 220px;
+    height: 32px;
+    max-width: none;
     left: 0;
     transform: translate(0, -50%);
   }.wp-hamburger{
@@ -582,7 +582,7 @@ h1, h2, h3{
   display: flex; align-items: center; gap: 0.5rem;
   font-size: 1rem; color: #475569; cursor: pointer;
 }.calc-check input{ width: 18px; height: 18px; accent-color: #f9dd0e; cursor: pointer; }.calc-result{
-  background: linear-gradient(135deg, #26275D, #2563eb); border-radius: 12px;
+  background: #26275D; border-radius: 12px;
   padding: 1.25rem 1.5rem; text-align: center; color: #fff;
 }.calc-result__label{ display: block; font-size: 1rem; color: rgba(255,255,255,0.7); margin-bottom: 0.25rem; }.calc-result__value{ display: block; font-size: 2rem; font-weight: 800; font-family: 'Montserrat', sans-serif; }.calc-result__note{ display: block; font-size: 1rem; color: #86efac; margin-top: 0.35rem; font-weight: 500; }
 @media(max-width:480px){.calc-checks{ flex-direction: column; gap: 0.75rem; } }
