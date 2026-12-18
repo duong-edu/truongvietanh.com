@@ -187,8 +187,8 @@ export default defineConfig({
       name: 'breadcrumb-tu-dong',
       hooks: {
         'astro:build:done': ({ dir, logger }) => {
-          const { them, boQua } = breadcrumbTuDong(fileURLToPath(dir));
-          logger.info(`Đã thêm breadcrumb cho ${them} trang${boQua.length ? ', không chèn được: ' + boQua.join(' ') : ''}`);
+          const { them, doi, boQua } = breadcrumbTuDong(fileURLToPath(dir));
+          logger.info(`Đã vẽ breadcrumb chung cho ${them} trang (${doi} trang đổi từ kiểu cũ)${boQua.length ? ', không chèn được: ' + boQua.join(' ') : ''}`);
         },
       },
     },

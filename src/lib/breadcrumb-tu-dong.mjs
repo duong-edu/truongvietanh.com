@@ -4,7 +4,8 @@ import path from 'node:path';
 /**
  * Thanh breadcrumb chung cho mọi trang chưa tự có (18/12/2026: 80 trang tuyển sinh, cơ sở, quảng cáo
  * thiếu breadcrumb). Chạy trên dist/ sau khi build, vì hơn 130 trang tự dựng <html> riêng.
- * Trang nào đã có breadcrumb riêng (class/aria-label chứa "breadcrumb") thì giữ nguyên.
+ * Trang đã có breadcrumb riêng (hơn 15 kiểu khác nhau, có cái nằm trong ảnh bìa) thì lấy lại các mục
+ * của nó, gỡ nó đi và vẽ bằng thanh chung, để cả site một kiểu (18/12/2026).
  */
 const ORIGIN = 'https://truongvietanh.com';
 
@@ -32,7 +33,23 @@ export const TEN_DOAN = {
   'song-ngu': 'Song ngữ',
   'vao-lop-1': 'Vào lớp 1',
   'viet-anh': 'Việt Anh',
+  'qua-tang': 'Quà tặng',
+  'hoc-phi': 'Học phí',
 };
+
+// Tên riêng giữ chữ hoa khi đưa tên trang về kiểu viết thường như câu.
+const TEN_RIENG = ['Trường Việt Anh', 'Việt Anh', 'Gò Vấp', 'Bình Tân', 'Cần Giuộc', 'Nhân Lễ', 'Thái Sơn', 'Long Hậu', 'Rạch Giá', 'Tân Phú', 'TP.HCM', 'TPHCM', 'Lion Camp', 'Oxford', 'Cambridge', 'Singapore', 'Montessori', 'Birmingham', 'Phan Huy Ích', 'Việt Nam', 'tiếng Anh', 'IELTS', 'STEAM'];
+
+/** "Tham Quan Mầm Non Việt Anh" → "Tham quan mầm non Việt Anh"; tên đã viết kiểu câu thì để nguyên. */
+export function chuanTen(ten) {
+  const tu = ten.split(/\s+/);
+  const hoa = tu.filter((w) => /^\p{Lu}\p{Ll}/u.test(w)).length;
+  if (tu.length < 2 || hoa / tu.length < 0.6) return ten;
+  let out = tu.map((w, i) => (i === 0 || !/^\p{Lu}\p{Ll}+[\p{P}]*$/u.test(w) ? w : w.toLowerCase())).join(' ');
+  for (const r of TEN_RIENG)
+    out = out.replace(new RegExp(r.replace(/[.]/g, '\\.'), 'giu'), (m, i) => (i === 0 ? m[0] + r.slice(1) : r));
+  return out;
+}
 
 const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const decode = (s) =>
@@ -66,6 +83,35 @@ export function coBreadcrumb(html) {
   return /<[a-z]+\b[^>]*\b(?:class|aria-label)="[^"]*breadcrumb/i.test(html);
 }
 
+const MO_BC = /<(nav|div|ol|ul|p|section)\b[^>]*\b(?:class|aria-label)="[^"]*breadcrumb[^"]*"[^>]*>/i;
+
+/** Tìm breadcrumb cũ đang hiện: vị trí và các mục [{name, href}]. Không có thì null. */
+export function layBreadcrumbCu(html) {
+  const m = MO_BC.exec(html);
+  if (!m) return null;
+  const tag = m[1].toLowerCase();
+  const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'gi');
+  re.lastIndex = m.index;
+  let sau = 0, end = -1, x;
+  while ((x = re.exec(html))) {
+    sau += x[1] ? -1 : 1;
+    if (sau === 0) { end = x.index + x[0].length; break; }
+  }
+  if (end === -1) return null;
+  const trong = html.slice(m.index + m[0].length, end - tag.length - 3);
+  const items = [];
+  const reA = /<a\b[^>]*\bhref="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi;
+  let a, cuoi = 0;
+  while ((a = reA.exec(trong))) {
+    const name = decode(a[2]);
+    if (name) items.push({ name, href: a[1] });
+    cuoi = a.index + a[0].length;
+  }
+  const du = decode(trong.slice(cuoi).replace(/<!--[\s\S]*?-->/g, '')).replace(/^[\s/›»>|·•\-–]+|[\s/›»>|·•\-–]+$/g, '').trim();
+  if (du) items.push({ name: du, href: null });
+  return { start: m.index, end, items };
+}
+
 /** Dựng chuỗi [{name, href}] từ địa chỉ trang. Đoạn giữa chỉ thành link khi có trang thật. */
 export function dungDuong(pathname, html, docTrang) {
   const doan = pathname.split('/').filter(Boolean);
@@ -73,7 +119,7 @@ export function dungDuong(pathname, html, docTrang) {
   for (let i = 0; i < doan.length; i++) {
     const href = '/' + doan.slice(0, i + 1).join('/') + '/';
     const cuoi = i === doan.length - 1;
-    if (cuoi) out.push({ name: tenNgan(html, null) || TEN_DOAN[doan[i]] || doan[i], href });
+    if (cuoi) out.push({ name: TEN_DOAN[doan[i]] || tenNgan(html, null) || doan[i], href });
     else {
       const trang = docTrang(href);
       if (trang) out.push({ name: tenNgan(trang, doan[i]), href });
@@ -83,19 +129,34 @@ export function dungDuong(pathname, html, docTrang) {
 }
 
 const CSS =
-  '<style>.va-bc{background:#fff;border-bottom:1px solid #eef1f5}.va-bc ol{max-width:1200px;margin:0 auto;padding:10px 1rem;list-style:none;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;font:500 14px/1.4 Inter,system-ui,sans-serif;color:#64748b}.va-bc li{display:flex;align-items:center;gap:6px;flex-shrink:0}.va-bc li:last-child{flex-shrink:1;min-width:0}.va-bc li+li::before{content:"";width:6px;height:6px;border-right:1.5px solid #94a3b8;border-top:1.5px solid #94a3b8;transform:rotate(45deg);margin-right:4px}.va-bc a{color:#26275D;text-decoration:none}.va-bc a:hover{text-decoration:underline}.va-bc [aria-current]{color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style>';
+  '<style>.va-bc{background:#fff;border-bottom:1px solid #eef1f5}' +
+  '.va-bc ol{max-width:1200px;margin:0 auto;padding:11px 1rem;list-style:none;display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;font:500 13.5px/1.4 Inter,system-ui,sans-serif;color:#64748b}' +
+  '.va-bc li{white-space:nowrap!important;margin:0;padding:0;font-size:inherit;line-height:inherit;display:flex;align-items:center;gap:8px;flex-shrink:0;min-width:0}' +
+  '.va-bc li:last-child{flex-shrink:1}' +
+  '.va-bc li+li::before{content:"";flex:none;width:5px;height:5px;border-right:1.5px solid #cbd5e1;border-top:1.5px solid #cbd5e1;transform:rotate(45deg);margin-right:3px}' +
+  '.va-bc a,.va-bc span{font:inherit;letter-spacing:0}.va-bc [aria-current]{font-weight:600}' +
+  '.va-bc a{color:#64748b;text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:4px 0;transition:color .15s}' +
+  '.va-bc a:hover{color:#26275D;text-decoration:underline;text-underline-offset:3px}' +
+  '.va-bc svg{width:14px;height:14px;flex:none}' +
+  '.va-bc [aria-current]{display:block;color:#26275D;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}' +
+  '@media(max-width:640px){.va-bc ol{padding:9px 1rem;font-size:13px}.va-bc li:not(:first-child):not(:last-child) a{max-width:34vw;overflow:hidden;text-overflow:ellipsis;display:block}.va-bc .va-bc-home{display:none}}</style>';
+const NHA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>';
 
 export function veBreadcrumb(duong) {
+  duong = duong.map((d) => ({ ...d, name: chuanTen(d.name) }));
   const li = duong
     .map((d, i) =>
       i === duong.length - 1
         ? `<li><span aria-current="page">${escHtml(d.name)}</span></li>`
-        : `<li><a href="${d.href}">${escHtml(d.name)}</a></li>`)
+        : i === 0
+          ? `<li><a href="${d.href}">${NHA}<span class="va-bc-home">${escHtml(d.name)}</span></a></li>`
+          : `<li><a href="${d.href}">${escHtml(d.name)}</a></li>`)
     .join('');
   return `${CSS}<nav class="va-bc" aria-label="Breadcrumb"><ol>${li}</ol></nav>`;
 }
 
 export function schemaBreadcrumb(duong) {
+  duong = duong.map((d) => ({ ...d, name: chuanTen(d.name) }));
   return `<script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -121,7 +182,7 @@ export function breadcrumbTuDong(distDir) {
     const f = path.join(distDir, decodeURIComponent(href), 'index.html');
     return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null;
   };
-  let them = 0;
+  let them = 0, doi = 0;
   const boQua = [];
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -132,13 +193,28 @@ export function breadcrumbTuDong(distDir) {
         if (rel === '/' || /^\/(404|admin|_)/.test(rel)) continue;
         const html = fs.readFileSync(p, 'utf8');
         // Trang noindex (quảng cáo, cảm ơn) giữ nguyên: không lên Google, thêm đường dẫn chỉ làm khách rời phễu.
-        if (coBreadcrumb(html) || /<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html) || /\/cam-on\/?$/.test(rel)) continue;
+        if (/__AEO_/.test(html)) continue; // khuôn bài AEO: máy chủ thay chỗ trống trong breadcrumb lúc chạy
+        if (/<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html) || /\/cam-on\/?$/.test(rel)) continue;
         const pathname = rel.endsWith('/') ? rel : rel + '/';
-        const out = chenBreadcrumb(html, dungDuong(pathname, html, doc));
+        let goc = html, duong = null;
+        const cu = coBreadcrumb(html) ? layBreadcrumbCu(html) : null;
+        if (coBreadcrumb(html) && !cu) { boQua.push(pathname); continue; }
+        if (cu) {
+          goc = html.slice(0, cu.start) + html.slice(cu.end);
+          if (cu.items.length >= 2) {
+            const laHome = (h) => /^(https?:\/\/[^/]+)?\/?$/.test(h || 'x');
+            duong = cu.items.map((d) => ({ name: d.name, href: d.href || pathname }));
+            if (laHome(cu.items[0].href)) duong[0] = { name: 'Trang chủ', href: '/' };
+            else duong.unshift({ name: 'Trang chủ', href: '/' });
+            duong[duong.length - 1].href = pathname;
+            doi++;
+          }
+        }
+        const out = chenBreadcrumb(goc, duong || dungDuong(pathname, goc, doc));
         if (out) { fs.writeFileSync(p, out); them++; } else boQua.push(pathname);
       }
     }
   };
   walk(distDir);
-  return { them, boQua };
+  return { them, doi, boQua };
 }
