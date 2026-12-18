@@ -109,7 +109,7 @@ describe('sitemap-prune', () => {
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-  });
+  }, 30_000); // đọc _redirects và worker thật: máy chậm khi chạy song song có thể quá 5 giây
 
   it('decodes HTML entities and fixes unbalanced opening quote in blog titles & static manifest (#29)', () => {
     expect(decodeHtmlEntities('Cửa sổ vàng&quot; &amp; trẻ &#39;A&#39; &#34;B&#34; &#x27;C&#x27;')).toBe(
