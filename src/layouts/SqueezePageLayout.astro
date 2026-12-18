@@ -98,8 +98,20 @@ const structuredData = JSON.stringify(Array.isArray(schemaData) ? schemaData : [
 .squeeze-form-section__heading{color:#fff !important;font-family:"Montserrat",sans-serif;font-size:1.2rem;font-weight:800;line-height:1.3;margin:0 0 .5rem}
 .squeeze-form-section__inner > p,
 .squeeze-form-section__description{color:rgba(255,255,255,.78);font-size:.88rem;line-height:1.5;margin:0 0 1rem}
-.squeeze-form-section__badges{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-top:1.25rem;flex-wrap:wrap}
-.squeeze-form-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:.35rem .8rem;border-radius:50px;font-size:.75rem;font-weight:500;color:rgba(255,255,255,.9)}
+.squeeze-form-section__badges{list-style:none;display:flex;align-items:center;justify-content:center;gap:.35rem 1rem;margin:1rem 0 0;padding:.85rem 0 0;border-top:1px solid rgba(255,255,255,.14);flex-wrap:wrap}
+.squeeze-form-badge{display:inline-flex;align-items:center;gap:.35rem;font-size:.78rem;font-weight:500;color:rgba(255,255,255,.82)}
+.squeeze-form-badge::before{content:"";width:14px;height:14px;flex:none;background:no-repeat center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f9dd0e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+/* Form trong thẻ navy: gọn, không dãy bước 1–2, ô sát nhau (18/12/2026) */
+#form-section{scroll-margin-top:16px}
+.squeeze-form-section__inner .form-progress{display:none !important}
+.squeeze-form-section__inner .form-step-content{display:flex !important;flex-direction:column !important;gap:.65rem !important}
+.squeeze-form-section__inner .form-group{margin:0 !important;gap:.2rem !important}
+.squeeze-form-section__inner .form-error{min-height:0 !important;font-size:.82rem !important;color:#ffb4a8 !important}
+.squeeze-form-section__inner .form-error:empty{display:none !important}
+.squeeze-form-section__inner .form-input{width:100% !important;box-sizing:border-box !important;height:50px !important;min-height:0 !important;border-radius:10px !important;font-size:16px !important}
+.squeeze-form-section__inner .form-btn{width:100%;min-height:52px !important;border-radius:10px !important;font-weight:800 !important;font-size:1.02rem !important;margin-top:.2rem}
+.squeeze-form-section__inner .form-social-proof{display:none !important}
+.squeeze-form-section__inner .lead-form{padding:0 !important;margin:0 !important;background:none !important;box-shadow:none !important;border:0 !important;max-width:none !important}
 @media(max-width:480px){.squeeze-form-section__inner{padding:1.25rem 1rem;border-radius:14px}.squeeze-form-section__heading{font-size:1.1rem}}
 /* Override: page-specific checklists/direct-dl khi nằm trong navy card → text trắng */
 .squeeze-form-section__inner .chon-checklist li{color:#fff !important;background:rgba(255,255,255,.08) !important;border-left-color:var(--nav-accent) !important}
@@ -166,13 +178,26 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div></div>
 )}
 
+<script is:inline>
+/* Đến form bằng #form-section (từ trang khác hoặc nút trong trang): đặt form giữa phần màn hình còn trống (trừ menu
+   trên, thanh nút dưới trên điện thoại). Ảnh phía trên tải muộn làm trang dài thêm và đẩy form lệch, nên căn lại vài
+   lần trong 2 giây đầu. Trên trang tham quan, nút "Đặt lịch tham quan" ở dải vàng và menu cũng cuộn tới form ngay dưới. */
+(function(){
+function lech(){var e=document.getElementById('form-section');if(!e)return 0;var k=e.querySelector('.squeeze-form-section__inner')||e;var r=k.getBoundingClientRect();var vh=document.documentElement.clientHeight;var bar=document.querySelector('.squeeze-mobile-cta');if(bar&&getComputedStyle(bar).display!=='none')vh-=bar.offsetHeight;var hd=document.querySelector('header');var t0=hd?Math.min(hd.offsetHeight,120):0;var vung=vh-t0;return r.top-(t0+(r.height<vung-16?(vung-r.height)/2:8))}
+function can(smooth){var d=lech();if(Math.abs(d)<4)return;window.scrollTo({top:Math.max(0,scrollY+d),behavior:smooth?'smooth':'instant'})}
+function canLai(tu){[tu,tu+500,tu+1100,tu+2000].forEach(function(t){setTimeout(function(){can(false)},t)})}
+var tq=/^\/tuyen-sinh\/tham-quan-truong/.test(location.pathname);
+document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest(tq?'a[href$="#form-section"],a[href^="/dat-lich-tham-quan"]':'a[href$="#form-section"]');if(!a)return;var u=new URL(a.href,location.href);if(u.pathname!==location.pathname&&!(tq&&/^\/dat-lich-tham-quan/.test(u.pathname)))return;ev.preventDefault();history.replaceState(null,'','#form-section');can(true);canLai(900)});
+if(location.hash==='#form-section'){if(document.readyState==='complete')canLai(0);else addEventListener('load',function(){canLai(0)})}
+})();
+</script>
 <section class="squeeze-form-section" id="form-section"><div class="squeeze-form-section__inner">
 <slot name="form" />
-<div class="squeeze-form-section__badges">
-<span class="squeeze-form-badge">Bảo mật thông tin</span>
-<span class="squeeze-form-badge">Tư vấn cá nhân hóa Lộ trình học tập</span>
-<span class="squeeze-form-badge">Phản hồi trong 24h</span>
-</div>
+<ul class="squeeze-form-section__badges">
+<li class="squeeze-form-badge">Bảo mật thông tin</li>
+<li class="squeeze-form-badge">Tư vấn lộ trình riêng cho con</li>
+<li class="squeeze-form-badge">Phản hồi trong 24 giờ</li>
+</ul>
 </div></section>
 <section class="squeeze-faq"><slot name="faq" /></section>
 <div class="squeeze-mobile-cta"><div class="squeeze-mobile-cta__inner">
