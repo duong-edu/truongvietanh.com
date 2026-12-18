@@ -33,6 +33,8 @@ const structuredData = [
   {
     '@context': 'https://schema.org',
     '@type': 'EducationalOrganization',
+    '@id': 'https://truongvietanh.com/#organization',
+    disambiguatingDescription: 'Hệ thống trường tư thục liên cấp ở TP.HCM, thành lập năm 2011, 2 cơ sở chính thức tại Gò Vấp và Bình Tân, website truongvietanh.com. Không liên quan đến các trường trùng tên ở Bình Dương và Trà Vinh.',
     name: 'Trường Liên Cấp Việt Anh',
     alternateName: ['Trường Việt Anh', 'Trường TH – THCS – THPT Việt Anh', 'Việt Anh School', 'Truong Viet Anh'],
     url: 'https://truongvietanh.com',
@@ -59,7 +61,7 @@ const structuredData = [
       { '@type': 'PostalAddress', streetAddress: 'Số 7, Đường 38A', addressLocality: 'Phường Tân Tạo', addressRegion: 'TP.HCM', addressCountry: 'VN' },
     ],
     location: coSoBanDo.filter((c) => c.nhom === 'Cơ sở chính thức').map((c) => ({ '@type': 'Place', name: c.ten, address: c.diaChi, url: 'https://truongvietanh.com' + c.href, geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lng } })),
-    sameAs: ['https://www.facebook.com/truongvietanhhcm', 'https://www.youtube.com/@truongvietanh', 'https://www.instagram.com/truongvietanh', 'https://zalo.me/0916961409'],
+    sameAs: ['https://www.facebook.com/truongvietanhhcm', 'https://www.youtube.com/@truongvietanhhcm', 'https://zalo.me/0916961409'],
     numberOfEmployees: { '@type': 'QuantitativeValue', value: 500 },
     contactPoint: { '@type': 'ContactPoint', telephone: '+84916961409', contactType: 'customer service', areaServed: 'VN', availableLanguage: ['vi', 'en'] },
   },

@@ -367,6 +367,31 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     description:
       'Học lại kịp nếu lấp lỗ hổng từ gốc. 6 cách học Toán lớp 10: ôn lại phần yếu ở cấp 2, hiểu công thức, luyện từ dễ đến khó, giữ một cuốn sổ ghi lỗi sai.',
   },
+  // ── Cụm nội trú: mọi bài về nội trú dẫn về trang chính /noi-tru/ (18/12/2026) ──
+  'hoc-phi-truong-noi-tru-tphcm': {
+    links: [{ lead: 'Muốn xem một ngày ở nội trú và chi phí ở của một trường cụ thể?', label: 'Trường nội trú Việt Anh TP.HCM, lớp 6–12', href: '/noi-tru/' }],
+  },
+  'truong-noi-tru-tphcm': {
+    links: [{ lead: 'Đang tìm trường nội trú cấp 2, cấp 3 cho con?', label: 'Nội trú Trường Việt Anh tại Gò Vấp và Bình Tân', href: '/noi-tru/' }],
+  },
+  'dang-ky-truong-noi-tru-tphcm-2026': {
+    links: [{ lead: 'Muốn đi xem phòng ở và lịch một ngày trước khi đăng ký?', label: 'Trường nội trú TP.HCM: tham quan và đăng ký tại Việt Anh', href: '/noi-tru/' }],
+  },
+  'nhung-uu-diem-cua-giao-duc-truong-noi-tru': {
+    links: [{ lead: 'Xem nội trú thật vận hành ra sao ở một trường TP.HCM:', label: 'Nội trú Việt Anh, lớp 6–12', href: '/noi-tru/' }],
+  },
+  'van-hoa-tu-lap-qua-lop-hoc-truong-noi-tru': {
+    links: [{ lead: 'Con lớp 6 có quá nhỏ để ở nội trú không?', label: 'Trường nội trú Việt Anh trả lời từng câu', href: '/noi-tru/' }],
+  },
+  'cha-me-giu-ket-noi-voi-con-o-noi-tru': {
+    links: [{ lead: 'Bố mẹ giữ liên lạc với con ở nội trú Việt Anh thế nào?', label: 'Lịch một ngày và cách trường báo tin cho gia đình', href: '/noi-tru/' }],
+  },
+  'che-do-hoc-noi-tru-tai-cac-truong-cong-lap': {
+    links: [{ lead: 'Muốn so với nội trú ở trường tư tại TP.HCM?', label: 'Nội trú Trường Việt Anh, lớp 6–12', href: '/noi-tru/' }],
+  },
+  'gioi-thieu-cac-truong-noi-tru-nuoc-ngoai': {
+    links: [{ lead: 'Muốn con quen nội trú trong nước trước khi đi du học?', label: 'Trường nội trú tại TP.HCM, lớp 6–12', href: '/noi-tru/' }],
+  },
 };
 
 /** Bài đã gộp (301) không hiện trong trang blog, danh mục và mục bài liên quan. */

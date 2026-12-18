@@ -16,7 +16,7 @@ const stripUrlPiiJs = stripUrlPii ? stripUrlPiiScript(stripUrlPii) : null;
 const phoneIntl = `+84${hotline.replace(/\s/g,'').replace(/^0/,'')}`;
 const levelNames: Record<string, string> = { 'mam-non': 'Mầm Non', 'tieu-hoc': 'Tiểu Học', 'thcs': 'THCS', 'thpt': 'THPT' };
 const schemaData = [
-  { '@context': 'https://schema.org', '@type': 'EducationalOrganization', name: 'Trường Việt Anh', url: canonicalUrl, image: ogImage, description, sameAs: ['https://www.facebook.com/truongvietanhhcm','https://www.youtube.com/@truongvietanh','https://www.instagram.com/truongvietanh'], contactPoint: { '@type': 'ContactPoint', contactType: 'Customer Service', telephone: phoneIntl } },
+  { '@context': 'https://schema.org', '@type': 'EducationalOrganization', name: 'Trường Việt Anh', url: canonicalUrl, image: ogImage, description, sameAs: ['https://www.facebook.com/truongvietanhhcm','https://www.youtube.com/@truongvietanhhcm'], contactPoint: { '@type': 'ContactPoint', contactType: 'Customer Service', telephone: phoneIntl } },
   { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: canonicalUrl, inLanguage: 'vi', speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.squeeze-hero h1', '.squeeze-hero p'] } },
   { '@context': 'https://schema.org', '@type': 'Offer', itemOffered: { '@type': 'EducationalOccupationalProgram', name: levelNames[schoolLevel] || 'Chương trình giáo dục', provider: { '@type': 'Organization', name: 'Trường Việt Anh' } }, price: '0', priceCurrency: 'VND', description: 'Đăng ký tư vấn cá nhân hóa lộ trình học tập', availability: 'https://schema.org/InStock' },
 ];
