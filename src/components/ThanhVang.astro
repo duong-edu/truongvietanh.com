@@ -69,12 +69,11 @@ const tin = [
   .tv-icon--mess{ background:#0084ff; }
   .tv-cta{ display:inline-block; height:32px; line-height:32px; padding:0 14px; margin-left:4px; border-radius:6px; background:#26275D; color:#fff; font-weight:600; text-decoration:none; white-space:nowrap; transition:background .15s; }
   .tv-cta:hover{ background:#1a1b45; color:#fff; }
+  /* Điện thoại: dải vàng chỉ còn chữ chạy, thấp hơn (hotline, Zalo, đặt lịch đã có ở thanh dưới và nút tư vấn). */
   @media (max-width: 768px){
-    .tv-bar__trong{ gap:.6rem; }
-    .tv-hotline__so{ font-size:15px; }
-    .tv-hotline__nut{ width:26px; height:26px; }
-    .tv-icon--mess, .tv-cta__them{ display:none; }
-    .tv-cta{ height:30px; line-height:30px; padding:0 10px; margin-left:0; }
+    .tv-bar{ padding:0; font-size:13px; }
+    .tv-bar__trong{ padding:0; gap:0; height:28px; }
+    .tv-hotline, .tv-phai{ display:none; }
+    .tv-tin{ -webkit-mask-image:none; mask-image:none; }
   }
-  @media (max-width: 400px){ .tv-tin{ display:none; } .tv-bar__trong{ justify-content:space-between; } }
 </style>

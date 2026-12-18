@@ -249,31 +249,26 @@
   .bv-the__chu{padding:.85rem 1rem}
 }
 
-/* ===== Lời mời tham quan (góc màn hình): NAVY, nút VÀNG ===== */
-.bv-invite{position:fixed;z-index:10001;right:5.25rem;bottom:1.5rem;width:min(372px,calc(100vw - 2rem));display:grid;grid-template-columns:80px minmax(0,1fr);gap:.9rem;padding:1.1rem 1.15rem 1rem;background:var(--bv-navy);color:#fff;border-radius:16px;box-shadow:0 18px 40px rgba(15,16,48,.28);opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease}
-.bv-invite--in{opacity:1;transform:none}
+/* ===== Lời mời tham quan: hộp giữa màn hình, nền mờ phía sau (18/12/2026) ===== */
+.bv-invite-nen{position:fixed;inset:0;z-index:10000;background:rgba(15,16,48,.55);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;transition:opacity .25s ease}
+.bv-invite-nen--in{opacity:1}
+.bv-invite-nen[hidden]{display:none}
+.bv-invite{position:fixed;z-index:10001;left:50%;top:50%;width:min(400px,calc(100vw - 2rem));max-height:calc(100vh - 2rem);overflow:auto;display:flex;flex-direction:column;background:var(--bv-navy);color:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(10,10,40,.45);opacity:0;transform:translate(-50%,-46%) scale(.97);transition:opacity .25s ease,transform .25s ease}
+.bv-invite--in{opacity:1;transform:translate(-50%,-50%)}
 .bv-invite[hidden]{display:none}
-.bv-invite__anh{width:80px;height:80px;border-radius:12px;object-fit:cover;background:#34356f}
-.bv-invite__x{position:absolute;z-index:2;top:.35rem;right:.35rem;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:none;color:rgba(255,255,255,.75);cursor:pointer}
-.bv-invite__x:hover{background:rgba(255,255,255,.1);color:#fff}
-.bv-invite__title{margin:0 2rem .3rem 0;font-weight:800;font-size:1.02rem;line-height:1.35;color:#fff}
-.bv-invite__text{margin:0 0 .85rem;font-size:.9rem;line-height:1.5;color:rgba(255,255,255,.84)}
-.bv-invite .bv-nut{min-height:44px;padding:.55rem 1rem;font-size:.95rem}
-/* Máy tính có cột bên: lời mời nằm đúng cột bên, che chỗ form (form tạm ẩn cho khỏi lộ mép), ảnh nằm trên */
-@media (min-width:1100px){
-  .bv-invite{right:max(1.25rem,calc(50% - 548px));bottom:1.25rem;width:320px;grid-template-columns:1fr;gap:0;padding:0;overflow:hidden}
-  .bv-invite__anh{width:100%;height:136px;border-radius:0}
-  .bv-invite__chu{padding:1rem 1.2rem 1.1rem}
-  .bv-invite__title{margin-right:0}
-  .bv-invite__x{background:rgba(29,30,74,.72);color:#fff}
-  .bv-invite__x:hover{background:var(--bv-navy)}
-  .bv-invite-open .bv-side .bv-form{visibility:hidden}
-}
-@media (max-width:768px){
-  .bv-invite{left:.5rem;right:.5rem;width:auto;bottom:calc(4.75rem + env(safe-area-inset-bottom,0px));grid-template-columns:64px minmax(0,1fr);gap:.8rem}
-  .bv-invite__anh{width:64px;height:64px}
-  .bv-invite-open .zalo-float,.bv-invite-open .back-to-top{visibility:hidden}
-}
+.bv-invite:focus{outline:none}
+.bv-invite__anh{display:block;width:100%;height:190px;object-fit:cover;background:#34356f;flex:none}
+.bv-invite__chu{padding:1.35rem 1.4rem 1.3rem;text-align:center}
+.bv-invite__title{margin:0 0 .45rem;font-weight:800;font-size:1.3rem;line-height:1.3;color:#fff}
+.bv-invite__text{margin:0 0 1.15rem;font-size:.97rem;line-height:1.55;color:rgba(255,255,255,.85)}
+.bv-invite .bv-nut-hang{flex-direction:column;align-items:stretch;gap:.4rem}
+.bv-invite .bv-nut{min-height:50px;padding:.7rem 1rem;font-size:1.05rem;width:100%}
+.bv-invite .bv-nut--vang{box-shadow:0 8px 20px rgba(249,221,14,.25)}
+.bv-invite .bv-nut--chu{min-height:42px;font-size:.95rem}
+.bv-invite__x{position:absolute;z-index:2;top:.6rem;right:.6rem;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(29,30,74,.72);color:#fff;cursor:pointer}
+.bv-invite__x:hover{background:var(--bv-navy)}
+.bv-invite-open .zalo-float,.bv-invite-open .back-to-top{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.bv-invite,.bv-invite-nen{transition:none}}
 
 /* Thanh tiến độ đọc */
 .reading-progress{position:fixed;top:0;left:0;right:0;z-index:9999;height:3px;pointer-events:none}

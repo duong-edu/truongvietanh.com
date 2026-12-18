@@ -6,7 +6,7 @@
 (function () {
   var el = document.getElementById('bvInvite');
   if (!el) return;
-  var KEY = 'va_tour_invite', WEEK = 7 * 864e5, shown = false, armed = false;
+  var KEY = 'va_tour_invite', WEEK = 7 * 864e5, shown = false, armed = false, nen = null;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function dl(o) { try { (window.dataLayer = window.dataLayer || []).push(o); } catch (e) {} }
   function blocked() {
@@ -34,9 +34,12 @@
     var ae = document.activeElement;
     if (ae && ae.closest && ae.closest('form')) { setTimeout(show, 4000); return; }
     shown = true;
+    if (!nen) { nen = document.createElement('div'); nen.className = 'bv-invite-nen'; nen.addEventListener('click', function () { hide('dismiss'); }); el.parentNode.insertBefore(nen, el); }
+    nen.hidden = false;
     el.hidden = false;
+    document.documentElement.style.overflow = 'hidden';
     document.documentElement.classList.add('bv-invite-open');
-    requestAnimationFrame(function () { el.classList.add('bv-invite--in'); });
+    requestAnimationFrame(function () { el.classList.add('bv-invite--in'); nen.classList.add('bv-invite-nen--in'); el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); });
     ls(KEY, String(Date.now()));
     dl({ event: 'tour_invite', action: 'show' });
     document.addEventListener('keydown', onKey);
@@ -45,6 +48,8 @@
     var hadFocus = el.contains(document.activeElement);
     el.classList.remove('bv-invite--in');
     el.hidden = true;
+    if (nen) { nen.classList.remove('bv-invite-nen--in'); nen.hidden = true; }
+    document.documentElement.style.overflow = '';
     document.documentElement.classList.remove('bv-invite-open');
     document.removeEventListener('keydown', onKey);
     if (hadFocus) { var h = document.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
