@@ -9,8 +9,6 @@
 .top-bar,
 .hamburger-line,
 .skip-to-content,
-.blog-article table th,
-.blog-article__body table th,
 .form-progress__dot,
 .blog-contact-btn,
 .blog-side-contact__btn,
@@ -27,15 +25,8 @@
 .toggle-arrow,
 .mobile-nav-cta,
 .search-modal__input,
-.blog-article__title,
-.blog-article__excerpt,
-.blog-toc__title,
-.blog-faq__title,
-.blog-faq__question,
 .blog-pillar-links__title,
 .blog-pillar-links__item,
-.blog-related__title,
-.blog-related__card-title,
 .blog-bottom-cta__title,
 .blog-bottom-cta__desc,
 .blog-bottom-cta__contact-title,
@@ -44,12 +35,6 @@
 .footer-trust-num,
 .mobile-sticky-cta__call,
 .mobile-sticky-cta__register,
-.blog-breadcrumb a,
-.blog-main a:not(.blog-article__badge):not(.blog-side-cta__badge):not(.blog-contact-btn):not(.blog-lead-magnet__btn),
-.blog-article__body h2,
-.blog-article__body h3,
-.blog-article__body strong,
-.blog-article table td,
 .blog-bottom-cta .form-step-title,
 .blog-bottom-cta .form-progress__label,
 .blog-bottom-cta .form-social-proof { color: #26275D !important; }
@@ -66,74 +51,21 @@
 .footer-intro-label { color: #F9DD0E !important; }
 
 /* --- Viền vàng -> #F9DD0E --- */
-.blog-faq__item,
 .footer-trust-strip { border-color: #F9DD0E !important; }
-
-/* --- Viền navy (accent trái) -> #26275D --- */
-.blog-article__excerpt { border-left-color: #26275D !important; }
 
 /* --- SVG icon: theo currentColor để đổi theo màu chữ mới --- */
 .top-bar svg,
-.blog-main svg,
 .site-footer svg { fill: currentColor !important; stroke: currentColor !important; }
 
-/* --- QUAN TRỌNG: chữ trong các box NỀN TỐI (hero/quote/cta) phải GIỮ TRẮNG,
-       không bị quy tắc "strong/h2/h3 -> navy" ở trên làm navy-trên-navy --- */
-.blog-article__body .hero-section strong,
-.blog-article__body .hero-section h2,
-.blog-article__body .hero-section h3,
-.blog-article__body .brand-quote strong,
-.blog-article__body .cta-section strong,
-.blog-article__body .cta-section h2,
-.blog-article__body .cta-section h3,
-.blog-article__body .cta-box strong { color: #fff !important; }
-
-/* link số điện thoại / link phụ trong box tối -> giữ TRẮNG (trừ nút vàng .cta-button) */
-.blog-article__body .cta-section a.cta-link-secondary,
-.blog-article__body .cta-links a:not(.cta-button),
-.blog-article__body .cta-box a:not(.cta-button) { color: #fff !important; }
-
-/* em nhấn mạnh trong brand-quote vẫn là vàng mới */
-.blog-article__body .brand-quote em { color: #F9DD0E !important; }
+/* (18/12/2026) Hộp hero/quote/cta trong bài không còn nền tối: mẫu blog bỏ <style> nhúng
+   của CMS và đưa các hộp này về nền trắng viền 1px (xem polishBlogBody + [slug].astro).
+   Các luật ép chữ trắng cũ đã bỏ, nếu không chữ sẽ trắng trên nền trắng. */
 
 /* --- Nút NỀN NAVY phải có chữ TRẮNG (tránh navy-trên-navy chìm chữ) --- */
 .blog-contact-btn,
 .blog-contact-btn *,
 .footer-cta-btn,
 .footer-cta-btn * { color: #fff !important; }
-
-/* --- FIX layout "Bài viết liên quan" — card đang display:inline gây chồng chữ --- */
-.blog-article__body .related-grid { margin: 2.4rem 0; }
-.blog-article__body .related-title { font-weight: 700; color: #26275D; margin-bottom: 0.9rem; font-size: 1.05rem; }
-.blog-article__body .related-cards {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-}
-.blog-article__body .related-card {
-  display: flex !important;
-  flex-direction: column;
-  gap: 7px;
-  background: #F7F9FC;
-  border: 1px solid #E5EAF0;
-  border-radius: 12px;
-  padding: 16px 18px;
-  text-decoration: none !important;
-}
-.blog-article__body .related-card:hover { border-color: #26275D; box-shadow: 0 4px 14px rgba(38,39,93,.1); }
-.blog-article__body .related-tag {
-  display: inline-block;
-  align-self: flex-start;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #F9DD0E;
-  background: #26275D;
-  padding: 3px 10px;
-  border-radius: 20px;
-}
-.blog-article__body .related-card strong { color: #26275D; font-size: 0.98rem; line-height: 1.35; }
-.blog-article__body .related-desc { font-size: 0.85rem; color: #555; line-height: 1.5; }
-
 
 /* --- Nút nền vàng phải dùng chữ navy (trắng trên vàng chìm ~1.4:1) --- */
 .blog-article__badge,
@@ -153,22 +85,7 @@
 .blog-article__body [style*="background-color:#000080"] *,
 .blog-article__body [style*="background-color: #000080"] * { color: #fff !important; }
 
-/* --- Ngoại lệ theme .va-* trong bài viết (CMS): các khối nền navy #000080
-       phải giữ chữ trắng/vàng gốc — thắng các rule ép navy !important ở trên --- */
+/* --- Khối theme .va-* trong bài (CMS): trước đây nền navy do <style> nhúng của bài.
+       Mẫu blog nay bỏ <style> nhúng → đưa về thẻ trắng viền 1px, chữ thường (18/12/2026). --- */
 .blog-article__body .va-cta,
-.blog-article__body .va-cta p,
-.blog-article__body .va-cta li,
-.blog-article__body .va-cta a,
-.blog-article__body .va-author,
-.blog-article__body .va-author p,
-.blog-article__body .va-author a,
-.blog-article__body .va-author h3,
-.blog-article__body .va-author h4 { color: #fff !important; }
-.blog-article__body .va-cta h2,
-.blog-article__body .va-cta h3,
-.blog-article__body .va-cta strong,
-.blog-article__body .va-author strong { color: #ffff00 !important; }
-.blog-article__body .va-cat { color: #ffff00 !important; }
-/* a trong khối va-* cần specificity cao hơn rule ".blog-main a:not()x3" phía trên */
-.blog-article__body .va-cta a:not(#_),
-.blog-article__body .va-author a:not(#_) { color: #fff !important; text-decoration-color: #ffff00 !important; }
+.blog-article__body .va-author { border: 1px solid #e6e8ef; border-radius: 10px; padding: 1.25rem 1.4rem; margin: 2em 0; background: #fff; }

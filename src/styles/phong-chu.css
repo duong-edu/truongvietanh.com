@@ -39,7 +39,8 @@ html body :where(
   button[type="submit"], button[type="submit"] *,
   .wp-hero__btn--primary, .wp-hero__btn--primary *,
   .smb-btn--book, .desk-book,
-  .squeeze-mobile-cta__btn, .mobile-sticky-cta__register
+  .squeeze-mobile-cta__btn, .mobile-sticky-cta__register,
+  .bp-btn--primary
 ) {
   font-weight: 600 !important;
 }

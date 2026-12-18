@@ -4,7 +4,7 @@ import HeaderBase from '../../components/HeaderBase.astro';
 import FooterBase from '../../components/FooterBase.astro';
 import '../../styles/blog-rebrand.css';
 import { readItems } from '@directus/sdk';
-import { createCmsClient } from '../../lib/directus';
+import { createCmsClient, getDirectusUrl } from '../../lib/directus';
 import { CATEGORIES, detectCategory, getCategoryBySlug } from '../../lib/blog-categories';
 import { applyBlogIntent, isMergedPost } from '../../lib/blog-intent';
 
@@ -61,7 +61,15 @@ const postsWithCategory = allPosts.map(p => ({
   _category: p.category || detectCategory(p.title, p.excerpt ?? undefined),
 }));
 
-const featuredPosts = postsWithCategory.slice(0, 3);
+const featuredPost = postsWithCategory[0];
+const DIRECTUS_URL = getDirectusUrl() || '';
+function coverSrc(img?: string | null, w = 960, h = 540): string | null {
+  if (!img) return null;
+  if (/^https?:\/\//i.test(img)) return img;
+  if (!DIRECTUS_URL) return null;
+  return `${DIRECTUS_URL}/assets/${img}?width=${w}&height=${h}&fit=cover&format=webp&quality=80`;
+}
+const featuredCover = featuredPost ? coverSrc(featuredPost.featured_image) : null;
 
 const categoryCounts = CATEGORIES.reduce((acc, cat) => {
   acc[cat.slug] = cat.slug === 'tat-ca'
@@ -72,8 +80,12 @@ const categoryCounts = CATEGORIES.reduce((acc, cat) => {
 
 function formatDate(d?: string | null) {
   if (!d) return '';
-  return new Date(d).toLocaleDateString('vi-VN', { year: 'numeric', month: 'short', day: 'numeric' });
+  return new Date(d).toLocaleDateString('vi-VN', { year: 'numeric', month: 'long', day: 'numeric' });
 }
+
+// Hàng lọc chỉ hiện chủ đề có bài; "Tất cả" luôn đứng đầu.
+const filterCats = CATEGORIES.filter((c, i) => i === 0 || (categoryCounts[c.slug] ?? 0) > 0);
+const topicCats = CATEGORIES.slice(1).filter((c) => (categoryCounts[c.slug] ?? 0) > 0);
 
 const structuredData = [
   {
@@ -112,151 +124,132 @@ const structuredData = [
   <div class="bi-page">
     <HeaderBase currentPath="/blog" />
 
-    <!-- ===== HERO ===== -->
+    <!-- ===== ĐẦU TRANG: nền trắng, không ảnh phủ ===== -->
     <section class="bi-hero">
       <div class="bi-container">
         <nav class="bi-breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Trang chủ</a>
-          <span>/</span>
-          <span>Blog</span>
+          <ol>
+            <li><a href="/">Trang chủ</a></li>
+            <li aria-current="page">Blog</li>
+          </ol>
         </nav>
-        <h1 class="bi-hero__title">Blog Trường Việt Anh</h1>
-        <p class="bi-hero__sub">
-          Kiến thức nuôi dạy con, chuẩn bị chuyển cấp, luyện IELTS và kỹ năng sống
-          — từ đội ngũ giáo dục 15 năm kinh nghiệm.
-        </p>
-        <div class="bi-hero__stats">
-          <span><strong>{allPosts.length}+</strong> bài viết</span>
-          <span>·</span>
-          <span><strong>8</strong> chủ đề</span>
-          <span>·</span>
-          <span>Cập nhật hàng tuần</span>
-        </div>
-        <!-- Search -->
-        <div class="bi-search">
-          <input
-            type="search"
-            id="biSearchInput"
-            class="bi-search__input"
-            placeholder="Tìm bài viết... (vd: IELTS, lớp 1, kỹ năng sống)"
-            aria-label="Tìm kiếm bài viết"
-            autocomplete="off"
-          />
-          <svg class="bi-search__icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== FEATURED POSTS ===== -->
-    {featuredPosts.length > 0 && (
-      <section class="bi-featured">
-        <div class="bi-container">
-          <h2 class="bi-section-title">Bài Viết Nổi Bật</h2>
-          <div class="bi-featured__grid">
-            {featuredPosts.map((p, i) => {
-              const cat = getCategoryBySlug(p._category);
-              return (
-                <a href={`/blog/${p.slug}`} class={`bi-featured__card${i === 0 ? ' bi-featured__card--main' : ''}`}>
-                  <div class="bi-featured__card-body">
-                    <span class="bi-cat-badge">{cat.icon} {cat.label}</span>
-                    <h3 class="bi-featured__card-title">{p.title}</h3>
-                    {p.excerpt && <p class="bi-featured__card-excerpt">{p.excerpt}</p>}
-                    <time class="bi-featured__card-date">{formatDate(p.published_at)}</time>
-                  </div>
-                </a>
-              );
-            })}
+        <div class="bi-hero__row">
+          <div>
+            <h1 class="bi-hero__title">Blog Trường Việt Anh</h1>
+            <p class="bi-hero__sub">Kiến thức nuôi dạy con, chọn trường, chuyển cấp và học tiếng Anh — viết cho phụ huynh, từ 15 năm làm giáo dục K-12.</p>
+          </div>
+          <div class="bi-search">
+            <svg class="bi-search__icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="search"
+              id="biSearchInput"
+              class="bi-search__input"
+              placeholder="Tìm bài viết"
+              aria-label="Tìm kiếm bài viết"
+              autocomplete="off"
+            />
           </div>
         </div>
-      </section>
-    )}
 
-    <!-- ===== CATEGORY TABS ===== -->
-    <div class="bi-cat-wrap" id="biCatWrap">
-      <div class="bi-container">
-        <div class="bi-cats" role="tablist" aria-label="Danh mục bài viết">
-          {CATEGORIES.map((cat, i) => (
+        <div class="bi-cats" role="tablist" aria-label="Lọc theo chủ đề">
+          {filterCats.map((cat, i) => (
             <button
+              type="button"
               class={`bi-cat-btn${i === 0 ? ' bi-cat-btn--active' : ''}`}
               role="tab"
               aria-selected={i === 0 ? 'true' : 'false'}
               data-cat={cat.slug}
             >
-              <span class="bi-cat-btn__icon">{cat.icon}</span>
-              <span class="bi-cat-btn__label">{cat.label}</span>
-              <span class="bi-cat-btn__count">{categoryCounts[cat.slug] ?? 0}</span>
+              {cat.label}<span class="bi-cat-btn__count">{categoryCounts[cat.slug] ?? 0}</span>
             </button>
           ))}
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- ===== POST GRID ===== -->
-    <section class="bi-posts">
-      <div class="bi-container">
-        <div id="biNoResults" class="bi-no-results" style="display:none">
-          <div class="bi-no-results__icon">🔍</div>
-          <p>Không tìm thấy bài viết phù hợp. Thử từ khóa khác.</p>
+    <!-- ===== BÀI NỔI BẬT (bài mới nhất) ===== -->
+    {featuredPost && (
+      <section class="bi-featured" id="biFeatured" aria-label="Bài mới nhất">
+        <div class="bi-container">
+          <a href={`/blog/${featuredPost.slug}/`} class={`bi-feature${featuredCover ? ' bi-feature--img' : ''}`}>
+            {featuredCover && (
+              <img class="bi-feature__img" src={featuredCover} alt="" width="960" height="540" fetchpriority="high" decoding="async" />
+            )}
+            <div class="bi-feature__body">
+              <span class="bi-card__cat">{getCategoryBySlug(featuredPost._category).label}</span>
+              <h2 class="bi-feature__title">{featuredPost.title}</h2>
+              {featuredPost.excerpt && <p class="bi-feature__excerpt">{featuredPost.excerpt}</p>}
+              <time class="bi-card__date" datetime={featuredPost.published_at ?? undefined}>{formatDate(featuredPost.published_at)}</time>
+            </div>
+          </a>
         </div>
+      </section>
+    )}
+
+    <!-- ===== DANH SÁCH BÀI ===== -->
+    <section class="bi-posts" aria-label="Tất cả bài viết">
+      <div class="bi-container">
+        <p id="biNoResults" class="bi-no-results" hidden>Không tìm thấy bài viết phù hợp.</p>
         <div class="bi-grid" id="biGrid">
-          {postsWithCategory.map(p => {
+          {postsWithCategory.map((p, i) => {
             const cat = getCategoryBySlug(p._category);
             return (
               <a
-                href={`/blog/${p.slug}`}
+                href={`/blog/${p.slug}/`}
                 class="bi-card"
                 data-cat={p._category}
+                data-featured={i === 0 ? '1' : undefined}
                 data-title={p.title.toLowerCase()}
                 data-excerpt={(p.excerpt ?? '').toLowerCase()}
               >
-                <div class="bi-card__top">
-                  <span class="bi-cat-badge">{cat.icon} {cat.label}</span>
-                </div>
+                <span class="bi-card__cat">{cat.label}</span>
                 <h3 class="bi-card__title">{p.title}</h3>
                 {p.excerpt && <p class="bi-card__excerpt">{p.excerpt}</p>}
-                <div class="bi-card__footer">
-                  <time class="bi-card__date">{formatDate(p.published_at)}</time>
-                  <span class="bi-card__read">Đọc bài →</span>
-                </div>
+                <time class="bi-card__date" datetime={p.published_at ?? undefined}>{formatDate(p.published_at)}</time>
               </a>
             );
           })}
         </div>
         <div class="bi-loadmore" id="biLoadMore">
-          <button class="bi-loadmore__btn" id="biLoadMoreBtn">Xem thêm bài viết</button>
+          <button type="button" class="bi-loadmore__btn" id="biLoadMoreBtn">Xem thêm bài viết</button>
         </div>
       </div>
     </section>
 
-    <!-- ===== CATEGORY OVERVIEW ===== -->
-    <section class="bi-cats-overview">
+    <!-- ===== CHỦ ĐỀ ===== -->
+    <section class="bi-topics" aria-labelledby="biTopicsTitle">
       <div class="bi-container">
-        <h2 class="bi-section-title">Khám Phá Theo Chủ Đề</h2>
-        <div class="bi-cats-overview__grid">
-          {CATEGORIES.slice(1).map(cat => (
-            <a href={`/blog/danh-muc/${cat.slug}`} class="bi-cat-card">
-              <span class="bi-cat-card__icon">{cat.icon}</span>
-              <h3 class="bi-cat-card__name">{cat.label}</h3>
-              <p class="bi-cat-card__desc">{cat.description}</p>
-              <span class="bi-cat-card__count">{categoryCounts[cat.slug] ?? 0} bài</span>
-            </a>
+        <h2 class="bi-section-title" id="biTopicsTitle">Chủ đề</h2>
+        <ul class="bi-topics__list">
+          {topicCats.map((cat) => (
+            <li>
+              <a href={`/blog/danh-muc/${cat.slug}/`} class="bi-topic">
+                <span class="bi-topic__name">{cat.label}</span>
+                <span class="bi-topic__count">{categoryCounts[cat.slug] ?? 0}</span>
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
 
-    <!-- ===== BOTTOM CTA ===== -->
+    <!-- ===== KÊU GỌI CUỐI TRANG ===== -->
     <section class="bi-cta">
-      <div class="bi-container bi-cta__inner">
-        <div class="bi-cta__text">
-          <h2>Bạn muốn tư vấn trực tiếp?</h2>
-          <p>Đội ngũ chuyên gia giáo dục Việt Anh sẵn sàng tư vấn cá nhân hóa lộ trình cho con.</p>
-        </div>
-        <div class="bi-cta__actions">
-          <a href="/tuyen-sinh" class="bi-btn bi-btn--gold">Đặt lịch tư vấn</a>
-          <a href="tel:+84916961409" class="bi-btn bi-btn--outline">📞 0916 961 409</a>
+      <div class="bi-container">
+        <div class="bi-cta__box">
+          <div>
+            <h2 class="bi-cta__title">Muốn xem trường tận nơi?</h2>
+            <p class="bi-cta__text">Ba mẹ đặt một buổi tham quan, đội tuyển sinh dẫn đi xem lớp học và trả lời trực tiếp.</p>
+          </div>
+          <div class="bi-cta__actions">
+            <a href="/dat-lich-tham-quan/" class="bi-btn bi-btn--primary">Đặt lịch tham quan</a>
+            <a href="tel:+84916961409" class="bi-btn bi-btn--ghost">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              0916 961 409
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -267,57 +260,60 @@ const structuredData = [
 
 <script is:inline>
 (function () {
-  const BATCH = 24;
-  let visibleCount = BATCH;
-  let activeCat = 'tat-ca';
-  let searchQuery = '';
+  var BATCH = 24;
+  var visibleCount = BATCH;
+  var activeCat = 'tat-ca';
+  var searchQuery = '';
 
-  const grid = document.getElementById('biGrid');
-  const allCards = Array.from(grid ? grid.querySelectorAll('.bi-card') : []);
-  const catBtns = document.querySelectorAll('.bi-cat-btn');
-  const searchInput = document.getElementById('biSearchInput');
-  const loadMoreBtn = document.getElementById('biLoadMoreBtn');
-  const loadMoreWrap = document.getElementById('biLoadMore');
-  const noResults = document.getElementById('biNoResults');
+  var grid = document.getElementById('biGrid');
+  var allCards = Array.from(grid ? grid.querySelectorAll('.bi-card') : []);
+  var catBtns = document.querySelectorAll('.bi-cat-btn');
+  var searchInput = document.getElementById('biSearchInput');
+  var loadMoreBtn = document.getElementById('biLoadMoreBtn');
+  var loadMoreWrap = document.getElementById('biLoadMore');
+  var noResults = document.getElementById('biNoResults');
+  var featured = document.getElementById('biFeatured');
+
+  function isDefaultView() { return activeCat === 'tat-ca' && !searchQuery.trim(); }
 
   function getFiltered() {
-    return allCards.filter(function(card) {
+    var q = searchQuery.trim();
+    return allCards.filter(function (card) {
+      // Bài mới nhất đã nằm ở khối nổi bật phía trên — không lặp lại khi đang xem "Tất cả"
+      if (card.dataset.featured && isDefaultView()) return false;
       var catMatch = activeCat === 'tat-ca' || card.dataset.cat === activeCat;
-      var q = searchQuery.trim();
-      var searchMatch = !q ||
-        (card.dataset.title || '').includes(q) ||
-        (card.dataset.excerpt || '').includes(q);
+      var searchMatch = !q || (card.dataset.title || '').indexOf(q) > -1 || (card.dataset.excerpt || '').indexOf(q) > -1;
       return catMatch && searchMatch;
     });
   }
 
   function render() {
     var filtered = getFiltered();
-    allCards.forEach(function(c) { c.style.display = 'none'; });
-    filtered.slice(0, visibleCount).forEach(function(c) { c.style.display = ''; });
-    if (noResults) noResults.style.display = filtered.length === 0 ? '' : 'none';
-    if (loadMoreWrap) loadMoreWrap.style.display = filtered.length > visibleCount ? '' : 'none';
+    allCards.forEach(function (c) { c.hidden = true; });
+    filtered.slice(0, visibleCount).forEach(function (c) { c.hidden = false; });
+    if (noResults) noResults.hidden = filtered.length !== 0;
+    if (loadMoreWrap) loadMoreWrap.hidden = filtered.length <= visibleCount;
+    if (featured) featured.hidden = !isDefaultView();
   }
 
-  catBtns.forEach(function(btn) {
-    btn.addEventListener('click', function() {
+  catBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
       activeCat = btn.dataset.cat || 'tat-ca';
       visibleCount = BATCH;
-      catBtns.forEach(function(b) {
-        b.classList.toggle('bi-cat-btn--active', b.dataset.cat === activeCat);
-        b.setAttribute('aria-selected', b.dataset.cat === activeCat ? 'true' : 'false');
+      catBtns.forEach(function (b) {
+        var on = b.dataset.cat === activeCat;
+        b.classList.toggle('bi-cat-btn--active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
       render();
-      var wrap = document.getElementById('biCatWrap');
-      if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 
   var debounce;
   if (searchInput) {
-    searchInput.addEventListener('input', function() {
+    searchInput.addEventListener('input', function () {
       clearTimeout(debounce);
-      debounce = setTimeout(function() {
+      debounce = setTimeout(function () {
         searchQuery = searchInput.value.toLowerCase();
         visibleCount = BATCH;
         render();
@@ -326,118 +322,104 @@ const structuredData = [
   }
 
   if (loadMoreBtn) {
-    loadMoreBtn.addEventListener('click', function() {
+    loadMoreBtn.addEventListener('click', function () {
       visibleCount += BATCH;
       render();
     });
   }
 
   render();
-
-  var catWrap = document.getElementById('biCatWrap');
-  if (catWrap && 'IntersectionObserver' in window) {
-    var sentinel = document.createElement('div');
-    catWrap.parentElement.insertBefore(sentinel, catWrap);
-    new IntersectionObserver(function(entries) {
-      catWrap.classList.toggle('bi-cat-wrap--sticky', !entries[0].isIntersecting);
-    }, { threshold: 0 }).observe(sentinel);
-  }
 })();
 </script>
 
 <style is:inline>
-  .bi-page { --navy: #26275D; --navy-dk: #18193a; --gold: #f9dd0e; --gold-lt: rgba(249, 221, 14,.12); --sub: #5a5a7a; --border: #E5E7EB; --bg: #F8F9FC; --white: #fff; --radius: 12px; }
-  .bi-container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+  .bi-page { --navy: #26275D; --ink: #1d1e4a; --gold: #f9dd0e; --sub: #4b5068; --muted: #6b7280; --line: #e6e8ef; --white: #fff; }
+  .bi-page { background: var(--white); }
+  .bi-container { max-width: 1180px; margin: 0 auto; padding: 0 1.25rem; }
 
-  .bi-hero {
-    background:
-      linear-gradient(135deg, rgba(18,18,62,.88) 0%, rgba(38,39,93,.82) 65%, rgba(34,34,116,.88) 100%),
-      url('https://media.truongvietanh.com/images/vui-ve/4-hoc-sinh-su-dung-laptop-2.webp') center/cover no-repeat;
-    color: #fff; padding: 3.5rem 0 4rem; position: relative; overflow: hidden;
-  }
-  .bi-hero::before { content: ''; position: absolute; inset: 0; opacity: .03; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E") repeat; }
-  .bi-breadcrumb { display: flex; gap: .45rem; font-size: .83rem; color: rgba(255,255,255,.6); margin-bottom: 1.25rem; position: relative; }
-  .bi-breadcrumb a { color: var(--gold); text-decoration: none; }
-  .bi-hero__title { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; color: #fff; margin: 0 0 .75rem; position: relative; }
-  .bi-hero__sub { font-size: 1.05rem; color: rgba(255,255,255,.8); max-width: 620px; line-height: 1.7; margin: 0 0 1.25rem; position: relative; }
-  .bi-hero__stats { font-size: .9rem; color: rgba(255,255,255,.65); margin-bottom: 2rem; position: relative; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
-  .bi-hero__stats strong { color: var(--gold); }
+  /* Đầu trang */
+  .bi-hero { padding: 1.25rem 0 0; border-bottom: 1px solid var(--line); }
+  .bi-breadcrumb ol { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 2rem; padding: 0; font-size: .875rem; color: #9aa0b0; }
+  .bi-breadcrumb li:not(:last-child)::after { content: '/'; margin-left: .35rem; color: #c4c8d2; }
+  .bi-breadcrumb a { color: var(--sub); text-decoration: none; }
+  .bi-breadcrumb a:hover { color: var(--navy); text-decoration: underline; }
+  .bi-hero__row { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
+  .bi-hero__title { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); line-height: 1.2; letter-spacing: -.015em; color: var(--ink); margin: 0 0 .6rem; }
+  .bi-hero__sub { font-size: 1.0625rem; line-height: 1.6; color: var(--sub); max-width: 560px; margin: 0; }
 
-  .bi-search { position: relative; max-width: 540px; }
-  .bi-search__input { width: 100%; padding: .85rem 1rem .85rem 3rem; border-radius: 10px; border: none; font-size: 1rem; color: #1a1a2e; background: #fff; box-shadow: 0 4px 20px rgba(0,0,0,.15); outline: none; transition: box-shadow .2s; }
-  .bi-search__input:focus { box-shadow: 0 4px 24px rgba(249, 221, 14,.35); }
-  .bi-search__icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #64748b; pointer-events: none; }
+  .bi-search { position: relative; flex: 0 1 360px; min-width: 260px; }
+  .bi-search__input { width: 100%; min-height: 46px; padding: .7rem 1rem .7rem 2.75rem; border: 1px solid #d9dce5; border-radius: 10px; font: inherit; font-size: 1rem; color: var(--ink); background: #fff; outline: none; transition: border-color .15s; box-sizing: border-box; }
+  .bi-search__input:focus { border-color: var(--navy); }
+  .bi-search__icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #9aa0b0; pointer-events: none; }
 
-  .bi-section-title { font-size: 1.5rem; font-weight: 800; color: var(--navy); margin: 0 0 1.5rem; }
-
-  .bi-featured { padding: 3rem 0 2rem; background: var(--white); }
-  .bi-featured__grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 1.25rem; }
-  .bi-featured__card { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: transform .2s, box-shadow .2s; }
-  .bi-featured__card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(38,39,93,.1); }
-  .bi-featured__card--main { background: linear-gradient(135deg, var(--navy-dk), var(--navy)); color: #fff; }
-  .bi-featured__card-body { padding: 1.5rem; display: flex; flex-direction: column; gap: .6rem; flex: 1; }
-  .bi-featured__card-title { font-size: 1.05rem; font-weight: 700; line-height: 1.4; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .bi-featured__card--main .bi-featured__card-title { font-size: 1.2rem; color: #fff; -webkit-line-clamp: 4; }
-  .bi-featured__card-excerpt { font-size: .88rem; color: var(--sub); line-height: 1.55; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .bi-featured__card--main .bi-featured__card-excerpt { color: rgba(255,255,255,.75); }
-  .bi-featured__card-date { font-size: .78rem; color: #64748b; margin-top: auto; }
-  .bi-featured__card--main .bi-featured__card-date { color: rgba(255,255,255,.55); }
-
-  .bi-cat-badge { display: inline-flex; align-items: center; gap: .25rem; font-size: .72rem; font-weight: 700; padding: .25rem .65rem; border-radius: 50px; background: var(--gold-lt); color: var(--navy); border: 1px solid rgba(249, 221, 14,.25); width: fit-content; }
-  .bi-featured__card--main .bi-cat-badge { background: rgba(255,255,255,.15); color: #fff; border-color: rgba(255,255,255,.25); }
-
-  .bi-cat-wrap { background: var(--white); border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 100; transition: box-shadow .2s; }
-  .bi-cat-wrap--sticky { box-shadow: 0 4px 20px rgba(38,39,93,.1); }
-  .bi-cats { display: flex; overflow-x: auto; scrollbar-width: none; padding: 0 .25rem; -webkit-overflow-scrolling: touch; }
+  .bi-cats { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; padding: 0 0 1.25rem; -webkit-overflow-scrolling: touch; }
   .bi-cats::-webkit-scrollbar { display: none; }
-  .bi-cat-btn { display: flex; align-items: center; gap: .35rem; padding: .9rem 1.1rem; border: none; background: none; cursor: pointer; white-space: nowrap; font-size: .85rem; font-weight: 600; color: var(--sub); border-bottom: 3px solid transparent; margin-bottom: -2px; transition: color .15s, border-color .15s; flex-shrink: 0; }
-  .bi-cat-btn:hover { color: var(--navy); }
-  .bi-cat-btn--active { color: var(--navy); border-bottom-color: var(--gold); }
-  .bi-cat-btn__icon { font-size: .95rem; }
-  .bi-cat-btn__count { font-size: .72rem; background: var(--bg); border-radius: 50px; padding: .1rem .45rem; color: #64748b; font-weight: 500; }
-  .bi-cat-btn--active .bi-cat-btn__count { background: var(--gold-lt); color: var(--navy); }
+  @media (min-width: 761px) { .bi-cats { flex-wrap: wrap; overflow: visible; } }
+  .bi-cat-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: .45rem; min-height: 38px; padding: .4rem .9rem; border: 1px solid #e1e4eb; border-radius: 999px; background: #fff; font: inherit; font-size: .9rem; color: var(--sub); cursor: pointer; white-space: nowrap; transition: border-color .15s, color .15s, background .15s; }
+  .bi-cat-btn:hover { border-color: var(--navy); color: var(--navy); }
+  .bi-cat-btn--active { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .bi-cat-btn__count { font-size: .78rem; color: #9aa0b0; }
+  .bi-cat-btn--active .bi-cat-btn__count { color: rgba(255,255,255,.7); }
+  .bi-cat-btn:focus-visible, .bi-loadmore__btn:focus-visible, .bi-btn:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 
-  .bi-posts { padding: 2.5rem 0 3rem; background: var(--bg); }
-  .bi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
-  .bi-card { display: flex; flex-direction: column; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; text-decoration: none; color: inherit; transition: transform .2s, box-shadow .2s; position: relative; }
-  .bi-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(38,39,93,.09); }
-  .bi-card:hover::after { transform: scaleX(1); }
-  .bi-card__top { margin-bottom: .65rem; }
-  .bi-card__title { font-size: .95rem; font-weight: 700; color: var(--navy); line-height: 1.4; margin: 0 0 .5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
-  .bi-card__excerpt { font-size: .83rem; color: var(--sub); line-height: 1.55; margin: 0 0 .75rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .bi-card__footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
-  .bi-card__date { font-size: .75rem; color: #64748b; }
-  .bi-card__read { font-size: .78rem; color: var(--navy); font-weight: 700; }
+  /* Bài nổi bật */
+  .bi-featured { padding: 2.5rem 0 0; }
+  .bi-featured[hidden] { display: none; }
+  .bi-feature { display: grid; grid-template-columns: 1fr; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; text-decoration: none; color: inherit; transition: border-color .15s; }
+  .bi-feature:hover { border-color: var(--navy); }
+  .bi-feature--img { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .bi-feature__img { display: block; width: 100%; height: 100%; aspect-ratio: 16/9; object-fit: cover; background: #f3f4f7; }
+  .bi-feature__body { display: flex; flex-direction: column; gap: .6rem; padding: 2rem 2.25rem; }
+  .bi-feature__title { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.875rem); line-height: 1.3; letter-spacing: -.01em; color: var(--ink); margin: 0; max-width: 34ch; }
+  .bi-feature__excerpt { font-size: 1.0625rem; line-height: 1.6; color: var(--sub); margin: 0; max-width: 62ch; }
 
-  .bi-no-results { text-align: center; padding: 3rem 1rem; background: var(--white); border-radius: var(--radius); border: 2px dashed var(--border); }
-  .bi-no-results__icon { font-size: 2.5rem; margin-bottom: .75rem; }
-  .bi-no-results p { color: var(--sub); margin: 0; }
+  /* Lưới bài */
+  .bi-posts { padding: 2rem 0 3.5rem; }
+  .bi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .bi-card { display: flex; flex-direction: column; gap: .5rem; min-height: 220px; padding: 1.25rem 1.3rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-decoration: none; color: inherit; transition: border-color .15s; }
+  .bi-card[hidden] { display: none; }
+  .bi-card:hover { border-color: var(--navy); }
+  .bi-card__cat { font-size: .8rem; color: var(--muted); }
+  .bi-card__title { font-size: 1.0625rem; line-height: 1.4; color: var(--ink); margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .bi-card__excerpt { font-size: .925rem; line-height: 1.55; color: var(--sub); margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .bi-card__date { margin-top: auto; padding-top: .35rem; font-size: .8125rem; color: #9aa0b0; }
 
+  .bi-no-results { margin: 0 0 1rem; padding: 2.5rem 1rem; text-align: center; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; }
   .bi-loadmore { text-align: center; margin-top: 2rem; }
-  .bi-loadmore__btn { padding: .75rem 2.5rem; border: 2px solid var(--navy); border-radius: 8px; background: none; color: var(--navy); font-weight: 700; font-size: .95rem; cursor: pointer; transition: background .15s, color .15s; }
-  .bi-loadmore__btn:hover { background: var(--navy); color: #fff; }
+  .bi-loadmore[hidden] { display: none; }
+  .bi-loadmore__btn { min-height: 46px; padding: .7rem 2rem; border: 1px solid #d9dce5; border-radius: 10px; background: #fff; color: var(--navy); font: inherit; font-size: .95rem; cursor: pointer; transition: border-color .15s; }
+  .bi-loadmore__btn:hover { border-color: var(--navy); }
 
-  .bi-cats-overview { padding: 3.5rem 0; background: var(--white); }
-  .bi-cats-overview__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
-  .bi-cat-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem 1.25rem; transition: transform .2s, box-shadow .2s; }
-  .bi-cat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(38,39,93,.09); border-color: var(--gold); }
-  .bi-cat-card__icon { font-size: 2rem; margin-bottom: .75rem; display: block; }
-  .bi-cat-card__name { font-size: 1.05rem; font-weight: 800; color: var(--navy); margin: 0 0 .4rem; }
-  .bi-cat-card__desc { font-size: .83rem; color: var(--sub); line-height: 1.55; margin: 0 0 .75rem; flex: 1; }
-  .bi-cat-card__count { font-size: .78rem; color: var(--navy); font-weight: 700; }
+  /* Chủ đề */
+  .bi-topics { padding: 3rem 0; border-top: 1px solid var(--line); }
+  .bi-section-title { font-size: 1.375rem; color: var(--ink); margin: 0 0 1.25rem; }
+  .bi-topics__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 2rem; }
+  .bi-topic { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid #eef0f4; text-decoration: none; color: var(--ink); }
+  .bi-topic:hover .bi-topic__name { text-decoration: underline; }
+  .bi-topic__count { font-size: .85rem; color: #9aa0b0; }
 
-  .bi-cta { background: linear-gradient(135deg, var(--navy-dk), var(--navy)); padding: 3.5rem 0; }
-  .bi-cta__inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
-  .bi-cta__text h2 { font-size: 1.5rem; font-weight: 800; color: #fff; margin: 0 0 .5rem; }
-  .bi-cta__text p { color: rgba(255,255,255,.8); font-size: 1rem; margin: 0; line-height: 1.6; }
-  .bi-cta__actions { display: flex; gap: .75rem; flex-wrap: wrap; }
-  .bi-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .75rem 1.75rem; border-radius: 8px; font-weight: 700; font-size: .95rem; text-decoration: none; transition: transform .15s, box-shadow .15s; }
-  .bi-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.25); }
-  .bi-btn--gold { background: linear-gradient(135deg, var(--gold), #cbb30a); color: var(--navy-dk); }
-  .bi-btn--outline { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+  /* Kêu gọi cuối trang */
+  .bi-cta { padding: 0 0 4rem; }
+  .bi-cta__box { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem 2rem; flex-wrap: wrap; padding: 1.75rem 2rem; border: 1px solid var(--line); border-radius: 12px; background: #fafbfd; }
+  .bi-cta__title { font-size: 1.3rem; color: var(--ink); margin: 0 0 .35rem; }
+  .bi-cta__text { margin: 0; color: var(--sub); line-height: 1.6; }
+  .bi-cta__actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .bi-btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 46px; padding: .65rem 1.25rem; border-radius: 10px; font-size: .95rem; text-decoration: none; border: 1px solid transparent; transition: background .15s, border-color .15s; }
+  .bi-btn--primary { background: var(--navy); color: #fff; }
+  .bi-btn--primary:hover { background: var(--ink); }
+  .bi-btn--ghost { background: #fff; color: var(--navy); border-color: #d9dce5; }
+  .bi-btn--ghost:hover { border-color: var(--navy); }
 
-  @media (max-width: 1100px) { .bi-grid { grid-template-columns: repeat(3, 1fr); } .bi-cats-overview__grid { grid-template-columns: repeat(3, 1fr); } }
-  @media (max-width: 860px) { .bi-featured__grid { grid-template-columns: 1fr 1fr; } .bi-featured__card--main { grid-column: 1 / -1; } .bi-grid { grid-template-columns: repeat(2, 1fr); } .bi-cats-overview__grid { grid-template-columns: repeat(2, 1fr); } .bi-cta__inner { flex-direction: column; text-align: center; } .bi-cta__actions { justify-content: center; } }
-  @media (max-width: 560px) { .bi-grid { grid-template-columns: 1fr; } .bi-featured__grid { grid-template-columns: 1fr; } .bi-cats-overview__grid { grid-template-columns: 1fr 1fr; } .bi-cat-btn__icon { display: none; } .bi-hero { padding: 2.5rem 0 3rem; } }
-  @media (max-width: 380px) { .bi-cats-overview__grid { grid-template-columns: 1fr; } }
+  @media (max-width: 1024px) { .bi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bi-topics__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .bi-feature--img { grid-template-columns: 1fr; }
+    .bi-feature__body { padding: 1.4rem 1.25rem; }
+    .bi-topics__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; }
+    .bi-search { flex: 1 1 100%; min-width: 0; }
+    .bi-hero__row { gap: 1.25rem; }
+    .bi-breadcrumb ol { margin-bottom: 1.25rem; }
+    .bi-cta__box { padding: 1.4rem 1.25rem; }
+    .bi-cta__actions, .bi-cta__actions .bi-btn { width: 100%; }
+  }
+  @media (max-width: 600px) { .bi-grid { grid-template-columns: 1fr; } .bi-card { min-height: 0; } }
 </style>
