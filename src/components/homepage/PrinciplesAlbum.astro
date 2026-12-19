@@ -73,6 +73,14 @@ const slides = [
 
 <script>
   const album = document.querySelector<HTMLElement>('.album');
+  // Đang xem album (album phủ gần hết màn hình): ẩn thanh đặt lịch dưới đáy, nút đặt lịch nổi và nút tư vấn,
+  // để chúng không che các vạch chỉ vị trí ảnh (19/12/2026).
+  if (album && 'IntersectionObserver' in window) {
+    new IntersectionObserver(
+      (es) => { for (const e of es) document.documentElement.classList.toggle('dang-xem-album', e.isIntersecting && e.intersectionRect.height >= window.innerHeight * 0.6); },
+      { threshold: [0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] },
+    ).observe(album);
+  }
   const stage = album?.querySelector<HTMLElement>('.album__stage');
   const view = album?.querySelector<HTMLElement>('.album__view');
   const track = album?.querySelector<HTMLElement>('.album__track');
@@ -316,7 +324,12 @@ const slides = [
     .album__view:active { cursor: grabbing; }
     .album__track { will-change: transform; transition: transform 0.65s cubic-bezier(0.3, 0.1, 0.1, 1); }
     .album__skip { display: inline-flex; }
+    /* Menu ẩn khi cuộn: ảnh lấp luôn phần menu để lại, không hở dải đen phía trên */
+    :global(html.menu-an) .album__stage { top: 0; height: 100vh; }
   }
+  :global(html.dang-xem-album) :global(.sticky-mobile-bar),
+  :global(html.dang-xem-album) :global(.desk-book),
+  :global(html.dang-xem-album) :global(.zalo-float) { opacity: 0 !important; visibility: hidden; pointer-events: none; transition: opacity 0.2s, visibility 0.2s; }
 
   @media (max-width: 1024px) {
     .film { background: var(--ink); }
