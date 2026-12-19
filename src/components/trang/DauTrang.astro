@@ -2,10 +2,12 @@
 /**
  * Màn đầu của trang menu: dải navy, chữ bên trái, ảnh thật bên phải (điện thoại: ảnh lên trên, tràn viền).
  * Ảnh này là ảnh LCP: tải ngay (eager, fetchpriority high); nhớ truyền preloadImage cho KhungTrang.
+ * anh.mobile: bản ~800px cho màn ≤768px (thẻ <picture>), truyền thêm preloadImageMobile cùng địa chỉ để
+ * trình duyệt tải trước đúng tệp nó sẽ dùng (một tệp cho mỗi màn, không tải hai lần).
  *   tieuDe: chữ H1; muốn tô vàng một cụm thì dùng slot="tieu-de" với <em>cụm</em>.
  *   nut: mặc định "Đặt lịch tham quan miễn phí" + "Xem học phí".
  */
-type Anh = { src: string; alt: string; width: number; height: number; srcset?: string; sizes?: string; chuThich?: string };
+type Anh = { src: string; alt: string; width: number; height: number; srcset?: string; sizes?: string; mobile?: string; chuThich?: string };
 type Nut = { ten: string; href: string; kieu?: 'vang' | 'trang'; lich?: boolean; ma?: string };
 type So = { so: string; chu: string };
 type Props = { nhan?: string; tieuDe?: string; mo?: string; anh?: Anh; nut?: Nut[]; so?: So[]; ma?: string };
@@ -45,7 +47,14 @@ const coTieuDeRieng = Astro.slots.has('tieu-de');
     </div>
     {anh && (
       <figure class="tm-dau__anh">
-        <img src={anh.src} srcset={anh.srcset} sizes={anh.sizes ?? '(max-width: 860px) 100vw, 560px'} alt={anh.alt} width={anh.width} height={anh.height} loading="eager" fetchpriority="high" decoding="async" />
+        {anh.mobile ? (
+          <picture>
+            <source media="(max-width: 768px)" srcset={anh.mobile} />
+            <img src={anh.src} alt={anh.alt} width={anh.width} height={anh.height} loading="eager" fetchpriority="high" decoding="async" />
+          </picture>
+        ) : (
+          <img src={anh.src} srcset={anh.srcset} sizes={anh.sizes ?? '(max-width: 860px) 100vw, 560px'} alt={anh.alt} width={anh.width} height={anh.height} loading="eager" fetchpriority="high" decoding="async" />
+        )}
         {anh.chuThich && <figcaption>{anh.chuThich}</figcaption>}
       </figure>
     )}

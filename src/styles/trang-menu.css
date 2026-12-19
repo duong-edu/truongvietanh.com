@@ -96,6 +96,7 @@
 .tm .tm-dau__so strong { display: block; font-size: clamp(1.35rem, 2.2vw, 1.75rem); font-weight: 600; color: var(--tm-vang); line-height: 1.15; white-space: nowrap; }
 .tm .tm-dau__so span { display: block; font-size: 0.9rem; color: #c9cce4; margin-top: 0.2rem; }
 .tm .tm-dau__anh { position: relative; margin: 0; }
+.tm .tm-dau__anh picture { display: contents; }
 .tm .tm-dau__anh img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; }
 .tm .tm-dau__anh figcaption { position: absolute; left: 1rem; bottom: 1rem; background: rgba(29, 30, 78, 0.82); color: #ffffff; font-size: 0.85rem; padding: 0.4rem 0.75rem; border-radius: 8px; }
 

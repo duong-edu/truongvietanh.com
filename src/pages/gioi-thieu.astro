@@ -34,6 +34,9 @@ const anhDau = {
   width: 1920,
   height: 1376,
 };
+// Màn đầu dùng bản cắt sẵn trên chính web (bản 800px cho điện thoại): tải nhanh hơn, không mở thêm kết nối tới máy chủ ảnh.
+// og:image và JSON-LD vẫn dùng ảnh gốc ở media.truongvietanh.com.
+const anhDauTrang = { ...anhDau, src: '/images/trang/thay-tro-viet-anh-xem-sach-ielts-1200.webp', width: 1200, height: 860, mobile: '/images/trang/thay-tro-viet-anh-xem-sach-ielts-800.webp' };
 const moDau = `Thành lập năm ${schoolFacts.foundedYear}, trường dạy từ mầm non đến lớp 12, có 2\u00a0cơ\u00a0sở chính thức ở Gò Vấp và Bình Tân. Chương trình Bộ GD&ĐT, học liệu Oxford, 30 tiết AI mỗi năm, bảo hành đầu ra IELTS\u00a0${schoolFacts.ielts} có\u00a0điều\u00a0kiện.`;
 
 const giaTri = [
@@ -229,9 +232,10 @@ const structuredData = [
   ogImageWidth={800}
   ogImageHeight={670}
   structuredData={structuredData}
-  preloadImage={anhDau.src}
+  preloadImage={anhDauTrang.src}
+  preloadImageMobile={anhDauTrang.mobile}
 >
-  <DauTrang ma="gt" nhan="Giới thiệu · Từ năm 2011" mo={moDau} anh={anhDau}>
+  <DauTrang ma="gt" nhan="Giới thiệu · Từ năm 2011" mo={moDau} anh={anhDauTrang}>
     <Fragment slot="tieu-de">Trường&nbsp;Việt&nbsp;Anh, <em>liên cấp song&nbsp;ngữ</em> tại&nbsp;TP.HCM</Fragment>
   </DauTrang>
 

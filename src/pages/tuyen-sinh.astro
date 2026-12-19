@@ -28,6 +28,9 @@ const anhDau = {
   width: 1200,
   height: 800,
 };
+// Màn đầu dùng bản cắt sẵn trên chính web (bản 800px cho điện thoại): tải nhanh hơn, không mở thêm kết nối tới máy chủ ảnh.
+// og:image và JSON-LD vẫn dùng ảnh gốc ở media.truongvietanh.com.
+const anhDauTrang = { ...anhDau, src: '/images/trang/ba-me-dap-tay-cung-hoc-sinh-1200.webp', mobile: '/images/trang/ba-me-dap-tay-cung-hoc-sinh-800.webp' };
 
 // Bốn bước giữ đúng nội dung đã công bố; ảnh là ảnh thật của trường, alt tả đúng cảnh trong ảnh.
 const buoc = [
@@ -166,13 +169,14 @@ const structuredData = [
   ogImageWidth={1200}
   ogImageHeight={800}
   structuredData={structuredData}
-  preloadImage={anhDau.src}
+  preloadImage={anhDauTrang.src}
+  preloadImageMobile={anhDauTrang.mobile}
 >
   <DauTrang
     ma="ts"
     nhan="Năm học 2026–2027"
     mo="Trường Việt Anh nhận học sinh cả bốn cấp, từ mầm non đến lớp 12. Gia đình đi qua 4 bước: đăng ký, tham quan, kiểm tra đầu vào, nộp hồ sơ, mất khoảng 5–7 ngày làm việc."
-    anh={anhDau}
+    anh={anhDauTrang}
     nut={[
       { ten: 'Đăng ký tư vấn', href: '#dang-ky', kieu: 'vang', ma: 'ts-dau-dang-ky' },
       { ten: 'Đặt lịch tham quan', href: '/tuyen-sinh/tham-quan-truong/#form-section', kieu: 'trang', lich: true, ma: 'ts-dau-tham-quan' },
