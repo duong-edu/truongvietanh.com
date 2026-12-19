@@ -6,6 +6,8 @@
 (function () {
   var el = document.getElementById('bvInvite');
   if (!el) return;
+  // Trang chủ (19/12/2026): hộp có form, hiện ngay khi khách lướt qua hết phần đầu trang (.wp-hero).
+  var HET_DAU = el.getAttribute('data-trigger') === 'het-dau-trang';
   var KEY = 'va_tour_invite', WEEK = 7 * 864e5, shown = false, armed = false, nen = null;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function dl(o) { try { (window.dataLayer = window.dataLayer || []).push(o); } catch (e) {} }
@@ -22,6 +24,11 @@
   // Gửi form trên trang (form tư vấn bên cạnh bài) → không mời nữa
   document.addEventListener('submit', function (e) {
     if (e.target && e.target.classList && e.target.classList.contains('lead-form')) ls('va_form_submitted', '1');
+  }, true);
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.lead-form [data-action="next-step"]');
+    if (b) setTimeout(function () { var f = b.closest('.lead-form'); if (f && !f.querySelector('.form-input.error')) ls('va_form_submitted', '1'); }, 300);
   }, true);
 
   function cookieOpen() {
@@ -75,6 +82,13 @@
     var img = el.querySelector('img[data-src]');
     if (img) { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); }
     var body = document.querySelector('.bv-body') || document.querySelector('.blog-article__body');
+    if (HET_DAU) {
+      var dau = document.querySelector('.wp-hero') || document.querySelector('main section');
+      var hetDau = function () { if (!dau || dau.getBoundingClientRect().bottom <= 0) { window.removeEventListener('scroll', hetDau); show(); } };
+      window.addEventListener('scroll', hetDau, { passive: true });
+      if (dau && dau.getBoundingClientRect().bottom <= 0) hetDau();
+      return;
+    }
     setTimeout(show, 40000);
     // Trang không phải bài blog (18/12/2026, cả site): hiện khi khách cuộn tới giữa trang.
     function onScroll() {
@@ -86,6 +100,7 @@
     window.addEventListener('scroll', onScroll, { passive: true });
   }
   // Không bao giờ hiện lúc trang mới vẽ: chỉ bắt đầu đếm sau khi trang tải xong + 5 giây.
-  if (document.readyState === 'complete') setTimeout(arm, 5000);
-  else window.addEventListener('load', function () { setTimeout(arm, 5000); });
+  var CHO = HET_DAU ? 800 : 5000;
+  if (document.readyState === 'complete') setTimeout(arm, CHO);
+  else window.addEventListener('load', function () { setTimeout(arm, CHO); });
 })();

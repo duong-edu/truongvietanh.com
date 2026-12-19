@@ -34,6 +34,9 @@
       }
     );
 
+    // Bẫy bot: ô ẩn _hp_web; gửi kèm mọi lần gửi lead (utmData được ghép vào mọi payload). Máy chủ bỏ lead nếu ô có chữ.
+    Object.defineProperty(utmData, 'hp', { enumerable: true, get: function () { var i = form.querySelector('input[name="_hp_web"]'); return i ? i.value : ''; } });
+
     var currentStep = 1;
     var formData = {};
     var conversionSent = false;

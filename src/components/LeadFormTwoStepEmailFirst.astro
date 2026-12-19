@@ -73,6 +73,8 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
   data-phone-first={phoneFirst ? '1' : undefined}
   novalidate
 >
+  <!-- Bẫy bot (19/12/2026): ô ẩn, người thật không thấy nên để trống; bot điền vào thì máy chủ bỏ lead. -->
+  <input type="text" name="_hp_web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
   <!-- Step 1: Email Only -->
   <div class="form-step" data-step="1">
     <div class="form-step-content">
@@ -712,4 +714,4 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
 </style>
 
 <script is:inline set:html={vaUtmFallbackJs} />
-<script src="/js/lead-form-2step.min.js?v=3" is:inline defer></script>
+<script src="/js/lead-form-2step.min.js?v=4" is:inline defer></script>

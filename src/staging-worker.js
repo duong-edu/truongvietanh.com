@@ -953,6 +953,13 @@ async function handleLeadSubmission(request, env) {
     // lead cũ, không tạo lead mới, không gửi GHL.
     if (rawData.step === 'quiz_choice') return handleQuizChoice(rawData, env);
 
+    // Bẫy bot (19/12/2026): form có ô ẩn mà người thật không thấy. Có chữ trong đó là bot: trả 'thành công'
+    // để bot không thử cách khác, nhưng không chuyển lead đi đâu.
+    if (typeof rawData.hp === 'string' && rawData.hp.trim()) {
+      console.warn('[lead] bỏ lead bot (ô bẫy có chữ), nguồn ' + (rawData.source || ''));
+      return jsonResponse({ success: true });
+    }
+
     // Cần ít nhất 1 cách liên hệ. Lead từ quiz chỉ có SĐT (không email) → vẫn nhận.
     if (!rawData.email && !rawData.phone) {
       return jsonResponse({ success: false, error: 'Email or phone is required' }, 400);

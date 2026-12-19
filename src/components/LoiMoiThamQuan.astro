@@ -2,10 +2,42 @@
 // Lời mời đặt lịch tham quan cho MỌI trang (18/12/2026, chủ trường): hiện khi khách cuộn tới giữa trang.
 // Cùng giao diện và cùng tệp JS với lời mời trên bài blog (/js/blog-tour-invite.min.js); tối đa 1 lần/7 ngày,
 // không hiện nếu khách đã gửi form. BaseLayout quyết định trang nào KHÔNG hiện (trang đặt lịch, cảm ơn, bài blog).
+// Trang chủ (19/12/2026): hộp có form ngay bên trong, hiện ngay khi khách lướt qua phần đầu trang.
 import { veLoiMoi } from '../lib/bai-viet/khuon-bai.mjs';
+import LeadFormTwoStepEmailFirst from './LeadFormTwoStepEmailFirst.astro';
+interface Props { coForm?: boolean }
+const { coForm = false } = Astro.props;
+const X = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 ---
-<div class="lm-tq" set:html={veLoiMoi()} />
-<script src="/js/blog-tour-invite.min.js?v=5" is:inline defer></script>
+{coForm ? (
+  <div class="lm-tq">
+    <div class="bv-invite bv-invite--form" id="bvInvite" data-trigger="het-dau-trang" role="dialog" aria-modal="true" aria-labelledby="bvInviteTitle" hidden>
+      <button type="button" class="bv-invite__x" data-invite="close" aria-label="Đóng" set:html={X} />
+      <div class="lmf">
+        <div class="lmf__trai">
+          <img class="lmf__anh" data-src="/images/cap-hoc/tieu-hoc-480.webp" alt="" width="480" height="360" decoding="async" />
+          <div class="lmf__trai-chu">
+            <p class="lmf__nho">Tham quan miễn phí · khoảng 90 phút</p>
+            <ul class="lmf__gom">
+              <li>Xem phòng học, lab khoa học, thư viện, sân thể thao, canteen</li>
+              <li>Gặp giáo viên chủ nhiệm và ban giám hiệu</li>
+              <li>Nhận lộ trình học tập riêng cho con, miễn phí</li>
+            </ul>
+          </div>
+        </div>
+        <div class="lmf__phai">
+          <p class="bv-invite__title" id="bvInviteTitle">Mời ba mẹ đến thăm Trường Việt Anh</p>
+          <p class="lmf__sub">Để lại số điện thoại, chuyên viên gọi lại trong 24 giờ để chọn ngày giờ hợp với ba mẹ.</p>
+          <LeadFormTwoStepEmailFirst formId="loi-moi-trang-chu" title="" description="" funnelCode="tour-truong" schoolLevel="lien-cap" nextText="Đặt lịch tham quan" submitText="Đặt lịch tham quan" successMessage="Cảm ơn Ba/Mẹ! Chuyên viên sẽ gọi lại trong 24 giờ để sắp xếp lịch tham quan." />
+          <button type="button" class="lmf__de-sau" data-invite="later">Để sau</button>
+        </div>
+      </div>
+    </div>
+  </div>
+) : (
+  <div class="lm-tq" set:html={veLoiMoi()} />
+)}
+<script src="/js/blog-tour-invite.min.js?v=6" is:inline defer></script>
 <style is:global>
 .lm-tq{--bv-navy:#26275D;--bv-navy-dam:#1d1e4a;--bv-vang:#F9DD0E}
 .bv-nut-hang{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
@@ -36,5 +68,43 @@ import { veLoiMoi } from '../lib/bai-viet/khuon-bai.mjs';
 .bv-invite__x{position:absolute;z-index:2;top:.6rem;right:.6rem;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(29,30,74,.72);color:#fff;cursor:pointer}
 .bv-invite__x:hover{background:var(--bv-navy)}
 .bv-invite-open .zalo-float,.bv-invite-open .back-to-top{visibility:hidden}
+/* ===== Trang chủ: hộp có form (19/12/2026) ===== */
+.bv-invite--form{width:min(780px,calc(100vw - 2rem));background:var(--bv-navy-dam)}
+.lmf{display:grid;grid-template-columns:1fr 1.05fr}
+.lmf__trai{position:relative;min-height:100%;background:#34356f;overflow:hidden}
+.lmf__anh{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lmf__trai::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,30,74,.05) 25%,rgba(29,30,74,.92) 100%)}
+.lmf__trai-chu{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:1.4rem 1.4rem 1.5rem}
+.lmf__nho{margin:0 0 .7rem;color:var(--bv-vang);font-size:.82rem;font-weight:700;letter-spacing:.02em}
+.lmf__gom{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}
+.lmf__gom li{position:relative;padding-left:1.65rem;color:#fff;font-size:.92rem;line-height:1.45}
+.lmf__gom li::before{content:"";position:absolute;left:0;top:.08rem;width:18px;height:18px;border-radius:50%;background:var(--bv-vang) no-repeat center/12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2326275D' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+.lmf__phai{padding:2.1rem 1.6rem 1.2rem;text-align:left}
+.lmf__phai .bv-invite__title{margin:0 2rem .45rem 0;font-size:1.4rem}
+.lmf__sub{margin:0 0 1.1rem;color:rgba(255,255,255,.82);font-size:.94rem;line-height:1.5}
+.lmf .form-progress,.lmf .form-social-proof,.lmf .form-header{display:none !important}
+.lmf .lead-form{padding:0 !important;margin:0 !important;background:none !important;box-shadow:none !important;border:0 !important;max-width:none !important}
+.lmf .form-step-content{display:flex !important;flex-direction:column !important;gap:.6rem !important}
+.lmf .form-group{margin:0 !important;gap:.2rem !important}
+.lmf .form-error{min-height:0 !important;font-size:.82rem !important;color:#ffb4a8 !important}
+.lmf .form-error:empty{display:none !important}
+.lmf .form-input{width:100% !important;box-sizing:border-box !important;height:50px !important;min-height:0 !important;border-radius:10px !important;font-size:16px !important}
+.lmf .form-btn{width:100%;min-height:52px !important;border-radius:10px !important;font-weight:800 !important;font-size:1.02rem !important;margin-top:.2rem}
+.lmf .form-note,.lmf .form-response{color:rgba(255,255,255,.7) !important;font-size:.82rem !important}
+.lmf__de-sau{display:block;width:100%;margin-top:.35rem;min-height:42px;border:0;background:none;color:rgba(255,255,255,.75);font:inherit;font-size:.93rem;cursor:pointer}
+.lmf:has([data-step="2"]:not([hidden])) .lmf__de-sau,.lmf:has(.form-success:not([hidden])) .lmf__de-sau{display:none}
+.lmf__de-sau:hover{color:#fff;text-decoration:underline}
+.bv-invite--form .bv-invite__x{background:rgba(29,30,74,.55)}
+@media (max-width:640px){
+  .lmf{grid-template-columns:1fr}
+  .lmf__trai{min-height:0;background:none}
+  .lmf__anh,.lmf__trai::after{display:none}
+  .lmf__trai-chu{position:static;padding:1.3rem 1.2rem 0;order:2}
+  .lmf__nho{display:none}
+  .lmf__gom li{font-size:.88rem}
+  .lmf__phai{padding:1.4rem 1.2rem .2rem}
+  .lmf__phai .bv-invite__title{font-size:1.2rem}
+  .lmf__trai{order:2}
+}
 @media (prefers-reduced-motion:reduce){.bv-invite,.bv-invite-nen{transition:none}}
 </style>
