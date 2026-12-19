@@ -346,6 +346,9 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
     z-index: 199;
     opacity: 0;
     visibility: hidden;
+    /* Khi menu thu lên (html.menu-an), header có transform nên ngăn này bám theo header: ngăn menu trượt ngoài mép
+       phải làm trang rộng thêm 300px trên điện thoại. Cắt phần thừa ở đây; lúc mở thì ngăn phủ cả màn nên không mất gì. */
+    overflow: hidden;
     transition: opacity 0.3s ease, visibility 0.3s ease;
   }.mobile-nav-drawer.is-open{
     opacity: 1;
