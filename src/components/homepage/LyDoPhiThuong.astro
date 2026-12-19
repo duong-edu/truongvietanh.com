@@ -1,0 +1,112 @@
+---
+// "Nơi những đứa trẻ bình thường trở nên phi thường": 4 lý do chọn Việt Anh, dạng thẻ ảnh xéo
+// (chủ trường chọn phương án B ngày 19/12/2026). Chữ của 4 lý do giữ nguyên bản anh Dương chốt 03/11/2026;
+// chỉ thêm tiêu đề ngắn cho từng thẻ.
+// Máy tính: rê chuột vào thẻ nào thì thẻ đó giãn rộng và hiện đủ chữ, các thẻ khác co lại.
+// Điện thoại: thẻ xéo lướt ngang, thẻ ở giữa nổi lên, vạch dưới báo đang ở thẻ thứ mấy.
+const muc = [
+  {
+    so: '01', nhan: 'Từ 2011', tieu: 'Không chỉ dạy học',
+    day: 'Thành lập từ 2011 và năm 2026 từ trường chuyên Anh trở thành một trong những trường AI Powered School đầu tiên của Việt Nam. Việt Anh không phải nơi dạy học thuần tuý, đó là nơi cung cấp sự lựa chọn, cơ hội lãnh đạo, sự đồng hành và kèm cặp.',
+    anh: '/images/nguyen-tac/6-khai-giang-1100.webp', pos: '50% 40%',
+  },
+  {
+    so: '02', nhan: 'Đặc trưng', tieu: '“Tiến lên”, không phải “Giỏi nhất”',
+    day: 'Khác với thói quen tập trung vào kiến thức, học sinh được kèm cặp để phát triển toàn diện 4 lĩnh vực: Kiến thức, Kỹ năng lãnh đạo, Phẩm chất, Sức khoẻ. Khẩu hiệu của học sinh Việt Anh không phải là “Giỏi nhất” mà là “Tiến lên”.',
+    anh: '/images/steame/lam-viec-nhom-800.webp', pos: '50% 50%',
+  },
+  {
+    so: '03', nhan: 'Thế mạnh', tieu: 'Tiến bộ 1% mỗi ngày',
+    day: 'Lượng hoá rõ ràng sự tiến bộ của từng học sinh, để phụ huynh và chính các con nhìn thấy được, quản trị được, cải thiện được 1% mỗi ngày.',
+    anh: '/images/steame/ca-lop-khoe-san-pham-800.webp', pos: '50% 45%',
+  },
+  {
+    so: '04', nhan: 'Lý do bạn nên chọn', tieu: 'Nhà lãnh đạo tự thân',
+    day: 'Ở Việt Anh, con không học để trở thành một nhân viên mẫn cán. Con học để trở nên những nhà lãnh đạo tự thân tò mò, có giá trị đạo đức rõ ràng, biết sử dụng AI làm đòn bẩy để nâng cao hiệu suất của bản thân trên mọi ngả đường mình tự chọn.',
+    anh: '/images/nguyen-tac/5-hung-bien-1100.webp', pos: '50% 35%',
+  },
+];
+---
+<section class="ldpt" aria-labelledby="ldpt-h2">
+  <h2 class="ldpt__h2" id="ldpt-h2">Nơi những đứa trẻ <em>bình thường</em> trở nên <em>phi thường</em>, bất kể hoàn cảnh hay điểm số</h2>
+  <div class="ldpt__hang" data-ldpt>
+    {muc.map((m) => (
+      <article class="ldpt__the" tabindex="0">
+        <img src={m.anh} alt="" width="1100" height="733" loading="lazy" decoding="async" style={`object-position:${m.pos}`} />
+        <div class="ldpt__chu">
+          <span class="ldpt__so" aria-hidden="true">{m.so}</span>
+          <span class="ldpt__nhan">{m.nhan}</span>
+          <h3 class="ldpt__tieu">{m.tieu}</h3>
+          <p class="ldpt__day">{m.day}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+  <div class="ldpt__cham" aria-hidden="true">{muc.map((_, i) => <span class={i === 0 ? 'on' : undefined} />)}</div>
+</section>
+
+<script>
+  // Điện thoại: thẻ nằm giữa khung lướt thì nổi lên, vạch dưới báo vị trí.
+  const hang = document.querySelector<HTMLElement>('[data-ldpt]');
+  if (hang && matchMedia('(max-width: 820px)').matches) {
+    const the = [...hang.querySelectorAll<HTMLElement>('.ldpt__the')];
+    const cham = [...document.querySelectorAll<HTMLElement>('.ldpt__cham span')];
+    let cho = 0;
+    const capNhat = () => {
+      cho = 0;
+      const g = hang.getBoundingClientRect().left + hang.clientWidth / 2;
+      let i = 0, d = Infinity;
+      the.forEach((t, k) => { const r = t.getBoundingClientRect(); const dd = Math.abs(r.left + r.width / 2 - g); if (dd < d) { d = dd; i = k; } });
+      the.forEach((t, k) => t.classList.toggle('giua', k === i));
+      cham.forEach((c, k) => c.classList.toggle('on', k === i));
+    };
+    hang.addEventListener('scroll', () => { if (!cho) cho = requestAnimationFrame(capNhat); }, { passive: true });
+    capNhat();
+  }
+</script>
+
+<style>
+  .ldpt { padding: 4.5rem 0 4rem; background: #fff; overflow: hidden; }
+  .ldpt__h2 { max-width: 980px; margin: 0 auto 2.5rem; padding: 0 1.25rem; text-align: center; font-weight: 800; font-size: clamp(1.6rem, 3.4vw, 2.6rem); line-height: 1.18; letter-spacing: -0.01em; color: #26275D; }
+  .ldpt__h2 em { font-style: normal; background: linear-gradient(transparent 62%, #F9DD0E 62%); }
+
+  .ldpt__hang { display: flex; gap: 14px; height: min(72vh, 580px); max-width: 1280px; margin: 0 auto; padding: 0 2.5rem; transform: skewX(-7deg); }
+  .ldpt__the { position: relative; flex: 1; overflow: hidden; border-radius: 18px; background: #26275D; cursor: pointer; transition: flex 0.7s cubic-bezier(0.7, 0, 0.2, 1); outline: none; }
+  .ldpt__the:nth-child(odd) { margin-top: 2.5rem; }
+  .ldpt__the:nth-child(even) { margin-bottom: 2.5rem; }
+  .ldpt__the img { position: absolute; top: 0; left: -60px; width: calc(100% + 120px); max-width: none; height: 100%; object-fit: cover; transform: skewX(7deg); }
+  .ldpt__the::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(22, 23, 61, 0.93)); }
+  .ldpt__hang:hover .ldpt__the, .ldpt__hang:focus-within .ldpt__the { flex: 0.55; }
+  .ldpt__hang .ldpt__the:hover, .ldpt__hang .ldpt__the:focus { flex: 3.4; }
+  .ldpt__the:focus-visible { box-shadow: inset 0 0 0 3px #F9DD0E; }
+  .ldpt__chu { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 1.5rem 1.6rem 1.7rem 2rem; color: #fff; transform: skewX(7deg); }
+  .ldpt__so { display: block; font-size: 2.4rem; font-weight: 800; line-height: 1; color: #F9DD0E; }
+  .ldpt__nhan { display: block; margin: 0.55rem 0 0.2rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: rgba(255, 255, 255, 0.78); }
+  .ldpt__tieu { margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.25; color: #fff; }
+  .ldpt__day { margin: 0.7rem 0 0; max-width: 620px; font-size: 1rem; line-height: 1.6; color: rgba(255, 255, 255, 0.92); max-height: 0; opacity: 0; overflow: hidden; transition: opacity 0.3s, max-height 0.5s; }
+  .ldpt__the:hover .ldpt__day, .ldpt__the:focus .ldpt__day { max-height: 12rem; opacity: 1; transition-delay: 0.3s; }
+  .ldpt__hang:hover .ldpt__the:not(:hover) :is(.ldpt__tieu, .ldpt__nhan),
+  .ldpt__hang:focus-within .ldpt__the:not(:focus) :is(.ldpt__tieu, .ldpt__nhan) { opacity: 0; }
+  .ldpt__cham { display: none; }
+
+  @media (max-width: 820px) {
+    .ldpt { padding: 3rem 0 2.5rem; }
+    .ldpt__h2 { margin-bottom: 0.5rem; }
+    .ldpt__hang { height: auto; max-width: none; transform: none; gap: 14px; padding: 1.5rem 11vw 1.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .ldpt__hang::-webkit-scrollbar { display: none; }
+    .ldpt__the { flex: 0 0 78vw !important; height: 470px; margin: 0 !important; scroll-snap-align: center; transform: skewX(-6deg) scale(0.9); opacity: 0.6; transition: transform 0.45s, opacity 0.45s; }
+    .ldpt__the.giua { transform: skewX(-6deg) scale(1); opacity: 1; }
+    .ldpt__the img { inset: 0 -10%; width: 120%; transform: skewX(6deg); }
+    .ldpt__chu { transform: skewX(6deg); padding: 1.3rem 1.4rem 1.5rem 1.6rem; }
+    .ldpt__the::after { background: linear-gradient(180deg, transparent 18%, rgba(22, 23, 61, 0.55) 42%, rgba(22, 23, 61, 0.95)); }
+    .ldpt__day { max-height: none; opacity: 1; font-size: 0.95rem; }
+    .ldpt__hang:hover .ldpt__the:not(:hover) :is(.ldpt__tieu, .ldpt__nhan),
+    .ldpt__hang:focus-within .ldpt__the:not(:focus) :is(.ldpt__tieu, .ldpt__nhan) { opacity: 1; }
+    .ldpt__cham { display: flex; justify-content: center; gap: 8px; }
+    .ldpt__cham span { width: 22px; height: 3px; border-radius: 2px; background: #d3d4e6; transition: background 0.3s, width 0.3s; }
+    .ldpt__cham span.on { background: #26275D; width: 34px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ldpt__the, .ldpt__day { transition: none; }
+  }
+</style>
