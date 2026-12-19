@@ -310,7 +310,7 @@ export function optimizeDist(distDir, rootDir) {
   for (const file of walk(distDir, (n) => n.endsWith('.html'))) {
     const pathname = '/' + path.relative(distDir, file).replace(/\\/g, '/').replace(/index\.html$/, '');
     // Khuôn bài AEO: worker chèn nội dung và dấu mốc lúc chạy, lúc build chưa biết có class nào
-    if (pathname === '/aeo-blog-shell/') continue;
+    if (pathname === '/aeo-blog-shell/' || pathname === '/aeo-the-shell/') continue;
     const html = fs.readFileSync(file, 'utf8');
     if (!/<\/head>/i.test(html)) continue;
     const out = optimizeHtml(html, { pathname, isPage, jsTokens, firstScreen });

@@ -18,6 +18,10 @@ import {
   handleAeoBlogRequest,
   mergeAeoIntoSitemapResponse,
   injectAeoCardsIntoBlogIndex,
+  injectAeoCardsIntoCategoryPage,
+  handleBlogTagRequest,
+  handleBlogCategoriesApi,
+  chuyenHuongDanhMucCu,
 } from './lib/aeo-webhook.js';
 import { nhoLuotXem, nhanLuaChon, boSungLead } from './lib/khach-cookie.js';
 import { BROKEN_LINKS_2026_12_15, REDIRECTS_MERGED_2026_12_16 } from './lib/broken-blog-redirects.js';
@@ -130,6 +134,27 @@ const worker = {
     // Cổng nhận bài từ AEO (https://aeo.vietanh.org) — trả thẳng, không chuyển hướng
     if (url.pathname === '/api/aeo-webhook') {
       return handleAeoWebhook(request, env, ctx);
+    }
+
+    // Danh sách mã chuyên mục blog cho phần mềm AEO (công khai, chỉ đọc)
+    if (url.pathname === '/api/blog-categories') {
+      return handleBlogCategoriesApi(request);
+    }
+
+    // 19/12/2026: gộp 17 chuyên mục blog còn 11 — URL chuyên mục cũ 301 sang chuyên mục mới
+    {
+      const danhMucMoi = chuyenHuongDanhMucCu(url.pathname);
+      if (danhMucMoi) return Response.redirect(danhMucMoi, 301);
+    }
+
+    // Trang thẻ /blog/the/<mã>/: worker dựng từ bài AEO + bài tĩnh cùng thẻ
+    if ((request.method === 'GET' || request.method === 'HEAD') && url.pathname.startsWith('/blog/the/')) {
+      const theResp = await handleBlogTagRequest(request, env, url);
+      if (theResp) {
+        return theResp.status === 200 && request.method === 'GET'
+          ? nhoLuotXem(injectTelemetryScript(theResp, request), request, url)
+          : theResp;
+      }
     }
 
     // Bài blog từ AEO (R2-native): trả 200 chuẩn SEO nếu published, 404 nếu draft, 410 nếu đã gỡ
@@ -600,6 +625,10 @@ const worker = {
       let htmlResp = new Response(response.body, { status: response.status, headers: newHeaders });
       if (request.method === 'GET' && (url.pathname === '/blog' || url.pathname === '/blog/')) {
         htmlResp = await injectAeoCardsIntoBlogIndex(htmlResp, env);
+      }
+      const trangDanhMuc = request.method === 'GET' ? /^\/blog\/danh-muc\/([a-z0-9-]+)\/?$/.exec(url.pathname) : null;
+      if (trangDanhMuc) {
+        htmlResp = await injectAeoCardsIntoCategoryPage(htmlResp, env, trangDanhMuc[1]);
       }
       return nhoLuotXem(injectTelemetryScript(htmlResp, request), request, url);
     }

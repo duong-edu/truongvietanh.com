@@ -3,9 +3,10 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import HeaderBase from '../../../components/HeaderBase.astro';
 import FooterBase from '../../../components/FooterBase.astro';
 import '../../../styles/blog-rebrand.css';
+import '../../../styles/blog-danh-muc.css';
 import { readItems } from '@directus/sdk';
 import { createCmsClient } from '../../../lib/directus';
-import { CATEGORIES, detectCategory, getCategoryBySlug } from '../../../lib/blog-categories';
+import { CATEGORIES, resolveCategory } from '../../../lib/blog-categories';
 import { applyBlogIntent, isMergedPost } from '../../../lib/blog-intent';
 
 type Post = {
@@ -56,7 +57,7 @@ export async function getStaticPaths() {
 
   const postsWithCat = allPosts.map(p => ({
     ...p,
-    _category: p.category || detectCategory(p.title, p.excerpt ?? undefined),
+    _category: resolveCategory(p),
   }));
 
   // One path per category (skip 'tat-ca')
@@ -135,14 +136,15 @@ const relatedCats = CATEGORIES.slice(1).filter(c => c.slug !== category.slug).sl
     <!-- POSTS GRID -->
     <section class="ca-posts">
       <div class="ca-container">
-        {posts.length === 0 ? (
-          <div class="ca-empty">
+        {/* Worker chèn thêm thẻ bài AEO cùng chuyên mục vào đầu #caGrid (injectAeoCardsIntoCategoryPage) và ẩn #caEmpty. */}
+        {posts.length === 0 && (
+          <div class="ca-empty" id="caEmpty">
             <div class="ca-empty__icon">📭</div>
             <h2>Chưa có bài viết nào</h2>
             <p>Nội dung đang được biên tập. Vui lòng quay lại sau.</p>
             <a href="/blog" class="ca-btn">← Xem tất cả bài viết</a>
           </div>
-        ) : (
+        )}
           <div class="ca-grid" id="caGrid">
             {posts.map(p => (
               <a href={`/blog/${p.slug}`} class="ca-card">
@@ -155,7 +157,6 @@ const relatedCats = CATEGORIES.slice(1).filter(c => c.slug !== category.slug).sl
               </a>
             ))}
           </div>
-        )}
         <div class="ca-loadmore" id="caLoadMore" style="display:none">
           <button class="ca-loadmore__btn" id="caLoadMoreBtn">Xem thêm bài viết</button>
         </div>
@@ -219,59 +220,3 @@ const relatedCats = CATEGORIES.slice(1).filter(c => c.slug !== category.slug).sl
   render();
 })();
 </script>
-
-<style is:inline>
-  .ca-page { --navy: #26275D; --navy-dk: #18193a; --gold: #f9dd0e; --sub: #5a5a7a; --border: #E5E7EB; --bg: #F8F9FC; --white: #fff; --radius: 12px; }
-  .ca-container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
-
-  .ca-hero { background: linear-gradient(135deg, var(--navy-dk), var(--navy)); color: #fff; padding: 3.5rem 0 4rem; text-align: center; }
-  .ca-breadcrumb { display: flex; justify-content: center; gap: .4rem; font-size: .83rem; color: rgba(255,255,255,.6); margin-bottom: 1.5rem; flex-wrap: wrap; }
-  .ca-breadcrumb a { color: var(--gold); text-decoration: none; }
-  .ca-hero__icon { font-size: 3rem; margin-bottom: .75rem; display: block; }
-  .ca-hero__title { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; color: #fff; margin: 0 0 .75rem; }
-  .ca-hero__desc { font-size: 1.05rem; color: rgba(255,255,255,.8); max-width: 560px; margin: 0 auto 1.25rem; line-height: 1.7; }
-  .ca-hero__count { font-size: .9rem; background: rgba(255,255,255,.12); padding: .35rem 1rem; border-radius: 50px; color: rgba(255,255,255,.85); display: inline-block; }
-
-  .ca-posts { padding: 3rem 0 4rem; background: var(--bg); }
-  .ca-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
-  .ca-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; transition: transform .2s, box-shadow .2s; position: relative; }
-  .ca-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(38,39,93,.09); }
-  .ca-card:hover::after { transform: scaleX(1); }
-  .ca-card__title { font-size: .95rem; font-weight: 700; color: var(--navy); line-height: 1.4; margin: 0 0 .5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
-  .ca-card__excerpt { font-size: .83rem; color: var(--sub); line-height: 1.55; margin: 0 0 .75rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .ca-card__footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
-  .ca-card__date { font-size: .75rem; color:#64748b; }
-  .ca-card__read { font-size: .78rem; color: var(--navy); font-weight: 700; }
-
-  .ca-empty { text-align: center; padding: 4rem 1rem; background: var(--white); border-radius: var(--radius); border: 2px dashed var(--border); }
-  .ca-empty__icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
-  .ca-empty h2 { font-size: 1.25rem; color: var(--navy); margin: 0 0 .5rem; }
-  .ca-empty p { color: var(--sub); margin: 0 0 1.5rem; }
-
-  .ca-loadmore { text-align: center; margin-top: 2rem; }
-  .ca-loadmore__btn { padding: .75rem 2.5rem; border: 2px solid var(--navy); border-radius: 8px; background: none; color: var(--navy); font-weight: 700; font-size: .95rem; cursor: pointer; transition: background .15s, color .15s; }
-  .ca-loadmore__btn:hover { background: var(--navy); color: #fff; }
-
-  .ca-related { padding: 3rem 0; background: var(--white); }
-  .ca-related__title { font-size: 1.4rem; font-weight: 800; color: var(--navy); margin: 0 0 1.5rem; }
-  .ca-related__grid { display: flex; flex-wrap: wrap; gap: .75rem; }
-  .ca-related__card { display: flex; align-items: center; gap: .5rem; padding: .65rem 1.25rem; background: var(--bg); border: 1px solid var(--border); border-radius: 50px; text-decoration: none; color: var(--navy); font-weight: 600; font-size: .9rem; transition: background .15s, border-color .15s; }
-  .ca-related__card:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
-  .ca-related__card--all { background: var(--navy); color: #fff; border-color: var(--navy); }
-  .ca-related__card--all:hover { background: #2a2a8e; }
-
-  .ca-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .75rem 1.75rem; border-radius: 8px; font-weight: 700; font-size: .95rem; text-decoration: none; background: var(--navy); color: #fff; transition: transform .15s; }
-  .ca-btn:hover { transform: translateY(-2px); }
-  .ca-btn--gold { background: linear-gradient(135deg, var(--gold), #f9dd0e); color: var(--navy-dk); }
-  .ca-btn--outline { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); }
-
-  .ca-cta { background: linear-gradient(135deg, var(--navy-dk), var(--navy)); padding: 3.5rem 0; }
-  .ca-cta__inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
-  .ca-cta__text h2 { font-size: 1.5rem; font-weight: 800; color: #fff; margin: 0 0 .5rem; }
-  .ca-cta__text p { color: rgba(255,255,255,.8); font-size: 1rem; margin: 0; }
-  .ca-cta__actions { display: flex; gap: .75rem; flex-wrap: wrap; }
-
-  @media (max-width: 1100px) { .ca-grid { grid-template-columns: repeat(3, 1fr); } }
-  @media (max-width: 860px) { .ca-grid { grid-template-columns: repeat(2, 1fr); } .ca-cta__inner { flex-direction: column; text-align: center; } .ca-cta__actions { justify-content: center; } }
-  @media (max-width: 480px) { .ca-grid { grid-template-columns: 1fr; } }
-</style>

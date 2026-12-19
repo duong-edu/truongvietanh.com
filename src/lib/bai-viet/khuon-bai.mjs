@@ -9,6 +9,10 @@
  */
 import { escapeHtml, chuCuaHtml, polishBlogBody, xuLyThanBai, veCauHoiDap } from './xu-ly-than-bai.mjs';
 import { veBreadcrumb, nutBreadcrumbList } from '../va-bc.mjs';
+import { maThe } from './danh-muc.mjs';
+
+/** Robots của trang bài đang index: cho phép Google hiện ảnh xem trước cỡ lớn (Discover, ảnh trong kết quả). */
+export const ROBOTS_BAI = 'index, follow, max-image-preview:large';
 
 export const ORIGIN = 'https://truongvietanh.com';
 
@@ -102,16 +106,17 @@ const tachTu = (t) => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}\s.]/gu
 const capTu = (ws) => ws.slice(1).map((w, i) => `${ws[i]} ${w}`);
 
 /**
- * Chọn bài liên quan: bài tác giả tự gắn trong thân bài trước, rồi bài trùng nhiều cụm từ trong tên
- * + cùng chuyên mục, cuối cùng bài mới. Dùng chung cho bài tĩnh và bài AEO.
- * @param {{ slug: string, title: string, category?: string, curatedSlugs?: string[] }} bai
- * @param {{ slug: string, title: string, category?: string, published_at?: string }[]} ungVien
+ * Chọn bài liên quan: bài tác giả tự gắn trong thân bài trước, rồi bài cùng thẻ, cùng chuyên mục,
+ * trùng nhiều cụm từ trong tên, cuối cùng bài mới. Dùng chung cho bài tĩnh và bài AEO.
+ * @param {{ slug: string, title: string, category?: string, tags?: string[], curatedSlugs?: string[] }} bai
+ * @param {{ slug: string, title: string, category?: string, tags?: string[], published_at?: string }[]} ungVien
  */
 export function chonBaiLienQuan(bai, ungVien, soLuong = 8) {
   const khac = (ungVien || []).filter((p) => p && p.slug && p.title && p.slug !== bai.slug && !p.noindex);
   const curated = (bai.curatedSlugs || []).map((s) => khac.find((p) => p.slug === s)).filter(Boolean);
   const tu = new Set(tachTu(bai.title));
   const cap = new Set(capTu(tachTu(bai.title)));
+  const the = new Set((bai.tags || []).map(maThe).filter(Boolean));
   const conLai = khac
     .filter((p) => !curated.includes(p))
     .map((p) => {
@@ -119,7 +124,9 @@ export function chonBaiLienQuan(bai, ungVien, soLuong = 8) {
       const chung = ws.filter((w) => tu.has(w)).length;
       const chungCap = capTu(ws).filter((b) => cap.has(b)).length;
       const cungMuc = bai.category && p.category === bai.category ? 1 : 0;
-      return { p, diem: chung + chungCap * 2 + cungMuc * 2, ngay: String(p.published_at || '') };
+      const chungThe = the.size ? (p.tags || []).filter((t) => the.has(maThe(t))).length : 0;
+      // Cùng thẻ nặng nhất, rồi cùng chuyên mục, rồi trùng chữ trong tên.
+      return { p, diem: chungThe * 6 + cungMuc * 3 + chung + chungCap * 2, ngay: String(p.published_at || '') };
     })
     .sort((a, b) => b.diem - a.diem || (a.ngay < b.ngay ? 1 : a.ngay > b.ngay ? -1 : 0));
   return [...curated, ...conLai.map((x) => x.p)].slice(0, soLuong);
@@ -164,6 +171,13 @@ function veNguon(sources) {
 function veChiaSe(url) {
   const u = encodeURIComponent(url);
   return `<div class="bv-chia-se" aria-label="Chia sẻ bài viết"><a class="bv-chia-se__nut" href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener" aria-label="Chia sẻ lên Facebook">${SVG_FB}</a><a class="bv-chia-se__nut" href="https://zalo.me/share?url=${u}" target="_blank" rel="noopener" aria-label="Chia sẻ qua Zalo">${SVG_ZALO}</a><button type="button" class="bv-chia-se__nut" data-copy-link aria-label="Sao chép đường dẫn">${SVG_LINK}</button></div>`;
+}
+
+/** Thẻ của bài: link tới trang thẻ /blog/the/<mã>/. */
+export function veThe(tags) {
+  const ds = (tags || []).map((t) => ({ ten: String(t), ma: maThe(t) })).filter((t) => t.ma);
+  if (!ds.length) return '';
+  return `<nav class="bv-tags" aria-label="Thẻ bài viết"><span class="bv-tags__nhan">Thẻ:</span>${ds.map((t) => `<a class="bv-tags__the" href="/blog/the/${t.ma}/" rel="tag">${escapeHtml(t.ten)}</a>`).join('')}</nav>`;
 }
 
 function veTacGia() {
@@ -240,7 +254,7 @@ export function ghepSchema(aeo, cuaKhuon) {
  *   ngayDang?: string|null, ngayCapNhat?: string|null,
  *   anh?: { url: string, width?: number, height?: number, srcset?: string, sizes?: string, alt?: string, chuThich?: string }|null,
  *   anhChiaSe?: { url: string, width?: number, height?: number }|null,
- *   seoTitle?: string, seoDesc?: string, tuKhoa?: string[],
+ *   seoTitle?: string, seoDesc?: string, tuKhoa?: string[], the?: string[],
  *   aeoSchemas?: object[],
  *   ungVien?: object[], lienQuan?: object[],
  *   yDinh?: { lead: string, href: string, label: string }[],
@@ -252,12 +266,14 @@ export function dungBaiViet(p) {
   const url = `${ORIGIN}/blog/${slug}/`;
   const cat = p.danhMuc || { slug: 'tin-tuc', label: 'Tin tức' };
   const content = String(p.content || '');
+  const tags = Array.isArray(p.the) ? p.the : [];
 
   const lienQuan = p.lienQuan || chonBaiLienQuan(
     {
       slug,
       title,
       category: cat.slug,
+      tags,
       curatedSlugs: polishBlogBody(content).relatedLinks
         .map((l) => (/^(?:https?:\/\/(?:www\.)?truongvietanh\.com)?\/blog\/([^/?#]+)\/?$/i.exec(l.href) || [])[1])
         .filter(Boolean),
@@ -316,6 +332,7 @@ export function dungBaiViet(p) {
     yDinh,
     `<div class="bv-body" id="blogArticleBody">${body}</div>`,
     veNguon(than.sources),
+    veThe(tags),
     veChiaSe(url),
     veTacGia(),
     hienFaqChung ? veHoiDapChung() : '',
@@ -334,6 +351,7 @@ export function dungBaiViet(p) {
   ];
 
   // ── Ảnh chia sẻ + schema
+  const tuKhoa = p.tuKhoa && p.tuKhoa.length ? p.tuKhoa : tags;
   const anhCS = p.anhChiaSe || (p.anh ? { url: p.anh.url, width: p.anh.width, height: p.anh.height } : ANH_MAC_DINH);
   const ngayDangIso = isoDay(p.ngayDang || p.ngayCapNhat);
   const ngaySuaIso = isoDay(p.ngayCapNhat || p.ngayDang);
@@ -369,7 +387,7 @@ export function dungBaiViet(p) {
     inLanguage: 'vi-VN',
     articleSection: cat.label,
     wordCount: than.wordCount,
-    ...(p.tuKhoa && p.tuKhoa.length ? { keywords: p.tuKhoa.join(', ') } : {}),
+    ...(tuKhoa.length ? { keywords: tuKhoa.join(', ') } : {}),
     speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.bv-title', '.bv-tra-loi'] },
   };
   // FAQPage chỉ cho hỏi đáp riêng của bài. Khối hỏi đáp chung của trường lặp trên nhiều bài nên không đánh dấu.
@@ -404,6 +422,7 @@ export function dungBaiViet(p) {
     tocHtml: veMucLuc(than.toc, 'ben'),
     relatedHtml: veLienQuan(the),
     faqHienThi: hoiDap.length,
+    tags,
     than,
   };
 }
@@ -450,7 +469,7 @@ export function dienKhuon(shellHtml, bai, h1 = '') {
   html = thayHet(html, CHO.canonical, thuocTinh(s.canonical));
   html = thayHet(html, CHO.ogImage, thuocTinh(s.ogImage));
   html = thayHet(html, CHO.h1, escapeHtml(h1));
-  html = html.replace(/<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i, '<meta name="robots" content="index, follow" />');
+  html = html.replace(/<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i, `<meta name="robots" content="${ROBOTS_BAI}" />`);
   html = thayHet(html, CHO.schemas, '');
   const tags = theSchema(bai.schemas);
   const i = html.indexOf('</head>');

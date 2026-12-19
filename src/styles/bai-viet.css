@@ -189,6 +189,11 @@
 .bv-page .bv-nguon__ds a:hover{text-decoration:underline}
 .bv-nguon__mien{margin-left:.5rem;font-size:.85em;color:#9aa0b0}
 
+.bv-tags{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:2rem 0 0}
+.bv-tags__nhan{font-size:.875rem;font-weight:700;color:var(--bv-chu-phu)}
+.bv-page .bv-tags__the{display:inline-flex;align-items:center;min-height:32px;padding:.25rem .75rem;border:1px solid #dfe3ee;border-radius:999px;background:#fff;color:var(--bv-link);font-size:.875rem;font-weight:500;text-decoration:none;transition:border-color .15s,background .15s}
+.bv-page .bv-tags__the:hover{border-color:var(--bv-link);background:var(--bv-navy-nhat)}
+
 .bv-chia-se{display:flex;gap:.5rem;margin:2rem 0 0}
 .bv-chia-se__nut{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #dfe3ee;border-radius:50%;background:#fff;color:var(--bv-chu-phu);cursor:pointer;text-decoration:none;transition:border-color .15s,color .15s}
 .bv-chia-se__nut:hover{border-color:var(--bv-navy);color:var(--bv-navy)}

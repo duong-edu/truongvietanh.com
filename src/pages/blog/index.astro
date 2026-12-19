@@ -5,7 +5,7 @@ import FooterBase from '../../components/FooterBase.astro';
 import '../../styles/blog-rebrand.css';
 import { readItems } from '@directus/sdk';
 import { createCmsClient, getDirectusUrl } from '../../lib/directus';
-import { CATEGORIES, detectCategory, getCategoryBySlug } from '../../lib/blog-categories';
+import { CATEGORIES, getCategoryBySlug, resolveCategory } from '../../lib/blog-categories';
 import { applyBlogIntent, isMergedPost } from '../../lib/blog-intent';
 import { ngayVN } from '../../lib/bai-viet/khuon-bai.mjs';
 
@@ -59,7 +59,7 @@ try {
 // ─── Attach category ──────────────────────────────────────────────────────────
 const postsWithCategory = allPosts.map(p => ({
   ...p,
-  _category: p.category || detectCategory(p.title, p.excerpt ?? undefined),
+  _category: resolveCategory(p),
 }));
 
 const featuredPost = postsWithCategory[0];

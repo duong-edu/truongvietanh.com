@@ -5,7 +5,10 @@ import {
   detectBlogCategory,
   handleAeoBlogRequest,
   handleAeoWebhook,
+  handleBlogCategoriesApi,
+  handleBlogTagRequest,
   injectAeoCardsIntoBlogIndex,
+  injectAeoCardsIntoCategoryPage,
   mergeAeoIntoSitemapResponse,
   mirrorAeoImage,
   mirrorHtmlImages,
@@ -282,7 +285,8 @@ describe('handleAeoWebhook — full lifecycle', () => {
     expect(await rDraft.json()).toEqual({ url: 'https://truongvietanh.com/blog/bai-thu-aeo-2026' });
     expect(posts).toHaveLength(2);
     expect(posts[1].status).toBe('draft');
-    expect(posts[1].category).toBe('tuyen-sinh');
+    // Tên bài không gợi chuyên mục → đoán theo tóm tắt "tuyển sinh lớp 6" → THCS (cấp học xét trước tuyển sinh chung)
+    expect(posts[1].category).toBe('thcs');
     expect(posts[1].featured_image).toMatch(/^https:\/\/truongvietanh\.com\/media\/aeo\//);
     expect(getDispatchCount()).toBe(0);
 
@@ -323,9 +327,11 @@ describe('handleAeoWebhook — full lifecycle', () => {
     expect(fetchQueued).toHaveBeenCalledTimes(1);
   });
 
-  it('đoán chuyên mục đúng khi AEO không gửi category', () => {
+  it('đoán chuyên mục đúng khi AEO không gửi category (bộ 11 chuyên mục)', () => {
     expect(detectBlogCategory('Lộ trình luyện thi IELTS 6.0 cho học sinh THPT')).toBe('tieng-anh');
-    expect(detectBlogCategory('Chính sách học bổng năm học 2026')).toBe('hoc-bong');
+    expect(detectBlogCategory('Top 11 trường nội trú TPHCM 2026')).toBe('noi-tru');
+    expect(detectBlogCategory('Không rõ chủ đề', 'Ôn thi vào lớp 10 môn Toán')).toBe('thpt');
+    expect(detectBlogCategory('Một tiêu đề trống trơn')).toBe('tin-tuc');
   });
 });
 
@@ -426,12 +432,12 @@ describe('handleAeoWebhook — chế độ R2-native (Phương án B, không c�
     const html = await pubPage.text();
     expect(html).toContain('<title>Meta Title Chính Xác Của AEO</title>');
     expect(html).toContain('content="Meta Description Chính Xác Của AEO Không Bị Viết Lại."');
-    expect(html).toContain('<meta name="robots" content="index, follow" />');
+    expect(html).toContain('<meta name="robots" content="index, follow, max-image-preview:large" />');
     expect(html).toContain('<h1 class="bv-title">H1 Chuẩn Từ AEO</h1>');
     expect(html).not.toContain('__AEO_');
     expect(html).toContain('<nav class="va-bc" aria-label="Breadcrumb">');
     expect(html).toContain('<link rel="canonical" href="https://truongvietanh.com/blog/bai-test-r2-aeo/">');
-    expect(html).toContain('<meta property="article:section" content="Tuyển sinh">');
+    expect(html).toContain('<meta property="article:section" content="Tuyển sinh &amp; chọn trường">');
     expect(html).toContain('https://truongvietanh.com/media/aeo/');
     expect(html).toContain('width="1200"');
     expect(html).toContain('height="630"');
@@ -453,7 +459,7 @@ describe('handleAeoWebhook — chế độ R2-native (Phương án B, không c�
     // Kiểm /blog/ chèn thẻ bài AEO mới
     const blogHtml = await (await injectAeoCardsIntoBlogIndex(new Response('<div class="bi-grid" id="biGrid"></div>', { status: 200 }), env)).text();
     expect(blogHtml).toContain('href="/blog/bai-test-r2-aeo/"');
-    expect(blogHtml).toContain('<span class="bi-card__cat">Tuyển sinh</span>');
+    expect(blogHtml).toContain('<span class="bi-card__cat">Tuyển sinh &amp; chọn trường</span>');
 
     // Kiểm article.list trả cả bài AEO (id='r2-101') và bài cũ tĩnh (id=null), không trùng
     const listResp = await handleAeoWebhook(await signedRequest({ event: 'article.list' }, secret, now), env, null, { fetchImpl, nowSec: now });
@@ -474,6 +480,96 @@ describe('handleAeoWebhook — chế độ R2-native (Phương án B, không c�
       env,
     )).text();
     expect(afterDelSm).not.toContain('bai-test-r2-aeo');
+  });
+
+  it('nhận category/tags/featured_image_alt từ AEO; trang thẻ gom cả bài tĩnh, dưới 3 bài thì noindex; sitemap chỉ thẻ đủ bài', async () => {
+    const { env, fetchImpl } = createR2Env([
+      { slug: 'tinh-1', title: 'Học phí nội trú 1', published_at: '2026-10-01', category: 'noi-tru', tags: ['Học phí', 'Nội trú'] },
+      { slug: 'tinh-2', title: 'Học phí nội trú 2', published_at: '2026-10-02', category: 'hoc-thuat', tags: ['Học phí'] },
+      { slug: 'tinh-an', title: 'Bài ẩn', published_at: '2026-10-03', tags: ['Học phí'], noindex: true },
+    ]);
+    const payload = {
+      event: 'article.published',
+      id: 'r2-the-1',
+      slug: 'bai-co-the',
+      title: 'Một tiêu đề bất kỳ',
+      excerpt: 'Tóm tắt.',
+      html: '<p>Nội dung</p>',
+      header_image_url: 'https://aeo.vietanh.org/api/media/cover-the.png',
+      featured_image_alt: '  Học sinh <b>nội trú</b> ăn tối  ',
+      category: 'noi-tru',
+      tags: ['Học phí', 'học phí', 'Nội trú', '<i>IELTS</i>', 'x'.repeat(41), 'A', 'B', 'C', 'D'],
+      status: 'published',
+      published_at: '2026-12-01T00:00:00Z',
+    };
+    expect((await handleAeoWebhook(await signedRequest(payload, secret, now), env, null, { fetchImpl, nowSec: now })).status).toBe(200);
+    const rec = JSON.parse(env.MEDIA_BUCKET.store.get('aeo/articles/by-id/r2-the-1.json').body);
+    expect(rec.category).toBe('noi-tru');
+    expect(rec.category_source).toBe('aeo');
+    expect(rec.tags).toEqual(['Học phí', 'Nội trú', 'IELTS', 'A', 'B', 'C']);
+    expect(rec.featured_image_alt).toBe('Học sinh nội trú ăn tối');
+    const idx = JSON.parse(env.MEDIA_BUCKET.store.get('aeo/articles/index.json').body);
+    expect(idx[0].tags).toEqual(rec.tags);
+
+    // Cập nhật không gửi category/tags/alt → giữ nguyên; category lạ → bỏ qua
+    const up = { ...payload, event: 'article.updated', category: 'khong-co' };
+    delete up.tags;
+    delete up.featured_image_alt;
+    expect((await handleAeoWebhook(await signedRequest(up, secret, now), env, null, { fetchImpl, nowSec: now })).status).toBe(200);
+    const rec2 = JSON.parse(env.MEDIA_BUCKET.store.get('aeo/articles/by-id/r2-the-1.json').body);
+    expect(rec2.category).toBe('noi-tru');
+    expect(rec2.tags).toEqual(rec.tags);
+    expect(rec2.featured_image_alt).toBe('Học sinh nội trú ăn tối');
+
+    // Trang bài: alt ảnh đại diện, link thẻ, chuyên mục Nội trú
+    const u = new URL('https://truongvietanh.com/blog/bai-co-the/');
+    const html = await (await handleAeoBlogRequest(new Request(u), env, u)).text();
+    expect(html).toContain('alt="Học sinh nội trú ăn tối"');
+    expect(html).toContain('<a class="bv-tags__the" href="/blog/the/hoc-phi/" rel="tag">Học phí</a>');
+    expect(html).toContain('<a class="bv-cat" href="/blog/danh-muc/noi-tru/">Nội trú</a>');
+
+    // Trang thẻ: "Học phí" có 3 bài (1 AEO + 2 tĩnh, bỏ bài noindex) → index; "IELTS" có 1 bài → noindex
+    const tu = new URL('https://truongvietanh.com/blog/the/hoc-phi/');
+    const tagResp = await handleBlogTagRequest(new Request(tu), env, tu);
+    expect(tagResp.status).toBe(200);
+    const tagHtml = await tagResp.text();
+    expect(tagHtml).toContain('<meta name="robots" content="index, follow">');
+    expect(tagHtml).toContain('<link rel="canonical" href="https://truongvietanh.com/blog/the/hoc-phi/">');
+    expect(tagHtml).toContain('href="/blog/bai-co-the/"');
+    expect(tagHtml).toContain('href="/blog/tinh-2/"');
+    expect(tagHtml).not.toContain('tinh-an');
+    const iu = new URL('https://truongvietanh.com/blog/the/ielts/');
+    expect(await (await handleBlogTagRequest(new Request(iu), env, iu)).text()).toContain('<meta name="robots" content="noindex, follow">');
+    const khongCo = new URL('https://truongvietanh.com/blog/the/khong-co-the-nay/');
+    expect(await handleBlogTagRequest(new Request(khongCo), env, khongCo)).toBeNull();
+    const thieuGach = new URL('https://truongvietanh.com/blog/the/hoc-phi');
+    expect((await handleBlogTagRequest(new Request(thieuGach), env, thieuGach)).status).toBe(301);
+
+    const sm = await (await mergeAeoIntoSitemapResponse(new Response('<?xml version="1.0"?><urlset></urlset>', { status: 200 }), env)).text();
+    expect(sm).toContain('<loc>https://truongvietanh.com/blog/the/hoc-phi/</loc>');
+    expect(sm).not.toContain('/blog/the/ielts/');
+    expect(sm).not.toContain('/blog/the/noi-tru/');
+
+    // Trang chuyên mục tĩnh nhận thẻ bài AEO cùng chuyên mục
+    const catHtml = await (await injectAeoCardsIntoCategoryPage(
+      new Response('<span class="ca-hero__count">0 bài viết</span><div class="ca-empty" id="caEmpty"></div><div class="ca-grid" id="caGrid"></div>', { status: 200 }),
+      env,
+      'noi-tru',
+    )).text();
+    expect(catHtml).toContain('href="/blog/bai-co-the/"');
+    expect(catHtml).toContain('id="caEmpty" hidden');
+    expect(catHtml).toContain('1 bài viết');
+  });
+
+  it('GET /api/blog-categories trả danh sách mã chuyên mục, cache công khai', async () => {
+    const res = handleBlogCategoriesApi(new Request('https://truongvietanh.com/api/blog-categories'));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toContain('max-age=3600');
+    const data = await res.json();
+    expect(data.categories).toHaveLength(11);
+    expect(data.categories[0]).toMatchObject({ slug: 'tuyen-sinh', url: 'https://truongvietanh.com/blog/danh-muc/tuyen-sinh/' });
+    expect(data.legacy_map['hoc-thuat']).toBe('giao-duc');
+    expect(handleBlogCategoriesApi(new Request('https://truongvietanh.com/api/blog-categories', { method: 'POST' })).status).toBe(405);
   });
 
   it('article.list giải mã thực thể HTML trong title (#29)', async () => {

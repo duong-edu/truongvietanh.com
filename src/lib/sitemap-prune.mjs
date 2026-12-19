@@ -429,6 +429,10 @@ export function writeStaticBlogManifest(distDir) {
       const og = html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i)?.[1] || '';
       const image = og && !/extra-giao-vien-va-hoc-sinh-2\.webp/i.test(og) ? og.replace(/&amp;/g, '&') : null;
       const noindex = /<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html);
+      // Thẻ bài (khuôn ghi <a class="bv-tags__the" rel="tag">) → trang thẻ /blog/the/<mã>/ của worker gom cả bài tĩnh.
+      const tags = [...html.matchAll(/<a class="bv-tags__the"[^>]*>([^<]*)<\/a>/g)]
+        .map((m) => m[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim())
+        .filter(Boolean);
       items.push({
         slug: entry.name,
         title,
@@ -436,6 +440,7 @@ export function writeStaticBlogManifest(distDir) {
         ...(category ? { category } : {}),
         ...(image ? { image } : {}),
         ...(noindex ? { noindex: true } : {}),
+        ...(tags.length ? { tags } : {}),
       });
     }
   }

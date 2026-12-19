@@ -10,11 +10,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import KhuonBaiViet from '../../components/bai-viet/KhuonBaiViet.astro';
 import { readItems } from '@directus/sdk';
 import { createCmsClient, getDirectusUrl } from '../../lib/directus';
-import { detectCategory, getCategoryBySlug } from '../../lib/blog-categories';
+import { getCategoryBySlug, resolveCategory } from '../../lib/blog-categories';
+import { theCuaBai } from '../../lib/bai-viet/danh-muc.mjs';
 import noindexSlugs from '../../data/blog-noindex-slugs.json';
 import blogRedirects from '../../data/blog-redirects.json';
 import { applyBlogIntent, BLOG_INTENT, isMergedPost } from '../../lib/blog-intent';
-import { dungBaiViet, ANH_MAC_DINH } from '../../lib/bai-viet/khuon-bai.mjs';
+import { dungBaiViet, ANH_MAC_DINH, ROBOTS_BAI } from '../../lib/bai-viet/khuon-bai.mjs';
 
 // Bài văn mẫu (ruột placeholder từ đợt migrate cũ) — noindex chờ viết lại.
 // Danh sách sinh bởi audit chữ ký nội dung; xoá slug khỏi file JSON để mở index lại.
@@ -42,6 +43,8 @@ type Post = {
   meta_title?: string | null;
   meta_description?: string | null;
   schema_json?: Record<string, unknown>[] | string | null;
+  /** Chưa có cột này trong CMS: khi có (mảng chuỗi) thì dùng, không thì gợi ý thẻ theo tên bài. */
+  tags?: string[] | null;
 };
 
 type DirectusSchema = {
@@ -117,7 +120,8 @@ const post = applyBlogIntent({ ...rawPost, title: fixKnownPostTitle(rawPost.titl
 const intent = BLOG_INTENT[rawPost.slug];
 
 const isAeoPost = Boolean(post.aeo_id || post.meta_title || post.meta_description || post.schema_json);
-const catOf = (p: Post) => p.category || detectCategory(p.title, p.excerpt ?? undefined);
+const catOf = (p: Post) => resolveCategory(p);
+const tagsOf = (p: Post): string[] => theCuaBai({ tags: p.tags, title: p.title });
 const categorySlug = catOf(post);
 const categoryInfo = getCategoryBySlug(categorySlug);
 
@@ -181,6 +185,7 @@ const ungVien = allPosts
     title: p.title,
     category: catOf(p),
     nhan: getCategoryBySlug(catOf(p)).label,
+    tags: tagsOf(p),
     published_at: p.published_at,
     image: anhDirectus(p.featured_image, 'width=480&height=270&fit=cover&format=webp&quality=72'),
     noindex: !p.aeo_id && NOINDEX_SLUGS.has(p.slug),
@@ -202,7 +207,9 @@ const bai = dungBaiViet({
   aeoSchemas,
   ungVien,
   yDinh: intent?.links,
+  the: tagsOf(post),
 });
+const anChiMuc = !post.aeo_id && NOINDEX_SLUGS.has(post.slug);
 ---
 
 <BaseLayout
@@ -219,7 +226,8 @@ const bai = dungBaiViet({
   articleSection={bai.seo.section}
   articleAuthor={bai.seo.author}
   rawSeo={isAeoPost}
-  noindex={!post.aeo_id && NOINDEX_SLUGS.has(post.slug)}
+  noindex={anChiMuc}
+  robots={anChiMuc ? undefined : ROBOTS_BAI}
 >
   <KhuonBaiViet bai={bai} currentPath={`/blog/${post.slug}`} danhMuc={categoryInfo.slug} />
   <script src="/js/va-utm.js" is:inline></script>

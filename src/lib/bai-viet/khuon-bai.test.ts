@@ -154,7 +154,7 @@ describe('dienKhuon', () => {
   it('điền hết chỗ trống, đổi robots thành index, gắn schema trong <head>', () => {
     const html = dienKhuon(KHUON, dung());
     expect(html).not.toContain('__AEO_');
-    expect(html).toContain('<meta name="robots" content="index, follow" />');
+    expect(html).toContain('<meta name="robots" content="index, follow, max-image-preview:large" />');
     expect(html).toContain('<link rel="canonical" href="https://truongvietanh.com/blog/truong-lien-cap-la-gi/">');
     expect(html.indexOf('application/ld+json')).toBeLessThan(html.indexOf('</head>'));
     expect(html).toContain('<meta property="article:published_time" content="2026-12-10T03:00:00.000Z">');

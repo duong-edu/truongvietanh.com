@@ -20,9 +20,13 @@
  *   không tải trùng khi cập nhật bài.
  * - Lọc HTML theo danh sách cho phép (allowlist), chặn script/on* /javascript:/iframe lạ,
  *   chỉ cho phép iframe YouTube nhúng.
+ * - Chuyên mục, thẻ, mô tả ảnh: xem chú thích "HỢP ĐỒNG TRƯỜNG BÀI VIẾT" ngay trên handleAeoWebhook.
+ *   Danh sách mã chuyên mục công khai ở GET /api/blog-categories.
  */
 
-import { dungBaiViet, dienKhuon, theSchema, ngayVN, CHO, ANH_MAC_DINH } from './bai-viet/khuon-bai.mjs';
+import { dungBaiViet, dienKhuon, theSchema, ngayVN, CHO, ANH_MAC_DINH, ROBOTS_BAI } from './bai-viet/khuon-bai.mjs';
+import { DANH_MUC_CU, danhMucBai, danhSachChoAeo, doanDanhMuc, laDanhMuc, lamSachThe, thongTinDanhMuc } from './bai-viet/danh-muc.mjs';
+import { dienKhuonThe, dungTrangThe, gomTheoThe, theDuIndex } from './bai-viet/trang-the.mjs';
 
 const SITE_ORIGIN = 'https://truongvietanh.com';
 const AEO_MEDIA_HOST = 'aeo.vietanh.org';
@@ -36,25 +40,7 @@ const ARTICLE_BY_ID_PREFIX = 'aeo/articles/by-id/';
 const ARTICLE_BY_SLUG_PREFIX = 'aeo/articles/by-slug/';
 const ARTICLE_INDEX_KEY = 'aeo/articles/index.json';
 
-const CATEGORY_META = new Map([
-  ['giao-duc', { label: 'Giáo dục' }],
-  ['tuyen-sinh', { label: 'Tuyển sinh' }],
-  ['phu-huynh', { label: 'Phụ huynh' }],
-  ['hoc-sinh', { label: 'Học sinh' }],
-  ['tin-tuc', { label: 'Tin tức' }],
-  ['hoat-dong', { label: 'Hoạt động' }],
-  ['kinh-nghiem', { label: 'Kinh nghiệm' }],
-  ['hoc-bong', { label: 'Học bổng' }],
-  ['tieng-anh', { label: 'Tiếng Anh' }],
-  ['mam-non', { label: 'Mầm non' }],
-  ['tieu-hoc', { label: 'Tiểu học' }],
-  ['thcs', { label: 'THCS' }],
-  ['thpt', { label: 'THPT' }],
-  ['ky-nang-song', { label: 'Kỹ năng sống' }],
-  ['chuyen-cap', { label: 'Chuyển cấp' }],
-  ['hoc-thuat', { label: 'Học thuật' }],
-  ['du-hoc', { label: 'Du học' }],
-]);
+const MAX_IMAGE_ALT = 200;
 
 const ALLOWED_IMAGE_MIME = new Map([
   ['image/webp', 'webp'],
@@ -577,24 +563,16 @@ export async function mirrorHtmlImages(html, env, fetchImpl = fetch) {
   });
 }
 
+/** Đoán chuyên mục (bộ 11 chuyên mục, src/lib/bai-viet/danh-muc.mjs): tên bài trước, rồi tóm tắt. */
 export function detectBlogCategory(title = '', excerpt = '') {
-  const text = `${title} ${excerpt}`.toLowerCase();
-  if (/kỹ năng sống|an toàn|đuối nước|tự lập/.test(text)) return 'ky-nang-song';
-  if (/chuyển cấp|vào lớp 1|vào lớp 6|vào lớp 10/.test(text)) return 'chuyen-cap';
-  if (/du học|study abroad/.test(text)) return 'du-hoc';
-  if (/học bổng/.test(text)) return 'hoc-bong';
-  if (/tuyển sinh|đăng ký|nhập học|hồ sơ/.test(text)) return 'tuyen-sinh';
-  if (/tiếng anh|song ngữ|english|ielts/.test(text)) return 'tieng-anh';
-  if (/phụ huynh|cha mẹ|ba mẹ/.test(text)) return 'phu-huynh';
-  if (/học sinh|học lực|thành tích/.test(text)) return 'hoc-sinh';
-  if (/mầm non/.test(text)) return 'mam-non';
-  if (/tiểu học/.test(text)) return 'tieu-hoc';
-  if (/thcs|lớp 6|lớp 7|lớp 8|lớp 9/.test(text)) return 'thcs';
-  if (/thpt|lớp 10|lớp 11|lớp 12/.test(text)) return 'thpt';
-  if (/hoạt động|sự kiện|event|chương trình/.test(text)) return 'hoat-dong';
-  if (/kinh nghiệm|bí quyết|tips|cách/.test(text)) return 'kinh-nghiem';
-  if (/giáo dục|phương pháp|chương trình học/.test(text)) return 'giao-duc';
-  return 'tin-tuc';
+  return doanDanhMuc(title) || doanDanhMuc(excerpt) || 'tin-tuc';
+}
+
+/** Mô tả ảnh (alt) AEO gửi: chuỗi một dòng, bỏ thẻ HTML, tối đa 200 ký tự. Rỗng → null. */
+export function lamSachAlt(raw) {
+  if (typeof raw !== 'string') return null;
+  const s = raw.replace(/<[^>]*>/g, ' ').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  return s ? s.slice(0, MAX_IMAGE_ALT).trim() : null;
 }
 
 // =====================================================================
@@ -652,6 +630,8 @@ async function r2UpsertArticleIndex(env, article) {
     featured_image: article.featured_image || null,
     status: article.status,
     category: article.category || 'tin-tuc',
+    ...(article.category_source ? { category_source: article.category_source } : {}),
+    tags: Array.isArray(article.tags) ? article.tags : [],
     published_at: article.published_at || null,
     updated_at: article.updated_at || article.published_at || new Date().toISOString(),
   };
@@ -826,10 +806,13 @@ export async function checkAeoGoneResponse(pathname, env) {
 // RENDER BÀI VIẾT AEO CHUẨN SEO + GHÉP SITEMAP & TRANG /blog/
 // =====================================================================
 
-/** Nhãn chuyên mục (không emoji): mã lạ thì về "Tin tức". */
+/**
+ * Chuyên mục của bài AEO: mã AEO gửi (đã kiểm khi nhận) thì giữ; bài cũ ghi mã cũ/tự đoán thì đoán lại theo
+ * bộ chuyên mục mới. Trả { slug, label }.
+ */
 function danhMucCua(article) {
-  const slug = article.category || detectBlogCategory(article.title, article.excerpt || '');
-  return CATEGORY_META.has(slug) ? { slug, label: CATEGORY_META.get(slug).label } : { slug: 'tin-tuc', label: 'Tin tức' };
+  const slug = danhMucBai({ category: article.category, title: article.title, excerpt: article.excerpt, tuAeo: article.category_source === 'aeo' });
+  return { slug, label: thongTinDanhMuc(slug).label };
 }
 
 /** Ảnh thẻ bài liên quan: ảnh Directus thì lấy bản nhỏ, ảnh nơi khác giữ nguyên. */
@@ -850,7 +833,7 @@ export function renderAeoArticleHtml(article, shellHtml, opts = {}) {
   const rong = Number(article.featured_image_width) || null;
   const cao = Number(article.featured_image_height) || null;
   const anh = article.featured_image
-    ? { url: article.featured_image, width: rong || 1200, height: cao || 630, alt: article.title }
+    ? { url: article.featured_image, width: rong || 1200, height: cao || 630, alt: article.featured_image_alt || article.title }
     : null;
   const bai = dungBaiViet({
     title: article.title,
@@ -867,6 +850,7 @@ export function renderAeoArticleHtml(article, shellHtml, opts = {}) {
     seoDesc: article.meta_description || article.excerpt || '',
     aeoSchemas: Array.isArray(article.schema_json) ? article.schema_json : [],
     ungVien: opts.ungVien || [],
+    the: Array.isArray(article.tags) ? article.tags : [],
   });
 
   if (shellHtml && shellHtml.includes(CHO.main)) return dienKhuon(shellHtml, bai, article.title);
@@ -877,7 +861,7 @@ export function renderAeoArticleHtml(article, shellHtml, opts = {}) {
     `<title>${escapeHtml(s.title)}</title>`,
     `<meta name="description" content="${escapeAttr(s.description)}">`,
     `<link rel="canonical" href="${escapeAttr(s.canonical)}">`,
-    '<meta name="robots" content="index, follow">',
+    `<meta name="robots" content="${ROBOTS_BAI}">`,
     '<meta property="og:type" content="article">',
     `<meta property="og:title" content="${escapeAttr(s.title)}">`,
     `<meta property="og:description" content="${escapeAttr(s.description)}">`,
@@ -901,23 +885,114 @@ async function layUngVienLienQuan(env) {
     _baiTinhCache.set(env, tinh);
   }
   const r2 = await r2ReadArticleIndex(env).catch(() => []);
-  const nhan = (slug) => (CATEGORY_META.get(slug) || { label: '' }).label;
+  const nhan = (slug) => thongTinDanhMuc(slug).label;
   const out = [];
   const daCo = new Set();
   for (const a of r2) {
     if (!a || a.status !== 'published' || !a.slug || daCo.has(a.slug)) continue;
     daCo.add(a.slug);
-    const cat = a.category || detectBlogCategory(a.title, a.excerpt || '');
-    out.push({ slug: a.slug, title: normalizeListTitle(a.title, a.slug), category: cat, nhan: nhan(cat), published_at: a.published_at || a.updated_at, image: anhTheBai(a.featured_image) });
+    const cat = danhMucCua(a).slug;
+    out.push({ slug: a.slug, title: normalizeListTitle(a.title, a.slug), excerpt: a.excerpt || '', category: cat, nhan: nhan(cat), tags: Array.isArray(a.tags) ? a.tags : [], aeo: true, published_at: a.published_at || a.updated_at, image: anhTheBai(a.featured_image) });
   }
   for (const p of tinh.ds) {
     if (!p || !p.slug || !p.title || p.noindex || daCo.has(p.slug)) continue;
     daCo.add(p.slug);
     const title = normalizeListTitle(p.title, p.slug);
-    const cat = p.category || detectBlogCategory(title);
-    out.push({ slug: p.slug, title, category: cat, nhan: nhan(cat), published_at: p.published_at, image: anhTheBai(p.image) });
+    // Bài tĩnh: data-bv-cat đã là chuyên mục khuôn chọn lúc build; manifest cũ còn mã cũ thì đổi sang mã mới.
+    const cat = laDanhMuc(p.category) ? p.category : danhMucBai({ category: p.category, title });
+    out.push({ slug: p.slug, title, category: cat, nhan: nhan(cat), tags: Array.isArray(p.tags) ? p.tags : [], published_at: p.published_at, image: anhTheBai(p.image) });
   }
   return out;
+}
+
+// =====================================================================
+// CHUYÊN MỤC & THẺ: 301 chuyên mục cũ, trang thẻ, danh sách chuyên mục cho AEO
+// =====================================================================
+
+/** /blog/danh-muc/<mã cũ>/ → URL chuyên mục mới (301). Mã còn dùng hoặc không phải trang chuyên mục → null. */
+export function chuyenHuongDanhMucCu(pathname) {
+  const m = /^\/blog\/danh-muc\/([a-z0-9-]+)\/?$/.exec(pathname);
+  if (!m) return null;
+  const moi = DANH_MUC_CU[m[1]];
+  if (!moi || moi === m[1]) return null;
+  return `${SITE_ORIGIN}/blog/danh-muc/${moi}/`;
+}
+
+/** GET /api/blog-categories: danh sách mã chuyên mục + luật thẻ, công khai, cache 1 giờ. */
+export function handleBlogCategoriesApi(request) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return jsonResponse({ message: 'Chỉ hỗ trợ phương thức GET.' }, 405);
+  }
+  return new Response(request.method === 'HEAD' ? null : JSON.stringify(danhSachChoAeo(SITE_ORIGIN)), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600, s-maxage=3600',
+      'Access-Control-Allow-Origin': '*',
+      'X-Robots-Tag': 'noindex',
+    },
+  });
+}
+
+/**
+ * GET /blog/the/<mã>/: trang thẻ gom bài AEO + bài tĩnh cùng thẻ. Thẻ không có bài nào → null (rơi xuống 404).
+ * Dưới 3 bài: noindex, follow (trang mỏng). Canonical luôn là chính nó (có dấu / cuối).
+ */
+export async function handleBlogTagRequest(request, env, url) {
+  const m = /^\/blog\/the\/([a-z0-9-]+)(\/?)$/.exec(url.pathname);
+  if (!m) return null;
+  if (!m[2]) return Response.redirect(`${SITE_ORIGIN}/blog/the/${m[1]}/`, 301);
+  const ds = await layUngVienLienQuan(env).catch(() => []);
+  const nhom = gomTheoThe(ds);
+  const the = nhom.get(m[1]);
+  if (!the) return null;
+  const khac = [...nhom.values()].filter((g) => g.bai.length >= 3).sort((a, b) => b.bai.length - a.bai.length);
+  let shellHtml = '';
+  if (env?.ASSETS) {
+    try {
+      const r = await env.ASSETS.fetch(new Request(`${SITE_ORIGIN}/aeo-the-shell/index.html`));
+      shellHtml = r.ok ? await r.text() : '';
+    } catch {
+      shellHtml = '';
+    }
+  }
+  const html = dienKhuonThe(shellHtml, dungTrangThe(the, khac));
+  return new Response(request.method === 'HEAD' ? null : html, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, max-age=60, s-maxage=30',
+      'Strict-Transport-Security': 'max-age=31536000',
+    },
+  });
+}
+
+/** Trang chuyên mục tĩnh /blog/danh-muc/<mã>/: chèn thẻ bài AEO cùng chuyên mục lên đầu lưới. */
+export async function injectAeoCardsIntoCategoryPage(response, env, catSlug) {
+  if (!response?.ok || !env?.MEDIA_BUCKET) return response;
+  const list = (await r2ReadArticleIndex(env)).filter((a) => a.status === 'published' && a.slug && danhMucCua(a).slug === catSlug);
+  if (!list.length) return response;
+  let html = await response.text();
+  const marker = '<div class="ca-grid" id="caGrid">';
+  const cards = [];
+  for (const a of list) {
+    if (html.includes(`href="/blog/${a.slug}"`) || html.includes(`href="/blog/${a.slug}/"`)) continue;
+    const title = normalizeListTitle(a.title, a.slug);
+    const ngay = ngayVN(a.published_at || a.updated_at);
+    cards.push(
+      `<a href="/blog/${escapeAttr(a.slug)}/" class="ca-card"><h2 class="ca-card__title">${escapeHtml(title)}</h2>` +
+      (a.excerpt ? `<p class="ca-card__excerpt">${escapeHtml(a.excerpt)}</p>` : '') +
+      `<div class="ca-card__footer"><time class="ca-card__date"${a.published_at ? ` datetime="${escapeAttr(a.published_at)}"` : ''}>${escapeHtml(ngay)}</time><span class="ca-card__read">Đọc →</span></div></a>`,
+    );
+  }
+  if (cards.length && html.includes(marker)) {
+    html = html.replace(marker, `${marker}${cards.join('')}`);
+    html = html.replace('<div class="ca-empty" id="caEmpty">', '<div class="ca-empty" id="caEmpty" hidden>');
+    html = html.replace(/<span class="ca-hero__count">(\d+) bài viết<\/span>/, (_, n) => `<span class="ca-hero__count">${Number(n) + cards.length} bài viết</span>`);
+  }
+  const headers = new Headers(response.headers);
+  headers.delete('content-length');
+  return new Response(html, { status: response.status, headers });
 }
 
 /**
@@ -984,7 +1059,9 @@ export async function handleAeoBlogRequest(request, env, url) {
 export async function mergeAeoIntoSitemapResponse(response, env) {
   if (!response?.ok || !env?.MEDIA_BUCKET) return response;
   const list = await r2ReadArticleIndex(env);
-  if (!list.length) return response;
+  // Trang thẻ đủ bài (≥ 3) cũng vào sitemap; trang thẻ mỏng thì không (đang noindex).
+  const theIndex = theDuIndex(await layUngVienLienQuan(env).catch(() => []));
+  if (!list.length && !theIndex.length) return response;
 
   let xml = await response.text();
 
@@ -1007,6 +1084,12 @@ export async function mergeAeoIntoSitemapResponse(response, env) {
     const rawDate = String(a.updated_at || a.published_at || new Date().toISOString());
     const lastmod = /^\d{4}-\d{2}-\d{2}/.test(rawDate) ? rawDate.slice(0, 10) : new Date().toISOString().slice(0, 10);
     additions.push(`<url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`);
+  }
+  for (const g of theIndex) {
+    const loc = `${SITE_ORIGIN}/blog/the/${g.ma}/`;
+    if (xml.includes(`<loc>${loc}</loc>`)) continue;
+    const moiNhat = String(g.bai[0]?.published_at || '');
+    additions.push(`<url><loc>${loc}</loc>${/^\d{4}-\d{2}-\d{2}/.test(moiNhat) ? `<lastmod>${moiNhat.slice(0, 10)}</lastmod>` : ''}</url>`);
   }
 
   if (additions.length > 0 && xml.includes('</urlset>')) {
@@ -1063,6 +1146,22 @@ export async function injectAeoCardsIntoBlogIndex(response, env) {
 // HANDLER CHÍNH: POST /api/aeo-webhook
 // =====================================================================
 
+/*
+ * HỢP ĐỒNG TRƯỜNG BÀI VIẾT (article.published / article.updated), cập nhật 19/12/2026:
+ *   id, slug, title, status ("draft" | "published")       bắt buộc
+ *   html, excerpt, meta_title, meta_description, schema, header_image_url, published_at, updated_at
+ *   category            mã chuyên mục, PHẢI là một trong:
+ *                         tuyen-sinh, mam-non, tieu-hoc, thcs, thpt, noi-tru, tieng-anh,
+ *                         ai-cong-nghe, giao-duc, phu-huynh, tin-tuc
+ *                       (lấy bản mới nhất ở GET /api/blog-categories). Mã khác/thiếu → site tự đoán theo tên bài.
+ *                       Không gửi khi cập nhật → giữ mã AEO đã gửi lần trước.
+ *   tags                mảng chuỗi, tối đa 6 thẻ, mỗi thẻ ≤ 40 ký tự (thẻ dài hơn bị bỏ, trùng bị gộp,
+ *                       thẻ HTML bị gỡ). Mỗi thẻ có trang /blog/the/<mã-thẻ>/ (mã = bỏ dấu, nối bằng "-");
+ *                       trang có dưới 3 bài là noindex. Không gửi khi cập nhật → giữ thẻ cũ; gửi [] → xoá thẻ.
+ *   featured_image_alt  mô tả ảnh đại diện (alt), ≤ 200 ký tự. Thiếu → dùng tên bài.
+ *                       Không gửi khi cập nhật → giữ mô tả cũ.
+ * Chế độ Directus chỉ ghi category (bảng posts chưa có cột thẻ / alt).
+ */
 export async function handleAeoWebhook(request, env, ctx, options = {}) {
   const fetchImpl = options.fetchImpl || fetch;
   const nowSec = options.nowSec ?? Math.floor(Date.now() / 1000);
@@ -1302,7 +1401,25 @@ export async function handleAeoWebhook(request, env, ctx, options = {}) {
         existingById?.published_at ||
         (status === 'published' ? nowIso : null);
       const updatedAt = payload.updated_at || nowIso;
-      const category = existingById?.category || detectBlogCategory(title, excerpt || '');
+      // Chuyên mục: AEO gửi mã hợp lệ → dùng; không thì giữ mã AEO gửi lần trước; không nữa thì đoán theo tên bài.
+      const catAeo = typeof payload.category === 'string' ? payload.category.trim().toLowerCase() : '';
+      let category;
+      let categorySource = null;
+      if (laDanhMuc(catAeo)) {
+        category = catAeo;
+        categorySource = 'aeo';
+      } else if (existingById?.category_source === 'aeo' && laDanhMuc(existingById.category)) {
+        category = existingById.category;
+        categorySource = 'aeo';
+      } else {
+        category = danhMucBai({ title, excerpt });
+      }
+      const tags = Object.prototype.hasOwnProperty.call(payload, 'tags')
+        ? lamSachThe(payload.tags)
+        : (Array.isArray(existingById?.tags) ? existingById.tags : []);
+      const featuredImageAlt = Object.prototype.hasOwnProperty.call(payload, 'featured_image_alt')
+        ? lamSachAlt(payload.featured_image_alt)
+        : (existingById?.featured_image_alt ?? null);
 
       const record = {
         aeo_id: aeoId,
@@ -1338,6 +1455,9 @@ export async function handleAeoWebhook(request, env, ctx, options = {}) {
       } else {
         const r2Record = {
           ...record,
+          ...(categorySource ? { category_source: categorySource } : {}),
+          tags,
+          featured_image_alt: featuredImageAlt,
           featured_image_width: featuredImageWidth,
           featured_image_height: featuredImageHeight,
           updated_at: updatedAt,

@@ -1,0 +1,32 @@
+---
+/**
+ * Khuôn HTML cho trang thẻ blog /blog/the/<mã>/ (worker dựng lúc có người mở, 19/12/2026).
+ * Cùng khung và cùng CSS với trang chuyên mục (src/styles/blog-danh-muc.css). Worker điền các chỗ
+ * trống __AEO_THE_*__ bằng src/lib/bai-viet/trang-the.mjs (handleBlogTagRequest trong src/lib/aeo-webhook.js),
+ * và tự đặt robots: index khi thẻ có từ 3 bài, noindex khi ít hơn. Bản build của trang này là noindex.
+ * Bước dọn CSS sau build bỏ qua trang này (toi-uu-html.mjs) vì thẻ bài chỉ có lúc chạy.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeaderBase from '../components/HeaderBase.astro';
+import FooterBase from '../components/FooterBase.astro';
+import '../styles/blog-rebrand.css';
+import '../styles/blog-danh-muc.css';
+import { CHO_THE } from '../lib/bai-viet/trang-the.mjs';
+---
+
+<BaseLayout
+  title={CHO_THE.title}
+  description={CHO_THE.desc}
+  canonical={CHO_THE.canonical}
+  ogImage="https://media.truongvietanh.com/images/giao-vien-35.webp"
+  rawSeo={true}
+  noindex={true}
+  noPopup={true}
+>
+  <div class="ca-page">
+    <HeaderBase currentPath="/blog" />
+    <Fragment set:html={CHO_THE.breadcrumb} />
+    <Fragment set:html={CHO_THE.main} />
+    <FooterBase />
+  </div>
+</BaseLayout>
