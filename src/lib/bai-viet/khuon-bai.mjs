@@ -63,7 +63,7 @@ export const FAQ_CHUNG = [
   {
     id: 'faq-hoc-phi-truong-viet-anh-bao-nhieu',
     q: 'Học phí Trường Việt Anh bao nhiêu?',
-    aHtml: '<p>Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng, chưa gồm tiền ăn và phí dịch vụ. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Các cơ sở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. Học phí đã gồm giáo viên bản ngữ, chương trình Oxford và 16 kỹ năng thế kỷ 21 theo <a href="https://www.weforum.org" target="_blank" rel="noopener" class="bv-ngoai">WEF</a>. Xem chi tiết ở <a href="/hoc-phi/">bảng học phí 2026–2027</a>.</p>',
+    aHtml: '<p>Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng, chưa gồm tiền ăn và phí dịch vụ. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Các trường ở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. Học phí đã gồm giáo viên bản ngữ, chương trình Oxford và 16 kỹ năng thế kỷ 21 theo <a href="https://www.weforum.org" target="_blank" rel="noopener" class="bv-ngoai">WEF</a>. Xem chi tiết ở <a href="/hoc-phi/">bảng học phí 2026–2027</a>.</p>',
   },
   {
     id: 'faq-truong-co-bao-nhieu-co-so',
