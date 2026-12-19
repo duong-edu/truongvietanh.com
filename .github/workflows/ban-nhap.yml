@@ -1,0 +1,74 @@
+name: Bản nháp xem trước
+
+# Mỗi bản đề xuất (pull request) vào main được dựng và tải lên Cloudflare thành một phiên bản XEM TRƯỚC
+# (không deploy, web thật không đổi). Link bản nháp được ghi vào bản đề xuất (bình luận + trạng thái "ban-nhap")
+# để người và Agent duyệt của AEO mở xem. Ở địa chỉ bản nháp, worker chặn lập chỉ mục và không ghi form/số đo thật.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: ban-nhap-${{ github.event.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+jobs:
+  ban-nhap:
+    # Bản đề xuất từ kho khác (fork) không có khoá Cloudflare: bỏ qua.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Dựng web
+        run: npm run build
+        env:
+          PUBLIC_DIRECTUS_URL: ${{ secrets.PUBLIC_DIRECTUS_URL }}
+          DIRECTUS_TOKEN: ${{ secrets.DIRECTUS_TOKEN }}
+
+      - name: Tải lên thành phiên bản xem trước
+        id: tai
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: versions upload -c wrangler.jsonc --preview-alias pr-${{ github.event.number }} --message "Ban nhap PR ${{ github.event.number }}"
+
+      - name: Ghi link bản nháp vào bản đề xuất
+        uses: actions/github-script@v7
+        env:
+          OUT: ${{ steps.tai.outputs.command-output }}
+        with:
+          script: |
+            const out = process.env.OUT || '';
+            const alias = out.match(/Alias URL:\s*(https:\/\/\S+)/i);
+            const ver = out.match(/Preview URL:\s*(https:\/\/\S+)/i);
+            const link = (alias || ver || [])[1];
+            if (!link) { core.setFailed('Không thấy link bản nháp trong kết quả tải lên'); return; }
+            const { owner, repo } = context.repo;
+            const sha = context.payload.pull_request.head.sha;
+            await github.rest.repos.createCommitStatus({
+              owner, repo, sha, state: 'success', context: 'ban-nhap',
+              target_url: link, description: 'Bản nháp xem trước',
+            });
+            const body = `<!-- ban-nhap -->\n**Bản nháp xem trước:** ${link}\n\nBản này chưa lên web thật. Form và máy đo ở bản nháp không ghi gì.`;
+            const issue_number = context.payload.pull_request.number;
+            const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number, per_page: 100 });
+            const cu = comments.find((c) => c.body && c.body.startsWith('<!-- ban-nhap -->'));
+            if (cu) await github.rest.issues.updateComment({ owner, repo, comment_id: cu.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            core.notice(`Bản nháp: ${link}`);

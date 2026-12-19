@@ -84,8 +84,39 @@ function injectTelemetryScript(response, request) {
     .transform(response);
 }
 
-export default {
+// Bản nháp: mỗi bản đề xuất (pull request) được tải lên Cloudflare thành một phiên bản xem trước ở địa chỉ
+// *.workers.dev, không đụng web thật. Ở đó: báo Google không lập chỉ mục, và form, máy đo, cổng AEO không ghi gì
+// thật (tránh lead giả vào CRM và số đo giả).
+const KHONG_GHI_O_BAN_NHAP = new Set(['/api/lead', '/api/khieu-nai', '/api/t', '/api/cookie', '/api/aeo-webhook']);
+
+export function laBanNhap(hostname) {
+  return hostname.endsWith('.workers.dev');
+}
+
+async function phucVuBanNhap(request, env, ctx, url) {
+  if (request.method !== 'GET' && request.method !== 'HEAD' && KHONG_GHI_O_BAN_NHAP.has(url.pathname)) {
+    if (url.pathname === '/api/aeo-webhook') return new Response('Bản nháp không nhận bài', { status: 403 });
+    return new Response(JSON.stringify({ success: true, banNhap: true }), {
+      status: 200,
+      headers: { 'content-type': 'application/json; charset=utf-8', 'x-robots-tag': 'noindex, nofollow' },
+    });
+  }
+  const res = await worker.xuLy(request, env, ctx);
+  const out = new Response(res.body, res);
+  out.headers.set('x-robots-tag', 'noindex, nofollow');
+  out.headers.set('cache-control', 'no-store');
+  return out;
+}
+
+const worker = {
   async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (laBanNhap(url.hostname)) return phucVuBanNhap(request, env, ctx, url);
+    return worker.xuLy(request, env, ctx);
+  },
+
+
+  async xuLy(request, env, ctx) {
     const url = new URL(request.url);
 
     // Redirect www.truongvietanh.com → truongvietanh.com (301).
@@ -586,6 +617,8 @@ export default {
     }
   },
 };
+
+export default worker;
 
 // Suy nhãn kênh cho lead INBOX (Messenger/Zalo) từ ad_id + source của Pancake.
 // Chỉ đụng lead inbox đang TRỐNG nhãn — KHÔNG chạm lead website (đã có nhãn sẵn).
