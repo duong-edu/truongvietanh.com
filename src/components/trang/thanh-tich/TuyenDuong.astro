@@ -1,0 +1,112 @@
+---
+/**
+ * Hạng mục tuyên dương ngoài giải học thuật (Hoa tiêu xuất sắc, Đôi bạn cùng tiến, Học sinh tiến bộ,
+ * Việt Anh Voice), lời nhà sáng lập về cách khen thưởng, và tên 14 Hoa tiêu xuất sắc.
+ */
+import { TUYEN_DUONG, HOA_TIEU } from './du-lieu';
+---
+<section class="tm-dai tt2-td" id="tuyen-duong" aria-labelledby="tt2-td-h">
+  <div class="tm-dau-phan">
+    <h2 id="tt2-td-h">Hoa tiêu xuất sắc và các hạng mục tuyên dương</h2>
+    <p>Ngoài giải các cuộc thi học thuật, năm học 2025&#8288;–&#8288;2026 nhà trường còn vinh danh học sinh ở bốn hạng mục.</p>
+  </div>
+
+  <ul class="tt2-td__so">
+    {TUYEN_DUONG.map((t) => (
+      <li data-hien>
+        <strong>{t.so}</strong>
+        <span class="tt2-td__ten">{t.ten}</span>
+        <span class="tt2-td__mo">{t.mo}</span>
+      </li>
+    ))}
+  </ul>
+
+  <div class="tt2-td__duoi">
+    <figure class="tt2-loi" data-hien>
+      <blockquote>
+        <p>“Tôi không chạy đua thành tích. Tôi tổ chức thi cử để mỗi đứa trẻ có một sân chơi xứng đáng: đứa giỏi IOE thì đi IOE, đứa hợp Toán thì đi Violympic, đứa rụt rè thì có hạng mục Tiến bộ và Đôi bạn cùng tiến. Khen thưởng đúng người, đúng việc, đúng lúc. Đó mới là động lực thật sự.”</p>
+      </blockquote>
+      <figcaption><strong>Nguyễn Mạnh Dương</strong>, nhà sáng lập Trường Việt Anh. Đọc thêm về <a href="/triet-ly-giao-duc/">triết lý giáo dục của trường</a>.</figcaption>
+    </figure>
+
+    <div class="tt2-ht">
+      <h3 class="tt2-ht__tieu">14 Hoa tiêu xuất sắc</h3>
+      <ul class="tt2-ht__ds">
+        {HOA_TIEU.map(([ten, lop]) => (
+          <li><span class="tt2-ht__ten">{ten}</span><span class="tt2-ht__lop">Lớp {lop}</span></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Bốn con số tuyên dương: số navy lớn, vạch dọc mảnh giữa các mục (như dải số trang chủ) */
+  .tt2-td__so {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tt2-td__so li { padding: 0.25rem clamp(1rem, 2vw, 1.75rem); border-left: 1px solid var(--tm-vien); }
+  .tt2-td__so li:first-child { border-left: 0; padding-left: 0; }
+  .tt2-td__so strong {
+    display: block;
+    font-size: clamp(2.4rem, 4vw, 3.25rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--tm-navy);
+    font-variant-numeric: tabular-nums;
+  }
+  .tt2-td__ten { display: block; margin-top: 0.6rem; font-size: 1.12rem; line-height: 1.35; color: var(--tm-navy); }
+  .tt2-td__mo { display: block; margin-top: 0.4rem; font-size: 0.97rem; line-height: 1.55; color: var(--tm-phu); }
+
+  /* Dưới bốn con số: lời nhà sáng lập (khối đọc hẹp, canh trái cùng mép khung 1200), rồi tên 14 Hoa tiêu trải 4 cột */
+  .tt2-td__duoi { margin: clamp(2.75rem, 5vw, 4rem) 0 0; }
+  .tt2-td__duoi > .tt2-loi { max-width: 780px; margin: 0; }
+  .tt2-ht { margin-top: clamp(2.5rem, 4.5vw, 3.5rem); }
+
+  /* Lời nhà sáng lập: chữ lớn, không khung, không trang trí */
+  .tt2-loi { margin: 0; }
+  .tt2-loi blockquote { margin: 0; padding: 0; border: 0; background: none; }
+  :global(.tm) .tt2-loi blockquote p { margin: 0; font-size: clamp(1.15rem, 1.6vw, 1.35rem); line-height: 1.6; color: var(--tm-navy); font-style: normal; }
+  .tt2-loi figcaption { margin-top: 1rem; font-size: 0.98rem; line-height: 1.6; color: var(--tm-phu); }
+  .tt2-loi figcaption strong { font-size: inherit; color: var(--tm-navy); }
+  .tt2-loi figcaption a { color: var(--tm-xanh); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+  :global(.tm) .tt2-ht__tieu { margin: 0 0 0.9rem; font-size: 1.2rem; }
+  .tt2-ht__ds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(1.25rem, 2.5vw, 2rem); }
+  :global(.tm) .tt2-ht__ds li { margin: 0; padding: 0.7rem 0; border-top: 1px solid var(--tm-vien); }
+  .tt2-ht__ten { display: block; font-size: 1.04rem; color: var(--tm-navy); line-height: 1.4; }
+  .tt2-ht__lop { display: block; margin-top: 0.1rem; font-size: 0.95rem; line-height: 1.4; color: var(--tm-nhat); }
+
+  @media (max-width: 1023px) {
+    .tt2-td__so { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
+    .tt2-td__so li:nth-child(3) { border-left: 0; padding-left: 0; }
+    .tt2-ht__ds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    /* Điện thoại: mỗi hạng mục một hàng, số bên trái, tên và lời tả bên phải */
+    .tt2-td__so { grid-template-columns: 1fr; row-gap: 0; }
+    .tt2-td__so li,
+    .tt2-td__so li:first-child,
+    .tt2-td__so li:nth-child(3) {
+      display: grid;
+      grid-template-columns: 4.25rem minmax(0, 1fr);
+      grid-template-areas: 'so ten' 'so mo';
+      column-gap: 0.9rem;
+      padding: 1.1rem 0;
+      border-left: 0;
+      border-top: 1px solid var(--tm-vien);
+    }
+    .tt2-td__so li:last-child { border-bottom: 1px solid var(--tm-vien); }
+    .tt2-td__so strong { grid-area: so; font-size: 2.3rem; }
+    .tt2-td__ten { grid-area: ten; margin-top: 0; font-size: 1.06rem; }
+    .tt2-td__mo { grid-area: mo; margin-top: 0.25rem; font-size: 0.94rem; }
+    /* Điện thoại: tên trái, lớp phải trên cùng một hàng cho gọn */
+    .tt2-ht__ds { grid-template-columns: 1fr; }
+    :global(.tm) .tt2-ht__ds li { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding: 0.65rem 0; }
+    .tt2-ht__lop { margin-top: 0; white-space: nowrap; }
+  }
+</style>

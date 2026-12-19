@@ -1,0 +1,90 @@
+---
+/**
+ * "Bảng vàng": chân dung các em được vinh danh, mỗi em một lần, giải cao nhất ghi trên cùng.
+ * Ảnh 360×360 đã chuẩn hoá cùng nền, cùng cỡ đầu (xem scripts/upload-vinh-danh-std-r2.sh), nên lưới đều mắt.
+ * Ảnh gốc chỉ 450×600 và đầu đã chiếm 55% khung 360, nên không có bản lớn hơn để thêm srcset: thẻ giữ cỡ thường
+ * (khoảng 280px trên laptop), không phóng ảnh to hơn.
+ * Laptop: hàng đầu là ba em đạt giải Quốc gia, canh giữa; 12 em sau đủ 3 hàng 4 (xem phần kiểu).
+ */
+import { GUONG_MAT, ANH_HS, giuCum, tachPhan } from './du-lieu';
+---
+<section class="tm-dai tt2-bv" id="bang-vang" aria-labelledby="tt2-bv-h">
+  <div class="tm-dau-phan">
+    <h2 id="tt2-bv-h">Bảng vàng năm&nbsp;học 2025–2026</h2>
+    <p>Lớp ghi theo năm học 2025&#8288;–&#8288;2026, nhiều em nay đã lên lớp hoặc đã tốt nghiệp. Danh sách đầy đủ từng hạng mục nằm ở các phần bên dưới.</p>
+  </div>
+  <ul class="tt2-bv__luoi">
+    {GUONG_MAT.map((g) => (
+      <li class="tt2-mat" data-hien>
+        <img src={`${ANH_HS}${g.anh}.webp`} alt={`Chân dung ${g.ten}`} width="360" height="360" loading="lazy" decoding="async" />
+        <div class="tt2-mat__chu">
+          <p class="tt2-mat__giai">{giuCum(g.giai)}</p>
+          <p class="tt2-mat__ten">{g.ten}</p>
+          <p class="tt2-mat__lop tt2-noi">{tachPhan(`Lớp ${g.lop}`, g.mon).map((p) => <span>{p}</span>)}</p>
+          {g.them && <p class="tt2-mat__them tt2-noi">{tachPhan(g.them).map((p) => <span>{p}</span>)}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  /* Laptop: lưới 8 cột, mỗi thẻ 2 cột (tức 4 thẻ một hàng). Thẻ đầu bắt đầu từ cột 2 nên ba em giải Quốc gia
+     nằm giữa hàng đầu, mỗi bên chừa nửa thẻ; 12 em còn lại vừa khít 3 hàng.
+     Máy tính bảng 3 cột: 15 thẻ vừa khít 5 hàng. Điện thoại 2 cột: thẻ đầu nằm ngang chiếm cả hàng, 14 thẻ sau
+     vừa khít 7 hàng. */
+  .tt2-bv__luoi {
+    --khe: clamp(1rem, 2vw, 1.75rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: clamp(2rem, 3.4vw, 2.75rem) var(--khe);
+  }
+  .tt2-mat { grid-column: span 2; margin: 0; min-width: 0; }
+  .tt2-mat:first-child { grid-column: 2 / span 2; }
+  .tt2-mat img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #f1f3f4;
+  }
+  .tt2-mat__chu { padding-top: 1rem; }
+  :global(.tm) .tt2-mat__chu p { margin: 0; line-height: 1.4; }
+  :global(.tm) .tt2-mat__giai { font-size: 1rem; color: #946200; }
+  :global(.tm) .tt2-mat__ten { margin-top: 0.2rem; font-size: 1.18rem; color: var(--tm-navy); text-wrap: balance; }
+  :global(.tm) .tt2-mat__lop,
+  :global(.tm) .tt2-mat__them { margin-top: 0.3rem; font-size: 0.97rem; line-height: 1.45; color: var(--tm-phu); text-wrap: pretty; }
+  :global(.tm) .tt2-mat__them { margin-top: 0.1rem; }
+
+  @media (min-width: 641px) and (max-width: 1023px) {
+    .tt2-bv__luoi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tt2-mat,
+    .tt2-mat:first-child { grid-column: auto; }
+  }
+  @media (max-width: 640px) {
+    .tt2-bv__luoi { --khe: 0.85rem; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.6rem; }
+    .tt2-mat { grid-column: auto; }
+    :global(.tm) .tt2-mat__ten { font-size: 1.06rem; }
+    :global(.tm) .tt2-mat__giai { font-size: 0.95rem; }
+    :global(.tm) .tt2-mat__lop,
+    :global(.tm) .tt2-mat__them { font-size: 0.95rem; }
+
+    /* Em đầu tiên nằm ngang: ảnh nửa trái, chữ nửa phải, chiếm cả hàng */
+    .tt2-mat:first-child {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--khe);
+      align-items: center;
+    }
+    .tt2-mat:first-child .tt2-mat__chu { padding: 0; }
+    :global(.tm) .tt2-mat:first-child .tt2-mat__giai { font-size: 1.02rem; }
+    :global(.tm) .tt2-mat:first-child .tt2-mat__ten { margin-top: 0.3rem; font-size: 1.3rem; line-height: 1.25; }
+    :global(.tm) .tt2-mat:first-child .tt2-mat__lop { margin-top: 0.5rem; }
+  }
+</style>

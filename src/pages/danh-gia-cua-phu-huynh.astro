@@ -1,621 +1,131 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeaderBase from '../components/HeaderBase.astro';
-import FooterBase from '../components/FooterBase.astro';
+/**
+ * /danh-gia-cua-phu-huynh: dựng lại theo bộ khung trang menu (20/12/2026).
+ * Nguồn: 30 video ở src/data/testimonials-video.ts (thông tin YouTube thật ở trang/danh-gia/video-youtube.ts),
+ * 3 thư tay ở trang/danh-gia/ThuTay.astro.
+ * Đã bỏ ô "★ 4.9/5 trên N+ đánh giá" và "1.000+ gia đình": điểm sao không có nguồn khảo sát (mam-non-govap-facts.ts
+ * ghi đã gỡ 31/10/2026), số đánh giá cộng cả lời chứng thực mặc định không hiện trên trang; 1.000+ trong
+ * school-facts.ts là học sinh mỗi năm, không phải gia đình.
+ */
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauTrang from '../components/trang/DauTrang.astro';
+import XemTiep from '../components/trang/XemTiep.astro';
+import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
+import VideoChiaSe from '../components/trang/danh-gia/VideoChiaSe.astro';
+import ThuTay from '../components/trang/danh-gia/ThuTay.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
-import TestimonialVideoGrid from '../components/TestimonialVideoGrid.astro';
 import { videoTestimonials } from '../data/testimonials-video';
-import { getTestimonials } from '../lib/directus';
+import { VIDEO_YOUTUBE } from '../components/trang/danh-gia/video-youtube';
 
-// Fetch testimonials from Directus CMS
-const cmsTestimonials = await getTestimonials();
-
-// Thư tay phụ huynh đóng khung gửi nhà trường (5/2026)
-const letterTestimonials = [
-  {
-    image: '/thu-cam-on-12c1-ntt-1.jpg',
-    alt: 'Thư cảm ơn viết tay đóng khung gửi cô chủ nhiệm và giáo viên bộ môn lớp 12C1 — Trường Việt Anh',
-    title: 'Một chặng đường — Vạn lời tri ân',
-    quote:
-      'Với riêng cô chủ nhiệm Nguyễn Thị Kim Tiền, tôi luôn cảm nhận được sự quan tâm rất cụ thể và tinh tế từ cô — từ việc theo dõi quá trình học tập, nhắc nhở kịp thời, đến những lời động viên đúng lúc khi con gặp áp lực hay chưa ổn định về tinh thần. Chính sự đồng hành ấy đã giúp con tôi trưởng thành hơn rất nhiều trong năm học quan trọng này.',
-    sender: 'Phụ huynh Lê Ngọc Quỳnh Đào',
-    role: 'Phụ huynh học sinh lớp 12C1 · THPT Việt Anh',
-    recipient: 'Gửi cô chủ nhiệm Nguyễn Thị Kim Tiền, cô Nguyễn Thị Diệu và quý thầy/cô dạy bộ môn lớp 12C1',
-  },
-  {
-    image: '/thu-cam-on-12c1-ntt-2.jpg',
-    alt: 'Thư cảm ơn viết tay đóng khung gửi Ban Giám hiệu, cô Hiệu phó Nguyễn Thu Thảo và giáo viên Trường Việt Anh',
-    title: 'Dưới mái trường này — Con lớn lên trong những yêu thương thầm lặng',
-    quote:
-      'Xin cảm ơn nhà trường đã luôn xây dựng một môi trường học tập nghiêm túc nhưng giàu yêu thương, nơi các con không chỉ tiếp thu tri thức mà còn được nuôi dưỡng nhân cách và ước mơ. Đặc biệt, chúng tôi xin tri ân sâu sắc đến cô Hiệu phó Nguyễn Thu Thảo — người luôn lặng lẽ quan tâm, theo dõi và hỗ trợ học sinh bằng tất cả sự tận tâm và trách nhiệm.',
-    sender: 'Phụ huynh Lê Ngọc Quỳnh Dao',
-    role: 'Phụ huynh học sinh lớp 12C1 · THPT Việt Anh',
-    recipient: 'Gửi Ban Giám hiệu, cô Hiệu phó Nguyễn Thu Thảo, cô chủ nhiệm và thầy Giám thị',
-  },
-  {
-    image: '/thu-cam-on-11a1-phu-nhuan.jpg',
-    alt: 'Thư cảm ơn gửi cô Thảo — Phó Hiệu trưởng kiêm giáo viên Ngữ văn Trường Việt Anh, từ phụ huynh học sinh lớp 11A1',
-    title: '"Tất cả vì học sinh thân yêu"',
-    quote:
-      'Dù bận rộn với công tác quản lý trên cương vị Phó Hiệu trưởng, cô Thảo vẫn dành trọn tâm huyết của một người giáo viên Ngữ văn để kèm cặp, ôn tập và bổ sung kịp thời những phần kiến thức còn thiếu cho con. Nhờ phương pháp giảng dạy khoa học, sự kiên nhẫn và tấm lòng yêu thương học trò của cô, con tôi đã có sự tiến bộ vượt bậc và đạt được kết quả rất tốt trong kỳ thi vừa qua.',
-    sender: 'Phụ huynh Nguyễn Thị Ngọc Hân',
-    role: 'Phụ huynh em Nguyễn Ngọc Minh Anh · Lớp 11A1 · Trường Việt Anh',
-    recipient: 'Gửi Ban Giám hiệu, cô Thảo — Phó Hiệu trưởng & GV Ngữ văn, cô chủ nhiệm lớp 11A1',
-  },
-];
-
-// Fallback testimonials nếu CMS trống
-const fallbackTestimonials = [
-  {
-    name: 'Chị Phạm Thuỳ Dung',
-    role: 'Phụ huynh bé lớp 3 · Cơ sở Gò Vấp',
-    quote: 'Tôi chọn Trường Việt Anh vì con được học tiếng Anh chuẩn mà học phí chỉ bằng 1/3 trường quốc tế. Sau 2 năm, bé đã tự tin nói chuyện với giáo viên nước ngoài. Gia đình rất hài lòng.',
-    initials: 'PD',
-    stars: 5,
-  },
-  {
-    name: 'Anh Nguyễn Hoàng Minh',
-    role: 'Phụ huynh bé lớp 7 · Cơ sở Bình Tân',
-    quote: 'Điều tôi ấn tượng nhất là chương trình Leader in Me. Con trai tôi từ một đứa nhút nhát, giờ dám đứng lên thuyết trình trước cả trường. Sự thay đổi rõ rệt chỉ sau 1 học kỳ.',
-    initials: 'HM',
-    stars: 5,
-  },
-  {
-    name: 'Chị Mai',
-    role: 'Mẹ học sinh lớp 3 · Tiểu học',
-    quote: 'Những gì mà lúc đầu thầy cô tư vấn cho chị thì sau 2 năm, chị thấy là đều có trong chương trình học của con hết. Sự cam kết của trường rất rõ ràng.',
-    initials: 'M',
-    stars: 5,
-  },
-  {
-    name: 'Anh Quốc Long',
-    role: 'Phụ huynh có nhiều con theo học',
-    quote: 'Bé có những sở thích như coi điện thoại hay chơi game nhưng bé tự mình điều tiết nó, không có quá sa đà vào nó. Con đã tự kỷ luật rõ rệt.',
-    initials: 'QL',
-    stars: 5,
-  },
-  {
-    name: 'Chị Kim Trinh',
-    role: 'Phụ huynh Tiểu học',
-    quote: 'Cô giáo cũng đồng cảm, cũng chia sẻ và giúp cho mình làm sao để mình có thể gần con hơn. Tôi cảm nhận được sự quan tâm thật sự.',
-    initials: 'KT',
-    stars: 5,
-  },
-  {
-    name: 'Chị Hoàng Diễm',
-    role: 'Phụ huynh có 2 con theo học',
-    quote: 'Trường Việt Anh luôn luôn cải tiến chương trình học và cập nhật kiến thức. Các con tôi được học những gì mới nhất và phù hợp với thời đại.',
-    initials: 'HD',
-    stars: 5,
-  },
-  {
-    name: 'Em Gia Bảo',
-    role: 'Học sinh lớp 11 · IELTS 7.0',
-    quote: 'Nhờ có chương trình luyện IELTS tại trường, em không cần học thêm ở trung tâm nào mà vẫn đạt 7.0. Thầy cô tận tâm, bạn bè cùng quyết tâm luyện đề mỗi ngày.',
-    initials: 'GB',
-    stars: 5,
-  },
-];
-
-const testimonials = cmsTestimonials.length > 0
-  ? cmsTestimonials.map((t: any) => ({
-      name: t.name,
-      role: t.role,
-      quote: t.quote,
-      initials: t.initials || t.name?.split(' ').slice(-2).map((w: string) => w[0]).join('').toUpperCase() || 'VA',
-      stars: 5,
-    }))
-  : fallbackTestimonials;
-
-const totalReviews = testimonials.length + videoTestimonials.length;
+const ANH_DAU = 'https://media.truongvietanh.com/images/phu-huynh-01.webp';
+const LOGO = 'https://truongvietanh.com/logo-crest-80.webp';
+const soPhuHuynh = videoTestimonials.filter((v) => v.audience === 'phu-huynh').length;
+const soHocSinh = videoTestimonials.filter((v) => v.audience === 'hoc-sinh').length;
+const SO_THU = 3;
 
 const structuredData = [
-    // Gỡ aggregateRating/review 27-28/08/2026: Google không chấp nhận self-serving review
-    // (tổ chức tự đánh giá mình, thu thập & hiển thị trên chính website của mình) —
-    // để lại có nguy cơ bị manual action. Testimonial hiển thị cho người đọc vẫn giữ nguyên.
+  // aggregateRating/review đã gỡ 27-28/08/2026: Google không nhận đánh giá do chính tổ chức tự đăng về mình.
   {
     '@context': 'https://schema.org',
     '@type': 'EducationalOrganization',
     name: 'Trường Liên Cấp Việt Anh',
-    url: 'https://truongvietanh.com',
-    logo: 'https://truongvietanh.com/logo-crest-80.webp',
+    url: 'https://truongvietanh.com/',
+    logo: LOGO,
   },
-  ...videoTestimonials.map(t => ({
-    '@context': 'https://schema.org',
-    '@type': 'VideoObject',
-    name: t.shortQuote,
-    description: t.longQuote,
-    thumbnailUrl: `https://i.ytimg.com/vi/${t.videoId}/hqdefault.jpg`,
-    uploadDate: '2025-01-01',
-    contentUrl: `https://www.youtube.com/watch?v=${t.videoId}`,
-    embedUrl: `https://www.youtube-nocookie.com/embed/${t.videoId}`,
-    publisher: {
-      '@type': 'Organization',
-      name: 'Trường Liên Cấp Việt Anh',
-      logo: { '@type': 'ImageObject', url: 'https://truongvietanh.com/logo-crest-80.webp' },
-    },
-  })),
+  // Mỗi video một VideoObject với tên, ngày đăng, thời lượng thật lấy từ YouTube (trước đây ngày đăng ghi giả).
+  ...videoTestimonials
+    .filter((t) => VIDEO_YOUTUBE[t.videoId])
+    .map((t) => {
+      const yt = VIDEO_YOUTUBE[t.videoId];
+      return {
+        '@context': 'https://schema.org',
+        '@type': 'VideoObject',
+        name: yt.ten,
+        description: t.longQuote,
+        thumbnailUrl: `https://i.ytimg.com/vi/${t.videoId}/hqdefault.jpg`,
+        uploadDate: yt.ngayDang,
+        duration: yt.thoiLuong,
+        contentUrl: `https://www.youtube.com/watch?v=${t.videoId}`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${t.videoId}`,
+        inLanguage: 'vi',
+        publisher: {
+          '@type': 'Organization',
+          name: 'Trường Liên Cấp Việt Anh',
+          logo: { '@type': 'ImageObject', url: LOGO },
+        },
+      };
+    }),
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://truongvietanh.com' },
-      { '@type': 'ListItem', position: 2, name: 'Đánh giá phụ huynh', item: 'https://truongvietanh.com/danh-gia-cua-phu-huynh' },
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://truongvietanh.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Đánh giá của phụ huynh', item: 'https://truongvietanh.com/danh-gia-cua-phu-huynh/' },
     ],
   },
 ];
 ---
 
-<BaseLayout
-  title="Đánh giá từ phụ huynh & học sinh | Trường Việt Anh"
-  description="Tổng hợp 30+ video chia sẻ thực tế từ phụ huynh và học sinh Trường Việt Anh — quay tại trường, không dàn dựng."
-  canonical="https://truongvietanh.com/danh-gia-cua-phu-huynh"
-  ogImage="https://media.truongvietanh.com/images/thuyet-trinh-09.webp"
+<KhungTrang
+  title="Đánh giá của phụ huynh, học sinh về Trường Việt Anh"
+  description="30 video phụ huynh, học sinh Trường Việt Anh tự kể con đã thay đổi ra sao ở mầm non, tiểu học, THCS, THPT, cùng 3 thư tay phụ huynh gửi thầy cô."
+  canonical="https://truongvietanh.com/danh-gia-cua-phu-huynh/"
+  ogImage={ANH_DAU}
+  preloadImage={ANH_DAU}
   structuredData={structuredData}
 >
-  <div class="dg-page">
-    <HeaderBase />
+  <DauTrang
+    ma="dg"
+    nhan="Quay tại trường, không dàn dựng"
+    mo={`${videoTestimonials.length} video phụ huynh và học sinh tự kể về những thay đổi sau thời gian học ở trường, từ mầm non đến lớp 12, cùng ${SO_THU} bức thư tay phụ huynh gửi thầy cô.`}
+    anh={{ src: ANH_DAU, alt: 'Phụ huynh ôm con trai, học sinh Trường Việt Anh, cười rạng rỡ trong lớp học', width: 1200, height: 800 }}
+    so={[
+      { so: String(soPhuHuynh), chu: 'video phụ huynh' },
+      { so: String(soHocSinh), chu: 'video học sinh' },
+      { so: String(SO_THU), chu: 'thư tay' },
+    ]}
+  >
+    <Fragment slot="tieu-de">Đánh giá của phụ&nbsp;huynh về <em>Trường Việt&nbsp;Anh</em></Fragment>
+  </DauTrang>
 
-    <!-- HERO -->
-    <section class="dg-hero">
-      <div class="dg-container dg-hero__inner">
-        <nav class="dg-breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Trang chủ</a>
-          <span aria-hidden="true">/</span>
-          <span>Đánh giá phụ huynh</span>
-        </nav>
-        <h1 class="dg-h1">Phụ huynh & học sinh nói gì<br/>về <span class="dg-h1__hl">Trường Việt Anh</span>?</h1>
-        <p class="dg-sub">Chia sẻ của phụ huynh và học sinh, quay tại trường, không dàn dựng.</p>
+  <VideoChiaSe />
 
-        <div class="dg-stats">
-          <div class="dg-stat">
-            <div class="dg-stat__num">1.000<span>+</span></div>
-            <div class="dg-stat__label">Gia đình đang cho con theo học</div>
-          </div>
-          <div class="dg-stat">
-            <div class="dg-stat__num"><span class="dg-stat__stars">★</span> 4.9<span>/5</span></div>
-            <div class="dg-stat__label">Trên {totalReviews}+ đánh giá</div>
-          </div>
-          <div class="dg-stat">
-            <div class="dg-stat__num">{videoTestimonials.length}<span>+</span></div>
-            <div class="dg-stat__label">Video chia sẻ</div>
-          </div>
-        </div>
+  <ThuTay />
+
+  <section class="tm-dai tm-dai--xam dg-tu-van" id="tu-van" aria-labelledby="dg-tu-van-h">
+    <div class="dg-tu-van__trong">
+      <div class="dg-tu-van__chu" data-hien>
+        <h2 id="dg-tu-van-h">Tư vấn miễn phí cho con</h2>
+        <p>Chuyên viên tư vấn hỏi về mục tiêu của con, giới thiệu chương trình phù hợp và trả lời câu hỏi của phụ huynh.</p>
+        <ul class="dg-tu-van__ds" role="list">
+          <li>Tư vấn 1-1, không đại trà</li>
+          <li>Xem thực tế lớp học và gặp giáo viên</li>
+          <li>Nhận bảng học phí và ưu đãi hiện hành</li>
+        </ul>
       </div>
-    </section>
-
-    <!-- VIDEO TESTIMONIALS -->
-    <TestimonialVideoGrid />
-
-    <!-- THƯ CẢM ƠN VIẾT TAY -->
-    <section class="dg-letters" aria-labelledby="dg-letters-h">
-      <div class="dg-container">
-        <header class="dg-letters__head">
-          <h2 id="dg-letters-h" class="dg-letters__h2">Thư cảm ơn phụ huynh gửi thầy cô</h2>
-          <p class="dg-letters__sub">
-            Thư phụ huynh tự viết gửi Ban Giám hiệu, giáo viên chủ nhiệm và giáo viên bộ môn Trường Việt Anh. Mỗi thư có kèm ảnh chụp bản gốc.
-          </p>
-        </header>
-
-        <div class="dg-letters__grid">
-
-          <!-- THƯ 1 -->
-          <article class="dg-letter">
-            <div class="dg-letter__header">
-              <div class="dg-letter__date">THPT Việt Anh · 05/2026</div>
-              <h3 class="dg-letter__title">Một Chặng Đường — Vạn Lời Tri Ân</h3>
-            </div>
-            <div class="dg-letter__recipient">
-              <strong>Kính gửi:</strong>
-              Cô chủ nhiệm lớp 12C1 — Nguyễn Thị Kim Tiền &amp; Nguyễn Thị Diệu<br/>
-              Quý Thầy/Cô dạy bộ môn Lớp 12C1
-            </div>
-            <div class="dg-letter__body">
-              <p class="dg-letter__para">Là phụ huynh học sinh lớp 12C1, tôi viết những dòng này với tất cả sự trân trọng và lòng biết ơn sâu sắc dành cho quý thầy cô — những người đã đồng hành, dìu dắt và nâng đỡ các con trong suốt năm học đầy ý nghĩa vừa qua.</p>
-              <p class="dg-letter__para--hl">Với riêng cô chủ nhiệm Nguyễn Thị Kim Tiền, tôi luôn cảm nhận được sự quan tâm rất cụ thể và tinh tế — từ việc theo dõi quá trình học tập, nhắc nhở kịp thời, đến những lời động viên đúng lúc khi con gặp áp lực hay chưa ổn định về tinh thần. Chính sự đồng hành ấy đã giúp con tôi trưởng thành hơn rất nhiều trong năm học quan trọng này.</p>
-              <p class="dg-letter__para">Bên cạnh đó, chúng tôi cũng xin gửi lời tri ân sâu sắc đến Quý Thầy Cô bộ môn dạy lớp 12C1. Mỗi thầy cô đều đã dành rất nhiều tâm huyết trong từng tiết dạy, không chỉ giúp các con nắm vững kiến thức mà còn khơi gợi sự hứng thú và ý thức tự học.</p>
-              <p class="dg-letter__para">Thời gian học dưới mái trường Việt Anh sẽ trở thành một phần ký ức đẹp của các con và với gia đình chúng tôi, đó cũng là một hành trình đầy yên tâm và biết ơn.</p>
-            </div>
-            <div class="dg-letter__footer">
-              <div class="dg-letter__closing">Xin chân thành tri ân và cảm ơn.</div>
-              <div class="dg-letter__sender">Lê Ngọc Quỳnh Đào</div>
-              <div class="dg-letter__role">Phụ huynh học sinh lớp 12C1 · THPT Việt Anh</div>
-            </div>
-            <a href="/thu-cam-on-12c1-ntt-1.jpg" target="_blank" rel="noopener" class="dg-letter__thumb">
-              <img src="/thu-cam-on-12c1-ntt-1.jpg" alt="Thư đóng khung gốc phụ huynh gửi cô chủ nhiệm 12C1" loading="lazy" decoding="async" />
-              <span class="dg-letter__thumb-text"><strong>Xem thư gốc</strong>Bức thư đóng khung phụ huynh gửi tặng nhà trường</span>
-            </a>
-          </article>
-
-          <!-- THƯ 2 -->
-          <article class="dg-letter">
-            <div class="dg-letter__header">
-              <div class="dg-letter__date">THPT Việt Anh · 05/2026</div>
-              <h3 class="dg-letter__title">Dưới Mái Trường Này — Con Lớn Lên Trong Những Yêu Thương Thầm Lặng</h3>
-            </div>
-            <div class="dg-letter__recipient">
-              <strong>Kính gửi:</strong>
-              Ban Giám hiệu · Cô Hiệu phó Nguyễn Thu Thảo<br/>
-              Cô chủ nhiệm lớp 12C1 — Nguyễn Thị Kim Tiền &amp; Nguyễn Thị Diệu · Thầy Giám thị
-            </div>
-            <div class="dg-letter__body">
-              <p class="dg-letter__para">Khi những ngày cuối của năm học lớp 12 khép lại, trong lòng mỗi phụ huynh chúng tôi là một khoảng lặng đầy xúc động. Nhìn các con trưởng thành hơn từng ngày, chúng tôi không chỉ cảm nhận niềm vui mà còn là lòng biết ơn sâu sắc gửi đến những người đã âm thầm đồng hành trong suốt hành trình ấy.</p>
-              <p class="dg-letter__para--hl">Đặc biệt, chúng tôi xin tri ân sâu sắc đến cô Hiệu phó Nguyễn Thu Thảo — người luôn lặng lẽ quan tâm, theo dõi và hỗ trợ học sinh bằng tất cả sự tận tâm và trách nhiệm. Những lời động viên kịp thời và sự sẻ chia chân thành của cô đã trở thành điểm tựa tinh thần quý giá đối với cả học sinh và phụ huynh trong suốt chặng đường vừa qua.</p>
-              <p class="dg-letter__para">Xin gửi lời biết ơn chân thành đến cô chủ nhiệm lớp 12C1 — người đã dành trọn tâm huyết, sự kiên nhẫn và tình yêu thương để đồng hành cùng các con trong năm học cuối cấp nhiều áp lực. Nhờ sự dẫn dắt của các cô, các con không chỉ tiến bộ trong học tập mà còn trưởng thành hơn, sống trách nhiệm hơn và vững vàng hơn trước tương lai.</p>
-              <p class="dg-letter__para">Chúng tôi cũng xin trân trọng cảm ơn thầy Giám thị — người luôn âm thầm giữ gìn nề nếp, kỷ luật và sự an toàn cho học sinh mỗi ngày.</p>
-            </div>
-            <div class="dg-letter__footer">
-              <div class="dg-letter__closing">Gia đình chúng tôi xin gửi trọn lòng biết ơn và sự tri ân sâu sắc nhất.</div>
-              <div class="dg-letter__sender">Lê Ngọc Quỳnh Dao</div>
-              <div class="dg-letter__role">Phụ huynh học sinh lớp 12C1 · THPT Việt Anh</div>
-            </div>
-            <a href="/thu-cam-on-12c1-ntt-2.jpg" target="_blank" rel="noopener" class="dg-letter__thumb">
-              <img src="/thu-cam-on-12c1-ntt-2.jpg" alt="Thư đóng khung gốc phụ huynh gửi Ban Giám hiệu" loading="lazy" decoding="async" />
-              <span class="dg-letter__thumb-text"><strong>Xem thư gốc</strong>Bức thư đóng khung phụ huynh gửi tặng nhà trường</span>
-            </a>
-          </article>
-
-          <!-- THƯ 3 -->
-          <article class="dg-letter">
-            <div class="dg-letter__header">
-              <div class="dg-letter__date">TP. Hồ Chí Minh, ngày 19 tháng 05 năm 2026</div>
-              <h3 class="dg-letter__title">Thư Cảm Ơn</h3>
-            </div>
-            <div class="dg-letter__recipient">
-              <strong>Kính gửi:</strong>
-              Ban Giám Hiệu Trường Việt Anh<br/>
-              Cô Thảo — Phó Hiệu Trưởng, đồng thời là Giáo Viên Ngữ Văn<br/>
-              Cô giáo Chủ nhiệm lớp 11A1
-            </div>
-            <div class="dg-letter__body">
-              <p class="dg-letter__para">Tôi tên là Nguyễn Thị Ngọc Hân — phụ huynh của em Nguyễn Ngọc Minh Anh, lớp 11A1 tại Trường Việt Anh. Tôi viết thư này với mong muốn được bày tỏ lòng biết ơn sâu sắc từ gia đình đối với sự đồng hành của Ban Giám hiệu, Cô giáo Chủ nhiệm và đặc biệt là của Cô Thảo.</p>
-              <p class="dg-letter__para--hl">Dù bận rộn với công tác quản lý trên cương vị Phó Hiệu trưởng, Cô Thảo vẫn dành trọn tâm huyết của một người giáo viên Ngữ văn để kèm cặp, ôn tập và bổ sung kịp thời những phần kiến thức còn thiếu cho con. Nhờ phương pháp giảng dạy khoa học, sự kiên nhẫn và tấm lòng yêu thương học trò của cô, con tôi đã có sự tiến bộ vượt bậc và đạt được kết quả rất tốt trong kỳ thi vừa qua.</p>
-              <p class="dg-letter__para">Kết quả này là niềm vui lớn của gia đình, đồng thời là minh chứng rõ nét cho tấm lòng <em>"tất cả vì học sinh thân yêu"</em> của cô.</p>
-              <p class="dg-letter__para">Kính chúc Quý nhà trường ngày càng phát triển vững mạnh, chúc các thầy cô luôn dồi dào sức khỏe, hạnh phúc và gặt hái được nhiều thành công hơn nữa trong sự nghiệp trồng người.</p>
-            </div>
-            <div class="dg-letter__footer">
-              <div class="dg-letter__closing">Trân trọng cảm ơn!</div>
-              <div class="dg-letter__sender">Nguyễn Thị Ngọc Hân</div>
-              <div class="dg-letter__role">Phụ huynh em Nguyễn Ngọc Minh Anh · Lớp 11A1 · Trường Việt Anh</div>
-            </div>
-            <a href="/thu-cam-on-11a1-phu-nhuan.jpg" target="_blank" rel="noopener" class="dg-letter__thumb">
-              <img src="/thu-cam-on-11a1-phu-nhuan.jpg" alt="Thư cảm ơn gốc phụ huynh gửi cô Thảo — Trường Việt Anh" loading="lazy" decoding="async" />
-              <span class="dg-letter__thumb-text"><strong>Xem thư gốc</strong>Bức thư phụ huynh gửi Ban Giám hiệu và cô Thảo</span>
-            </a>
-          </article>
-
-        </div>
-
-        <p class="dg-letters__note">
-          Nhà trường giữ nguyên nội dung thư phụ huynh đã gửi. Tên giáo viên và lớp học được nêu theo ý muốn của phụ huynh.
-        </p>
+      <div class="dg-tu-van__form" data-form-bg="light" data-hien>
+        <LeadFormTwoStepEmailFirst
+          formId="danh-gia-form"
+          funnelCode="danh-gia-pillar"
+          schoolLevel="lien-cap"
+        />
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- CTA -->
-    <section class="dg-cta">
-      <div class="dg-container dg-cta__inner">
-        <div class="dg-cta__text">
-          <h2 class="dg-cta__h2">Tư vấn miễn phí: nhà trường liên hệ lại trong 24 giờ làm việc</h2>
-          <p class="dg-cta__desc">Chuyên viên tư vấn hỏi về mục tiêu của con, giới thiệu chương trình phù hợp và trả lời câu hỏi của phụ huynh.</p>
-          <ul class="dg-cta__perks">
-            <li>Tư vấn 1-1, không đại trà</li>
-            <li>Xem thực tế lớp học &amp; gặp giáo viên</li>
-            <li>Nhận bảng học phí và ưu đãi hiện hành</li>
-          </ul>
-          <p class="dg-cta__hotline">Hotline: <a href="tel:0916961409">0916 961 409</a> · <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener">Zalo OA</a></p>
-        </div>
-        <div class="dg-cta__form-wrap" data-form-bg="light">
-          <LeadFormTwoStepEmailFirst
-            formId="danh-gia-form"
-            funnelCode="danh-gia-pillar"
-            schoolLevel="lien-cap"
-          />
-        </div>
-      </div>
-    </section>
+  <XemTiep trang="danh-gia-cua-phu-huynh" nen="trang" />
+  <DatLichCuoi ma="dg" />
+</KhungTrang>
 
-    <FooterBase />
-  </div>
-</BaseLayout>
-
-<style is:global>
-  .dg-page { background: #f7f9fc; }
-  .dg-container { max-width: 1180px; margin: 0 auto; padding: 0 1.25rem; }
-
-  /* ============ HERO (nền navy phẳng) ============ */
-  .dg-hero {
-    position: relative;
-    padding: 3rem 0 4rem;
-    background: #26275D;
-    color: #fff;
-  }
-  .dg-hero__inner { position: relative; }
-
-  .dg-breadcrumb { font-size: 0.85rem; color: rgba(255, 255, 255, 0.75); margin-bottom: 1rem; }
-  .dg-breadcrumb a { color: #f9dd0e; text-decoration: none; font-weight: 600; }
-  .dg-breadcrumb a:hover { text-decoration: underline; }
-  .dg-breadcrumb span[aria-hidden] { margin: 0 0.4rem; opacity: 0.5; }
-
-  .dg-h1 {
-    font-size: clamp(1.85rem, 4vw, 2.8rem);
-    font-weight: 800;
-    color: #fff;
-    margin: 0 0 1rem;
-    line-height: 1.18;
-    letter-spacing: -0.02em;
-  }
-  .dg-h1__hl {
-    color: #f9dd0e;
-    white-space: nowrap;
-    font-size: inherit;
-    font-weight: inherit;
-    line-height: inherit;
-    letter-spacing: inherit;
+<style>
+  .dg-tu-van__trong { display: grid; gap: clamp(1.75rem, 4vw, 3.5rem); align-items: center; }
+  .dg-tu-van__chu p { margin: 0.85rem 0 0; color: var(--tm-phu); font-size: 1.05rem; }
+  .dg-tu-van__ds { list-style: none; margin: 1.5rem 0 0; padding: 0; }
+  .dg-tu-van__ds li { padding: 0.8rem 0; border-top: 1px solid var(--tm-vien); font-weight: 600; color: var(--tm-navy); }
+  .dg-tu-van__ds li:last-child { border-bottom: 1px solid var(--tm-vien); }
+  .dg-tu-van__form { background: #ffffff; border-radius: 16px; padding: clamp(1.25rem, 3vw, 2rem); }
+  @media (min-width: 900px) {
+    .dg-tu-van__trong { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); max-width: 1080px; margin: 0 auto; }
   }
 
-  .dg-sub {
-    font-size: clamp(1rem, 1.3vw, 1.1rem);
-    color: rgba(255, 255, 255, 0.88);
-    line-height: 1.65;
-    margin: 0 0 2rem;
-    max-width: 720px;
-  }
-  .dg-sub strong { color: #f9dd0e; font-weight: 700; }
-
-  /* HERO STATS */
-  .dg-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-    max-width: 760px;
-  }
-  .dg-stat {
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 14px;
-    padding: 1.1rem 1.2rem;
-  }
-  .dg-stat__num {
-    font-size: clamp(1.5rem, 2.4vw, 2rem);
-    font-weight: 800;
-    color: #f9dd0e;
-    line-height: 1;
-    letter-spacing: -0.02em;
-    font-family: "Montserrat", sans-serif;
-  }
-  .dg-stat__num span { font-size: 0.7em; opacity: 0.85; margin-left: 0.1em; }
-  .dg-stat__stars { font-size: 0.85em; }
-  .dg-stat__label {
-    font-size: 0.82rem;
-    color: rgba(255, 255, 255, 0.85);
-    margin-top: 0.45rem;
-    line-height: 1.4;
-  }
-  @media (max-width: 600px) {
-    .dg-stats { grid-template-columns: 1fr; gap: 0.6rem; }
-    .dg-stat { padding: 0.85rem 1rem; }
-  }
-
-  /* ============ THƯ CẢM ƠN VIẾT TAY ============ */
-  .dg-letters {
-    background: #fffdf2;
-    padding: 4rem 0 4.5rem;
-    border-top: 1px solid #ececf3;
-  }
-  .dg-letters__head {
-    text-align: center;
-    max-width: 760px;
-    margin: 0 auto 2.5rem;
-  }
-  .dg-letters__h2 {
-    font-size: clamp(1.6rem, 3vw, 2.2rem);
-    font-weight: 800;
-    color: #26275D;
-    margin: 0 0 0.85rem;
-    line-height: 1.25;
-    letter-spacing: -0.015em;
-  }
-  .dg-letters__sub {
-    color: #475569;
-    font-size: 1.02rem;
-    line-height: 1.7;
-    margin: 0;
-  }
-
-  .dg-letters__grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.6rem;
-  }
-  @media (max-width: 980px) {
-    .dg-letters__grid { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 640px) {
-    .dg-letters__grid { grid-template-columns: 1fr; gap: 1.2rem; }
-  }
-
-  .dg-letter {
-    background: #fff;
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid #e8ecf6;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* header navy */
-  .dg-letter__header {
-    background: #26275D;
-    padding: 1.1rem 1.25rem 0.9rem;
-  }
-  .dg-letter__date {
-    font-size: 0.75rem;
-    color: rgba(255,255,255,0.6);
-    letter-spacing: 0.04em;
-    margin-bottom: 0.3rem;
-  }
-  .dg-letter__title {
-    font-size: 1rem;
-    font-weight: 800;
-    color: #f9dd0e;
-    line-height: 1.35;
-    margin: 0;
-  }
-
-  /* recipient */
-  .dg-letter__recipient {
-    background: rgba(249,221,14,0.06);
-    border-bottom: 1px solid #f0f2fb;
-    padding: 0.7rem 1.25rem;
-    font-size: 0.8rem;
-    color: #334155;
-    line-height: 1.55;
-  }
-  .dg-letter__recipient strong {
-    color: #26275D;
-    display: block;
-    font-weight: 700;
-    margin-bottom: 0.15rem;
-  }
-
-  /* body */
-  .dg-letter__body {
-    padding: 1.15rem 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    flex: 1;
-  }
-  .dg-letter__para {
-    font-size: 0.92rem;
-    line-height: 1.75;
-    color: #1e293b;
-    margin: 0;
-  }
-  .dg-letter__para--hl {
-    font-style: italic;
-    padding: 0.6rem 0.9rem;
-    background: #fefce8;
-    border-radius: 6px;
-    font-size: 0.93rem;
-    color: #0f172a;
-    line-height: 1.7;
-    margin: 0;
-  }
-
-  /* footer */
-  .dg-letter__footer {
-    padding: 0.9rem 1.25rem 0.85rem;
-    border-top: 1px dashed #dde3f0;
-  }
-  .dg-letter__closing {
-    font-size: 0.82rem;
-    color: #64748b;
-    margin-bottom: 0.4rem;
-    font-style: italic;
-  }
-  .dg-letter__sender {
-    font-weight: 800;
-    color: #26275D;
-    font-size: 0.93rem;
-  }
-  .dg-letter__role {
-    font-size: 0.8rem;
-    color: #64748b;
-    line-height: 1.45;
-    margin-top: 0.1rem;
-  }
-
-  /* thumbnail ảnh gốc */
-  .dg-letter__thumb {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1.25rem 0.9rem;
-    border-top: 1px solid #f0f2fb;
-    background: #fafbff;
-    text-decoration: none;
-    transition: background 0.2s;
-  }
-  .dg-letter__thumb:hover { background: #f0f4ff; }
-  .dg-letter__thumb img {
-    width: 56px;
-    height: 74px;
-    object-fit: cover;
-    object-position: top center;
-    border-radius: 6px;
-    border: 1px solid #e0e4f0;
-    flex-shrink: 0;
-    box-shadow: 0 2px 8px rgba(19,20,40,0.1);
-    transition: transform 0.2s;
-  }
-  .dg-letter__thumb:hover img { transform: scale(1.06); }
-  .dg-letter__thumb-text { font-size: 0.78rem; color: #64748b; line-height: 1.45; }
-  .dg-letter__thumb-text strong { display: block; color: #26275D; font-weight: 700; font-size: 0.8rem; margin-bottom: 0.1rem; }
-
-  .dg-letters__note {
-    margin: 2rem auto 0;
-    text-align: center;
-    max-width: 720px;
-    font-size: 0.85rem;
-    color: #64748b;
-    line-height: 1.6;
-  }
-
-  /* ============ CTA (nền navy phẳng) ============ */
-  .dg-cta {
-    background: #26275D;
-    color: #fff;
-    padding: 3.5rem 0;
-    position: relative;
-  }
-  .dg-cta__inner { display: grid; grid-template-columns: 1fr 420px; gap: 2.5rem; align-items: center; position: relative; }
-  .dg-cta__h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 800; color: #fff; margin: 0 0 0.85rem; line-height: 1.25; letter-spacing: -0.015em; }
-  .dg-cta__desc { color: rgba(255, 255, 255, 0.88); font-size: 1rem; line-height: 1.65; margin: 0 0 1rem; }
-  .dg-cta__hotline { margin: 0.5rem 0 0; font-size: 1.02rem; color: rgba(255, 255, 255, 0.92); }
-  .dg-cta__hotline a { color: #f9dd0e; font-weight: 800; text-decoration: none; border-bottom: 1px dashed rgba(249,221,14,0.5); padding-bottom: 1px; }
-  .dg-cta__hotline a:hover { border-bottom-style: solid; }
-  @media (max-width: 900px) {
-    .dg-cta__inner { grid-template-columns: 1fr; }
-  }
-
-  .dg-cta__text { display: flex; flex-direction: column; }
-  .dg-cta__perks {
-    list-style: none;
-    margin: 0 0 1.25rem;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-  }
-  .dg-cta__perks li {
-    font-size: 0.98rem;
-    color: rgba(255,255,255,0.92);
-    line-height: 1.55;
-    padding-left: 1.7rem;
-    position: relative;
-  }
-  .dg-cta__perks li::before {
-    content: '✓';
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 1.25rem;
-    height: 1.25rem;
-    background: #f9dd0e;
-    color: #26275D;
-    border-radius: 50%;
-    font-size: 0.75rem;
-    font-weight: 900;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-  }
-  .dg-cta__form-wrap {
-    background: #fff;
-    border-radius: 18px;
-    padding: 1.85rem 1.6rem;
-    box-shadow: 0 18px 50px rgba(0,0,0,0.3);
-  }
 </style>

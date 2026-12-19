@@ -1,596 +1,535 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeaderBase from '../components/HeaderBase.astro';
-import FooterBase from '../components/FooterBase.astro';
+/**
+ * Trang Giới thiệu, dựng lại 20/12/2026 theo bộ khung chung của 8 trang menu (KhungTrang, lớp tm-*), cùng nhịp
+ * với trang chủ. Trả lời "Trường Việt Anh là trường thế nào": thành lập, cơ sở, sứ mệnh, cách dạy, đầu ra,
+ * người dẫn dắt, cơ sở vật chất.
+ *
+ * 17/12/2026: title, mô tả và FAQ viết thẳng trong mã. Bản cũ trong CMS (pillar_pages) từng đè lên và đưa ra web
+ * số đã bị bỏ (học phí 5–8 triệu/tháng, 6 cơ sở, IELTS 6.0–8.0, tỉ lệ đậu 99%).
+ * 20/12/2026: bỏ 5 lời phụ huynh dạng chữ (không rõ nguồn, tên cơ sở của "phụ huynh" từng bị sửa theo danh sách
+ * cơ sở, có người ghi "cơ sở Tây Ninh"), thay bằng 3 video thật đang dùng ở trang chủ.
+ * Chữ hỏi đáp trên trang và dữ liệu FAQPage cùng lấy từ mảng hoiDap bên dưới để luôn khớp nhau.
+ */
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauTrang from '../components/trang/DauTrang.astro';
+import XemTiep from '../components/trang/XemTiep.astro';
+import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
+import VideoPhuHuynh from '../components/trang/gioi-thieu/VideoPhuHuynh.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
-import { openingHoursSpecification } from '../data/school-facts';
+import { schoolFacts, openingHoursSpecification } from '../data/school-facts';
+import { coSoBanDo } from '../data/co-so-ban-do';
+import { banLanhDao } from '../data/ban-lanh-dao-phong-ban';
+import { SAME_AS_TRUONG } from '../data/kenh-chinh-thuc';
+import { plainAnswer } from '../data/home-faq';
 
-// 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
-// từng đè lên và đưa ra web số đã bị bỏ (học phí 5–8 triệu/tháng, 6 cơ sở, IELTS 6.0–8.0, tỉ lệ đậu 99%).
+const URL_TRANG = 'https://truongvietanh.com/gioi-thieu/';
+const ORG_ID = 'https://truongvietanh.com/#organization';
+const TIEU_DE = 'Giới Thiệu Trường Việt Anh TP.HCM: Sứ Mệnh, Chương Trình';
+const MO_TA = 'Trường Việt Anh ở TP.HCM, thành lập 2011, dạy liên cấp tại Gò Vấp và Bình Tân, hơn 1.000 học sinh mỗi năm. Xem sứ mệnh, cách dạy, đầu ra IELTS 6.0+, cơ sở.';
+
+// Ảnh màn đầu: ảnh đồng phục chụp studio, anh Dương chọn cho trang này 03/11/2026 (thay ảnh vui-ve-07).
+const anhDau = {
+  src: 'https://media.truongvietanh.com/images/extra-big-img3-scaled.webp',
+  alt: 'Thầy giáo cùng sáu học sinh Trường Việt Anh mặc đồng phục xem sách luyện IELTS',
+  width: 1920,
+  height: 1376,
+};
+const moDau = `Thành lập năm ${schoolFacts.foundedYear}, trường dạy từ mầm non đến lớp 12, có 2\u00a0cơ\u00a0sở chính thức ở Gò Vấp và Bình Tân. Chương trình Bộ GD&ĐT, học liệu Oxford, 30 tiết AI mỗi năm, bảo hành đầu ra IELTS\u00a0${schoolFacts.ielts} có\u00a0điều\u00a0kiện.`;
+
+const giaTri = [
+  { ten: 'Tôn trọng và tự trọng', mo: 'Tôn trọng sự khác biệt và học tập trong khiêm nhường.' },
+  { ten: 'Trách nhiệm', mo: 'Nhận trách nhiệm về bản thân, mọi người và mọi thứ.' },
+  { ten: 'Tài giỏi', mo: 'Luôn tìm cách tối ưu năng lực bản thân và cố gắng đến cùng trong mọi việc.' },
+  { ten: 'Chính trực', mo: 'Chỉ làm điều đúng đắn, trở thành tấm gương sáng cho mọi người.' },
+  { ten: 'Yêu thương', mo: 'Hành động vì hạnh phúc của người khác.' },
+];
+
+// 7 thói quen của chương trình Leader in Me (Franklin Covey)
+const thoiQuen = ['Chủ động', 'Bắt đầu từ mục tiêu', 'Ưu tiên việc quan trọng', 'Tư duy cùng thắng', 'Hiểu người trước', 'Hợp tác sáng tạo', 'Rèn luyện bản thân'];
+
+const loTrinh = [
+  { cap: 'Mầm non', khoi: '12\u00a0tháng\u00a0–\u2060\u00a06\u00a0tuổi', mo: '100% tiếng Anh immersion với giáo viên bản ngữ, học qua chơi theo nhịp Plan\u00a0–\u2060\u00a0Do\u00a0–\u2060\u00a0Review.', href: '/mam-non/', link: 'Chương trình mầm non' },
+  { cap: 'Tiểu học', khoi: 'Lớp 1–5', mo: 'UK Curriculum với học liệu Oxford: học Toán, Khoa học bằng tiếng Anh, thêm STEAM-E, Coding và dự án thực tế hằng tháng.', href: '/tieu-hoc/', link: 'Chương trình tiểu học' },
+  { cap: 'THCS', khoi: 'Lớp 6–9', mo: 'Tiếng Anh học thuật: thuyết trình, viết luận bằng tiếng Anh, mục tiêu IELTS 4.5–5.5. Leader in Me, trao đổi văn hoá quốc tế.', href: '/thcs/', link: 'Chương trình THCS' },
+  { cap: 'THPT', khoi: 'Lớp 10–12', mo: `Luyện IELTS chuyên sâu với giáo viên bản ngữ, bảo hành đầu ra ${schoolFacts.ielts} có điều kiện. Hướng nghiệp, du học, xét tuyển đại học.`, href: '/thpt/', link: 'Chương trình THPT' },
+];
+
+// Người dẫn dắt: lấy từ dữ liệu trang /doi-ngu (src/data/ban-lanh-dao-phong-ban.ts), không gõ lại tên.
+const VAI: Record<string, string> = {
+  chairman: 'Người sáng lập, Chủ tịch Hội\u00a0đồng\u00a0trường',
+  'vice-chairman': 'Phó Chủ tịch Hội\u00a0đồng\u00a0trường',
+  research: 'Viện trưởng Viện Nghiên cứu và Phát\u00a0triển MERDI',
+  principal: 'Hiệu trưởng Trường TH\u00a0–\u2060\u00a0THCS\u00a0–\u2060\u00a0THPT Việt\u00a0Anh',
+};
+const CO_ANH: Record<string, [number, number]> = {
+  '/nguyen-manh-duong.jpg': [1181, 1656],
+  '/pham-thi-cam-tu.jpg': [2048, 2560],
+  '/nguyen-thuy-anh.jpg': [800, 1200],
+  '/tran-thi-ngoc-tuyen.jpg': [800, 1200],
+};
+// Bản webp của ảnh chân dung, rộng tối đa 1200px để còn nét khi phóng to khung đầu-vai (ảnh gốc JPG 46–234 KB, bản này 22–42 KB)
+const WEBP: Record<string, [string, number, number]> = {
+  '/nguyen-manh-duong.jpg': ['/images/lanh-dao/nguyen-manh-duong-1200.webp', 1181, 1656],
+  '/pham-thi-cam-tu.jpg': ['/images/lanh-dao/pham-thi-cam-tu-1200.webp', 1200, 1500],
+  '/nguyen-thuy-anh.jpg': ['/images/lanh-dao/nguyen-thuy-anh-1200.webp', 800, 1200],
+  '/tran-thi-ngoc-tuyen.jpg': ['/images/lanh-dao/tran-thi-ngoc-tuyen-1200.webp', 800, 1200],
+};
+const lanhDao = banLanhDao
+  .filter((n) => VAI[n.role])
+  .map((n) => {
+    const w = WEBP[n.photo];
+    return { ma: n.role, ten: n.name, vai: VAI[n.role], anh: w ? w[0] : n.photo, co: w ? [w[1], w[2]] : (CO_ANH[n.photo] ?? [800, 1000]) };
+  });
+
+// 3 video thật ở trang chủ (khung: khung hình 1–3 của video dùng làm ảnh)
+const video = [
+  { yt: '3jwB87z-Keg', khung: 2 as const, ten: 'Chị Mai', vai: 'Mẹ học sinh lớp 3, cơ sở Gò Vấp', loi: 'Sau 2 năm, con thay đổi rõ rệt cả về học tập và kỹ năng.' },
+  { yt: '5T8j_k5VCW4', khung: 2 as const, ten: 'Anh Lê Trung Thành', vai: 'Phụ huynh học sinh THPT', loi: 'Gia đình chọn trường vì môi trường giúp con phát triển toàn diện, từ kiến thức đến thái độ.' },
+  { yt: 'NAYd7sM0d-8', khung: 1 as const, ten: 'Chu Anh Tài', vai: 'Học sinh lớp 12, Chủ tịch Hội học sinh', loi: 'Từ một người khép kín, em đã khám phá khả năng lãnh đạo và đảm nhận Chủ tịch Hội học sinh.' },
+];
+
+const coSoChinh = coSoBanDo.filter((c) => c.nhom === 'Cơ sở chính thức');
+const TEN_CO_SO: Record<string, string> = { 'go-vap': 'Gò Vấp', 'binh-tan': 'Bình Tân' };
+
+const hoiDap: { q: string; a: string }[] = [
+  {
+    q: 'Học phí Trường Việt Anh bao nhiêu 1 tháng?',
+    a: 'Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng. Mức này là học phí chương trình chính khoá, tiền ăn và phí dịch vụ tính riêng. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn và phí. Các trường ở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. <a href="/hoc-phi/">Xem bảng học phí từng khối lớp</a>.',
+  },
+  { q: 'Trường Việt Anh có bao nhiêu cơ sở?', a: schoolFacts.coSoDayDu },
+  {
+    q: 'Trường nhận học sinh từ mấy tuổi?',
+    a: 'Trường Việt Anh nhận học sinh từ 12 tháng tuổi đến lớp 12: mầm non nhận trẻ 12 tháng – 6 tuổi, sau đó là tiểu học, THCS và THPT. Học sinh có thể nhập học bất kỳ thời điểm nào trong năm học nếu còn chỗ.',
+  },
+  {
+    q: 'Chương trình tiếng Anh của Trường Việt Anh khác gì trường quốc tế?',
+    a: `Trường Việt Anh dạy tiếng Anh theo phương pháp immersion (đắm chìm) từ mầm non, chuyển sang UK Curriculum ở tiểu học, học tiếng Anh học thuật ở THCS và luyện IELTS chuyên sâu ở THPT. Bảo hành đầu ra IELTS ${schoolFacts.ielts} ghi trong hợp đồng, ${schoolFacts.ieltsWarranty.short}. Bảng so sánh học phí với các trường quốc tế (có nguồn) nằm ở trang Học phí.`,
+  },
+  {
+    q: 'Có chính sách học bổng không?',
+    a: 'Có, gồm <strong>9 chính sách</strong>. Bốn <strong>ưu đãi học phí</strong> do cha mẹ quyết định, có ngay khi ghi danh: đóng trọn năm giảm 6%, trọn học kỳ giảm 2%, anh chị em ruột giảm 50% cho con thứ hai và 25% cho con thứ ba, Early Bird đóng trước nhiều năm giảm từ 6–46% kèm khoá giá học phí năm đầu. Năm <strong>học bổng</strong> thì con phải tự giành: GRIT, CHAMPIONS, LEADERS, TALENTS, cùng quỹ LOVE miễn 50–100% học phí cho gia đình gặp biến cố. Xem đủ mức và điều kiện tại <a href="/hoc-bong/">trang Học bổng và ưu đãi học phí</a>.',
+  },
+  {
+    q: 'Trường có xe đưa rước không?',
+    a: 'Có. Hệ thống xe đưa rước phục vụ tất cả cơ sở tại TP.HCM, phủ khắp các quận huyện. Xe có camera giám sát, tài xế có kinh nghiệm và theo dõi GPS thời gian thực.',
+  },
+  {
+    q: 'Làm sao đăng ký tham quan trường?',
+    a: 'Phụ huynh đặt lịch ở cuối trang này hoặc gọi <a href="tel:0916961409">0916 961 409</a> để nhà trường xếp lịch. Trường đón khách từ Thứ 2 đến Thứ 7, 07:00 – 19:00; Chủ Nhật tham quan được nếu hẹn trước. Buổi tham quan miễn phí, không ràng buộc.',
+  },
+  {
+    q: 'Trường Việt Anh có liên quan đến các trường Việt Anh ở Bình Dương, Trà Vinh không?',
+    a: 'Không. Trường Việt Anh trong trang này là trường liên cấp tại TP.HCM, thành lập năm 2011, có 2 cơ sở chính thức ở Gò Vấp và Bình Tân, website truongvietanh.com. Trường không liên quan đến các trường trùng tên ở Bình Dương hay Trà Vinh.',
+  },
+];
+
+const goVap = coSoChinh.find((c) => c.ma === 'go-vap');
 
 const structuredData = [
-    // Gỡ aggregateRating/review 27-28/08/2026: Google không chấp nhận self-serving review
-    // (tổ chức tự đánh giá mình, thu thập & hiển thị trên chính website của mình) —
-    // để lại có nguy cơ bị manual action. Testimonial hiển thị cho người đọc vẫn giữ nguyên.
   {
-    "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
-    "name": "Trường Việt Anh",
-    "alternateName": "Trường Liên Cấp Việt Anh",
-    "url": "https://truongvietanh.com",
-    "logo": "https://truongvietanh.com/logo-crest-80.webp",
-    "foundingDate": "2011",
-    "founder": {
-      "@type": "Person",
-      "@id": "https://nguyenmanhduong.com/#person",
-      "name": "Nguyễn Mạnh Dương",
-      "jobTitle": "Nhà sáng lập & Chủ tịch",
-      "url": "https://nguyenmanhduong.com",
-      "image": "https://truongvietanh.com/nguyen-manh-duong.jpg",
-      "sameAs": [
-        "https://nguyenmanhduong.com",
-        "https://www.facebook.com/nguyenmanhduong1101/",
-        "https://www.youtube.com/@nguyenmanhduong1101",
-        "https://www.linkedin.com/in/nguyenmanhduong"
-      ]
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    '@id': `${URL_TRANG}#trang`,
+    url: URL_TRANG,
+    name: TIEU_DE,
+    description: MO_TA,
+    inLanguage: 'vi',
+    isPartOf: { '@type': 'WebSite', name: 'Trường Việt Anh', url: 'https://truongvietanh.com/' },
+    about: { '@id': ORG_ID },
+    primaryImageOfPage: { '@type': 'ImageObject', url: anhDau.src, width: anhDau.width, height: anhDau.height },
+  },
+  // Gỡ aggregateRating/review 27-28/08/2026: Google không chấp nhận self-serving review (tổ chức tự đánh giá
+  // mình trên chính website của mình), để lại có nguy cơ bị manual action.
+  // @id, tên, địa chỉ giống khối EducationalOrganization ở trang chủ để Google gộp về một thực thể.
+  {
+    '@context': 'https://schema.org',
+    '@type': 'EducationalOrganization',
+    '@id': ORG_ID,
+    name: 'Trường Liên Cấp Việt Anh',
+    alternateName: ['Trường Việt Anh', 'Trường TH – THCS – THPT Việt Anh', 'Việt Anh School', 'Truong Viet Anh'],
+    disambiguatingDescription: 'Hệ thống trường tư thục liên cấp ở TP.HCM, thành lập năm 2011, 2 cơ sở chính thức tại Gò Vấp và Bình Tân, website truongvietanh.com. Không liên quan đến các trường trùng tên ở Bình Dương và Trà Vinh.',
+    description: 'Trường liên cấp song ngữ tại TP.HCM, thành lập năm 2011, dạy từ mầm non đến lớp 12, có 2 cơ sở chính thức tại Gò Vấp và Bình Tân. Chương trình Bộ GD&ĐT, học liệu Oxford, 30 tiết AI mỗi năm cho lớp 3–12, Leader in Me và bảo hành đầu ra IELTS 6.0+ theo điều kiện ghi trong hợp đồng.',
+    url: 'https://truongvietanh.com/',
+    logo: 'https://truongvietanh.com/logo-vietanh.webp',
+    foundingDate: String(schoolFacts.foundedYear),
+    founder: {
+      '@type': 'Person',
+      '@id': 'https://nguyenmanhduong.com/#person',
+      name: 'Nguyễn Mạnh Dương',
+      jobTitle: 'Nhà sáng lập & Chủ tịch',
+      url: 'https://nguyenmanhduong.com',
+      image: 'https://truongvietanh.com/nguyen-manh-duong.jpg',
+      sameAs: [
+        'https://nguyenmanhduong.com',
+        'https://www.facebook.com/nguyenmanhduong1101/',
+        'https://www.youtube.com/@nguyenmanhduong1101',
+        'https://www.linkedin.com/in/nguyenmanhduong',
+      ],
     },
-    "description": "Hệ thống giáo dục liên cấp song ngữ từ Mầm non đến THPT tại TP.HCM, Tây Ninh (Cần Giuộc), An Giang.",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Hồ Chí Minh",
-      "addressCountry": "VN"
-    },
-    "numberOfEmployees": { "@type": "QuantitativeValue", "value": 500 },
-    "areaServed": ["TP. Hồ Chí Minh", "Tây Ninh", "An Giang"],
-    "sameAs": SAME_AS_TRUONG
+    telephone: '+84-916-961-409',
+    email: 'hoc@truongvietanh.com',
+    address: [
+      { '@type': 'PostalAddress', streetAddress: '160/72 Phan Huy Ích, Phường An Hội Tây', addressLocality: 'Quận Gò Vấp', addressRegion: 'TP.HCM', addressCountry: 'VN' },
+      { '@type': 'PostalAddress', streetAddress: 'Số 7, Đường 38A', addressLocality: 'Phường Tân Tạo', addressRegion: 'TP.HCM', addressCountry: 'VN' },
+    ],
+    location: coSoChinh.map((c) => ({
+      '@type': 'Place',
+      name: c.ten,
+      address: c.diaChi,
+      url: `https://truongvietanh.com${c.href}/`,
+      geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lng },
+      hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.maps)}`,
+    })),
+    numberOfEmployees: { '@type': 'QuantitativeValue', value: 500 },
+    areaServed: ['TP. Hồ Chí Minh', 'Tây Ninh', 'An Giang'],
+    sameAs: SAME_AS_TRUONG,
   },
   {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Trường Việt Anh có bao nhiêu cơ sở?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Trường Việt Anh có 2 cơ sở chính thức tại TP.HCM: cơ sở Gò Vấp (160/72 Phan Huy Ích) và cơ sở Bình Tân. Cùng chủ đầu tư với Trường Việt Anh có 4 trường: Mầm non Việt Anh (Gò Vấp), Mầm non Nhân Lễ, Mầm non và Tiểu học Thái Sơn (Cần Giuộc, Tây Ninh). Trường Việt Anh còn phụ trách vận hành Mầm non và Tiểu học Mekong Xanh (Rạch Giá, An Giang)." }
-      },
-      {
-        "@type": "Question",
-        "name": "Học phí Trường Việt Anh bao nhiêu 1 tháng?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng, chưa gồm tiền ăn và phí dịch vụ. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Các cơ sở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. Xem chi tiết tại trang học phí." }
-      },
-      {
-        "@type": "Question",
-        "name": "Trường có xe đưa rước không?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Có, hệ thống xe đưa rước phủ khắp các quận tại TP.HCM." }
-      },
-      {
-        "@type": "Question",
-        "name": "Chương trình tiếng Anh khác gì trường quốc tế?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Immersion từ Mầm non, UK curriculum Tiểu học, bảo hành đầu ra IELTS 6.0+ tại THPT (theo điều kiện trong hợp đồng)." }
-      },
-      {
-        "@type": "Question",
-        "name": "Trường nhận học sinh từ mấy tuổi?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Từ 2 tuổi (Mầm non) đến 18 tuổi (THPT)." }
-      },
-      {
-        "@type": "Question",
-        "name": "Có chính sách học bổng không?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Có, gồm 9 chính sách. Bốn ưu đãi học phí do cha mẹ quyết định: đóng trọn năm giảm 6%, trọn học kỳ giảm 2%, anh chị em ruột giảm 50% cho con thứ hai và 25% cho con thứ ba, Early Bird đóng trước nhiều năm giảm từ 6–46%. Năm học bổng do học sinh tự giành: GRIT, CHAMPIONS, LEADERS, TALENTS và quỹ LOVE miễn 50–100% học phí cho gia đình gặp biến cố. Chi tiết từng mức tại truongvietanh.com/hoc-bong." }
-      },
-      {
-        "@type": "Question",
-        "name": "Làm sao đăng ký tham quan trường?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Đăng ký trực tuyến tại trang web hoặc gọi 0916 961 409." }
-      }
-    ]
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: hoiDap.map((h) => ({ '@type': 'Question', name: h.q, acceptedAnswer: { '@type': 'Answer', text: plainAnswer(h.a) } })),
   },
   {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://truongvietanh.com" },
-      { "@type": "ListItem", "position": 2, "name": "Giới thiệu", "item": "https://truongvietanh.com/gioi-thieu" }
-    ]
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://truongvietanh.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Giới thiệu', item: URL_TRANG },
+    ],
   },
   {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "name": "Trường Việt Anh",
-    "image": "https://truongvietanh.com/logo-crest-80.webp",
-    "telephone": "+84916961409",
-    "email": "hoc@truongvietanh.com",
-    "url": "https://truongvietanh.com",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "160/72 Phan Huy Ích, Phường An Hội Tây",
-      "addressLocality": "Quận Gò Vấp",
-      "addressRegion": "TP. Hồ Chí Minh",
-      "addressCountry": "VN"
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: 'Trường Việt Anh',
+    image: 'https://truongvietanh.com/logo-crest-80.webp',
+    telephone: '+84916961409',
+    email: 'hoc@truongvietanh.com',
+    url: 'https://truongvietanh.com/',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: '160/72 Phan Huy Ích, Phường An Hội Tây',
+      addressLocality: 'Quận Gò Vấp',
+      addressRegion: 'TP. Hồ Chí Minh',
+      addressCountry: 'VN',
     },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 10.8431,
-      "longitude": 106.6422
-    },
-    "openingHoursSpecification": openingHoursSpecification,
-    "priceRange": "$$"
-  }
+    // Toạ độ lấy từ src/data/co-so-ban-do.ts (tra trên Google Maps 17/12/2026)
+    geo: { '@type': 'GeoCoordinates', latitude: goVap?.lat ?? 10.831815, longitude: goVap?.lng ?? 106.6378918 },
+    openingHoursSpecification,
+    priceRange: '$$',
+  },
 ];
-import { SAME_AS_TRUONG } from '../data/kenh-chinh-thuc';
 ---
 
-<BaseLayout
-  title="Giới Thiệu Trường Việt Anh TP.HCM: Sứ Mệnh, Chương Trình"
-  description="Trường Việt Anh ở TP.HCM, thành lập 2011, dạy liên cấp tại Gò Vấp và Bình Tân, hơn 1.000 học sinh mỗi năm. Xem sứ mệnh, cách dạy, đầu ra IELTS 6.0+, cơ sở."
-  keywords="giới thiệu trường việt anh, vsc trường song ngữ, cambridge international school tphcm, trường liên cấp gò vấp bình tân, trường tư thục chất lượng cao"
-  canonical="https://truongvietanh.com/gioi-thieu"
+<KhungTrang
+  title={TIEU_DE}
+  description={MO_TA}
+  keywords="giới thiệu trường việt anh, trường liên cấp việt anh, trường liên cấp gò vấp, trường liên cấp bình tân, trường song ngữ tphcm"
+  canonical={URL_TRANG}
   ogImage="https://media.truongvietanh.com/images/extra-giao-vien-va-hoc-sinh-2.webp"
+  ogImageWidth={800}
+  ogImageHeight={670}
   structuredData={structuredData}
+  preloadImage={anhDau.src}
 >
-  <div class="gi-page">
-    <HeaderBase />
+  <DauTrang ma="gt" nhan="Giới thiệu · Từ năm 2011" mo={moDau} anh={anhDau}>
+    <Fragment slot="tieu-de">Trường&nbsp;Việt&nbsp;Anh, <em>liên cấp song&nbsp;ngữ</em> tại&nbsp;TP.HCM</Fragment>
+  </DauTrang>
 
-    <!-- ====== LAYER 2: HERO WITH FORM ====== -->
-    <section class="gi-hero gi-hero--gioi-thieu">
-      <div class="gi-container gi-hero-inner">
-        <div class="gi-hero-left">
-          <nav class="gi-breadcrumb" aria-label="Breadcrumb">
-            <a href="/">Trang chủ</a>
-            <span aria-hidden="true">/</span>
-            <span>Giới thiệu</span>
-          </nav>
+  <section class="tm-dai tm-dai--vang tm-dai--sat" aria-label="Trường Việt Anh qua các con số">
+    <ul class="tm-so">
+      <li><strong>{schoolFacts.foundedYear}</strong><span>năm thành lập</span></li>
+      <li><strong>{schoolFacts.campuses}</strong><span>cơ sở chính thức tại TP.HCM</span></li>
+      <li><strong>{schoolFacts.currentEnrollment}</strong><span>học sinh đang học mỗi năm</span></li>
+      <li><strong>4</strong><span>cấp học, từ mầm non đến lớp 12</span></li>
+    </ul>
+  </section>
 
-          <h1 class="gi-h1">Trường Việt Anh: hệ thống giáo dục liên cấp song ngữ tại TP.HCM</h1>
-          <p class="gi-subtitle"><strong>Trường Việt Anh</strong> (thành lập năm 2011 tại TP.HCM) là hệ thống giáo dục liên cấp song ngữ từ Mầm non đến THPT với 2 cơ sở chính thức tại Gò Vấp và Bình Tân. Trường dạy theo chương trình Bộ GD&amp;ĐT, dùng học liệu Oxford, có 30 tiết AI mỗi năm và bảo hành đầu ra IELTS 6.0+.</p>
-          <p class="gi-last-updated">Cập nhật lần cuối: tháng 6/2026</p>
-        </div>
-      </div>
-    </section>
+  <section class="tm-dai gt-su-menh" id="su-menh" aria-labelledby="gt-h-su-menh">
+    <div class="tm-dau-phan">
+      <h2 id="gt-h-su-menh">Sứ mệnh, tầm&nbsp;nhìn và mục&nbsp;tiêu</h2>
+    </div>
+    <div class="tm-doi">
+      <img src="/images/nguyen-tac/6-khai-giang-1100.webp" alt="Cô trò Trường Việt Anh trong lễ khai giảng năm học 2026–2027" width="1100" height="733" loading="lazy" decoding="async" />
+      <dl class="gt-smtn">
+        <div><dt>Sứ mệnh</dt><dd>Xây dựng môi trường học tập vui vẻ và thực dụng.</dd></div>
+        <div><dt>Tầm nhìn</dt><dd>Tất cả học sinh hạnh phúc, ra trường với 16&nbsp;kỹ&nbsp;năng thế kỷ 21 và nền tảng tiếng Anh đủ&nbsp;du&nbsp;học.</dd></div>
+        <div><dt>Mục tiêu</dt><dd>100% học sinh tiến bộ so với chính mình qua từng năm học, xét trên 4 lĩnh vực phát triển toàn diện: Kiến thức, Kỹ năng lãnh đạo, Phẩm chất và Sức khoẻ.</dd></div>
+      </dl>
+    </div>
+    <div class="gt-gia-tri">
+      <h3>5 giá trị cốt lõi</h3>
+      <ol>
+        {giaTri.map((g) => <li data-hien><strong>{g.ten}</strong><span>{g.mo}</span></li>)}
+      </ol>
+    </div>
+  </section>
 
-    <!-- ====== IMAGE: Giáo viên và học sinh ====== -->
-    <div class="gi-container" style="padding-top:2.5rem">
-      <img src="https://media.truongvietanh.com/images/giao-vien-01.webp" alt="Giáo viên và học sinh Trường Việt Anh" loading="lazy" width="1200" height="auto" class="section-img" />
+  <section class="tm-dai tm-dai--xam gt-cach-day" id="cach-day" aria-labelledby="gt-h-cach-day">
+    <div class="tm-dau-phan">
+      <h2 id="gt-h-cach-day">Cách Trường&nbsp;Việt&nbsp;Anh dạy&nbsp;học</h2>
+      <p>Ba điều xuyên suốt từ mầm non đến lớp 12.</p>
     </div>
 
-    <!-- ====== LAYER 3 + 4: TOC SIDEBAR + CONTENT ====== -->
-    <div class="gi-container gi-body">
-      <!-- Sticky TOC sidebar -->
-      <nav class="gi-toc" aria-label="Mục lục">
-        <p class="gi-toc-title">Mục lục</p>
-        <ol class="gi-toc-list">
-          <li><a href="#tam-nhin">Sứ mệnh, tầm nhìn, mục tiêu</a></li>
-          <li><a href="#noi-dung-hoc">Nội dung học thực dụng</a></li>
-          <li><a href="#tieng-anh">Tiếng Anh đủ du học</a></li>
-          <li><a href="#truong-thanh">Học sinh sớm trưởng thành</a></li>
-          <li><a href="#chuong-trinh">Chương trình đào tạo</a></li>
-          <li><a href="#co-so">Hệ thống cơ sở</a></li>
-          <li><a href="#danh-gia">Đánh giá phụ huynh</a></li>
-          <li><a href="#faq">Câu hỏi thường gặp</a></li>
+    <div class="tm-doi">
+      <img src="/images/steame/lop-hoc-che-tao-800.webp" srcset="/images/steame/lop-hoc-che-tao-800.webp 800w, /images/steame/lop-hoc-che-tao.webp 1400w" sizes="(max-width: 860px) calc(100vw - 2.5rem), (max-width: 1240px) 46vw, 568px" alt="Học sinh tiểu học Trường Việt Anh làm việc nhóm quanh bàn trong giờ STEAM-E" width="800" height="533" loading="lazy" decoding="async" />
+      <div>
+        <span class="gt-so">01</span>
+        <h3 class="gt-tru">Nội dung học thực dụng</h3>
+        <p>Chương trình học xây trên 16 kỹ năng thế kỷ 21 do Diễn đàn Kinh tế Thế giới (WEF) công bố. Học sinh học lý thuyết rồi áp dụng vào dự án thực tế để rèn tư duy phản biện và cách giải quyết vấn đề.</p>
+        <p>Các con học theo nhịp <a href="/he-thong-pdr/"><span class="gt-lien">Plan – Do – Review</span></a>: tự lên kế hoạch, làm, rồi nhìn lại. Giáo trình cập nhật hằng năm, có cách dùng AI có trách nhiệm, kỹ năng số và khởi nghiệp; ranh giới dùng AI trong lớp được viết thành <a href="/chinh-sach-ai/">chính sách sử dụng AI</a>.</p>
+      </div>
+    </div>
+
+    <div class="tm-doi tm-doi--dao">
+      <img src="https://media.truongvietanh.com/images/giao-vien-36.webp" alt="Cô giáo nước ngoài mặc áo dài đứng lớp, học sinh Trường Việt Anh ngồi nghe" width="1200" height="800" loading="lazy" decoding="async" />
+      <div>
+        <span class="gt-so">02</span>
+        <h3 class="gt-tru">Tiếng Anh đủ du học</h3>
+        <p>Tiếng Anh học liền mạch từ mầm non đến lớp 12 để con tiến bộ đều, không bị quá tải: 30–50% thời lượng học bằng tiếng Anh, có giáo viên bản ngữ, học liệu Oxford.</p>
+        <p>Đích đến là IELTS {schoolFacts.ielts} trước khi tốt nghiệp THPT, đủ để xét tuyển phần lớn đại học trên thế giới. Chương trình tiếng Anh của trường còn được hợp tác triển khai ở hơn 100 trường tại TP.HCM.</p>
+      </div>
+    </div>
+
+    <div class="tm-doi">
+      <img src="/images/nguyen-tac/5-hung-bien-1100.webp" srcset="/images/nguyen-tac/5-hung-bien-1100.webp 1100w, /images/nguyen-tac/5-hung-bien-1920.webp 1920w" sizes="(max-width: 860px) calc(100vw - 2.5rem), (max-width: 1240px) 46vw, 568px" alt="Hai học sinh Trường Việt Anh thuyết trình trước bảng trắng" width="1100" height="733" loading="lazy" decoding="async" />
+      <div>
+        <span class="gt-so">03</span>
+        <h3 class="gt-tru">Học sinh sớm trưởng thành</h3>
+        <p>Trường áp dụng chương trình Leader in Me (bản quyền Franklin Covey) cùng 5 giá trị cốt lõi. Các con rèn 7 thói quen lãnh đạo bản thân trước, rồi mở rộng ra nhóm, lớp và cộng đồng.</p>
+        <ol class="gt-thoi-quen">
+          {thoiQuen.map((t) => <li>{t}</li>)}
         </ol>
-        <a href="#gioi-thieu-bottom-form-gioi-thieu-bottom" class="gi-toc-cta">Đăng ký tham quan</a>
-      </nav>
-
-      <!-- Main content -->
-      <article class="gi-main">
-
-        <!-- Section 1: Tầm nhìn -->
-        <section id="tam-nhin" class="gi-section">
-          <h2>Sứ mệnh, tầm nhìn và mục tiêu của Trường Việt Anh là gì?</h2>
-          <p>Trường Việt Anh được thành lập năm 2011.</p>
-          <dl class="gi-smtn">
-            <div><dt>Sứ mệnh</dt><dd>Xây dựng môi trường học tập vui vẻ và thực dụng.</dd></div>
-            <div><dt>Tầm nhìn</dt><dd>Tất cả học sinh hạnh phúc, ra trường với 16 kỹ năng thế kỷ 21 và nền tảng tiếng Anh đủ du học.</dd></div>
-            <div><dt>Mục tiêu</dt><dd>100% học sinh tiến bộ so với chính mình qua từng năm học, xét trên 4 lĩnh vực phát triển toàn diện: Kiến thức, Kỹ năng lãnh đạo, Phẩm chất và Sức khoẻ.</dd></div>
-          </dl>
-          <p>Sau hơn 15 năm hoạt động, Trường Việt Anh có 2 cơ sở chính thức tại TP.HCM, cùng các trường cùng chủ đầu tư (TP.HCM, Tây Ninh) và trường do Việt Anh phụ trách vận hành (An Giang), phục vụ hơn 1.000 học sinh mỗi năm, từ Mầm non đến THPT.</p>
-          <!-- Phan biet thuc the: viec treo tu 02/09/2026, cau chu theo lo trinh AEO. -->
-          <p><strong>Phân biệt:</strong> Trường Việt Anh trong trang này là hệ thống liên cấp tại <strong>TP.HCM</strong>, thành lập năm <strong>2011</strong>, có 2 cơ sở chính thức ở Gò Vấp và Bình Tân. Trường <em>không liên quan</em> đến các trường trùng tên ở Bình Dương hay Trà Vinh.</p>
-
-          <div class="gi-values-grid">
-            <h3>5 giá trị cốt lõi</h3>
-            <div class="gi-values-items">
-              <div class="gi-value-card">
-                <strong>Tôn trọng và tự trọng</strong>
-                <p>Tôn trọng sự khác biệt và học tập trong khiêm nhường</p>
-              </div>
-              <div class="gi-value-card">
-                <strong>Trách nhiệm</strong>
-                <p>Nhận trách nhiệm về bản thân, mọi người và mọi thứ</p>
-              </div>
-              <div class="gi-value-card">
-                <strong>Tài giỏi</strong>
-                <p>Luôn tìm cách tối ưu năng lực bản thân và cố gắng đến cùng trong mọi việc</p>
-              </div>
-              <div class="gi-value-card">
-                <strong>Chính trực</strong>
-                <p>Chỉ làm điều đúng đắn, trở thành tấm gương sáng cho mọi người</p>
-              </div>
-              <div class="gi-value-card">
-                <strong>Yêu thương</strong>
-                <p>Hành động vì hạnh phúc của người khác</p>
-              </div>
-            </div>
-          </div>
-
-          <img src="https://media.truongvietanh.com/images/thuyet-trinh-01.webp" alt="Học sinh thuyết trình tại Trường Việt Anh" loading="lazy" width="1200" height="auto" class="section-img" />
-        </section>
-
-        <!-- Section 2: Nội dung học -->
-        <section id="noi-dung-hoc" class="gi-section">
-          <h2>Nội dung học tại Trường Việt Anh có gì khác biệt?</h2>
-          <p>Chương trình học tại Trường Việt Anh được thiết kế dựa trên 16 kỹ năng thế kỷ 21 do Diễn đàn Kinh tế Thế giới (WEF) công bố. Học sinh học lý thuyết rồi áp dụng vào dự án thực tế để rèn tư duy phản biện và cách giải quyết vấn đề.</p>
-          <p>Giáo trình được cập nhật hằng năm, gồm cả cách dùng AI có trách nhiệm, kỹ năng số (digital literacy) và khởi nghiệp (entrepreneurship). Ranh giới của việc dùng AI trong lớp học được quy định thành văn bản: xem <a href="/chinh-sach-ai">chính sách sử dụng AI của Trường Việt Anh</a>.</p>
-
-          <div class="gi-comparison-box">
-            <h3>So sánh giáo dục Việt Nam truyền thống với Trường Việt Anh</h3>
-            <div class="gi-table-responsive">
-              <table class="gi-table">
-                <thead>
-                  <tr>
-                    <th>Tiêu chí</th>
-                    <th>Truyền thống</th>
-                    <th>Trường Việt Anh</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Phương pháp</td>
-                    <td>Học thuộc, thi cử</td>
-                    <td>Dự án thực tế, tư duy phản biện</td>
-                  </tr>
-                  <tr>
-                    <td>Kỹ năng</td>
-                    <td>Tập trung kiến thức sách</td>
-                    <td>16 kỹ năng WEF + lãnh đạo</td>
-                  </tr>
-                  <tr>
-                    <td>Tiếng Anh</td>
-                    <td>4-8 tiết/tuần</td>
-                    <td>30-50% thời lượng bằng Tiếng Anh</td>
-                  </tr>
-                  <tr>
-                    <td>Công nghệ</td>
-                    <td>Tin học cơ bản</td>
-                    <td>AI, Coding, Digital Literacy</td>
-                  </tr>
-                  <tr>
-                    <td>Đầu ra</td>
-                    <td>Điểm thi cao</td>
-                    <td>Kỹ năng + IELTS + Tự tin</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <p>Học sinh Trường Việt Anh thường xuyên tham gia các cuộc thi quốc tế, dự án cộng đồng và chương trình trao đổi văn hoá.</p>
-        </section>
-
-        <!-- Section 3: Tiếng Anh -->
-        <section id="tieng-anh" class="gi-section">
-          <h2>Chương trình tiếng Anh của Trường Việt Anh đạt chuẩn IELTS như thế nào?</h2>
-          <p>Trường Việt Anh cam kết đầu ra tối thiểu IELTS 6.0 cho học sinh tốt nghiệp THPT. Lộ trình tiếng Anh nối liền từ Mầm non đến lớp 12 để học sinh tiến bộ đều, không bị quá tải.</p>
-
-          <div class="gi-roadmap">
-            <h3>Lộ trình tiếng Anh 4 giai đoạn</h3>
-            <div class="gi-roadmap-grid">
-              <div class="gi-roadmap-item">
-                <strong>Mầm non (1-5 tuổi)</strong>
-                <p>100% Immersion: trẻ tiếp xúc tiếng Anh qua vui chơi, hát, kể chuyện với giáo viên bản ngữ.</p>
-              </div>
-              <div class="gi-roadmap-item">
-                <strong>Tiểu học (6-10 tuổi)</strong>
-                <p>UK Curriculum: học Toán, Khoa học bằng tiếng Anh, rèn kỹ năng đọc, viết học thuật (Academic Reading & Writing).</p>
-              </div>
-              <div class="gi-roadmap-item">
-                <strong>THCS (11-14 tuổi)</strong>
-                <p>Giao tiếp và học thuật: học sinh thuyết trình, viết luận bằng tiếng Anh. Mục tiêu IELTS&nbsp;4.5-5.5.</p>
-              </div>
-              <div class="gi-roadmap-item">
-                <strong>THPT (15-18 tuổi)</strong>
-                <p>Luyện thi IELTS chuyên sâu với giáo viên bản ngữ. Bảo hành đầu ra IELTS&nbsp;6.0+ (theo điều kiện trong hợp đồng).</p>
-              </div>
-            </div>
-          </div>
-
-          <p>Trường Việt Anh cũng hợp tác triển khai chương trình tiếng Anh cho hơn <strong>100 trường tại TP.HCM</strong>.</p>
-        </section>
-
-        <!-- Section 4: Trưởng thành -->
-        <section id="truong-thanh" class="gi-section">
-          <h2>Trường Việt Anh rèn luyện kỹ năng lãnh đạo cho học sinh như thế nào?</h2>
-          <p>Trường Việt Anh áp dụng chương trình <strong>Leader in Me</strong> (bản quyền Franklin Covey), kết hợp với 5 giá trị cốt lõi của trường.</p>
-
-          <div class="gi-leader-grid">
-            <div class="gi-leader-card">
-              <h3>7 thói quen lãnh đạo</h3>
-              <ol>
-                <li>Chủ động (Be Proactive)</li>
-                <li>Bắt đầu từ mục tiêu (Begin with the End in Mind)</li>
-                <li>Ưu tiên việc quan trọng (Put First Things First)</li>
-                <li>Tư duy cùng thắng (Think Win-Win)</li>
-                <li>Hiểu người trước (Seek First to Understand)</li>
-                <li>Hợp tác sáng tạo (Synergize)</li>
-                <li>Rèn luyện bản thân (Sharpen the Saw)</li>
-              </ol>
-            </div>
-            <div class="gi-leader-card">
-              <h3>Học sinh tham gia quản lý trường</h3>
-              <ul>
-                <li>Hội đồng học sinh tự tổ chức sự kiện</li>
-                <li>Chương trình "Đại sứ trường học" cho lớp lớn</li>
-                <li>Dự án cộng đồng do học sinh dẫn dắt</li>
-                <li>Thuyết trình và phản biện hàng tuần</li>
-                <li>Cuộc thi lãnh đạo "Việt Anh Young Leaders"</li>
-              </ul>
-            </div>
-          </div>
-          <p>Học sinh Trường Việt Anh tự tin giao tiếp, biết tổ chức công việc và nhận trách nhiệm sớm hơn bạn bè cùng tuổi. Nhiều cựu học sinh đang nhận học bổng tại các trường đại học trong và ngoài nước. <a href="/thanh-tich-hoc-tap">Xem thành tích học sinh &rarr;</a></p>
-        </section>
-
-        <!-- Section 5: Chương trình đào tạo -->
-        <section id="chuong-trinh" class="gi-section">
-          <h2>So sánh chương trình đào tạo các cấp tại Trường Việt Anh</h2>
-          <p>Trường Việt Anh dạy liên cấp cho học sinh từ 1 đến 18 tuổi, nên kỹ năng và tiếng Anh được nối liền qua các cấp học.</p>
-
-          <div class="gi-table-responsive">
-            <table class="gi-table gi-table-programs">
-              <thead>
-                <tr>
-                  <th>Cấp học</th>
-                  <th>Độ tuổi</th>
-                  <th>Chương trình Tiếng Anh</th>
-                  <th>Kỹ năng trọng tâm</th>
-                  <th>Đặc điểm nổi bật</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Mầm non</strong></td>
-                  <td>2-5 tuổi</td>
-                  <td>100% Immersion với GV bản ngữ</td>
-                  <td>Giao tiếp, sáng tạo, tự lập</td>
-                  <td>Hệ thống PDR (Plan-Do-Review), học qua chơi</td>
-                </tr>
-                <tr>
-                  <td><strong>Tiểu học</strong></td>
-                  <td>6-10 tuổi</td>
-                  <td>UK Curriculum, 50% thời lượng TA</td>
-                  <td>Tư duy phản biện, giải quyết vấn đề</td>
-                  <td>SteamE, Coding, dự án thực tế hàng tháng</td>
-                </tr>
-                <tr>
-                  <td><strong>THCS</strong></td>
-                  <td>11-14 tuổi</td>
-                  <td>Academic English, mục tiêu IELTS 4.5-5.5</td>
-                  <td>Lãnh đạo, hợp tác, thuyết trình</td>
-                  <td>Leader in Me, trao đổi văn hoá quốc tế</td>
-                </tr>
-                <tr>
-                  <td><strong>THPT</strong></td>
-                  <td>15-18 tuổi</td>
-                  <td>IELTS Prep, bảo hành đầu ra 6.0+</td>
-                  <td>Tự học, nghiên cứu, khởi nghiệp</td>
-                  <td>Hướng nghiệp, du học, xét tuyển đại học</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="gi-level-cards">
-            <a href="/mam-non" class="gi-level-link">Tìm hiểu Mầm non &rarr;</a>
-            <a href="/tieu-hoc" class="gi-level-link">Tìm hiểu Tiểu học &rarr;</a>
-            <a href="/trung-hoc-co-so" class="gi-level-link">Tìm hiểu THCS &rarr;</a>
-            <a href="/trung-hoc-pho-thong" class="gi-level-link">Tìm hiểu THPT &rarr;</a>
-            <a href="/chuong-trinh/" class="gi-level-link">So sánh tất cả cấp học &rarr;</a>
-          </div>
-        </section>
-
-        <!-- Section 6: Cơ sở -->
-        <section id="co-so" class="gi-section">
-          <h2>Trường Việt Anh có bao nhiêu cơ sở? Ở đâu?</h2>
-          <p>Trường Việt Anh có 2 cơ sở chính thức tại TP.HCM. Cùng chủ đầu tư với trường có 4 trường tại TP.HCM và Tây Ninh (Cần Giuộc); Trường Việt Anh còn phụ trách vận hành 2 trường tại An Giang (Rạch Giá). Mỗi cơ sở được trang bị đầy đủ phòng học máy lạnh, sân chơi, phòng lab và thư viện.</p>
-
-          <div class="gi-campus-groups">
-            <div class="gi-campus-group">
-              <h3>1. Cơ sở chính thức (TP. Hồ Chí Minh)</h3>
-              <ul>
-                <li>
-                  <strong>Cơ sở Gò Vấp (TH–THCS–THPT)</strong><br/>
-                  160/72 Phan Huy Ích, Phường An Hội Tây, TP.HCM
-                </li>
-                <li>
-                  <strong>Cơ sở Bình Tân (TH–THCS–THPT)</strong><br/>
-                  Số 7, Đường 38A, Phường Tân Tạo, TP.HCM
-                </li>
-              </ul>
-            </div>
-            <div class="gi-campus-group">
-              <h3>2. Cơ sở cùng chủ đầu tư</h3>
-              <ul>
-                <li>
-                  <strong>Mầm non Việt Anh</strong><br/>
-                  573 Lê Đức Thọ, Phường An Hội Đông, TP.HCM
-                </li>
-                <li>
-                  <strong>Mầm non Nhân Lễ</strong><br/>
-                  22 Đường D2, KDC Long Hậu, Ấp Long Hậu 3, Xã Cần Giuộc, Tây Ninh
-                </li>
-                <li>
-                  <strong>Mầm non Thái Sơn và Tiểu học Thái Sơn</strong><br/>
-                  Khu Dân cư Thái Sơn, Long Hậu, Cần Giuộc, Tây Ninh
-                </li>
-              </ul>
-            </div>
-            <div class="gi-campus-group">
-              <h3>3. Cơ sở phụ trách vận hành (An Giang)</h3>
-              <ul>
-                <li>
-                  <strong>Mầm non và Tiểu học Mekong Xanh</strong><br/>
-                  Lô E7, Đường số 13, KĐT Tây Bắc, P. Rạch Giá, An Giang
-                </li>
-              </ul>
-            </div>
-          </div>
-          <img src="https://media.truongvietanh.com/images/vui-ve-03.webp" alt="Học sinh vui chơi tại sân trường Việt Anh" loading="lazy" width="1200" height="auto" class="section-img" />
-
-          <p>Xe đưa rước phục vụ tất cả cơ sở tại TP.HCM, phủ khắp các quận huyện. <a href="/co-so">Xem bản đồ và địa chỉ chi tiết &rarr;</a></p>
-        </section>
-
-        <!-- Section 7: Đánh giá -->
-        <section id="danh-gia" class="gi-section">
-          <h2>Phụ huynh đánh giá Trường Việt Anh như thế nào?</h2>
-          <div class="gi-testimonials">
-            <blockquote class="gi-testimonial">
-              <p>"Con gái tôi học ở Việt Anh từ lớp 1, đến lớp 5 đã tự tin giao tiếp tiếng Anh với người nước ngoài. Tiến bộ vượt bậc so với trường cũ."</p>
-              <cite>— Chị Nguyễn Thị Minh Thư, phụ huynh cơ sở Gò Vấp</cite>
-            </blockquote>
-            <blockquote class="gi-testimonial">
-              <p>"Điều tôi ấn tượng nhất là con trai tôi tự tin hơn hẳn. Từ một đứa nhút nhát, giờ cháu dám đứng lên thuyết trình trước cả trường."</p>
-              <cite>— Anh Trần Văn Đức, phụ huynh cơ sở Bình Tân</cite>
-            </blockquote>
-            <blockquote class="gi-testimonial">
-              <p>"Học phí hợp lý so với chất lượng. Con tôi học cả tiếng Anh, kỹ năng sống mà chỉ bằng 1/3 trường quốc tế. Rất đáng đồng tiền."</p>
-              <cite>— Chị Lê Thị Hồng Nhung, phụ huynh cơ sở Gò Vấp</cite>
-            </blockquote>
-            <blockquote class="gi-testimonial">
-              <p>"Giáo viên tận tâm lắm. Cô giáo chủ nhiệm nhắn tin cập nhật tình hình con hàng tuần. Tôi cảm thấy an tâm khi gửi con ở đây."</p>
-              <cite>— Anh Phạm Thanh Long, phụ huynh cơ sở Tây Ninh</cite>
-            </blockquote>
-            <blockquote class="gi-testimonial">
-              <p>"Xe đưa rước rất tiện. Nhà tôi ở Quận 12 mà xe vẫn đón con tận nơi, đúng giờ. Tài xế thân thiện, con thích lắm."</p>
-              <cite>— Chị Võ Thị Kim Oanh, phụ huynh cơ sở Bình Tân</cite>
-            </blockquote>
-          </div>
-        </section>
-
-        <!-- Section 8: FAQ -->
-        <section id="faq" class="gi-section">
-          <h2>Câu hỏi thường gặp về Trường Việt Anh</h2>
-          <div class="gi-faq-list">
-            <details class="gi-faq-item" open>
-              <summary>Trường Việt Anh có bao nhiêu cơ sở?</summary>
-              <div class="gi-faq-answer">
-                <p>Trường Việt Anh có 2 cơ sở chính thức tại TP.HCM: cơ sở Gò Vấp (160/72 Phan Huy Ích) và cơ sở Bình Tân. Cùng chủ đầu tư với Trường Việt Anh có 4 trường: Mầm non Việt Anh (Gò Vấp), Mầm non Nhân Lễ, Mầm non và Tiểu học Thái Sơn (Cần Giuộc, Tây Ninh). Trường Việt Anh còn phụ trách vận hành Mầm non và Tiểu học Mekong Xanh (Rạch Giá, An Giang). <a href="/co-so">Xem địa chỉ chi tiết</a>.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Học phí Trường Việt Anh bao nhiêu 1 tháng?</summary>
-              <div class="gi-faq-answer">
-                <p>Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng. Mức này là học phí chương trình chính khoá, tiền ăn và phí dịch vụ tính riêng. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn và phí. Các cơ sở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. <a href="/hoc-phi">Xem bảng học phí chi tiết</a>.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Trường có xe đưa rước không?</summary>
-              <div class="gi-faq-answer">
-                <p>Có. Hệ thống xe đưa rước phục vụ tất cả cơ sở tại TP.HCM, phủ khắp các quận huyện. Xe có camera giám sát, tài xế có kinh nghiệm và theo dõi GPS thời gian thực.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Chương trình tiếng Anh của Trường Việt Anh khác gì trường quốc tế?</summary>
-              <div class="gi-faq-answer">
-                <p>Trường Việt Anh sử dụng phương pháp Immersion (đắm chìm) từ Mầm non, chuyển sang UK Curriculum ở Tiểu học, và luyện thi IELTS chuyên sâu từ THCS. Bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng; bảng so sánh học phí với các trường quốc tế (có nguồn) xem tại <a href="/hoc-phi">trang Học phí</a>.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Trường nhận học sinh từ mấy tuổi?</summary>
-              <div class="gi-faq-answer">
-                <p>Trường Việt Anh nhận học sinh từ 1 tuổi (nhà trẻ, Mầm non) đến 18 tuổi (lớp 12, THPT). Học sinh có thể nhập học bất kỳ thời điểm nào trong năm học nếu còn chỗ.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Có chính sách học bổng không?</summary>
-              <div class="gi-faq-answer">
-                <p>Có, gồm <strong>9 chính sách</strong>. Bốn <strong>ưu đãi học phí</strong> do cha mẹ quyết định, có ngay khi ghi danh: đóng trọn năm giảm 6%, trọn học kỳ giảm 2%, anh chị em ruột giảm 50% cho con thứ hai và 25% cho con thứ ba, Early Bird đóng trước nhiều năm giảm từ 6–46% kèm khoá giá học phí năm đầu. Năm <strong>học bổng</strong> thì con phải tự giành: GRIT, CHAMPIONS, LEADERS, TALENTS, cùng quỹ LOVE miễn 50–100% học phí cho gia đình gặp biến cố. Xem đủ số và điều kiện tại <a href="/hoc-bong">trang Học bổng &amp; ưu đãi học phí</a>.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Làm sao đăng ký tham quan trường?</summary>
-              <div class="gi-faq-answer">
-                <p>Phụ huynh đăng ký trực tuyến ở cuối trang này hoặc gọi <a href="tel:0916961409"><strong>0916 961 409</strong></a> để nhà trường xếp lịch tham quan. Buổi tham quan miễn phí, không ràng buộc.</p>
-              </div>
-            </details>
-          </div>
-        </section>
-      </article>
+        <p>Học sinh tự làm việc của trường: Hội đồng học sinh tổ chức sự kiện, lớp lớn làm Đại sứ trường học, các con dẫn dắt dự án cộng đồng và thuyết trình, phản biện hằng tuần. Xem thêm <a href="/triet-ly-giao-duc/">triết lý giáo dục của Trường Việt Anh</a>.</p>
+      </div>
     </div>
+  </section>
 
-    <!-- ====== LAYER 8: BOTTOM CTA ====== -->
-    <section class="gi-bottom-cta">
-      <div class="gi-container gi-bottom-cta-inner">
-        <div class="gi-bottom-cta-text">
-          <h2>Đăng ký tham quan trường miễn phí</h2>
-          <p>Đội ngũ tư vấn liên hệ lại trong 24 giờ để xếp lịch. Trước khi đến, phụ huynh có thể xem <a href="/tuyen-sinh" style="color:#26275D">thông tin tuyển sinh</a> và <a href="/hoc-phi" style="color:#26275D">bảng học phí chi tiết</a>.</p>
-          <img src="https://media.truongvietanh.com/images/phu-huynh-01.webp" alt="Phụ huynh và học sinh Trường Việt Anh" loading="lazy" width="1200" height="auto" class="section-img" />
-        </div>
-<div class="gi-next-step">
-            <p class="gi-next-step-title">Bước tiếp theo</p>
-            <div class="gi-next-step-links">
-              <a href="/dat-lich-tham-quan" class="ns-tour">Đặt lịch tham quan</a>
-              <a href="tel:0916961409" class="ns-phone">0916 961 409</a>
-              <a href="https://zalo.me/1678310120468101523" class="ns-zalo">Nhắn Zalo</a>
-            </div>
+  <section class="tm-dai tm-dai--navy gt-dau-ra" id="dau-ra" aria-labelledby="gt-h-dau-ra">
+    <div class="tm-dau-phan">
+      <h2 id="gt-h-dau-ra">Ra trường, con mang theo&nbsp;gì?</h2>
+    </div>
+    <ul class="tm-so">
+      <li><strong>IELTS {schoolFacts.ielts}</strong><span>bảo hành đầu ra THPT, có&nbsp;điều&nbsp;kiện</span></li>
+      <li><strong>30 tiết AI</strong><span>mỗi năm cho lớp&nbsp;3–&#8288;12, nằm trong học phí</span></li>
+      <li><strong>{schoolFacts.universitiesCount}</strong><span>trường đại học trong và ngoài nước tiếp nhận học sinh</span></li>
+      <li><strong>{schoolFacts.awards}</strong><span>giải thưởng các loại năm&nbsp;2025–&#8288;2026</span></li>
+    </ul>
+    <p class="gt-dieu-kien" data-hien>{schoolFacts.ieltsWarranty.full}</p>
+
+    <div class="gt-lo-trinh">
+      <h3>Lộ trình 4 cấp học</h3>
+      <ol>
+        {loTrinh.map((b, i) => (
+          <li data-hien>
+            <span class="gt-lo-trinh__so">{String(i + 1).padStart(2, '0')}</span>
+            <h4>{b.cap}</h4>
+            <span class="gt-lo-trinh__khoi">{b.khoi}</span>
+            <p>{b.mo}</p>
+            <a class="gt-di" href={b.href}>{b.link}</a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="tm-dai tm-dai--xam gt-doi-ngu" id="doi-ngu" aria-labelledby="gt-h-doi-ngu">
+    <div class="tm-dau-phan tm-dau-phan--hang">
+      <div>
+        <h2 id="gt-h-doi-ngu">Người dẫn&nbsp;dắt Trường&nbsp;Việt&nbsp;Anh</h2>
+        <p>Hội đồng trường, viện nghiên cứu chương trình và ban giám hiệu.</p>
+      </div>
+      <a class="gt-di" href="/doi-ngu/">Xem toàn bộ đội ngũ giáo viên</a>
+    </div>
+    <ul class="gt-nguoi">
+      {lanhDao.map((n) => (
+        <li data-hien>
+          <div class={`gt-nguoi__anh gt-nguoi__anh--${n.ma}`}>
+            <img src={n.anh} alt={`${n.ten}, ${n.vai.replace(/\u2060/g, '').replace(/\u00a0/g, ' ')}`} width={n.co[0]} height={n.co[1]} loading="lazy" decoding="async" />
           </div>
-        <div class="gi-bottom-cta-form" data-form-bg="light">
-          <LeadFormTwoStepEmailFirst
-            formId="gioi-thieu-bottom-form"
-            funnelCode="gioi-thieu-bottom"
-            schoolLevel="tieu-hoc"
+          <h3>{n.ten}</h3>
+          <p>{n.vai}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="tm-dai" id="phu-huynh" aria-labelledby="gt-h-phu-huynh">
+    <div class="tm-dau-phan">
+      <h2 id="gt-h-phu-huynh">Phụ huynh và học sinh nói&nbsp;gì?</h2>
+    </div>
+    <VideoPhuHuynh muc={video} />
+  </section>
+
+  <section class="tm-dai tm-dai--xam gt-co-so" id="co-so" aria-labelledby="gt-h-co-so">
+    <div class="tm-dau-phan">
+      <h2 id="gt-h-co-so">Hai cơ sở chính&nbsp;thức tại&nbsp;TP.HCM</h2>
+      <p>Cả hai dạy tiểu học, THCS, THPT và nhận học sinh nội trú từ lớp 6.</p>
+    </div>
+    <div class="tm-luoi tm-luoi--2">
+      {coSoChinh.map((c) => (
+        <a class="tm-the tm-the--anh" href={`${c.href}/`}>
+          <img
+            src={`/images/co-so/${c.ma}-1120.webp`}
+            srcset={`/images/co-so/${c.ma}-640.webp 640w, /images/co-so/${c.ma}-1120.webp 1120w`}
+            sizes="(max-width: 640px) 100vw, (max-width: 1240px) 50vw, 590px"
+            alt={c.alt}
+            width="1120"
+            height="694"
+            loading="lazy"
+            decoding="async"
           />
-        </div>
-      </div>
-    </section>
+          <h3>Cơ sở {TEN_CO_SO[c.ma]}</h3>
+          <p>{c.diaChi}</p>
+          <span class="tm-the__di">Xem cơ sở {TEN_CO_SO[c.ma]}</span>
+        </a>
+      ))}
+    </div>
+    <ul class="gt-tien-ich">
+      <li data-hien>
+        <h3>Phòng học, lab và thư viện</h3>
+        <p>Mỗi cơ sở có phòng học máy lạnh, sân chơi, phòng lab và thư viện.</p>
+      </li>
+      <li data-hien>
+        <h3>Nội trú từ lớp 6</h3>
+        <p>Học sinh lớp 6–12 ở nội trú tại cả hai cơ sở, mỗi tối có giáo viên kèm bài. Xem <a href="/noi-tru/">con sống và học thế nào ở khu nội trú</a>.</p>
+      </li>
+      <li data-hien>
+        <h3>Xe đưa rước</h3>
+        <p>Xe phục vụ các cơ sở tại TP.HCM, phủ khắp các quận, có camera giám sát và theo dõi GPS.</p>
+      </li>
+    </ul>
+    <p class="gt-he-thong" data-hien>Ngoài 2 cơ sở chính thức, cùng chủ đầu tư với trường có 4 trường tại TP.HCM và Tây Ninh (Cần Giuộc); Trường Việt Anh còn phụ trách vận hành 2 trường tại An Giang (Rạch Giá). Xem <a href="/co-so/">bản đồ và địa chỉ các trường</a> hoặc <a href="/cong-khai/">thông tin công khai theo Thông tư 09/2024/TT-BGDĐT</a>.</p>
+  </section>
 
-    <!-- ====== LAYER 9: RELATED CONTENT ====== -->
-    <section class="gi-related">
-      <div class="gi-container">
-        <h2 class="gi-related-title">Bài viết liên quan</h2>
-        <div class="gi-related-grid">
-          <a href="/hoc-phi/" class="gi-related-card">
-            <h3>Học phí Trường Việt Anh 2026–2027</h3>
-            <p>Học phí các cấp từ Mầm non đến THPT, chính sách học bổng và ưu đãi.</p>
-          </a>
-          <a href="/blog/checklist-chon-truong-mam-non/" class="gi-related-card">
-            <h3>Checklist chọn trường mầm non cho phụ huynh bận rộn</h3>
-            <p>Những điểm cần xem khi chọn trường mầm non: an toàn, giáo trình và đội ngũ giáo viên.</p>
-          </a>
-          <a href="/blog/chuong-trinh-dao-tao/" class="gi-related-card">
-            <h3>Chương trình đào tạo từ Mầm non đến IELTS 6.0+</h3>
-            <p>Lộ trình từ Mầm non đến lớp 12 để học sinh đạt IELTS 6.0+ khi tốt nghiệp mà không bị quá tải.</p>
-          </a>
-        </div>
+  <section class="tm-dai tm-dai--navy gt-tu-van" id="tu-van" aria-labelledby="gt-h-tu-van">
+    <div class="gt-tu-van__trong">
+      <div class="gt-tu-van__chu" data-hien>
+        <h2 id="gt-h-tu-van">Còn điều gì muốn hỏi nhà&nbsp;trường?</h2>
+        <p>Để lại họ tên và số điện thoại. Tư vấn viên gọi lại, trả lời về lớp học, học phí và lịch tham quan theo đúng khối của con.</p>
       </div>
-    </section>
+      <div class="gt-tu-van__form" data-form-bg="light" data-hien>
+        <LeadFormTwoStepEmailFirst formId="gioi-thieu-bottom-form" funnelCode="gioi-thieu-bottom" schoolLevel="tieu-hoc" />
+      </div>
+    </div>
+  </section>
 
-    <FooterBase />
-  </div>
-</BaseLayout>
+  <section class="tm-dai" id="hoi-dap" aria-labelledby="gt-h-hoi-dap">
+    <div class="tm-dau-phan">
+      <h2 id="gt-h-hoi-dap">Câu hỏi thường gặp về Trường&nbsp;Việt&nbsp;Anh</h2>
+    </div>
+    <div class="tm-hoi">
+      {hoiDap.map((h, i) => (
+        <details open={i === 0}>
+          <summary>{h.q.replace(/Trường Việt Anh/g, 'Trường\u00a0Việt\u00a0Anh')}</summary>
+          <p set:html={h.a} />
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <XemTiep trang="gioi-thieu" />
+  <DatLichCuoi ma="gt" />
+</KhungTrang>
 
 <style>
-  /* Sứ mệnh – Tầm nhìn – Mục tiêu: mỗi ý một dòng (anh Dương góp ý 03/11/2026) */
-  .gi-smtn { margin: 1rem 0 1.25rem; display: grid; gap: 0.6rem; }
-  .gi-smtn > div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.75rem; padding: 0.75rem 1rem; background: #f8fafc; border-radius: 8px; }
-  .gi-smtn dt { font-weight: 700; color: #26275D; }
-  .gi-smtn dd { margin: 0; line-height: 1.6; }
-  @media (max-width: 480px) { .gi-smtn > div { grid-template-columns: 1fr; gap: 0.2rem; } }
-  /* Ảnh hero riêng của trang này. 03/11/2026 anh Dương chê ảnh cũ (vui-ve-07, học sinh làm mặt hề, chữ đè mặt) → đổi sang ảnh đồng phục chụp studio */
-  .gi-hero--gioi-thieu {
-    background-image:
-      linear-gradient(90deg, rgba(16,17,44,0.88) 0%, rgba(24,25,58,0.62) 45%, rgba(24,25,58,0.2) 100%),
-      url('https://media.truongvietanh.com/images/extra-big-img3-scaled.webp');
-    background-size: cover, cover;
-    background-position: center, right 20%;
+  /* Ảnh màn đầu: giữ đầu các con khi khung cắt 16:10 trên điện thoại */
+  :global(.tm .tm-dau__anh img) { object-position: 50% 15%; }
+
+  /* ---------- Sứ mệnh, tầm nhìn, mục tiêu ---------- */
+  .gt-smtn { margin: 0; }
+  .gt-smtn > div { padding: 1.1rem 0 1.25rem; border-top: 1px solid var(--tm-vien); }
+  .gt-smtn > div:last-child { border-bottom: 1px solid var(--tm-vien); }
+  .gt-smtn dt { font-size: 1rem; color: var(--tm-nhat); }
+  .gt-smtn dd { margin: 0.35rem 0 0; font-size: clamp(1.2rem, 1.9vw, 1.6rem); line-height: 1.45; color: var(--tm-navy); text-wrap: pretty; }
+  /* global.css tô chữ trong <li> màu #1f2937; trả về màu navy của trang */
+  .gt-gia-tri li, .gt-thoi-quen li, .gt-nguoi li, .gt-tien-ich li { color: var(--tm-chu); }
+
+  .gt-gia-tri { margin-top: clamp(2.75rem, 5.5vw, 4.25rem); }
+  /* phong-chu.css đặt h3 nét 500 (!important): tiêu đề nhóm này cần đậm như tiêu đề mục */
+  .tm-dai .gt-gia-tri h3 { text-align: center; margin: 0 0 1.5rem; font-size: 1.25rem; font-weight: 600 !important; }
+  .gt-gia-tri ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .gt-gia-tri li { padding: 0.15rem clamp(0.9rem, 1.6vw, 1.4rem); border-left: 1px solid var(--tm-vien); }
+  .gt-gia-tri li:first-child { border-left: 0; padding-left: 0; }
+  .gt-gia-tri li:last-child { padding-right: 0; }
+  .gt-gia-tri strong { display: block; font-size: 1.08rem; font-weight: 600; line-height: 1.35; }
+  .gt-gia-tri span { display: block; margin-top: 0.45rem; color: var(--tm-phu); font-size: 1rem; line-height: 1.55; }
+
+  /* ---------- Cách dạy: ba khối ảnh + chữ ---------- */
+  .gt-cach-day .tm-doi + .tm-doi { margin-top: clamp(3rem, 6vw, 4.75rem); }
+  .gt-cach-day .gt-so { display: block; margin-bottom: 0.4rem; font-size: 1rem; color: var(--tm-phu); font-variant-numeric: tabular-nums; }
+  .tm-dai .gt-tru { font-size: clamp(1.45rem, 2.3vw, 1.9rem); line-height: 1.25; }
+  .gt-cach-day .tm-doi p { font-size: 1.04rem; }
+  .gt-cach-day .gt-thoi-quen { list-style: none; counter-reset: tq; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+  .gt-thoi-quen li { counter-increment: tq; display: flex; gap: 0.65rem; padding: 0.45rem 0; border-top: 1px solid var(--tm-vien); font-weight: 600; font-size: 1rem; line-height: 1.4; }
+  .gt-thoi-quen li::before { content: counter(tq); min-width: 1ch; color: var(--tm-nhat); font-variant-numeric: tabular-nums; }
+  .gt-cach-day .gt-lien { white-space: nowrap; }
+  /* global.css ép mọi a, span về 1rem: link trong đoạn văn theo cỡ chữ của đoạn */
+  .tm-dai p a, .gt-cach-day .gt-lien { font-size: inherit; }
+
+  /* Link "đi tiếp" có vùng bấm đủ 44px */
+  .tm-dai .gt-di { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--tm-vang); text-decoration-thickness: 2px; text-underline-offset: 6px; transition: text-decoration-color 0.2s ease; }
+  .tm-dai .gt-di:hover { text-decoration-color: currentColor; }
+
+  /* ---------- Đầu ra + lộ trình (dải navy) ---------- */
+  .gt-dau-ra .gt-dieu-kien { max-width: 62ch; margin: clamp(1.75rem, 3.5vw, 2.5rem) auto 0; text-align: left; color: #c9cce4; font-size: 1rem; }
+  .gt-lo-trinh { margin-top: clamp(3rem, 6vw, 4.5rem); }
+  .tm-dai .gt-lo-trinh h3 { text-align: center; margin-bottom: clamp(1.25rem, 2.5vw, 2rem); font-size: clamp(1.3rem, 2vw, 1.6rem); }
+  .gt-lo-trinh ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(1rem, 2.4vw, 2rem); }
+  .gt-lo-trinh li { display: flex; flex-direction: column; align-items: flex-start; padding-top: 1.1rem; border-top: 1px solid rgba(255, 255, 255, 0.22); }
+  .gt-lo-trinh .gt-lo-trinh__so { font-weight: 600; color: var(--tm-vang); font-variant-numeric: tabular-nums; }
+  .tm-dai .gt-lo-trinh h4 { margin: 0.4rem 0 0; font-size: 1.3rem; line-height: 1.3; font-weight: 600; color: #ffffff; }
+  .gt-lo-trinh .gt-lo-trinh__khoi { display: block; margin-top: 0.15rem; font-size: 1rem; color: #c9cce4; }
+  .gt-lo-trinh p { flex: 1; margin: 0.7rem 0 0; color: #c9cce4; font-size: 1rem; line-height: 1.6; }
+  .gt-lo-trinh .gt-di { margin-top: 0.5rem; color: #ffffff; }
+
+  /* ---------- Người dẫn dắt ---------- */
+  .gt-doi-ngu .tm-dau-phan--hang .gt-di { flex: none; }
+  .gt-nguoi { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2.4vw, 1.75rem); }
+  /* Ảnh gốc chụp mỗi người một cỡ (thầy Dương cận mặt, ba người kia nửa người). Phóng và dời riêng từng ảnh để
+     đầu cao gần bằng nhau (47–52% khung), đỉnh tóc cách mép trên ~9%, mắt ở 38% chiều cao khung (đo trên ảnh
+     lanh-dao/*-1200.webp). contain: paint cắt phần thừa theo góc bo. */
+  .gt-nguoi__anh { position: relative; aspect-ratio: 4 / 5; border-radius: 14px; background: #ffffff; contain: paint; }
+  /* global.css đặt img content-visibility: auto; ảnh nằm tuyệt đối trong khung cắt thì có lúc không được vẽ */
+  .gt-nguoi__anh img { position: absolute; display: block; max-width: none; height: auto; content-visibility: visible; }
+  .gt-nguoi__anh--chairman img { width: 100%; left: 0; top: -8.5%; }
+  .gt-nguoi__anh--vice-chairman img { width: 200%; left: -54%; top: -11.2%; }
+  .gt-nguoi__anh--research img { width: 174%; left: -37%; top: -9%; }
+  .gt-nguoi__anh--principal img { width: 175%; left: -35.6%; top: -6.3%; }
+  .tm-dai .gt-nguoi h3 { margin-top: 1rem; font-size: 1.12rem; }
+  .gt-nguoi p { margin: 0.3rem 0 0; color: var(--tm-phu); font-size: 1rem; line-height: 1.5; }
+
+  /* ---------- Cơ sở ---------- */
+  .gt-co-so .tm-the--anh > img { aspect-ratio: 16 / 10; }
+  .tm-dai .gt-co-so .tm-the--anh h3, .gt-co-so .tm-the--anh > h3 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); }
+  .gt-co-so .tm-the--anh p { font-size: 1rem; }
+  .gt-tien-ich { list-style: none; margin: clamp(2.25rem, 4.5vw, 3.25rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(1.25rem, 3vw, 2.5rem); }
+  .gt-tien-ich li { padding-top: 1.1rem; border-top: 1px solid var(--tm-vien); }
+  .tm-dai .gt-tien-ich h3 { font-size: 1.1rem; }
+  .gt-tien-ich p { margin: 0.45rem 0 0; color: var(--tm-phu); font-size: 1rem; }
+  .gt-co-so .gt-he-thong { max-width: 62ch; margin: clamp(2.25rem, 4.5vw, 3rem) 0 0; text-align: left; color: var(--tm-phu); font-size: 1rem; }
+
+  /* ---------- Hỏi trực tiếp (form, dải navy) ---------- */
+  .gt-tu-van__trong { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; max-width: 1040px; margin: 0 auto; }
+  .gt-tu-van__chu p { margin: 0.9rem 0 0; color: #c9cce4; font-size: 1.08rem; }
+  .gt-tu-van__form { background: #ffffff; color: var(--tm-chu); border-radius: 14px; padding: clamp(1.25rem, 2.5vw, 1.75rem); }
+
+  /* ---------- Điện thoại, máy tính bảng ---------- */
+  @media (max-width: 860px) {
+    .gt-gia-tri ol { grid-template-columns: 1fr; }
+    .gt-gia-tri li, .gt-gia-tri li:first-child, .gt-gia-tri li:last-child { padding: 0.95rem 0; border-left: 0; border-top: 1px solid var(--tm-vien); }
+    .gt-gia-tri li:last-child { border-bottom: 1px solid var(--tm-vien); }
+    .tm-dai .gt-gia-tri h3 { text-align: left; }
+    .gt-cach-day .tm-doi img, .gt-su-menh .tm-doi img { aspect-ratio: 3 / 2; }
+    .gt-lo-trinh ol { grid-template-columns: 1fr; }
+    .gt-lo-trinh li { padding: 1.1rem 0 0.4rem; }
+    .gt-nguoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tm-dai .gt-nguoi h3 { font-size: 1.02rem; }
+    .gt-tien-ich { grid-template-columns: 1fr; }
+    .gt-tien-ich li + li { margin-top: 1.25rem; }
+    .gt-tu-van__trong { grid-template-columns: 1fr; }
   }
-  /* Hero không còn form bên phải → giới hạn cột chữ cho dòng khỏi quá dài */
-  .gi-hero--gioi-thieu .gi-hero-left { max-width: 760px; }
-  @media (max-width: 768px) {
-    .gi-hero--gioi-thieu {
-      background-image:
-        linear-gradient(180deg, rgba(16,17,44,0.78) 0%, rgba(24,25,58,0.85) 100%),
-        url('https://media.truongvietanh.com/images/extra-big-img3-scaled.webp');
-      background-position: center, 60% 20%;
-    }
+  @media (max-width: 640px) {
+    .gt-cach-day .gt-thoi-quen { grid-template-columns: 1fr; }
+    .gt-doi-ngu .tm-dau-phan--hang { gap: 0.25rem; }
   }
 </style>
-

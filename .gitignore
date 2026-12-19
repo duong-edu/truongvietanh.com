@@ -35,3 +35,6 @@ test-results/
 # không cần đưa file gốc nặng vào repo (images/ khác vẫn commit bình thường)
 images/drive-raw/
 images/drive-webp/
+
+# Dữ liệu mẫu chỉ để chạy trên máy (astro dev) khi chưa có khoá CMS
+src/data/*.local.json

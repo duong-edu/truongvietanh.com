@@ -1,0 +1,59 @@
+---
+/**
+ * Trang Liên hệ: giờ làm việc và giờ tham quan (20/12/2026). Giờ theo src/data/school-facts.ts (openingHours):
+ * Thứ 2 – Thứ 7, 07:00 – 19:00; Chủ Nhật ngoài giờ, hẹn trước vẫn tham quan được. Dòng của hôm nay (giờ Việt Nam)
+ * được đánh dấu bằng một đoạn mã nhỏ; không có mã thì bảng vẫn đọc bình thường.
+ */
+import { openingHours } from '../../../data/school-facts';
+import { giuCum } from './chu';
+import { ANH_GIO } from './anh';
+
+const [tu, den] = [openingHours.opens, openingHours.closes];
+---
+<section class="tm-dai tm-dai--xam lh-gio" id="gio-lam-viec" aria-labelledby="lh-gio-tieu-de">
+  <div class="tm-doi">
+    <img src={ANH_GIO.src} alt={ANH_GIO.alt} width={ANH_GIO.width} height={ANH_GIO.height} loading="lazy" decoding="async" />
+    <div class="lh-gio__chu">
+      <h2 id="lh-gio-tieu-de">Giờ làm việc và giờ tham quan</h2>
+      <dl class="lh-gio__bang">
+        <div class="lh-gio__dong" data-ngay="thuong">
+          <dt>{giuCum('Thứ 2 – Thứ 7')}</dt>
+          <dd><strong>{giuCum(`${tu} – ${den}`)}</strong><span>Mọi kênh liên hệ hoạt động, nhận tham quan trường.</span></dd>
+        </div>
+        <div class="lh-gio__dong" data-ngay="cn">
+          <dt>Chủ Nhật</dt>
+          <dd><strong>Hẹn trước</strong><span>Ngoài giờ làm việc, vẫn tham quan được nếu hẹn qua hotline hoặc Zalo OA. Nhắn Zalo hay gửi form thì trường trả lời sáng thứ&nbsp;2.</span></dd>
+        </div>
+      </dl>
+      <p>{giuCum('Muốn xem lớp học thật, ba mẹ nên đến trong giờ học, 8:00 – 16:00 ngày thường. Mỗi buổi tham quan khoảng 45–60 phút, miễn phí và không ràng buộc.')}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Đánh dấu dòng của hôm nay theo giờ Việt Nam (Chủ Nhật hay ngày thường)
+  const thu = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short' }).format(new Date());
+  document.querySelector(`.lh-gio__dong[data-ngay="${thu === 'Sun' ? 'cn' : 'thuong'}"]`)?.classList.add('la-hom-nay');
+</script>
+
+<style>
+  .lh-gio__chu h2 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
+  .lh-gio__bang { margin: 1.5rem 0 0; }
+  .lh-gio__dong { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 0.25rem 1.25rem; padding: 1.1rem 0 1.1rem 0; border-top: 1px solid var(--tm-vien); position: relative; }
+  .lh-gio__dong:last-child { border-bottom: 1px solid var(--tm-vien); }
+  .lh-gio__dong dt { font-weight: 600; font-size: 1.05rem; line-height: 1.4; color: var(--tm-navy); padding-top: 0.35rem; }
+  .lh-gio__dong dd { margin: 0; display: flex; flex-direction: column; }
+  .lh-gio__dong strong { font-size: clamp(1.6rem, 2.6vw, 2rem); line-height: 1.2; font-weight: 600; color: var(--tm-navy); font-variant-numeric: tabular-nums; }
+  .lh-gio__dong span { margin-top: 0.3rem; font-size: 1rem; line-height: 1.55; color: var(--tm-phu); }
+  /* Hôm nay: vạch vàng bên trái và chữ "Hôm nay" dưới tên ngày */
+  .lh-gio__dong.la-hom-nay::before { content: ''; position: absolute; left: -1rem; top: 1.1rem; bottom: 1.1rem; width: 4px; border-radius: 2px; background: var(--tm-vang-dam); }
+  .lh-gio__dong.la-hom-nay dt::after { content: 'Hôm nay'; display: block; margin-top: 0.2rem; font-size: 0.9rem; font-weight: 600; color: #6b5a00; }
+  .lh-gio__chu > p { margin-top: 1.25rem; }
+
+  @media (max-width: 640px) {
+    .lh-gio__dong { grid-template-columns: minmax(0, 1fr); }
+    .lh-gio__dong dt { padding-top: 0; }
+    .lh-gio__dong.la-hom-nay { padding-left: 0.9rem; }
+    .lh-gio__dong.la-hom-nay::before { left: 0; }
+  }
+</style>

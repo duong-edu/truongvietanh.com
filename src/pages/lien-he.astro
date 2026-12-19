@@ -1,524 +1,196 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeaderBase from '../components/HeaderBase.astro';
-import FooterBase from '../components/FooterBase.astro';
-import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauTrang from '../components/trang/DauTrang.astro';
+import XemTiep from '../components/trang/XemTiep.astro';
+import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
+import KenhLienHe from '../components/trang/lien-he/KenhLienHe.astro';
+import FormTuVan from '../components/trang/lien-he/FormTuVan.astro';
+import CoSo from '../components/trang/lien-he/CoSo.astro';
+import GioLamViec from '../components/trang/lien-he/GioLamViec.astro';
 import { openingHoursSpecification } from '../data/school-facts';
+import { coSoBanDo } from '../data/co-so-ban-do';
+import { SAME_AS_TRUONG } from '../data/kenh-chinh-thuc';
+import { XEM_TIEP } from '../data/menu-xem-tiep';
+import { giuCum } from '../components/trang/lien-he/chu';
+import { ANH_GIO } from '../components/trang/lien-he/anh';
 
 // 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
 // từng đè lên và đưa ra web số đã bị bỏ (học phí 5–8 triệu/tháng, 6 cơ sở, IELTS 6.0–8.0, tỉ lệ đậu 99%).
+// 20/12/2026: dựng lại theo khung trang menu (src/components/trang/). Không nhúng Google Maps: ảnh cơ sở + nút
+// Chỉ đường. Email theo chân trang và trang Công khai (hoc@truongvietanh.com); Facebook, Messenger theo kenh-chinh-thuc.
+
+const URL_TRANG = 'https://truongvietanh.com/lien-he/';
+const TIEU_DE = 'Liên hệ Trường Việt Anh: hotline 0916 961 409, Zalo, địa chỉ';
+const MO_TA = 'Hotline 0916 961 409, Zalo OA, email và địa chỉ 2 cơ sở Gò Vấp, Bình Tân của Trường Việt Anh. Đón khách Thứ 2 – Thứ 7, 07:00 – 19:00; Chủ Nhật hẹn trước.';
+const ANH_DAU = 'https://media.truongvietanh.com/images/giao-vien-15.webp';
+const ZALO = 'https://zalo.me/1678310120468101523';
+
+// Hỏi đáp: một nguồn cho cả chữ trên trang và FAQPage (schema lấy đúng chữ này, bỏ thẻ link).
+const hoiDap = [
+  {
+    hoi: 'Liên hệ Trường Việt Anh qua kênh nào nhanh nhất?',
+    tra: 'Nhanh nhất là nhắn Zalo OA Trường Việt Anh (số 0916 961 409 trên Zalo). Trong giờ làm việc, tư vấn viên trả lời Zalo sau 15–30 phút. Cần nói chuyện ngay thì gọi hotline 0916 961 409.',
+  },
+  {
+    hoi: 'Tham quan trường Việt Anh có cần đặt lịch trước không?',
+    tra: 'Có. Ba mẹ nên đặt lịch trước qua hotline, Zalo hoặc form trên website để trường sắp xếp giờ phù hợp. Buổi tham quan kéo dài khoảng 45–60 phút, gồm xem cơ sở vật chất, nghe giới thiệu chương trình và gặp giáo viên. Nên chọn giờ học (8:00 – 16:00 ngày thường) để xem trực tiếp hoạt động dạy và học.',
+  },
+  {
+    hoi: 'Tư vấn tuyển sinh tại Trường Việt Anh có miễn phí không?',
+    tra: 'Miễn phí. Tư vấn viên giải thích chương trình học, lộ trình hợp với độ tuổi của con, <a href="/hoc-phi/">học phí từng khối lớp</a>, <a href="/hoc-bong/">chính sách học bổng</a> và xe đưa rước. Tư vấn không phát sinh chi phí và không ràng buộc nhập học.',
+  },
+  {
+    hoi: 'Ngoài giờ làm việc, liên hệ Trường Việt Anh bằng cách nào?',
+    tra: 'Trường đón khách Thứ 2 – Thứ 7, 07:00 – 19:00. Ngoài khung giờ đó và vào Chủ Nhật, ba mẹ nhắn Zalo OA hoặc điền form trên trang này; tư vấn viên trả lời vào đầu ngày làm việc tiếp theo. Tham quan trường vào Chủ Nhật vẫn sắp xếp được nếu hẹn trước qua hotline hoặc Zalo OA. Việc gấp liên quan đến học sinh đang học tại trường, ba mẹ gọi thẳng giáo viên chủ nhiệm theo số đã được cung cấp.',
+  },
+  {
+    hoi: 'Trường Việt Anh có tư vấn online không?',
+    tra: 'Có. Ba mẹ ở xa hoặc không tiện đến trường có thể hẹn tư vấn online qua Zalo Video Call hoặc Google Meet. Tư vấn viên giới thiệu chương trình, gửi hình ảnh, video cơ sở và trả lời câu hỏi ngay trong buổi gọi.',
+  },
+  {
+    hoi: 'Phụ huynh ở tỉnh có thể cho con học tại Trường Việt Anh không?',
+    tra: 'Được. Trường có <a href="/noi-tru/">nội trú từ lớp 6 đến lớp 12</a> và bán trú cho học sinh ở tỉnh. Cùng chủ đầu tư với Trường Việt Anh còn có các trường ở Cần Giuộc (Tây Ninh); Trường Việt Anh cũng phụ trách vận hành Trường Mầm non và Tiểu học Mekong Xanh ở Rạch Giá (An Giang). Tư vấn viên sẽ hướng dẫn cụ thể về lưu trú và đưa đón.',
+  },
+  {
+    hoi: 'Trường Việt Anh có hỗ trợ hồ sơ chuyển trường không?',
+    tra: 'Có. Phòng Tuyển sinh hỗ trợ trọn thủ tục chuyển trường: tư vấn hồ sơ cần chuẩn bị, kiểm tra đầu vào để xếp lớp phù hợp, liên hệ trường cũ để lấy học bạ. Toàn bộ quy trình mất 5–7 ngày làm việc. Ba mẹ gọi 0916 961 409 để bắt đầu.',
+  },
+];
+const chuTron = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+
+// Địa chỉ 2 cơ sở chính thức, khớp src/data/school-facts.ts
+const coSoChinh = coSoBanDo.filter((c) => c.nhom === 'Cơ sở chính thức');
+const duongPhuong: Record<string, { streetAddress: string; addressLocality: string }> = {
+  'go-vap': { streetAddress: '160/72 Phan Huy Ích', addressLocality: 'Phường An Hội Tây' },
+  'binh-tan': { streetAddress: 'Số 7 Đường 38A', addressLocality: 'Phường Tân Tạo' },
+};
+const diaChi = (ma: string) => ({ '@type': 'PostalAddress', ...duongPhuong[ma], addressRegion: 'Thành phố Hồ Chí Minh', addressCountry: 'VN' });
 
 const structuredData = [
   {
-    "@context": "https://schema.org",
-    "@type": "ContactPage",
-    "name": "Liên Hệ Trường Việt Anh",
-    "url": "https://truongvietanh.com/lien-he",
-    "description": "Liên hệ Trường Việt Anh qua Hotline, Zalo, Email. Địa chỉ các cơ sở tại TP.HCM, Tây Ninh, An Giang. Tư vấn cá nhân hóa Lộ trình học tập, phản hồi trong 24 giờ.",
-    "mainEntity": {
-      "@type": "EducationalOrganization",
-      "name": "Hệ Thống Trường Liên Cấp Việt Anh",
-      "telephone": "+84916961409",
-      "email": "info@truongvietanh.com",
-      "url": "https://truongvietanh.com",
-      "address": [
-        {
-          "@type": "PostalAddress",
-          "streetAddress": "160/72 Phan Huy Ích, phường An Hội Tây, Thành phố Hồ Chí Minh",
-          "addressLocality": "Thành phố Hồ Chí Minh",
-          "addressCountry": "VN"
-        }
-      ],
-      "areaServed": ["TP. Hồ Chí Minh", "Tây Ninh", "An Giang"]
-    }
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Liên hệ Trường Việt Anh qua kênh nào nhanh nhất?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Kênh nhanh nhất là Zalo OA Trường Việt Anh (zalo.me/1678310120468101523). Đội ngũ tư vấn phản hồi qua Zalo trong vòng 15-30 phút trong giờ làm việc. Ngoài giờ, phụ huynh có thể gọi Hotline 0916 961 409." }
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    '@id': `${URL_TRANG}#trang`,
+    url: URL_TRANG,
+    name: 'Liên hệ Trường Việt Anh',
+    description: MO_TA,
+    inLanguage: 'vi',
+    dateModified: '2026-12-20',
+    primaryImageOfPage: ANH_DAU,
+    mainEntity: {
+      '@type': 'EducationalOrganization',
+      '@id': 'https://truongvietanh.com/#organization',
+      name: 'Trường Liên Cấp Việt Anh',
+      alternateName: 'Trường Việt Anh',
+      url: 'https://truongvietanh.com',
+      logo: 'https://truongvietanh.com/logo-vietanh.webp',
+      telephone: '+84916961409',
+      email: 'hoc@truongvietanh.com',
+      address: coSoChinh.map((c) => diaChi(c.ma)),
+      location: coSoChinh.map((c) => ({
+        '@type': 'School',
+        name: c.ten,
+        url: `https://truongvietanh.com${c.href}/`,
+        image: `https://truongvietanh.com/images/co-so/${c.ma}-1120.webp`,
+        telephone: '+84916961409',
+        address: diaChi(c.ma),
+        geo: { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lng },
+        hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.maps)}`,
+        openingHoursSpecification,
+      })),
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'admissions',
+        telephone: '+84916961409',
+        email: 'hoc@truongvietanh.com',
+        areaServed: 'VN',
+        availableLanguage: ['vi', 'en'],
+        hoursAvailable: openingHoursSpecification,
       },
-      {
-        "@type": "Question",
-        "name": "Tham quan trường Việt Anh có cần đặt lịch trước không?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Có. Phụ huynh nên đặt lịch trước qua Hotline, Zalo hoặc điền form trên website để được sắp xếp lịch tham quan phù hợp. Buổi tham quan kéo dài khoảng 45-60 phút, bao gồm giới thiệu cơ sở vật chất, chương trình học và gặp gỡ giáo viên." }
-      },
-      {
-        "@type": "Question",
-        "name": "Tư vấn tuyển sinh tại Trường Việt Anh có miễn phí không?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Miễn phí. Đội ngũ tư vấn sẽ hỗ trợ phụ huynh tìm hiểu chương trình, lộ trình học phù hợp với con và giải đáp mọi thắc mắc về học phí, cơ sở vật chất, xe đưa rước mà không phát sinh bất kỳ chi phí nào." }
-      },
-      {
-        "@type": "Question",
-        "name": "Ngoài giờ làm việc, liên hệ Trường Việt Anh bằng cách nào?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Trường đón khách Thứ 2 – Thứ 7, 07:00 – 19:00. Ngoài khung giờ đó và vào Chủ Nhật, phụ huynh có thể nhắn tin qua Zalo OA hoặc điền form trên website; đội ngũ tư vấn sẽ phản hồi vào đầu ngày làm việc tiếp theo. Riêng tham quan trường vào Chủ Nhật vẫn sắp xếp được nếu phụ huynh hẹn trước qua Hotline hoặc Zalo OA." }
-      },
-      {
-        "@type": "Question",
-        "name": "Trường Việt Anh có tư vấn online không?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Có. Phụ huynh ở xa hoặc không tiện đến trường có thể đặt lịch tư vấn online qua Zalo Video Call hoặc Google Meet. Đội ngũ tư vấn sẽ giới thiệu chi tiết chương trình, chia sẻ hình ảnh cơ sở và giải đáp trực tiếp mọi câu hỏi." }
-      },
-      { "@type": "Question", "name": "Phụ huynh ở tỉnh có thể cho con học tại Trường Việt Anh không?", "acceptedAnswer": { "@type": "Answer", "text": "Được. Trường Việt Anh có nội trú và bán trú cho học sinh ở tỉnh. Cùng chủ đầu tư với Trường Việt Anh còn có các trường tại Tây Ninh và An Giang. Liên hệ tư vấn viên để được hướng dẫn về lưu trú và đưa đón." } },
-      { "@type": "Question", "name": "Trường có hỗ trợ hồ sơ chuyển trường không?", "acceptedAnswer": { "@type": "Answer", "text": "Có. Phòng Tuyển sinh hỗ trợ toàn bộ: tư vấn hồ sơ, kiểm tra đầu vào, liên hệ trường cũ lấy học bạ. Quy trình 5-7 ngày." } }
-    ]
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://truongvietanh.com" },
-      { "@type": "ListItem", "position": 2, "name": "Liên hệ", "item": "https://truongvietanh.com/lien-he" }
-    ]
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "name": "Trường Việt Anh",
-    "image": "https://truongvietanh.com/logo-crest-80.webp",
-    "telephone": "+84916961409",
-    "email": "tuyensinh@truongvietanh.com",
-    "url": "https://truongvietanh.com",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "160/72 Phan Huy Ích",
-      "addressLocality": "Gò Vấp",
-      "addressRegion": "TP. Hồ Chí Minh",
-      "addressCountry": "VN"
+      sameAs: SAME_AS_TRUONG,
     },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 10.831815,
-      "longitude": 106.6378918
-    },
-    "openingHoursSpecification": openingHoursSpecification,
-    "priceRange": "$$"
-  }
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: hoiDap.map((h) => ({ '@type': 'Question', name: h.hoi, acceptedAnswer: { '@type': 'Answer', text: chuTron(h.tra) } })),
+  },
 ];
+
+// "Ba mẹ thường xem tiếp": giữ đúng 4 trang đích của bảng chung, chỉ đổi ảnh nào trùng với ảnh đã có trên trang
+// (thẻ "Giới thiệu" của bảng chung dùng ảnh cơ sở Gò Vấp, trùng với khối Địa chỉ). goc() bỏ đuôi bề rộng -480, -640…
+const goc = (anh: string) => anh.replace(/-\d{3,4}\.webp$/, '');
+const daDung = new Set([...coSoChinh.map((c) => `/images/co-so/${c.ma}`), goc(ANH_DAU), goc(ANH_GIO.src)]);
+const anhThay = ['/images/cap-hoc/thpt-480.webp', '/images/cap-hoc/tieu-hoc-480.webp', '/images/nguyen-tac/5-hung-bien-1100.webp'];
+const xemTiep = XEM_TIEP['lien-he'].map((m) => {
+  const anh = daDung.has(goc(m.anh)) ? anhThay.find((a) => !daDung.has(goc(a))) ?? m.anh : m.anh;
+  daDung.add(goc(anh));
+  return { ...m, anh, mo: giuCum(m.mo) };
+});
 ---
 
-<BaseLayout
-  title="Liên Hệ Trường Việt Anh: Hotline 0916 961 409, Zalo, Giờ Mở Cửa"
-  description="Gọi 0916 961 409 hoặc nhắn Zalo OA để hỏi tuyển sinh, học phí, tham quan Trường Việt Anh. Đón khách Thứ 2 – Thứ 7, 07:00–19:00; Chủ Nhật hẹn trước."
-  keywords="liên hệ trường việt anh, hotline 0916 961 409, zalo oa vsc, địa chỉ cơ sở, đặt hẹn tham quan trường"
-  canonical="https://truongvietanh.com/lien-he"
-  ogImage="https://media.truongvietanh.com/images/extra-big-img3-scaled.webp"
+<KhungTrang
+  title={TIEU_DE}
+  description={MO_TA}
+  keywords="liên hệ trường việt anh, hotline trường việt anh, zalo trường việt anh, địa chỉ trường việt anh gò vấp, bình tân, giờ tham quan"
+  canonical={URL_TRANG}
+  ogImage={ANH_DAU}
+  ogImageWidth={1200}
+  ogImageHeight={800}
   structuredData={structuredData}
+  preloadImage={ANH_DAU}
 >
-  <div class="gi-page">
-    <HeaderBase />
-
-    <!-- ====== HERO WITH FORM ====== -->
-    <section class="gi-hero">
-      <div class="gi-container gi-hero-inner">
-        <div class="gi-hero-left">
-          <nav class="gi-breadcrumb" aria-label="Breadcrumb">
-            <a href="/">Trang chủ</a>
-            <span aria-hidden="true">/</span>
-            <span>Liên hệ</span>
-          </nav>
-
-          <h1 class="gi-h1">Liên hệ Trường Việt Anh</h1>
-          <p class="gi-subtitle">Cách nhanh nhất để liên hệ Trường Việt Anh là nhắn Zalo OA hoặc gọi hotline <strong>0916 961 409</strong>; trong giờ làm việc, Zalo thường được trả lời sau 15–30 phút. Trường đón khách Thứ 2 – Thứ 7, từ 07:00 đến 19:00; Chủ Nhật vẫn tham quan được nếu hẹn trước. Phụ huynh gửi form trên trang này sẽ được phản hồi trong 24 giờ.</p>
-          <p class="gi-last-updated">Cập nhật lần cuối: tháng 12/2026</p>
-        </div>
-
-        <div class="gi-hero-right">
-          <div class="gi-form-card">
-            <LeadFormTwoStepEmailFirst
-              formId="lien-he-form"
-              funnelCode="lien-he-page"
-              schoolLevel="tieu-hoc"
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====== TOC + CONTENT ====== -->
-    <div class="gi-container gi-body">
-      <!-- Sticky TOC sidebar -->
-      <nav class="gi-toc" aria-label="Mục lục">
-        <p class="gi-toc-title">Mục lục</p>
-        <ol class="gi-toc-list">
-          <li><a href="#lien-he-nhanh">Liên hệ nhanh</a></li>
-          <li><a href="#dia-chi">Địa chỉ các cơ sở</a></li>
-          <li><a href="#gio-lam-viec">Giờ làm việc</a></li>
-          <li><a href="#faq">Câu hỏi thường gặp</a></li>
-        </ol>
-        <a href="#lien-he-form-lien-he-page" class="gi-toc-cta">Đăng ký tư vấn</a>
-      </nav>
-
-      <!-- Main content -->
-      <article class="gi-main">
-
-        <!-- Section 1: Thông tin liên hệ nhanh -->
-        <section id="lien-he-nhanh" class="gi-section">
-          <h2>Thông tin liên hệ nhanh</h2>
-          <p>Nhà trường trả lời mọi yêu cầu trong vòng 24 giờ làm việc. Nhanh nhất là nhắn Zalo OA: trong giờ làm việc, đội ngũ tư vấn trả lời sau 15–30 phút.</p>
-
-          <div class="lh-contact-grid">
-            <div class="lh-contact-card lh-primary">
-              <span class="lh-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
-              <h3>Hotline tổng đài</h3>
-              <a href="tel:0916961409" class="lh-phone">0916 961 409</a>
-              <p>Gọi trực tiếp, phản hồi ngay trong giờ làm việc. Đường dây dành cho tư vấn tuyển sinh các cấp từ Tiểu học đến THPT.</p>
-            </div>
-            <div class="lh-contact-card lh-primary">
-              <span class="lh-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
-              <h3>Zalo OA</h3>
-              <a href="https://zalo.me/1678310120468101523" class="lh-phone" target="_blank" rel="noopener">Nhắn Zalo: 0916 961 409</a>
-              <p>Kênh nhanh nhất, phản hồi trong 15–30 phút. Phụ huynh có thể gửi câu hỏi, nhận brochure, đặt lịch tham quan trực tiếp qua Zalo.</p>
-            </div>
-            <div class="lh-contact-card">
-              <span class="lh-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
-              <h3>Hotline mầm non</h3>
-              <a href="tel:0774588988" class="lh-phone">0774 588 988</a>
-              <p>Đường dây riêng dành cho phụ huynh quan tâm bậc Mầm non (12 tháng - 6 tuổi). Tư vấn chương trình, lịch tham quan và học phí mầm non.</p>
-            </div>
-            <div class="lh-contact-card">
-              <span class="lh-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span>
-              <h3>Email</h3>
-              <a href="mailto:info@truongvietanh.com" class="lh-phone lh-email-link">info@truongvietanh.com</a>
-              <p>Gửi email cho các yêu cầu chi tiết, hồ sơ nhập học hoặc câu hỏi về chương trình. Phản hồi trong vòng 24 giờ làm việc.</p>
-            </div>
-            <div class="lh-contact-card">
-              <span class="lh-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></span>
-              <h3>Facebook</h3>
-              <a href="https://www.facebook.com/truongvietanh" class="lh-phone lh-social-link" target="_blank" rel="noopener">fb.com/truongvietanh</a>
-              <p>Theo dõi Facebook để cập nhật tin tức, hình ảnh hoạt động hàng tuần, và nhắn tin Messenger để nhận tư vấn nhanh.</p>
-            </div>
-            <div class="lh-contact-card">
-              <span class="lh-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-              <h3>Messenger</h3>
-              <a href="https://m.me/truongvietanh" class="lh-phone lh-social-link" target="_blank" rel="noopener">m.me/truongvietanh</a>
-              <p>Nhắn tin trực tiếp qua Facebook Messenger. Phù hợp cho phụ huynh thường dùng Facebook, phản hồi trong giờ làm việc.</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- Section 2: Địa chỉ các cơ sở -->
-        <section id="dia-chi" class="gi-section">
-          <h2>Địa chỉ các cơ sở Trường Việt Anh</h2>
-          <p>Trường Việt Anh có <strong>2 cơ sở chính thức</strong> tại TP. Hồ Chí Minh (Gò Vấp, Bình Tân). Cùng chủ đầu tư với Trường Việt Anh có 4 trường tại TP. Hồ Chí Minh và Tây Ninh; Trường Việt Anh còn phụ trách vận hành 2 trường tại An Giang. Mỗi cơ sở đều có hotline riêng và đón phụ huynh tham quan.</p>
-
-          <img src="https://media.truongvietanh.com/images/the-thao-08.webp" alt="Khuôn viên Trường Việt Anh" loading="lazy" width="1200" height="auto" class="section-img" />
-
-          <div class="gi-campus-groups">
-            <div class="gi-campus-group">
-              <h3>1. Cơ sở chính thức (TP. Hồ Chí Minh)</h3>
-              <ul>
-                <li>
-                  <strong>Cơ sở Gò Vấp (Liên cấp TH-THCS-THPT):</strong>
-                  <a href="https://maps.google.com/?q=160/72+Phan+Huy+Ích,+Gò+Vấp,+TP.HCM" target="_blank" rel="noopener">160/72 Phan Huy Ích, Phường An Hội Tây, TP.HCM</a>.
-                  Cơ sở liên cấp chính, hợp với gia đình có nhiều con học các cấp khác nhau. Hotline: <a href="tel:0916961409">0916 961 409</a>
-                </li>
-                <li>
-                  <strong>Cơ sở Bình Tân (Liên cấp TH-THCS-THPT):</strong>
-                  <a href="https://maps.google.com/?q=Số+7+đường+38A,+Bình+Tân,+TP.HCM" target="_blank" rel="noopener">Số 7, Đường 38A, Q. Bình Tân, TP.HCM</a>.
-                  Khuôn viên rộng, thuận tiện cho phụ huynh khu vực phía Tây TP.HCM. Hotline: <a href="tel:0916961409">0916 961 409</a>
-                </li>
-              </ul>
-            </div>
-            <div class="gi-campus-group">
-              <h3>2. Cơ sở cùng chủ đầu tư (TP. Hồ Chí Minh, Tây Ninh)</h3>
-              <ul>
-                <li>
-                  <strong>Mầm non Việt Anh (Gò Vấp):</strong>
-                  <a href="https://maps.google.com/?q=573+Lê+Đức+Thọ,+Gò+Vấp,+TP.HCM" target="_blank" rel="noopener">573 Lê Đức Thọ, Phường An Hội Đông, TP.HCM</a>.
-                  Chuyên mầm non, sân chơi rộng, bể bơi và phòng nghệ thuật riêng. Hotline: <a href="tel:0774588988">0774 588 988</a>
-                </li>
-                <li>
-                  <strong>Mầm non Nhân Lễ:</strong> 22 Đường D2, KDC Long Hậu, Ấp Long Hậu 3, Xã Cần Giuộc, Tây Ninh.
-                  Chuyên mầm non. Hotline: <a href="tel:0902095956">0902 095 956</a>
-                </li>
-                <li>
-                  <strong>Mầm non Thái Sơn:</strong> Khu Dân cư Thái Sơn, Long Hậu, Cần Giuộc, Tây Ninh.
-                  Trường mầm non có khuôn viên xanh, rộng cho trẻ vận động. Hotline: <a href="tel:0902095956">0902 095 956</a>
-                </li>
-                <li>
-                  <strong>Tiểu học Thái Sơn:</strong> Khu Dân cư Thái Sơn, Long Hậu, Cần Giuộc, Tây Ninh.
-                  Tiểu học song ngữ, tiếp nối chương trình mầm non tại Tây Ninh. Hotline: <a href="tel:0902095956">0902 095 956</a>
-                </li>
-              </ul>
-            </div>
-            <div class="gi-campus-group">
-              <h3>3. Cơ sở phụ trách vận hành (An Giang)</h3>
-              <ul>
-                <li>
-                  <strong>Mầm non Mekong Xanh:</strong> Lô E7, Khu đô thị Tây Bắc, TP. Rạch Giá, Tỉnh An Giang.
-                  Trường mầm non, môi trường xanh và thoáng. Hotline: <a href="tel:0346455455">0346 455 455</a>
-                </li>
-                <li>
-                  <strong>Tiểu học Mekong Xanh:</strong> Lô E7, Khu đô thị Tây Bắc, TP. Rạch Giá, Tỉnh An Giang.
-                  Tiểu học song ngữ, chương trình UK Curriculum. Hotline: <a href="tel:0346455455">0346 455 455</a>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <p>Tất cả cơ sở đều hỗ trợ <strong>xe đưa rước</strong> cho học sinh. Tại TP.HCM, hệ thống xe phủ khắp các quận: Gò Vấp, Phú Nhuận, Bình Thạnh, Tân Bình, Tân Phú, Quận 12, Bình Tân. Phụ huynh có thể liên hệ hotline để hỏi tuyến xe qua khu vực mình sinh sống. <a href="/co-so">Xem chi tiết từng cơ sở &rarr;</a></p>
-
-          <img src="https://media.truongvietanh.com/images/phu-huynh-04.webp" alt="Phụ huynh trao đổi với tư vấn viên Trường Việt Anh" loading="lazy" width="1200" height="auto" style="border-radius:12px;width:100%;height:auto;margin:1.5rem 0" />
-
-          <!-- MAP — Google Maps embed, cơ sở Gò Vấp -->
-          <div class="lh-map-wrap">
-            <h3 class="lh-map-title">Bản đồ cơ sở Gò Vấp (trụ sở chính)</h3>
-            <p class="lh-map-desc">160/72 Phan Huy Ích, Phường An Hội Tây, TP. Hồ Chí Minh · Hotline <a href="tel:0916961409">0916 961 409</a></p>
-            <div class="lh-map-iframe">
-              <iframe
-                src="https://maps.google.com/maps?q=160%2F72+Phan+Huy+%C3%8Dch%2C+P.12%2C+Q.+G%C3%B2+V%E1%BA%A5p%2C+TP.HCM&t=m&z=16&ie=UTF8&iwloc=&output=embed"
-                width="100%"
-                height="420"
-                style="border:0;border-radius:12px;display:block;width:100%;"
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-                allowfullscreen
-                title="Bản đồ Trường Việt Anh — Cơ sở Gò Vấp"
-              ></iframe>
-            </div>
-            <p class="lh-map-cta">
-              <a href="https://maps.google.com/?q=160/72+Phan+Huy+%C3%8Dch%2C+P.12%2C+Q.+G%C3%B2+V%E1%BA%A5p%2C+TP.HCM" target="_blank" rel="noopener" class="lh-map-link">Mở Google Maps &rarr;</a>
-              <a href="/co-so" class="lh-map-link lh-map-link--ghost">Xem bản đồ các cơ sở &rarr;</a>
-            </p>
-          </div>
-        </section>
-
-        <!-- Section 3: Giờ làm việc -->
-        <section id="gio-lam-viec" class="gi-section">
-          <h2>Giờ làm việc của Trường Việt Anh</h2>
-          <p>Đội ngũ tư vấn tuyển sinh làm việc từ thứ Hai đến thứ Bảy. Phụ huynh có thể gọi điện, nhắn Zalo hoặc đến trực tiếp cơ sở để được hỗ trợ trong các khung giờ sau:</p>
-
-          <div class="gi-table-responsive">
-            <table class="gi-table">
-              <thead>
-                <tr>
-                  <th>Ngày</th>
-                  <th>Giờ làm việc</th>
-                  <th>Ghi chú</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Thứ 2 - Thứ 7</strong></td>
-                  <td>7:00 - 19:00</td>
-                  <td>Toàn bộ kênh liên hệ hoạt động. Zalo phản hồi 15-30 phút. Nhận tham quan trường trong khung giờ này.</td>
-                </tr>
-                <tr>
-                  <td><strong>Chủ Nhật</strong></td>
-                  <td>Ngoài giờ làm việc</td>
-                  <td><strong>Vẫn tham quan được nếu hẹn trước</strong> qua Hotline hoặc Zalo OA. Không hẹn trước thì nhắn Zalo / điền form, trường phản hồi sáng thứ 2.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p>Phụ huynh muốn <strong>tham quan trường</strong> nên đặt lịch trước qua Zalo hoặc Hotline. Trường đón khách <strong>Thứ 2 – Thứ 7, 07:00 – 19:00</strong>; Chủ Nhật ngoài giờ làm việc nhưng vẫn sắp xếp được nếu hẹn trước. Nên chọn khung giờ học (8:00-16:00 ngày thường) để quan sát trực tiếp môi trường học tập và hoạt động của học sinh. Mỗi buổi tham quan kéo dài khoảng 45-60 phút, miễn phí và không ràng buộc.</p>
-
-          <p>Phụ huynh ở xa, không tiện đến trường có thể nhận <strong>tư vấn online</strong> qua Zalo Video Call hoặc Google Meet. Đội ngũ tư vấn giới thiệu chương trình, gửi hình ảnh và video cơ sở, trả lời câu hỏi ngay trong buổi gọi.</p>
-        </section>
-
-        <!-- Section 4: FAQ -->
-        <section id="faq" class="gi-section">
-          <h2>Câu hỏi thường gặp khi liên hệ Trường Việt Anh</h2>
-          <img src="https://media.truongvietanh.com/images/giao-vien-30.webp" alt="Đội ngũ tư vấn tuyển sinh Trường Việt Anh" loading="lazy" width="1200" height="auto" style="border-radius:12px;width:100%;height:auto;margin:1.5rem 0" />
-
-          <div class="gi-faq-list">
-            <details class="gi-faq-item" open>
-              <summary>Liên hệ Trường Việt Anh qua kênh nào nhanh nhất?</summary>
-              <div class="gi-faq-answer">
-                <p>Kênh nhanh nhất là <strong>Zalo OA</strong> (nhắn tin đến số 0916 961 409 trên Zalo). Đội ngũ tư vấn phản hồi qua Zalo trong vòng <strong>15-30 phút</strong> trong giờ làm việc. Ngoài Zalo, phụ huynh có thể gọi trực tiếp Hotline 0916 961 409 để được tư vấn ngay lập tức.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Tham quan trường có cần đặt lịch trước không?</summary>
-              <div class="gi-faq-answer">
-                <p><strong>Có.</strong> Phụ huynh nên đặt lịch trước qua Hotline, Zalo hoặc điền form trên website để được sắp xếp lịch tham quan phù hợp. Buổi tham quan diễn ra trong giờ học (8:00-16:00) để phụ huynh quan sát trực tiếp hoạt động dạy và học. Mỗi buổi kéo dài 45-60 phút, bao gồm tham quan cơ sở vật chất, giới thiệu chương trình và gặp gỡ giáo viên.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Tư vấn tuyển sinh có miễn phí không?</summary>
-              <div class="gi-faq-answer">
-                <p><strong>Miễn phí.</strong> Đội ngũ tư vấn giải thích chương trình học, lộ trình hợp với độ tuổi của con, học phí chi tiết, chính sách học bổng và xe đưa rước. Tư vấn không phát sinh chi phí và không ràng buộc cam kết nhập học.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Ngoài giờ làm việc, liên hệ bằng cách nào?</summary>
-              <div class="gi-faq-answer">
-                <p>Trường đón khách <strong>Thứ 2 – Thứ 7, 07:00 – 19:00</strong>. Ngoài khung giờ đó và vào <strong>Chủ Nhật</strong>, phụ huynh có thể <strong>nhắn tin qua Zalo OA</strong> hoặc <strong>điền form trên website</strong>; đội ngũ tư vấn sẽ phản hồi vào đầu ngày làm việc tiếp theo. Riêng <strong>tham quan trường vào Chủ Nhật vẫn sắp xếp được nếu hẹn trước</strong> qua Hotline hoặc Zalo OA. Đối với trường hợp khẩn cấp liên quan đến học sinh đang học tại trường, phụ huynh liên hệ trực tiếp giáo viên chủ nhiệm qua số điện thoại đã cung cấp.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Trường Việt Anh có tư vấn online không?</summary>
-              <div class="gi-faq-answer">
-                <p><strong>Có.</strong> Phụ huynh ở xa (các tỉnh khác TP.HCM, Tây Ninh, An Giang) hoặc không tiện đến trường có thể đặt lịch tư vấn online qua <strong>Zalo Video Call</strong> hoặc <strong>Google Meet</strong>. Đội ngũ tư vấn sẽ giới thiệu chi tiết chương trình, chia sẻ hình ảnh thực tế cơ sở và trả lời câu hỏi ngay trong buổi gọi.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Phụ huynh ở tỉnh có thể cho con học tại Trường Việt Anh không?</summary>
-              <div class="gi-faq-answer">
-                <p><strong>Được.</strong> Trường Việt Anh có hệ thống nội trú/bán trú phục vụ học sinh từ các tỉnh. Cùng chủ đầu tư với Trường Việt Anh còn có các trường tại Tây Ninh và An Giang, phụ huynh có thể chọn trường gần nhà hơn. Liên hệ tư vấn viên để được hướng dẫn cụ thể về phương thức lưu trú và đưa đón.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Trường Việt Anh có hỗ trợ hồ sơ chuyển trường không?</summary>
-              <div class="gi-faq-answer">
-                <p><strong>Có.</strong> Phòng Tuyển sinh hỗ trợ phụ huynh toàn bộ thủ tục chuyển trường: (1) Tư vấn hồ sơ cần chuẩn bị, (2) Kiểm tra đầu vào để xếp lớp phù hợp, (3) Hỗ trợ liên hệ trường cũ để lấy học bạ. Toàn bộ quy trình mất 5-7 ngày làm việc. Phụ huynh gọi <a href="tel:0916961409"><strong>0916 961 409</strong></a> để bắt đầu.</p>
-              </div>
-            </details>
-          </div>
-        </section>
-      </article>
+  <DauTrang
+    ma="lh"
+    tieuDe="Liên hệ Trường Việt Anh"
+    mo={giuCum('Gọi hoặc nhắn Zalo là nhanh nhất. Trường đón khách Thứ 2 – Thứ 7, 07:00 – 19:00; Chủ Nhật hẹn trước.')}
+    nut={[]}
+    anh={{ src: ANH_DAU, alt: 'Cô giáo mặc áo dài xanh và một nữ sinh đập tay bên bàn có máy tính xách tay', width: 1200, height: 800 }}
+  >
+    <div class="tm-hang-nut lh-dau__nut">
+      <a class="tm-nut tm-nut--vang" href="tel:0916961409" data-cta="lh-dau-goi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+        Gọi 0916 961 409
+      </a>
+      <a class="tm-nut tm-nut--trang" href={ZALO} target="_blank" rel="noopener" data-cta="lh-dau-zalo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>
+        Nhắn Zalo
+      </a>
     </div>
+    <ul class="tm-dau__so lh-dau__so">
+      <li><strong>15–30 phút</strong><span>Zalo trả lời trong giờ làm&nbsp;việc</span></li>
+      <li><strong>2 cơ sở</strong><span>chính thức: Gò Vấp, Bình Tân</span></li>
+    </ul>
+  </DauTrang>
 
-    <!-- ====== BOTTOM CTA ====== -->
-    <section class="gi-bottom-cta">
-      <div class="gi-container gi-bottom-cta-inner">
-        <div class="gi-bottom-cta-text">
-          <h2>Nhận tư vấn từ Trường Việt Anh</h2>
-          <p>Đội ngũ tư vấn liên hệ phụ huynh trong 24 giờ qua Zalo hoặc điện thoại.</p>
-          <ul class="lh-cta-benefits">
-            <li>Nhận tư vấn chương trình phù hợp với con</li>
-            <li>Đặt lịch tham quan cơ sở gần nhất</li>
-            <li>Nhận brochure và bảng học phí chi tiết</li>
-            <li>Không cam kết, không phí phát sinh</li>
-          </ul>
-        </div>
-<div class="gi-next-step">
-            <p class="gi-next-step-title">Bước tiếp theo</p>
-            <div class="gi-next-step-links">
-              <a href="/dat-lich-tham-quan" class="ns-tour">Đặt lịch tham quan</a>
-              <a href="tel:0916961409" class="ns-phone">0916 961 409</a>
-              <a href="https://zalo.me/1678310120468101523" class="ns-zalo">Nhắn Zalo</a>
-            </div>
-          </div>
-        <div class="gi-bottom-cta-form" data-form-bg="light">
-          <LeadFormTwoStepEmailFirst
-            formId="lien-he-bottom-form"
-            funnelCode="lien-he-bottom"
-            schoolLevel="tieu-hoc"
-          />
-        </div>
-      </div>
-    </section>
+  <KenhLienHe />
+  <FormTuVan />
+  <CoSo />
+  <GioLamViec />
 
-    <!-- ====== RELATED CONTENT ====== -->
-    <section class="gi-related">
-      <div class="gi-container">
-        <h2 class="gi-related-title">Tìm hiểu thêm</h2>
-        <div class="gi-related-grid">
-          <a href="/co-so" class="gi-related-card">
-            <h3>Cơ sở Trường Việt Anh và các trường liên quan</h3>
-            <p>Địa chỉ, cơ sở vật chất và cấp học của từng cơ sở tại TP.HCM, Tây Ninh, An Giang.</p>
-          </a>
-          <a href="/hoc-phi" class="gi-related-card">
-            <h3>Bảng học phí Trường Việt Anh 2026-2027</h3>
-            <p>Học phí các cấp từ Mầm non đến THPT, chính sách học bổng và ưu đãi.</p>
-          </a>
-          <a href="/tuyen-sinh" class="gi-related-card">
-            <h3>Tuyển sinh năm học 2026-2027</h3>
-            <p>Điều kiện, hồ sơ, quy trình xét tuyển cho từng cấp học.</p>
-          </a>
-        </div>
-      </div>
-    </section>
+  <section class="tm-dai" id="hoi-dap" aria-labelledby="lh-hoi-tieu-de">
+    <div class="tm-dau-phan">
+      <h2 id="lh-hoi-tieu-de">Câu hỏi thường gặp khi liên hệ Trường Việt Anh</h2>
+    </div>
+    <div class="tm-hoi">
+      {hoiDap.map((h, i) => (
+        <details open={i === 0}>
+          <summary>{h.hoi}</summary>
+          <p set:html={giuCum(h.tra)} />
+        </details>
+      ))}
+    </div>
+  </section>
 
-    <FooterBase />
-  </div>
-</BaseLayout>
+  <XemTiep trang="lien-he" muc={xemTiep} />
+  <DatLichCuoi ma="lh" />
+</KhungTrang>
 
-<style is:global>/* ===== LIÊN HỆ PAGE — Additional styles ===== */
-/* Reuses all gi-* classes from gioi-thieu.astro (is:global) */
-
-/* Contact grid */
-.lh-contact-grid{
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-  margin: 2rem 0;
-}.lh-contact-card{
-  background: #ffffff;
-  padding: 2rem;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-  transition: transform 0.2s, box-shadow 0.2s;
-}.lh-contact-card:hover{
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0,0,0,0.06);
-}.lh-contact-card.lh-primary{
-  background: #fefce8;
-}.lh-icon{
-  display: block;
-  line-height: 0;
-  color: #26275D;
-  margin-bottom: 0.75rem;
-}.lh-contact-card h3{
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #26275D;
-  margin-bottom: 0.5rem;
-}.lh-phone{
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: #26275D;
-  text-decoration: none;
-  border-bottom: 2px solid #fde047;
-  padding-bottom: 2px;
-  display: inline-block;
-  margin-bottom: 0.75rem;
-  transition: color 0.2s;
-}.lh-phone:hover{
-  color: #cbb30a;
-}.lh-email-link, .lh-social-link{
-  font-size: 1.05rem;
-  font-weight: 700;
-}.lh-contact-card p{
-  font-size: 1rem;
-  color: #475569;
-  line-height: 1.5;
-  margin: 0;
-}/* CTA benefits list */
-.lh-cta-benefits{
-  list-style: none;
-  padding: 0;
-  margin: 1.5rem 0 0;
-}.lh-cta-benefits li{
-  font-size: 1rem;
-  color: #334155;
-  margin-bottom: 0.5rem;
-  padding-left: 1.5rem;
-  position: relative;
-  line-height: 1.5;
-}.lh-cta-benefits li::before{
-  content: "\2713";
-  position: absolute;
-  left: 0;
-  color: #26275D;
-  font-weight: bold;
-}
-
-@media (max-width: 1024px) {.lh-contact-grid{
-    grid-template-columns: repeat(2, 1fr);
+<style>
+  .lh-dau__nut .tm-nut { min-height: 56px; font-size: 1.05rem; padding-left: 1.5rem; padding-right: 1.5rem; }
+  /* Điện thoại: hai con số dưới nút nằm chung một hàng */
+  @media (max-width: 640px) {
+    .lh-dau__so { flex-wrap: nowrap; margin-top: 1.5rem; }
+    .lh-dau__so li { flex: 1 1 0; min-width: 0; }
   }
-}
-@media (max-width: 640px) {.lh-contact-grid{
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Map block */
-.lh-map-wrap { margin: 1.75rem 0 0.5rem; padding: 1.25rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; }
-.lh-map-title { font-size: 1.1rem; font-weight: 700; color: #26275D; margin: 0 0 0.35rem; font-family: 'Montserrat', sans-serif; }
-.lh-map-desc { font-size: 0.92rem; color: #475569; margin: 0 0 0.85rem; line-height: 1.6; }
-.lh-map-desc a { color: #26275D; font-weight: 700; text-decoration: none; }
-.lh-map-iframe { border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
-.lh-map-iframe iframe { display: block; width: 100%; }
-.lh-map-cta { margin: 0.75rem 0 0; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
-.lh-map-link { color: #f9dd0e; font-weight: 700; text-decoration: none; font-size: 0.95rem; }
-.lh-map-link:hover { color: #f9dd0e; text-decoration: underline; }
-.lh-map-link--ghost { color: #26275D; }
-.lh-map-link--ghost:hover { color: #0d2f55; }
 </style>

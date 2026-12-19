@@ -1,0 +1,35 @@
+---
+/**
+ * Lướt tới đâu nội dung hiện tới đó (cùng cách với trang chủ, src/components/homepage/HienTheoCuon.astro),
+ * áp cho các dải .tm-dai / .tm-chot của trang menu. Chữ luôn có trong HTML; chỉ mảnh còn nằm DƯỚI màn hình
+ * mới bị giấu, nên máy tắt JavaScript, máy bật "giảm chuyển động" và màn đầu (LCP) không bị ảnh hưởng.
+ * Muốn một phần tử riêng cũng hiện dần thì thêm thuộc tính data-hien.
+ */
+---
+<script>
+  const MANH = [
+    '.tm-dau-phan > *', '.tm-the', '.tm-so > li', '.tm-doi > *', '.tm-ds > li', '.tm-hoi details',
+    '.tm-tiep__the', '.tm-chot__trong > *', '[data-hien]',
+  ].join(',');
+  if ('IntersectionObserver' in window && 'animate' in Element.prototype && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const hien = new IntersectionObserver((ds) => {
+      const toi = ds.filter((d) => d.isIntersecting);
+      toi.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
+      toi.forEach((d, i) => {
+        const el = d.target as HTMLElement;
+        hien.unobserve(el);
+        el.classList.remove('cho-hien');
+        el.animate([{ opacity: 0, translate: '0 32px' }, { translate: 'none' }], {
+          duration: 700, delay: Math.min(i, 6) * 80, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards',
+        });
+      });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    const xet = new IntersectionObserver((ds) => ds.forEach((d) => {
+      xet.unobserve(d.target);
+      if (d.isIntersecting || d.boundingClientRect.top <= 0) return;
+      d.target.classList.add('cho-hien');
+      hien.observe(d.target);
+    }));
+    document.querySelectorAll('.tm .tm-dai, .tm .tm-chot').forEach((k) => k.querySelectorAll(MANH).forEach((m) => xet.observe(m)));
+  }
+</script>

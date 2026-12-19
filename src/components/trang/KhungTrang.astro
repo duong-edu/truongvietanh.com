@@ -1,0 +1,28 @@
+---
+/**
+ * Khung chung cho 8 trang menu chính (20/12/2026): header trang trong, phần thân <div class="tm">, chân trang
+ * và hiệu ứng hiện dần khi lướt. Mọi prop khác chuyển thẳng cho BaseLayout (title, description, canonical,
+ * ogImage, structuredData, preloadImage, preloadImageMobile...).
+ * Breadcrumb KHÔNG đặt ở đây: bước sau build (src/lib/breadcrumb-tu-dong.mjs) tự chèn thanh chung cho cả site.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeaderBase from '../HeaderBase.astro';
+import FooterBase from '../FooterBase.astro';
+import HienDanTrang from './HienDanTrang.astro';
+import StickyMobileBar from '../homepage/StickyMobileBar.astro';
+import '../../styles/trang-menu.css';
+
+const props = Astro.props as Record<string, any>;
+---
+<BaseLayout {...props}>
+  <div class="tm-trang">
+    <HeaderBase />
+    <div class="tm">
+      <slot />
+    </div>
+    <FooterBase />
+  </div>
+  <HienDanTrang />
+  {/* Giống trang chủ: trên điện thoại một thanh 3 nút (Gọi · Zalo · Đặt lịch), ô tư vấn nổi tự ẩn để không che nút. */}
+  <StickyMobileBar />
+</BaseLayout>

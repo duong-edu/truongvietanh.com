@@ -1,0 +1,149 @@
+---
+/**
+ * Bốn cấp học của trang /chuong-trinh: mỗi cấp một khối ảnh lớn, tuổi/lớp, câu chính, 2–3 điểm và link sang trang
+ * cấp học. Cả khối bấm được (link "Xem chương trình …" phủ cả khối). Máy tính: ảnh và chữ so le trái phải;
+ * điện thoại: ảnh trên, chữ dưới, giấu 3 điểm phụ cho khối gọn (còn tuổi, tên cấp, câu chính, nút). id từng khối (mam-non, tieu-hoc, thcs, thpt) giữ như trang cũ để link cũ không gãy.
+ */
+import { CAP_HOC } from './du-lieu';
+---
+<section class="tm-dai ct2-cap-dai" id="cap-hoc" aria-labelledby="ct2-cap-tieu-de">
+  <div class="tm-dau-phan">
+    <h2 id="ct2-cap-tieu-de">Chọn cấp học phù hợp với con</h2>
+    <p>Cả bốn cấp dùng chung một cách học: con tự đặt mục tiêu, làm, rồi nhìn lại theo <a href="/he-thong-pdr/" class="ct2-lien">hệ thống Plan – Do – Review</a>.</p>
+  </div>
+  <div class="ct2-cap-ds">
+    {CAP_HOC.map((c) => (
+      <article class="ct2-cap" id={c.id} aria-labelledby={`ct2-cap-${c.id}`}>
+        <figure class="ct2-cap__anh" data-hien>
+          <img
+            src={`/images/cap-hoc/${c.anh}-960.webp`}
+            srcset={`/images/cap-hoc/${c.anh}-480.webp 480w, /images/cap-hoc/${c.anh}-960.webp 960w`}
+            sizes="(max-width: 860px) calc(100vw - 2.5rem), 620px"
+            alt={c.alt}
+            width="960"
+            height="720"
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+        <div class="ct2-cap__chu" data-hien>
+          <p class="ct2-cap__tuoi">{c.tuoi}</p>
+          <h3 id={`ct2-cap-${c.id}`}>{c.tenDai}</h3>
+          <p class="ct2-cap__y">{c.y}</p>
+          <ul>
+            {c.diem.map((d) => <li>{d}</li>)}
+          </ul>
+          <a class="ct2-cap__di" href={c.href} data-cta={`ct2-cap-${c.id}`}>
+            Xem chương trình {c.ten}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .ct2-lien { white-space: nowrap; }
+  .ct2-cap-ds {
+    display: grid;
+    gap: clamp(3rem, 7vw, 5.5rem);
+    margin-top: clamp(0.5rem, 2vw, 1.25rem);
+  }
+  .ct2-cap {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 4.5vw, 4.5rem);
+    align-items: center;
+    scroll-margin-top: 84px;
+  }
+  /* Hàng chẵn: ảnh sang phải, đảo luôn tỉ lệ cột để ảnh rộng bằng ảnh hàng lẻ */
+  .ct2-cap:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
+  .ct2-cap:nth-child(even) .ct2-cap__anh { order: 2; }
+  .ct2-cap__anh {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--tm-xam);
+  }
+  .ct2-cap__anh img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .ct2-cap__tuoi {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--tm-nhat);
+  }
+  .ct2-cap h3 {
+    margin: 0.2rem 0 0;
+    font-size: clamp(1.85rem, 3.2vw, 2.6rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+  .ct2-cap__y {
+    margin: 0.6rem 0 0;
+    font-size: clamp(1.08rem, 1.4vw, 1.25rem);
+    line-height: 1.5;
+    color: var(--tm-chu);
+  }
+  .ct2-cap ul {
+    list-style: none;
+    margin: 1.35rem 0 0;
+    padding: 0;
+  }
+  .ct2-cap li {
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--tm-vien);
+    color: var(--tm-phu);
+    line-height: 1.5;
+  }
+  .ct2-cap li:last-child { border-bottom: 1px solid var(--tm-vien); }
+  .ct2-cap__di {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 52px;
+    margin-top: 1.5rem;
+    padding: 0.75rem 1.3rem;
+    border: 2px solid var(--tm-navy);
+    border-radius: 10px;
+    color: var(--tm-navy);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+  .ct2-cap__di svg { width: 20px; height: 20px; flex: none; transition: transform 0.25s ease; }
+  /* Cả khối là vùng bấm: lớp phủ trong suốt của link trải lên toàn bộ <article> */
+  .ct2-cap__di::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
+  .ct2-cap__di:focus-visible { outline: none; }
+  .ct2-cap__di:focus-visible::after { outline: 3px solid var(--tm-xanh); outline-offset: 6px; }
+
+  @media (hover: hover) {
+    .ct2-cap:hover .ct2-cap__anh img { transform: scale(1.04); }
+    .ct2-cap:hover .ct2-cap__di { background: var(--tm-navy); color: #ffffff; }
+    .ct2-cap:hover .ct2-cap__di svg { transform: translateX(4px); }
+  }
+
+  @media (max-width: 860px) {
+    .ct2-cap, .ct2-cap:nth-child(even) { grid-template-columns: 1fr; gap: 1.25rem; }
+    .ct2-cap:nth-child(even) .ct2-cap__anh { order: 0; }
+    .ct2-cap__anh { border-radius: 14px; }
+    .ct2-cap__anh img { aspect-ratio: 3 / 2; }
+  }
+  @media (max-width: 640px) {
+    .ct2-cap-ds { gap: 2.75rem; }
+    .ct2-cap, .ct2-cap:nth-child(even) { gap: 1rem; }
+    .ct2-cap ul { display: none; }
+    .ct2-cap__di { width: 100%; justify-content: center; margin-top: 1.1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ct2-cap__anh img, .ct2-cap__di svg { transition: none; }
+  }
+</style>

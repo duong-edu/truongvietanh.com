@@ -1,0 +1,479 @@
+---
+/**
+ * 30 video phụ huynh, học sinh kể (src/data/testimonials-video.ts) cho trang /danh-gia-cua-phu-huynh.
+ * Một danh sách duy nhất, lọc theo cấp học: video đầu tiên của mỗi lần lọc hiện LỚN (chủ thể), 3 video
+ * kế hiện VỪA, còn lại NHỎ (điện thoại: dạng hàng). Bốn video phụ huynh kể, mỗi cấp học một, đứng đầu
+ * danh sách nên luôn là video lớn khi lọc theo cấp của nó.
+ * Ảnh bìa ở anh/video/ (480 và 960 px): cắt từ khung hình YouTube của chính video, bỏ phụ đề và chữ to
+ * (ảnh bìa chủ kênh toàn chữ lớn nên không dùng). Video quay dọc (doc: true trong video-youtube.ts) lấy
+ * dải ngang quanh mặt người nói từ ảnh dọc. Video thêm sau chưa có ảnh cắt thì dùng hqdefault của YouTube.
+ * Bấm mới nạp khung phát youtube-nocookie; video ngang phát ngay trong thẻ, video dọc mở lớp phủ khung
+ * 9:16 cao khoảng 80% màn hình. Bấm video khác thì video cũ dừng.
+ */
+import { videoTestimonials } from '../../../data/testimonials-video';
+import { VIDEO_YOUTUBE, gioPhut, gioPhutDoc } from './video-youtube';
+
+const NOI_BAT = [22, 30, 1, 3]; // stt: THCS, Mầm non, Tiểu học, THPT
+const SO_NHO = 8; // số video nhỏ hiện sẵn; còn lại sau nút "Xem thêm"
+
+const CAP = [
+  { ma: 'mam-non', ten: 'Mầm non', href: '/mam-non/', link: 'Chương trình Mầm non' },
+  { ma: 'tieu-hoc', ten: 'Tiểu học', href: '/tieu-hoc/', link: 'Chương trình Tiểu học' },
+  { ma: 'thcs', ten: 'THCS', href: '/thcs/', link: 'Chương trình THCS' },
+  { ma: 'thpt', ten: 'THPT', href: '/thpt/', link: 'Chương trình THPT' },
+] as const;
+
+// Cỡ ảnh bìa theo kiểu hiện (đổi kiểu khi lọc thì script đổi luôn thuộc tính sizes)
+const CO = {
+  lon: '(min-width: 1240px) 680px, (min-width: 900px) 56vw, calc(100vw - 2.5rem)',
+  vua: '(min-width: 1240px) 384px, (min-width: 640px) 31vw, calc(100vw - 2.5rem)',
+  nho: '(min-width: 1240px) 282px, (min-width: 1024px) 23vw, (min-width: 640px) 31vw, 9rem',
+};
+
+const ANH = import.meta.glob<{ default: ImageMetadata }>('./anh/video/*.webp', { eager: true });
+const anhBia = (id: string) => {
+  const a = ANH[`./anh/video/${id}-480.webp`]?.default;
+  const b = ANH[`./anh/video/${id}-960.webp`]?.default;
+  if (a && b) return { src: a.src, srcset: `${a.src} 480w, ${b.src} 960w` };
+  return { src: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, srcset: undefined };
+};
+
+const viHoa = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** "Chị Hà — phụ huynh Trần Thanh Ngọc, lớp 9A1" → tên + vai (dữ liệu gốc dùng dấu gạch dài để nối). */
+const tachTen = (s: string) => {
+  const i = s.indexOf(' — ');
+  if (i > 0) return { ten: s.slice(0, i), vai: viHoa(s.slice(i + 3)) };
+  const j = s.indexOf(', ');
+  if (j > 0) return { ten: s.slice(0, j), vai: viHoa(s.slice(j + 2)) };
+  return { ten: s, vai: '' };
+};
+/** "Phụ huynh học sinh lớp 3 — cơ sở Gò Vấp — chia sẻ sau 2 năm học tại trường" → "Chia sẻ sau 2 năm học tại trường." */
+const hoanCanh = (s: string) => {
+  const i = s.toLowerCase().indexOf('chia sẻ');
+  const c = (i >= 0 ? s.slice(i) : s).replace(/\s+—\s+/g, ', ').trim();
+  return viHoa(c).replace(/\.?$/, '.');
+};
+
+const noiBat = NOI_BAT.map((stt) => videoTestimonials.find((v) => v.stt === stt)).filter((v) => v !== undefined);
+const conLai = videoTestimonials.filter((v) => !NOI_BAT.includes(v.stt));
+const thuTu = [...noiBat, ...conLai.filter((v) => v.audience === 'phu-huynh'), ...conLai.filter((v) => v.audience !== 'phu-huynh')];
+
+const ds = thuTu.map((v, i) => {
+  const kieu = i === 0 ? 'lon' : i <= 3 ? 'vua' : 'nho';
+  const yt = VIDEO_YOUTUBE[v.videoId];
+  const { ten, vai } = tachTen(v.name);
+  return {
+    ...v,
+    kieu: kieu as keyof typeof CO,
+    an: i >= 4 + SO_NHO,
+    doc: Boolean(yt?.doc),
+    anh: anhBia(v.videoId),
+    ten,
+    vai,
+    luc: hoanCanh(v.context),
+    nhan: `${v.audienceLabel} · ${v.levelLabel.replace(/\s+—\s+/g, ', ')}`,
+    gio: yt ? gioPhut(yt.thoiLuong) : '',
+    gioDoc: yt ? gioPhutDoc(yt.thoiLuong) : '',
+    cap: NOI_BAT.includes(v.stt) ? CAP.find((c) => c.ma === v.level) : undefined,
+  };
+});
+
+const dem: Record<string, number> = Object.fromEntries(CAP.map((c) => [c.ma, videoTestimonials.filter((v) => v.level === c.ma).length]));
+const conAn = ds.filter((d) => d.an).length;
+const hocSinh = videoTestimonials.filter((v) => v.audience === 'hoc-sinh');
+const noiTru = hocSinh.filter((v) => /nội trú/i.test(`${v.name} ${v.context} ${v.longQuote}`)).length;
+---
+<section class="tm-dai dg-video" id="video" aria-labelledby="dg-video-h">
+  <div class="tm-dau-phan">
+    <h2 id="dg-video-h">Nghe chính phụ&nbsp;huynh và học&nbsp;sinh kể</h2>
+    <p>Video quay tại các sự kiện và buổi gặp gỡ ở trường. {noiTru} trong {hocSinh.length} bạn học sinh kể về thời gian học <a href="/noi-tru/">nội trú tại trường</a>.</p>
+  </div>
+
+  <div class="dg-loc" role="group" aria-label="Lọc video theo cấp học" data-hien>
+    <button type="button" data-loc="tat-ca" aria-pressed="true">Tất cả <span>{videoTestimonials.length}</span></button>
+    {CAP.map((c) => (
+      <button type="button" data-loc={c.ma} aria-pressed="false">{c.ten} <span>{dem[c.ma]}</span></button>
+    ))}
+  </div>
+  <p class="dg-an-chu" aria-live="polite" data-bao></p>
+
+  <ul class="dg-ds" role="list" data-vua="3" data-so-nho={SO_NHO} data-co-lon={CO.lon} data-co-vua={CO.vua} data-co-nho={CO.nho}>
+    {ds.map((d) => (
+      <li class:list={['dg-v', `dg-v--${d.kieu}`]} data-cap={d.level} data-doc={d.doc ? '' : undefined} hidden={d.an} data-hien={d.an ? undefined : ''}>
+        <div class="dg-v__khung">
+          <button type="button" class="dg-v__phat" data-id={d.videoId} aria-haspopup={d.doc ? 'dialog' : undefined} aria-label={`Phát video ${d.ten} kể${d.gioDoc ? `, dài ${d.gioDoc}` : ''}`}>
+            <img src={d.anh.src} srcset={d.anh.srcset} sizes={CO[d.kieu]} alt="" width="480" height="270" loading="lazy" decoding="async" />
+            <span class="dg-v__nut" aria-hidden="true"><span class="dg-v__tron"><svg viewBox="0 0 24 24"><path d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10.3-6.4a.8.8 0 0 0 0-1.4L9.7 4.9a.8.8 0 0 0-1.2.7Z" /></svg></span>{d.gio && <span class="dg-v__gio">{d.gio}</span>}</span>
+          </button>
+        </div>
+        <div class="dg-v__chu">
+          <p class="dg-v__nhan">{d.nhan}</p>
+          <blockquote class="dg-v__trich"><p>“{d.shortQuote}”</p></blockquote>
+          <p class="dg-v__ke">{d.longQuote}</p>
+          <p class="dg-v__ai"><strong>{d.ten}</strong>{d.vai && <span>{d.vai}</span>}</p>
+          <p class="dg-v__luc">{d.luc}</p>
+          {d.cap && <a class="dg-v__di" href={d.cap.href}>{d.cap.link}</a>}
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <div class="dg-them-hang">
+    <button type="button" class="tm-nut tm-nut--vien dg-them" hidden={conAn === 0}>Xem thêm {conAn} video</button>
+  </div>
+  <p class="dg-video__cuoi">Ảnh lớp học, sân chơi và các sự kiện của trường có trong <a href="/hinh-anh/">thư viện hình ảnh</a>.</p>
+
+  <dialog class="dg-doc" aria-label="Video">
+    <div class="dg-doc__trong">
+      <button type="button" class="dg-doc__dong" data-dong aria-label="Đóng video">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+      </button>
+      <div class="dg-doc__khung"></div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  const goc = document.querySelector<HTMLElement>('.dg-video');
+  const list = goc?.querySelector<HTMLElement>('.dg-ds');
+  if (goc && list) {
+    const ds = [...list.querySelectorAll<HTMLElement>('.dg-v')];
+    const nutLoc = [...goc.querySelectorAll<HTMLButtonElement>('[data-loc]')];
+    const nutThem = goc.querySelector<HTMLButtonElement>('.dg-them');
+    const bao = goc.querySelector<HTMLElement>('[data-bao]');
+    const hop = goc.querySelector<HTMLDialogElement>('.dg-doc');
+    const khungDoc = hop?.querySelector<HTMLElement>('.dg-doc__khung');
+    const soNho = Number(list.dataset.soNho) || 8;
+    const co: Record<string, string> = { lon: list.dataset.coLon || '', vua: list.dataset.coVua || '', nho: list.dataset.coNho || '' };
+    const giam = matchMedia('(prefers-reduced-motion: reduce)');
+    let dangPhat: HTMLElement | null = null;
+    let nutDoc: HTMLElement | null = null;
+    let dangLoc = 'tat-ca';
+
+    const taoKhung = (nut: HTMLButtonElement) => {
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${nut.dataset.id}?autoplay=1&rel=0&playsinline=1`;
+      const ten = (nut.getAttribute('aria-label') || 'Video').replace(/^Phát /, '');
+      f.title = ten.charAt(0).toUpperCase() + ten.slice(1);
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      return f;
+    };
+
+    const dung = () => {
+      if (!dangPhat) return;
+      dangPhat.querySelector('.dg-v__khung iframe')?.remove();
+      const nut = dangPhat.querySelector<HTMLButtonElement>('.dg-v__phat');
+      if (nut) nut.hidden = false;
+      dangPhat.classList.remove('is-phat');
+      dangPhat = null;
+    };
+
+    // Video ngang: phát ngay trong thẻ (thẻ nhỏ trên điện thoại bung ra)
+    const phat = (v: HTMLElement) => {
+      if (dangPhat === v) return;
+      dung();
+      const khung = v.querySelector<HTMLElement>('.dg-v__khung');
+      const nut = khung?.querySelector<HTMLButtonElement>('.dg-v__phat');
+      if (!khung || !nut?.dataset.id) return;
+      const f = taoKhung(nut);
+      nut.hidden = true;
+      khung.append(f);
+      v.classList.add('is-phat');
+      dangPhat = v;
+      f.focus({ preventScroll: true });
+      requestAnimationFrame(() => {
+        const r = v.getBoundingClientRect();
+        if (r.top < 80 || r.bottom > innerHeight) v.scrollIntoView({ block: r.height > innerHeight - 80 ? 'start' : 'nearest', behavior: giam.matches ? 'auto' : 'smooth' });
+      });
+    };
+
+    // Video dọc: mở lớp phủ khung 9:16 thay vì nhét vào khung 16:9
+    const moDoc = (v: HTMLElement) => {
+      const nut = v.querySelector<HTMLButtonElement>('.dg-v__phat');
+      if (!hop || !khungDoc || !nut?.dataset.id || typeof hop.showModal !== 'function') { phat(v); return; }
+      dung();
+      const f = taoKhung(nut);
+      khungDoc.replaceChildren(f);
+      hop.setAttribute('aria-label', f.title);
+      nutDoc = nut;
+      hop.showModal();
+    };
+    hop?.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      if (t === hop || t.closest('[data-dong]')) hop.close();
+    });
+    hop?.addEventListener('close', () => {
+      khungDoc?.replaceChildren();
+      nutDoc?.focus({ preventScroll: true });
+      nutDoc = null;
+    });
+
+    const hienMoi = (v: HTMLElement) => {
+      if (giam.matches) return;
+      v.classList.remove('dg-moi');
+      void v.offsetWidth;
+      v.classList.add('dg-moi');
+    };
+
+    const datKieu = (v: HTMLElement, kieu: string) => {
+      if (v.classList.contains(`dg-v--${kieu}`)) return;
+      v.classList.remove('dg-v--lon', 'dg-v--vua', 'dg-v--nho');
+      v.classList.add(`dg-v--${kieu}`);
+      const img = v.querySelector<HTMLImageElement>('.dg-v__phat img');
+      if (img && co[kieu]) img.sizes = co[kieu];
+    };
+
+    const loc = (ma: string) => {
+      dung();
+      dangLoc = ma;
+      let i = 0;
+      let vua = 0;
+      for (const v of ds) {
+        if (ma !== 'tat-ca' && v.dataset.cap !== ma) { v.hidden = true; continue; }
+        const kieu = i === 0 ? 'lon' : i <= 3 ? 'vua' : 'nho';
+        if (kieu === 'vua') vua++;
+        datKieu(v, kieu);
+        const an = i >= 4 + soNho;
+        if (v.hidden && !an) hienMoi(v);
+        v.hidden = an;
+        i++;
+      }
+      list.dataset.vua = String(vua);
+      const con = Math.max(0, i - 4 - soNho);
+      if (nutThem) {
+        nutThem.hidden = con === 0;
+        nutThem.textContent = `Xem thêm ${con} video`;
+      }
+      nutLoc.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.loc === ma)));
+      const ten = nutLoc.find((b) => b.dataset.loc === ma)?.firstChild?.textContent?.trim() || '';
+      if (bao) bao.textContent = ma === 'tat-ca' ? `Đang xem cả ${i} video` : `Đang xem ${i} video ${ten}`;
+    };
+
+    nutLoc.forEach((b) => b.addEventListener('click', () => { if (b.dataset.loc && b.dataset.loc !== dangLoc) loc(b.dataset.loc); }));
+
+    nutThem?.addEventListener('click', () => {
+      let dau: HTMLElement | null = null;
+      for (const v of ds) {
+        if (!v.hidden || (dangLoc !== 'tat-ca' && v.dataset.cap !== dangLoc)) continue;
+        v.hidden = false;
+        hienMoi(v);
+        dau ??= v;
+      }
+      nutThem.hidden = true;
+      dau?.querySelector<HTMLButtonElement>('.dg-v__phat')?.focus({ preventScroll: true });
+    });
+
+    // Bấm vào ảnh bìa (thẻ lớn) hoặc bất cứ đâu trên thẻ vừa, thẻ nhỏ để phát; link trong thẻ vẫn đi link
+    list.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('a, iframe')) return;
+      const v = t.closest<HTMLElement>('.dg-v');
+      if (!v || v.classList.contains('is-phat')) return;
+      if (v.classList.contains('dg-v--lon') && !t.closest('.dg-v__phat')) return;
+      if (v.dataset.doc !== undefined) moDoc(v);
+      else phat(v);
+    });
+  }
+</script>
+
+<style>
+  /* ---------- Bộ lọc cấp học: một khối, nút rộng theo chữ ---------- */
+  .dg-loc {
+    display: flex;
+    gap: 4px;
+    max-width: 660px;
+    margin: 0 auto clamp(1.75rem, 3vw, 2.75rem);
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--tm-xam);
+  }
+  .dg-loc button {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0.35rem 0.45rem;
+    white-space: nowrap;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--tm-phu);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .dg-loc button span { font-size: 0.8125rem; font-weight: 500; color: var(--tm-nhat); font-variant-numeric: tabular-nums; transition: color 0.2s ease; }
+  .dg-loc button:hover { color: var(--tm-navy); background: rgba(255, 255, 255, 0.75); }
+  .dg-loc button[aria-pressed='true'] { background: var(--tm-navy); color: #ffffff; }
+  .dg-loc button[aria-pressed='true'] span { color: var(--tm-vang); }
+  .dg-loc button:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  @media (max-width: 380px) {
+    .dg-loc { gap: 2px; padding: 3px; }
+    .dg-loc button { padding-inline: 0.25rem; }
+  }
+  @media (max-width: 340px) {
+    .dg-loc button { padding-inline: 0.125rem; font-size: 0.875rem; }
+  }
+
+  .dg-an-chu { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  /* ---------- Danh sách video (điện thoại trước) ---------- */
+  .dg-ds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .dg-v { position: relative; min-width: 0; scroll-margin-top: 96px; }
+  .dg-v[hidden] { display: none; }
+  .dg-v:not(.dg-v--lon) { cursor: pointer; }
+
+  .dg-v__khung { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--tm-navy-dam); isolation: isolate; }
+  .dg-v__phat { position: absolute; inset: 0; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+  .dg-v__phat[hidden] { display: none; }
+  .dg-v__phat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .dg-v__phat:focus-visible { outline: 3px solid var(--tm-vang); outline-offset: -3px; }
+  /* Nút phát nằm ở góc dưới trái (không che mặt người đang nói), kèm thời lượng */
+  .dg-v__nut {
+    position: absolute; left: 10px; bottom: 10px;
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 4px 11px 4px 4px; border-radius: 999px;
+    background: rgba(17, 18, 40, 0.8); color: #ffffff;
+    font-size: 0.875rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .dg-v__tron {
+    width: 34px; height: 34px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--tm-vang); color: var(--tm-navy);
+    transition: transform 0.3s cubic-bezier(0.2, 0.75, 0.25, 1);
+  }
+  .dg-v__tron svg { width: 48%; height: 48%; fill: currentColor; margin-left: 9%; }
+  .dg-v:hover .dg-v__phat img { transform: scale(1.04); }
+  .dg-v:hover .dg-v__tron, .dg-v__phat:focus-visible .dg-v__tron { transform: scale(1.12); }
+  .dg-v__khung :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000000; }
+
+  .dg-v__chu { min-width: 0; }
+  .dg-v__nhan { margin: 0 0 0.35rem; font-size: 0.8125rem; font-weight: 600; line-height: 1.4; color: var(--tm-nhat); }
+  .dg-v__trich { margin: 0; }
+  .dg-v__trich p { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.42; color: var(--tm-navy); text-wrap: pretty; }
+  .dg-v__ke { display: none; margin: 0.8rem 0 0; color: var(--tm-phu); }
+  .dg-v__ai { margin: 0.55rem 0 0; font-size: 0.875rem; line-height: 1.45; color: var(--tm-phu); }
+  .dg-v__ai strong { color: var(--tm-navy); font-weight: 600; }
+  .dg-v__ai span { display: block; font-size: inherit; line-height: inherit; }
+  .dg-v__gio { font-size: inherit; }
+  .tm-dau-phan a, .dg-video__cuoi a { font-size: inherit; }
+  .dg-v__luc { display: none; margin: 0.3rem 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--tm-nhat); }
+  .dg-v__di {
+    display: none; align-items: center; gap: 0.4rem;
+    min-height: 44px; margin-top: 0.35rem;
+    font-weight: 600; color: var(--tm-navy); text-decoration: none;
+  }
+  .dg-v__di::after { content: '→'; transition: transform 0.25s ease; }
+  .dg-v__di:hover::after { transform: translateX(4px); }
+  .dg-v__di:hover { text-decoration: underline; text-decoration-color: var(--tm-vang); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+  /* Lớn: chủ thể của mỗi lần lọc */
+  .dg-v--lon { margin-bottom: 2.25rem; }
+  .dg-v--lon .dg-v__khung { border-radius: 14px; }
+  .dg-v--lon .dg-v__nut { left: 14px; bottom: 14px; font-size: 0.95rem; padding-right: 14px; }
+  .dg-v--lon .dg-v__tron { width: 44px; height: 44px; }
+  .dg-v--lon .dg-v__chu { padding-top: 1.15rem; }
+  .dg-v--lon .dg-v__trich p { font-size: 1.4rem; line-height: 1.32; letter-spacing: -0.01em; }
+  .dg-v--lon :is(.dg-v__ke, .dg-v__luc) { display: block; }
+  .dg-v--lon .dg-v__ai { margin-top: 1rem; font-size: 0.95rem; }
+  .dg-v--lon .dg-v__di, .dg-v--vua .dg-v__di { display: inline-flex; }
+
+  /* Vừa */
+  .dg-v--vua { margin-bottom: 2rem; }
+  .dg-v--vua .dg-v__chu { padding-top: 0.95rem; }
+  .dg-v--vua .dg-v__trich p { font-size: 1.125rem; }
+
+  /* Nhỏ: điện thoại là một hàng (ảnh trái, chữ phải) */
+  .dg-v--nho { display: grid; grid-template-columns: 8.75rem minmax(0, 1fr); gap: 0.9rem; align-items: start; padding: 1rem 0; border-top: 1px solid var(--tm-vien); }
+  .dg-v--nho .dg-v__khung { border-radius: 8px; }
+  .dg-v--nho .dg-v__nut { left: 5px; bottom: 5px; gap: 0.25rem; padding: 2px 7px 2px 2px; font-size: 0.8125rem; }
+  .dg-v--nho .dg-v__tron { width: 22px; height: 22px; }
+  .dg-v--nho .dg-v__nhan { margin-bottom: 0.2rem; }
+  .dg-v--nho:not(.is-phat) .dg-v__ai span { display: none; }
+  .dg-v--nho .dg-v__ai { margin-top: 0.35rem; }
+
+  /* Đang phát: hiện lời kể đầy đủ; thẻ nhỏ trên điện thoại bung thành khung lớn */
+  .dg-v.is-phat :is(.dg-v__ke, .dg-v__luc) { display: block; }
+  .dg-v--nho.is-phat { display: block; padding: 1.25rem 0 1.5rem; }
+  .dg-v--nho.is-phat .dg-v__khung { border-radius: 12px; }
+  .dg-v--nho.is-phat .dg-v__chu { padding-top: 0.95rem; }
+
+  .dg-v.dg-moi { animation: dg-video-hien 0.5s cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+  @keyframes dg-video-hien { from { opacity: 0; transform: translateY(14px); } }
+
+  .dg-them-hang { display: flex; justify-content: center; margin-top: 1.75rem; }
+  .dg-them[hidden] { display: none; }
+  .dg-video__cuoi { margin: 1.5rem auto 0; max-width: 640px; text-align: center; color: var(--tm-phu); }
+
+  /* ---------- Lớp phủ video dọc: khung 9:16 cao khoảng 80% màn hình ---------- */
+  .dg-doc { margin: auto; padding: 0; border: 0; background: transparent; max-width: none; max-height: none; overflow: visible; }
+  .dg-doc::backdrop { background: rgba(12, 13, 32, 0.9); }
+  .dg-doc[open] { animation: dg-doc-mo 0.3s cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+  .dg-doc[open]::backdrop { animation: dg-doc-nen 0.3s ease both; }
+  @keyframes dg-doc-mo { from { opacity: 0; transform: scale(0.97); } }
+  @keyframes dg-doc-nen { from { opacity: 0; } }
+  .dg-doc__trong { display: flex; flex-direction: column; align-items: flex-end; gap: 0.6rem; }
+  .dg-doc__khung {
+    position: relative; aspect-ratio: 9 / 16;
+    width: min(calc(100vw - 2rem), calc(80vh * 9 / 16));
+    width: min(calc(100vw - 2rem), calc(80dvh * 9 / 16));
+    border-radius: 14px; overflow: hidden; background: #000000;
+  }
+  .dg-doc__khung :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .dg-doc__dong {
+    width: 44px; height: 44px; display: grid; place-items: center;
+    border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.16); color: #ffffff; cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  .dg-doc__dong svg { width: 22px; height: 22px; }
+  .dg-doc__dong:hover { background: rgba(255, 255, 255, 0.28); }
+  .dg-doc__dong:focus-visible { outline: 3px solid var(--tm-vang); outline-offset: 2px; }
+
+  @media (max-width: 639px) {
+    .dg-them-hang .dg-them { width: 100%; }
+  }
+
+  /* ---------- Máy tính bảng trở lên: lưới 12 cột ---------- */
+  @media (min-width: 640px) {
+    .dg-loc button { flex-direction: row; gap: 0.4rem; font-size: 0.95rem; }
+    .dg-loc button span { font-size: 0.875rem; }
+    .dg-ds { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(1rem, 2vw, 1.5rem); row-gap: clamp(1.75rem, 3vw, 2.5rem); }
+    .dg-v--lon { grid-column: 1 / -1; margin-bottom: clamp(0.5rem, 2vw, 1.5rem); }
+    .dg-v--vua { grid-column: span 4; margin-bottom: clamp(0.5rem, 2vw, 1.25rem); }
+    .dg-ds:is([data-vua='1'], [data-vua='2']) .dg-v--vua { grid-column: span 6; }
+    .dg-v--nho { grid-column: span 4; display: block; padding: 0; border-top: 0; }
+    .dg-v--nho .dg-v__khung { border-radius: 10px; }
+    .dg-v--nho .dg-v__chu { padding-top: 0.8rem; }
+    .dg-v--nho:not(.is-phat) .dg-v__ai span { display: block; }
+    .dg-v--nho .dg-v__nut { left: 8px; bottom: 8px; gap: 0.4rem; padding: 4px 10px 4px 4px; font-size: 0.8125rem; }
+    .dg-v--nho .dg-v__tron { width: 30px; height: 30px; }
+    .dg-v--nho.is-phat { padding: 0; }
+  }
+  @media (min-width: 900px) {
+    .dg-v--lon { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: clamp(1.75rem, 3.5vw, 3.5rem); align-items: center; }
+    .dg-v--lon .dg-v__chu { padding-top: 0; }
+    .dg-v--lon .dg-v__khung { border-radius: 16px; }
+    .dg-v--lon .dg-v__nut { left: 18px; bottom: 18px; font-size: 1rem; gap: 0.6rem; padding: 5px 16px 5px 5px; }
+    .dg-v--lon .dg-v__tron { width: 52px; height: 52px; }
+    .dg-v--lon .dg-v__trich p { font-size: clamp(1.5rem, 2.3vw, 2rem); line-height: 1.28; }
+    .dg-v--lon .dg-v__ke { font-size: 1.05rem; }
+  }
+  @media (min-width: 1024px) {
+    .dg-v--nho { grid-column: span 3; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dg-v.dg-moi, .dg-doc[open], .dg-doc[open]::backdrop { animation: none; }
+    .dg-v:hover .dg-v__phat img, .dg-v:hover .dg-v__tron { transform: none; }
+  }
+</style>

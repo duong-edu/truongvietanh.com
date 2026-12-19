@@ -1,0 +1,65 @@
+---
+/**
+ * Trang Liên hệ: dải navy có form tư vấn (20/12/2026). Giữ nguyên form cũ của trang (formId lien-he-form,
+ * funnel lien-he-page, cùng trường và cách gửi); chỉ đặt vào thẻ trắng và căn chữ như khối Brochure trang chủ.
+ */
+import LeadFormTwoStepEmailFirst from '../../LeadFormTwoStepEmailFirst.astro';
+---
+<section class="tm-dai tm-dai--navy lh-tv" id="tu-van" aria-labelledby="lh-tv-tieu-de">
+  <div class="lh-tv__trong">
+    <div class="lh-tv__chu" data-hien>
+      <h2 id="lh-tv-tieu-de">Để lại số điện thoại, trường gọi lại cho ba&nbsp;mẹ</h2>
+      <p class="lh-tv__mo">Tư vấn viên gọi lại hoặc nhắn Zalo trong 24&nbsp;giờ làm việc. Tư vấn miễn&nbsp;phí, không ràng buộc nhập&nbsp;học.</p>
+      <ul class="lh-tv__ds">
+        <li>Chương trình hợp với độ tuổi của con</li>
+        <li>Học phí, học bổng và xe đưa rước</li>
+        <li>Lịch tham quan cơ sở gần nhà</li>
+      </ul>
+      <p class="lh-tv__them">Muốn đọc trước? Xem <a href="/tuyen-sinh/">quy trình tuyển sinh và hồ sơ từng cấp</a>.</p>
+    </div>
+    <div class="lh-tv__the lead-form-card--light" data-form-bg="light" data-hien>
+      <LeadFormTwoStepEmailFirst formId="lien-he-form" funnelCode="lien-he-page" schoolLevel="tieu-hoc" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .lh-tv__trong { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; max-width: 1080px; margin: 0 auto; }
+  .lh-tv h2 { font-size: clamp(1.6rem, 2.8vw, 2.3rem); }
+  .lh-tv__mo { margin: 0.9rem 0 0; color: #d4d6ec; font-size: 1.08rem; line-height: 1.65; max-width: 34em; }
+  .lh-tv__ds { list-style: none; margin: 1.6rem 0 0; padding: 0; max-width: 30em; }
+  .lh-tv__ds li { display: flex; align-items: baseline; gap: 0.85rem; padding: 0.8rem 0; border-top: 1px solid rgba(255, 255, 255, 0.16); color: #ffffff; font-size: 1.05rem; line-height: 1.5; }
+  .lh-tv__ds li:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
+  .lh-tv__ds li::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--tm-vang); transform: translateY(-2px); }
+  .lh-tv__them { margin: 1.25rem 0 0; color: #d4d6ec; font-size: 1rem; }
+  .lh-tv__the { background: #ffffff; border-radius: 16px; padding: 2rem; color: var(--tm-navy); }
+
+  @media (max-width: 860px) {
+    .lh-tv__trong { grid-template-columns: minmax(0, 1fr); }
+    .lh-tv__the { padding: 1.5rem 1.15rem; }
+  }
+</style>
+
+<style is:global>
+  /* Căn chữ trong form (giữ khung form cũ): mọi dòng thẳng mép trái, hai bước một hàng, như khối Brochure trang chủ */
+  .lh-tv .lead-form { max-width: none; }
+  .lh-tv .form-step-content { gap: 0; }
+  .lh-tv .lead-form .form-progress { gap: 0.75rem; margin: 0 0 1.4rem; }
+  .lh-tv .lead-form .form-progress .form-progress__label { font-size: 0.95rem; }
+  .lh-tv .lead-form .form-step-title { margin: 0 0 1rem; font-size: 1.3rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+  .lh-tv .lead-form .form-step-title + .form-step-description { margin: -0.55rem 0 1.1rem; line-height: 1.5; text-wrap: pretty; }
+  .lh-tv .form-group { gap: 0; margin-bottom: 0.75rem; }
+  .lh-tv .form-error { min-height: 0; }
+  .lh-tv .form-error:not(:empty) { margin-top: 0.35rem; }
+  .lh-tv :is(.form-btn--next, .form-btn--submit) { box-shadow: none; min-height: 52px; }
+  .lh-tv .lead-form .form-social-proof { align-items: flex-start; gap: 0.55rem; margin: 0.9rem 0 0; line-height: 1.4; }
+  .lh-tv .form-btn--new { margin-top: 0.75rem; }
+  @media (max-width: 860px) {
+    .lh-tv .lead-form .form-step-title { font-size: 1.2rem; }
+  }
+  /* Máy 360px: hai bước "Điền thông tin — Nhận tư vấn" vẫn vừa một hàng trong thẻ */
+  @media (max-width: 400px) {
+    .lh-tv .lead-form .form-progress { gap: 0.5rem; }
+    .lh-tv .lead-form .form-progress .form-progress__label { font-size: 0.875rem; }
+  }
+</style>

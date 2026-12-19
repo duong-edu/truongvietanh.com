@@ -1,0 +1,352 @@
+---
+/**
+ * Kho album ảnh sự kiện của /hinh-anh/ (album thật trên photos.truongvietanh.com, lấy qua getFotoowlAlbums).
+ * Mọi album đều nằm sẵn trong HTML, mỗi album một thẻ .album-card (bước kiểm sau build đếm phải còn >= 50).
+ * Có JavaScript: hiện 13 album đầu (ô lớn + 12 ô nhỏ: đủ hàng cả lưới 2 cột lẫn 3 cột); "Xem thêm album" mở thêm 12;
+ * lọc theo năm (lấy từ ngày của album), tìm theo tên. Không có JavaScript: hiện cả kho, ẩn thanh lọc và nút.
+ * Album mới nhất của mỗi năm đứng ô lớn để mắt có chỗ bắt đầu. Tên album làm gọn ở ten-album.ts.
+ */
+import type { FotoowlAlbum } from '../../../lib/fotoowl';
+import { lamTenAlbum } from './ten-album';
+
+type Props = { album: FotoowlAlbum[]; thuVien: string };
+const { album, thuVien } = Astro.props;
+
+const tachNgay = (d: string | null) => {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((d || '').trim());
+  return m ? { iso: `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`, nam: m[3] } : null;
+};
+/* Ảnh bìa nằm sau CDN Cloudflare của FotoOwl, cỡ ảnh ghi ngay trong đường dẫn: đổi tham số là có bản khác cỡ.
+   Bìa gốc tỉ lệ 3:2 (bản w=1600 ra 1600×1066), nên khung ảnh cũng 3:2 để ảnh không bị phóng. */
+const CO = /\/cdn-cgi\/image\/[^/]+\//;
+const bia = (url: string, w: number) => url.replace(CO, `/cdn-cgi/image/w=${w},q=75,f=auto/`);
+const NHO = '(max-width: 640px) 46vw, (max-width: 1023px) 31vw, 384px';
+const LON = '(max-width: 640px) 92vw, (max-width: 1279px) 62vw, 800px';
+/* Số album hiện trước khi bấm "Xem thêm": phải khớp với DAU trong phần script bên dưới. */
+const DAU = 13;
+
+const ds = album
+  .map((a) => ({ ...a, ...lamTenAlbum(a.name), ngay: tachNgay(a.date) }))
+  .sort((x, y) => (y.ngay?.iso || '').localeCompare(x.ngay?.iso || ''));
+const nhom = new Map<string, typeof ds>();
+for (const a of ds) {
+  const n = a.ngay?.nam || 'Khác';
+  if (!nhom.has(n)) nhom.set(n, []);
+  nhom.get(n)!.push(a);
+}
+const cacNam = [...nhom.keys()];
+
+/* Trạng thái lúc chưa chạy JavaScript (máy có JavaScript): từ ô thứ 14 ẩn sẵn, để trang không giật khi script chạy. */
+let thuTu = 0;
+const hang = cacNam.map((n) => {
+  const o = nhom.get(n)!.map((a, i) => ({ a, lon: i === 0, k: thuTu++ }));
+  return { n, o, mocLop: o[0].k < DAU ? '' : 'ha-sau' };
+});
+const lopO = (k: number) => (k < DAU ? '' : 'ha-sau');
+---
+<section class="tm-dai ha-kho" id="album" aria-labelledby="ha-kho-tieu-de">
+  <link rel="preconnect" href="https://storage.fotoowl.ai" />
+  <div class="tm-dau-phan tm-dau-phan--trai">
+    <h2 id="ha-kho-tieu-de">Album ảnh sự kiện</h2>
+    <p>Xếp theo ngày sự kiện, mới nhất ở trên.</p>
+  </div>
+
+  <div class="ha-loc">
+    <div class="ha-nam" role="group" aria-label="Lọc album theo năm">
+      <button type="button" data-loc-nam="" aria-pressed="true">Tất cả<small>{ds.length}</small></button>
+      {cacNam.map((n) => (
+        <button type="button" data-loc-nam={n} aria-pressed="false">{n}<small>{nhom.get(n)!.length}</small></button>
+      ))}
+    </div>
+    <label class="ha-tim">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+      <span class="ha-an">Tìm album theo tên</span>
+      <input type="search" data-ha-tim placeholder="Tìm album" autocomplete="off" enterkeyhint="search" />
+    </label>
+  </div>
+  <p class="ha-ket" data-ha-ket aria-live="polite" hidden></p>
+
+  <ul class="ha-luoi" data-ha-luoi data-nho={NHO} data-lon={LON}>
+    {hang.map(({ n, o, mocLop }) => (
+      <Fragment>
+        <li class:list={['ha-moc', mocLop]} data-moc={n}>
+          <h3>{n}</h3>
+          <span data-tong={o.length}>{o.length} album</span>
+        </li>
+        {o.map(({ a, lon, k }) => (
+          <li class:list={['ha-o', lopO(k), { 'ha-o--lon': lon }]} data-nam={n}>
+            <a class="album-card" href={a.link} target="_blank" rel="noopener">
+              <span class="ha-o__anh">
+                {a.cover ? (
+                  <img
+                    src={CO.test(a.cover) ? bia(a.cover, 800) : a.cover}
+                    srcset={CO.test(a.cover) ? (lon ? [400, 800, 1200, 1600] : [400, 800, 1200]).map((w) => `${bia(a.cover!, w)} ${w}w`).join(', ') : undefined}
+                    sizes={lon ? LON : NHO}
+                    alt={`Ảnh bìa album ${a.ten}`}
+                    width="800"
+                    height="533"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <span class="ha-o__trong" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m21 16-5-5-8 8" /></svg>
+                  </span>
+                )}
+              </span>
+              <strong class="ha-o__ten">{a.ten}</strong>
+              {(a.ngay || a.coSo) && (
+                <span class="ha-o__phu">
+                  {a.ngay && <time datetime={a.ngay.iso}>{a.date}</time>}
+                  {a.coSo && <span class="ha-o__cs">{a.coSo}</span>}
+                </span>
+              )}
+            </a>
+          </li>
+        ))}
+      </Fragment>
+    ))}
+  </ul>
+
+  <div class="ha-rong" data-ha-rong hidden>
+    <p data-ha-rong-chu>Không thấy album nào.</p>
+    <button type="button" class="tm-nut tm-nut--vien" data-ha-xoa>Xem lại tất cả album</button>
+  </div>
+
+  <div class="ha-them">
+    <button type="button" class="tm-nut tm-nut--vien" data-ha-them>
+      Xem thêm album<span class="ha-them__con">còn {Math.max(0, ds.length - DAU)}</span>
+    </button>
+  </div>
+
+  <p class="ha-thu-vien">
+    <a href={thuVien} target="_blank" rel="noopener" data-cta="ha-cuoi-thu-vien">Xem toàn bộ ảnh trên <span class="ha-lien">photos.truongvietanh.com<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg></span></a>
+  </p>
+</section>
+
+<script>
+  const luoi = document.querySelector<HTMLElement>('[data-ha-luoi]');
+  const kho = luoi?.closest<HTMLElement>('.ha-kho');
+  if (luoi && kho) {
+    const o = [...luoi.querySelectorAll<HTMLLIElement>('.ha-o')];
+    const moc = [...luoi.querySelectorAll<HTMLLIElement>('.ha-moc')];
+    const nutNam = [...kho.querySelectorAll<HTMLButtonElement>('[data-loc-nam]')];
+    const oTim = kho.querySelector<HTMLInputElement>('[data-ha-tim]')!;
+    const ket = kho.querySelector<HTMLElement>('[data-ha-ket]')!;
+    const rong = kho.querySelector<HTMLElement>('[data-ha-rong]')!;
+    const rongChu = kho.querySelector<HTMLElement>('[data-ha-rong-chu]')!;
+    const nutThem = kho.querySelector<HTMLButtonElement>('[data-ha-them]')!;
+    const conLai = nutThem.querySelector<HTMLElement>('.ha-them__con')!;
+    const NHO = luoi.dataset.nho || '';
+    const LON = luoi.dataset.lon || '';
+    const DAU = 13;
+    const BUOC = 12;
+    const boDau = (s: string) =>
+      s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
+    const chu = o.map((li) => boDau(li.textContent || ''));
+    let nam = '';
+    let tim = '';
+    let han = DAU;
+
+    const ve = () => {
+      const q = boDau(tim);
+      const tu = q ? q.split(' ') : [];
+      let khop = 0;
+      let hien = 0;
+      const dauNam = new Map<string, HTMLLIElement>();
+      const khopNam: Record<string, number> = {};
+      o.forEach((li, i) => {
+        const dung = (!nam || li.dataset.nam === nam) && tu.every((t) => chu[i].includes(t));
+        const thay = dung && (q !== '' || khop < han);
+        if (dung) {
+          khop++;
+          khopNam[li.dataset.nam!] = (khopNam[li.dataset.nam!] || 0) + 1;
+        }
+        li.hidden = !thay;
+        if (thay) {
+          hien++;
+          if (!dauNam.has(li.dataset.nam!)) dauNam.set(li.dataset.nam!, li);
+        }
+      });
+      const lon = new Set(dauNam.values());
+      o.forEach((li) => {
+        const laLon = lon.has(li);
+        if (li.classList.contains('ha-o--lon') !== laLon) li.classList.toggle('ha-o--lon', laLon);
+        const anh = li.querySelector('img');
+        if (anh && !li.hidden) anh.sizes = laLon ? LON : NHO;
+      });
+      moc.forEach((m) => {
+        m.hidden = nam !== '' || !dauNam.has(m.dataset.moc!);
+        const so = m.querySelector<HTMLElement>('[data-tong]');
+        if (so) so.textContent = `${q ? khopNam[m.dataset.moc!] || 0 : so.dataset.tong} album`;
+      });
+      const con = khop - hien;
+      nutThem.parentElement!.hidden = q !== '' || con <= 0;
+      conLai.textContent = `còn ${con}`;
+      rong.hidden = hien > 0;
+      rongChu.textContent = `Không thấy album nào có “${tim.trim()}”.`;
+      ket.hidden = q === '' || khop === 0;
+      ket.textContent = q && khop ? `${khop} album có “${tim.trim()}”` : '';
+    };
+
+    luoi.classList.add('ha-js');
+    ve();
+
+    nutNam.forEach((nut) =>
+      nut.addEventListener('click', () => {
+        nam = nut.dataset.locNam || '';
+        nutNam.forEach((b) => b.setAttribute('aria-pressed', String(b === nut)));
+        han = DAU;
+        ve();
+      }),
+    );
+
+    let hen = 0;
+    oTim.addEventListener('input', () => {
+      clearTimeout(hen);
+      hen = window.setTimeout(() => {
+        tim = oTim.value;
+        ve();
+      }, 120);
+    });
+    oTim.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        oTim.value = '';
+        tim = '';
+        ve();
+      }
+    });
+    kho.querySelector('[data-ha-xoa]')?.addEventListener('click', () => {
+      oTim.value = '';
+      tim = '';
+      nam = '';
+      nutNam.forEach((b, i) => b.setAttribute('aria-pressed', String(i === 0)));
+      han = DAU;
+      ve();
+      oTim.focus();
+    });
+
+    nutThem.addEventListener('click', (e) => {
+      const truoc = new Set(o.filter((li) => !li.hidden));
+      han += BUOC;
+      ve();
+      /* Bấm bằng bàn phím: đưa con trỏ tới album đầu tiên vừa mở, để khỏi phải lùi ngược lên */
+      if (e.detail === 0) o.find((li) => !li.hidden && !truoc.has(li))?.querySelector('a')?.focus();
+    });
+  }
+</script>
+
+<style is:global>
+  .tm .ha-kho .ha-an { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  /* ---------- Thanh lọc: năm + tìm ---------- */
+  .tm .ha-kho .ha-loc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin: 0 0 clamp(1.5rem, 3vw, 2.25rem); }
+  .tm .ha-kho .ha-nam { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--tm-xam); }
+  .tm .ha-kho .ha-nam button {
+    flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    min-height: 44px; padding: 0.4rem 1.1rem; border: 0; border-radius: 9px; background: transparent;
+    color: var(--tm-phu); font: inherit; font-size: 1rem; font-weight: 600; line-height: 1.2; white-space: nowrap; cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .tm .ha-kho .ha-nam button:hover { color: var(--tm-navy); }
+  .tm .ha-kho .ha-nam button[aria-pressed='true'] { background: #ffffff; color: var(--tm-navy); box-shadow: 0 1px 2px rgba(29, 30, 78, 0.1), 0 4px 12px rgba(29, 30, 78, 0.08); }
+  .tm .ha-kho .ha-nam button:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  .tm .ha-kho .ha-nam small { font-size: 0.875rem; font-weight: 500; color: var(--tm-nhat); font-variant-numeric: tabular-nums; }
+  .tm .ha-kho .ha-tim { position: relative; flex: 0 1 360px; }
+  .tm .ha-kho .ha-tim > svg { position: absolute; left: 1rem; top: 50%; width: 20px; height: 20px; translate: 0 -50%; color: var(--tm-nhat); pointer-events: none; }
+  .tm .ha-kho .ha-tim input {
+    width: 100%; height: 52px; padding: 0 1rem 0 2.85rem; border: 1px solid var(--tm-vien); border-radius: 12px;
+    background: #ffffff; color: var(--tm-chu); font: inherit; font-size: 1rem; -webkit-appearance: none; appearance: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .tm .ha-kho .ha-tim input::placeholder { color: var(--tm-nhat); }
+  .tm .ha-kho .ha-tim input:focus { outline: none; border-color: var(--tm-navy); box-shadow: 0 0 0 3px rgba(37, 87, 214, 0.16); }
+  .tm .ha-kho .ha-ket { margin: -0.75rem 0 1.25rem; color: var(--tm-phu); font-size: 1rem; }
+
+  /* ---------- Lưới album ---------- */
+  .tm .ha-kho .ha-luoi {
+    --ha-ngang: 0.875rem;
+    list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem var(--ha-ngang);
+  }
+  .tm .ha-kho .ha-luoi > [hidden] { display: none !important; }
+  .tm .ha-kho .ha-moc { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 0.75rem; margin-top: clamp(1rem, 3vw, 2rem); padding-top: clamp(1.25rem, 2.5vw, 1.75rem); border-top: 1px solid var(--tm-vien); }
+  .tm .ha-kho .ha-moc:nth-child(1 of :not([hidden])) { margin-top: 0; padding-top: 0; border-top: 0; }
+  .tm .ha-kho .ha-moc h3 { margin: 0; color: var(--tm-navy); font-size: clamp(1.75rem, 3.4vw, 2.6rem); line-height: 1; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .tm .ha-kho .ha-moc span { color: var(--tm-nhat); font-size: 1rem; }
+
+  .tm .ha-kho .ha-o { min-width: 0; }
+  .tm .ha-kho .album-card { display: flex; flex-direction: column; height: 100%; border-radius: 12px; color: inherit; text-decoration: none; }
+  .tm .ha-kho .album-card:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 4px; }
+  .tm .ha-kho .ha-o__anh {
+    position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 12px; background: #e8eaf3;
+    transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 0.35s ease;
+  }
+  .tm .ha-kho .ha-o__anh img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .tm .ha-kho .ha-o__trong { position: absolute; inset: 0; display: grid; place-items: center; background: var(--tm-navy); color: rgba(255, 255, 255, 0.55); }
+  .tm .ha-kho .ha-o__trong svg { width: 40px; height: 40px; }
+  .tm .ha-kho .ha-o__ten { display: block; margin-top: 0.75rem; font-size: 1rem; line-height: 1.4; color: var(--tm-navy); overflow-wrap: break-word; transition: color 0.2s ease; }
+  .tm .ha-kho .ha-o__phu { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; margin-top: 0.3rem; color: var(--tm-nhat); font-size: 0.875rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .tm .ha-kho .ha-o__phu > * { font-size: 0.875rem; line-height: 1.5; color: inherit; }
+  .tm .ha-kho .ha-o__phu time + .ha-o__cs::before { content: '·'; margin-right: 0.5rem; }
+  @media (hover: hover) {
+    .tm .ha-kho .album-card:hover .ha-o__anh { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(29, 30, 78, 0.16); }
+    .tm .ha-kho .album-card:hover img { transform: scale(1.04); }
+    .tm .ha-kho .album-card:hover .ha-o__ten { color: var(--tm-xanh); }
+  }
+
+  /* Ô lớn: album mới nhất của mỗi năm. Điện thoại: ảnh trên, chữ dưới. Máy lớn: ảnh chiếm 2 cột, chữ ở cột thứ 3. */
+  .tm .ha-kho .ha-o--lon { grid-column: 1 / -1; }
+  .tm .ha-kho .ha-o--lon .ha-o__ten { font-size: 1.2rem; line-height: 1.3; }
+  .tm .ha-kho .ha-o--lon .ha-o__phu, .tm .ha-kho .ha-o--lon .ha-o__phu > * { font-size: 0.95rem; }
+
+  @media (min-width: 641px) {
+    .tm .ha-kho .ha-luoi { --ha-ngang: 1.25rem; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 2.25rem; }
+    .tm .ha-kho .ha-o--lon .album-card {
+      display: grid; grid-template-columns: calc((200% - var(--ha-ngang)) / 3) minmax(0, 1fr); grid-template-rows: 1fr auto;
+      column-gap: var(--ha-ngang); align-items: end;
+    }
+    .tm .ha-kho .ha-o--lon .ha-o__anh { grid-row: 1 / 3; align-self: start; }
+    .tm .ha-kho .ha-o--lon .ha-o__ten { grid-column: 2; margin: 0; font-size: clamp(1.3rem, 2.1vw, 1.75rem); line-height: 1.25; letter-spacing: -0.01em; }
+    .tm .ha-kho .ha-o--lon .ha-o__phu { grid-column: 2; margin-top: 0.6rem; }
+  }
+  @media (min-width: 1100px) {
+    .tm .ha-kho .ha-luoi { --ha-ngang: 1.5rem; row-gap: 2.5rem; }
+  }
+
+  /* Trước khi script chạy: giữ đúng trạng thái script sẽ vẽ (không giật trang). Không có JavaScript: hiện cả kho. */
+  @media (scripting: enabled) {
+    .tm .ha-kho .ha-luoi:not(.ha-js) > .ha-sau { display: none; }
+  }
+
+  /* ---------- Không thấy, xem thêm, lối sang thư viện ảnh ---------- */
+  .tm .ha-kho .ha-rong { padding: 2.5rem 0 0.5rem; text-align: center; }
+  .tm .ha-kho .ha-rong p { margin: 0 0 1rem; color: var(--tm-phu); }
+  .tm .ha-kho .ha-them { display: flex; justify-content: center; margin-top: clamp(2rem, 4vw, 3rem); }
+  .tm .ha-kho .ha-them[hidden] { display: none; }
+  .tm .ha-kho .ha-them .tm-nut { min-width: min(100%, 320px); gap: 0.6rem; }
+  .tm .ha-kho .ha-them__con { font-weight: 500; opacity: 0.7; font-variant-numeric: tabular-nums; }
+  .tm .ha-kho .ha-thu-vien { margin: 1.25rem 0 0; text-align: center; }
+  .tm .ha-kho .ha-them[hidden] + .ha-thu-vien { margin-top: clamp(2rem, 4vw, 3rem); }
+  .tm .ha-kho .ha-thu-vien a {
+    display: inline-block; max-width: 100%; min-height: 44px; padding: 0.55rem 0.25rem;
+    color: var(--tm-xanh); font-size: 1.05rem; line-height: 1.5; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  }
+  .tm .ha-kho .ha-thu-vien a:hover { text-decoration-thickness: 2px; }
+  .tm .ha-kho .ha-lien { font-size: inherit; line-height: inherit; color: inherit; white-space: nowrap; }
+  .tm .ha-kho .ha-lien svg { display: inline-block; width: 18px; height: 18px; margin-left: 0.3rem; vertical-align: -0.2em; }
+
+  @media (max-width: 640px) {
+    .tm .ha-kho .ha-loc { flex-direction: column; align-items: stretch; }
+    .tm .ha-kho .ha-tim { order: -1; flex: none; }
+    .tm .ha-kho .ha-nam button { padding: 0.4rem 0.5rem; }
+    .tm .ha-kho .ha-them .tm-nut { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tm .ha-kho .ha-o__anh, .tm .ha-kho .ha-o__anh img { transition: none; }
+    .tm .ha-kho .album-card:hover .ha-o__anh, .tm .ha-kho .album-card:hover img { transform: none; }
+  }
+  /* Không có JavaScript: thanh lọc và nút xem thêm vô dụng, ẩn đi (đặt cuối để thắng display ở trên) */
+  @media (scripting: none) {
+    .tm .ha-kho .ha-loc, .tm .ha-kho .ha-them { display: none; }
+  }
+</style>

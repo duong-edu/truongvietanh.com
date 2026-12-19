@@ -1,0 +1,26 @@
+---
+/**
+ * "Ba mẹ thường xem tiếp": liên kết nội bộ có ảnh ở cuối trang menu, để khách đi tiếp sang trang liên quan
+ * thay vì thoát. Mặc định lấy theo bảng src/data/menu-xem-tiep.ts (đã chia đều lượt trỏ giữa 8 trang).
+ */
+import { XEM_TIEP, type MucXemTiep } from '../../data/menu-xem-tiep';
+type Props = { trang?: keyof typeof XEM_TIEP; muc?: MucXemTiep[]; tieuDe?: string; mo?: string; nen?: 'trang' | 'xam' };
+const { trang, tieuDe = 'Ba mẹ thường xem tiếp', mo, nen = 'xam' } = Astro.props;
+const muc: MucXemTiep[] = Astro.props.muc ?? (trang ? XEM_TIEP[trang] : []);
+---
+{muc.length > 0 && (
+  <section class:list={['tm-dai', 'tm-tiep', { 'tm-dai--xam': nen === 'xam' }]} aria-labelledby={`tiep-${trang ?? 'x'}`}>
+    <div class="tm-dau-phan tm-dau-phan--trai">
+      <h2 id={`tiep-${trang ?? 'x'}`}>{tieuDe}</h2>
+      {mo && <p>{mo}</p>}
+    </div>
+    <div class="tm-tiep__luoi">
+      {muc.map((m) => (
+        <a class="tm-tiep__the" href={m.href}>
+          <img src={m.anh} alt="" width="480" height="300" loading="lazy" decoding="async" />
+          <span class="tm-tiep__chu"><strong>{m.ten}</strong><span>{m.mo}</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}

@@ -1,0 +1,122 @@
+---
+/**
+ * Trang Liên hệ: các kênh liên hệ chính thức (20/12/2026). Hai kênh chính (hotline, Zalo) là ô lớn,
+ * ba kênh phụ là ô nhỏ; điện thoại thì mọi ô thành một hàng gọn. Cả ô là một link bấm được.
+ * Email theo chân trang (hoc@truongvietanh.com); Messenger và mạng xã hội theo src/data/kenh-chinh-thuc.ts.
+ */
+import BieuTuongMxh from '../../BieuTuongMxh.astro';
+import { KENH_CHINH, TEN_NEN_TANG } from '../../../data/kenh-chinh-thuc';
+import { giuCum } from './chu';
+
+const ZALO = 'https://zalo.me/1678310120468101523';
+const theoDoi = KENH_CHINH.filter((k) => k.nenTang !== 'zalo');
+
+type O = { href: string; ma: string; bieu: 'goi' | 'zalo' | 'thu' | 'mess'; nhan: string; gia: string; mo: string; ngoai?: boolean };
+const chinh: O[] = [
+  { href: 'tel:0916961409', ma: 'goi', bieu: 'goi', nhan: 'Hotline tuyển sinh', gia: '0916 961 409', mo: 'Phản hồi ngay trong giờ làm việc. Tư vấn tuyển sinh từ Tiểu học đến THPT.' },
+  { href: ZALO, ma: 'zalo', bieu: 'zalo', nhan: 'Zalo OA Trường Việt Anh', gia: 'Nhắn Zalo', mo: 'Kênh nhanh nhất: trả lời sau 15–30 phút trong giờ làm việc. Gửi câu hỏi, nhận brochure, hẹn tham quan.', ngoai: true },
+];
+const phu: O[] = [
+  { href: 'tel:0774588988', ma: 'mam-non', bieu: 'goi', nhan: 'Hotline Mầm non', gia: '0774 588 988', mo: 'Riêng bậc Mầm non, 12 tháng – 6 tuổi: chương trình, lịch tham quan, học phí.' },
+  { href: 'mailto:hoc@truongvietanh.com', ma: 'email', bieu: 'thu', nhan: 'Email', gia: 'hoc@truongvietanh.com', mo: 'Gửi hồ sơ, câu hỏi chi tiết. Trả lời trong 24 giờ làm việc.' },
+  { href: 'https://m.me/truongvietanhhcm', ma: 'messenger', bieu: 'mess', nhan: 'Facebook Messenger', gia: 'Trường Việt Anh', mo: 'Nhắn qua trang Facebook của trường, trả lời trong giờ làm việc.', ngoai: true },
+];
+---
+<section class="tm-dai lh-kenh" id="kenh-lien-he" aria-labelledby="lh-kenh-tieu-de">
+  <div class="tm-dau-phan">
+    <h2 id="lh-kenh-tieu-de">Gọi, nhắn Zalo hoặc gửi email</h2>
+    <p>Số điện thoại, Zalo và email chính thức của Trường Việt Anh.</p>
+  </div>
+
+  {[chinh, phu].map((nhom, k) => (
+    <div class:list={['lh-kenh__nhom', k === 0 ? 'lh-kenh__nhom--chinh' : 'lh-kenh__nhom--phu']}>
+      {nhom.map((o) => (
+        <a class:list={['tm-the', 'lh-o', { 'lh-o--lon': k === 0 }]} href={o.href} data-cta={`lh-kenh-${o.ma}`} {...(o.ngoai ? { target: '_blank', rel: 'noopener' } : {})}>
+          <span class="lh-o__bieu" aria-hidden="true">
+            {o.bieu === 'goi' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>}
+            {o.bieu === 'zalo' && <BieuTuongMxh nenTang="zalo" size={k === 0 ? 36 : 30} />}
+            {o.bieu === 'thu' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>}
+            {o.bieu === 'mess' && <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.373 0 0 4.974 0 11.111c0 3.498 1.744 6.614 4.469 8.654V24l4.088-2.242c1.092.301 2.246.464 3.443.464 6.627 0 12-4.975 12-11.111S18.627 0 12 0zm1.191 14.963l-3.055-3.26-5.963 3.26L10.733 8.2l3.13 3.26 5.889-3.26-6.561 6.763z" /></svg>}
+          </span>
+          <span class="lh-o__chu">
+            <span class="lh-o__nhan">{o.nhan}</span>
+            <strong class="lh-o__gia">{o.gia.includes('@') ? <>{o.gia.split('@')[0]}@<wbr />{o.gia.split('@')[1]}</> : giuCum(o.gia)}</strong>
+            <span class="lh-o__mo">{giuCum(o.mo)}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  ))}
+
+  <div class="lh-mxh" data-hien>
+    <span class="lh-mxh__nhan">Theo dõi trường</span>
+    <ul class="lh-mxh__ds">
+      {theoDoi.map((k) => (
+        <li><a class="lh-mxh__lk" href={k.url} target="_blank" rel="noopener" data-cta={`lh-mxh-${k.nenTang}`}><BieuTuongMxh nenTang={k.nenTang} />{TEN_NEN_TANG[k.nenTang]}</a></li>
+      ))}
+    </ul>
+    <a class="tm-lien-ket lh-mxh__tat-ca" href="/kenh-chinh-thuc/">Tất cả kênh chính thức</a>
+  </div>
+</section>
+
+<style>
+  .lh-kenh__nhom { display: grid; gap: clamp(0.9rem, 1.6vw, 1.25rem); }
+  .lh-kenh__nhom--chinh { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lh-kenh__nhom--phu { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(0.9rem, 1.6vw, 1.25rem); }
+
+  /* Một ô kênh: biểu tượng tròn bên trái; nhãn nhỏ, giá trị đậm, một câu mô tả bên phải */
+  .lh-o { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'bieu chu'; align-items: start; gap: 0.25rem 1rem; color: var(--tm-navy); }
+  .lh-o__bieu { grid-area: bieu; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #ffffff; color: var(--tm-navy); --zl-chu: #ffffff; transition: transform 0.3s cubic-bezier(0.2, 0.75, 0.25, 1), background-color 0.2s ease; }
+  .lh-o__bieu svg { width: 22px; height: 22px; }
+  .lh-o__chu { grid-area: chu; display: flex; flex-direction: column; min-width: 0; }
+  .lh-o__nhan { font-size: 0.95rem; line-height: 1.4; color: #5d6283; }
+  .lh-o__gia { font-size: 1.2rem; line-height: 1.3; font-weight: 600; margin-top: 0.15rem; overflow-wrap: anywhere; }
+  .lh-o__mo { font-size: 1rem; line-height: 1.55; color: var(--tm-phu); margin-top: 0.4rem; }
+
+  /* Ô lớn (hotline, Zalo): chữ số to bên trái, nút tròn vàng bên phải là chỗ bấm */
+  .lh-o--lon { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'chu bieu'; align-items: center; gap: 1.5rem; padding: clamp(1.5rem, 2.6vw, 2.25rem); }
+  .lh-o--lon .lh-o__bieu { width: 68px; height: 68px; background: var(--tm-vang); }
+  .lh-o--lon .lh-o__bieu svg { width: 28px; height: 28px; }
+  .lh-o--lon:hover .lh-o__bieu { transform: scale(1.08); background: #ffe94a; }
+  .lh-o--lon .lh-o__gia { font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.15; margin-top: 0.3rem; letter-spacing: -0.01em; }
+  .lh-o--lon .lh-o__mo { font-size: 1.02rem; max-width: 30em; margin-top: 0.55rem; }
+
+  .lh-o:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 3px; }
+
+  /* Mạng xã hội chính thức */
+  .lh-mxh { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1.5rem; margin-top: clamp(1.75rem, 3vw, 2.5rem); }
+  .lh-mxh__nhan { font-size: 0.98rem; color: var(--tm-nhat); }
+  .lh-mxh__ds { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; list-style: none; margin: 0; padding: 0; }
+  .lh-mxh__lk { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-weight: 600; font-size: 1rem; color: var(--tm-navy); text-decoration: none; }
+  .lh-mxh__lk:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .lh-mxh__tat-ca { display: inline-flex; align-items: center; min-height: 44px; font-size: 1rem; }
+
+  /* Laptop nhỏ, máy tính bảng ngang: ba ô nhỏ hẹp, đưa biểu tượng lên trên để chữ (nhất là email) đủ chỗ */
+  @media (min-width: 861px) and (max-width: 1180px) {
+    .lh-kenh__nhom--phu .lh-o { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'bieu' 'chu'; align-content: start; gap: 0.85rem; }
+    .lh-kenh__nhom--phu .lh-o__gia { font-size: 1.125rem; }
+  }
+  @media (max-width: 860px) {
+    .lh-kenh__nhom--phu { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* Điện thoại: mọi kênh thành một hàng gọn, biểu tượng bên trái (nút Gọi/Zalo lớn đã có ở màn đầu) */
+  @media (max-width: 640px) {
+    .lh-kenh__nhom--chinh { grid-template-columns: minmax(0, 1fr); }
+    .lh-o, .lh-o--lon { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'bieu chu'; align-items: start; gap: 0.25rem 0.9rem; padding: 1.1rem 1.1rem 1.2rem; }
+    .lh-o--lon .lh-o__bieu { width: 48px; height: 48px; }
+    .lh-o--lon .lh-o__bieu svg { width: 24px; height: 24px; }
+    .lh-o--lon .lh-o__gia { font-size: 1.6rem; }
+    .lh-o--lon .lh-o__mo { margin-top: 0.4rem; }
+    .lh-kenh__nhom--phu .lh-o__gia { font-size: 1.125rem; }
+    .lh-mxh { justify-content: flex-start; gap: 0.25rem 1.25rem; }
+    .lh-mxh__nhan { width: 100%; }
+  }
+  /* Máy 360px: ba kênh mạng xã hội vẫn nằm một hàng */
+  @media (max-width: 400px) {
+    .lh-mxh__ds { gap: 0.25rem 0.75rem; }
+    .lh-mxh__lk { gap: 0.4rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lh-o--lon:hover .lh-o__bieu { transform: none; }
+  }
+</style>

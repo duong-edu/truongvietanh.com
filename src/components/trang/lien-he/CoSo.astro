@@ -1,0 +1,121 @@
+---
+/**
+ * Trang Liên hệ: địa chỉ 2 cơ sở chính thức (20/12/2026). Không nhúng Google Maps (chủ trường đã quyết: chậm,
+ * không cộng điểm): ảnh thật của cơ sở để ba mẹ nhận ra lối vào, kèm nút Chỉ đường mở Google Maps theo toạ độ.
+ * Địa chỉ, toạ độ, cấp học lấy từ src/data/co-so-ban-do.ts (cùng nguồn với bản đồ trang chủ và chân trang).
+ * Các trường khác ghi gọn bên dưới theo đúng nhóm của src/data/school-facts.ts (cùng chủ đầu tư; do Trường Việt Anh
+ * phụ trách vận hành), không gộp chung và không gọi là "cơ sở".
+ */
+import { coSoBanDo } from '../../../data/co-so-ban-do';
+import { giuCum, giuDiaChi } from './chu';
+
+const chinh = coSoBanDo.filter((c) => c.nhom === 'Cơ sở chính thức');
+// Hai nhóm trường khác, tách riêng như school-facts.ts
+const nhomKhac = [
+  { tieuDe: 'Cùng chủ đầu tư (TP.HCM, Tây Ninh)', truong: coSoBanDo.filter((c) => c.nhom === 'Cùng chủ đầu tư') },
+  { tieuDe: 'Do Trường Việt Anh phụ trách vận hành (An Giang)', truong: coSoBanDo.filter((c) => c.nhom === 'Do Trường Việt Anh vận hành') },
+].filter((n) => n.truong.length > 0);
+const chiDuong = (lat: number, lng: number) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+const tel = (so: string) => 'tel:' + so.replace(/\s/g, '');
+const ten = (goi: string) => goi.replace(/^Việt Anh\s+/, '');
+// Mô tả giữ đúng chữ của trang Liên hệ cũ
+const moTa: Record<string, string> = {
+  'go-vap': 'Trụ sở chính của trường, hợp với gia đình có nhiều con học các cấp khác nhau.',
+  'binh-tan': 'Khuôn viên rộng, thuận tiện cho gia đình ở khu vực phía Tây TP.HCM.',
+};
+---
+<section class="tm-dai lh-cs" id="dia-chi" aria-labelledby="lh-cs-tieu-de">
+  <div class="tm-dau-phan">
+    <h2 id="lh-cs-tieu-de">Địa chỉ 2 cơ sở chính thức tại TP.HCM</h2>
+    <p>Cả hai cơ sở dạy liên cấp Tiểu học, THCS, THPT, có nội trú và xe đưa rước.</p>
+  </div>
+
+  <div class="lh-cs__luoi">
+    {chinh.map((c) => (
+      <article class="lh-cs__the" data-hien>
+        <div class="lh-cs__anh">
+          <img src={`/images/co-so/${c.ma}-640.webp`} srcset={`/images/co-so/${c.ma}-640.webp 640w, /images/co-so/${c.ma}-1120.webp 1120w`} sizes="(max-width: 860px) 100vw, 590px" alt={c.alt} width="1120" height="694" loading="lazy" decoding="async" />
+        </div>
+        <div class="lh-cs__than">
+          <h3>Cơ sở {ten(c.goi)}</h3>
+          <p class="lh-cs__dc">{giuDiaChi(c.diaChi)}</p>
+          <p class="lh-cs__cap">{c.cap.join(' · ')}</p>
+          <p class="lh-cs__mo">{moTa[c.ma]}</p>
+          <div class="lh-cs__nut">
+            <a class="tm-nut tm-nut--vien" href={chiDuong(c.lat, c.lng)} target="_blank" rel="noopener" data-cta={`lh-chi-duong-${c.ma}`} aria-label={`Chỉ đường tới cơ sở ${ten(c.goi)} trên Google Maps`}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.5 21z" /></svg>
+              Chỉ đường
+            </a>
+            <a class="tm-lien-ket lh-cs__xem" href={`${c.href}/`}>Xem cơ sở {ten(c.goi)}</a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <p class="lh-cs__xe" data-hien>Xe đưa rước đi qua Gò Vấp, Phú Nhuận, Bình Thạnh, Tân Bình, Tân Phú, Quận 12 và Bình Tân. Gọi <a href="tel:0916961409">0916&nbsp;961&nbsp;409</a> để hỏi tuyến gần nhà.</p>
+
+  <div class="lh-cs__khac" data-hien>
+    <h3>Các trường khác trong hệ thống Việt&nbsp;Anh</h3>
+    {nhomKhac.map((n) => (
+      <div class="lh-cs__nhom">
+        <h4>{n.tieuDe}</h4>
+        <ul>
+          {n.truong.map((c) => (
+            <li>
+              <a href={`${c.href}/`}>{c.ten}</a>
+              <span>{giuDiaChi(c.diaChi)}</span>
+              <a class="lh-cs__goi" href={tel(c.dienThoai)}>{giuCum(c.dienThoai)}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .lh-cs__luoi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.75rem, 3.5vw, 3rem); }
+  .lh-cs__the { display: flex; flex-direction: column; }
+  .lh-cs__anh { overflow: hidden; border-radius: 16px; background: var(--tm-xam); }
+  .lh-cs__anh img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .lh-cs__the:hover .lh-cs__anh img { transform: scale(1.03); }
+  .lh-cs__than { padding-top: 1.35rem; display: flex; flex-direction: column; flex: 1; }
+  .lh-cs h3 { font-size: clamp(1.35rem, 2.2vw, 1.7rem); }
+  .lh-cs__dc { margin: 0.5rem 0 0; font-size: 1.12rem; line-height: 1.5; color: var(--tm-navy); font-weight: 500; }
+  .lh-cs__cap { margin: 0.35rem 0 0; font-size: 1rem; color: var(--tm-nhat); }
+  .lh-cs__mo { margin: 0.75rem 0 0; color: var(--tm-phu); max-width: 34em; }
+  .lh-cs__nut { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: auto; padding-top: 1.35rem; }
+  .lh-cs__xem { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .lh-cs__xe { max-width: 62ch; margin: clamp(2rem, 4vw, 2.75rem) auto 0; text-align: center; color: var(--tm-phu); font-size: 1.02rem; }
+
+  .lh-cs__khac { margin-top: clamp(2.5rem, 5vw, 3.75rem); padding-top: clamp(1.75rem, 3vw, 2.25rem); border-top: 1px solid var(--tm-vien); }
+  .lh-cs__khac h3 { font-size: 1.15rem; }
+  /* Mỗi nhóm: tiêu đề nhỏ rồi các trường xếp 3 cột (điện thoại 1 cột) */
+  .lh-cs__nhom { margin-top: 1.5rem; }
+  .lh-cs__nhom h4 { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--tm-phu); }
+  .lh-cs__khac ul { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(1.5rem, 3vw, 2.5rem); }
+  .lh-cs__khac li { display: flex; flex-direction: column; padding: 0.35rem 0 0.5rem; border-top: 1px solid var(--tm-vien); }
+  /* Tên trường và số điện thoại đều cao ≥ 44px để bấm trên điện thoại */
+  .lh-cs__khac li > a:first-child { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 1rem; line-height: 1.4; align-self: flex-start; }
+  .lh-cs__khac li > span { font-size: 1rem; line-height: 1.5; color: var(--tm-phu); }
+  .lh-cs__goi { display: inline-flex; align-items: center; min-height: 44px; align-self: flex-start; font-size: 1rem; font-weight: 600; color: var(--tm-navy); text-decoration: none; }
+  .lh-cs__goi:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (max-width: 860px) {
+    .lh-cs__luoi { grid-template-columns: minmax(0, 1fr); }
+    .lh-cs__khac ul { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .lh-cs__anh { margin: 0 calc(-1 * var(--tm-le)); border-radius: 0; }
+    /* Hai thẻ cùng một kiểu: nút Chỉ đường rộng hết thẻ, link xem cơ sở ở dòng dưới */
+    .lh-cs__nut { flex-direction: column; align-items: stretch; gap: 0.35rem; }
+    .lh-cs__nut .tm-nut { width: 100%; }
+    .lh-cs__xem { align-self: flex-start; }
+    .lh-cs__xe { text-align: left; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lh-cs__the:hover .lh-cs__anh img { transform: none; }
+  }
+</style>

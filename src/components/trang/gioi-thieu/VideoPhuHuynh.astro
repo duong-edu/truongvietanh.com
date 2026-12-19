@@ -1,0 +1,106 @@
+---
+/**
+ * Video chia sẻ thật của phụ huynh, học sinh cho trang Giới thiệu (cùng bộ clip mặc định ở trang chủ,
+ * src/pages/index.astro). Ảnh bìa kênh đặt cho cả 3 clip đều là chữ to (soát 20/12/2026), nên dùng một khung hình
+ * của chính video (i.ytimg.com/.../mqN, maxresN, 16:9). Khung hình có phụ đề in sẵn ở đáy: phóng 1,2 lần từ
+ * mép trên để phụ đề rơi ra ngoài khung. Bấm mới nạp iframe youtube-nocookie, nên trang không tải YouTube sẵn.
+ */
+type Video = { yt: string; khung?: 1 | 2 | 3; ten: string; vai: string; loi: string };
+type Props = { muc: Video[] };
+const { muc } = Astro.props;
+const anh = (v: Video, co: 'mq' | 'maxres') => `https://i.ytimg.com/vi/${v.yt}/${co}${v.khung ?? 2}.jpg`;
+---
+<div class="gt-video__hang">
+  {muc.map((v) => (
+    <figure class="gt-video" data-hien>
+      <button type="button" class="gt-video__phat" data-yt={v.yt}>
+        <img
+          src={anh(v, 'maxres')}
+          srcset={`${anh(v, 'mq')} 320w, ${anh(v, 'maxres')} 1280w`}
+          sizes="(max-width: 860px) 98vw, 456px"
+          alt={`Xem video ${v.ten} chia sẻ về Trường Việt Anh`}
+          width="1280"
+          height="720"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="gt-video__nut" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" /></svg>
+        </span>
+      </button>
+      <blockquote class="gt-video__loi"><p>“{v.loi}”</p></blockquote>
+      <figcaption><strong>{v.ten}</strong><span>{v.vai}</span></figcaption>
+    </figure>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.gt-video__phat').forEach((nut) => {
+    nut.addEventListener('click', () => {
+      const id = nut.dataset.yt;
+      if (!id) return;
+      const khung = document.createElement('iframe');
+      khung.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+      khung.title = nut.querySelector('img')?.alt.replace(/^Xem video /, 'Video ') ?? 'Video';
+      khung.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      khung.allowFullscreen = true;
+      khung.className = 'gt-video__khung';
+      nut.replaceWith(khung);
+      khung.focus();
+    }, { once: true });
+  });
+</script>
+
+<style>
+  .gt-video__hang {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.4vw, 2rem);
+  }
+  .gt-video { margin: 0; display: flex; flex-direction: column; }
+  /* contain: paint cắt phần ảnh phóng ra ngoài nút, theo đúng góc bo */
+  .gt-video__phat {
+    position: relative; display: block; width: 100%; aspect-ratio: 16 / 9;
+    padding: 0; border: 0; border-radius: 12px; cursor: pointer; background: #1d1e4e;
+    contain: paint;
+  }
+  /* Phóng 1,2 lần từ mép trên: giữ mặt người nói, bỏ dải phụ đề in sẵn ở đáy khung hình */
+  .gt-video__phat img {
+    display: block; width: 100%; height: 100%; object-fit: cover;
+    transform: scale(1.2); transform-origin: 50% 0;
+    transition: filter 0.3s ease;
+  }
+  .gt-video__phat:hover img { filter: brightness(0.9); }
+  /* Nút phát ở góc dưới trái: người nói trong video thường ở giữa khung, đừng che mặt */
+  .gt-video__nut {
+    position: absolute; left: 0.85rem; bottom: 0.85rem; width: 52px; height: 52px;
+    display: grid; place-items: center; border-radius: 50%;
+    background: #f9dd0e; color: #26275d; box-shadow: 0 6px 18px rgba(16, 17, 44, 0.3);
+    transition: transform 0.25s ease;
+  }
+  .gt-video__nut svg { width: 24px; height: 24px; margin-left: 3px; }
+  .gt-video__phat:hover .gt-video__nut { transform: scale(1.08); }
+  .gt-video__phat:focus-visible { outline: 3px solid #2557d6; outline-offset: 3px; }
+  .gt-video :global(.gt-video__khung) { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #000; }
+
+  .gt-video__loi { margin: 1.1rem 0 0; }
+  .gt-video__loi p { margin: 0; font-size: 1.08rem; line-height: 1.55; font-weight: 500; color: #26275d; text-wrap: pretty; }
+  .gt-video figcaption { margin-top: auto; padding-top: 0.85rem; }
+  .gt-video figcaption strong { display: block; font-weight: 600; font-size: 1rem; }
+  .gt-video figcaption span { display: block; margin-top: 0.15rem; color: #4a4f6b; font-size: 1rem; line-height: 1.45; }
+
+  /* Điện thoại: một hàng cuộn ngang có điểm dừng, thẻ sau ló ra ở mép để nhìn là biết cuộn được */
+  @media (max-width: 860px) {
+    .gt-video__hang {
+      grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%;
+      overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+      margin: 0 -1.25rem; padding: 0 1.25rem 0.5rem; scroll-padding: 0 1.25rem; scrollbar-width: none;
+    }
+    .gt-video__hang::-webkit-scrollbar { display: none; }
+    .gt-video { scroll-snap-align: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gt-video__phat img, .gt-video__nut { transition: none; }
+    .gt-video__phat:hover .gt-video__nut { transform: none; }
+  }
+</style>

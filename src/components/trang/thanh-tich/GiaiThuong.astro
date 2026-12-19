@@ -1,0 +1,106 @@
+---
+/**
+ * Giải các cuộc thi học thuật: bảng số giải theo cấp và thứ hạng (THCS–THPT), khối Tiểu học, và tên các em đạt
+ * giải cao (Quốc gia; Nhất, Nhì Thành phố) CHƯA có thẻ ở Bảng vàng. Em nào đã có thẻ thì giải đã ghi trên thẻ,
+ * không in lại tên ở đây (soát 20/12: trang dài vì một em bị in tới 4 lần).
+ * Dải xám, hai cột trên máy tính, một cột trên điện thoại.
+ */
+import { GIAI_QUOC_GIA, GIAI_THANH_PHO, BANG_GIAI, GUONG_MAT, giuCum, tachPhan } from './du-lieu';
+
+const coThe = new Set(GUONG_MAT.map((g) => g.ten));
+const giaiCaoKhac = [
+  ...GIAI_QUOC_GIA.map((g) => ({ ...g, cap: 'Quốc gia', mon: 'IOE Tiếng Anh' })),
+  ...GIAI_THANH_PHO.map((g) => ({ ...g, cap: 'Thành phố' })),
+].filter((g) => !coThe.has(g.ten));
+const demMon = (mon: string) => GIAI_THANH_PHO.filter((g) => g.mon === mon).length;
+---
+<section class="tm-dai tm-dai--xam tt2-gt" id="giai-thuong" aria-labelledby="tt2-gt-h">
+  <div class="tm-dau-phan">
+    <h2 id="tt2-gt-h">Giải các cuộc thi học thuật</h2>
+    <p>Cả {GIAI_QUOC_GIA.length}&nbsp;giải cấp Quốc gia đều ở cuộc thi IOE Tiếng&nbsp;Anh. {GIAI_THANH_PHO.length}&nbsp;giải Nhất, Nhì cấp Thành phố gồm {demMon('IOE Tiếng Anh')}&nbsp;giải IOE Tiếng&nbsp;Anh, {demMon('Violympic Toán')}&nbsp;giải Violympic Toán và {demMon('Học sinh giỏi Sinh học')}&nbsp;giải học sinh giỏi môn Sinh&nbsp;học.</p>
+  </div>
+
+  <div class="tt2-gt__luoi">
+    <div class="tt2-gt__cot">
+      <h3 class="tt2-gt__tieu" id="tt2-bang-h">Số giải theo cấp và thứ hạng</h3>
+      <div class="tt2-bang" data-hien>
+        <table aria-labelledby="tt2-bang-h">
+          <caption>Khối THCS và THPT, năm học 2025&#8288;–&#8288;2026</caption>
+          <thead>
+            <tr><th scope="col">Thứ hạng</th><th scope="col">Phường</th><th scope="col">Thành phố</th><th scope="col">Quốc gia</th><th scope="col">Tổng</th></tr>
+          </thead>
+          <tbody>
+            {BANG_GIAI.map((d) => (
+              <tr>
+                <th scope="row">{giuCum(d.hang)}</th>
+                {d.so.map((s, i) => (i === 3 ? <td class="tt2-bang__tong"><strong>{s}</strong></td> : <td class:list={{ 'tt2-bang__khong': s === 0 }}>{s}</td>))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="tt2-gt__tieu">Khối Tiểu học</h3>
+      <p class="tt2-gt__doan">Khối <a href="/tieu-hoc/">Tiểu học Việt Anh</a> có 30 học sinh đạt giải, tập trung ở hai sân chơi IOE Tiếng Anh và ViOlympic, VioEdu: 10 giải cấp Thành phố và 20 giải cấp Phường.</p>
+    </div>
+
+    <div class="tt2-gt__cot">
+      <h3 class="tt2-gt__tieu">Các em đạt giải cao khác</h3>
+      <ul class="tt2-ds">
+        {giaiCaoKhac.map((g) => (
+          <li class="tt2-ds__dong" data-hien>
+            <p class="tt2-ds__hang">{giuCum(`${g.hang} ${g.cap}`)}</p>
+            <p class="tt2-ds__ten">{g.ten}</p>
+            <p class="tt2-ds__lop tt2-noi">{tachPhan(`Lớp ${g.lop}`, g.mon).map((p) => <span>{p}</span>)}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="tt2-gt__doan tt2-gt__cuoi">Trong bốn em đạt giải Quốc gia có một em lớp 7, <a href="/thcs/">khối THCS</a>. Thành tích thi đấu cũng là căn cứ xét <a href="/hoc-bong/#champions">học bổng CHAMPIONS</a>, mức học bổng theo độ khó của kỳ thi.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tt2-gt__luoi {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.25rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+  :global(.tm) .tt2-gt__tieu { margin: 0 0 0.85rem; font-size: 1.2rem; }
+  :global(.tm) .tt2-gt__cot > .tt2-gt__tieu:not(:first-child) { margin-top: clamp(2rem, 3.5vw, 2.75rem); }
+
+  /* Bảng số giải: nền trắng cho dễ dò cột, số canh phải, cột Tổng đậm */
+  .tt2-bang { background: #ffffff; border-radius: 12px; padding: 0.4rem 1.1rem 0.9rem; }
+  .tt2-bang table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .tt2-bang caption { caption-side: bottom; text-align: left; padding-top: 0.75rem; font-size: 0.95rem; line-height: 1.45; color: var(--tm-nhat); }
+  .tt2-bang th, .tt2-bang td { padding: 0.8rem 0.35rem; border-bottom: 1px solid #e6e8f1; font-size: 1rem; line-height: 1.3; }
+  .tt2-bang thead th { font-size: 0.9rem; color: var(--tm-nhat); text-align: right; vertical-align: bottom; border-bottom-color: #d5d9e8; }
+  .tt2-bang thead th:first-child, .tt2-bang tbody th { text-align: left; }
+  .tt2-bang tbody th { color: var(--tm-navy); white-space: nowrap; }
+  .tt2-bang td { text-align: right; color: var(--tm-navy); }
+  .tt2-bang tbody tr:last-child > * { border-bottom: 0; }
+  .tt2-bang .tt2-bang__tong strong { font-size: inherit; color: var(--tm-navy); }
+  .tt2-bang .tt2-bang__khong { color: var(--tm-nhat); }
+
+  /* Tên các em đạt giải cao chưa có thẻ ở Bảng vàng: cùng cách ghi với thẻ (giải, tên, lớp) */
+  .tt2-ds { list-style: none; margin: 0; padding: 0; }
+  .tt2-ds__dong { padding: 0.9rem 0; border-top: 1px solid #dcdfeb; }
+  .tt2-ds__dong:last-child { border-bottom: 1px solid #dcdfeb; }
+  :global(.tm) .tt2-ds__dong p { margin: 0; }
+  :global(.tm) .tt2-ds__hang { font-size: 0.97rem; line-height: 1.45; color: #946200; }
+  :global(.tm) .tt2-ds__ten { margin-top: 0.15rem; font-size: 1.1rem; line-height: 1.4; color: var(--tm-navy); }
+  :global(.tm) .tt2-ds__lop { margin-top: 0.15rem; font-size: 0.97rem; line-height: 1.45; color: var(--tm-phu); }
+
+  :global(.tm) .tt2-gt__doan { margin: 0; color: var(--tm-phu); }
+  :global(.tm) .tt2-gt__cuoi { margin-top: 1.5rem; }
+
+  @media (max-width: 860px) {
+    .tt2-gt__luoi { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .tt2-bang { padding: 0.25rem 0.8rem 0.8rem; }
+    .tt2-bang th, .tt2-bang td { padding: 0.75rem 0.2rem; }
+    .tt2-bang thead th { font-size: 0.875rem; }
+  }
+</style>

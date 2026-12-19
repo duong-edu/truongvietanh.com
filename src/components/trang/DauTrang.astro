@@ -1,0 +1,53 @@
+---
+/**
+ * Màn đầu của trang menu: dải navy, chữ bên trái, ảnh thật bên phải (điện thoại: ảnh lên trên, tràn viền).
+ * Ảnh này là ảnh LCP: tải ngay (eager, fetchpriority high); nhớ truyền preloadImage cho KhungTrang.
+ *   tieuDe: chữ H1; muốn tô vàng một cụm thì dùng slot="tieu-de" với <em>cụm</em>.
+ *   nut: mặc định "Đặt lịch tham quan miễn phí" + "Xem học phí".
+ */
+type Anh = { src: string; alt: string; width: number; height: number; srcset?: string; sizes?: string; chuThich?: string };
+type Nut = { ten: string; href: string; kieu?: 'vang' | 'trang'; lich?: boolean; ma?: string };
+type So = { so: string; chu: string };
+type Props = { nhan?: string; tieuDe?: string; mo?: string; anh?: Anh; nut?: Nut[]; so?: So[]; ma?: string };
+
+const { nhan, tieuDe, mo, anh, so, ma = 'trang' } = Astro.props;
+const nut: Nut[] = Astro.props.nut ?? [
+  { ten: 'Đặt lịch tham quan miễn phí', href: '/tuyen-sinh/tham-quan-truong/#form-section', kieu: 'vang', lich: true, ma: `${ma}-dau-tham-quan` },
+  { ten: 'Xem học phí', href: '/hoc-phi/', kieu: 'trang', ma: `${ma}-dau-hoc-phi` },
+];
+const coTieuDeRieng = Astro.slots.has('tieu-de');
+---
+<section class:list={['tm-dau', { 'tm-dau--co-anh': !!anh }]}>
+  <div class="tm-dau__trong">
+    <div class="tm-dau__chu">
+      {nhan && <p class="tm-dau__nhan">{nhan}</p>}
+      <h1>{coTieuDeRieng ? <slot name="tieu-de" /> : tieuDe}</h1>
+      {mo && <p class="tm-dau__mo">{mo}</p>}
+      {Astro.slots.has('mo') && <div class="tm-dau__mo"><slot name="mo" /></div>}
+      {nut.length > 0 && (
+        <div class="tm-hang-nut">
+          {nut.map((n) => (
+            <a class:list={['tm-nut', `tm-nut--${n.kieu ?? 'vang'}`]} href={n.href} data-cta={n.ma}>
+              {n.lich && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+              )}
+              {n.ten}
+            </a>
+          ))}
+        </div>
+      )}
+      {so && so.length > 0 && (
+        <ul class="tm-dau__so">
+          {so.map((s) => <li><strong>{s.so}</strong><span>{s.chu}</span></li>)}
+        </ul>
+      )}
+      <slot />
+    </div>
+    {anh && (
+      <figure class="tm-dau__anh">
+        <img src={anh.src} srcset={anh.srcset} sizes={anh.sizes ?? '(max-width: 860px) 100vw, 560px'} alt={anh.alt} width={anh.width} height={anh.height} loading="eager" fetchpriority="high" decoding="async" />
+        {anh.chuThich && <figcaption>{anh.chuThich}</figcaption>}
+      </figure>
+    )}
+  </div>
+</section>

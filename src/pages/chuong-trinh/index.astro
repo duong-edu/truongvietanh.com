@@ -1,1230 +1,316 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import SiteHeader from '../../components/SiteHeader.astro';
-import SiteFooter from '../../components/SiteFooter.astro';
+import KhungTrang from '../../components/trang/KhungTrang.astro';
+import DauTrang from '../../components/trang/DauTrang.astro';
+import XemTiep from '../../components/trang/XemTiep.astro';
+import DatLichCuoi from '../../components/trang/DatLichCuoi.astro';
 import LeadFormTwoStepEmailFirst from '../../components/LeadFormTwoStepEmailFirst.astro';
+import BonCapHoc from '../../components/trang/chuong-trinh/BonCapHoc.astro';
+import LoTrinhTiengAnh from '../../components/trang/chuong-trinh/LoTrinhTiengAnh.astro';
+import ChuongTrinhRieng from '../../components/trang/chuong-trinh/ChuongTrinhRieng.astro';
+import { CAP_HOC, CHUONG_TRINH, HOI_DAP, chuTron } from '../../components/trang/chuong-trinh/du-lieu';
+import { MUC_XEM_TIEP } from '../../data/menu-xem-tiep';
+import { schoolFacts } from '../../data/school-facts';
 
-// 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
-// từng đè lên và đưa ra web số đã bị bỏ (99% đậu đại học, IELTS 6.0–8.0, học phí 5–8 triệu/tháng).
+// 20/12/2026: dựng lại theo bộ khung trang menu (KhungTrang + lớp tm-*), cùng phong cách trang chủ.
+// Trang là cổng vào 4 cấp học và các chương trình riêng. Dữ liệu (cấp học, chương trình, hỏi đáp) ở
+// src/components/trang/chuong-trinh/du-lieu.ts; chữ hỏi đáp trên trang và FAQPage lấy chung một nguồn.
+// 17/12/2026: title, mô tả và FAQ viết thẳng trong mã. Bản cũ trong CMS (pillar_pages) từng đè lên và đưa
+// ra web số đã bị bỏ (99% đậu đại học, IELTS 6.0–8.0, học phí 5–8 triệu/tháng).
+
+// Địa chỉ chính thức có '/' cuối, khớp canonical sau khi dựng (canonical và url trong JSON-LD phải giống nhau).
+const URL_TRANG = 'https://truongvietanh.com/chuong-trinh/';
+const TIEU_DE = 'Chương Trình Học Trường Việt Anh: Mầm Non Đến Lớp 12';
+const MO_TA = 'Chương trình liên cấp Trường Việt Anh tại TP.HCM: 4 cấp từ mầm non đến lớp 12, tiếng Anh học liền mạch, nội trú từ lớp 6. Đặt lịch tham quan miễn phí.';
+const ANH_DAU = 'https://media.truongvietanh.com/images/vui-ve-10.webp';
+const GOC = 'https://truongvietanh.com';
+const TRANG_CHU = `${GOC}/`;
 
 const structuredData = [
-    // Gỡ aggregateRating/review 27-28/08/2026: Google không chấp nhận self-serving review
-    // (tổ chức tự đánh giá mình, thu thập & hiển thị trên chính website của mình) —
-    // để lại có nguy cơ bị manual action. Testimonial hiển thị cho người đọc vẫn giữ nguyên.
+  // Gỡ aggregateRating/review 27-28/08/2026: Google không chấp nhận self-serving review
+  // (tổ chức tự đánh giá mình, thu thập & hiển thị trên chính website của mình).
   {
-    "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
-    "name": "Trường Việt Anh",
-    "url": "https://truongvietanh.com",
-    "logo": "https://truongvietanh.com/logo-crest-80.webp",
-    "foundingDate": "2011",
-    "description": "Hệ thống giáo dục liên cấp song ngữ 4 cấp từ Mầm non đến THPT tại TP.HCM. Lộ trình 1–18 tuổi, IELTS 6.0+.",
-    "address": { "@type": "PostalAddress", "addressLocality": "Hồ Chí Minh", "addressCountry": "VN" },
+    '@context': 'https://schema.org',
+    '@type': 'EducationalOrganization',
+    '@id': `${GOC}/#organization`,
+    name: 'Trường Việt Anh',
+    url: TRANG_CHU,
+    logo: `${GOC}/logo-crest-80.webp`,
+    foundingDate: String(schoolFacts.foundedYear),
+    description: 'Trường liên cấp song ngữ từ mầm non đến lớp 12 tại TP.HCM, 2 cơ sở chính thức ở Gò Vấp và Bình Tân, nội trú từ lớp 6.',
+    address: { '@type': 'PostalAddress', addressLocality: 'Hồ Chí Minh', addressCountry: 'VN' },
   },
   {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      { "@type": "Question", "name": "Trường Việt Anh có những chương trình nào?", "acceptedAnswer": { "@type": "Answer", "text": "4 cấp học liên tục: Mầm non (1–6 tuổi), Tiểu học (lớp 1–5), THCS (lớp 6–9) và THPT (lớp 10–12). Học sinh theo học xuyên suốt từ 1 đến 18 tuổi." } },
-      { "@type": "Question", "name": "Chương trình tiếng Anh liên tục giữa các cấp như thế nào?", "acceptedAnswer": { "@type": "Answer", "text": "Immersion 100% (Mầm non) → UK Oxford (Tiểu học) → Academic English (THCS) → IELTS 6.0+ có bảo hành (THPT). Lộ trình thiết kế xuyên suốt, không bị gián đoạn." } },
-      { "@type": "Question", "name": "Học sinh có thể chuyển cấp nội bộ không?", "acceptedAnswer": { "@type": "Answer", "text": "Có. Học sinh chuyển cấp nội bộ được ưu tiên xét tuyển, không thi đầu vào lại. Hồ sơ và kế hoạch phát triển cá nhân được chuyển giao liên tục." } },
-      { "@type": "Question", "name": "Học phí các cấp học tại Trường Việt Anh?", "acceptedAnswer": { "@type": "Answer", "text": "Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng, chưa gồm tiền ăn và phí dịch vụ. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Các cơ sở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể." } }
-    ]
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Chương trình học Trường Việt Anh',
+    url: URL_TRANG,
+    inLanguage: 'vi',
+    about: { '@id': `${GOC}/#organization` },
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: [
+        ...CAP_HOC.map((c) => ({ name: c.tenDai, href: c.href })),
+        ...CHUONG_TRINH.map((c) => ({ name: c.ten, href: c.href })),
+      ].map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: m.name, url: GOC + m.href })),
+    },
   },
   {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://truongvietanh.com" },
-      { "@type": "ListItem", "position": 2, "name": "Chương trình", "item": "https://truongvietanh.com/chuong-trinh" }
-    ]
-  }
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: HOI_DAP.map((h) => ({
+      '@type': 'Question',
+      name: h.hoi,
+      acceptedAnswer: { '@type': 'Answer', text: chuTron(h.dap) },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: TRANG_CHU },
+      { '@type': 'ListItem', position: 2, name: 'Chương trình', item: URL_TRANG },
+    ],
+  },
+];
+
+// "Ba mẹ thường xem tiếp": giữ đúng 4 trang đích của bảng chung, chỉ đổi ảnh. Ảnh mặc định của bảng là ảnh
+// cấp học, đã dùng lớn ở khối bốn cấp ngay trên trang này (một ảnh không lặp hai lần trong trang).
+const xemTiep = [
+  { ...MUC_XEM_TIEP.tuyenSinh, anh: '/images/co-so/go-vap-640.webp' },
+  { ...MUC_XEM_TIEP.hocPhi, anh: '/images/co-so/binh-tan-640.webp' },
+  { ...MUC_XEM_TIEP.noiTru, anh: '/images/tin-tuc/16-17-560.webp' },
+  { ...MUC_XEM_TIEP.blog, anh: '/images/tin-tuc/6-560.webp' },
 ];
 ---
 
-<BaseLayout
-  title="Chương Trình Học Trường Việt Anh — 4 Cấp Liên Cấp Mầm Non đến THPT"
-  description="4 cấp học liên cấp Trường Việt Anh: Mầm non, Tiểu học, THCS, THPT. Lộ trình song ngữ 1–18 tuổi, IELTS 6.0+. Đăng ký tham quan miễn phí."
-  canonical="https://truongvietanh.com/chuong-trinh"
+<KhungTrang
+  title={TIEU_DE}
+  description={MO_TA}
+  canonical={URL_TRANG}
   ogImage="https://media.truongvietanh.com/images/extra-giao-vien-va-hoc-sinh-2.webp"
+  ogImageWidth={800}
+  ogImageHeight={670}
   structuredData={structuredData}
+  preloadImage={ANH_DAU}
 >
-  <div class="ct-page">
-    <SiteHeader currentPath="/chuong-trinh" />
+  <DauTrang
+    ma="ct2"
+    nhan="Trường Việt Anh · Liên cấp TP.HCM"
+    mo="Bốn cấp học nối tiếp trong một hệ thống: con lên cấp không phải thi đầu vào lại, tiếng Anh học tiếp từ chỗ đã dừng."
+    anh={{ src: ANH_DAU, alt: 'Học sinh tiểu học Việt Anh hăng hái giơ tay phát biểu trong giờ học', width: 1200, height: 800 }}
+  >
+    <Fragment slot="tieu-de">Chương trình học từ <em>mầm non đến lớp&nbsp;12</em></Fragment>
+    <nav class="ct2-nhay" aria-label="Đi tới từng cấp học">
+      {CAP_HOC.map((c) => (
+        <a href={`#${c.id}`}>
+          <strong>{c.ten}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></strong>
+          <span>{c.tuoi}</span>
+        </a>
+      ))}
+    </nav>
+  </DauTrang>
 
-    <!-- ====== HERO ====== -->
-    <section class="ct-hero">
-      <div class="ct-hero__overlay"></div>
-      <div class="ct-container ct-hero__inner">
+  <BonCapHoc />
 
-        <!-- Left: Text -->
-        <div class="ct-hero__text">
-          <nav class="ct-breadcrumb" aria-label="Breadcrumb">
-            <a href="/">Trang chủ</a>
-            <span>/</span>
-            <span>Chương trình</span>
-          </nav>
+  <section class="tm-dai tm-dai--vang tm-dai--sat" aria-label="Trường Việt Anh qua các con số">
+    <ul class="tm-so">
+      <li><strong>{schoolFacts.foundedYear}</strong><span>Năm thành lập</span></li>
+      <li><strong>4 cấp</strong><span>Mầm non đến lớp 12</span></li>
+      <li><strong>Lớp 6–12</strong><span>Có nội trú</span></li>
+      <li><strong>{schoolFacts.campuses}</strong><span>Cơ sở chính thức tại TP.HCM</span></li>
+    </ul>
+    <p class="ct2-doi-tac" data-hien>
+      <span>Chương trình triển khai cùng</span>
+      <strong>Franklin Covey: Leader in Me</strong>
+      <strong>Oxford University Press</strong>
+    </p>
+  </section>
 
-          <h1 class="ct-hero__h1">
-            Hệ Thống Liên Cấp<br>
-            <span class="ct-hero__h1-accent">Trường Việt Anh</span>
-          </h1>
-          <p class="ct-hero__subtitle">4 cấp học liên tục — Lộ trình phát triển toàn diện từ 1 đến 18 tuổi</p>
+  <LoTrinhTiengAnh />
 
-          <div class="ct-hero__badges">
-            <span class="ct-hero__badge">🎓 4 cấp học</span>
-            <span class="ct-hero__badge">🏆 IELTS 6.0+ có bảo hành</span>
-            <span class="ct-hero__badge">📚 15+ năm</span>
-          </div>
+  <ChuongTrinhRieng />
 
-          <!-- Quick jump to programs -->
-          <div class="ct-hero__quick">
-            <a href="#mam-non" class="ct-qbtn">Mầm non</a>
-            <a href="#tieu-hoc" class="ct-qbtn">Tiểu học</a>
-            <a href="#thcs" class="ct-qbtn">THCS</a>
-            <a href="#thpt" class="ct-qbtn">THPT</a>
-          </div>
-        </div>
-
-        <!-- Right: Form -->
-        <div class="ct-hero__form-wrap">
-          <div class="ct-form-card">
-            <p class="ct-form-card__heading">Đăng ký tham quan trường miễn phí</p>
-            <p class="ct-form-card__sub">Đội tư vấn liên hệ trong 24 giờ</p>
-            <LeadFormTwoStepEmailFirst
-              formId="ct-hero-form"
-              funnelCode="chuong-trinh-hero"
-              schoolLevel="lien-cap"
-            />
-          </div>
-        </div>
+  <section class="tm-dai ct2-lc" aria-labelledby="ct2-lc-tieu-de">
+    <div class="tm-doi">
+      <img
+        src="https://media.truongvietanh.com/images/du-an-03.webp"
+        alt="Học sinh Việt Anh nhiều khối lớp khoe mô hình dự án trong ngày hội lãnh đạo"
+        width="1200"
+        height="800"
+        loading="lazy"
+        decoding="async"
+      />
+      <div>
+        <h2 id="ct2-lc-tieu-de">Học liên cấp, con không phải bắt đầu lại mỗi lần lên cấp</h2>
+        <p>Đổi trường mỗi 3–4 năm, con phải làm quen lại từ đầu, tiếng Anh dễ đứt quãng, giáo viên mới chưa biết gì về con. Học liên cấp ở Việt Anh thì khác:</p>
+        <ol class="tm-ds">
+          <li><span class="tm-ds__so">01</span><h3>Lên cấp không thi lại</h3><p>Chuyển cấp nội bộ được ưu tiên xét tuyển, không cần thi đầu vào lại.</p></li>
+          <li><span class="tm-ds__so">02</span><h3>Hồ sơ đi theo con</h3><p>Hồ sơ học tập, kế hoạch phát triển cá nhân và đánh giá tiếng Anh được chuyển giao liên tục giữa các cấp.</p></li>
+          <li><span class="tm-ds__so">03</span><h3>Tiếng Anh không đứt quãng</h3><p>Một lộ trình từ Immersion đến IELTS, không học lại, không bị hổng.</p></li>
+          <li><span class="tm-ds__so">04</span><h3>Bạn bè, thầy cô quen thuộc</h3><p>Môi trường ổn định, giáo viên nắm rõ con qua từng năm.</p></li>
+        </ol>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- ====== STATS ====== -->
-    <section class="ct-stats">
-      <div class="ct-container">
-        <div class="ct-stats__grid">
-          <div class="ct-stat">
-            <strong>2011</strong>
-            <span>Năm thành lập</span>
-          </div>
-          <div class="ct-stat">
-            <strong>4 cấp</strong>
-            <span>Mầm non → THPT liên cấp</span>
-          </div>
-          <div class="ct-stat">
-            <strong>6.0+</strong>
-            <span>IELTS có bảo hành</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====== PROGRAM CARDS OVERVIEW ====== -->
-    <section class="ct-section ct-programs-overview">
-      <div class="ct-container">
-        <div class="ct-section__heading">
-          <p class="ct-eyebrow">4 cấp học liên cấp</p>
-          <h2>Chọn cấp học phù hợp với con</h2>
-          <p class="ct-section__desc">Mỗi cấp học được thiết kế nối tiếp nhau — con không bị gián đoạn khi chuyển cấp, tiếng Anh tiến bộ liên tục suốt 16 năm.</p>
-        </div>
-
-        <div class="ct-prog-grid">
-          <!-- Mầm non -->
-          <a href="/mam-non" class="ct-prog-card" id="mam-non">
-            <div class="ct-prog-card__top ct-prog-card__top--mn">
-              <span class="ct-prog-badge">MN</span>
-              <span class="ct-prog-age">2 – 6 tuổi</span>
-            </div>
-            <h3 class="ct-prog-card__title">Mầm non</h3>
-            <ul class="ct-prog-card__list">
-              <li>Tiếng Anh Immersion 100% với giáo viên bản ngữ</li>
-              <li>Phương pháp PDR: Plan – Do – Review</li>
-              <li>Học qua vui chơi, không bài tập về nhà</li>
-              <li>Sĩ số 15–20 bé/lớp, 2 GV + trợ giảng</li>
-            </ul>
-            <span class="ct-prog-card__cta">Tìm hiểu chương trình →</span>
-          </a>
-
-          <!-- Tiểu học -->
-          <a href="/tieu-hoc" class="ct-prog-card" id="tieu-hoc">
-            <div class="ct-prog-card__top ct-prog-card__top--th">
-              <span class="ct-prog-badge">TH</span>
-              <span class="ct-prog-age">Lớp 1 – 5</span>
-            </div>
-            <h3 class="ct-prog-card__title">Tiểu học</h3>
-            <ul class="ct-prog-card__list">
-              <li>Chương trình UK Oxford kết hợp Bộ GD&ĐT</li>
-              <li>50% thời lượng bằng tiếng Anh</li>
-              <li>16 kỹ năng thế kỷ 21 theo chuẩn WEF</li>
-              <li>STEAM: Coding, Robotics, dự án sáng tạo</li>
-            </ul>
-            <span class="ct-prog-card__cta">Tìm hiểu chương trình →</span>
-          </a>
-
-          <!-- THCS -->
-          <a href="/trung-hoc-co-so" class="ct-prog-card" id="thcs">
-            <div class="ct-prog-card__top ct-prog-card__top--thcs">
-              <span class="ct-prog-badge">THCS</span>
-              <span class="ct-prog-age">Lớp 6 – 9</span>
-            </div>
-            <h3 class="ct-prog-card__title">Trung học Cơ sở</h3>
-            <ul class="ct-prog-card__list">
-              <li>Leader in Me — 7 thói quen Franklin Covey</li>
-              <li>Mục tiêu IELTS B1–B2 đầu ra lớp 9</li>
-              <li>Thuyết trình, phản biện song ngữ</li>
-              <li>Hướng nghiệp sớm từ lớp 8</li>
-            </ul>
-            <span class="ct-prog-card__cta">Tìm hiểu chương trình →</span>
-          </a>
-
-          <!-- THPT -->
-          <a href="/trung-hoc-pho-thong" class="ct-prog-card" id="thpt">
-            <div class="ct-prog-card__top ct-prog-card__top--thpt">
-              <span class="ct-prog-badge">THPT</span>
-              <span class="ct-prog-age">Lớp 10 – 12</span>
-            </div>
-            <h3 class="ct-prog-card__title">Trung học Phổ thông</h3>
-            <ul class="ct-prog-card__list">
-              <li>Bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng — không đạt trường kèm miễn phí cho đến khi đạt (theo điều kiện trong hợp đồng)</li>
-              <li>Định hướng đại học và du học từ lớp 10</li>
-              <li>Hướng nghiệp 1-1, hỗ trợ hồ sơ du học</li>
-              <li>Kỹ năng khởi nghiệp, Digital Literacy</li>
-            </ul>
-            <span class="ct-prog-card__cta">Tìm hiểu chương trình →</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====== ENGLISH ROADMAP ====== -->
-    <section class="ct-section ct-english">
-      <div class="ct-container">
-        <div class="ct-section__heading">
-          <p class="ct-eyebrow">Lộ trình tiếng Anh</p>
-          <h2>Tiếng Anh xuyên suốt 16 năm — không bị đứt gãy</h2>
-        </div>
-        <div class="ct-road">
-          <div class="ct-road__item">
-            <div class="ct-road__badge">MN</div>
-            <div class="ct-road__content">
-              <strong>Mầm non</strong>
-              <p>100% English Immersion — giáo viên bản ngữ toàn thời gian</p>
-            </div>
-            <div class="ct-road__arrow">→</div>
-          </div>
-          <div class="ct-road__item">
-            <div class="ct-road__badge">TH</div>
-            <div class="ct-road__content">
-              <strong>Tiểu học</strong>
-              <p>UK Oxford Curriculum — Academic Reading & Writing từ lớp 1</p>
-            </div>
-            <div class="ct-road__arrow">→</div>
-          </div>
-          <div class="ct-road__item">
-            <div class="ct-road__badge">THCS</div>
-            <div class="ct-road__content">
-              <strong>THCS</strong>
-              <p>Academic English — Mục tiêu IELTS&nbsp;B1–B2</p>
-            </div>
-            <div class="ct-road__arrow">→</div>
-          </div>
-          <div class="ct-road__item ct-road__item--last">
-            <div class="ct-road__badge ct-road__badge--gold">THPT</div>
-            <div class="ct-road__content">
-              <strong>THPT</strong>
-              <p>IELTS Prep chuyên sâu — Bảo hành đầu ra&nbsp;6.0+</p>
-            </div>
-            <div class="ct-road__result">🏆 IELTS 6.0+</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====== LỢI ÍCH LIÊN CẤP ====== -->
-    <section class="ct-section ct-benefit">
-      <div class="ct-container">
-        <div class="ct-benefit__inner">
-          <div class="ct-benefit__text">
-            <p class="ct-eyebrow">Tại sao chọn hệ thống liên cấp?</p>
-            <h2>Học 1 trường — Phát triển trọn 16 năm</h2>
-            <p>Nhiều phụ huynh phải lo tìm trường mới mỗi 3–4 năm: con thích nghi lại từ đầu, tiếng Anh bị đứt gãy, hồ sơ học tập bị mất dữ liệu.</p>
-            <p>Tại Trường Việt Anh, con theo học xuyên suốt từ 1 đến 18 tuổi — <strong>giáo viên nắm rõ từng em, chương trình tiếng Anh tiến bộ liên tục</strong>, phụ huynh yên tâm hoàn toàn.</p>
-            <div class="ct-benefit__proof">
-              <span class="ct-proof-stat"><strong>70%</strong> phụ huynh cho con học liên cấp từ Mầm non đến THPT</span>
-            </div>
-          </div>
-
-          <div class="ct-compare">
-            <div class="ct-compare__col ct-compare__col--other">
-              <p class="ct-compare__label">Học nhiều trường</p>
-              <ul>
-                <li>❌ Thi đầu vào lại mỗi lần lên cấp</li>
-                <li>❌ Tiếng Anh dạy khác nhau, bị đứt gãy</li>
-                <li>❌ Giáo viên mới không biết gì về con</li>
-                <li>❌ Tìm trường mới mỗi 3–4 năm</li>
-                <li>❌ Bạn bè thay đổi liên tục, stress</li>
-              </ul>
-            </div>
-            <div class="ct-compare__col ct-compare__col--va">
-              <p class="ct-compare__label">Liên cấp Việt Anh</p>
-              <ul>
-                <li>✅ Chuyển cấp nội bộ, ưu tiên xét tuyển</li>
-                <li>✅ Tiếng Anh liên tục Immersion → IELTS</li>
-                <li>✅ Theo dõi học sinh xuyên suốt 16 năm</li>
-                <li>✅ Yên tâm toàn bộ K12 trong 1 hệ thống</li>
-                <li>✅ Môi trường quen, bạn bè ổn định</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====== IMAGE + CTA MID ====== -->
-    <section class="ct-mid-cta">
-      <div class="ct-container">
-        <div class="ct-mid-cta__inner">
-          <div class="ct-mid-cta__text">
-            <p class="ct-eyebrow" style="color:#f9dd0e;">Đặt lịch ngay hôm nay</p>
-            <h2>Tham quan trường miễn phí — Gặp giáo viên, dự giờ học</h2>
-            <p>Buổi tham quan 60–90 phút: cơ sở vật chất, gặp trực tiếp giáo viên, dự thử 1 tiết học. Hoàn toàn miễn phí và không ràng buộc.</p>
-          </div>
-          <div class="ct-mid-cta__actions">
-            <a href="#ct-bottom-form" class="ct-btn ct-btn--primary">Đăng ký tham quan</a>
-            <a href="tel:0916961409" class="ct-btn ct-btn--outline">📞 0916 961 409</a>
-            <a href="https://zalo.me/1678310120468101523" class="ct-btn ct-btn--outline" target="_blank" rel="noopener">💬 Zalo ngay</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====== TRUST LOGOS ====== -->
-    <section class="ct-section ct-trust">
-      <div class="ct-container">
-        <p class="ct-trust__label">Chương trình triển khai cùng</p>
-        <div class="ct-trust__row">
-          <div class="ct-trust__item">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#26275D" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
-            <span>Franklin Covey — Leader in Me</span>
-          </div>
-          <div class="ct-trust__item">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#26275D" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-            <span>Oxford University Press</span>
-          </div>
-          <div class="ct-trust__item">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#26275D" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-            <span>British Council — IELTS Test Center</span>
-          </div>
-          <div class="ct-trust__item">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#26275D" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-            <span>Birmingham City University</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====== FAQ ====== -->
-    <section class="ct-section ct-faq" id="faq">
-      <div class="ct-container">
-        <div class="ct-section__heading">
-          <p class="ct-eyebrow">Câu hỏi thường gặp</p>
-          <h2>Phụ huynh hỏi nhiều nhất về chương trình</h2>
-        </div>
-        <div class="ct-faq__list">
-          <details class="ct-faq__item" open>
-            <summary>Trường Việt Anh có những chương trình học nào?</summary>
-            <div class="ct-faq__answer"><p>4 cấp học liên tục: Mầm non (1–6 tuổi), Tiểu học (lớp 1–5), THCS (lớp 6–9) và THPT (lớp 10–12). Học sinh theo học xuyên suốt trong cùng hệ thống từ 1 đến 18 tuổi, không bị gián đoạn khi chuyển cấp.</p></div>
-          </details>
-          <details class="ct-faq__item">
-            <summary>Chương trình tiếng Anh có liên tục giữa các cấp không?</summary>
-            <div class="ct-faq__answer"><p>Có. Lộ trình xuyên suốt: Immersion 100% (Mầm non) → UK Oxford (Tiểu học) → Academic English, mục tiêu IELTS B1–B2 (THCS) → IELTS Prep chuyên sâu, bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng (THPT). Không bị đứt gãy hay lặp lại giữa các cấp.</p></div>
-          </details>
-          <details class="ct-faq__item">
-            <summary>Học sinh có thể chuyển cấp trong nội bộ không?</summary>
-            <div class="ct-faq__answer"><p>Có. Học sinh chuyển cấp nội bộ được ưu tiên xét tuyển, không cần thi đầu vào lại. Toàn bộ hồ sơ học tập, kế hoạch phát triển cá nhân và đánh giá tiếng Anh đều được chuyển giao liên tục giữa các cấp.</p></div>
-          </details>
-          <details class="ct-faq__item">
-            <summary>Học phí các cấp học tại Trường Việt Anh là bao nhiêu?</summary>
-            <div class="ct-faq__answer"><p>Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng — là học phí chương trình chính khoá, tiền ăn và phí dịch vụ tính riêng. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Các cơ sở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. Gia đình có anh chị em ruột được giảm 50% cho con thứ hai và 25% cho con thứ ba. <a href="/hoc-phi">Xem bảng học phí chi tiết</a>.</p></div>
-          </details>
-          <details class="ct-faq__item">
-            <summary>Trường Việt Anh nhận học sinh chuyển trường giữa chừng không?</summary>
-            <div class="ct-faq__answer"><p>Có. Trường nhận học sinh ở tất cả các cấp, bất kỳ thời điểm nào trong năm nếu còn chỗ. Học sinh mới được kiểm tra đầu vào tiếng Anh để xếp lớp phù hợp và có chương trình hỗ trợ hoà nhập trong 4 tuần đầu.</p></div>
-          </details>
-          <details class="ct-faq__item">
-            <summary>Lợi ích của hệ thống liên cấp so với học nhiều trường?</summary>
-            <div class="ct-faq__answer"><p>Không bị gián đoạn khi chuyển cấp, tiếng Anh tiến bộ liên tục, giáo viên nắm rõ lộ trình từng em, phụ huynh yên tâm không phải tìm trường mới mỗi 3–4 năm. Hơn 70% phụ huynh Việt Anh cho con học liên cấp từ Mầm non đến THPT.</p></div>
-          </details>
-          <details class="ct-faq__item">
-            <summary>Làm thế nào để đăng ký tham quan trường?</summary>
-            <div class="ct-faq__answer"><p>Điền form trên trang này hoặc gọi <a href="tel:0916961409"><strong>0916 961 409</strong></a>. Buổi tham quan hoàn toàn miễn phí, không ràng buộc — phụ huynh thăm cơ sở, gặp giáo viên và tìm hiểu chương trình chi tiết từng cấp trong 60–90 phút.</p></div>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====== BOTTOM CTA + FORM ====== -->
-    <section class="ct-bottom-cta" id="ct-bottom-form">
-      <div class="ct-container">
-        <div class="ct-bottom-cta__inner">
-          <div class="ct-bottom-cta__text">
-            <p class="ct-eyebrow" style="color:#f9dd0e;">Bước tiếp theo</p>
-            <h2>Đăng ký tham quan trường miễn phí</h2>
-            <p>Hãy để con được trải nghiệm lộ trình liên cấp — từ Mầm non đến THPT trong cùng một hệ thống. Điền form hoặc gọi <a href="tel:0916961409" style="color:#f9dd0e;font-weight:700;">0916 961 409</a>.</p>
-            <div class="ct-bottom-links">
-              <a href="tel:0916961409" class="ct-btn ct-btn--outline-light">📞 Gọi ngay</a>
-              <a href="https://zalo.me/1678310120468101523" class="ct-btn ct-btn--outline-light" target="_blank" rel="noopener">💬 Nhắn Zalo</a>
-            </div>
-          </div>
-          <div class="ct-bottom-cta__form" data-form-bg="light">
-            <LeadFormTwoStepEmailFirst
-              formId="ct-bottom-form-id"
-              funnelCode="chuong-trinh-bottom"
-              schoolLevel="lien-cap"
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====== RELATED PROGRAMS ====== -->
-    <section class="ct-section ct-related">
-      <div class="ct-container">
-        <h2 class="ct-related__title">Khám phá từng chương trình chi tiết</h2>
-        <div class="ct-related__grid">
-          <a href="/mam-non" class="ct-related__card">
-            <div class="ct-related__card-top"></div>
-            <h3>Mầm non Trường Việt Anh</h3>
-            <p>PDR, English Immersion 100%, học qua chơi — nền tảng vui vẻ từ 1 tuổi.</p>
-          </a>
-          <a href="/tieu-hoc" class="ct-related__card">
-            <div class="ct-related__card-top"></div>
-            <h3>Tiểu học Trường Việt Anh</h3>
-            <p>UK Oxford, 16 kỹ năng WEF, 50% tiếng Anh — nền tảng học thuật vững chắc.</p>
-          </a>
-          <a href="/trung-hoc-co-so" class="ct-related__card">
-            <div class="ct-related__card-top"></div>
-            <h3>THCS Trường Việt Anh</h3>
-            <p>Leader in Me, IELTS B1–B2, kỹ năng lãnh đạo — bước đệm vững cho THPT.</p>
-          </a>
-          <a href="/trung-hoc-pho-thong" class="ct-related__card">
-            <div class="ct-related__card-top"></div>
-            <h3>THPT Trường Việt Anh</h3>
-            <p>IELTS 6.0+, hướng nghiệp cá nhân — đỉnh điểm 16 năm.</p>
-          </a>
-        </div>
-        <p class="ct-related__more">
-          Ngoài giờ chính khóa còn có <a href="/steame">STEAM-E — lớp dự án cuối tuần cho trẻ 5–10 tuổi</a>:
-          mỗi cấp độ 30 giờ, con tự làm 1–3 dự án giải quyết một vấn đề đời sống có thật.
+  <section class="tm-dai tm-dai--navy-dam ct2-tv" id="ct-bottom-form" aria-labelledby="ct2-tv-tieu-de">
+    <div class="ct2-tv__trong">
+      <div class="ct2-tv__chu" data-hien>
+        <h2 id="ct2-tv-tieu-de">Chưa chắc con hợp cấp nào, lớp nào?</h2>
+        <p>Đội tư vấn gọi lại, cùng ba mẹ chọn cấp học, lớp và cơ sở phù hợp với con.</p>
+        <p class="ct2-tv__goi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+          <span>Hoặc gọi <a href="tel:0916961409" data-cta="ct2-tv-goi">0916 961 409</a>, Thứ 2 – Thứ 7, 07:00 – 19:00</span>
         </p>
       </div>
-    </section>
-
-    <SiteFooter />
-
-    <!-- Sticky mobile CTA bar -->
-    <div class="ct-sticky-bar" id="ctStickyBar">
-      <a href="tel:0916961409" class="ct-sticky-bar__btn ct-sticky-bar__btn--call">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        Gọi ngay
-      </a>
-      <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="ct-sticky-bar__btn ct-sticky-bar__btn--zalo">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-        Zalo
-      </a>
-      <a href="#ct-hero-form-chuong-trinh-hero" class="ct-sticky-bar__btn ct-sticky-bar__btn--book">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-        Đặt lịch
-      </a>
+      <div class="ct2-tv__the lead-form-card--light" data-form-bg="light" data-hien>
+        <LeadFormTwoStepEmailFirst formId="ct-bottom-form-id" funnelCode="chuong-trinh-bottom" schoolLevel="lien-cap" />
+      </div>
     </div>
-  </div>
-</BaseLayout>
+  </section>
 
-<style is:global>
-/* ======================================================
-   /CHUONG-TRINH/ PAGE STYLES  —  ct-* prefix
-   Navy: #26275D  |  Yellow: #f9dd0e
-====================================================== */
+  <section class="tm-dai" id="faq" aria-labelledby="ct2-hoi-tieu-de">
+    <div class="tm-dau-phan">
+      <h2 id="ct2-hoi-tieu-de">Ba mẹ thường hỏi về chương trình học</h2>
+    </div>
+    <div class="tm-hoi">
+      {HOI_DAP.map((h, i) => (
+        <details open={i === 0}>
+          <summary>{h.hoi}</summary>
+          <p set:html={h.dap} />
+        </details>
+      ))}
+    </div>
+  </section>
 
-.ct-page {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  color: #0f172a;
-  background: #f4f6fa;
-}
-.ct-container {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 2rem;
-}
+  <XemTiep trang="chuong-trinh" muc={xemTiep} />
+  <DatLichCuoi ma="ct2" />
+</KhungTrang>
 
-/* ── HERO ── */
-.ct-hero {
-  position: relative;
-  background:
-    linear-gradient(160deg, rgba(24,25,58,0.9) 0%, rgba(38,39,93,0.85) 50%, rgba(19,20,40,0.92) 100%),
-    url('https://media.truongvietanh.com/images/extra-giao-vien-va-hoc-sinh-2.webp') center/cover no-repeat;
-  color: #fff;
-  padding: 5rem 0 4.5rem;
-  overflow: hidden;
-}
-.ct-hero::after {
-  content: '';
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-  height: 80px;
-  background: linear-gradient(to top, #f4f6fa, transparent);
-  pointer-events: none;
-}
-.ct-hero__overlay {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 70% 40%, rgba(249,221,14,0.05) 0%, transparent 60%);
-  pointer-events: none;
-}
-.ct-hero__inner {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 3rem;
-  align-items: center;
-}
-.ct-breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9rem;
-  color: rgba(255,255,255,0.55);
-  margin-bottom: 1.5rem;
-}
-.ct-breadcrumb a {
-  color: rgba(255,255,255,0.65);
-  text-decoration: none;
-  transition: color 0.15s;
-}
-.ct-breadcrumb a:hover { color: #f9dd0e; }
-.ct-hero__h1 {
-  font-family: "Montserrat", "Be Vietnam Pro", sans-serif;
-  font-size: clamp(2rem, 3.5vw, 2.9rem);
-  font-weight: 900;
-  line-height: 1.15;
-  color: #fff;
-  margin: 0 0 1rem;
-  letter-spacing: -0.02em;
-}
-.ct-hero__h1-accent { color: #f9dd0e; }
-.ct-hero__subtitle {
-  font-size: 1.15rem;
-  color: rgba(255,255,255,0.85);
-  margin: 0 0 1.75rem;
-  font-weight: 500;
-  line-height: 1.6;
-}
-.ct-hero__badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
-}
-.ct-hero__badge {
-  background: rgba(255,255,255,0.1);
-  border: 1px solid rgba(255,255,255,0.2);
-  border-radius: 20px;
-  padding: 0.4rem 0.9rem;
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: rgba(255,255,255,0.9);
-  backdrop-filter: blur(6px);
-}
-.ct-hero__quick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.ct-qbtn {
-  background: rgba(255,255,255,0.12);
-  border: 1px solid rgba(255,255,255,0.25);
-  color: #fff;
-  padding: 0.45rem 1rem;
-  border-radius: 6px;
-  font-size: 0.92rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: background 0.2s, border-color 0.2s, color 0.2s;
-}
-.ct-qbtn:hover {
-  background: #f9dd0e;
-  border-color: #f9dd0e;
-  color: #26275D;
-}
+<style>
+  /* Hàng bốn cấp ở màn đầu, ngay dưới hai nút: bấm là xuống đúng khối cấp học bên dưới.
+     Màn hẹp xếp 2 × 2 cho nhãn tuổi dài ("12 tháng – 6 tuổi") không gãy; từ 1180px mới đủ chỗ cho 4 cột. */
+  .ct2-nhay {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  .ct2-nhay a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-height: 44px;
+    padding: 0.8rem 0.75rem 0.8rem 0;
+    color: #ffffff;
+    text-decoration: none;
+  }
+  .ct2-nhay a:nth-child(even) { padding-left: 1rem; border-left: 1px solid rgba(255, 255, 255, 0.22); }
+  .ct2-nhay a:nth-child(n + 3) { border-top: 1px solid rgba(255, 255, 255, 0.22); }
+  @media (min-width: 1180px) {
+    .ct2-nhay { grid-template-columns: repeat(4, auto); justify-content: start; margin-top: 2.25rem; }
+    .ct2-nhay a { padding: 0.95rem 1.5rem 0.2rem 0; }
+    .ct2-nhay a + a, .ct2-nhay a:nth-child(even) { padding-left: 1.5rem; border-left: 1px solid rgba(255, 255, 255, 0.22); }
+    .ct2-nhay a:nth-child(n + 3) { border-top: 0; }
+  }
+  .ct2-nhay strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+  .ct2-nhay svg { width: 16px; height: 16px; flex: none; opacity: 0.6; transition: transform 0.25s ease, opacity 0.2s ease; }
+  .ct2-nhay span { font-size: 0.92rem; line-height: 1.4; color: #c9cce4; white-space: nowrap; }
+  .ct2-nhay a:hover strong, .ct2-nhay a:focus-visible strong { color: var(--tm-vang); }
+  .ct2-nhay a:hover svg { transform: translateY(3px); opacity: 1; }
+  .ct2-nhay a:focus-visible { outline: 3px solid var(--tm-vang); outline-offset: 2px; border-radius: 6px; }
 
-/* ── Form card — navy gradient ── */
-.ct-hero__form-wrap { position: relative; z-index: 1; }
-.ct-form-card {
-  background: linear-gradient(160deg, #212255 0%, #26275D 50%, #18193a 100%);
-  border-radius: 20px;
-  padding: 1.75rem;
-  color: #fff;
-  box-shadow: 0 30px 70px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.1);
-}
-.ct-form-card__heading {
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: #fff;
-  margin: 0 0 0.25rem;
-  line-height: 1.3;
-}
-.ct-form-card__sub {
-  font-size: 0.88rem;
-  color: rgba(255,255,255,0.7);
-  margin: 0 0 1.25rem;
-}
+  /* Dòng đối tác dưới các con số */
+  .ct2-doi-tac {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.4rem 1.5rem;
+    max-width: 1040px;
+    margin: clamp(1.25rem, 2.5vw, 1.75rem) auto 0;
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(38, 39, 93, 0.18);
+    color: var(--tm-navy);
+    text-align: center;
+  }
+  .ct2-doi-tac span { font-size: 0.95rem; color: #2f3160; }
+  .ct2-doi-tac strong { font-weight: 600; }
+  .ct2-doi-tac strong + strong { padding-left: 1.5rem; border-left: 1px solid rgba(38, 39, 93, 0.25); }
 
-/* Override LeadForm internals inside navy card */
-.ct-form-card .form-step-title { color: #fff !important; }
-.ct-form-card .form-step-description { color: rgba(255,255,255,0.8) !important; }
-.ct-form-card .form-social-proof { color: rgba(255,255,255,0.75) !important; }
-.ct-form-card .form-progress__label { color: rgba(255,255,255,0.55) !important; }
-.ct-form-card .form-progress__step--active .form-progress__label,
-.ct-form-card .form-progress__step--done .form-progress__label { color: rgba(255,255,255,0.9) !important; }
-.ct-form-card .form-progress__step--active .form-progress__dot,
-.ct-form-card .form-progress__step--done .form-progress__dot { border-color: #f9dd0e !important; background: #f9dd0e !important; }
-.ct-form-card .form-progress__line { background: rgba(255,255,255,0.2) !important; }
-.ct-form-card .form-progress__line--active,
-.ct-form-card .form-progress__line--done { background: #f9dd0e !important; }
-.ct-form-card .form-input {
-  background: rgba(255,255,255,0.12) !important;
-  border: 1px solid rgba(255,255,255,0.25) !important;
-  color: #fff !important;
-}
-.ct-form-card .form-input::placeholder { color: rgba(255,255,255,0.45) !important; }
-.ct-form-card .form-input:focus {
-  border-color: #f9dd0e !important;
-  background: rgba(255,255,255,0.2) !important;
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(249,221,14,0.15) !important;
-}
-.ct-form-card .form-btn--next,
-.ct-form-card .form-btn--submit {
-  background: #f9dd0e !important;
-  color: #26275D !important;
-  font-weight: 800 !important;
-  border: none !important;
-}
-.ct-form-card .form-btn--next:hover,
-.ct-form-card .form-btn--submit:hover {
-  background: #eeee00 !important;
-  transform: translateY(-1px);
-}
-.ct-form-card .form-btn--back {
-  background: rgba(255,255,255,0.1) !important;
-  color: rgba(255,255,255,0.8) !important;
-  border: 1px solid rgba(255,255,255,0.2) !important;
-}
-.ct-form-card .form-btn--back:hover {
-  background: rgba(255,255,255,0.18) !important;
-}
+  /* Học liên cấp: ảnh cao hơn một chút để cân với cột chữ dài */
+  .ct2-lc .tm-doi { align-items: start; }
+  .ct2-lc .tm-doi > img { aspect-ratio: 5 / 4; border-radius: 16px; position: sticky; top: 96px; }
+  .ct2-lc .tm-doi > div > p { font-size: 1.08rem; }
+  .ct2-lc .tm-ds { margin-top: 1.5rem; }
 
-/* ── STATS ── */
-.ct-stats {
-  background: #fff;
-  padding: 2rem 0;
-  border-bottom: 1px solid #e2e8f0;
-}
-.ct-stats__grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0;
-  text-align: center;
-}
-.ct-stat {
-  padding: 1.25rem 1rem;
-  border-right: 1px solid #e2e8f0;
-}
-.ct-stat:last-child { border-right: none; }
-.ct-stat strong {
-  display: block;
-  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
-  font-weight: 800;
-  color: #26275D;
-  line-height: 1.1;
-  margin-bottom: 0.35rem;
-}
-.ct-stat span {
-  font-size: 0.88rem;
-  color: #64748b;
-  font-weight: 500;
-}
+  /* Ô tư vấn: chữ trái, thẻ form trắng phải (như khối brochure trang chủ) */
+  .ct2-tv__trong {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+  .ct2-tv__chu h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); line-height: 1.2; }
+  .ct2-tv__chu p { margin: 0.9rem 0 0; max-width: 460px; font-size: 1.1rem; color: #d4d6ec; }
+  .ct2-tv__chu .ct2-tv__goi { display: flex; align-items: flex-start; gap: 0.65rem; margin-top: 1.6rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.16); font-size: 1rem; }
+  .ct2-tv__goi svg { width: 20px; height: 20px; flex: none; margin-top: 0.15em; color: var(--tm-vang); }
+  .ct2-tv__goi a { font-weight: 700; white-space: nowrap; }
+  .ct2-tv__the { padding: 2rem; border-radius: 14px; background: #ffffff; color: var(--tm-chu); }
+  .ct2-tv :global(.lead-form) { max-width: none; }
+  .ct2-tv :global(.form-step-content) { gap: 0; }
+  .ct2-tv :global(.form-progress) { gap: 0.75rem; margin: 0 0 1.4rem; }
+  .ct2-tv :global(.form-progress__step) { flex-direction: row; gap: 0.55rem; }
+  .ct2-tv :global(.form-progress__label) { font-size: 1rem; line-height: 1.2; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  .ct2-tv :global(.form-progress__dot) { flex: none; width: 30px; height: 30px; line-height: 1; box-shadow: none; }
+  .ct2-tv :global(.form-progress__line) { flex: 1; width: auto; min-width: 0.75rem; height: 1px; margin: 0; background: #c9cce0; }
+  .ct2-tv :global(.form-step-title) { margin: 0 0 1.1rem; font-family: inherit; font-size: 1.3rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+  .ct2-tv :global(.form-step-description) { margin: -0.6rem 0 1.1rem; line-height: 1.5; }
+  .ct2-tv :global(.form-group) { gap: 0; margin-bottom: 0.75rem; }
+  .ct2-tv :global(.form-error) { min-height: 0; }
+  .ct2-tv :global(.form-error:not(:empty)) { margin-top: 0.35rem; }
+  .ct2-tv :global(:is(.form-btn--next, .form-btn--submit)) { min-height: 52px; box-shadow: none; }
+  .ct2-tv :global(.form-social-proof) { margin: 0.9rem 0 0; line-height: 1.4; }
 
-/* ── SECTIONS ── */
-.ct-section {
-  padding: 4.5rem 0;
-}
-.ct-section__heading {
-  text-align: center;
-  margin-bottom: 3rem;
-}
-.ct-eyebrow {
-  display: block;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #26275D;
-  margin-bottom: 0.65rem;
-}
-.ct-section__heading h2 {
-  font-family: "Montserrat", "Be Vietnam Pro", sans-serif;
-  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
-  font-weight: 800;
-  color: #26275D;
-  margin: 0 0 0.75rem;
-  line-height: 1.25;
-}
-.ct-section__desc {
-  font-size: 1.05rem;
-  color: #475569;
-  max-width: 60ch;
-  margin: 0 auto;
-  line-height: 1.65;
-}
-
-/* ── PROGRAM GRID ── */
-.ct-programs-overview { background: #f4f6fa; }
-.ct-prog-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.25rem;
-}
-.ct-prog-card {
-  background: #fff;
-  border-radius: 16px;
-  border: 1px solid #e2e8f0;
-  overflow: hidden;
-  text-decoration: none;
-  color: #0f172a;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-  box-shadow: 0 4px 16px rgba(38,39,93,0.06);
-}
-.ct-prog-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 40px rgba(38,39,93,0.14);
-  border-color: #26275D;
-}
-.ct-prog-card__top {
-  padding: 1.25rem 1.25rem 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.ct-prog-card__top--mn,
-.ct-prog-card__top--th,
-.ct-prog-card__top--thcs,
-.ct-prog-card__top--thpt {
-  background: linear-gradient(135deg, #26275D 0%, #212255 100%);
-}
-.ct-prog-badge {
-  background: #f9dd0e;
-  color: #26275D;
-  font-weight: 900;
-  font-size: 1rem;
-  padding: 0.3rem 0.7rem;
-  border-radius: 8px;
-  letter-spacing: 0.03em;
-}
-.ct-prog-age {
-  color: rgba(255,255,255,0.8);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-.ct-prog-card__title {
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: #26275D;
-  margin: 0;
-  padding: 1rem 1.25rem 0.5rem;
-  border-bottom: 2px solid #f9dd0e;
-  margin: 0 1.25rem 0.75rem;
-  padding: 1rem 0 0.5rem;
-}
-.ct-prog-card__list {
-  list-style: none;
-  padding: 0 1.25rem;
-  margin: 0 0 1rem;
-  flex: 1;
-}
-.ct-prog-card__list li {
-  font-size: 0.9rem;
-  color: #334155;
-  padding: 0.3rem 0 0.3rem 1.2rem;
-  position: relative;
-  line-height: 1.5;
-}
-.ct-prog-card__list li::before {
-  content: '✓';
-  position: absolute;
-  left: 0;
-  color: #26275D;
-  font-weight: 700;
-  font-size: 0.85rem;
-}
-.ct-prog-card__cta {
-  display: block;
-  margin: auto 1.25rem 1.25rem;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #26275D;
-  border-top: 1px solid #e2e8f0;
-  padding-top: 0.85rem;
-  transition: color 0.2s;
-}
-.ct-prog-card:hover .ct-prog-card__cta { color: #f9dd0e; }
-
-/* ── ENGLISH ROADMAP ── */
-.ct-english { background: #fff; }
-.ct-road {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid #e2e8f0;
-}
-.ct-road__item {
-  background: #f8fafc;
-  border-right: 1px solid #e2e8f0;
-  padding: 1.5rem 1.25rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0.75rem;
-  position: relative;
-}
-.ct-road__item--last { border-right: none; }
-.ct-road__badge {
-  background: #26275D;
-  color: #f9dd0e;
-  font-weight: 900;
-  padding: 0.35rem 0.75rem;
-  border-radius: 8px;
-  font-size: 0.95rem;
-}
-.ct-road__badge--gold { background: #f9dd0e; color: #26275D; }
-.ct-road__content strong {
-  display: block;
-  font-size: 1rem;
-  color: #26275D;
-  font-weight: 700;
-  margin-bottom: 0.35rem;
-}
-.ct-road__content p {
-  font-size: 0.88rem;
-  color: #475569;
-  line-height: 1.5;
-  margin: 0;
-}
-.ct-road__arrow {
-  position: absolute;
-  right: -0.75rem;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2;
-  font-size: 1.25rem;
-  color: #26275D;
-  font-weight: 700;
-  background: #fff;
-  border-radius: 50%;
-  width: 1.5rem;
-  height: 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-}
-.ct-road__result {
-  background: #26275D;
-  color: #f9dd0e;
-  font-weight: 800;
-  font-size: 0.9rem;
-  padding: 0.4rem 0.9rem;
-  border-radius: 20px;
-  margin-top: 0.25rem;
-}
-
-/* ── BENEFIT / COMPARISON ── */
-.ct-benefit { background: #f4f6fa; }
-.ct-benefit__inner {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3rem;
-  align-items: start;
-}
-.ct-benefit__text h2 {
-  font-family: "Montserrat", "Be Vietnam Pro", sans-serif;
-  font-size: clamp(1.5rem, 2.5vw, 2rem);
-  font-weight: 800;
-  color: #26275D;
-  margin: 0.5rem 0 1rem;
-  line-height: 1.25;
-}
-.ct-benefit__text p {
-  font-size: 1rem;
-  color: #334155;
-  line-height: 1.75;
-  margin: 0 0 0.75rem;
-}
-.ct-benefit__proof {
-  margin-top: 1.5rem;
-  background: #26275D;
-  border-radius: 12px;
-  padding: 1rem 1.25rem;
-  display: inline-block;
-}
-.ct-proof-stat {
-  color: rgba(255,255,255,0.9);
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-.ct-proof-stat strong { color: #f9dd0e; font-size: 1.5rem; display: block; }
-.ct-compare {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-.ct-compare__col {
-  border-radius: 14px;
-  padding: 1.5rem;
-}
-.ct-compare__col--other {
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-}
-.ct-compare__col--va {
-  background: #26275D;
-  border: 2px solid #f9dd0e;
-}
-.ct-compare__label {
-  font-weight: 800;
-  font-size: 0.88rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin: 0 0 0.85rem;
-}
-.ct-compare__col--other .ct-compare__label { color: #64748b; }
-.ct-compare__col--va .ct-compare__label { color: #f9dd0e; }
-.ct-compare__col ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.ct-compare__col li {
-  font-size: 0.9rem;
-  padding: 0.35rem 0;
-  line-height: 1.5;
-  border-bottom: 1px solid rgba(0,0,0,0.06);
-}
-.ct-compare__col:last-child li { border-bottom-color: rgba(255,255,255,0.08); }
-.ct-compare__col--other li { color: #64748b; }
-.ct-compare__col--va li { color: rgba(255,255,255,0.9); }
-
-/* ── MID CTA ── */
-.ct-mid-cta {
-  background: linear-gradient(120deg, #26275D 0%, #18193a 100%);
-  padding: 3.5rem 0;
-}
-.ct-mid-cta__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  flex-wrap: wrap;
-}
-.ct-mid-cta__text { flex: 1; min-width: 280px; }
-.ct-mid-cta__text h2 {
-  font-family: "Montserrat", "Be Vietnam Pro", sans-serif;
-  font-size: clamp(1.4rem, 2.5vw, 1.9rem);
-  font-weight: 800;
-  color: #fff;
-  margin: 0.5rem 0 0.75rem;
-  line-height: 1.25;
-}
-.ct-mid-cta__text p { color: rgba(255,255,255,0.8); font-size: 1rem; margin: 0; line-height: 1.6; }
-.ct-mid-cta__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-  flex-shrink: 0;
-}
-
-/* ── BUTTONS ── */
-.ct-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  padding: 0.8rem 1.5rem;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 0.95rem;
-  text-decoration: none;
-  transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
-  white-space: nowrap;
-}
-.ct-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
-.ct-btn--primary { background: #f9dd0e; color: #26275D; }
-.ct-btn--primary:hover { background: #eeee00; }
-.ct-btn--outline { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); }
-.ct-btn--outline:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.6); }
-.ct-btn--outline-light { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
-.ct-btn--outline-light:hover { background: rgba(255,255,255,0.18); }
-
-/* ── TRUST LOGOS ── */
-.ct-trust { background: #fff; padding: 2.5rem 0; }
-.ct-trust__label {
-  text-align: center;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color:#475569;
-  margin-bottom: 1.5rem;
-}
-.ct-trust__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.5rem 2.5rem;
-  justify-content: center;
-  align-items: center;
-}
-.ct-trust__item {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: #4a6377;
-  font-size: 0.95rem;
-  font-weight: 600;
-  opacity: 0.75;
-  transition: opacity 0.2s;
-}
-.ct-trust__item:hover { opacity: 1; }
-
-/* ── FAQ ── */
-.ct-faq { background: #f4f6fa; }
-.ct-faq__list {
-  max-width: 820px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-.ct-faq__item {
-  background: #fff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  overflow: hidden;
-  transition: box-shadow 0.2s;
-}
-.ct-faq__item[open] { box-shadow: 0 4px 16px rgba(38,39,93,0.08); border-color: #26275D; }
-.ct-faq__item summary {
-  padding: 1.1rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 600;
-  color: #26275D;
-  cursor: pointer;
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  user-select: none;
-}
-.ct-faq__item summary::-webkit-details-marker { display: none; }
-.ct-faq__item summary::after {
-  content: '+';
-  font-size: 1.4rem;
-  font-weight: 400;
-  color: #26275D;
-  flex-shrink: 0;
-  transition: transform 0.2s;
-}
-.ct-faq__item[open] summary::after { content: '−'; }
-.ct-faq__answer {
-  padding: 0 1.5rem 1.25rem;
-  border-top: 1px solid #f1f5f9;
-}
-.ct-faq__answer p {
-  font-size: 1rem;
-  color: #475569;
-  line-height: 1.75;
-  margin: 0;
-}
-.ct-faq__answer a { color: #26275D; font-weight: 600; }
-
-/* ── BOTTOM CTA ── */
-.ct-bottom-cta {
-  background: linear-gradient(135deg, #26275D 0%, #18193a 100%);
-  padding: 4.5rem 0;
-  position: relative;
-  overflow: hidden;
-}
-.ct-bottom-cta::before {
-  content: '';
-  position: absolute;
-  top: -50%; right: -10%;
-  width: 400px; height: 400px;
-  background: radial-gradient(circle, rgba(249,221,14,0.1), transparent 70%);
-  pointer-events: none;
-}
-.ct-bottom-cta__inner {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 3rem;
-  align-items: center;
-  position: relative;
-}
-.ct-bottom-cta__text h2 {
-  font-family: "Montserrat", "Be Vietnam Pro", sans-serif;
-  font-size: clamp(1.5rem, 2.5vw, 2rem);
-  font-weight: 800;
-  color: #fff;
-  margin: 0.5rem 0 1rem;
-  line-height: 1.25;
-}
-.ct-bottom-cta__text p { color: rgba(255,255,255,0.85); font-size: 1rem; line-height: 1.7; margin: 0 0 1.5rem; }
-.ct-bottom-links { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-.ct-bottom-cta__form {
-  background: #fff;
-  border-radius: 16px;
-  padding: 1.5rem;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.25);
-}
-
-/* ── RELATED ── */
-.ct-related { background: #eef2f7; }
-.ct-related__title {
-  font-family: "Montserrat", "Be Vietnam Pro", sans-serif;
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #26275D;
-  text-align: center;
-  margin-bottom: 2rem;
-}
-.ct-related__grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.25rem;
-}
-/* Lưới trên cố định 4 cột — chương trình ngoài giờ (STEAM-E) để thành một dòng
-   dẫn bên dưới, thêm thẻ thứ 5 sẽ trơ trọi một mình ở hàng sau. */
-.ct-related__more {
-  margin: 1.5rem auto 0;
-  max-width: 720px;
-  text-align: center;
-  font-size: 1rem;
-  line-height: 1.7;
-  color: #3b4963;
-}
-.ct-related__more a { color: #26275D; font-weight: 700; }
-.ct-related__card {
-  background: #fff;
-  border-radius: 14px;
-  overflow: hidden;
-  text-decoration: none;
-  color: #0f172a;
-  border: 1px solid #e2e8f0;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.ct-related__card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.1); }
-.ct-related__card-top { height: 5px; background: #26275D; }
-.ct-related__card:hover .ct-related__card-top { background: #f9dd0e; transition: background 0.25s; }
-.ct-related__card h3 { font-size: 1rem; font-weight: 700; color: #26275D; padding: 1rem 1.25rem 0.35rem; margin: 0; line-height: 1.35; }
-.ct-related__card p { font-size: 0.88rem; color: #64748b; padding: 0 1.25rem 1.25rem; margin: 0; line-height: 1.5; }
-
-/* ── STICKY MOBILE BAR ── */
-.ct-sticky-bar {
-  display: none;
-  position: fixed;
-  bottom: 0; left: 0; right: 0;
-  background: #fff;
-  border-top: 1px solid rgba(18,57,103,0.1);
-  box-shadow: 0 -4px 20px rgba(18,57,103,0.12);
-  z-index: 900;
-  padding: 0.6rem 1rem;
-  gap: 0.5rem;
-}
-.ct-sticky-bar__btn {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  padding: 0.7rem 0.5rem;
-  border-radius: 10px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: transform 0.1s;
-}
-.ct-sticky-bar__btn:active { transform: scale(0.97); }
-.ct-sticky-bar__btn--call { background: #26275D; color: #fff; }
-.ct-sticky-bar__btn--zalo { background: #0068FF; color: #fff; }
-.ct-sticky-bar__btn--book { background: #f9dd0e; color: #26275D; }
-
-/* ── RESPONSIVE ── */
-@media (max-width: 1100px) {
-  .ct-prog-grid { grid-template-columns: repeat(2, 1fr); }
-  .ct-related__grid { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 1024px) {
-  .ct-hero__inner { grid-template-columns: 1fr; gap: 2rem; }
-  .ct-hero__form-wrap { max-width: 520px; }
-  .ct-road { grid-template-columns: repeat(2, 1fr); }
-  .ct-road__arrow { display: none; }
-  .ct-road__item { border-right: none; border-bottom: 1px solid #e2e8f0; }
-  .ct-road__item--last { border-bottom: none; }
-  .ct-benefit__inner { grid-template-columns: 1fr; gap: 2rem; }
-  .ct-bottom-cta__inner { grid-template-columns: 1fr; }
-}
-@media (max-width: 768px) {
-  .ct-hero { padding: 3.5rem 0 3rem; }
-  .ct-stats__grid { grid-template-columns: repeat(2, 1fr); }
-  .ct-stat { border-right: none; border-bottom: 1px solid #e2e8f0; }
-  .ct-stat:nth-child(odd) { border-right: 1px solid #e2e8f0; }
-  .ct-compare { grid-template-columns: 1fr; }
-  .ct-mid-cta__inner { flex-direction: column; align-items: flex-start; }
-  .ct-mid-cta__actions { flex-direction: column; width: 100%; }
-  .ct-btn { width: 100%; justify-content: center; }
-  .ct-sticky-bar { display: flex; }
-  .ct-page > main, .ct-page { padding-bottom: 72px; }
-}
-@media (max-width: 640px) {
-  .ct-container { padding: 0 1rem; }
-  .ct-prog-grid { grid-template-columns: 1fr; }
-  .ct-related__grid { grid-template-columns: 1fr; }
-  .ct-hero__badges { display: none; }
-  .ct-section { padding: 3rem 0; }
-}
+  @media (max-width: 860px) {
+    .ct2-lc .tm-doi > img { position: static; aspect-ratio: 3 / 2; }
+    .ct2-tv__trong { grid-template-columns: 1fr; gap: 1.75rem; }
+  }
+  @media (max-width: 640px) {
+    .ct2-nhay { margin-top: 1.5rem; }
+    .ct2-nhay a { padding-top: 0.7rem; padding-bottom: 0.7rem; }
+    .ct2-nhay strong { font-size: 1.05rem; }
+    .ct2-doi-tac { flex-direction: column; align-items: center; gap: 0.35rem; }
+    .ct2-doi-tac strong + strong { padding-left: 0; border-left: 0; }
+    .ct2-tv__the { padding: 1.5rem 1.15rem; }
+    .ct2-tv :global(.form-progress__label) { font-size: 0.95rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ct2-nhay svg, .ct2-nhay strong { transition: none; }
+  }
 </style>
 
 <script>
-  // Smooth scroll for quick-jump buttons
-  document.querySelectorAll('.ct-qbtn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const href = (btn as HTMLAnchorElement).getAttribute('href');
-      if (href && href.startsWith('#')) {
-        e.preventDefault();
-        const target = document.querySelector(href);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }
+  // Bấm một cấp ở màn đầu: cuộn mượt xuống khối cấp học đó (máy bật "giảm chuyển động" thì nhảy thẳng).
+  document.querySelectorAll<HTMLAnchorElement>('.ct2-nhay a').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const dich = document.getElementById(a.hash.slice(1));
+      if (!dich) return;
+      e.preventDefault();
+      const muot = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      dich.scrollIntoView({ behavior: muot ? 'smooth' : 'auto', block: 'start' });
+      history.replaceState(null, '', a.hash);
     });
   });
 </script>

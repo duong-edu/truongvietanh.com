@@ -1,0 +1,294 @@
+---
+/**
+ * Ba thư tay phụ huynh gửi thầy cô (tháng 5/2026) trên trang /danh-gia-cua-phu-huynh.
+ * Thẻ chỉ giữ đoạn nổi bật (cắt còn 5 dòng); nút "Đọc thư" mở hộp đọc riêng (dialog, đóng bằng Esc, nút ×
+ * hoặc bấm ra ngoài) có các đoạn trích theo đúng thứ tự trong thư.
+ * Chữ chép từ ảnh thư gốc (public/thu-cam-on-*.jpg, bấm ảnh để mở), soát lại ngày 20/12/2026. Lược bỏ, đánh
+ * dấu […]: tên cơ sở in trong thư (Cơ sở Nguyễn Trọng Tuyển, Việt Anh Phú Nhuận; cong-khai.ts ghi cơ sở này
+ * đã đóng); bỏ hẳn đoạn chúc cuối thư 1 vì một chữ bị lóa trong ảnh, không đọc được.
+ * Tên người gửi hai thư lớp 12C1 ghi đúng như chữ ký in trong thư: "Lê Ngọc Quỳnh Dao".
+ * Ảnh nhỏ trong anh/ do sharp cắt từ ảnh gốc 1920×2560 (gốc 0,6–1 MB, bản 480 px còn 30–50 KB).
+ */
+import triAn480 from './anh/thu-12c1-tri-an-480.webp';
+import triAn800 from './anh/thu-12c1-tri-an-800.webp';
+import maiTruong480 from './anh/thu-12c1-mai-truong-480.webp';
+import maiTruong800 from './anh/thu-12c1-mai-truong-800.webp';
+import camOn480 from './anh/thu-11a1-cam-on-480.webp';
+import camOn800 from './anh/thu-11a1-cam-on-800.webp';
+
+type Thu = {
+  nho: ImageMetadata; lon: ImageMetadata; goc: string; alt: string;
+  ngay: string; lop: string; tieuDe: string[];
+  chao: string; kinhGui: string[];
+  noiBat: string; than: string[]; ketThu: string;
+  nguoiGui: string; vai: string;
+};
+
+const THU: Thu[] = [
+  {
+    nho: triAn480, lon: triAn800, goc: '/thu-cam-on-12c1-ntt-1.jpg',
+    alt: 'Ảnh chụp bức thư "Một chặng đường – Vạn lời tri ân" in trên giấy hoa, đóng khung trắng viền vàng, phụ huynh lớp 12C1 gửi cô chủ nhiệm',
+    ngay: 'Tháng 5/2026', lop: '12C1',
+    tieuDe: ['Một chặng đường', 'Vạn lời tri ân'],
+    chao: 'Kính gửi:',
+    kinhGui: ['Cô chủ nhiệm lớp 12C1 – Nguyễn Thị Kim Tiền & Nguyễn Thị Diệu', 'Quý Thầy/Cô dạy bộ môn Lớp 12C1'],
+    noiBat: 'Với riêng cô chủ nhiệm Nguyễn Thị Kim Tiền, tôi luôn cảm nhận được sự quan tâm rất cụ thể và tinh tế từ cô – từ việc theo dõi quá trình học tập, nhắc nhở kịp thời, đến những lời động viên đúng lúc khi con gặp áp lực hay chưa ổn định về tinh thần. Chính sự đồng hành ấy đã giúp con tôi trưởng thành hơn rất nhiều trong năm học quan trọng này.',
+    than: [
+      'Là phụ huynh của học sinh lớp 12C1 […], tôi viết những dòng này với tất cả sự trân trọng và lòng biết ơn sâu sắc dành cho quý thầy cô – những người đã đồng hành, dìu dắt và nâng đỡ các con trong suốt năm học đầy ý nghĩa vừa qua. Đặc biệt đối với năm cuối cấp, khi áp lực học tập và định hướng tương lai trở nên rõ ràng hơn bao giờ hết, chúng tôi càng thấm thía vai trò quan trọng của thầy cô trong việc không chỉ truyền đạt tri thức mà còn giúp các con vững vàng về tâm lý, thái độ và cách sống.',
+      'Trước hết, gia đình chúng tôi xin gửi đến cô chủ nhiệm lớp 12C1 – Nguyễn Thị Kim Tiền & Nguyễn Thị Diệu lời cảm ơn chân thành nhất. Các cô không chỉ là người quản lý lớp mà còn là người luôn sát sao, quan tâm đến từng học sinh bằng sự kiên nhẫn, trách nhiệm và tấm lòng yêu thương thật sự. Với riêng cô chủ nhiệm Nguyễn Thị Kim Tiền, tôi luôn cảm nhận được sự quan tâm rất cụ thể và tinh tế từ cô – từ việc theo dõi quá trình học tập, nhắc nhở kịp thời, đến những lời động viên đúng lúc khi con gặp áp lực hay chưa ổn định về tinh thần. Chính sự đồng hành ấy đã giúp con tôi trưởng thành hơn rất nhiều trong năm học quan trọng này.',
+      'Bên cạnh đó, chúng tôi cũng xin gửi lời tri ân sâu sắc đến Quý Thầy Cô bộ môn dạy lớp 12C1. Mỗi thầy cô đều đã dành rất nhiều tâm huyết trong từng tiết dạy, không chỉ giúp các con nắm vững kiến thức mà còn khơi gợi sự hứng thú và ý thức tự học. Nhờ sự tận tình ấy, các con đã có sự tiến bộ rõ rệt, tự tin hơn trong học tập và trong các kỳ kiểm tra quan trọng.',
+      'Chúng tôi hiểu rằng phía sau sự tiến bộ của mỗi học sinh là biết bao công sức thầm lặng của thầy cô: từ việc soạn bài, chấm bài, theo dõi sự thay đổi nhỏ nhất của học sinh cho đến những lời động viên nhẹ nhàng nhưng đầy ý nghĩa. Những điều tưởng chừng nhỏ bé ấy lại có giá trị rất lớn đối với sự trưởng thành của các con.',
+      'Thời gian học dưới mái trường Việt Anh sẽ trở thành một phần ký ức đẹp của các con và với gia đình chúng tôi, đó cũng là một hành trình đầy yên tâm và biết ơn khi con được học tập trong sự quan tâm của những người thầy, người cô tận tâm.',
+    ],
+    ketThu: 'Xin chân thành tri ân và cảm ơn.',
+    nguoiGui: 'Lê Ngọc Quỳnh Dao', vai: 'Phụ huynh học sinh lớp 12C1',
+  },
+  {
+    nho: maiTruong480, lon: maiTruong800, goc: '/thu-cam-on-12c1-ntt-2.jpg',
+    alt: 'Ảnh chụp bức thư "Dưới mái trường này" in trên giấy có hoa hồng, đóng khung gỗ viền vàng, phụ huynh lớp 12C1 gửi Ban Giám hiệu',
+    ngay: 'Tháng 5/2026', lop: '12C1',
+    tieuDe: ['Dưới mái trường này', 'Con lớn lên trong những yêu thương thầm lặng'],
+    chao: 'Kính gửi:',
+    kinhGui: ['Ban Giám hiệu Trường TH – THCS – THPT Việt Anh […]', 'Cô Hiệu phó Nguyễn Thu Thảo', 'Cô chủ nhiệm lớp 12C1 – Nguyễn Thị Kim Tiền & Nguyễn Thị Diệu', 'Thầy Giám thị'],
+    noiBat: 'Đặc biệt, chúng tôi xin tri ân sâu sắc đến cô Hiệu phó Nguyễn Thu Thảo – người luôn lặng lẽ quan tâm, theo dõi và hỗ trợ học sinh bằng tất cả sự tận tâm và trách nhiệm. Những lời động viên kịp thời và sự sẻ chia chân thành của cô đã trở thành điểm tựa tinh thần quý giá đối với cả học sinh và phụ huynh trong suốt chặng đường vừa qua.',
+    than: [
+      'Khi những ngày cuối của năm học lớp 12 dần khép lại, trong lòng mỗi phụ huynh chúng tôi là một khoảng lặng đầy xúc động. Nhìn các con trưởng thành hơn từng ngày, chúng tôi không chỉ cảm nhận niềm vui mà còn là lòng biết ơn sâu sắc gửi đến những người đã âm thầm đồng hành trong suốt hành trình ấy.',
+      'Trước hết, gia đình chúng tôi xin gửi lời cảm ơn chân thành đến Ban Giám hiệu Trường Việt Anh […]. Xin cảm ơn nhà trường đã luôn xây dựng một môi trường học tập nghiêm túc nhưng giàu yêu thương, nơi các con không chỉ tiếp thu tri thức mà còn được nuôi dưỡng nhân cách và ước mơ.',
+      'Đặc biệt, chúng tôi xin tri ân sâu sắc đến cô Hiệu phó Nguyễn Thu Thảo – người luôn lặng lẽ quan tâm, theo dõi và hỗ trợ học sinh bằng tất cả sự tận tâm và trách nhiệm. Những lời động viên kịp thời và sự sẻ chia chân thành của cô đã trở thành điểm tựa tinh thần quý giá đối với cả học sinh và phụ huynh trong suốt chặng đường vừa qua.',
+      'Xin gửi lời biết ơn chân thành đến cô chủ nhiệm lớp 12C1 – Cô Nguyễn Thị Kim Tiền, Cô Nguyễn Thị Diệu người đã dành trọn tâm huyết, sự kiên nhẫn và tình yêu thương để đồng hành cùng các con trong năm học cuối cấp nhiều áp lực. Nhờ sự dẫn dắt của các cô, các con không chỉ tiến bộ trong học tập mà còn trưởng thành hơn, sống trách nhiệm hơn và vững vàng hơn trước tương lai.',
+      'Chúng tôi cũng xin trân trọng cảm ơn thầy Giám thị – người luôn âm thầm giữ gìn nề nếp, kỷ luật và sự an toàn cho học sinh mỗi ngày. Sự nghiêm túc nhưng bao dung của quý thầy đã góp phần tạo nên một môi trường học đường nền nếp, để các con yên tâm học tập và rèn luyện.',
+      'Nhìn con mình lớn lên trong sự yêu thương và dìu dắt của thầy cô, chúng tôi càng thấm thía rằng phía sau sự trưởng thành ấy là biết bao công sức, sự tận tụy và những hy sinh thầm lặng khó có thể diễn tả hết bằng lời.',
+      'Xin kính chúc cô Hiệu phó Nguyễn Thu Thảo, cô chủ nhiệm Nguyễn Thị Kim Tiền, cô Nguyễn Thị Diệu, thầy Giám thị cùng toàn thể thầy cô Trường THPT Việt Anh luôn mạnh khỏe, hạnh phúc và mãi giữ vững ngọn lửa yêu nghề để tiếp tục dìu dắt nhiều thế hệ học sinh.',
+    ],
+    ketThu: 'Gia đình chúng tôi xin gửi trọn lòng biết ơn và sự tri ân sâu sắc nhất.',
+    nguoiGui: 'Lê Ngọc Quỳnh Dao', vai: 'Phụ huynh học sinh lớp 12C1',
+  },
+  {
+    nho: camOn480, lon: camOn800, goc: '/thu-cam-on-11a1-phu-nhuan.jpg',
+    alt: 'Ảnh chụp thư cảm ơn đánh máy trên giấy trắng, có chữ ký, phụ huynh em Nguyễn Ngọc Minh Anh lớp 11A1 gửi cô Thảo',
+    ngay: '19/5/2026', lop: '11A1',
+    tieuDe: ['Thư cảm ơn'],
+    chao: 'Kính gởi:',
+    kinhGui: ['Ban Giám Hiệu Trường Việt Anh […]', 'Cô Thảo – Phó Hiệu Trưởng, đồng thời là Giáo Viên Ngữ Văn', 'Cô giáo Chủ nhiệm lớp 11A1'],
+    noiBat: 'Dù bận rộn với công tác quản lý trên cương vị Phó Hiệu trưởng, Cô Thảo vẫn dành trọn tâm huyết của một người giáo viên Ngữ văn để kèm cặp, ôn tập và bổ sung kịp thời những phần kiến thức còn thiếu cho con. Nhờ phương pháp giảng dạy khoa học, sự kiên nhẫn và tấm lòng yêu thương học trò của cô, con tôi đã có sự tiến bộ vượt bậc và đạt được kết quả rất tốt trong kỳ thi vừa qua.',
+    than: [
+      'Tôi tên là Nguyễn Thị Ngọc Hân, là phụ huynh của em Nguyễn Ngọc Minh Anh, hiện đang theo học lớp 11A1 tại Trường Việt Anh […].',
+      'Lời đầu tiên, tôi xin phép được thay mặt gia đình gửi đến Ban Giám hiệu nhà trường, Cô giáo Chủ nhiệm cùng quý thầy cô lời chào trân trọng, lời chúc sức khỏe và hạnh phúc.',
+      'Tôi viết thư này với mong muốn được bày tỏ lòng biết ơn sâu sắc từ gia đình đối với sự đồng hành của Ban Giám Hiệu nhà trường, Cô chủ nhiệm và đặc biệt là của Cô Thảo.',
+      'Trước hết, gia đình xin chân thành cảm ơn Ban Giám hiệu nhà trường đã định hướng và xây dựng một môi trường giáo dục chất lượng, văn minh. Bên cạnh đó, tôi vô cùng trân trọng sự sát sao, tận tâm của Cô giáo Chủ nhiệm. Cô đã luôn là cầu nối vững chắc giữa gia đình và nhà trường, luôn quan tâm, động viên và chăm sóc sát sao cho con trong suốt quá trình học tập tại lớp.',
+      'Đặc biệt, gia đình chúng tôi xin gửi lời tri ân sâu sắc nhất tới Cô Thảo. Trong thời gian qua, khi nhận thấy con còn một số lỗ hổng kiến thức trước kỳ thi, gia đình đã rất lo lắng.',
+      'Dù bận rộn với công tác quản lý trên cương vị Phó Hiệu trưởng, Cô Thảo vẫn dành trọn tâm huyết của một người giáo viên Ngữ văn để kèm cặp, ôn tập và bổ sung kịp thời những phần kiến thức còn thiếu cho con. Nhờ phương pháp giảng dạy khoa học, sự kiên nhẫn và tấm lòng yêu thương học trò của cô, con tôi đã có sự tiến bộ vượt bậc và đạt được kết quả rất tốt trong kỳ thi vừa qua. Kết quả này là niềm vui lớn của gia đình, đồng thời là minh chứng rõ nét cho tấm lòng “tất cả vì học sinh thân yêu” của cô.',
+      'Một lần nữa, gia đình xin chân thành cảm ơn Ban Giám hiệu nhà trường, cô giáo Chủ nhiệm. Kính chúc Quý nhà trường ngày càng phát triển vững mạnh, chúc các thầy cô luôn dồi dào sức khỏe, hạnh phúc và gặt hái được nhiều thành công hơn nữa trong sự nghiệp trồng người.',
+    ],
+    ketThu: 'Trân trọng cảm ơn!',
+    nguoiGui: 'Nguyễn Thị Ngọc Hân', vai: 'Phụ huynh em Nguyễn Ngọc Minh Anh, lớp 11A1',
+  },
+];
+---
+<section class="tm-dai tm-dai--navy dg-thu" id="thu-tay" aria-labelledby="dg-thu-h">
+  <div class="tm-dau-phan">
+    <h2 id="dg-thu-h">Thư tay phụ&nbsp;huynh gửi thầy&nbsp;cô</h2>
+    <p>Cuối năm học 2025–2026, phụ huynh hai lớp 11A1 và 12C1 viết thư cảm ơn gửi Ban Giám hiệu và <a href="/doi-ngu/">thầy cô giáo của con</a>.</p>
+  </div>
+
+  <ul class="dg-thu__ds" role="list">
+    {THU.map((t, i) => (
+      <li class="dg-thu__muc" data-hien>
+        <a class="dg-thu__anh" href={t.goc} target="_blank" rel="noopener" aria-label={`Mở ảnh thư gốc: ${t.tieuDe.join(', ')}`}>
+          <img src={t.nho.src} srcset={`${t.nho.src} 480w, ${t.lon.src} 800w`} sizes="(min-width: 1240px) 380px, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 80vw" alt={t.alt} width={t.nho.width} height={t.nho.height} loading="lazy" decoding="async" />
+          <span class="dg-thu__goc" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
+            Thư gốc
+          </span>
+        </a>
+        <p class="dg-thu__ngay">{t.ngay} · Lớp {t.lop}</p>
+        <h3>{t.tieuDe.map((d, k) => <>{k > 0 && <span class="dg-thu__ngat">, </span>}<span class="dg-thu__dong">{d}</span></>)}</h3>
+        <blockquote class="dg-thu__trich"><p>“{t.noiBat}”</p></blockquote>
+        <p class="dg-thu__ai"><strong>{t.nguoiGui}</strong><span>{t.vai}</span></p>
+        <button type="button" class="dg-thu__mo" data-mo={`dg-thu-${i + 1}`} aria-haspopup="dialog">
+          Đọc thư
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </button>
+      </li>
+    ))}
+  </ul>
+
+  <p class="dg-thu__chu">Trích từ thư phụ huynh gửi nhà trường; tên giáo viên và lớp học nêu theo ý muốn của phụ huynh. Kết quả học tập năm học 2025–2026 của học sinh có ở trang <a href="/thanh-tich-hoc-tap/">thành tích học tập</a>.</p>
+
+  {THU.map((t, i) => (
+    <dialog class="dg-hop" id={`dg-thu-${i + 1}`} aria-labelledby={`dg-thu-${i + 1}-ten`}>
+      <div class="dg-hop__trong">
+        <div class="dg-hop__dau">
+          <div>
+            <p class="dg-hop__ngay">{t.ngay} · Lớp {t.lop}</p>
+            <p class="dg-hop__ten" id={`dg-thu-${i + 1}-ten`}>{t.tieuDe.map((d, k) => k === 0 ? <strong class="dg-hop__dong-ten">{d}</strong> : <><span class="dg-thu__ngat">, </span><span class="dg-hop__dong-ten">{d}</span></>)}</p>
+          </div>
+          <button type="button" class="dg-hop__dong" data-dong aria-label="Đóng thư">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+          </button>
+        </div>
+        <div class="dg-hop__than">
+          <p class="dg-hop__gui">{t.chao}</p>
+          <ul role="list">{t.kinhGui.map((k) => <li>{k}</li>)}</ul>
+          {t.than.map((p) => <p>{p}</p>)}
+          <p class="dg-hop__ket">{t.ketThu}</p>
+          <p class="dg-hop__ai"><strong>{t.nguoiGui}</strong><span>{t.vai}</span></p>
+          <a class="dg-hop__goc" href={t.goc} target="_blank" rel="noopener">Xem ảnh thư gốc</a>
+        </div>
+      </div>
+    </dialog>
+  ))}
+</section>
+
+<script>
+  // Mở hộp đọc thư; Esc là cách đóng sẵn có của dialog, thêm nút × và bấm ra nền tối để đóng.
+  const goc = document.querySelector<HTMLElement>('.dg-thu');
+  if (goc) {
+    let nutMo: HTMLElement | null = null;
+    goc.querySelectorAll<HTMLButtonElement>('[data-mo]').forEach((nut) => {
+      nut.addEventListener('click', () => {
+        const hop = document.getElementById(nut.dataset.mo || '') as HTMLDialogElement | null;
+        if (!hop || typeof hop.showModal !== 'function') return;
+        nutMo = nut;
+        hop.showModal();
+        hop.querySelector('.dg-hop__than')?.scrollTo(0, 0);
+      });
+    });
+    goc.querySelectorAll<HTMLDialogElement>('dialog.dg-hop').forEach((hop) => {
+      hop.addEventListener('click', (e) => {
+        const t = e.target as Element;
+        if (t === hop || t.closest('[data-dong]')) hop.close();
+      });
+      hop.addEventListener('close', () => {
+        nutMo?.focus({ preventScroll: true });
+        nutMo = null;
+      });
+    });
+  }
+</script>
+
+<style>
+  .dg-thu__ds { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); align-items: stretch; }
+  .dg-thu__muc { min-width: 0; display: flex; flex-direction: column; }
+
+  .dg-thu__anh { position: relative; display: block; border-radius: 14px; overflow: hidden; background: var(--tm-navy-dam); }
+  .dg-thu__anh img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 10%; transition: transform 0.7s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .dg-thu__anh:hover img { transform: scale(1.03); }
+  .dg-thu__anh:focus-visible { outline: 3px solid var(--tm-vang); outline-offset: 3px; }
+  .dg-thu__goc {
+    position: absolute; left: 0.75rem; bottom: 0.75rem;
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.4rem 0.7rem; border-radius: 8px;
+    background: rgba(17, 18, 40, 0.82); color: #ffffff;
+    font-size: 0.875rem; font-weight: 600; line-height: 1.2;
+  }
+  .dg-thu__goc svg { width: 15px; height: 15px; }
+
+  .dg-thu__ngay { margin: 1.1rem 0 0.35rem; font-size: 0.875rem; font-weight: 600; color: #aeb2d6; }
+  .dg-thu__muc h3 { color: #ffffff; font-size: 1.2rem; line-height: 1.32; }
+  .dg-thu__dong { display: block; font-size: inherit; line-height: inherit; }
+  .tm-dau-phan a, .dg-thu__chu a { font-size: inherit; }
+  .dg-thu__dong ~ .dg-thu__dong { font-weight: 500; color: #d9dbef; }
+  .dg-thu__ngat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Thẻ chỉ giữ 5 dòng của đoạn nổi bật; cả thư đọc trong hộp riêng */
+  .dg-thu__trich { margin: 0.85rem 0 0; padding-left: 1rem; border-left: 2px solid rgba(255, 255, 255, 0.24); }
+  .dg-thu__trich p {
+    margin: 0; color: #eceef9; line-height: 1.7;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden;
+  }
+  .dg-thu__ai { margin: 1rem 0 0; font-size: 0.95rem; line-height: 1.45; color: #c9cce4; }
+  .dg-thu__ai strong { display: block; color: #ffffff; font-weight: 600; }
+  .dg-thu__ai span { font-size: inherit; line-height: inherit; }
+
+  /* Nút đọc thư luôn nằm đáy thẻ để ba thẻ thẳng hàng */
+  .dg-thu__mo {
+    margin-top: auto; align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    min-height: 44px; padding: 0.9rem 0 0.2rem;
+    border: 0; background: none; cursor: pointer;
+    color: var(--tm-vang); font: inherit; font-size: 1rem; font-weight: 600;
+  }
+  .dg-thu__mo svg { width: 18px; height: 18px; transition: transform 0.25s ease; }
+  .dg-thu__mo:hover svg { transform: translateX(4px); }
+  .dg-thu__mo:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .dg-thu__mo:focus-visible { outline: 3px solid var(--tm-vang); outline-offset: 3px; border-radius: 4px; }
+
+  .dg-thu__chu { max-width: 62ch; margin: clamp(2rem, 4vw, 3rem) auto 0; text-align: center; font-size: 0.95rem; color: #aeb2d6; }
+
+  /* ---------- Hộp đọc thư ---------- */
+  .dg-hop {
+    width: min(680px, calc(100% - 1rem)); max-width: none;
+    max-height: calc(100vh - 1rem); max-height: calc(100dvh - 1rem);
+    margin: auto; padding: 0; border: 0; border-radius: 16px;
+    background: #ffffff; color: var(--tm-navy);
+    overflow: hidden; box-shadow: 0 24px 70px rgba(8, 9, 28, 0.45);
+  }
+  .dg-hop[open] { display: flex; flex-direction: column; animation: dg-hop-mo 0.3s cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+  .dg-hop::backdrop { background: rgba(17, 18, 40, 0.74); }
+  .dg-hop[open]::backdrop { animation: dg-hop-nen 0.3s ease both; }
+  @keyframes dg-hop-mo { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes dg-hop-nen { from { opacity: 0; } }
+  .dg-hop__trong { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  .dg-hop__dau {
+    flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+    padding: 1.1rem 0.75rem 1rem 1.35rem; border-bottom: 1px solid var(--tm-vien);
+  }
+  .dg-hop .dg-hop__ngay { margin: 0 0 0.2rem; font-size: 0.875rem; font-weight: 600; color: var(--tm-nhat); }
+  .dg-hop .dg-hop__ten { margin: 0; font-size: 1.2rem; font-weight: 600; line-height: 1.32; color: var(--tm-navy); }
+  .dg-hop__dong-ten { display: block; font-size: inherit; line-height: inherit; }
+  .dg-hop__dong-ten ~ .dg-hop__dong-ten { font-weight: 500; color: var(--tm-phu); }
+  .dg-hop__dong {
+    flex: none; width: 44px; height: 44px; display: grid; place-items: center;
+    border: 0; border-radius: 50%; background: var(--tm-xam); color: var(--tm-navy); cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  .dg-hop__dong svg { width: 20px; height: 20px; }
+  .dg-hop__dong:hover { background: #e4e6f2; }
+  .dg-hop__dong:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  .dg-hop__than { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1.35rem 1.6rem; }
+  .dg-hop__than p { margin: 0.9rem 0 0; font-size: 1.0625rem; line-height: 1.75; color: #2f3160; }
+  .dg-hop__than .dg-hop__gui { margin-top: 0; font-size: 1rem; font-weight: 600; color: var(--tm-navy); }
+  .dg-hop__than ul { list-style: none; margin: 0.3rem 0 0; padding: 0; }
+  .dg-hop__than li { position: relative; padding-left: 0.95rem; margin-top: 0.2rem; font-size: 1rem; line-height: 1.55; color: #2f3160; }
+  .dg-hop__than li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 6px; height: 1px; background: currentColor; }
+  .dg-hop__than .dg-hop__ket { font-style: italic; color: var(--tm-navy); }
+  .dg-hop__than .dg-hop__ai { margin-top: 1.1rem; font-size: 0.95rem; line-height: 1.5; color: var(--tm-phu); }
+  .dg-hop__ai strong { display: block; color: var(--tm-navy); font-weight: 600; }
+  .dg-hop__ai span { font-size: inherit; line-height: inherit; }
+  .dg-hop__goc {
+    display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.75rem;
+    font-size: 1rem; font-weight: 600; color: var(--tm-xanh);
+    text-decoration: underline; text-underline-offset: 4px;
+  }
+
+  @media (min-width: 640px) {
+    .dg-hop { width: min(680px, calc(100% - 3rem)); max-height: min(88vh, 900px); max-height: min(88dvh, 900px); }
+    .dg-hop__dau { padding: 1.4rem 1rem 1.2rem 2rem; }
+    .dg-hop__than { padding: 1.3rem 2rem 2rem; }
+    .dg-hop .dg-hop__ten { font-size: 1.35rem; }
+  }
+
+  /* Điện thoại, máy tính bảng: một hàng lướt ngang, thấy mép thư kế bên */
+  @media (max-width: 1023px) {
+    .dg-thu__ds {
+      grid-auto-flow: column; grid-auto-columns: min(80%, 22rem);
+      gap: 1rem;
+      overflow-x: auto; overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory; scroll-padding-inline: var(--tm-le);
+      margin-inline: calc(-1 * var(--tm-le)); padding: 0 var(--tm-le) 0.75rem;
+      scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+    }
+    .dg-thu__muc { scroll-snap-align: start; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .dg-thu__ds { grid-auto-columns: min(46%, 24rem); }
+  }
+  @media (min-width: 1024px) {
+    .dg-thu__ds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dg-thu__anh:hover img, .dg-thu__mo:hover svg { transform: none; }
+    .dg-hop[open], .dg-hop[open]::backdrop { animation: none; }
+  }
+</style>

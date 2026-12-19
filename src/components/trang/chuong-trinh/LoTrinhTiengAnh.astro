@@ -1,0 +1,86 @@
+---
+/**
+ * Lộ trình tiếng Anh nối bốn cấp (dải navy). Một vạch kẻ chạy qua bốn chặng cho thấy lộ trình liền mạch;
+ * chặng cuối (THPT, đích IELTS) vạch vàng, chữ vàng. Cam kết IELTS luôn kèm điều kiện ngay bên dưới.
+ */
+import { schoolFacts } from '../../../data/school-facts';
+import { DIEU_KIEN_IELTS } from './du-lieu';
+
+const chang = [
+  { cap: 'Mầm non', ten: 'Immersion', mo: 'Học tiếng Anh qua chơi, cùng giáo viên bản ngữ.' },
+  { cap: 'Tiểu học', ten: 'Oxford', mo: 'Học liệu Oxford, đọc và viết học thuật từ lớp 1.' },
+  { cap: 'THCS', ten: 'Academic English', mo: 'Tiếng Anh học thuật, mục tiêu B1–\u2060B2 khi hết lớp 9.' },
+  { cap: 'THPT', ten: `IELTS ${schoolFacts.ielts}`, mo: 'Luyện IELTS chuyên sâu. Cam kết đầu ra ghi trong hợp đồng: chưa đạt thì trường kèm miễn phí đến khi đạt.' },
+];
+---
+<section class="tm-dai tm-dai--navy ct2-ta-dai" aria-labelledby="ct2-ta-tieu-de">
+  <div class="tm-dau-phan">
+    <h2 id="ct2-ta-tieu-de">Lộ trình tiếng Anh liền&nbsp;mạch qua bốn cấp</h2>
+    <p>Mỗi cấp nối tiếp cấp trước, không học lại từ đầu, không bị hổng giữa chừng.</p>
+  </div>
+  <ol class="ct2-ta">
+    {chang.map((c, i) => (
+      <li class:list={{ 'ct2-ta--dich': i === chang.length - 1 }} data-hien>
+        <span class="ct2-ta__cap">{c.cap}</span>
+        <strong>{c.ten}</strong>
+        <p>{c.mo}</p>
+      </li>
+    ))}
+  </ol>
+  <p class="ct2-ta__dk" data-hien>Điều kiện của cam kết: {DIEU_KIEN_IELTS}.</p>
+</section>
+
+<style>
+  .ct2-ta {
+    list-style: none;
+    margin: clamp(0.5rem, 2vw, 1.25rem) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ct2-ta > li {
+    padding: 1.6rem clamp(1rem, 2.6vw, 2.25rem) 0 0;
+    border-top: 2px solid rgba(255, 255, 255, 0.24);
+  }
+  .ct2-ta > li.ct2-ta--dich { border-top-color: var(--tm-vang); padding-right: 0; }
+  .ct2-ta__cap {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #c9cce4;
+  }
+  .ct2-ta strong {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: clamp(1.45rem, 2.3vw, 2rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+  .ct2-ta--dich strong { color: var(--tm-vang); font-size: clamp(1.7rem, 2.9vw, 2.5rem); }
+  .ct2-ta p { margin: 0.7rem 0 0; color: #d4d6ec; }
+  .ct2-ta__dk {
+    max-width: 760px;
+    margin: clamp(2rem, 4vw, 2.75rem) auto 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    text-align: center;
+    font-size: 1rem;
+    color: #d4d6ec;
+  }
+
+  /* Máy tính bảng, điện thoại: bốn chặng xếp dọc, vạch kẻ chạy dọc bên trái */
+  @media (max-width: 900px) {
+    .ct2-ta { grid-template-columns: 1fr; }
+    .ct2-ta > li,
+    .ct2-ta > li.ct2-ta--dich {
+      padding: 0 0 1.75rem 1.25rem;
+      border-top: 0;
+      border-left: 2px solid rgba(255, 255, 255, 0.24);
+    }
+    .ct2-ta > li.ct2-ta--dich { border-left-color: var(--tm-vang); padding-bottom: 0.25rem; }
+    .ct2-ta strong { margin-top: 0.2rem; }
+    .ct2-ta__dk { text-align: left; }
+  }
+</style>
