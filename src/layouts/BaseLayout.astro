@@ -123,6 +123,9 @@ const khongMoi = /^\/(blog\/[^/]+\/?$|aeo-blog-shell|dat-lich-tham-quan|tuyen-si
     {preloadImageMobile && <link rel="preload" as="image" href={preloadImageMobile} media="(max-width: 768px)" fetchpriority="high" />}
     {preloadImage && <link rel="preload" as="image" href={preloadImage} media={preloadImageMedia || (preloadImageMobile ? '(min-width: 769px)' : undefined)} fetchpriority="high" />}
     <meta name="view-transition" content="same-origin" />
+    {/* Mở trang trong tích tắc (19/12/2026): khách rê chuột hoặc sắp chạm vào link nội bộ thì trình duyệt dựng sẵn trang đó.
+        Máy đo hành vi (va-track) và Google tag chờ tới khi khách mở thật mới đếm. */}
+    <script type="speculationrules" is:inline set:html={"{\"prerender\":[{\"where\":{\"and\":[{\"href_matches\":\"/*\"},{\"not\":{\"href_matches\":[\"/api/*\",\"/cam-on*\",\"/*.pdf\",\"/media/*\"]}},{\"not\":{\"selector_matches\":\"[rel~=nofollow], [target=_blank], [download]\"}}]},\"eagerness\":\"moderate\"}]}"} />
     <style is:inline>
       @font-face{font-family:'Inter Fallback';src:local('Arial'),local('Roboto'),local('Segoe UI');ascent-override:90.2%;descent-override:22.48%;line-gap-override:0%;size-adjust:107.4%}
       @font-face{font-family:'Montserrat Fallback';src:local('Arial'),local('Roboto'),local('Segoe UI');ascent-override:84.95%;descent-override:22.03%;line-gap-override:0%;size-adjust:113.95%}
@@ -253,7 +256,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     
       <script src="/js/phone-vn.js?v=5" defer></script>
-      <script src="/js/va-track.min.js?v=1" defer></script>
+      <script src="/js/va-track.min.js?v=2" defer></script>
     {!khongMoi && <LoiMoiThamQuan coForm={Astro.url.pathname === '/'} />}
   </body>
 </html>

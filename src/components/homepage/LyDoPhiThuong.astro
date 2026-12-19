@@ -28,7 +28,7 @@ const muc = [
 ];
 ---
 <section class="ldpt" aria-labelledby="ldpt-h2">
-  <h2 class="ldpt__h2" id="ldpt-h2">Nơi những đứa trẻ bình thường trở nên phi thường, bất kể hoàn cảnh hay điểm số</h2>
+  <h2 class="ldpt__h2" id="ldpt-h2"><span class="ldpt__nhe">Nơi những đứa trẻ bình thường</span> <span class="ldpt__dam">trở nên phi thường,</span> <span class="ldpt__nhe">bất kể hoàn cảnh hay điểm số</span></h2>
   <div class="ldpt__hang" data-ldpt>
     {muc.map((m) => (
       <article class="ldpt__the" tabindex="0">
@@ -67,7 +67,11 @@ const muc = [
 
 <style>
   .ldpt { padding: 4.5rem 0 4rem; background: #fff; overflow: hidden; }
-  .ldpt__h2 { max-width: 980px; margin: 0 auto 2.5rem; padding: 0 1.25rem; text-align: center; font-weight: 800; font-size: clamp(1.6rem, 3.4vw, 2.6rem); line-height: 1.18; letter-spacing: -0.01em; color: #26275D; }
+  .ldpt__h2 { max-width: 1040px; margin: 0 auto 2.75rem; padding: 0 1.25rem; text-align: center; font-size: clamp(1.15rem, 2.1vw, 1.6rem); line-height: 1.25; letter-spacing: -0.01em; color: #26275D; text-wrap: balance; }
+  /* Nhấn bằng độ đậm và màu chữ, không gạch chân: phần nền nhạt và mảnh, "trở nên phi thường" đậm nhất */
+  .ldpt__h2 span { display: inline !important; margin: 0 !important; padding: 0 !important; font-size: inherit !important; line-height: inherit !important; text-transform: none !important; }
+  .ldpt__h2 .ldpt__nhe { display: block !important; font-weight: 500; color: #6b6d99; }
+  .ldpt__h2 .ldpt__dam { display: block !important; margin: 0.12em 0 0.18em !important; font-size: 2.5em !important; line-height: 1.02 !important; font-weight: 900; letter-spacing: -0.03em; color: #26275D; }
 
   .ldpt__hang { display: flex; gap: 14px; height: min(72vh, 580px); max-width: 1280px; margin: 0 auto; padding: 0 2.5rem; transform: skewX(-7deg); }
   .ldpt__the { position: relative; flex: 1; overflow: hidden; border-radius: 18px; background: #26275D; cursor: pointer; transition: flex 0.7s cubic-bezier(0.7, 0, 0.2, 1); outline: none; }

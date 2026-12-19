@@ -498,6 +498,11 @@
     }
   }
 
-  if (d.readyState === 'complete') boot();
-  else w.addEventListener('load', boot, { once: true });
+  // Trang được trình duyệt dựng sẵn (prerender, 19/12/2026) mà khách chưa mở: chưa đếm gì, chờ khách mở thật.
+  function ready() {
+    if (d.readyState === 'complete') boot();
+    else w.addEventListener('load', boot, { once: true });
+  }
+  if (d.prerendering) d.addEventListener('prerenderingchange', ready, { once: true });
+  else ready();
 })(window, document);
