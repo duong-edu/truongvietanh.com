@@ -13,17 +13,17 @@ const muc = [
   {
     so: '02', nhan: 'Đặc trưng', tieu: '“Tiến lên”, không phải “Giỏi nhất”',
     day: 'Khác với thói quen tập trung vào kiến thức, học sinh được kèm cặp để phát triển toàn diện 4 lĩnh vực: Kiến thức, Kỹ năng lãnh đạo, Phẩm chất, Sức khoẻ. Khẩu hiệu của học sinh Việt Anh không phải là “Giỏi nhất” mà là “Tiến lên”.',
-    anh: '/images/steame/lam-viec-nhom-800.webp', pos: '50% 50%',
+    anh: '/images/steame/lam-viec-nhom-800.webp', avif: '/images/steame/lam-viec-nhom-800.avif', pos: '50% 50%',
   },
   {
     so: '03', nhan: 'Thế mạnh', tieu: 'Tiến bộ 1% mỗi ngày',
     day: 'Lượng hoá rõ ràng sự tiến bộ của từng học sinh, để phụ huynh và chính các con nhìn thấy được, quản trị được, cải thiện được 1% mỗi ngày.',
-    anh: '/images/steame/ca-lop-khoe-san-pham-800.webp', pos: '50% 45%',
+    anh: '/images/steame/ca-lop-khoe-san-pham-800.webp', avif: '/images/steame/ca-lop-khoe-san-pham-800.avif', pos: '50% 45%',
   },
   {
     so: '04', nhan: 'Lý do bạn nên chọn', tieu: 'Nhà lãnh đạo tự thân',
     day: 'Ở Việt Anh, con không học để trở thành một nhân viên mẫn cán. Con học để trở nên những nhà lãnh đạo tự thân tò mò, có giá trị đạo đức rõ ràng, biết sử dụng AI làm đòn bẩy để nâng cao hiệu suất của bản thân trên mọi ngả đường mình tự chọn.',
-    anh: '/images/nguyen-tac/5-hung-bien-1100.webp', pos: '50% 35%',
+    anh: '/images/nguyen-tac/5-hung-bien-1100.webp', avif: '/images/nguyen-tac/5-hung-bien-1100.avif', pos: '50% 35%',
   },
 ];
 ---
@@ -32,7 +32,10 @@ const muc = [
   <div class="ldpt__hang" data-ldpt>
     {muc.map((m) => (
       <article class="ldpt__the" tabindex="0">
-        <img src={m.anh} alt="" width="1100" height="733" loading="lazy" decoding="async" style={`object-position:${m.pos}`} />
+        <picture>
+          {m.avif && <source type="image/avif" srcset={m.avif} />}
+          <img src={m.anh} alt="" width="1100" height="733" loading="lazy" decoding="async" style={`object-position:${m.pos}`} />
+        </picture>
         <div class="ldpt__chu">
           <span class="ldpt__so" aria-hidden="true">{m.so}</span>
           <span class="ldpt__nhan">{m.nhan}</span>

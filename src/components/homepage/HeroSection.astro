@@ -3,17 +3,19 @@ import { schoolFacts } from '../../data/school-facts';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-// Nhúng trực tiếp ảnh nền Hero bản mobile (~5,3 KB WebP) dạng data URI vào HTML trang chủ
+// Nhúng trực tiếp ảnh nền Hero bản mobile (~23 KB AVIF) dạng data URI vào HTML trang chủ
 // để ảnh LCP vẽ ngay cùng khung hình đầu tiên (0ms chờ mạng, không tranh băng thông Slow 4G).
+// Máy cũ không đọc được AVIF thì tải tệp .webp. Đổi ảnh: xuất lại cả .webp lẫn .avif.
 // Bản desktop (>=769px) vẫn tải file /hero-bg-home.webp độ phân giải đầy đủ.
 const mobileHeroDataUri =
-  'data:image/webp;base64,' +
-  readFileSync(path.resolve(process.cwd(), 'public/hero-bg-home-mobile.webp')).toString('base64');
+  'data:image/avif;base64,' +
+  readFileSync(path.resolve(process.cwd(), 'public/hero-bg-home-mobile.avif')).toString('base64');
 ---
 <section class="wp-hero wp-hero--split">
   <picture class="wp-hero__bg-wrap" aria-hidden="true">
-    <source media="(max-width: 768px)" srcset={mobileHeroDataUri} width="780" height="478" />
-    <img src="/hero-bg-home.webp" alt="Giáo viên và học sinh các cấp Trường Việt Anh TP.HCM" class="wp-hero__bg" width="1920" height="1080" fetchpriority="high" decoding="sync" />
+    <source media="(max-width: 768px)" type="image/avif" srcset={mobileHeroDataUri} width="780" height="478" />
+    <source media="(max-width: 768px)" srcset="/hero-bg-home-mobile.webp" width="780" height="478" />
+    <img src="/hero-bg-home.webp" alt="Giáo viên và học sinh các cấp Trường Việt Anh TP.HCM" class="wp-hero__bg" width="1920" height="650" fetchpriority="high" decoding="sync" />
   </picture>
   <div class="wp-container wp-hero__inner">
     <div class="wp-hero__left">
