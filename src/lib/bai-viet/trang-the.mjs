@@ -5,6 +5,7 @@
  * Trang có ít hơn THE_NGUONG_INDEX bài là trang mỏng: noindex, không vào sitemap.
  * JS thuần: không DOM, không fs.
  */
+import { boGachDai } from '../bo-gach-dai.mjs';
 import { escapeHtml } from './xu-ly-than-bai.mjs';
 import { veBreadcrumb, nutBreadcrumbList } from '../va-bc.mjs';
 import { ORIGIN, ngayVN, isoDay, theSchema } from './khuon-bai.mjs';
@@ -122,6 +123,11 @@ const thayHet = (s, tim, thay) => s.split(tim).join(thay);
 
 /** Điền trang thẻ vào khuôn; không có khuôn thì trả bản tối giản vẫn đủ thẻ SEO. */
 export function dienKhuonThe(shellHtml, trang) {
+  // Trang thẻ do worker dựng lúc khách mở, không qua bước dọn sau khi build.
+  return boGachDai(dienKhuonTho(shellHtml, trang));
+}
+
+function dienKhuonTho(shellHtml, trang) {
   if (!shellHtml || !shellHtml.includes(CHO_THE.main)) {
     return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(trang.title)}</title><meta name="description" content="${escapeHtml(trang.desc)}"><link rel="canonical" href="${trang.url}"><meta name="robots" content="${trang.robots}">${theSchema(trang.schemas)}</head><body class="ca-page">${trang.breadcrumbHtml}<main>${trang.mainHtml}</main></body></html>`;
   }

@@ -755,7 +755,7 @@ export function xuLyThanBai(html, ctx = {}) {
     const trong = boNhanDau(noiDung(dau)).trim();
     const chu = chuCuaHtml(trong);
     const n = demChu(chu);
-    if (n >= 12 && n <= 140 && !/<(?:cite|footer|img)\b/i.test(trong) && !/^["“]/.test(chu)) {
+    if (n >= 12 && n <= 140 && !/<(?:cite|footer|img)\b/i.test(trong) && !/^["“][\s\S]*["”][.!?]?$/.test(chu)) {
       moDau = { html: trong, nhan: laTieuDeHoi(title) ? 'Trả lời nhanh' : '', khoi: true };
       nodes = nodes.filter((x) => x !== dau);
     }
