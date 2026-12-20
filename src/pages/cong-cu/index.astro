@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeaderBase from '../../components/HeaderBase.astro';
+import FooterBase from '../../components/FooterBase.astro';
+import { CONG_CU, NHOM_CONG_CU } from '../../lib/cong-cu/ve.mjs';
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Trạm Tiện Ích: công cụ miễn phí cho con và ba mẹ',
+    url: 'https://truongvietanh.com/cong-cu/',
+    hasPart: CONG_CU.map((c) => ({ '@type': 'WebApplication', name: c.ten, url: `https://truongvietanh.com/cong-cu/${c.id}/` })),
+  },
+];
+---
+<BaseLayout
+  title="Trạm Tiện Ích: công cụ học tập miễn phí cho con và ba mẹ"
+  description="Công cụ miễn phí: tính điểm, chi phí năm học, năm vào lớp, giờ đi ngủ, hẹn giờ học, đếm ngược ngày thi, bảng cửu chương và cộng trừ cho bé."
+  canonical="https://truongvietanh.com/cong-cu/"
+  structuredData={structuredData}
+>
+  <div class="cf-layout page-wrapper">
+    <HeaderBase />
+    <main class="ccds">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Trang chủ</a> <span>/</span> <span>Trạm Tiện Ích</span></nav>
+      <h1 class="ccds__h1">Trạm Tiện Ích</h1>
+      <p class="ccds__phu">Tính nhanh, học vui, cho con và ba mẹ</p>
+      <p class="ccds__mo">Dùng miễn phí, không cần đăng ký hay để lại số điện thoại. Những gì bạn nhập chỉ nằm trên máy của bạn.</p>
+      <nav class="ccds__muc" aria-label="Nhóm công cụ">
+        {NHOM_CONG_CU.map((n) => <a href={`#nhom-${n.id}`}>{n.ten}</a>)}
+      </nav>
+      {NHOM_CONG_CU.map((n) => (
+        <section aria-labelledby={`nhom-${n.id}`}>
+          <h2 class="ccds__nhom" id={`nhom-${n.id}`}>{n.ten}</h2>
+          <ul class="ccds__luoi">
+            {CONG_CU.filter((c) => c.nhom === n.id).map((c) => (
+              <li>
+                <a class="ccds__the" href={`/cong-cu/${c.id}/`}>
+                  <h3 class="ccds__ten">{c.ten}</h3>
+                  <p class="ccds__chu">{c.moTa}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <p class="ccds__mo">Mỗi công cụ ghi rõ cách tính và nguồn ở ngay bên dưới ô kết quả. Kết quả để ba mẹ hình dung và chuẩn bị, còn con số chính thức vẫn theo thông báo của nhà trường và Sở Giáo dục và Đào tạo. Nếu muốn hỏi về chương trình học hoặc mức thu của Trường Việt Anh, ba mẹ xem <a href="/hoc-phi/">trang học phí</a> hoặc <a href="/dat-lich-tham-quan/">đặt lịch tham quan</a>.</p>
+    </main>
+    <FooterBase />
+  </div>
+</BaseLayout>
+<style>
+  .ccds{ max-width:960px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+  .ccds .breadcrumb{ font-size:.9rem; color:#64748b; margin-bottom:1rem; }
+  .ccds .breadcrumb a{ color:#64748b; }
+  .ccds__h1{ font-size:clamp(1.6rem,3.2vw,2.2rem); line-height:1.25; color:#26275D; margin:0 0 .75rem; }
+  .ccds__mo{ line-height:1.7; color:#334155; max-width:46rem; margin:0 0 1.75rem; }
+  .ccds__mo a{ color:#1d4ed8; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+  .ccds__phu{ font-size:1.1rem; font-weight:600; color:#475569; margin:-.35rem 0 .9rem; }
+  .ccds__muc{ display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 2rem; }
+  .ccds__muc a{ display:inline-flex; align-items:center; min-height:40px; padding:0 1rem; border:1px solid #e2e8f0; border-radius:999px; color:#26275D; font-weight:600; font-size:.9rem; text-decoration:none; background:#fff; }
+  .ccds__muc a:hover{ border-color:#26275D; }
+  .ccds__nhom{ scroll-margin-top:140px; font-size:1.25rem; color:#26275D; margin:0 0 .75rem; }
+  .ccds__luoi{ list-style:none; margin:0 0 2rem; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:.9rem; }
+  .ccds__the{ display:block; height:100%; box-sizing:border-box; padding:1.1rem 1.2rem; border:1px solid #e2e8f0; border-radius:14px; background:#fff; text-decoration:none; box-shadow:0 6px 18px rgba(38,39,93,.06); transition:border-color .15s, transform .15s; }
+  .ccds__the:hover{ border-color:#26275D; transform:translateY(-2px); }
+  .ccds__the:focus-visible{ outline:2px solid #26275D; outline-offset:2px; }
+  .ccds__ten{ font-size:1.05rem; line-height:1.35; color:#26275D; margin:0 0 .4rem; }
+  .ccds__chu{ font-size:.92rem; line-height:1.55; color:#475569; margin:0; }
+</style>

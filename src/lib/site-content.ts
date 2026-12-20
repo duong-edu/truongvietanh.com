@@ -1,3 +1,5 @@
+import { DANH_MUC } from './bai-viet/danh-muc.mjs';
+
 export type StatItem = {
   value: string;
   label: string;
@@ -124,6 +126,7 @@ export const mainNavLeft = [
       { label: 'Văn bản', href: '/van-ban' },
       { label: 'Công khai thông tin', href: '/cong-khai' },
       { label: 'Âm nhạc Việt Anh', href: '/am-nhac' },
+      { label: 'Trạm Tiện Ích', href: '/cong-cu/' },
     ]
   },
   // Trang thành tích thể thao / kỹ năng / ngoại khóa chưa tồn tại —
@@ -166,7 +169,15 @@ export const mainNavRight = [
       { label: 'Giải Mã Tiềm Năng', href: '/tuyen-sinh/giai-ma-tiem-nang' },
     ]
   },
-  { label: 'Blog', href: '/blog' },
+  {
+    label: 'Blog',
+    href: '/blog',
+    // Cùng danh sách chuyên mục mà trang blog đang dùng, không chép tay.
+    children: [
+      { label: 'Tất cả bài viết', href: '/blog' },
+      ...DANH_MUC.map((c) => ({ label: c.label, href: `/blog/danh-muc/${c.slug}/` })),
+    ]
+  },
   { label: 'Hình ảnh', href: '/hinh-anh' },
   { label: 'Liên hệ', href: '/lien-he' },
 ];

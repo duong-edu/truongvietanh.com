@@ -1,0 +1,18 @@
+/* Khối công cụ ở /cong-cu/ và trong bài viết. */
+.va-cc{border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:0 8px 24px rgba(38,39,93,.07);padding:1.25rem;margin:1.75rem 0;color:#0f172a;text-align:left}
+.va-cc__ten{display:block;font-size:1.1rem;font-weight:800;color:#26275D;line-height:1.35;margin:0 0 .9rem;text-decoration:none}
+.va-cc__luoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem}
+.va-cc__o{display:flex;flex-direction:column;gap:.3rem;font-size:.85rem;font-weight:600;color:#334155}
+.va-cc__o input,.va-cc__o select{font:inherit;font-size:1rem;font-weight:500;padding:.6rem .7rem;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#0f172a;min-height:44px;width:100%;box-sizing:border-box}
+.va-cc__o input:focus-visible,.va-cc__o select:focus-visible{outline:2px solid #26275D;outline-offset:1px}
+.va-cc__kq{margin-top:1rem;border-top:1px solid #e2e8f0;padding-top:.4rem}
+.va-cc__kq[hidden]{display:none}
+.va-cc__dong{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.55rem 0;border-bottom:1px solid #f1f5f9}
+.va-cc__dong strong{color:#26275D;font-size:1.05rem}
+.va-cc__nguon{margin:.8rem 0 0;font-size:.8rem;color:#64748b}
+.va-cc__dong-ho{grid-column:1/-1;text-align:center;font-size:2.6rem;font-weight:800;color:#26275D;font-variant-numeric:tabular-nums;padding:.5rem 0}
+.va-cc__trang-thai{grid-column:1/-1;text-align:center;margin:0;color:#334155;font-weight:600;min-height:1.5em}
+.va-cc__nut{grid-column:1/-1;display:flex;justify-content:center;gap:.6rem;flex-wrap:wrap}
+.va-cc__nut button{font:inherit;font-weight:700;min-height:44px;padding:.55rem 1.4rem;border-radius:999px;border:1px solid #26275D;background:#fff;color:#26275D;cursor:pointer}
+.va-cc__nut button[type=submit]{background:#26275D;color:#fff}
+.va-cc__nut button:focus-visible{outline:2px solid #d0021b;outline-offset:2px}

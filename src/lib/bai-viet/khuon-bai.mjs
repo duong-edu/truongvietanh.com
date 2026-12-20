@@ -9,6 +9,7 @@
  */
 import { escapeHtml, chuCuaHtml, polishBlogBody, xuLyThanBai, veCauHoiDap } from './xu-ly-than-bai.mjs';
 import { boGachDai } from '../bo-gach-dai.mjs';
+import { ganCongCu } from '../cong-cu/ve.mjs';
 import { veBreadcrumb, nutBreadcrumbList } from '../va-bc.mjs';
 import { maThe } from './danh-muc.mjs';
 
@@ -321,7 +322,7 @@ export function dungBaiViet(vao) {
   }
 
   const yDinh = (p.yDinh || []).map((l) => `<p class="bv-xem-them bv-xem-them--dau">${escapeHtml(l.lead)} <a href="${escapeHtml(l.href)}">${escapeHtml(l.label)}</a></p>`).join('');
-  const body = than.html.split('<!--bv-muc-luc-->').join(veMucLuc(than.toc, 'dien-thoai'));
+  const body = ganCongCu(than.html.split('<!--bv-muc-luc-->').join(veMucLuc(than.toc, 'dien-thoai')), slug);
 
   const mainHtml = [
     dauBai,

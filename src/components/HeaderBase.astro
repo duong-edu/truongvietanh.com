@@ -22,6 +22,7 @@ const logoUrl = "/logo-vietanh-gon.webp"; // logo đã cắt sát viền, 334x11
 const ANH_MENU: Record<string, { src: string; alt: string }> = {
   'Giới thiệu': { src: '/images/cap-hoc/thcs-480.webp', alt: 'Học sinh Trường Việt Anh trong giờ học nhóm' },
   'Chương trình': { src: '/images/cap-hoc/tieu-hoc-480.webp', alt: 'Học sinh tiểu học Trường Việt Anh' },
+  'Blog': { src: '/images/cap-hoc/thpt-480.webp', alt: 'Học sinh Trường Việt Anh đọc bài' },
   'Tuyển sinh': { src: '/images/cap-hoc/mam-non-480.webp', alt: 'Bé mầm non Trường Việt Anh' },
 };
 const anhMenu = (label: string) => ANH_MENU[label] || { src: '/images/cap-hoc/thpt-480.webp', alt: 'Học sinh Trường Việt Anh' };
@@ -94,6 +95,7 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
           <a href="/van-ban" class="mobile-nav-sublink" aria-current={trang('/van-ban')}>Văn bản</a>
           <a href="/cong-khai" class="mobile-nav-sublink" aria-current={trang('/cong-khai')}>Công khai thông tin</a>
           <a href="/am-nhac" class="mobile-nav-sublink" aria-current={trang('/am-nhac')}>Âm nhạc Việt Anh</a>
+          <a href="/cong-cu/" class="mobile-nav-sublink" aria-current={trang('/cong-cu')}>Trạm Tiện Ích</a>
         </div>
       </div>
       <a href="/thanh-tich-hoc-tap" class="mobile-nav-link" aria-current={trang('/thanh-tich-hoc-tap')}>Thành tích</a>
@@ -130,7 +132,12 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
         </div>
       </div>
       <div class="mobile-nav-group">
-      <a href="/blog" class="mobile-nav-link" aria-current={trang('/blog')}>Blog</a>
+      <div class="mobile-nav-group">
+        <button class:list={['mobile-nav-link', 'mobile-nav-toggle', nhom('Blog')]} aria-expanded="false" aria-label="Mở menu Blog">Blog <span class="toggle-arrow">▾</span></button>
+        <div class="mobile-nav-sub">
+          {(mainNavRight as NavItem[]).find((i) => i.label === 'Blog')!.children!.map((c) => <a href={c.href} class="mobile-nav-sublink" aria-current={trang(c.href)}>{c.label}</a>)}
+        </div>
+      </div>
       <a href="/hinh-anh" class="mobile-nav-link" aria-current={trang('/hinh-anh')}>Hình ảnh</a>
       <a href="/lien-he" class="mobile-nav-link" aria-current={trang('/lien-he')}>Liên hệ</a>
       <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="mobile-nav-cta">Chat Zalo OA</a>
