@@ -667,6 +667,16 @@ export async function handleAnalyticsExport(request, env, url) {
       });
     }
 
+    // Số lượt ghé theo giờ trong ngày (giờ UTC, bên đọc tự đổi sang giờ của mình): để chọn giờ đăng bài.
+    if (endpoint === '/api/analytics/hours') {
+      const rows = await db.prepare(
+        `SELECT CAST(strftime('%H', ts, 'unixepoch') AS INTEGER) AS hour, COUNT(DISTINCT sid) AS sessions
+         FROM pv WHERE day >= ? AND day <= ?
+         GROUP BY hour ORDER BY hour`
+      ).bind(from, to).all();
+      return jsonResp({ range: { from, to }, hours: rows.results || [] });
+    }
+
     if (endpoint === '/api/analytics/sessions') {
       const limit = clampInt(url.searchParams.get('limit'), 1, 200, 50);
       const sidsRes = await db.prepare(

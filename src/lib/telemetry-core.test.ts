@@ -180,6 +180,17 @@ describe('telemetry-core', () => {
     expect(json.summary.conversion_rate_pct).toBe(20);
   });
 
+  it('xuất số lượt ghé theo giờ, và chỉ cho người có khóa', async () => {
+    const env = { ANALYTICS_DB: createMockDb(), ANALYTICS_API_KEY: 'va_test_key_999' };
+    const url = 'https://truongvietanh.com/api/analytics/hours?from=2026-12-01&to=2026-12-13';
+    const khongKhoa = new Request(url);
+    expect((await handleAnalyticsExport(khongKhoa, env, new URL(url))).status).toBe(401);
+    const coKhoa = new Request(url, { headers: { Authorization: 'Bearer va_test_key_999' } });
+    const res = await handleAnalyticsExport(coKhoa, env, new URL(url));
+    expect(res.status).toBe(200);
+    expect((await res.json()).hours).toEqual([]);
+  });
+
   it('ingests telemetry via handleTelemetryIngest and writes to D1 via waitUntil', async () => {
     const db = createMockDb();
     const pending = [];
