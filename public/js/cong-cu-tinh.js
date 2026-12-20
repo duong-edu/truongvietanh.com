@@ -56,45 +56,12 @@ export function chiPhiNamHoc({ hocPhi, an, xe, soThang, khac, soNam, tang }) {
   return { motNam: Math.round(mot), moiThang: Math.round(mot / 12), nam, tong: Math.round(tong) };
 }
 
-/** Số giờ ngủ nên có mỗi ngày (American Academy of Sleep Medicine, 2016). */
-export const GIO_NGU = {
-  '3-5': { it: 10, nhieu: 13, ghiChu: 'gồm cả giấc ngủ trưa' },
-  '6-12': { it: 9, nhieu: 12, ghiChu: '' },
-  '13-18': { it: 8, nhieu: 10, ghiChu: '' },
-};
-
-/** Giờ nên lên giường để ngủ đủ, tính lùi từ giờ thức dậy ("06:00"). */
-export function gioDiNgu(tuoi, gioDay) {
-  const g = GIO_NGU[tuoi];
-  const m = /^(\d{1,2}):(\d{2})$/.exec(String(gioDay ?? '').trim());
-  if (!g || !m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
-  const day = Number(m[1]) * 60 + Number(m[2]);
-  const gio = (phut) => {
-    const p = ((phut % 1440) + 1440) % 1440;
-    return `${String(Math.floor(p / 60)).padStart(2, '0')}:${String(p % 60).padStart(2, '0')}`;
-  };
-  return { som: gio(day - g.nhieu * 60), muon: gio(day - g.it * 60), ...g };
-}
-
 /** Một câu cửu chương: bang 2..9, 0 là trộn. rnd cho phép test đưa số cố định. */
 export function cauCuuChuong(bang, rnd = Math.random) {
   const b = Number(bang);
   const a = b >= 2 && b <= 9 ? b : 2 + Math.floor(rnd() * 8);
   const c = 1 + Math.floor(rnd() * 10);
   return { a, b: c, dap: a * c };
-}
-
-/** Cộng hoặc trừ trong phạm vi cho trước; phép trừ không ra số âm. */
-export function cauCongTru(pham, rnd = Math.random) {
-  const max = [10, 20, 100].includes(Number(pham)) ? Number(pham) : 10;
-  if (rnd() < 0.5) {
-    const a = Math.floor(rnd() * (max + 1));
-    const b = Math.floor(rnd() * (max - a + 1));
-    return { a, b, dau: '+', dap: a + b };
-  }
-  const a = Math.floor(rnd() * (max + 1));
-  const b = Math.floor(rnd() * (a + 1));
-  return { a, b, dau: '−', dap: a - b };
 }
 
 /** Còn bao nhiêu ngày tới ngày thi (tính theo ngày lịch) và mỗi tuần cần ôn mấy bài. */

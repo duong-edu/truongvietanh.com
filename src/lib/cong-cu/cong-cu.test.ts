@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cauCongTru, demNguoc, cauCuuChuong, mmss, chiPhiNamHoc, diemCaNam, diemHocKy, diemLop10, gioDiNgu, mocVaoLop } from '../../../public/js/cong-cu-tinh.js';
+import { demNguoc, cauCuuChuong, mmss, chiPhiNamHoc, diemCaNam, diemHocKy, diemLop10, mocVaoLop } from '../../../public/js/cong-cu-tinh.js';
 import { CONG_CU, ganCongCu, veCongCu } from './ve.mjs';
 
 describe('phép tính công cụ', () => {
@@ -26,21 +26,9 @@ describe('phép tính công cụ', () => {
     expect(chiPhiNamHoc({})).toBeNull();
   });
 
-  it('giờ đi ngủ tính lùi qua nửa đêm', () => {
-    expect(gioDiNgu('6-12', '06:00')).toMatchObject({ som: '18:00', muon: '21:00' });
-    expect(gioDiNgu('6-12', '')).toBeNull();
-  });
 });
 
 describe('công cụ cho học sinh và trẻ em', () => {
-  it('cộng trừ không vượt phạm vi, không ra số âm', () => {
-    for (const r of [0, 0.3, 0.6, 0.999]) {
-      const q = cauCongTru('20', () => r);
-      expect(q.dap).toBeGreaterThanOrEqual(0);
-      expect(q.dap).toBeLessThanOrEqual(20);
-    }
-  });
-
   it('đếm ngược theo ngày lịch và chia bài theo tuần', () => {
     const nay = new Date(2026, 11, 21, 23, 0);
     expect(demNguoc('2026-12-31', '', nay)).toMatchObject({ ngay: 10, tuan: 1, le: 3, moiTuan: null });
@@ -57,8 +45,8 @@ describe('công cụ cho học sinh và trẻ em', () => {
 
 describe('gắn công cụ vào bài', () => {
   it('đoạn chỉ có link công cụ thành khối công cụ', () => {
-    const ra = ganCongCu('<p>Đầu bài.</p><p><a href="https://truongvietanh.com/cong-cu/gio-di-ngu/">Tính giờ ngủ</a></p>', 'x');
-    expect(ra).toContain('data-cong-cu="gio-di-ngu"');
+    const ra = ganCongCu('<p>Đầu bài.</p><p><a href="https://truongvietanh.com/cong-cu/hen-gio-hoc/">Tính giờ ngủ</a></p>', 'x');
+    expect(ra).toContain('data-cong-cu="hen-gio-hoc"');
     expect(ra).not.toContain('Tính giờ ngủ');
   });
 

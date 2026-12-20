@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HeaderBase from '../../components/HeaderBase.astro';
 import FooterBase from '../../components/FooterBase.astro';
-import { CONG_CU, NHOM_CONG_CU } from '../../lib/cong-cu/ve.mjs';
+import { CONG_CU } from '../../lib/cong-cu/ve.mjs';
+import { HINH } from '../../lib/cong-cu/hinh.mjs';
 
 const structuredData = [
   {
@@ -13,59 +14,92 @@ const structuredData = [
     hasPart: CONG_CU.map((c) => ({ '@type': 'WebApplication', name: c.ten, url: `https://truongvietanh.com/cong-cu/${c.id}/` })),
   },
 ];
+const bien = (id) => `--mau:${HINH[id].mau};--dam:${HINH[id].dam};--chu:${HINH[id].chu ?? '#fff'}`;
 ---
 <BaseLayout
   title="Trạm Tiện Ích: công cụ học tập miễn phí cho con và ba mẹ"
-  description="Công cụ miễn phí: tính điểm, chi phí năm học, năm vào lớp, giờ đi ngủ, hẹn giờ học, đếm ngược ngày thi, bảng cửu chương và cộng trừ cho bé."
+  description="Công cụ miễn phí cho học sinh và phụ huynh: tính điểm vào lớp 10, điểm trung bình, chi phí năm học, hẹn giờ học, đếm ngược ngày thi, luyện cửu chương."
   canonical="https://truongvietanh.com/cong-cu/"
   structuredData={structuredData}
 >
   <div class="cf-layout page-wrapper">
     <HeaderBase />
-    <main class="ccds">
+    <main class="tram">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Trang chủ</a> <span>/</span> <span>Trạm Tiện Ích</span></nav>
-      <h1 class="ccds__h1">Trạm Tiện Ích</h1>
-      <p class="ccds__phu">Tính nhanh, học vui, cho con và ba mẹ</p>
-      <p class="ccds__mo">Dùng miễn phí, không cần đăng ký hay để lại số điện thoại. Những gì bạn nhập chỉ nằm trên máy của bạn.</p>
-      <nav class="ccds__muc" aria-label="Nhóm công cụ">
-        {NHOM_CONG_CU.map((n) => <a href={`#nhom-${n.id}`}>{n.ten}</a>)}
-      </nav>
-      {NHOM_CONG_CU.map((n) => (
-        <section aria-labelledby={`nhom-${n.id}`}>
-          <h2 class="ccds__nhom" id={`nhom-${n.id}`}>{n.ten}</h2>
-          <ul class="ccds__luoi">
-            {CONG_CU.filter((c) => c.nhom === n.id).map((c) => (
-              <li>
-                <a class="ccds__the" href={`/cong-cu/${c.id}/`}>
-                  <h3 class="ccds__ten">{c.ten}</h3>
-                  <p class="ccds__chu">{c.moTa}</p>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      <p class="ccds__mo">Mỗi công cụ ghi rõ cách tính và nguồn ở ngay bên dưới ô kết quả. Kết quả để ba mẹ hình dung và chuẩn bị, còn con số chính thức vẫn theo thông báo của nhà trường và Sở Giáo dục và Đào tạo. Nếu muốn hỏi về chương trình học hoặc mức thu của Trường Việt Anh, ba mẹ xem <a href="/hoc-phi/">trang học phí</a> hoặc <a href="/dat-lich-tham-quan/">đặt lịch tham quan</a>.</p>
+      <header class="tram__dau">
+        <h1>Trạm Tiện Ích</h1>
+        <p>Miễn phí, bấm là dùng</p>
+      </header>
+      <ul class="tram__luoi">
+        {CONG_CU.map((c, i) => (
+          <li class={`tram__o tram__o--${c.id}`} style={`--tre:${i * 60}ms`}>
+            <a href={`/cong-cu/${c.id}/`} style={bien(c.id)}>
+              <span class="tram__hinh" set:html={HINH[c.id].svg} />
+              <h2>{c.ngan}</h2>
+              <svg class="tram__di" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </a>
+          </li>
+        ))}
+      </ul>
     </main>
     <FooterBase />
   </div>
 </BaseLayout>
-<style>
-  .ccds{ max-width:960px; margin:0 auto; padding:2rem 1.25rem 4rem; }
-  .ccds .breadcrumb{ font-size:.9rem; color:#64748b; margin-bottom:1rem; }
-  .ccds .breadcrumb a{ color:#64748b; }
-  .ccds__h1{ font-size:clamp(1.6rem,3.2vw,2.2rem); line-height:1.25; color:#26275D; margin:0 0 .75rem; }
-  .ccds__mo{ line-height:1.7; color:#334155; max-width:46rem; margin:0 0 1.75rem; }
-  .ccds__mo a{ color:#1d4ed8; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
-  .ccds__phu{ font-size:1.1rem; font-weight:600; color:#475569; margin:-.35rem 0 .9rem; }
-  .ccds__muc{ display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 2rem; }
-  .ccds__muc a{ display:inline-flex; align-items:center; min-height:40px; padding:0 1rem; border:1px solid #e2e8f0; border-radius:999px; color:#26275D; font-weight:600; font-size:.9rem; text-decoration:none; background:#fff; }
-  .ccds__muc a:hover{ border-color:#26275D; }
-  .ccds__nhom{ scroll-margin-top:140px; font-size:1.25rem; color:#26275D; margin:0 0 .75rem; }
-  .ccds__luoi{ list-style:none; margin:0 0 2rem; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:.9rem; }
-  .ccds__the{ display:block; height:100%; box-sizing:border-box; padding:1.1rem 1.2rem; border:1px solid #e2e8f0; border-radius:14px; background:#fff; text-decoration:none; box-shadow:0 6px 18px rgba(38,39,93,.06); transition:border-color .15s, transform .15s; }
-  .ccds__the:hover{ border-color:#26275D; transform:translateY(-2px); }
-  .ccds__the:focus-visible{ outline:2px solid #26275D; outline-offset:2px; }
-  .ccds__ten{ font-size:1.05rem; line-height:1.35; color:#26275D; margin:0 0 .4rem; }
-  .ccds__chu{ font-size:.92rem; line-height:1.55; color:#475569; margin:0; }
+<style is:global>
+  .tram{ max-width:1100px; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+  .tram .breadcrumb{ font-size:.9rem; color:#64748b; margin-bottom:.75rem; }
+  .tram .breadcrumb a{ color:#64748b; }
+  .tram__dau{ display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.25rem 1.5rem; margin-bottom:1.25rem; }
+  .tram__dau h1{ font-size:clamp(2rem,5vw,3.25rem); line-height:1.1; letter-spacing:-.02em; color:#26275D; margin:0; }
+  .tram__dau p{ margin:0; font-weight:700; color:#475569; }
+  .tram__luoi{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:178px; grid-auto-flow:dense; gap:1rem; }
+  .tram__o{ min-width:0; animation:tram-vao .5s both ease-out; animation-delay:var(--tre); }
+  .tram__o--diem-lop-10{ grid-column:span 2; grid-row:span 2; }
+  .tram__o--hen-gio-hoc, .tram__o--chi-phi-nam-hoc{ grid-column:span 2; }
+  .tram__o a{ position:relative; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; height:100%; box-sizing:border-box; padding:1.1rem 1.2rem; border-radius:24px; overflow:hidden; color:var(--chu); background:linear-gradient(150deg,var(--mau),var(--dam)); text-decoration:none; box-shadow:0 12px 28px -12px var(--dam); transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s; isolation:isolate; }
+  /* vòng tròn mờ sau icon cho ô có chiều sâu */
+  .tram__o a::before{ content:""; position:absolute; z-index:-1; width:240px; height:240px; border-radius:50%; right:-70px; top:-90px; background:rgba(255,255,255,.14); transition:transform .35s cubic-bezier(.2,.8,.2,1); }
+  .tram__o a:hover{ transform:translateY(-6px); box-shadow:0 22px 36px -14px var(--dam); }
+  .tram__o a:hover::before{ transform:scale(1.5); }
+  .tram__o a:focus-visible{ outline:3px solid #26275D; outline-offset:3px; }
+  .tram__hinh{ display:block; width:96px; height:96px; transition:transform .3s cubic-bezier(.2,.9,.3,1.4); filter:drop-shadow(0 8px 10px rgba(0,0,0,.18)); }
+  .tram__hinh svg{ display:block; width:100%; height:100%; overflow:visible; }
+  .tram__o a:hover .tram__hinh{ transform:scale(1.12) rotate(-5deg); }
+  .tram__o h2{ font-size:1.15rem; line-height:1.25; font-weight:800; color:inherit; margin:0; padding-right:1.5rem; }
+  .tram__di{ position:absolute; right:1.1rem; bottom:1.15rem; width:22px; height:22px; opacity:.8; }
+  .tram__o--diem-lop-10 a{ align-items:center; justify-content:center; gap:1.5rem; }
+  .tram__o--diem-lop-10 .tram__hinh{ width:190px; height:190px; }
+  .tram__o--diem-lop-10 h2{ font-size:1.9rem; text-align:center; padding:0; }
+  .tram__o--hen-gio-hoc a, .tram__o--chi-phi-nam-hoc a{ flex-direction:row-reverse; align-items:center; }
+  .tram__o--hen-gio-hoc .tram__hinh, .tram__o--chi-phi-nam-hoc .tram__hinh{ width:150px; height:150px; flex:none; }
+  .tram__o--hen-gio-hoc h2, .tram__o--chi-phi-nam-hoc h2{ align-self:flex-end; font-size:1.5rem; }
+  .tram__o--hen-gio-hoc .tram__di, .tram__o--chi-phi-nam-hoc .tram__di{ right:auto; left:1.2rem; top:1.1rem; bottom:auto; }
+
+  .tram .cc-quay{ transform-origin:48px 52px; animation:tram-quay 6s linear infinite; }
+  .tram .cc-noi{ animation:tram-noi 3.2s ease-in-out infinite; }
+  .tram .cc-noi--2{ animation-delay:-1.6s; }
+  .tram .cc-lac{ transform-origin:80px 40px; animation:tram-lac 2.6s ease-in-out infinite; }
+  .tram .cc-dap{ transform-box:fill-box; transform-origin:center; animation:tram-dap 2.4s ease-in-out infinite; }
+  @keyframes tram-vao{ from{ opacity:0; transform:translateY(18px) scale(.97); } to{ opacity:1; transform:none; } }
+  @keyframes tram-quay{ to{ transform:rotate(360deg); } }
+  @keyframes tram-noi{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-4px); } }
+  @keyframes tram-lac{ 0%,100%{ transform:rotate(8deg); } 50%{ transform:rotate(-8deg); } }
+  @keyframes tram-dap{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.12); } }
+
+  @media (max-width:820px){
+    .tram__luoi{ grid-template-columns:repeat(2,1fr); grid-auto-rows:150px; gap:.75rem; }
+    .tram__o--diem-lop-10{ grid-row:span 1; }
+    .tram__o a{ border-radius:20px; padding:.9rem; }
+    .tram__o h2{ font-size:1rem; }
+    .tram__o .tram__hinh{ width:72px; height:72px; }
+    .tram__o--diem-lop-10 a, .tram__o--hen-gio-hoc a, .tram__o--chi-phi-nam-hoc a{ flex-direction:row-reverse; align-items:center; justify-content:space-between; }
+    .tram__o--diem-lop-10 .tram__hinh, .tram__o--hen-gio-hoc .tram__hinh, .tram__o--chi-phi-nam-hoc .tram__hinh{ width:112px; height:112px; flex:none; }
+    .tram__o--diem-lop-10 h2, .tram__o--hen-gio-hoc h2, .tram__o--chi-phi-nam-hoc h2{ align-self:flex-end; font-size:1.3rem; text-align:left; padding-right:.5rem; }
+    .tram__o--diem-lop-10 .tram__di{ right:auto; left:.9rem; top:.9rem; bottom:auto; }
+    .tram__di{ right:.8rem; bottom:.95rem; width:18px; height:18px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .tram__o, .tram .cc-quay, .tram .cc-noi, .tram .cc-lac, .tram .cc-dap{ animation:none; }
+    .tram__o a, .tram__hinh, .tram__o a::before{ transition:none; }
+  }
 </style>

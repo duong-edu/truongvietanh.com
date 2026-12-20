@@ -1,5 +1,5 @@
 // Chạy các khối công cụ trên trang: mỗi khối là <form data-cong-cu="..."> do src/lib/cong-cu/ve.mjs dựng.
-import { cauCongTru, cauCuuChuong, chiPhiNamHoc, demNguoc, diemCaNam, diemHocKy, diemLop10, dong, gioDiNgu, mmss, mocVaoLop } from './cong-cu-tinh.js';
+import { cauCuuChuong, chiPhiNamHoc, demNguoc, diemCaNam, diemHocKy, diemLop10, dong, mmss, mocVaoLop } from './cong-cu-tinh.js';
 
 const dongKQ = (nhan, gia) => `<div class="va-cc__dong"><span>${nhan}</span><strong>${gia}</strong></div>`;
 
@@ -30,11 +30,6 @@ const KET_QUA = {
     if (!c) return null;
     return dongKQ('Một năm học', dong(c.motNam)) + dongKQ('Chia đều 12 tháng', dong(c.moiThang)) +
       (c.nam > 1 ? dongKQ(`Cả ${c.nam} năm`, dong(c.tong)) : '');
-  },
-  'gio-di-ngu': (v) => {
-    const g = gioDiNgu(v.tuoi, v.gioDay);
-    return g && dongKQ('Nên ngủ lúc', `${g.som} đến ${g.muon}`) +
-      dongKQ('Cần ngủ mỗi ngày', `${g.it} đến ${g.nhieu} giờ${g.ghiChu ? ', ' + g.ghiChu : ''}`);
   },
 };
 
@@ -78,11 +73,7 @@ const RIENG = {
       const q = cauCuuChuong(form.elements.bang.value);
       return { chu: `${q.a} × ${q.b}`, dap: q.dap };
     }),
-  'cong-tru': (form) =>
-    hoiDap(form, 'pham', () => {
-      const q = cauCongTru(form.elements.pham.value);
-      return { chu: `${q.a} ${q.dau} ${q.b}`, dap: q.dap };
-    }),
+
 };
 
 /** Hỏi từng câu, chấm, đếm số câu đúng. chon: tên ô chọn mức, đổi thì làm lại. */

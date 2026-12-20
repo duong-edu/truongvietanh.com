@@ -3,12 +3,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import HeaderBase from '../../components/HeaderBase.astro';
 import FooterBase from '../../components/FooterBase.astro';
 import { CONG_CU, veCongCu } from '../../lib/cong-cu/ve.mjs';
+import { HINH } from '../../lib/cong-cu/hinh.mjs';
 
 export const getStaticPaths = () => CONG_CU.map((c) => ({ params: { id: c.id }, props: { c } }));
 
 const { c } = Astro.props;
 const url = `https://truongvietanh.com/cong-cu/${c.id}/`;
 const khac = CONG_CU.filter((x) => x.id !== c.id);
+const bien = (id) => `--mau:${HINH[id].mau};--dam:${HINH[id].dam};--chu:${HINH[id].chu ?? '#fff'}`;
 const structuredData = [
   {
     '@context': 'https://schema.org',
@@ -29,25 +31,48 @@ const structuredData = [
     <HeaderBase />
     <main class="ccu">
       <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Trang chủ</a> <span>/</span> <a href="/cong-cu/">Trạm Tiện Ích</a> <span>/</span> <span>{c.ngan}</span></nav>
-      <h1 class="ccu__h1">{c.ten}</h1>
-      <p class="ccu__mo">{c.moTa}</p>
+      <header class="ccu__dau" style={bien(c.id)}>
+        <span class="ccu__hinh" set:html={HINH[c.id].svg} />
+        <h1>{c.ten}</h1>
+      </header>
       <Fragment set:html={veCongCu(c.id)} />
-      <h2 class="ccu__h2">Cách dùng</h2>
-      {c.giaiThich.map((d) => <p class="ccu__doan">{d}</p>)}
-      {c.bai.length > 0 && <p class="ccu__doan">Đọc thêm: <a href={`/blog/${c.bai[0]}/`}>bài hướng dẫn về {c.ngan.toLowerCase()}</a>.</p>}
-      <h2 class="ccu__h2">Công cụ khác</h2>
-      <ul class="ccu__khac">{khac.map((x) => <li><a href={`/cong-cu/${x.id}/`}>{x.ngan}</a></li>)}</ul>
+      <details class="ccu__cach">
+        <summary>Cách dùng</summary>
+        {c.giaiThich.map((d) => <p>{d}</p>)}
+        {c.bai.length > 0 && <p>Đọc thêm: <a href={`/blog/${c.bai[0]}/`}>bài hướng dẫn về {c.ngan.toLowerCase()}</a>.</p>}
+      </details>
+      <nav class="ccu__khac" aria-label="Công cụ khác">
+        {khac.map((x) => (
+          <a href={`/cong-cu/${x.id}/`} style={bien(x.id)}>
+            <span set:html={HINH[x.id].svg} />
+            {x.ngan}
+          </a>
+        ))}
+      </nav>
     </main>
     <FooterBase />
   </div>
 </BaseLayout>
-<style>
-  .ccu{ max-width:760px; margin:0 auto; padding:2rem 1.25rem 4rem; }
+<style is:global>
+  .ccu{ max-width:760px; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
   .ccu .breadcrumb{ font-size:.9rem; color:#64748b; margin-bottom:1rem; }
   .ccu .breadcrumb a{ color:#64748b; }
-  .ccu__h1{ font-size:clamp(1.5rem,3vw,2rem); line-height:1.25; color:#26275D; margin:0 0 .75rem; }
-  .ccu__h2{ font-size:1.25rem; color:#26275D; margin:2.25rem 0 .75rem; }
-  .ccu__mo, .ccu__doan{ line-height:1.7; color:#334155; margin:0 0 .9rem; }
-  .ccu__doan a, .ccu__khac a{ color:#1d4ed8; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
-  .ccu__khac{ display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; list-style:none; padding:0; margin:0; }
+  .ccu__dau{ display:flex; align-items:center; gap:1.1rem; padding:1.25rem 1.4rem; border-radius:24px; color:var(--chu); background:linear-gradient(150deg,var(--mau),var(--dam)); }
+  .ccu__hinh{ flex:none; width:88px; height:88px; }
+  .ccu__hinh svg, .ccu__khac svg{ display:block; width:100%; height:100%; overflow:visible; }
+  .ccu__dau h1{ font-size:clamp(1.35rem,3vw,2rem); line-height:1.2; color:inherit; margin:0; }
+  .ccu .va-cc{ margin-top:1rem; }
+  .ccu__cach{ border:1px solid #e2e8f0; border-radius:14px; background:#fff; padding:0 1.25rem; }
+  .ccu__cach summary{ cursor:pointer; font-weight:700; color:#26275D; min-height:52px; display:flex; align-items:center; justify-content:space-between; }
+  .ccu__cach summary::after{ content:"+"; font-size:1.5rem; font-weight:500; }
+  .ccu__cach[open] summary::after{ content:"−"; }
+  .ccu__cach summary::-webkit-details-marker{ display:none; }
+  .ccu__cach p{ line-height:1.7; color:#334155; margin:0 0 .9rem; }
+  .ccu__cach a{ color:#1d4ed8; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+  .ccu__khac{ display:grid; grid-template-columns:repeat(auto-fill,minmax(108px,1fr)); gap:.75rem; margin-top:1.75rem; }
+  .ccu__khac a{ display:flex; flex-direction:column; align-items:center; gap:.5rem; padding:.9rem .5rem; border-radius:18px; text-align:center; font-size:.82rem; font-weight:700; line-height:1.3; text-decoration:none; color:var(--chu); background:linear-gradient(150deg,var(--mau),var(--dam)); transition:transform .2s; }
+  .ccu__khac a:hover{ transform:translateY(-4px); }
+  .ccu__khac span{ width:52px; height:52px; }
+  @media (max-width:560px){ .ccu__hinh{ width:64px; height:64px; } .ccu__khac{ grid-template-columns:repeat(3,1fr); } }
+  @media (prefers-reduced-motion:reduce){ .ccu__khac a{ transition:none; } }
 </style>
