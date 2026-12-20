@@ -256,6 +256,8 @@ export function donNoiDungCms(html) {
     .replace(/zalo\.me\/truongvietanh/g, 'zalo.me/1678310120468101523')
     .replace(/zalo\.me\/0916961409/g, 'zalo.me/1678310120468101523')
     .replace(/\b20011\b/g, '2011')
+    // Ngoặc kép thẳng nằm trong alt làm vỡ thẻ ảnh (bài "trẻ nghịch đất").
+    .replace(/thấy "bẩn" là/g, 'thấy “bẩn” là')
     .replace(/269A\s*Nguyễn\s*Trọng\s*Tuyển[^<,\n"]{0,120}(Hồ\s*Chí\s*Minh|HCM|TPHCM)/gi, '160/72 Phan Huy Ích, phường An Hội Tây, Thành phố Hồ Chí Minh')
     .replace(/269A\s*Nguyễn\s*Trọng\s*Tuyển[^<"\n]{0,80}/gi, '160/72 Phan Huy Ích, phường An Hội Tây, Thành phố Hồ Chí Minh')
     .replace(/(<p>)?\|([^\n]+)\|\s*\n\s*\|[-\s|]+\|\s*\n((?:\s*\|[^\n]+\|\s*\n?)+)(<\/p>)?/g, (_m, _p1, headerRow, bodyRows) => {
