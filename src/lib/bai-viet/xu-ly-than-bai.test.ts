@@ -183,3 +183,16 @@ describe('làm sạch nội dung CMS', () => {
     expect(r.readMinutes).toBeGreaterThanOrEqual(1);
   });
 });
+
+describe('khối tác giả kiểu bài cũ (va-*)', () => {
+  const cu = '<div class="va-meta"><span class="va-author-mini"><img src="/nguyen-manh-duong.jpg" alt="x"><strong>A</strong></span></div><p>Đoạn mở bài nói về sách giáo khoa mới cho phụ huynh đang quan tâm tới việc học của con.</p><blockquote class="va-author"><div class="va-author-head"><img src="/nguyen-manh-duong.jpg" alt="x"><div class="info"><span class="name-line">QUAN ĐIỂM</span></div></div><p>Tôi ủng hộ.</p></blockquote><div class="va-share"><a href="#">Zalo</a></div><div class="va-author-bio"><img src="/nguyen-manh-duong.jpg" alt="x"><p>Tiểu sử</p></div>';
+  it('bỏ phần khuôn bài đã có và ảnh chân dung, giữ lời trích', () => {
+    const { html } = xuLyThanBai(cu, { title: 'SGK mới', slug: 'sgk-moi' });
+    const tatCa = html;
+    expect(tatCa).not.toContain('nguyen-manh-duong');
+    expect(tatCa).not.toContain('va-share');
+    expect(tatCa).not.toContain('Tiểu sử');
+    expect(tatCa).toContain('QUAN ĐIỂM');
+    expect(tatCa).toContain('Tôi ủng hộ.');
+  });
+});

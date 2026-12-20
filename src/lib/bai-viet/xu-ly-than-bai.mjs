@@ -207,6 +207,11 @@ export function polishBlogBody(html) {
   if (!html || typeof html !== 'string') return { html: html || '', relatedLinks: [] };
   let out = html.replace(/<style\b[\s\S]*?<\/style>\s*/gi, '');
 
+  // Đợt bài cũ (va-*) tự mang dòng tác giả, nút chia sẻ và hộp tiểu sử: khuôn bài đã có đủ, giữ lại là lặp
+  // và ảnh chân dung hiện nguyên cỡ gốc. Lời trích của tác giả giữ nguyên chữ, chỉ bỏ ảnh.
+  for (const cls of ['va-meta', 'va-share', 'va-author-bio']) out = replaceBlocksByClass(out, cls, () => '');
+  out = replaceBlocksByClass(out, 'va-author-head', (b) => `<${b.tag}${b.attrs}>${b.inner.replace(/<img\b[^>]*>\s*/gi, '')}</${b.tag}>`);
+
   // Mục lục riêng của bài
   for (const cls of ['toc', 'toc-box', 'table-of-contents']) out = replaceBlocksByClass(out, cls, () => '');
 
