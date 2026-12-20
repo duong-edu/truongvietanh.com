@@ -196,3 +196,18 @@ describe('khối tác giả kiểu bài cũ (va-*)', () => {
     expect(tatCa).toContain('Tôi ủng hộ.');
   });
 });
+
+describe('đoạn trích mở bài', () => {
+  const trich = '<blockquote><p>Visa cho ở lại hai năm nếu hồ sơ nộp trước cuối năm nay, sau đó chỉ còn mười tám tháng.</p></blockquote>';
+  const than = '<h2 id="a">Mục một</h2><p>Nội dung.</p>';
+  it('không ghi người nói thì làm hộp trả lời nhanh, không còn trong thân bài', () => {
+    const r = xuLyThanBai(trich + than, { title: 'T', slug: 't' });
+    expect(r.moDau?.khoi).toBe(true);
+    expect(r.html).not.toContain('<blockquote');
+  });
+  it('có người nói thì vẫn là lời trích', () => {
+    const r = xuLyThanBai(trich.replace('</p>', '</p><cite>Chị Trang</cite>') + than, { title: 'T', slug: 't' });
+    expect(r.moDau).toBeNull();
+    expect(r.html).toContain('<blockquote');
+  });
+});

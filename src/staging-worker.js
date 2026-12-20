@@ -23,6 +23,7 @@ import {
   handleBlogCategoriesApi,
   chuyenHuongDanhMucCu,
 } from './lib/aeo-webhook.js';
+import { boGachDai } from './lib/bo-gach-dai.mjs';
 import { nhoLuotXem, nhanLuaChon, boSungLead } from './lib/khach-cookie.js';
 import { NHAN_FORM, NHAN_POPUP, THE_POPUP_CU } from './lib/nhan-form.js';
 import { BROKEN_LINKS_2026_12_15, REDIRECTS_MERGED_2026_12_16 } from './lib/broken-blog-redirects.js';
@@ -2121,6 +2122,8 @@ async function createQuizOpportunity(contactId, data, ghlApiKey) {
 
 // === Helper: send email via GHL Conversations API (works reliably with SES backend) ===
 async function sendEmailViaGHL({ contactId, subject, html, ghlApiKey }) {
+  subject = boGachDai(subject);
+  html = boGachDai(html);
   if (!contactId) return { error: 'No contactId' };
   try {
     const res = await fetch('https://services.leadconnectorhq.com/conversations/messages', {
@@ -2252,8 +2255,8 @@ async function sendEmailNotification(data, env) {
       }],
       from: { email: 'leads@truongvietanh.com', name: 'Truong Viet Anh - Lead Alert' },
       reply_to: { email: 'tu@truongvietanh.com', name: 'Tu - Sales TVA' },
-      subject,
-      content: [{ type: 'text/html', value: body }],
+      subject: boGachDai(subject),
+      content: [{ type: 'text/html', value: boGachDai(body) }],
     }),
   });
 }
@@ -2410,8 +2413,8 @@ async function sendQuizResultEmail(data, env, contactId, ghlApiKey) {
         personalizations: [{ to: [{ email: data.email, name: data.fullName }] }],
         from: { email: 'results@truongvietanh.com', name: 'Lion Camp — Trường Việt Anh' },
         reply_to: { email: 'tu@truongvietanh.com', name: 'Tư vấn Trường Việt Anh' },
-        subject,
-        content: [{ type: 'text/html', value: body }],
+        subject: boGachDai(subject),
+        content: [{ type: 'text/html', value: boGachDai(body) }],
       }),
     });
   } catch (_) {}
@@ -2541,8 +2544,8 @@ async function sendLandingConfirmEmail(data, env, contactId, ghlApiKey) {
         personalizations: [{ to: [{ email: data.email, name: data.fullName }] }],
         from: { email: 'tailieu@truongvietanh.com', name: 'Trường Việt Anh' },
         reply_to: { email: 'tu@truongvietanh.com', name: 'Tư vấn Trường Việt Anh' },
-        subject,
-        content: [{ type: 'text/html', value: body }],
+        subject: boGachDai(subject),
+        content: [{ type: 'text/html', value: boGachDai(body) }],
       }),
     });
   } catch(e) { console.error('landing confirm via MailChannels fail', e); }
@@ -2630,8 +2633,8 @@ async function sendTraiHeConsultEmail(data, env, contactId, ghlApiKey) {
         personalizations: [{ to: [{ email: data.email, name: data.fullName }] }],
         from: { email: 'results@truongvietanh.com', name: 'Lion Camp — Trường Việt Anh' },
         reply_to: { email: 'tu@truongvietanh.com', name: 'Ban Tuyển sinh Việt Anh' },
-        subject,
-        content: [{ type: 'text/html', value: body }],
+        subject: boGachDai(subject),
+        content: [{ type: 'text/html', value: boGachDai(body) }],
       }),
     });
   } catch (_) {}

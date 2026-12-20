@@ -8,6 +8,7 @@
  * Link trong bài màu xanh, link ra ngoài có dấu ↗.
  */
 import { escapeHtml, chuCuaHtml, polishBlogBody, xuLyThanBai, veCauHoiDap } from './xu-ly-than-bai.mjs';
+import { boGachDai } from '../bo-gach-dai.mjs';
 import { veBreadcrumb, nutBreadcrumbList } from '../va-bc.mjs';
 import { maThe } from './danh-muc.mjs';
 
@@ -254,7 +255,10 @@ export function ghepSchema(aeo, cuaKhuon) {
  *   yDinh?: { lead: string, href: string, label: string }[],
  * }} p
  */
-export function dungBaiViet(p) {
+export function dungBaiViet(vao) {
+  // Bài do worker dựng lúc chạy (AEO) không qua bước dọn sau khi build, nên dọn gạch dài ngay ở đây.
+  const p = { ...vao };
+  for (const k of ['title', 'excerpt', 'content', 'seoTitle', 'seoDesc']) if (p[k]) p[k] = boGachDai(p[k]);
   const title = String(p.title || '').trim();
   const slug = String(p.slug || '').trim();
   const url = `${ORIGIN}/blog/${slug}/`;

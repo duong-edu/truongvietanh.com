@@ -7,6 +7,7 @@ import { pruneNoindexFromSitemapDir, writeStaticBlogManifest } from './src/lib/s
 import { fixCanonicalInDir } from './src/lib/canonical-slash.mjs';
 import { optimizeDist } from './src/lib/toi-uu-html.mjs';
 import { breadcrumbTuDong } from './src/lib/breadcrumb-tu-dong.mjs';
+import { boGachDai } from './src/lib/bo-gach-dai.mjs';
 
 // Bài blog văn mẫu (noindex, chờ viết lại) — loại khỏi sitemap
 const NOINDEX_BLOG = new Set(
@@ -189,6 +190,24 @@ export default defineConfig({
         'astro:build:done': ({ dir, logger }) => {
           const { them, doi, boQua } = breadcrumbTuDong(fileURLToPath(dir));
           logger.info(`Đã vẽ breadcrumb chung cho ${them} trang (${doi} trang đổi từ kiểu cũ)${boQua.length ? ', không chèn được: ' + boQua.join(' ') : ''}`);
+        },
+      },
+    },
+    // Không còn gạch ngang dài trên web, kể cả chữ lấy từ CMS và trang tĩnh trong public/.
+    {
+      name: 'bo-gach-dai',
+      hooks: {
+        'astro:build:done': ({ dir, logger }) => {
+          const goc = fileURLToPath(dir);
+          let so = 0;
+          for (const ten of readdirSync(goc, { recursive: true })) {
+            if (!/\.(html|js|json|txt|xml)$/.test(ten)) continue;
+            const tep = join(goc, ten);
+            const cu = readFileSync(tep, 'utf8');
+            const moi = boGachDai(cu);
+            if (moi !== cu) { writeFileSync(tep, moi); so++; }
+          }
+          logger.info(`Đã bỏ gạch ngang dài ở ${so} tệp`);
         },
       },
     },

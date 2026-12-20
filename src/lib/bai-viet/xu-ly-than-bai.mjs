@@ -749,6 +749,17 @@ export function xuLyThanBai(html, ctx = {}) {
       nodes = nodes.filter((x) => x !== dau);
     }
   }
+  // Bài mở bằng một đoạn trích không ghi người nói: đó là tóm tắt. Đưa lên làm hộp trả lời nhanh,
+  // để không thành hai khối vàng nói cùng một ý (hộp từ excerpt + đoạn trích).
+  if (!moDau && dau && dau.tag === 'blockquote') {
+    const trong = boNhanDau(noiDung(dau)).trim();
+    const chu = chuCuaHtml(trong);
+    const n = demChu(chu);
+    if (n >= 12 && n <= 140 && !/<(?:cite|footer|img)\b/i.test(trong) && !/^["“]/.test(chu)) {
+      moDau = { html: trong, nhan: laTieuDeHoi(title) ? 'Trả lời nhanh' : '', khoi: true };
+      nodes = nodes.filter((x) => x !== dau);
+    }
+  }
   if (!moDau && dau) {
     const h2 = h2CuaNut(dau);
     if ((h2 && TOM_TAT_RE.test(h2.text) && dau.tag === 'h2') || laKhoiTomTat(dau)) {
