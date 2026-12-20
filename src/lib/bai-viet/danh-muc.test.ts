@@ -154,3 +154,19 @@ describe('bài viết: thẻ, robots, bài liên quan', () => {
     expect(ds.map((p) => p.slug)).toEqual(['cung-the', 'cung-muc', 'khac']);
   });
 });
+
+describe('đoạn giới thiệu trang thẻ', () => {
+  const bai = [{ slug: 'a', title: 'Bài A', tags: ['Du học'] }, { slug: 'b', title: 'Bài B', tags: ['Thẻ lạ'] }];
+  const nhom = gomTheoThe(bai);
+
+  it('thẻ có đoạn thì trang hiện đoạn và link, không có gạch dài', () => {
+    const { mainHtml } = dungTrangThe(nhom.get('du-hoc'));
+    expect(mainHtml).toContain('class="ca-mota"');
+    expect(mainHtml).toContain('href="/hoc-phi/"');
+    expect(mainHtml).not.toContain('\u2014');
+  });
+
+  it('thẻ khác giữ như cũ', () => {
+    expect(dungTrangThe(nhom.get('the-la')).mainHtml).not.toContain('ca-mota');
+  });
+});

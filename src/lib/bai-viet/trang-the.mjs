@@ -9,6 +9,7 @@ import { boGachDai } from '../bo-gach-dai.mjs';
 import { escapeHtml } from './xu-ly-than-bai.mjs';
 import { veBreadcrumb, nutBreadcrumbList } from '../va-bc.mjs';
 import { ORIGIN, ngayVN, isoDay, theSchema } from './khuon-bai.mjs';
+import { MO_TA_THE } from './mo-ta-the.mjs';
 import { DANH_MUC, maThe, thongTinDanhMuc, THE_NGUONG_INDEX } from './danh-muc.mjs';
 
 /** Chỗ trống trong dist/aeo-the-shell/index.html. Bắt đầu bằng __AEO_ để các bước sau build nhận ra đây là khuôn. */
@@ -62,6 +63,13 @@ function veThe(b) {
   return `<a href="/blog/${escapeHtml(b.slug)}/" class="ca-card"><span class="ca-card__cat">${escapeHtml(nhan)}</span><h2 class="ca-card__title">${escapeHtml(b.title)}</h2>${b.excerpt ? `<p class="ca-card__excerpt">${escapeHtml(b.excerpt)}</p>` : ''}<div class="ca-card__footer">${ngay ? `<time class="ca-card__date" datetime="${isoDay(b.published_at)}">${ngay}</time>` : '<span></span>'}<span class="ca-card__read">Đọc →</span></div></a>`;
 }
 
+function veMoTa(the) {
+  const m = MO_TA_THE[the.ma];
+  if (!m) return '';
+  const link = m.link.map(([href, ten]) => `<a href="${href}">${escapeHtml(ten)}</a>`).join('');
+  return `<section class="ca-mota"><div class="ca-container"><h2 class="ca-related__title">Về chủ đề ${escapeHtml(the.ten)}</h2>${m.doan.map((d) => `<p>${escapeHtml(d)}</p>`).join('')}<p class="ca-mota__link">${link}</p></div></section>`;
+}
+
 /**
  * Dựng trang một thẻ.
  * @param {{ ma: string, ten: string, bai: object[] }} the nhóm bài của thẻ (gomTheoThe)
@@ -82,6 +90,7 @@ export function dungTrangThe(the, theKhac = []) {
   const mainHtml = [
     `<section class="ca-hero"><div class="ca-container"><p class="ca-hero__desc">Thẻ</p><h1 class="ca-hero__title">${escapeHtml(the.ten)}</h1><span class="ca-hero__count">${n} bài viết</span></div></section>`,
     `<section class="ca-posts"><div class="ca-container"><div class="ca-grid" id="caGrid">${the.bai.map(veThe).join('')}</div></div></section>`,
+    veMoTa(the),
     `<section class="ca-related"><div class="ca-container">`,
     goiY.length
       ? `<h2 class="ca-related__title">Thẻ khác</h2><div class="ca-related__grid ca-the-khac">${goiY.map((t) => `<a href="/blog/the/${t.ma}/" class="ca-related__card">${escapeHtml(t.ten)}</a>`).join('')}</div><h2 class="ca-related__title ca-related__title--sau">Chuyên mục</h2>`
