@@ -76,8 +76,9 @@ const muc = [
   .ldpt__h2 .ldpt__nhe { display: block !important; font-weight: 500; color: #6b6d99; }
   .ldpt__h2 .ldpt__dam { display: block !important; margin: 0.12em 0 0.18em !important; font-size: 2.5em !important; line-height: 1.02 !important; font-weight: 900; letter-spacing: -0.03em; color: #26275D; }
 
-  .ldpt__hang { display: flex; gap: 14px; height: min(72vh, 580px); max-width: 1280px; margin: 0 auto; padding: 0 2.5rem; transform: skewX(-7deg); }
-  .ldpt__the { position: relative; flex: 1; overflow: hidden; border-radius: 18px; background: #26275D; cursor: pointer; transition: flex 0.7s cubic-bezier(0.7, 0, 0.2, 1); outline: none; }
+  .ldpt__hang { display: flex; gap: 14px; height: min(72vh, 580px); max-width: 1280px; margin: 0 auto; padding: 0 2.5rem; }
+  /* Nghiêng từng thẻ, không nghiêng cả hàng: nghiêng cả hàng thì màn hình phóng 125% vẽ ra một nét ngang ở mép trên. */
+  .ldpt__the { position: relative; flex: 1; overflow: hidden; border-radius: 18px; cursor: pointer; transform: skewX(-7deg); transition: flex 0.7s cubic-bezier(0.7, 0, 0.2, 1); outline: none; }
   .ldpt__the:nth-child(odd) { margin-top: 2.5rem; }
   .ldpt__the:nth-child(even) { margin-bottom: 2.5rem; }
   .ldpt__the img { position: absolute; top: 0; left: -60px; width: calc(100% + 120px); max-width: none; height: 100%; object-fit: cover; transform: skewX(7deg); }
