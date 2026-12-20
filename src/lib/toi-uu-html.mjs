@@ -18,6 +18,8 @@
  *                       cùng kích thước trong public/hero/. Ảnh chia sẻ (og:image, JSON-LD) giữ bản .jpg.
  *    preloadHero        : ảnh nền hero khai trong CSS nên trình duyệt thấy muộn → preload trong <head>.
  * 6. dropDuplicateScripts, dropComments: bản va-utm nhúng lặp, thẻ script trùng, chú thích HTML.
+ * 7. splitFirstScreen : (trang chủ) đầu trang chỉ mang CSS cho màn hình đầu, bản đầy đủ đặt sau </main>,
+ *    điện thoại vẽ ảnh đầu trang sớm hơn chừng 0,15s (đo giả lập 4G, 20/12/2026).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -231,6 +233,32 @@ export function dropComments(html) {
   return html.replace(BLOCK_RE, (m) => (m.startsWith('<!--') && !/^<!--(\[if|<!|__)/i.test(m) ? '' : m));
 }
 
+/* ───────────── 7. Tách CSS màn hình đầu (trang chủ) ───────────── */
+
+/**
+ * Khối <style> lớn nhất trong <head> được thay bằng phần chỉ áp cho nội dung trước .page-flow;
+ * bản ĐẦY ĐỦ đặt ngay sau </main> (vẫn nhúng trong HTML). Bản đầy đủ đứng sau nên kết quả cuối
+ * cùng y hệt. Thiếu mốc nào thì để nguyên.
+ */
+export function splitFirstScreen(html, minSize = 40000) {
+  const headEnd = html.indexOf('</head>');
+  const cut = html.indexOf('class="page-flow"');
+  // </main> đầu tiên sau .page-flow: trang chủ có hai lớp <main>, lớp ngoài bọc cả chân trang và thanh nút đáy
+  const mainEnd = html.indexOf('</main>', cut);
+  if (headEnd < 0 || cut < 0 || mainEnd < 0) return html;
+  const styles = [...html.slice(0, headEnd).matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)];
+  const big = styles.sort((a, b) => b[1].length - a[1].length)[0];
+  if (!big || big[1].length < minSize) return html;
+  const first = html.slice(headEnd, cut).replace(/<style\b[\s\S]*?<\/style>/gi, ' ');
+  const has = tokenIndex(collectTokens(first));
+  const critical = minify(purgeCss(big[1], has, big[1].match(/animation[^;}"]*/g)?.join(' ') ?? '').css);
+  const end = mainEnd + '</main>'.length;
+  return (
+    html.slice(0, big.index) + '<style>' + critical + '</style>' +
+    html.slice(big.index + big[0].length, end) + big[0] + html.slice(end)
+  );
+}
+
 /* ───────────── Ghép lại ───────────── */
 
 const minCache = new Map();
@@ -274,6 +302,9 @@ export function optimizeHtml(html, { pathname, isPage, jsTokens = new Set(), fir
     }
   });
   try { out = preloadSwappedHero(preloadGiHero(out, allCss), allCss); } catch { /* để nguyên */ }
+  if (pathname === '/') {
+    try { out = splitFirstScreen(out); } catch { /* để nguyên */ }
+  }
   return out;
 }
 

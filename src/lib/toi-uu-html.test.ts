@@ -10,6 +10,7 @@ import {
   purgeCss,
   requiredNames,
   slashInternalLinks,
+  splitFirstScreen,
   swapHeavyHeroes,
   unblockGoogleFonts,
 } from './toi-uu-html.mjs';
@@ -117,5 +118,21 @@ describe('các bước sửa HTML', () => {
     expect(preloadSwappedHero(out, '')).toContain(tag);
     expect(preloadSwappedHero(page('<section class="pp-hero">'), '.pp-hero{background:red,url(/hero/banner-chinh.webp) center}')).toContain(tag);
     expect(preloadSwappedHero(page('<p>'), '.khac{background:url(/hero/banner-chinh.webp)}')).not.toContain('preload');
+  });
+});
+
+describe('splitFirstScreen', () => {
+  const css = '.dau{a:1}.duoi{a:2}p{a:3}';
+  const html = page('<main><main><div class="dau"></div><div class="page-flow"><div class="duoi"></div></div></main><footer></footer></main>', `<style>${css}</style>`);
+  it('đầu trang giữ CSS màn hình đầu, bản đầy đủ đứng sau </main> trong, trước chân trang', () => {
+    const out = splitFirstScreen(html, 1);
+    const head = out.slice(0, out.indexOf('</head>'));
+    expect(head).toContain('.dau{');
+    expect(head).not.toContain('.duoi');
+    expect(out).toContain(`</main><style>${css}</style><footer>`);
+  });
+  it('trang không có mốc .page-flow thì để nguyên', () => {
+    const khac = html.replace('page-flow', 'khac');
+    expect(splitFirstScreen(khac, 1)).toBe(khac);
   });
 });
