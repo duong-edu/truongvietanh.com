@@ -1006,12 +1006,14 @@ export async function handleAeoBlogRequest(request, env, url) {
   const slug = m[1].toLowerCase();
   if (slug === 'danh-muc') return null;
 
+  // Đọc song song: phần lớn bài blog là bài tĩnh, hai lượt đọc R2 nối tiếp chỉ làm trang trả lời chậm thêm.
+  const [gone, ptr] = await Promise.all([
+    checkAeoGoneResponse(url.pathname, env),
+    r2ReadJson(env, `${ARTICLE_BY_SLUG_PREFIX}${slug}.json`),
+  ]);
   // 1. Bài đã bị gỡ → 410 Gone ngay lập tức
-  const gone = await checkAeoGoneResponse(url.pathname, env);
   if (gone) return gone;
-
-  // 2. Tra bài AEO theo slug trong R2
-  const ptr = await r2ReadJson(env, `${ARTICLE_BY_SLUG_PREFIX}${slug}.json`);
+  // 2. Bài AEO theo slug
   if (!ptr || !ptr.aeo_id) return null;
 
   if (ptr.status === 'archived') {

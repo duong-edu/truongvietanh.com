@@ -101,7 +101,7 @@ export const CONG_CU = [
     id: 'vao-lop',
     ten: 'Con sinh năm này thì vào lớp 1 năm nào?',
     ngan: 'Năm vào lớp',
-    moTa: 'Nhập năm sinh, xem ngay năm con vào lớp 1, lớp 6, lớp 10 và lớp 12.',
+    moTa: 'Nhập năm sinh của con, xem ngay năm vào lớp 1, lớp 6, lớp 10 và lớp 12. Tính theo tuổi quy định, kèm việc nên chuẩn bị trước mỗi mốc.',
     nguon: 'Tính theo tuổi quy định: trẻ vào lớp 1 lúc 6 tuổi, tính theo năm. Trường hợp học sớm, học muộn có quy định riêng.',
     o: () => o('Năm sinh của con', 'namSinh', 'type="number" min="2005" max="2035" inputmode="numeric" placeholder="2021"'),
     giaiThich: [
