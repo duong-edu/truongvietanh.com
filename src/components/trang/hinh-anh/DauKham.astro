@@ -1,0 +1,211 @@
+---
+/**
+ * Màn đầu /hinh-anh/ (bản gọn 20/12/2026, SUA2): dải tường ảnh thấp (tối đa 440px), 10 ảnh từ 10 sự kiện khác nhau.
+ * Đây là điểm "wow" duy nhất của trang; mọi phần khác gọn.
+ *   Máy tính: 2 hàng ảnh nhỏ trôi chậm ngược chiều nhau (rê chuột hoặc dùng phím vào ảnh thì dừng; có nút dừng hẳn).
+ *     Mỗi hàng gồm bộ ảnh + một bản sao (aria-hidden) để trôi vòng không đứt; bộ ảnh luôn dài hơn bề ngang màn hình.
+ *     Khối tiêu đề navy gọn nằm đè bên trái, giữa chiều cao.
+ *   Điện thoại: dải ảnh 2 cột so le cao 200px, khối tiêu đề đè lên mép dưới. Không trôi.
+ *   Giảm chuyển động: hàng đứng yên, bỏ bản sao, ẩn nút dừng.
+ * Ảnh LCP: máy tính là ô ngang đầu hàng trên (-600), điện thoại là ô khai giảng dọc (-400), cả hai được tải trước.
+ * Ảnh không hiện trên điện thoại để lazy nên điện thoại chỉ tải 4 ảnh nhỏ.
+ */
+import type { FotoowlAlbum } from '../../../lib/fotoowl';
+import { ANH_DAU, THU_MUC } from './anh';
+
+type Props = { album: FotoowlAlbum[]; soAlbum: number; thuVien: string };
+const { album, thuVien } = Astro.props;
+
+const linkCua = (id: number) => album.find((a) => a.id === id)?.link;
+const hang = [ANH_DAU.slice(0, 5), ANH_DAU.slice(5, 10)];
+const co = (k: 'doc' | 'ngang') => (k === 'doc' ? { f: 400, w: 400, h: 500 } : { f: 600, w: 600, h: 400 });
+---
+<section class="tm-dau ha-dau" aria-labelledby="ha-tieu-de" data-ha-dau>
+  <div class="ha-dau__bang tm-kinh-navy">
+    <h1 id="ha-tieu-de">Hình ảnh</h1>
+    <div class="tm-hang-nut">
+      <a class="tm-nut tm-nut--navy" href="/tuyen-sinh/tham-quan-truong/#form-section" data-cta="ha-dau-tham-quan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+        Đặt lịch tham quan
+      </a>
+      <a class="tm-nut tm-nut--vien" href={thuVien} target="_blank" rel="noopener" data-cta="ha-dau-thu-vien">
+        Thư viện ảnh
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="ha-kham">
+    {hang.map((bo, h) => (
+      <div class:list={['ha-hang', `ha-hang--${h + 1}`]}>
+        <div class="ha-hang__dai">
+          {[0, 1].map((ban) => (
+            <ul class="ha-hang__bo" aria-hidden={ban ? 'true' : undefined} aria-label={ban ? undefined : h === 0 ? 'Ảnh từ các album sự kiện' : 'Thêm ảnh từ các album sự kiện'}>
+              {bo.map((o, i) => {
+                const c = co(o.kieu);
+                const dau = h === 0 && i === 0 && !ban;
+                /* Ảnh có album: mở album gốc ở thẻ mới. Ảnh Drive (không album): lọc kho album ngay dưới trang. */
+                const link = o.album ? linkCua(o.album) ?? thuVien : '#album';
+                const ngoai = link !== '#album';
+                return (
+                  <li class:list={['ha-o', `ha-o--${o.kieu}`]}>
+                    <a class="ha-o__lk" href={link} target={ngoai ? '_blank' : undefined} rel={ngoai ? 'noopener' : undefined} data-ha-chon={o.chon} tabindex={ban ? -1 : undefined}>
+                      <picture>
+                        {o.dt && o.kieu === 'ngang' && <source media="(max-width: 768px)" srcset={`${THU_MUC}${o.ten}-520.webp`} width="520" height="520" />}
+                        <img
+                          src={`${THU_MUC}${o.ten}-${c.f}.webp`}
+                          alt={ban ? '' : o.alt}
+                          width={c.w}
+                          height={c.h}
+                          loading={dau || (o.dt && !ban) ? 'eager' : 'lazy'}
+                          fetchpriority={dau ? 'high' : undefined}
+                          decoding="async"
+                        />
+                      </picture>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <button type="button" class="ha-dung" data-ha-dung aria-pressed="false" aria-label="Tạm dừng ảnh chạy">
+    <svg class="ha-dung__tam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+    <svg class="ha-dung__chay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>
+  </button>
+</section>
+
+<script>
+  const dau = document.querySelector<HTMLElement>('[data-ha-dau]');
+  const nut = dau?.querySelector<HTMLButtonElement>('[data-ha-dung]');
+  if (dau && nut) {
+    nut.addEventListener('click', () => {
+      const dung = nut.getAttribute('aria-pressed') !== 'true';
+      nut.setAttribute('aria-pressed', String(dung));
+      nut.setAttribute('aria-label', dung ? 'Cho ảnh chạy tiếp' : 'Tạm dừng ảnh chạy');
+      dau.classList.toggle('ha-dung-lai', dung);
+    });
+    /* Màn đầu khuất khỏi màn hình thì ngừng trôi cho nhẹ máy */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([d]) => dau.classList.toggle('ha-khuat', !d.isIntersecting)).observe(dau);
+    }
+  }
+</script>
+
+<style>
+  /* ---------- Khung màn đầu: thấp, tối đa 440px ---------- */
+  :global(.tm) .ha-dau {
+    --ha-khe: 8px;
+    padding: 0;
+    height: clamp(360px, 31vw, 440px);
+    background: #ffffff;
+    color: var(--tm-navy);
+    overflow: hidden;
+  }
+
+  /* ---------- Bức tường ảnh ---------- */
+  .ha-kham {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    row-gap: var(--ha-khe);
+    padding: var(--ha-khe) 0;
+  }
+  .ha-hang { position: relative; min-height: 0; overflow: hidden; }
+  .ha-hang__dai {
+    display: flex;
+    width: max-content;
+    height: 100%;
+    animation: ha-troi 110s linear infinite;
+    will-change: transform;
+  }
+  .ha-hang--2 .ha-hang__dai { animation-duration: 130s; animation-direction: reverse; }
+  .ha-hang__bo { display: flex; gap: var(--ha-khe); height: 100%; margin: 0; padding: 0 var(--ha-khe) 0 0; list-style: none; }
+  @keyframes ha-troi {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  /* Rê chuột, dùng phím vào ảnh, bấm nút dừng, hay cuộn khỏi màn đầu: dừng trôi */
+  .ha-kham:hover .ha-hang__dai,
+  .ha-kham:focus-within .ha-hang__dai,
+  .ha-dau.ha-dung-lai .ha-hang__dai,
+  .ha-dau.ha-khuat .ha-hang__dai { animation-play-state: paused; }
+
+  .ha-o { position: relative; flex: none; height: 100%; margin: 0; border-radius: 8px; overflow: hidden; background: #e8eaf3; }
+  .ha-o--doc { aspect-ratio: 4 / 5; }
+  .ha-o--ngang { aspect-ratio: 3 / 2; }
+  .ha-o a { display: block; height: 100%; color: inherit; text-decoration: none; }
+  .ha-o a:focus-visible { outline: 3px solid var(--tm-vang); outline-offset: -3px; }
+  .ha-o picture { display: contents; }
+  .ha-o img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  @media (hover: hover) {
+    .ha-o a:hover img { transform: scale(1.04); }
+  }
+
+  /* ---------- Khối tiêu đề: kiểu kính navy dùng chung (.tm-kinh-navy trong trang-menu.css) ---------- */
+  :global(html .tm) .ha-dau__bang h1 { font-size: clamp(2.25rem, 4vw, 3.5rem); }
+  .ha-lien { white-space: nowrap; }
+  .ha-dau__bang .tm-hang-nut { margin-top: 0.9rem; gap: 0.6rem; }
+
+  /* ---------- Nút dừng ảnh chạy ---------- */
+  .ha-dung {
+    position: absolute;
+    right: var(--tm-le);
+    bottom: 1rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--tm-navy);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .ha-dung:hover { background: #ffffff; border-color: #cbd5e1; }
+  .ha-dung:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 3px; }
+  .ha-dung svg { width: 20px; height: 20px; grid-area: 1 / 1; }
+  .ha-dung__chay, .ha-dung[aria-pressed='true'] .ha-dung__tam { display: none; }
+  .ha-dung[aria-pressed='true'] .ha-dung__chay { display: block; }
+
+  /* ---------- Điện thoại: dải ảnh 2 cột so le cao 200px, khối tiêu đề đè lên mép dưới ---------- */
+  @media (max-width: 768px) {
+    :global(.tm) .ha-dau { display: flex; flex-direction: column; height: auto; padding: 0; }
+    .ha-kham {
+      order: -1;
+      position: relative;
+      inset: auto;
+      height: 200px;
+      grid-template-rows: none;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 6px;
+      padding: 0 6px;
+      overflow: hidden;
+    }
+    .ha-hang { overflow: visible; }
+    .ha-hang--2 { margin-top: -48px; }
+    .ha-hang__dai { display: block; width: auto; height: auto; animation: none; }
+    .ha-hang__bo { flex-direction: column; gap: 6px; height: auto; padding: 0; }
+    .ha-hang__bo[aria-hidden='true'], .ha-o:nth-child(n + 3), .ha-dung { display: none; }
+    .ha-o { width: 100%; height: auto; border-radius: 6px; }
+    .ha-o--ngang { aspect-ratio: 1 / 1; }
+    .ha-hang--1 .ha-o:nth-child(2) { order: -1; aspect-ratio: 2 / 3; }
+    /* Ảnh khai giảng đứng đầu dải: cắt bớt mép trái, nơi có gương mặt bạn nhỏ bị khung cắt dở */
+    .ha-hang--1 .ha-o:nth-child(2) img { object-position: 80% 30%; }
+    .ha-dau__bang .tm-hang-nut { margin-top: 0.25rem; gap: 0.5rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ha-hang__dai { animation: none; }
+    .ha-hang__bo[aria-hidden='true'], .ha-dung { display: none; }
+  }
+</style>

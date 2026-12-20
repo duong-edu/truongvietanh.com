@@ -11,6 +11,10 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const den = (href: string) => { const h = href.replace(/\/$/, ''); return path === h || path.startsWith(h + '/'); };
 const dangO = (item: NavItem) => den(item.href) || !!item.children?.some((c) => den(c.href));
 
+// Ngăn menu điện thoại: đánh dấu trang đang xem (link con) và nhóm chứa nó (nút xổ)
+const trang = (href: string) => (den(href) ? 'page' : undefined);
+const nhom = (label: string) => ({ 'is-current': dangO(([...mainNavLeft, ...mainNavRight] as NavItem[]).find((i) => i.label === label)!) });
+
 const settings = await getSiteSettings();
 const hotline = settings?.hotline || '0916 961 409';
 const logoUrl = "/logo-vietanh-gon.webp"; // logo đã cắt sát viền, 334x112
@@ -70,10 +74,9 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
      </div>
 
      <!-- Mobile hamburger -->
-     <button class="mobile-menu-btn" aria-label="Mở menu" aria-expanded="false">
-       <span class="hamburger-line"></span>
-       <span class="hamburger-line"></span>
-       <span class="hamburger-line"></span>
+     <button type="button" class="mobile-menu-btn" aria-label="Mở menu" aria-expanded="false">
+       <svg class="hb-ico hb-ico--mo" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+       <svg class="hb-ico hb-ico--dong" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
      </button>
   </nav>
 
@@ -81,55 +84,55 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
   <div class="mobile-nav-drawer" aria-hidden="true">
     <div class="mobile-nav-inner">
       <div class="mobile-nav-group">
-        <button class="mobile-nav-link mobile-nav-toggle" aria-expanded="false" aria-label="Mở menu Giới thiệu">Giới thiệu <span class="toggle-arrow">▾</span></button>
+        <button class:list={['mobile-nav-link', 'mobile-nav-toggle', nhom('Giới thiệu')]} aria-expanded="false" aria-label="Mở menu Giới thiệu">Giới thiệu <span class="toggle-arrow">▾</span></button>
         <div class="mobile-nav-sub">
-          <a href="/gioi-thieu" class="mobile-nav-sublink">Giới thiệu nhà trường</a>
-          <a href="/doi-ngu" class="mobile-nav-sublink">Ban lãnh đạo &amp; đội ngũ</a>
-          <a href="/tamlyhocduong" class="mobile-nav-sublink">Tâm lý học đường</a>
-          <a href="/hoc-bong" class="mobile-nav-sublink">Học bổng</a>
-          <a href="/hoc-phi" class="mobile-nav-sublink">Học phí</a>
-          <a href="/van-ban" class="mobile-nav-sublink">Văn bản</a>
-          <a href="/cong-khai" class="mobile-nav-sublink">Công khai thông tin</a>
-          <a href="/am-nhac" class="mobile-nav-sublink">Âm nhạc Việt Anh</a>
+          <a href="/gioi-thieu" class="mobile-nav-sublink" aria-current={trang('/gioi-thieu')}>Giới thiệu nhà trường</a>
+          <a href="/doi-ngu" class="mobile-nav-sublink" aria-current={trang('/doi-ngu')}>Ban lãnh đạo &amp; đội ngũ</a>
+          <a href="/tamlyhocduong" class="mobile-nav-sublink" aria-current={trang('/tamlyhocduong')}>Tâm lý học đường</a>
+          <a href="/hoc-bong" class="mobile-nav-sublink" aria-current={trang('/hoc-bong')}>Học bổng</a>
+          <a href="/hoc-phi" class="mobile-nav-sublink" aria-current={trang('/hoc-phi')}>Học phí</a>
+          <a href="/van-ban" class="mobile-nav-sublink" aria-current={trang('/van-ban')}>Văn bản</a>
+          <a href="/cong-khai" class="mobile-nav-sublink" aria-current={trang('/cong-khai')}>Công khai thông tin</a>
+          <a href="/am-nhac" class="mobile-nav-sublink" aria-current={trang('/am-nhac')}>Âm nhạc Việt Anh</a>
         </div>
       </div>
-      <a href="/thanh-tich-hoc-tap" class="mobile-nav-link">Thành tích</a>
-      <a href="/danh-gia-cua-phu-huynh" class="mobile-nav-link">Đánh giá</a>
+      <a href="/thanh-tich-hoc-tap" class="mobile-nav-link" aria-current={trang('/thanh-tich-hoc-tap')}>Thành tích</a>
+      <a href="/danh-gia-cua-phu-huynh" class="mobile-nav-link" aria-current={trang('/danh-gia-cua-phu-huynh')}>Đánh giá</a>
       <div class="mobile-nav-group">
-        <button class="mobile-nav-link mobile-nav-toggle" aria-expanded="false" aria-label="Mở menu Chương trình">Chương trình <span class="toggle-arrow">▾</span></button>
+        <button class:list={['mobile-nav-link', 'mobile-nav-toggle', nhom('Chương trình')]} aria-expanded="false" aria-label="Mở menu Chương trình">Chương trình <span class="toggle-arrow">▾</span></button>
         <div class="mobile-nav-sub">
-          <a href="/mam-non" class="mobile-nav-sublink">Mầm non</a>
-          <a href="/school-ready" class="mobile-nav-sublink">School Ready</a>
-          <a href="/tieu-hoc" class="mobile-nav-sublink">Tiểu học</a>
-          <a href="/thcs" class="mobile-nav-sublink">THCS</a>
-          <a href="/thpt" class="mobile-nav-sublink">THPT</a>
-          <a href="/trai-he/" class="mobile-nav-sublink">Trại hè</a>
-          <a href="/tieng-anh-tre-em" class="mobile-nav-sublink">Tiếng Anh Trẻ Em</a>
-          <a href="/toan-tu-duy" class="mobile-nav-sublink">Toán Tư Duy</a>
-          <a href="/giai-ma-tiem-nang" class="mobile-nav-sublink">Giải Mã Tiềm Năng</a>
-          <a href="/du-hoc" class="mobile-nav-sublink">Du học</a>
-          <a href="/chuong-trinh/ky-luat-tich-cuc" class="mobile-nav-sublink">Kỷ luật tích cực</a>
-        </div>
-      </div>
-      <div class="mobile-nav-group">
-        <button class="mobile-nav-link mobile-nav-toggle" aria-expanded="false" aria-label="Mở menu Tuyển sinh">Tuyển sinh <span class="toggle-arrow">▾</span></button>
-        <div class="mobile-nav-sub">
-          <a href="/tuyen-sinh/mam-non" class="mobile-nav-sublink">Mầm non</a>
-          <a href="/school-ready" class="mobile-nav-sublink">School Ready</a>
-          <a href="/tuyen-sinh/tieu-hoc" class="mobile-nav-sublink">Tiểu học</a>
-          <a href="/tuyen-sinh/thcs" class="mobile-nav-sublink">THCS</a>
-          <a href="/tuyen-sinh/thpt" class="mobile-nav-sublink">THPT</a>
-          <a href="/noi-tru" class="mobile-nav-sublink">Nội trú</a>
-          <a href="/trai-he/" class="mobile-nav-sublink">Trại hè</a>
-          <a href="/tuyen-sinh/tieng-anh-tre-em" class="mobile-nav-sublink">Tiếng Anh Trẻ Em</a>
-          <a href="/tuyen-sinh/toan-tu-duy" class="mobile-nav-sublink">Toán Tư Duy</a>
-          <a href="/giai-ma-tiem-nang" class="mobile-nav-sublink">Giải Mã Tiềm Năng</a>
+          <a href="/mam-non" class="mobile-nav-sublink" aria-current={trang('/mam-non')}>Mầm non</a>
+          <a href="/school-ready" class="mobile-nav-sublink" aria-current={trang('/school-ready')}>School Ready</a>
+          <a href="/tieu-hoc" class="mobile-nav-sublink" aria-current={trang('/tieu-hoc')}>Tiểu học</a>
+          <a href="/thcs" class="mobile-nav-sublink" aria-current={trang('/thcs')}>THCS</a>
+          <a href="/thpt" class="mobile-nav-sublink" aria-current={trang('/thpt')}>THPT</a>
+          <a href="/trai-he/" class="mobile-nav-sublink" aria-current={trang('/trai-he/')}>Trại hè</a>
+          <a href="/tieng-anh-tre-em" class="mobile-nav-sublink" aria-current={trang('/tieng-anh-tre-em')}>Tiếng Anh Trẻ Em</a>
+          <a href="/toan-tu-duy" class="mobile-nav-sublink" aria-current={trang('/toan-tu-duy')}>Toán Tư Duy</a>
+          <a href="/giai-ma-tiem-nang" class="mobile-nav-sublink" aria-current={trang('/giai-ma-tiem-nang')}>Giải Mã Tiềm Năng</a>
+          <a href="/du-hoc" class="mobile-nav-sublink" aria-current={trang('/du-hoc')}>Du học</a>
+          <a href="/chuong-trinh/ky-luat-tich-cuc" class="mobile-nav-sublink" aria-current={trang('/chuong-trinh/ky-luat-tich-cuc')}>Kỷ luật tích cực</a>
         </div>
       </div>
       <div class="mobile-nav-group">
-      <a href="/blog" class="mobile-nav-link">Blog</a>
-      <a href="/hinh-anh" class="mobile-nav-link">Hình ảnh</a>
-      <a href="/lien-he" class="mobile-nav-link">Liên hệ</a>
+        <button class:list={['mobile-nav-link', 'mobile-nav-toggle', nhom('Tuyển sinh')]} aria-expanded="false" aria-label="Mở menu Tuyển sinh">Tuyển sinh <span class="toggle-arrow">▾</span></button>
+        <div class="mobile-nav-sub">
+          <a href="/tuyen-sinh/mam-non" class="mobile-nav-sublink" aria-current={trang('/tuyen-sinh/mam-non')}>Mầm non</a>
+          <a href="/school-ready" class="mobile-nav-sublink" aria-current={trang('/school-ready')}>School Ready</a>
+          <a href="/tuyen-sinh/tieu-hoc" class="mobile-nav-sublink" aria-current={trang('/tuyen-sinh/tieu-hoc')}>Tiểu học</a>
+          <a href="/tuyen-sinh/thcs" class="mobile-nav-sublink" aria-current={trang('/tuyen-sinh/thcs')}>THCS</a>
+          <a href="/tuyen-sinh/thpt" class="mobile-nav-sublink" aria-current={trang('/tuyen-sinh/thpt')}>THPT</a>
+          <a href="/noi-tru" class="mobile-nav-sublink" aria-current={trang('/noi-tru')}>Nội trú</a>
+          <a href="/trai-he/" class="mobile-nav-sublink" aria-current={trang('/trai-he/')}>Trại hè</a>
+          <a href="/tuyen-sinh/tieng-anh-tre-em" class="mobile-nav-sublink" aria-current={trang('/tuyen-sinh/tieng-anh-tre-em')}>Tiếng Anh Trẻ Em</a>
+          <a href="/tuyen-sinh/toan-tu-duy" class="mobile-nav-sublink" aria-current={trang('/tuyen-sinh/toan-tu-duy')}>Toán Tư Duy</a>
+          <a href="/giai-ma-tiem-nang" class="mobile-nav-sublink" aria-current={trang('/giai-ma-tiem-nang')}>Giải Mã Tiềm Năng</a>
+        </div>
+      </div>
+      <div class="mobile-nav-group">
+      <a href="/blog" class="mobile-nav-link" aria-current={trang('/blog')}>Blog</a>
+      <a href="/hinh-anh" class="mobile-nav-link" aria-current={trang('/hinh-anh')}>Hình ảnh</a>
+      <a href="/lien-he" class="mobile-nav-link" aria-current={trang('/lien-he')}>Liên hệ</a>
       <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="mobile-nav-cta">Chat Zalo OA</a>
     </div>
   </div>
@@ -149,7 +152,7 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
       <div class="search-default">
         <p class="search-hint">Gợi ý tìm kiếm phổ biến</p>
         <div class="search-tags">
-          <a href="/tuyen-sinh" class="search-tag">Tuyển sinh 2026</a>
+          <a href="/tuyen-sinh" class="search-tag">Tuyển sinh</a>
           <a href="/hoc-phi" class="search-tag">Học phí</a>
           <a href="/mam-non" class="search-tag">Mầm non</a>
           <a href="/tieu-hoc" class="search-tag">Tiểu học</a>
@@ -252,7 +255,10 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
       const open = drawer.classList.toggle('is-open');
       menuBtn.classList.toggle('is-open', open);
       menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
       drawer.setAttribute('aria-hidden', String(!open));
+      // Chừa đúng một hàng cho nút đóng trong bảng trượt (nút nằm cao hay thấp tuỳ trang đã cuộn chưa)
+      if (open) (drawer as HTMLElement).style.setProperty('--hb-dau', `${Math.round(menuBtn.getBoundingClientRect().bottom) + 4}px`);
       document.body.style.overflow = open ? 'hidden' : '';
     });
     // Sub-menu toggle
@@ -268,6 +274,9 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
       link.addEventListener('click', () => {
         drawer.classList.remove('is-open');
         menuBtn.classList.remove('is-open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        menuBtn.setAttribute('aria-label', 'Mở menu');
+        drawer.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
       });
     });
@@ -311,30 +320,17 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
   }.search-result:hover{ background: #f8fafc; }.search-result strong{ display: block; color: #26275D; font-size: 1rem; margin-bottom: 0.2rem; }.search-result span{ display: block; color: #64748b; font-size: 1rem; line-height: 1.5; }.search-empty{ text-align: center; padding: 2rem 0; color: #64748b; font-size: 1rem; }.search-empty a{ color: #2563eb; }/* HAMBURGER BUTTON */
   .mobile-menu-btn{
     display: none;
-    flex-direction: column;
-    justify-content: center;
-    gap: 5px;
-    width: 36px;
-    height: 36px;
-    padding: 6px;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin-right: -4px;
     background: none;
     border: none;
+    color: #26275D;
     cursor: pointer;
     z-index: 201;
-  }.hamburger-line{
-    display: block;
-    width: 100%;
-    height: 2.5px;
-    background: #26275D;
-    border-radius: 2px;
-    transition: transform 0.3s ease, opacity 0.3s ease;
-  }.mobile-menu-btn.is-open .hamburger-line:nth-child(1){
-    transform: translateY(7.5px) rotate(45deg);
-  }.mobile-menu-btn.is-open .hamburger-line:nth-child(2){
-    opacity: 0;
-  }.mobile-menu-btn.is-open .hamburger-line:nth-child(3){
-    transform: translateY(-7.5px) rotate(-45deg);
-  }/* MOBILE NAV DRAWER */
+  }.hb-ico{ grid-area: 1 / 1; display: block; width: 24px; height: 24px; }.hb-ico--dong, .mobile-menu-btn.is-open .hb-ico--mo{ visibility: hidden; }.mobile-menu-btn.is-open .hb-ico--dong{ visibility: visible; }/* MOBILE NAV DRAWER */
   .mobile-nav-drawer{
     display: none;
     position: fixed;
@@ -362,13 +358,16 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
     height: 100%;
     background: #fff;
     box-shadow: -8px 0 30px rgba(0,0,0,0.12);
-    padding: 5rem 1.5rem 2rem;
+    padding: var(--hb-dau, 5rem) 1.5rem 2rem;
     overflow-y: auto;
     transform: translateX(100%);
     transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
     display: flex;
     flex-direction: column;
     gap: 0;
+  }.mobile-nav-inner::before{
+    content: ''; position: sticky; top: calc(-1 * var(--hb-dau, 5rem)); z-index: 1; flex: none;
+    height: var(--hb-dau, 5rem); margin: calc(-1 * var(--hb-dau, 5rem)) -1.5rem 0; background: #fff;
   }.mobile-nav-drawer.is-open .mobile-nav-inner{
     transform: translateX(0);
   }.mobile-nav-link{
@@ -402,7 +401,9 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
     text-decoration: none;
     border-bottom: 1px solid #f8fafc;
     transition: color 0.2s;
-  }.mobile-nav-sublink:hover{ color: #26275D; }.mobile-nav-cta{
+  }.mobile-nav-sublink:hover{ color: #26275D; }/* Trang đang xem: chữ đậm + vạch vàng ngắn */
+  .mobile-nav-inner :is(.mobile-nav-link, .mobile-nav-sublink):is([aria-current='page'], .is-current){ position: relative; font-weight: 600 !important; color: #26275D; }
+  .mobile-nav-inner :is(.mobile-nav-link, .mobile-nav-sublink):is([aria-current='page'], .is-current)::before{ content: ''; position: absolute; left: -12px; top: 50%; width: 4px; height: 18px; margin-top: -9px; border-radius: 2px; background: #f9dd0e; }.mobile-nav-cta{
     display: block;
     margin-top: 1.25rem;
     padding: 0.85rem 1.5rem;
@@ -417,7 +418,7 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
   }
 
   /* RESPONSIVE */
-  @media (max-width: 1024px) {.nav-grid{ grid-template-columns: auto 1fr auto; justify-content: space-between; }.left-nav, .right-nav{ display: none; }.mobile-menu-btn{ display: flex; justify-self: end; }.mobile-nav-drawer{ display: block; }.header-logo{ justify-content: flex-start; height: 44px; min-width: 120px; }.official-logo{ height: 32px; left: 0; transform: translate(0, -50%); }
+  @media (max-width: 1140px) {.nav-grid{ grid-template-columns: auto 1fr auto; justify-content: space-between; }.left-nav, .right-nav{ display: none; }.mobile-menu-btn{ display: grid; justify-self: end; }.mobile-nav-drawer{ display: block; }.header-logo{ justify-content: flex-start; height: 44px; min-width: 120px; }.official-logo{ height: 32px; left: 0; transform: translate(0, -50%); }
   }
 
   /* .top-left .icon-text (2 class) thắng .d-none-mo (1 class) nên trước đây "Zalo OA" KHÔNG hề
@@ -447,5 +448,13 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
   .main-header .nav-grid{ transition: min-height .2s ease; }
   /* Không đổi chiều cao menu khi cuộn: menu nằm trong dòng chảy trang, đổi cao làm trang giật lên xuống (18/12/2026). */
   @media (max-width: 768px){ .top-bar-inner{ flex-wrap:nowrap !important; gap:.6rem; } .tb-cta{ height:30px; line-height:30px; padding:0 10px; } .tb-phone__chu{ display:none; } .tb-phone{ width:30px; height:30px; justify-content:center; border-radius:6px; background:rgba(38,39,93,.08); } }
-.hb-phai{ display:flex; align-items:center; gap:1rem; min-width:0; }.hb-phai .right-nav{ flex:1 1 auto; }.hb-tools{ display:flex; align-items:center; gap:.5rem; margin-left:auto; flex:none; }.hb-tool{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border:0; border-radius:50%; background:transparent; color:#26275D; cursor:pointer; }.hb-tool:hover{ background:#f1f5f9; }.hb-tools [data-va-lang]{ display:inline-flex; min-width:72px; min-height:32px; }@media (max-width:1024px){ .hb-phai{ justify-content:flex-end; } }
+.hb-phai{ display:flex; align-items:center; gap:1rem; min-width:0; }.hb-phai .right-nav{ flex:1 1 auto; }.hb-tools{ display:flex; align-items:center; gap:.5rem; margin-left:auto; flex:none; }.hb-tool{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border:0; border-radius:50%; background:transparent; color:#26275D; cursor:pointer; }.hb-tool:hover{ background:#f1f5f9; }.hb-tools [data-va-lang]{ display:inline-flex; min-width:72px; min-height:32px; }@media (max-width:1140px){ .hb-phai{ justify-content:flex-end; } }
+</style>
+
+<style is:global>
+  /* Menu điện thoại: giữ chỗ thanh cuộn để nút không nhảy ngang khi mở; lúc mở thì cất hết thứ nổi trên màn hình */
+  @media (max-width: 1140px) {
+    html:has(.mobile-nav-drawer) { scrollbar-gutter: stable; }
+    body:has(.mobile-nav-drawer.is-open) :is(.zalo-float, .desk-book, .sticky-mobile-bar, .back-to-top, .mobile-sticky-cta, .ck) { display: none !important; }
+  }
 </style>

@@ -1,102 +1,222 @@
 ---
 /**
- * Các chương trình riêng ngoài bốn cấp (School Ready, Tiếng Anh Trẻ Em, Toán Tư Duy, STEAM-E, Lion Camp, Nội trú,
- * Giải Mã Tiềm Năng, Du học, Kỷ luật tích cực), xếp theo tuổi. Mỗi dòng: ảnh nhỏ, tuổi/lớp, tên (link), một câu.
- * Cả dòng bấm được (link ở tên phủ cả dòng), nên tên link ngắn đúng tên trang đích. Mũi tên cố định cuối dòng
- * để trên điện thoại (không có rê chuột) vẫn thấy dòng này bấm được.
+ * Các chương trình riêng ngoài bốn cấp (School Ready, STEAM-E, Tiếng Anh Trẻ Em, Toán Tư Duy, Lion Camp, AI Education,
+ * Nội trú, Du học, Giải Mã Tiềm Năng, Kỷ luật tích cực) thành MỘT dải thẻ lướt ngang (bản gọn 21/12/2026, kiểu dải sản
+ * phẩm của CellphoneS): máy tính thấy 5 thẻ, có nút ‹ › (mờ đi ở hai đầu dải); máy tính bảng 3–4 thẻ; điện thoại
+ * khoảng 1,5 thẻ, thẻ sau ló ra để biết còn nữa, vuốt để xem. Mỗi thẻ: ảnh 3:2 nhỏ, nhãn tuổi vàng, tên (link sang
+ * trang riêng, phủ cả thẻ) và một câu. Dải tự cuộn bên trong, không làm trang tràn ngang; phím Tab đi qua từng thẻ.
  */
-import { CHUONG_TRINH } from './du-lieu';
+import { CHUONG_TRINH, ANH } from './du-lieu';
+
+// Đối tác triển khai, chữ như bản đang chạy
+const DOI_TAC = ['Franklin Covey — Leader in Me', 'Oxford University Press', 'British Council — IELTS Test Center', 'Birmingham City University'];
 ---
-<section class="tm-dai tm-dai--xam" aria-labelledby="ct2-ct-tieu-de">
-  <div class="tm-dau-phan">
-    <h2 id="ct2-ct-tieu-de">Chương trình riêng theo độ tuổi</h2>
-    <p>Chuẩn bị vào lớp 1, học thêm ngoài giờ, trại hè, nội trú và du học.</p>
+
+<section class="tm-dai tm-dai--xam ct3-dai ct3-ct" id="chuong-trinh-rieng" aria-labelledby="ct3-ct-tieu-de">
+  <div class="ct3-hang">
+    <h2 id="ct3-ct-tieu-de">Khám phá từng chương trình chi&nbsp;tiết</h2>
   </div>
-  <ul class="ct2-ct">
-    {CHUONG_TRINH.map((c) => (
-      <li data-hien>
-        <span class="ct2-ct__anh"><img src={c.anh} alt={c.alt} width={c.w} height={c.h} loading="lazy" decoding="async" /></span>
-        <div>
-          <p class="ct2-ct__tuoi">{c.tuoi}</p>
-          <h3><a href={c.href}>{c.ten}</a></h3>
-          <p class="ct2-ct__mo">{c.mo}</p>
-        </div>
-        <svg class="ct2-ct__mui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-      </li>
-    ))}
-  </ul>
+  <div class="ct3-ray" data-hien>
+    <ul class="ct3-ray__ds">
+      {CHUONG_TRINH.map((c) => (
+        <li class="ct3-o">
+          <div class="ct3-o__anh">
+            <img
+              src={`${ANH}/${c.anh}-400.webp`}
+              srcset={`${ANH}/${c.anh}-400.webp 400w, ${ANH}/${c.anh}-600.webp 600w`}
+              sizes="(max-width: 640px) 62vw, 250px"
+              alt={c.alt}
+              width="600"
+              height="400"
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="ct3-o__tuoi">{c.tuoi}</span>
+          </div>
+          <div class="ct3-o__than">
+            <h3><a href={c.href} data-cta={`ct3-ct-${c.o}`}>{c.ten}</a></h3>
+            <p class="ct3-o__mo">{c.mo}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <button type="button" class="ct3-ray__nut ct3-ray__nut--truoc" aria-label="Trước" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+    </button>
+    <button type="button" class="ct3-ray__nut ct3-ray__nut--sau" aria-label="Sau" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </button>
+  </div>
+  <div class="ct3-dt">
+    <p>Chương trình triển khai cùng</p>
+    <ul>{DOI_TAC.map((d) => <li>{d}</li>)}</ul>
+  </div>
 </section>
 
 <style>
-  .ct2-ct {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    /* Hai cột ở mọi màn đủ rộng: chừa chỗ cho mũi tên cuối dòng mà chữ mô tả vẫn đủ dài */
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(1.5rem, 4vw, 3.5rem);
-  }
-  .ct2-ct > li {
+  .ct3-dt { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 1rem; }
+  .ct3-ct .ct3-dt p { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--tm-navy); }
+  .ct3-dt ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .ct3-ct .ct3-dt li { padding: 0.35rem 0.85rem; border-radius: 999px; border: 1px solid #e5e7eb; background: #ffffff; font-size: 0.8125rem; line-height: 1.4; color: var(--tm-chu); }
+  /* Dải thẻ: số thẻ thấy được (--n) đổi theo bề ngang; nút ‹ › nằm ngang giữa ảnh nhờ đơn vị cqw của khung dải */
+  .ct3-ray {
+    --n: 5;
+    --khe: 14px;
     position: relative;
+    container-type: inline-size;
+  }
+  .ct3-ray__ds {
     display: grid;
-    grid-template-columns: 128px minmax(0, 1fr) 20px;
-    gap: 1.15rem;
-    align-items: start;
-    padding: 1.4rem 0;
-    border-top: 1px solid var(--tm-vien);
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - (var(--n) - 1) * var(--khe)) / var(--n));
+    gap: var(--khe);
+    /* chừa chỗ cho thẻ nhấc lên và bóng khi rê chuột (khung cuộn cắt mọi thứ tràn ra ngoài) */
+    margin: -4px 0 -12px;
+    padding: 4px 0 12px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
-  .ct2-ct__anh {
-    display: block;
-    width: 128px;
-    height: 96px;
+  .ct3-ray__ds::-webkit-scrollbar { display: none; }
+
+  .ct3-o {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    scroll-snap-align: start;
+    transition: transform 0.3s cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 0.3s ease;
+  }
+  .ct3-o__anh {
+    position: relative;
+    aspect-ratio: 3 / 2;
     overflow: hidden;
-    border-radius: 10px;
-    background: #e4e6f0;
+    border-radius: 11px 11px 0 0;
+    background: #dfe2ee;
   }
-  .ct2-ct img {
+  .ct3-o__anh img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.25, 1);
+    transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1);
   }
-  .ct2-ct__tuoi {
-    margin: 0;
-    font-size: 0.9rem;
-    font-weight: 600;
-    line-height: 1.4;
-    color: var(--tm-nhat);
-  }
-  .ct2-ct h3 { margin: 0.15rem 0 0; font-size: 1.2rem; line-height: 1.3; }
-  .ct2-ct h3 a {
+  .ct3-ct .ct3-o__tuoi {
+    position: absolute;
+    left: 0.5rem;
+    top: 0.5rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--tm-vang);
     color: var(--tm-navy);
-    text-decoration: none;
-    background-image: linear-gradient(var(--tm-vang), var(--tm-vang));
-    background-size: 0 2px;
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    transition: background-size 0.3s ease;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
   }
-  /* Cả dòng là vùng bấm */
-  .ct2-ct h3 a::after { content: ''; position: absolute; inset: 0; }
-  .ct2-ct h3 a:focus-visible { outline: none; }
-  .ct2-ct h3 a:focus-visible::after { outline: 3px solid var(--tm-xanh); outline-offset: 2px; border-radius: 8px; }
-  .ct2-ct__mo { margin: 0.35rem 0 0; color: var(--tm-phu); line-height: 1.55; }
-  .ct2-ct__mui { width: 20px; height: 20px; align-self: center; color: var(--tm-navy); opacity: 0.55; transition: transform 0.25s ease, opacity 0.2s ease; }
-
+  .ct3-o__than { padding: 0.7rem 0.85rem 0.85rem; }
+  .ct3-o h3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--tm-navy);
+  }
+  .ct3-o h3 a { color: inherit; text-decoration: none; }
+  .ct3-o h3 a::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 12px; }
+  .ct3-o h3 a:focus-visible { outline: none; }
+  .ct3-o h3 a:focus-visible::after { outline: 3px solid var(--tm-xanh); outline-offset: -3px; }
+  .ct3-ct .ct3-o__mo { margin: 0.3rem 0 0; font-size: 0.875rem; line-height: 1.45; color: var(--tm-phu); }
   @media (hover: hover) {
-    .ct2-ct > li:hover h3 a { background-size: 100% 2px; }
-    .ct2-ct > li:hover img { transform: scale(1.05); }
-    .ct2-ct > li:hover .ct2-ct__mui { transform: translateX(4px); opacity: 1; }
+    .ct3-o:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1); }
+    .ct3-o:hover .ct3-o__anh img { transform: scale(1.04); }
+    .ct3-o:hover h3 a { text-decoration: underline; text-underline-offset: 3px; }
   }
 
+  /* Nút ‹ ›: tròn trắng 40px, giữa chiều cao ảnh thẻ; mờ khi đã tới đầu/cuối dải; máy cảm ứng thì ẩn (vuốt) */
+  .ct3-ray__nut {
+    position: absolute;
+    z-index: 3;
+    top: calc((100cqw - (var(--n) - 1) * var(--khe)) / var(--n) / 3 - 20px);
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 50%;
+    background: #ffffff;
+    color: var(--tm-navy);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    cursor: pointer;
+    transition: opacity 0.2s ease, background-color 0.2s ease;
+  }
+  .ct3-ray__nut[hidden] { display: none; }
+  .ct3-ray__nut svg { width: 20px; height: 20px; }
+  .ct3-ray__nut--truoc { left: max(-20px, calc(4px - var(--tm-le))); }
+  .ct3-ray__nut--sau { right: max(-20px, calc(4px - var(--tm-le))); }
+  .ct3-ray__nut:hover:not(:disabled) { background: #f1f5f9; }
+  /* Tới đầu hoặc cuối dải: ẩn hẳn nút ở phía đó (soát 20/12) */
+  .ct3-ray__nut:disabled { opacity: 0; pointer-events: none; }
+  .ct3-ray__nut:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  @media (hover: none) {
+    .ct3-ray__nut { display: none; }
+  }
+
+  @media (max-width: 1199px) { .ct3-ray { --n: 4; } }
+  @media (max-width: 1023px) { .ct3-ray { --n: 3; --khe: 12px; } }
+  /* Điện thoại: khoảng 1,5 thẻ, thẻ sau ló ra; dải chạy sát hai mép màn hình */
   @media (max-width: 640px) {
-    .ct2-ct { grid-template-columns: 1fr; }
-    .ct2-ct > li { grid-template-columns: 96px minmax(0, 1fr) 20px; gap: 0.9rem; padding: 1.1rem 0; }
-    .ct2-ct__anh { width: 96px; height: 96px; }
+    .ct3-ray { --khe: 10px; }
+    .ct3-ray__ds {
+      grid-auto-columns: 62%;
+      margin-left: calc(-1 * var(--tm-le));
+      margin-right: calc(-1 * var(--tm-le));
+      padding-left: var(--tm-le);
+      padding-right: var(--tm-le);
+      scroll-padding-inline: var(--tm-le);
+    }
+    .ct3-o__than { padding: 0.6rem 0.7rem 0.75rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ct2-ct img, .ct2-ct h3 a, .ct2-ct__mui { transition: none; }
+    .ct3-o, .ct3-o__anh img { transition: none; }
+    .ct3-o:hover { transform: none; }
   }
 </style>
+
+<script>
+  // Nút ‹ ›: cuộn một trang thẻ; mờ (disabled) khi đã ở đầu hoặc cuối dải. Không có JavaScript thì nút ẩn, vẫn vuốt/cuộn được.
+  document.querySelectorAll<HTMLElement>('.ct3-ray').forEach((ray) => {
+    const ds = ray.querySelector<HTMLElement>('.ct3-ray__ds');
+    const truoc = ray.querySelector<HTMLButtonElement>('.ct3-ray__nut--truoc');
+    const sau = ray.querySelector<HTMLButtonElement>('.ct3-ray__nut--sau');
+    if (!ds || !truoc || !sau) return;
+    const muot = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+    const capNhat = () => {
+      const max = ds.scrollWidth - ds.clientWidth;
+      truoc.disabled = ds.scrollLeft <= 2;
+      sau.disabled = ds.scrollLeft >= max - 2;
+    };
+    const buoc = () => {
+      const the = ds.querySelector<HTMLElement>('li');
+      const khe = parseFloat(getComputedStyle(ds).columnGap) || 0;
+      if (!the) return ds.clientWidth;
+      const soThe = Math.max(1, Math.floor((ds.clientWidth + khe) / (the.offsetWidth + khe)));
+      return soThe * (the.offsetWidth + khe);
+    };
+    truoc.hidden = false;
+    sau.hidden = false;
+    truoc.addEventListener('click', () => ds.scrollBy({ left: -buoc(), behavior: muot() }));
+    sau.addEventListener('click', () => ds.scrollBy({ left: buoc(), behavior: muot() }));
+    let cho = 0;
+    ds.addEventListener('scroll', () => {
+      if (!cho) cho = requestAnimationFrame(() => { cho = 0; capNhat(); });
+    }, { passive: true });
+    addEventListener('resize', capNhat, { passive: true });
+    capNhat();
+  });
+</script>

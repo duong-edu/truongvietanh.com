@@ -11,8 +11,9 @@
 import HeaderBase from '../HeaderBase.astro';
 import FooterBase from '../FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../LeadFormTwoStepEmailFirst.astro';
+import LoiMoiThamQuan from '../LoiMoiThamQuan.astro';
 import '../../styles/bai-viet.css';
-import { CHO, veKetBai, veLoiMoi } from '../../lib/bai-viet/khuon-bai.mjs';
+import { CHO, veKetBai } from '../../lib/bai-viet/khuon-bai.mjs';
 
 interface Props {
   bai?: { breadcrumbHtml: string; mainHtml: string; tocHtml: string; relatedHtml: string };
@@ -66,12 +67,11 @@ const phan = shell
     <Fragment set:html={phan.relatedHtml} />
   </div>
 
-  <Fragment set:html={veLoiMoi()} />
-
   <FooterBase />
 </div>
 
-<script src="/js/blog-tour-invite.min.js?v=6" is:inline defer></script>
+<LoiMoiThamQuan />
+
 <script>
 // @ts-nocheck
   const dl = (o) => { try { (window.dataLayer = window.dataLayer || []).push(o); } catch (e) {} };

@@ -1,19 +1,26 @@
 ---
 /**
- * /tuyen-sinh — trang chuyển đổi chính của menu (dựng lại 20/12/2026 theo bộ khung trang menu, xem
- * src/components/trang/). Thứ tự theo đường đi của phụ huynh: quy trình 4 bước → hồ sơ, chuyển trường →
- * đầu vào từng cấp → ưu đãi (dải vàng) → đăng ký (form duy nhất của trang) → hỏi đáp.
+ * /tuyen-sinh — trang chuyển đổi chính của menu. Dựng lại lần 3 (20/12/2026), làm gọn hai lần theo góp ý chủ trường
+ * ("phông như trang chủ, đừng bắt kéo dài"; rồi "xếp cạnh nhau, kéo ngang như CellphoneS, đừng dàn hàng"):
+ *   màn đầu khung vàng ôm ảnh thư viện (mô-đun lớn duy nhất) → hàng "Trên trang này" → 4 bước trên một hàng →
+ *   thẻ chọn cấp học + 2 thẻ nhỏ → 3 thẻ học phí, ưu đãi, ghi chú → form cạnh danh sách hồ sơ và thẻ liên hệ →
+ *   hỏi đáp 2 cột.
+ * Danh sách hồ sơ lấy đúng câu trả lời đang có trên các trang tuyển sinh TP.HCM của site (tuyen-sinh-lien-cap-tphcm).
+ * Thành phần riêng của trang nằm ở src/components/trang/tuyen-sinh/, ảnh ở public/images/trang/tuyen-sinh/.
  *
  * 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages) từng đè
  * lên và đưa ra web số đã bị bỏ (học phí 5–8 triệu/tháng, 6 cơ sở, IELTS 6.0–8.0, tỉ lệ đậu 99%).
+ * Giữ id="dang-ky" cho khối form: menu điện thoại dẫn thẳng tới /tuyen-sinh/#dang-ky.
  */
 import KhungTrang from '../components/trang/KhungTrang.astro';
-import DauTrang from '../components/trang/DauTrang.astro';
+import TsDau from '../components/trang/tuyen-sinh/TsDau.astro';
+import TsHanhTrinh from '../components/trang/tuyen-sinh/TsHanhTrinh.astro';
+import TsCapHoc from '../components/trang/tuyen-sinh/TsCapHoc.astro';
+import TsHocPhi from '../components/trang/tuyen-sinh/TsHocPhi.astro';
 import XemTiep from '../components/trang/XemTiep.astro';
-import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
+import { XEM_TIEP } from '../data/menu-xem-tiep';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
-import { MUC_XEM_TIEP } from '../data/menu-xem-tiep';
-import { schoolFacts, openingHours, openingHoursSpecification } from '../data/school-facts';
+import { openingHours, openingHoursSpecification } from '../data/school-facts';
 import { mnFacts } from '../data/mam-non-govap-facts';
 
 const URL_TRANG = 'https://truongvietanh.com/tuyen-sinh/';
@@ -22,102 +29,51 @@ const TEL = 'tel:0916961409';
 const ZALO_OA = 'https://zalo.me/1678310120468101523';
 const CDN = 'https://media.truongvietanh.com/images';
 
-const anhDau = {
-  src: `${CDN}/phu-huynh-03.webp`,
-  alt: 'Ba mẹ cười đập tay cùng học sinh trong buổi sinh hoạt chung tại lớp học Trường Việt Anh',
-  width: 1200,
-  height: 800,
-};
-// Màn đầu dùng bản cắt sẵn trên chính web (bản 800px cho điện thoại): tải nhanh hơn, không mở thêm kết nối tới máy chủ ảnh.
-// og:image và JSON-LD vẫn dùng ảnh gốc ở media.truongvietanh.com.
-const anhDauTrang = { ...anhDau, src: '/images/trang/ba-me-dap-tay-cung-hoc-sinh-1200.webp', mobile: '/images/trang/ba-me-dap-tay-cung-hoc-sinh-800.webp' };
-
-// Bốn bước giữ đúng nội dung đã công bố; ảnh là ảnh thật của trường, alt tả đúng cảnh trong ảnh.
-const buoc = [
-  {
-    ten: 'Đăng ký tư vấn',
-    mo: `Điền <a href="#dang-ky">form đăng ký</a> hoặc gọi <a href="${TEL}">${HOTLINE}</a>. Tư vấn viên gọi lại trong 24 giờ làm việc.`,
-    anh: { src: `${CDN}/giao-vien-08.webp`, alt: 'Cô giáo mặc áo dài xem giấy tờ cùng một học sinh tại bàn', width: 1200, height: 800 },
-  },
-  {
-    ten: 'Tham quan trường',
-    mo: 'Miễn phí. Gặp ban giám hiệu, dự giờ lớp mẫu, xem cơ sở vật chất. Trường đón khách Thứ\u00a02 – Thứ\u00a07, 07:00\u00a0–\u00a019:00.',
-    anh: { src: `${CDN}/phu-huynh-07.webp`, alt: 'Phụ huynh và học sinh chụp ảnh lưu niệm sau buổi tham quan lớp học', width: 1200, height: 800 },
-  },
-  {
-    ten: 'Kiểm tra đầu vào',
-    mo: 'Mầm non không kiểm tra. Tiểu học phỏng vấn nhẹ. THCS và THPT làm bài Toán, Văn, Anh để xếp lớp.',
-    anh: { src: `${CDN}/giao-vien-02.webp`, alt: 'Học sinh ngồi làm bài tại bàn, cô giáo mặc áo dài đi xem bài từng em trong lớp học', width: 1200, height: 800 },
-  },
-  {
-    ten: 'Nhập học',
-    mo: 'Nộp hồ sơ, đóng phí giữ chỗ, nhận lịch học và đồng phục.',
-    anh: { src: `${CDN}/vui-ve-05.webp`, alt: 'Bốn học sinh Trường Việt Anh mặc đồng phục, cầm sách đứng trước cửa thư viện', width: 1200, height: 801 },
-  },
-];
-
-// Đầu ra từng cấp: chỉ lấy ý đã có ở trang cấp học (/mam-non/, /tieu-hoc/, /thcs/, /thpt/) và school-facts.
-// Cam kết IELTS luôn đi kèm điều kiện (schoolFacts.ieltsWarranty.short), không nêu trần trụi.
-const capHoc = [
-  { ten: 'Mầm non', tuoi: mnFacts.ageRange, dauVao: 'Không kiểm tra.', ra: 'Yêu việc học, tự tin, tự lập, giao tiếp tốt và sẵn sàng vào lớp 1.', href: '/tuyen-sinh/mam-non/', di: 'Tuyển sinh mầm\u00a0non', anh: 'mam-non', alt: 'Bé mầm non Việt Anh vẽ pháo hoa bằng màu nước' },
-  { ten: 'Tiểu học', tuoi: 'Lớp 1–5', dauVao: 'Phỏng vấn nhẹ.', ra: 'Biết cách học, tự giác, giao tiếp tốt và dùng được tiếng Anh.', href: '/tuyen-sinh/tieu-hoc/', di: 'Tuyển sinh tiểu\u00a0học', anh: 'tieu-hoc', alt: 'Học sinh tiểu học Việt Anh giơ cao sản phẩm tự làm trong tiết STEAME' },
-  { ten: 'THCS', tuoi: 'Lớp 6–9', dauVao: 'Bài Toán, Văn, Anh.', ra: 'Tự chủ, giao tiếp tốt, làm chủ công nghệ và bắt đầu có định hướng.', href: '/tuyen-sinh/thcs/', di: 'Tuyển sinh THCS', anh: 'thcs', alt: 'Học sinh THCS Việt Anh trò chuyện trong lớp ở cuộc thi tiếng Anh' },
-  { ten: 'THPT', tuoi: 'Lớp 10–12', dauVao: 'Bài Toán, Văn, Anh.', ra: `Cam kết IELTS ${schoolFacts.ielts} trong hợp đồng, ${schoolFacts.ieltsWarranty.short}.`, href: '/tuyen-sinh/thpt/', di: 'Tuyển sinh THPT', anh: 'thpt', alt: 'Học sinh THPT Việt Anh mặc áo tốt nghiệp trong lễ trưởng thành 2026' },
-];
-
-// Con số ưu đãi: chỉ những số đã có trên trang, điều kiện đi kèm lấy theo trang /hoc-bong.
-const uuDai = [
-  { so: '50%', chu: 'học phí con thứ hai khi các con cùng đang học tại trường. Con thứ ba giảm 25%.' },
-  { so: '6–46%', chu: 'Early Bird: đóng trước từ 1 đến 5 năm, kèm khoá giá học phí năm đầu.' },
-  { so: '6%', chu: 'khi đóng trọn năm học. Đóng trọn học kỳ giảm 2%.' },
-  { so: '5', chu: 'học bổng riêng: GRIT, CHAMPIONS, LEADERS, TALENTS và quỹ LOVE.' },
-];
+// og:image vẫn dùng ảnh gốc ở media.truongvietanh.com (đường dẫn tuyệt đối, kích thước đã khai).
+const ANH_LH = '/images/trang/tuyen-sinh/phu-huynh-cung-con-hop-dau-nam';
+const ogAnh = `${CDN}/phu-huynh-03.webp`;
 
 // Một mảng dùng cho cả phần hiển thị lẫn schema FAQPage, để hai bên không lệch chữ.
+// Hiện 2 cột, mỗi cột 4 câu (cột trái là 4 câu ba mẹ hỏi nhiều nhất); cả 8 câu nằm trong HTML và schema.
 const faqs = [
   {
-    q: 'Trường Việt Anh tuyển sinh những cấp học nào?',
-    a: `4 cấp: Mầm non (${mnFacts.ageRange}), Tiểu học (lớp 1–5), THCS (lớp 6–9) và THPT (lớp 10–12). Tiểu học, THCS và THPT học tại 2 cơ sở chính thức ở TP.HCM (Gò Vấp, Bình Tân); mầm non học tại các trường cùng chủ đầu tư và trường do Việt Anh phụ trách vận hành.`,
+    q: 'Học phí 1 tháng bao nhiêu?',
+    a: 'Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng, chưa gồm tiền ăn và phí dịch vụ. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Các trường ở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. Cùng năm học, trường quốc tế tại TP.HCM ở mức 227,8–999,3 triệu đồng/năm.',
   },
   {
     q: 'Có cần thi đầu vào không?',
     a: 'Mầm non không kiểm tra. Tiểu học lớp 1 phỏng vấn nhẹ. THCS và THPT kiểm tra Toán, Văn, Anh để xếp lớp, không phải thi loại.',
   },
   {
-    q: 'Nộp hồ sơ rồi bao lâu thì con được nhập học?',
-    a: 'Khoảng 5–7 ngày làm việc: ngày 1–2 đăng ký và nộp hồ sơ, ngày 3–4 kiểm tra đầu vào (nếu có) và phỏng vấn, ngày 5–7 nhận kết quả và hoàn tất thủ tục.',
-  },
-  {
     q: 'Hồ sơ nhập học cần chuẩn bị gì?',
-    a: `Giấy tờ tùy cấp học; Phòng Tuyển sinh tư vấn hồ sơ cần chuẩn bị cho đúng lớp của con. Học sinh chuyển trường cần học bạ, trường hỗ trợ liên hệ trường cũ để lấy. Hỏi trước qua hotline <a href="${TEL}">${HOTLINE}</a>.`,
-  },
-  {
-    q: 'Học phí 1 tháng bao nhiêu?',
-    a: 'Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng, chưa gồm tiền ăn và phí dịch vụ. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Các trường ở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. Cùng năm học, trường quốc tế tại TP.HCM ở mức 227,8–999,3 triệu đồng/năm.',
+    a: `Học bạ 2 năm gần nhất, giấy khai sinh, sổ tiêm chủng (Mầm Non/Tiểu Học), 4 ảnh 3x4, đơn nhập học. Giấy tờ tùy cấp học; Phòng Tuyển sinh tư vấn hồ sơ cần chuẩn bị cho đúng lớp của con. Học sinh chuyển trường cần học bạ, trường hỗ trợ liên hệ trường cũ để lấy. Hỏi trước qua hotline <a href="${TEL}">${HOTLINE}</a>.`,
   },
   {
     q: 'Con đang học trường khác có chuyển sang được không?',
     a: 'Được. Nhận chuyển trường tất cả cấp, bất kỳ thời điểm nào trong năm học nếu còn chỗ. Con sẽ làm bài xếp lớp và tham gia 1 tuần hội nhập.',
   },
   {
-    q: 'Có xe đưa rước không?',
-    a: 'Có, tại tất cả cơ sở TP.HCM. Xe có camera, GPS và phụ xe. Phí 800.000 đồng – 1,5 triệu đồng/tháng tùy khoảng cách.',
+    q: 'Có hoàn phí nếu con không phù hợp?',
+    a: 'Có. Học sinh mới học 4 tuần đầu mà gia đình chưa hài lòng thì trường hoàn 100% học phí, với điều kiện con đi học đúng giờ và tối thiểu 18/20 ngày. Thời gian hoàn là 7 ngày làm việc kể từ khi rút hồ sơ; tiền ăn, đồng phục, bảo hiểm không nằm trong khoản hoàn. <a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau/">Xem điều khoản đầy đủ</a>.',
   },
   {
-    q: 'Có hoàn phí nếu con không phù hợp?',
-    a: 'Có. Học sinh mới học 4 tuần đầu mà gia đình chưa hài lòng thì trường hoàn 100% học phí, với điều kiện con đi học đúng giờ và tối thiểu 18/20 ngày. Thời gian hoàn là 7 ngày làm việc; tiền ăn, đồng phục, bảo hiểm không nằm trong khoản hoàn.',
+    q: 'Trường tuyển sinh những cấp học nào?',
+    a: `4 cấp: Mầm non (${mnFacts.ageRange}), Tiểu học (lớp 1–5), THCS (lớp 6–9) và THPT (lớp 10–12). Tiểu học, THCS và THPT học tại 2 cơ sở chính thức ở TP.HCM (Gò Vấp, Bình Tân); mầm non học tại các trường cùng chủ đầu tư và trường do Việt Anh phụ trách vận hành.`,
+  },
+  {
+    q: 'Nộp hồ sơ rồi bao lâu thì con được nhập học?',
+    a: 'Khoảng 5–7 ngày làm việc: ngày 1–2 đăng ký và nộp hồ sơ, ngày 3–4 kiểm tra đầu vào (nếu có) và phỏng vấn, ngày 5–7 nhận kết quả và hoàn tất thủ tục.',
+  },
+  {
+    q: 'Có xe đưa rước không?',
+    a: 'Có, tại tất cả cơ sở TP.HCM. Có camera + GPS + phụ xe. Phí 800K–1,5tr/tháng tuỳ khoảng cách.',
   },
 ];
-const boThe = (s: string) => s.replace(/<[^>]*>/g, '').replace(/\u00a0/g, ' ');
+const NUA = 4;
 
-// "Ba mẹ thường xem tiếp": giữ 4 trang đích của bảng chung, chỉ đổi ảnh vì ảnh mặc định trùng với ảnh
-// cấp học ở thân trang (và hai thẻ Học phí, Nội trú dùng chung một ảnh).
-const xemTiep = [
-  { ...MUC_XEM_TIEP.hocPhi, anh: '/images/tin-tuc/14-560.webp' },
-  { ...MUC_XEM_TIEP.chuongTrinh, anh: '/images/tin-tuc/6-560.webp' },
-  { ...MUC_XEM_TIEP.noiTru, anh: '/images/tin-tuc/16-17-560.webp' },
-  MUC_XEM_TIEP.lienHe,
-];
+// Hồ sơ nhập học: đúng danh sách đang công bố ở các trang tuyển sinh TP.HCM của site.
+const hoSo = ['Đơn nhập học', 'Giấy khai sinh', 'Học bạ 2 năm gần nhất', 'Sổ tiêm chủng (mầm non, tiểu học)', '4 ảnh 3x4'];
+const boThe = (s: string) => s.replace(/<[^>]*>/g, '').replace(/\u00a0/g, ' ');
 
 const structuredData = [
   // Gỡ aggregateRating/review 27-28/08/2026: Google không chấp nhận self-serving review.
@@ -165,337 +121,218 @@ const structuredData = [
   description="Tuyển sinh Trường Việt Anh 2026–2027: 4 bước trong 5–7 ngày làm việc, kiểm tra đầu vào từng cấp, hồ sơ cần chuẩn bị, ưu đãi học phí, chuyển trường giữa năm."
   keywords="tuyển sinh 2026 trường việt anh, tuyển sinh song ngữ tphcm, đăng ký tuyển sinh, tuyển sinh mầm non tiểu học thcs thpt, học bổng tuyển sinh"
   canonical={URL_TRANG}
-  ogImage={anhDau.src}
+  ogImage={ogAnh}
   ogImageWidth={1200}
   ogImageHeight={800}
   structuredData={structuredData}
-  preloadImage={anhDauTrang.src}
-  preloadImageMobile={anhDauTrang.mobile}
 >
-  <DauTrang
-    ma="ts"
-    nhan="Năm học 2026–2027"
-    mo="Trường Việt Anh nhận học sinh cả bốn cấp, từ mầm non đến lớp 12. Gia đình đi qua 4 bước: đăng ký, tham quan, kiểm tra đầu vào, nộp hồ sơ, mất khoảng 5–7 ngày làm việc."
-    anh={anhDauTrang}
-    nut={[
-      { ten: 'Đăng ký tư vấn', href: '#dang-ky', kieu: 'vang', ma: 'ts-dau-dang-ky' },
-      { ten: 'Đặt lịch tham quan', href: '/tuyen-sinh/tham-quan-truong/#form-section', kieu: 'trang', lich: true, ma: 'ts-dau-tham-quan' },
-    ]}
-    so={[
-      { so: '5–7 ngày', chu: 'làm việc, 4 bước' },
-      { so: '2 cơ sở', chu: 'chính thức' },
-    ]}
-  >
-    <Fragment slot="tieu-de">Tuyển sinh Trường&nbsp;Việt&nbsp;Anh: quy trình <em>4&nbsp;bước</em> và hồ sơ nhập&nbsp;học</Fragment>
-  </DauTrang>
+  <!-- 1. Màn đầu: ảnh nền nét, chữ trên tấm kính, nút đặt lịch -->
+  <TsDau />
 
-  <!-- 1. Quy trình: chủ thể của trang -->
-  <section class="tm-dai ts-qt" aria-labelledby="ts-qt">
-    <div class="tm-dau-phan">
-      <h2 id="ts-qt">Quy trình tuyển&nbsp;sinh: 4&nbsp;bước trong <span class="ts-lien">5–7&nbsp;ngày</span> làm&nbsp;việc</h2>
-      <p>Tính từ lúc ba mẹ đăng ký đến khi con nhận lịch học và đồng phục.</p>
-    </div>
-    <ol class="ts-buoc">
-      {buoc.map((b, i) => (
-        <li data-hien>
-          <span class="ts-buoc__so" aria-hidden="true">{i + 1}</span>
-          <h3><span class="ts-an">Bước {i + 1}: </span>{b.ten}</h3>
-          <p set:html={b.mo} />
-          <img class="ts-buoc__anh" src={b.anh.src} alt={b.anh.alt} width={b.anh.width} height={b.anh.height} loading="lazy" decoding="async" />
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  <!-- 2. Hồ sơ, chuyển trường, 4 tuần đầu -->
-  <section class="tm-dai tm-dai--xam ts-hs" aria-labelledby="ts-hs">
-    <div class="tm-doi">
-      <img src={`${CDN}/thuyet-trinh-07.webp`} alt="Cô giáo và học sinh trao đổi bài trên bảng trắng trong lớp học Trường Việt Anh" width="1200" height="800" loading="lazy" decoding="async" />
-      <div>
-        <h2 id="ts-hs">Hồ sơ nhập học và chuyển trường</h2>
-        <div class="ts-hs__ds">
-          <div data-hien>
-            <h3>Giấy tờ theo từng cấp học</h3>
-            <p>Phòng Tuyển sinh tư vấn hồ sơ cần chuẩn bị cho đúng lớp của con. Ba mẹ hỏi trước qua hotline <a href={TEL}>{HOTLINE}</a>.</p>
-          </div>
-          <div data-hien>
-            <h3>Nhận chuyển trường quanh năm</h3>
-            <p>Tất cả cấp học, bất kỳ lúc nào trong năm nếu lớp còn chỗ. Con cần học bạ, trường hỗ trợ liên hệ trường cũ để lấy. Vào học, con làm bài xếp lớp và tham gia 1 tuần hội nhập.</p>
-          </div>
-          <div data-hien>
-            <h3>Hoàn 100% học phí nếu 4 tuần đầu chưa hài lòng</h3>
-            <p>Áp dụng cho học sinh mới, đi học đúng giờ và tối thiểu 18/20 ngày; trường hoàn trong 7 ngày làm việc kể từ khi rút hồ sơ. <a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau/">Điều khoản hoàn học phí 4 tuần đầu</a></p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. Đầu vào từng cấp, dẫn sang trang tuyển sinh của từng cấp -->
-  <section class="tm-dai ts-cap" aria-labelledby="ts-cap">
-    <div class="tm-dau-phan">
-      <h2 id="ts-cap">Đầu vào và đầu&nbsp;ra từng cấp&nbsp;học</h2>
-      <p>Bài kiểm tra để xếp lớp cho vừa sức con, không phải thi loại.</p>
-    </div>
-    <!-- Cả thẻ bấm được nhờ link "Tuyển sinh …" phủ kín thẻ; chữ của link là chữ mô tả trang đích -->
-    <div class="ts-cap__luoi">
-      {capHoc.map((c) => (
-        <article class="ts-cap__the" data-hien>
-          <div class="ts-cap__anh">
-            <img src={`/images/cap-hoc/${c.anh}-480.webp`} srcset={`/images/cap-hoc/${c.anh}-480.webp 480w, /images/cap-hoc/${c.anh}-960.webp 960w`} sizes="(max-width: 640px) 40vw, (max-width: 1023px) 46vw, 290px" alt={c.alt} width="960" height="720" loading="lazy" decoding="async" />
-          </div>
-          <div class="ts-cap__chu">
-            <p class="ts-cap__tuoi">{c.tuoi}</p>
-            <h3>{c.ten}</h3>
-            <p class="ts-cap__dong"><strong>Đầu vào:</strong> {c.dauVao}</p>
-            <p class="ts-cap__dong"><strong>Đầu ra:</strong> {c.ra}</p>
-            <p class="ts-cap__di"><a href={c.href}>{c.di}</a></p>
-          </div>
-        </article>
-      ))}
-    </div>
-    <div class="ts-cap__ghi">
-      <p>Tiểu học, THCS và THPT học tại 2 cơ sở chính thức ở TP.HCM: Gò Vấp và Bình Tân (<a href="/co-so/">địa chỉ từng cơ sở</a>). Mầm non học tại các trường cùng chủ đầu tư và trường do Việt Anh phụ trách vận hành.</p>
-      <p>Từ lớp 6 đến lớp 12 có <a href="/noi-tru/">nội trú tại trường</a>. Con học gì ở mỗi cấp: <a href="/chuong-trinh/">chương trình 4 cấp học</a>.</p>
-    </div>
-  </section>
-
-  <!-- 4. Ưu đãi: dải vàng, mỗi con số đi kèm điều kiện -->
-  <section class="tm-dai tm-dai--vang ts-uu" aria-labelledby="ts-uu">
-    <div class="tm-dau-phan">
-      <h2 id="ts-uu">Học bổng và ưu đãi học phí</h2>
-      <p>Ưu đãi học phí do ba mẹ quyết định, học bổng do con tự giành.</p>
-    </div>
-    <ul class="ts-uu__ds">
-      {uuDai.map((u) => (
-        <li data-hien><strong>{u.so}</strong><span>{u.chu}</span></li>
-      ))}
+  <!-- Hàng nhảy nhanh tới từng phần (một dòng, không dính khi cuộn; điện thoại vuốt ngang) -->
+  <nav class="ts-nhay" aria-label="Trên trang này">
+    <ul>
+      <li><a href="#quy-trinh">Quy trình đăng ký</a></li>
+      <li><a href="#cap-hoc">Các cấp tuyển sinh</a></li>
+      <li><a href="#hoc-phi-hoc-bong">Học phí, học bổng</a></li>
+      <li><a href="#faq">Câu hỏi thường gặp</a></li>
+      <li><a href="#dang-ky">Đăng ký tư vấn</a></li>
     </ul>
-    <div class="ts-uu__ghi">
-      <p>Mọi mức tính trên học phí, không tính phí dịch vụ và các khoản thu hộ. Điều kiện từng chính sách và luật cộng dồn: <a href="/hoc-bong/">học bổng và ưu đãi</a>. Biểu phí từng lớp: <a href="/hoc-phi/">bảng học phí 2026–2027</a>.</p>
-      <p>Chương trình AI 30 tiết/lớp/năm cho lớp 3–12, nằm trong học phí công bố, không thu thêm (<a href="/chinh-sach-ai/">chính sách sử dụng AI</a>).</p>
+  </nav>
+
+  <!-- 2. Quy trình 4 bước trên một hàng -->
+  <TsHanhTrinh tel={TEL} hotline={HOTLINE} />
+
+  <!-- 3. Đầu vào, đầu ra từng cấp: thẻ chọn cấp + 2 thẻ nhỏ bên cạnh -->
+  <TsCapHoc />
+
+  <!-- 4. Học phí, ưu đãi và học bổng, ghi chú: 3 thẻ trên một hàng -->
+  <TsHocPhi />
+
+  <!-- 5. Hỏi đáp 2 cột: dòng kẻ, khớp chữ với schema FAQPage -->
+  <section class="tm-dai ts-hoi" id="faq" aria-labelledby="ts-hoi-h2">
+    <div class="ts-hang">
+      <h2 id="ts-hoi-h2">Câu hỏi thường&nbsp;gặp</h2>
+    </div>
+    <div class="ts-hoi__luoi">
+      {[faqs.slice(0, NUA), faqs.slice(NUA)].map((cot) => (
+        <div class="tm-hoi ts-hoi__cot">
+          {cot.map((f) => (
+            <details>
+              <summary>{f.q}</summary>
+              <p set:html={f.a} />
+            </details>
+          ))}
+        </div>
+      ))}
     </div>
   </section>
+  <!-- 6. Đăng ký (khối chốt cuối trang): form duy nhất của trang (giữ formId, funnelCode, schoolLevel như cũ), cạnh danh sách hồ sơ và thẻ liên hệ.
+       Nền là chính ảnh họp phụ huynh phóng to, làm nhoè (bản 96px, chưa tới 2 KB) với lớp sáng; hai thẻ bên là kính trắng. -->
+  <section class="tm-dai tm-dai--xam ts-dk" id="dang-ky" aria-labelledby="ts-dk-h2">
+        <div class="ts-hang ts-dk__dau tm-kinh">
+      <h2 id="ts-dk-h2">Giữ chỗ cho con</h2>
+    </div>
 
-  <!-- 5. Đăng ký: form duy nhất của trang (giữ formId, funnelCode, schoolLevel như cũ) -->
-  <section class="tm-dai tm-dai--navy ts-dk" id="dang-ky" aria-labelledby="ts-dk">
-    <div class="ts-dk__trong">
-      <div class="ts-dk__chu">
-        <h2 id="ts-dk">Đăng ký tư vấn tuyển sinh</h2>
-        <p>Giữ chỗ cho con năm học 2026–2027: để lại họ tên và số điện thoại để nhận bảng tính học phí riêng cho lớp của con. Tư vấn viên gọi lại trong 24 giờ làm việc.</p>
-        <ul class="ts-dk__lien">
-          <li>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
-            <a href={TEL} data-cta="ts-dk-goi">Gọi {HOTLINE}</a>
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>
-            <a href={ZALO_OA} target="_blank" rel="noopener" data-cta="ts-dk-zalo">Nhắn Zalo OA</a>
-          </li>
-          <li>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-            <span>{openingHours.display}</span>
-          </li>
-        </ul>
-      </div>
-      <div class="ts-dk__form lead-form-card--light" data-form-bg="light" data-hien>
+    <div class="ts-dk__luoi">
+      <div class="ts-dk__form lead-form-card--light" data-form-bg="light">
+        <p class="ts-dk__dan">Để lại thông tin để nhận bảng tính riêng cho lớp của con.</p>
         <LeadFormTwoStepEmailFirst
-          formId="tuyen-sinh-form"
+          formId="tuyen-sinh-form" nhanForm
           funnelCode="tuyen-sinh-pillar"
           schoolLevel="lien-cap"
         />
       </div>
-    </div>
-  </section>
 
-  <!-- 6. Hỏi đáp: dòng kẻ, khớp chữ với schema FAQPage -->
-  <section class="tm-dai tm-dai--hep ts-hoi" id="faq" aria-labelledby="ts-hoi">
-    <div class="tm-dau-phan">
-      <h2 id="ts-hoi">Câu hỏi thường gặp về tuyển sinh</h2>
-    </div>
-    <div class="tm-hoi">
-      {faqs.map((f, i) => (
-        <details open={i === 0}>
-          <summary>{f.q}</summary>
-          <p set:html={f.a} />
+      <div class="tm-kinh ts-dk__the ts-dk__hs">
+        <h3>Hồ sơ nhập học cần chuẩn bị</h3>
+        <ol>
+          {hoSo.map((h) => (
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>
+              <span>{h}</span>
+            </li>
+          ))}
+        </ol>
+        <details class="ts-dk__ghi">
+          <summary>Giấy tờ <span aria-hidden="true">›</span></summary>
+          <p>Giấy tờ tùy cấp học; Phòng Tuyển sinh tư vấn hồ sơ cần chuẩn bị cho đúng lớp của con. Trường hướng dẫn từng bước. Học sinh chuyển trường cần học bạ, trường hỗ trợ liên hệ trường cũ để lấy.</p>
         </details>
-      ))}
+      </div>
+
+      <div class="tm-kinh ts-dk__the ts-dk__lh">
+        <img
+          src={`${ANH_LH}-400.webp`}
+          srcset={`${ANH_LH}-400.webp 400w, ${ANH_LH}-600.webp 600w`}
+          sizes="(max-width: 640px) 92vw, 300px"
+          alt="Ba mẹ ngồi cùng các con trong lớp học, cười trò chuyện trong buổi họp phụ huynh đầu năm học 2026–2027"
+          width="400" height="267" loading="lazy" decoding="async"
+        />
+        <ul class="ts-dk__lien">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+            <a href={TEL} data-cta="ts-dk-goi">Gọi {HOTLINE}</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>
+            <a href={ZALO_OA} target="_blank" rel="noopener" data-cta="ts-dk-zalo">Nhắn Zalo OA</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+            <span>{openingHours.display}</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z" /></svg>
+            <a href="/danh-gia-cua-phu-huynh/">Phụ huynh đánh giá</a>
+          </li>
+        </ul>
+      </div>
     </div>
   </section>
 
-  <XemTiep trang="tuyen-sinh" muc={xemTiep} />
-  <DatLichCuoi ma="ts" />
+  <!-- 7. Ba mẹ thường xem tiếp: khối cuối cùng trước chân trang (theo bảng chung menu-xem-tiep) -->
+  <XemTiep trang="tuyen-sinh" tieuDe="Xem tiếp" muc={XEM_TIEP['tuyen-sinh'].map((m) => ({ ...m, ten: m.href === '/chuong-trinh/' ? 'Chương trình đào tạo' : m.ten, mo: '' }))} />
 </KhungTrang>
 
 <style>
-  /* Màn đầu: H1 trang này dài, hạ trần cỡ chữ để laptop còn 3 dòng thay vì 4 (bộ khung để 3.35rem) */
-  :global(.tm .tm-dau .tm-dau__chu h1) { font-size: clamp(2rem, 3.4vw, 2.75rem); }
+  /* ---------- Hàng tiêu đề dùng chung trong trang: H2 trái, một dòng chú thích phải ---------- */
+  .ts-hang { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 1rem; }
+  :global(.tm) .ts-hang p { margin: 0; font-size: 0.875rem; line-height: 1.5; }
 
-  /* Chữ chỉ dành cho máy đọc màn hình */
-  .ts-an { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-
-  /* ---------- 1. Quy trình 4 bước: chủ thể của trang, tiêu đề to hơn các phần khác ---------- */
-  .ts-qt .tm-dau-phan h2 { font-size: clamp(1.75rem, 3.2vw, 2.6rem); line-height: 1.2; }
-  /* span mặc định của site bị ép 1rem, phải kế thừa cỡ chữ tiêu đề */
-  .ts-lien { white-space: nowrap; font-size: inherit; line-height: inherit; }
-  .ts-buoc {
-    --ts-khe: clamp(1.25rem, 2.2vw, 2rem);
-    list-style: none; margin: 0; padding: 0;
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--ts-khe);
+  /* ---------- Hàng nhảy nhanh (không có chữ dẫn) ---------- */
+  .ts-nhay {
+    display: flex; align-items: center; padding: 1.15rem var(--tm-le);
+    background: #ffffff; border-bottom: 1px solid #eef0f3;
   }
-  .ts-buoc > li { position: relative; display: flex; flex-direction: column; }
-  /* Đường nối các bước */
-  .ts-buoc > li::before {
-    content: ''; position: absolute; top: 25px; left: 52px; right: calc(-1 * var(--ts-khe));
-    height: 2px; background: var(--tm-vien);
+  .ts-nhay ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: nowrap; gap: 8px; }
+  .ts-nhay li { margin: 0; flex: none; }
+  .ts-nhay a {
+    display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px;
+    background: #f1f5f9; color: var(--tm-navy); font-size: 0.875rem; line-height: 1; text-decoration: none; white-space: nowrap;
+    transition: background-color 0.18s ease;
   }
-  .ts-buoc > li:last-child::before { display: none; }
-  .ts-buoc__so {
-    position: relative; z-index: 1; flex: none;
-    display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
-    background: var(--tm-navy); color: var(--tm-vang);
-    font-size: 1.35rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
+  .ts-nhay a:hover { background: #e2e8f0; }
+  .ts-nhay a:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
+  @media (min-width: 769px) and (max-height: 820px) {
+    .ts-nhay { padding-block: 0.6rem; }
   }
-  .ts-buoc__anh {
-    order: 1; display: block; width: 100%; height: auto; margin-top: 1.25rem;
-    aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--tm-bo);
+
+  /* ---------- 5. Đăng ký: form | hồ sơ cần chuẩn bị | liên hệ, trên nền ảnh nhoè sáng ---------- */
+  /* Tiêu đề nằm trên tấm kính, không đặt thẳng lên ảnh */
+  :global(.tm) .ts-dk .ts-dk__dau { display: inline-flex; padding: 0.55rem 1.1rem; }
+  :global(.tm) .ts-dk .ts-hang h2 { color: var(--tm-navy); }
+  .ts-dk__luoi { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: 1rem; align-items: stretch; }
+  .ts-dk__form { background: #ffffff; color: var(--tm-navy); border-radius: 16px; padding: 1.1rem 1.2rem 1.15rem; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12); }
+  :global(.tm) .ts-dk .ts-dk__dan { margin: 0 0 0.85rem; color: var(--tm-phu); font-size: 0.9375rem; line-height: 1.55; }
+  /* Kính trắng: lớp chung .tm-kinh lo nền mờ, viền, bóng; ở đây chỉ dày thêm độ trắng cho chữ nhỏ */
+  :global(.tm) .ts-dk .ts-dk__the { display: flex; flex-direction: column; padding: 1rem 1.1rem; background: rgba(255, 255, 255, 0.82); }
+  :global(.tm) .ts-dk__the h3 { color: var(--tm-navy); }
+  .ts-dk__hs ol { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; }
+  :global(.tm) .ts-dk .ts-dk__hs li { display: flex; align-items: center; gap: 0.65rem; min-height: 44px; padding: 0.35rem 0; border-bottom: 1px solid rgba(38, 39, 93, 0.12); color: var(--tm-navy); font-size: 0.9375rem; line-height: 1.4; }
+  :global(.tm) .ts-dk .ts-dk__hs li span { color: var(--tm-navy); }
+  .ts-dk__hs li svg { width: 20px; height: 20px; flex: none; color: var(--tm-navy); }
+  :global(.tm) .ts-dk .ts-dk__hs p { margin: 0.1rem 0 0; color: #3a3f63; font-size: 0.875rem; line-height: 1.55; }
+  .ts-dk__ghi { margin-top: 0.5rem; }
+  .ts-dk__ghi > summary {
+    display: inline-flex; align-items: center; gap: 0.3rem; min-height: 36px;
+    color: var(--tm-navy); font-size: 0.875rem; cursor: pointer; list-style: none;
   }
-  .ts-buoc h3 { order: 2; margin-top: 1.15rem; font-size: clamp(1.15rem, 1.6vw, 1.35rem); }
-  .ts-buoc p { order: 3; margin: 0.45rem 0 0; color: var(--tm-phu); }
+  .ts-dk__ghi > summary::-webkit-details-marker { display: none; }
+  .ts-dk__ghi > summary span { display: inline-block; transition: transform 0.2s ease; }
+  .ts-dk__ghi[open] > summary span { transform: rotate(90deg); }
+  .ts-dk__ghi > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ts-dk__ghi > summary:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; border-radius: 4px; }
+  .ts-dk__lh img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 40%; border-radius: 10px; }
+  .ts-dk__lien { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+  :global(.tm) .ts-dk .ts-dk__lien li { display: flex; align-items: center; gap: 0.55rem; min-height: 40px; color: #3a3f63; font-size: 0.9375rem; }
+  :global(.tm) .ts-dk .ts-dk__lien li span { color: #3a3f63; }
+  .ts-dk__lien svg { width: 18px; height: 18px; flex: none; color: var(--tm-navy); }
+  :global(.tm) .ts-dk .ts-dk__lien a { display: inline-flex; align-items: center; min-height: 40px; color: var(--tm-navy); text-decoration: none; }
+  :global(.tm) .ts-dk .ts-dk__lien a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-  /* ---------- 2. Hồ sơ ---------- */
-  .ts-hs .tm-doi { align-items: start; }
-  .ts-hs__ds { margin-top: 1.5rem; }
-  .ts-hs__ds > div { padding: 1.15rem 0; border-top: 1px solid var(--tm-vien); }
-  .ts-hs__ds > div:last-child { border-bottom: 1px solid var(--tm-vien); }
-  .ts-hs__ds h3 { font-size: clamp(1.1rem, 1.5vw, 1.25rem); }
-  .ts-hs__ds p { margin: 0.4rem 0 0; color: var(--tm-phu); }
-
-  /* ---------- 3. Cấp học ---------- */
-  .ts-cap__luoi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
-  .ts-cap__the {
-    position: relative; display: flex; flex-direction: column; overflow: hidden;
-    background: var(--tm-xam); border-radius: var(--tm-bo); color: var(--tm-navy);
-    transition: transform 0.35s cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 0.35s ease;
-  }
-  .ts-cap__the:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(29, 30, 78, 0.1); }
-  .ts-cap__the:focus-within { outline: 3px solid var(--tm-xanh); outline-offset: 3px; }
-  .ts-cap__anh { display: block; overflow: hidden; }
-  .ts-cap__anh img {
-    display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover;
-    transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1);
-  }
-  .ts-cap__the:hover .ts-cap__anh img { transform: scale(1.04); }
-  .ts-cap__chu { display: flex; flex-direction: column; flex: 1; padding: 1.1rem 1.25rem 1.3rem; }
-  .ts-cap__chu p { margin: 0; }
-  .ts-cap .ts-cap__tuoi { font-size: 0.95rem; font-weight: 600; color: var(--tm-nhat); line-height: 1.4; }
-  .ts-cap__chu h3 { margin-top: 0.2rem; font-size: clamp(1.3rem, 1.8vw, 1.5rem); }
-  .ts-cap .ts-cap__dong { margin-top: 0.45rem; color: var(--tm-phu); line-height: 1.55; }
-  .ts-cap .ts-cap__dong + .ts-cap__dong { margin-top: 0.35rem; }
-  .ts-cap__dong strong { color: var(--tm-navy); }
-  .ts-cap .ts-cap__di { margin-top: auto; padding-top: 0.9rem; }
-  .ts-cap .ts-cap__di a { color: var(--tm-navy); font-weight: 600; font-size: 0.98rem; text-decoration: none; }
-  /* Link phủ kín thẻ: bấm chỗ nào trên thẻ cũng sang trang tuyển sinh của cấp đó */
-  .ts-cap .ts-cap__di a::before { content: ''; position: absolute; inset: 0; z-index: 1; }
-  .ts-cap .ts-cap__di a::after { content: '→'; display: inline-block; margin-left: 0.35rem; transition: transform 0.25s ease; }
-  .ts-cap .ts-cap__di a:focus { outline: none; }
-  .ts-cap__the:hover .ts-cap__di a::after { transform: translateX(4px); }
-  .ts-cap__ghi { max-width: 820px; margin: clamp(1.75rem, 3vw, 2.25rem) auto 0; text-align: center; }
-  .ts-cap__ghi p { margin: 0.35rem 0 0; color: var(--tm-phu); }
-
-  /* ---------- 4. Ưu đãi (dải vàng) ---------- */
-  .ts-uu__ds { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ts-uu__ds li { padding: 0.25rem clamp(1rem, 2vw, 1.75rem); text-align: center; }
-  .ts-uu__ds li + li { border-left: 1px solid rgba(38, 39, 93, 0.22); }
-  .ts-uu__ds strong { display: block; font-size: clamp(2.4rem, 4.4vw, 3.6rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; }
-  .ts-uu__ds span { display: block; margin-top: 0.6rem; font-size: 1rem; line-height: 1.5; color: #33365f; text-wrap: balance; }
-  .ts-uu .ts-uu__ghi { max-width: 62ch; margin: clamp(1.75rem, 3vw, 2.5rem) auto 0; text-align: center; }
-  .ts-uu .ts-uu__ghi p { margin: 0; color: #3a3d66; font-size: 0.98rem; }
-  .ts-uu .ts-uu__ghi p + p { margin-top: 0.6rem; }
-  .ts-uu .ts-uu__ghi a { color: var(--tm-navy); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-
-  /* ---------- 5. Đăng ký (dải navy) ---------- */
-  .ts-dk__trong { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; max-width: 1080px; margin: 0 auto; }
-  .ts-dk__chu h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.2; }
-  .ts-dk__chu > p { margin: 1rem 0 0; color: #d4d6ec; font-size: clamp(1.02rem, 1.3vw, 1.15rem); }
-  .ts-dk__lien { list-style: none; margin: 1.75rem 0 0; padding: 0; }
-  .ts-dk__lien li { display: flex; align-items: center; gap: 0.8rem; min-height: 52px; border-top: 1px solid rgba(255, 255, 255, 0.16); color: #d4d6ec; }
-  .ts-dk__lien li:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.16); }
-  .ts-dk__lien svg { width: 20px; height: 20px; flex: none; color: var(--tm-vang); }
-  .ts-dk .ts-dk__lien a { display: inline-flex; align-items: center; min-height: 44px; color: #ffffff; font-weight: 600; text-decoration: none; }
-  .ts-dk .ts-dk__lien a:hover { color: var(--tm-vang); }
-  .ts-dk__form { background: #ffffff; color: var(--tm-navy); border-radius: 16px; padding: clamp(1.4rem, 2.6vw, 2rem); box-shadow: 0 24px 60px rgba(8, 9, 40, 0.35); }
-
-  /* Form dùng chung: chỉnh nhẹ cho thẻ trắng trong dải navy (cùng cách khối form trang chủ) */
+  /* Form dùng chung: chỉnh nhẹ phần bao quanh cho thẻ trắng gọn (bên trong form giữ nguyên) */
   .ts-dk__form :global(.lead-form) { max-width: none; }
   .ts-dk__form :global(.form-step-content) { gap: 0; }
-  .ts-dk__form :global(.form-progress) { gap: 0.75rem; margin: 0 0 1.35rem; }
-  .ts-dk__form :global(.form-progress__step) { flex-direction: row; gap: 0.55rem; }
-  .ts-dk__form :global(.form-progress__label) { font-size: 0.95rem; line-height: 1.2; letter-spacing: 0; text-transform: none; white-space: nowrap; }
-  .ts-dk__form :global(.form-progress__dot) { flex: none; width: 30px; height: 30px; box-shadow: none; }
+  .ts-dk__form :global(.form-progress) { gap: 0.75rem; margin: 0 0 0.9rem; }
+  .ts-dk__form :global(.form-progress__step) { flex-direction: row; gap: 0.5rem; }
+  .ts-dk__form :global(.form-progress__label) { font-size: 0.875rem; line-height: 1.2; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  .ts-dk__form :global(.form-progress__dot) { flex: none; width: 28px; height: 28px; box-shadow: none; }
   .ts-dk__form :global(.form-progress__line) { flex: 1; width: auto; min-width: 0.75rem; height: 1px; margin: 0; background: #c9cce0; }
-  .ts-dk__form :global(.form-step-title) { margin: 0 0 1.1rem; font-size: 1.3rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
-  .ts-dk__form :global(.form-step-description) { margin: -0.6rem 0 1.1rem; line-height: 1.5; }
-  .ts-dk__form :global(.form-group) { gap: 0; margin-bottom: 0.75rem; }
+  .ts-dk__form :global(.form-step-title) { margin: 0 0 0.8rem; font-size: 1.0625rem; line-height: 1.35; text-wrap: balance; }
+  .ts-dk__form :global(.form-step-description) { margin: -0.5rem 0 0.8rem; line-height: 1.5; }
+  .ts-dk__form :global(.form-group) { gap: 0; margin-bottom: 0.6rem; }
   .ts-dk__form :global(.form-error) { min-height: 0; }
   .ts-dk__form :global(.form-error:not(:empty)) { margin-top: 0.35rem; }
-  .ts-dk__form :global(:is(.form-btn--next, .form-btn--submit)) { box-shadow: none; min-height: 52px; }
-  .ts-dk__form :global(.form-social-proof) { margin: 0.9rem 0 0; line-height: 1.4; }
+  .ts-dk__form :global(:is(.form-btn--next, .form-btn--submit)) { box-shadow: none; min-height: 44px; }
+  .ts-dk__form :global(.form-social-proof) { margin: 0.7rem 0 0; line-height: 1.4; }
 
-  /* ---------- Máy tính bảng ---------- */
+  /* ---------- 6. Hỏi đáp 2 cột ---------- */
+  :global(.tm) .ts-hoi { background: #ffffff; }
+  :global(.tm) .ts-hoi .ts-hang h2 { color: var(--tm-navy); }
+  .ts-hoi__luoi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2rem; align-items: start; }
+  :global(.tm) .ts-hoi__cot { max-width: none; margin: 0; }
+  :global(.tm) .ts-hoi__cot details { border-bottom-color: #e5e7eb; }
+  :global(.tm) .ts-hoi__cot details:first-child { border-top: 1px solid #e5e7eb; }
+
   @media (max-width: 1023px) {
-    .ts-buoc { grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 720px; margin: 0 auto; }
-    .ts-buoc > li { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 1rem; align-content: start; padding-bottom: 2.25rem; }
-    .ts-buoc > li:last-child { padding-bottom: 0; }
-    .ts-buoc > li::before { top: 44px; bottom: 0; left: 21px; right: auto; width: 2px; height: auto; }
-    .ts-buoc__so { grid-column: 1; grid-row: 1 / span 3; align-self: start; width: 44px; height: 44px; font-size: 1.15rem; }
-    .ts-buoc h3 { grid-column: 2; grid-row: 1; margin-top: 0.55rem; }
-    .ts-buoc p { grid-column: 2; grid-row: 2; }
-    .ts-buoc__anh { grid-column: 2; grid-row: 3; margin-top: 1rem; aspect-ratio: 16 / 10; }
-
-    .ts-cap__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-    .ts-uu__ds { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.75rem; }
-    .ts-uu__ds li:nth-child(odd) { border-left: 0; }
-
-    .ts-dk__trong { grid-template-columns: minmax(0, 1fr); max-width: 640px; }
+    .ts-dk__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ts-dk__form { grid-column: 1 / -1; }
   }
-
-  /* Máy tính bảng dựng: chữ bên trái, ảnh bên phải cho mỗi bước để quy trình không dài quá */
-  @media (min-width: 641px) and (max-width: 1023px) {
-    .ts-buoc > li { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 0.95fr); }
-    .ts-buoc__anh { grid-column: 3; grid-row: 1 / span 3; margin-top: 0; aspect-ratio: 4 / 3; }
-  }
-
-  /* Điện thoại: bốn ảnh của quy trình vừa ở ngay trên, khối hồ sơ chỉ giữ chữ cho gọn */
   @media (max-width: 860px) {
-    .ts-hs .tm-doi > img { display: none; }
+    /* Điện thoại: hàng nhảy vuốt ngang trong chính nó; viên bấm cao 36px cho dễ chạm */
+    .ts-nhay { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .ts-nhay::-webkit-scrollbar { display: none; }
+    .ts-nhay a { height: 36px; }
   }
-
-  /* ---------- Điện thoại ---------- */
   @media (max-width: 640px) {
-    .ts-cap__luoi { grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
-    .ts-cap__the { flex-direction: row; }
-    .ts-cap__anh { width: 36%; flex: none; }
-    .ts-cap__anh img { height: 100%; aspect-ratio: auto; }
-    .ts-cap__chu { padding: 0.95rem 1rem 1rem; }
-    .ts-cap__chu h3 { font-size: 1.3rem; }
-    .ts-cap .ts-cap__di { padding-top: 0.6rem; }
-    .ts-cap__ghi { text-align: left; }
-
-    .ts-uu__ds { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
-    .ts-uu__ds li { display: grid; grid-template-columns: 7.25rem minmax(0, 1fr); gap: 1rem; align-items: center; padding: 1rem 0; text-align: left; border-top: 1px solid rgba(38, 39, 93, 0.22); }
-    .ts-uu__ds li + li { border-left: 0; }
-    .ts-uu__ds li:last-child { border-bottom: 1px solid rgba(38, 39, 93, 0.22); }
-    .ts-uu__ds strong { font-size: 2.2rem; }
-    .ts-uu__ds span { margin-top: 0; text-wrap: pretty; }
-    .ts-uu .ts-uu__ghi { text-align: left; }
-
-    .ts-dk__form :global(.form-progress__label) { font-size: clamp(0.82rem, 3.9vw, 0.95rem); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ts-cap__the:hover { transform: none; }
-    .ts-cap__the:hover .ts-cap__anh img { transform: none; }
+    .ts-dk__luoi { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+    .ts-dk__form { padding: 0.95rem 0.95rem 1rem; }
+    .ts-dk__form :global(.form-progress__label) { font-size: clamp(0.8125rem, 3.7vw, 0.875rem); }
+    /* Hồ sơ: 2 cột cho gọn; thẻ liên hệ: ảnh nhỏ bên trái, cách liên hệ bên phải */
+    .ts-dk__hs ol { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 0.75rem; }
+    /* Thanh dưới cùng đã có Gọi, Zalo, Đặt lịch: ẩn thẻ liên hệ trên điện thoại */
+    :global(.tm) .ts-dk .ts-dk__lh { display: none; }
+    .ts-hoi__luoi { grid-template-columns: minmax(0, 1fr); }
+    :global(.tm) .ts-hoi__cot + .ts-hoi__cot details:first-child { border-top: 0; }
   }
 </style>

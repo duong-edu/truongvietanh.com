@@ -1,106 +1,164 @@
-/* Lời mời tham quan trường trên trang bài blog (18/12/2026).
- * Không phải popup chắn màn hình: thẻ navy nhỏ góc phải (máy tính) / tấm dưới đáy, nằm trên thanh gọi (điện thoại).
- * Hiện khi đọc quá nửa bài HOẶC sau 40 giây; tối đa 1 lần / 7 ngày; không hiện nếu đã gửi form,
- * và chờ bảng cookie (.ck) đóng xong. Đóng bằng × / "Để sau" / Esc. Markup nằm sẵn trong HTML (#bvInvite,
- * dựng ở src/lib/bai-viet/khuon-bai.mjs → veLoiMoi). Sửa file này xong phải dựng lại .min.js và tăng ?v=. */
+/* Popup mời tham quan, form nằm ngay trong hộp (20/12/2026).
+ * Hiện khi khách vừa kéo trang (chừng 60px kể từ chỗ đang đứng), tối đa 1 lần mỗi lượt xem.
+ * Khách đóng (× / bấm nền / Esc): nghỉ 24 giờ trên MỌI trang (NGHI_SAU_DONG).
+ * Đã hiện mà khách bỏ sang trang khác, chưa đóng: coi như đã xem, nghỉ 30 phút (NGHI_SAU_HIEN).
+ * Đã gửi form (bất kỳ form nào): không hiện nữa.
+ * Markup: src/components/LoiMoiThamQuan.astro (#bvInvite). Xem thử, bỏ qua mọi giới hạn trên: thêm ?xem-loi-moi.
+ * dataLayer: {event:'tour_invite', action:'show' | 'dismiss' | 'submit' | 'close_after_submit', popup:'popup-hung'}.
+ * Sửa file này xong phải dựng lại .min.js (npx esbuild <file> --minify --outfile=<file>.min.js) và tăng ?v=. */
 (function () {
   var el = document.getElementById('bvInvite');
   if (!el) return;
-  // Trang chủ (19/12/2026): hộp có form, hiện ngay khi khách lướt qua hết phần đầu trang (.wp-hero).
-  var HET_DAU = el.getAttribute('data-trigger') === 'het-dau-trang';
-  var KEY = 'va_tour_invite', WEEK = 7 * 864e5, shown = false, armed = false, nen = null;
-  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-  function dl(o) { try { (window.dataLayer = window.dataLayer || []).push(o); } catch (e) {} }
-  // Xem thử: thêm ?xem-loi-moi vào địa chỉ để bỏ qua giới hạn 7 ngày / đã gửi form.
+  var nen = document.querySelector('[data-lmp-nen]');
+  var MA = el.getAttribute('data-ma') || '';
+  var DA_GUI = 'va_form_submitted', NGUONG = 60;
+  // Đổi thời gian nghỉ ở hai dòng này.
+  var NGHI_SAU_DONG = 24 * 60 * 60 * 1000; // khách đã đóng
+  var NGHI_SAU_HIEN = 30 * 60 * 1000;      // đã hiện, chưa đóng
+  var LUC_DONG = 'va_popup_dong', LUC_HIEN = 'va_popup_hien';
   var XEM_THU = /[?&]xem-loi-moi/.test(location.search);
-  function blocked() {
-    if (XEM_THU) return false;
-    if (ls('va_form_submitted')) return true;
-    var last = +ls(KEY) || 0;
-    return Date.now() - last < WEEK;
+  var goc = window.pageYOffset, choDen = 0, onDinh = false, khachCuon = false;
+  var daHien = false, dangMo = false, daGuiOPopup = false, truoc = null;
+  var doc = document.documentElement;
+
+  function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function dl(action, them) {
+    try {
+      var o = { event: 'tour_invite', action: action, popup: MA };
+      for (var k in them) o[k] = them[k];
+      (window.dataLayer = window.dataLayer || []).push(o);
+    } catch (e) {}
   }
-  if (blocked()) return;
+  function daGui() { return !XEM_THU && !!ls(DA_GUI); }
+  function conTrong(khoa, han) { var t = +ls(khoa) || 0; return t > 0 && Date.now() - t < han; }
+  function dangNghi() { return !XEM_THU && (conTrong(LUC_DONG, NGHI_SAU_DONG) || conTrong(LUC_HIEN, NGHI_SAU_HIEN)); }
 
-  // Gửi form trên trang (form tư vấn bên cạnh bài) → không mời nữa
-  document.addEventListener('submit', function (e) {
-    if (e.target && e.target.classList && e.target.classList.contains('lead-form')) ls('va_form_submitted', '1');
-  }, true);
-
+  /* ── Ghi nhớ khách đã gửi form ─────────────────────────────────────────── */
+  function ghiDaGui(form) {
+    ls(DA_GUI, '1');
+    if (form && el.contains(form) && !daGuiOPopup) { daGuiOPopup = true; dl('submit'); }
+  }
+  // Form chung của site: chỉ tính khi đã qua bước 1 (SĐT đã gửi đi) hoặc tới bước cảm ơn, không tính lần nhập sai.
+  function kiem(form, chon) {
+    setTimeout(function () { if (form.querySelector(chon)) ghiDaGui(form); }, 0);
+  }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.lead-form [data-action="next-step"]');
-    if (b) setTimeout(function () { var f = b.closest('.lead-form'); if (f && !f.querySelector('.form-input.error')) ls('va_form_submitted', '1'); }, 300);
+    if (b) kiem(b.closest('.lead-form'), '[data-step="1"][hidden]');
   }, true);
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (f && f.classList && f.classList.contains('lead-form')) kiem(f, '[data-step="success"]:not([hidden])');
+  }, true);
+  // Form viết riêng của từng trang: thấy có lần gọi /api/lead là khách đã gửi.
+  try {
+    new PerformanceObserver(function (ds) {
+      ds.getEntries().forEach(function (r) { if (/\/api\/lead(\?|$)/.test(r.name)) ls(DA_GUI, '1'); });
+    }).observe({ type: 'resource' });
+  } catch (e) {}
 
-  function cookieOpen() {
-    if (/(?:^|; )va_cookie=/.test(document.cookie)) return false;
-    var ck = document.querySelector('.ck');
-    return !!ck; // bảng cookie chưa trả lời: đang/ sắp hiện
+  if (daGui() || dangNghi()) return;
+
+  /* ── Mở ────────────────────────────────────────────────────────────────── */
+  // Đang gõ, đang mở hộp khác hay menu thì không chen ngang (lần kéo sau thử lại).
+  function dangBan() {
+    var a = document.activeElement;
+    if (a && a.matches && a.matches('input,textarea,select,[contenteditable="true"]')) return true;
+    if (document.querySelector('.tvn--mo, dialog[open], .exit-popup.is-open')) return true;
+    return doc.style.overflow === 'hidden' || document.body.style.overflow === 'hidden';
   }
-
-  function show() {
-    if (shown || blocked()) return;
-    if (cookieOpen()) { setTimeout(show, 2000); return; }
-    // Đang gõ vào form (form tư vấn bên cạnh bài) thì chờ, không chen ngang
-    var ae = document.activeElement;
-    if (ae && ae.closest && ae.closest('form')) { setTimeout(show, 4000); return; }
-    shown = true;
-    if (!nen) { nen = document.createElement('div'); nen.className = 'bv-invite-nen'; nen.addEventListener('click', function () { hide('dismiss'); }); el.parentNode.insertBefore(nen, el); }
-    nen.hidden = false;
+  function thoiCho() {
+    window.removeEventListener('scroll', khiCuon);
+    ['wheel', 'touchmove', 'keydown'].forEach(function (t) { window.removeEventListener(t, ghiCuon); });
+  }
+  function mo() {
+    // Hỏi lại lúc sắp mở: tab khác (hoặc trang cũ lấy lại bằng nút Back) có thể vừa đóng
+    if (daHien || daGui() || dangNghi()) { thoiCho(); return; }
+    if (dangBan()) return;
+    daHien = true; dangMo = true;
+    thoiCho();
+    truoc = document.activeElement;
+    var anh = el.querySelector('img[data-src]');
+    if (anh) {
+      anh.srcset = anh.getAttribute('data-srcset') || '';
+      anh.src = anh.getAttribute('data-src');
+      anh.removeAttribute('data-src');
+    }
+    if (nen) nen.hidden = false;
     el.hidden = false;
-    document.documentElement.style.overflow = 'hidden';
-    document.documentElement.classList.add('bv-invite-open');
-    requestAnimationFrame(function () { el.classList.add('bv-invite--in'); nen.classList.add('bv-invite-nen--in'); el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); });
-    ls(KEY, String(Date.now()));
-    dl({ event: 'tour_invite', action: 'show' });
-    document.addEventListener('keydown', onKey);
+    // Giữ chỗ thanh cuộn để trang phía sau không nhảy ngang khi khoá cuộn
+    if (window.innerWidth > doc.clientWidth) doc.style.scrollbarGutter = 'stable';
+    doc.style.overflow = 'hidden';
+    doc.classList.add('bv-invite-open');
+    void el.offsetWidth;
+    el.classList.add('lmp--in');
+    if (nen) nen.classList.add('lmp-nen--in');
+    el.focus({ preventScroll: true });
+    ls(LUC_HIEN, String(Date.now()));
+    ls(LUC_DONG, '0');
+    document.addEventListener('keydown', phim);
+    document.addEventListener('focusin', giuTam);
+    dl('show');
   }
-  function hide(action) {
-    var hadFocus = el.contains(document.activeElement);
-    el.classList.remove('bv-invite--in');
+
+  /* ── Đóng ──────────────────────────────────────────────────────────────── */
+  function dong(cach) {
+    if (!dangMo) return;
+    dangMo = false;
+    ls(LUC_DONG, String(Date.now()));
+    ls(LUC_HIEN, '0');
+    document.removeEventListener('keydown', phim);
+    document.removeEventListener('focusin', giuTam);
+    el.classList.remove('lmp--in');
     el.hidden = true;
-    if (nen) { nen.classList.remove('bv-invite-nen--in'); nen.hidden = true; }
-    document.documentElement.style.overflow = '';
-    document.documentElement.classList.remove('bv-invite-open');
-    document.removeEventListener('keydown', onKey);
-    if (hadFocus) { var h = document.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
-    dl({ event: 'tour_invite', action: action });
+    if (nen) { nen.classList.remove('lmp-nen--in'); nen.hidden = true; }
+    doc.style.overflow = '';
+    doc.style.scrollbarGutter = '';
+    doc.classList.remove('bv-invite-open');
+    if (truoc && truoc !== document.body && truoc.isConnected && truoc.focus) truoc.focus({ preventScroll: true });
+    else if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur();
+    dl(daGuiOPopup ? 'close_after_submit' : 'dismiss', { close_method: cach });
   }
-  function onKey(e) { if (e.key === 'Escape') hide('dismiss'); }
+
+  /* ── Bàn phím: Esc đóng, Tab đi vòng trong hộp ─────────────────────────── */
+  function cacO() {
+    return Array.prototype.filter.call(
+      el.querySelectorAll('button,a[href],input:not([type="hidden"]),select,textarea,[tabindex]'),
+      function (n) { return !n.disabled && n.getAttribute('tabindex') !== '-1' && n.getClientRects().length; });
+  }
+  function phim(e) {
+    if (e.defaultPrevented) return;
+    if (e.key === 'Escape') { dong('esc'); return; }
+    if (e.key !== 'Tab') return;
+    var o = cacO();
+    if (!o.length) return;
+    var a = document.activeElement, dau = o[0], cuoi = o[o.length - 1];
+    if (e.shiftKey && (a === dau || a === el || !el.contains(a))) { e.preventDefault(); cuoi.focus(); }
+    else if (!e.shiftKey && (a === cuoi || !el.contains(a))) { e.preventDefault(); dau.focus(); }
+  }
+  function giuTam(e) { if (!el.contains(e.target)) el.focus({ preventScroll: true }); }
 
   el.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-invite]');
-    if (!t) return;
-    var a = t.getAttribute('data-invite');
-    if (a === 'go') { dl({ event: 'tour_invite', action: 'click' }); dl({ event: 'cta_click', cta_text: 'Đặt lịch tham quan', cta_id: 'tour-invite', page: location.pathname }); return; }
-    hide('dismiss');
+    if (e.target.closest('[data-invite="close"]')) dong('x');
   });
+  if (nen) nen.addEventListener('click', function () { dong('backdrop'); });
 
-  function arm() {
-    if (armed) return;
-    armed = true;
-    // Ảnh nhỏ của thẻ chỉ tải khi đã chắc sẽ có lúc mời (không tải cho người đã gửi form / vừa thấy lời mời)
-    var img = el.querySelector('img[data-src]');
-    if (img) { img.src = img.getAttribute('data-src'); img.removeAttribute('data-src'); }
-    var body = document.querySelector('.bv-body') || document.querySelector('.blog-article__body');
-    if (HET_DAU) {
-      var dau = document.querySelector('.wp-hero') || document.querySelector('main section');
-      var hetDau = function () { if (!dau || dau.getBoundingClientRect().bottom <= 0) { window.removeEventListener('scroll', hetDau); show(); } };
-      window.addEventListener('scroll', hetDau, { passive: true });
-      if (dau && dau.getBoundingClientRect().bottom <= 0) hetDau();
-      return;
-    }
-    setTimeout(show, 40000);
-    // Trang không phải bài blog (18/12/2026, cả site): hiện khi khách cuộn tới giữa trang.
-    function onScroll() {
-      var qua;
-      if (body) { var r = body.getBoundingClientRect(); qua = r.height && (window.innerHeight - r.top) / r.height >= 0.5; }
-      else { var h = document.documentElement.scrollHeight; qua = h > window.innerHeight * 1.5 && (window.scrollY + window.innerHeight) / h >= 0.5; }
-      if (qua) { window.removeEventListener('scroll', onScroll); show(); }
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
+  /* ── Chờ khách kéo trang ───────────────────────────────────────────────── */
+  // Không tính lần trang tự nhảy (nhớ vị trí cũ, neo #..., bấm link trong trang, nút lên đầu trang).
+  function ghiCuon() { khachCuon = true; }
+  function khiCuon() {
+    if (Date.now() < choDen) { goc = window.pageYOffset; return; }
+    if (!onDinh && !khachCuon) return;
+    if (Math.abs(window.pageYOffset - goc) >= NGUONG) mo();
   }
-  // Không bao giờ hiện lúc trang mới vẽ: chỉ bắt đầu đếm sau khi trang tải xong + 5 giây.
-  var CHO = HET_DAU ? 800 : 5000;
-  if (document.readyState === 'complete') setTimeout(arm, CHO);
-  else window.addEventListener('load', function () { setTimeout(arm, CHO); });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a[href*="#"], .back-to-top')) choDen = Date.now() + 1500;
+  }, true);
+  window.addEventListener('scroll', khiCuon, { passive: true });
+  ['wheel', 'touchmove', 'keydown'].forEach(function (t) { window.addEventListener(t, ghiCuon, { passive: true }); });
+  function sanSang() {
+    setTimeout(function () { if (!khachCuon) goc = window.pageYOffset; onDinh = true; }, 300);
+  }
+  if (document.readyState === 'complete') sanSang();
+  else window.addEventListener('load', sanSang);
 })();

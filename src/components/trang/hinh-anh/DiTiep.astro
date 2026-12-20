@@ -1,0 +1,99 @@
+---
+/**
+ * Đi tiếp từ /hinh-anh/ (bản gọn 20/12/2026, SUA2): một hàng hai khối.
+ *   Trái: 4 cấp học, 4 ô ảnh nhỏ trên một hàng (điện thoại 2×2).
+ *   Phải: 4 trang ba mẹ thường xem tiếp, dòng gọn ảnh nhỏ 88×66 + tên + một dòng mô tả.
+ * Bốn trang xem tiếp giữ đúng bảng chia lượt trỏ của src/data/menu-xem-tiep.ts cho trang này
+ * (giới thiệu, đánh giá, blog, thành tích); đổi ảnh 2 mục để không trùng ảnh cơ sở, cấp học ở trang.
+ */
+import { MUC_XEM_TIEP as M } from '../../../data/menu-xem-tiep';
+import { mnFacts } from '../../../data/mam-non-govap-facts';
+
+const capHoc = [
+  { href: '/mam-non/', ten: 'Mầm non', tuoi: mnFacts.ageRange, anh: 'mam-non', alt: 'Bé mầm non Việt Anh vẽ pháo hoa bằng màu nước' },
+  { href: '/tieu-hoc/', ten: 'Tiểu học', tuoi: 'Lớp 1 – 5', anh: 'tieu-hoc', alt: 'Học sinh tiểu học Việt Anh giơ cao sản phẩm tự làm trong tiết STEAME' },
+  { href: '/thcs/', ten: 'THCS', tuoi: 'Lớp 6 – 9', anh: 'thcs', alt: 'Học sinh THCS Việt Anh trò chuyện trong lớp ở cuộc thi tiếng Anh' },
+  { href: '/thpt/', ten: 'THPT', tuoi: 'Lớp 10 – 12', anh: 'thpt', alt: 'Học sinh THPT Việt Anh mặc áo tốt nghiệp trong lễ trưởng thành 2026' },
+];
+const xemTiep = [
+  { ...M.gioiThieu, anh: '/images/tin-tuc/11-560.webp' },
+  M.danhGia,
+  { ...M.blog, anh: '/images/tin-tuc/14-560.webp' },
+  M.thanhTich,
+];
+---
+<section class="tm-dai tm-dai--kem ha-tiep" id="cap-hoc" aria-labelledby="ha-tiep-tieu-de">
+  <div class="ha-tiep__cap">
+    <h2 id="ha-tiep-tieu-de">Theo cấp học</h2>
+    <ul class="ha-tiep__luoi">
+      {capHoc.map((c) => (
+        <li>
+          <a class="ha-tiep__o" href={c.href}>
+            <img src={`/images/cap-hoc/${c.anh}-480.webp`} alt={c.alt} width="480" height="360" loading="lazy" decoding="async" />
+            <span class="ha-tiep__chu tm-kinh tm-kinh--chip"><strong>{c.ten}</strong><span>{c.tuoi}</span></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="ha-tiep__khac">
+    <h2 id="ha-tiep-khac">Tìm hiểu thêm</h2>
+    <ul aria-labelledby="ha-tiep-khac">
+      {xemTiep.map((m) => (
+        <li>
+          <a class="ha-tiep__lk" href={m.href}>
+            <img src={m.anh} alt="" width="480" height="300" loading="lazy" decoding="async" />
+            <strong>{m.ten}</strong>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  :global(.tm) .ha-tiep { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.25rem 2rem; align-items: start; }
+  .ha-tiep h2 { margin: 0 0 0.85rem; color: var(--tm-navy); }
+
+  /* ---------- Cấp học: 4 ô ảnh nhỏ một hàng ---------- */
+  .ha-tiep__luoi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .ha-tiep__o { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; color: var(--tm-navy); text-decoration: none; background: #e3e5f0; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+  .ha-tiep__o img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  /* Tên cấp học + lớp: chip kính trắng góc dưới trái (thay lớp phủ tối) */
+  :global(.tm) .ha-tiep__chu {
+    position: absolute; left: 0.45rem; bottom: 0.45rem; z-index: 1; max-width: calc(100% - 0.9rem);
+    flex-direction: column; align-items: flex-start; gap: 0; padding: 0.35rem 0.65rem 0.4rem; border-radius: 10px;
+    background: rgba(255, 255, 255, 0.88);
+  }
+  .ha-tiep__chu strong { color: var(--tm-navy); font-size: 0.9375rem; line-height: 1.25; }
+  .ha-tiep__chu span { font-size: 0.8125rem; font-weight: 400; line-height: 1.35; color: #3a3f63; }
+  .ha-tiep__o:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 3px; }
+  @media (hover: hover) {
+    .ha-tiep__o:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12); }
+    .ha-tiep__o:hover img { transform: scale(1.04); }
+  }
+
+  /* ---------- Ba mẹ thường xem tiếp: dòng gọn ---------- */
+  .ha-tiep__khac ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .ha-tiep__lk { display: flex; align-items: center; gap: 0.6rem; height: 100%; padding: 0.45rem; border-radius: 10px; background: #ffffff; color: var(--tm-navy); text-decoration: none; }
+  .ha-tiep__lk img { flex: none; display: block; width: 64px; height: 52px; object-fit: cover; border-radius: 8px; transition: transform 0.3s ease; }
+  .ha-tiep__lk strong { min-width: 0; font-size: 0.875rem; line-height: 1.35; color: var(--tm-navy); transition: color 0.2s ease; }
+  .ha-tiep__lk:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; border-radius: 8px; }
+  @media (hover: hover) {
+    .ha-tiep__lk:hover img { transform: scale(1.04); }
+    .ha-tiep__lk:hover strong { color: var(--tm-xanh); }
+  }
+
+  @media (max-width: 900px) {
+    :global(.tm) .ha-tiep { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .ha-tiep__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .ha-tiep__o { aspect-ratio: 4 / 3; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ha-tiep__o, .ha-tiep__o img, .ha-tiep__lk img { transition: none; }
+    .ha-tiep__o:hover, .ha-tiep__o:hover img, .ha-tiep__lk:hover img { transform: none; }
+  }
+</style>

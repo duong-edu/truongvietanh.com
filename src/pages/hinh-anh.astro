@@ -1,73 +1,65 @@
 ---
 /**
- * /hinh-anh/: thư viện ảnh của trường (dựng lại theo khung trang menu 20/12/2026).
- * Chủ thể là các album thật trên photos.truongvietanh.com (getFotoowlAlbums, ảnh vẫn nằm trên FotoOwl).
- * Lối sang photos.truongvietanh.com: nút ở màn đầu và khối navy ngay cuối lưới album (chủ trường yêu cầu).
+ * /hinh-anh/: thư viện ảnh của trường. Bản 20/12/2026 (v3, kiểu "phòng tranh"): ảnh dẫn, giao diện lùi lại.
+ * Bản gọn 20/12/2026 (SUA2, dày như trang tin: xếp cạnh nhau, hàng trượt ngang, ảnh nhỏ):
+ *   dải tường ảnh trôi thấp (DauKham, điểm "wow" duy nhất) · dòng chip "Trên trang này" (MucLuc)
+ *   · kho album (KhoAlbum: hàng ô chủ đề trượt ngang làm bộ lọc + năm + tìm + lưới bìa nhỏ 5 cột; album thật trên
+ *   photos.truongvietanh.com qua getFotoowlAlbums) · dã ngoại nổi bật (KhoanhKhac: ô ảnh lớn + 4 dòng album)
+ *   · hỏi đáp 2 cột · lời mời đến trường: cơ sở | form (DenTruong) · cuối trang: cấp học | ba mẹ thường xem tiếp
+ *   (DiTiep, một hàng, là phần cuối cùng trước chân trang).
+ * Chữ: phông của trang chủ (luật chung phong-chu.css), không dùng chữ có chân.
+ * Ảnh riêng của trang khai ở components/trang/hinh-anh/anh.ts, tệp ở public/images/trang/hinh-anh/.
  */
 import KhungTrang from '../components/trang/KhungTrang.astro';
-import DauTrang from '../components/trang/DauTrang.astro';
-import XemTiep from '../components/trang/XemTiep.astro';
-import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
+import DauKham from '../components/trang/hinh-anh/DauKham.astro';
+import MucLuc from '../components/trang/hinh-anh/MucLuc.astro';
+import KhoanhKhac from '../components/trang/hinh-anh/KhoanhKhac.astro';
 import KhoAlbum from '../components/trang/hinh-anh/KhoAlbum.astro';
+import DiTiep from '../components/trang/hinh-anh/DiTiep.astro';
+import DenTruong from '../components/trang/hinh-anh/DenTruong.astro';
 import { lamTenAlbum } from '../components/trang/hinh-anh/ten-album';
-import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
+import { ANH_DAU, ANH_NOI_BAT, THU_MUC } from '../components/trang/hinh-anh/anh';
 import { getFotoowlAlbums } from '../lib/fotoowl';
-import { MUC_XEM_TIEP as M } from '../data/menu-xem-tiep';
 import { schoolFacts, openingHours } from '../data/school-facts';
-import { mnFacts } from '../data/mam-non-govap-facts';
 
 const album = await getFotoowlAlbums();
 const soAlbum = album.length;
 const THU_VIEN = 'https://photos.truongvietanh.com';
 const URL_TRANG = 'https://truongvietanh.com/hinh-anh/';
 
-const anhDau = {
-  src: '/images/nguyen-tac/6-khai-giang-1100.webp',
-  alt: 'Cô trò Trường Việt Anh trong lễ khai giảng năm học 2026–2027',
-  width: 1100,
-  height: 733,
-  mobile: '/images/nguyen-tac/6-khai-giang-720.webp',
-  chuThich: 'Lễ khai giảng năm học 2026–2027',
-};
+/* Ảnh LCP (đo bằng PerformanceObserver): máy tính là ô ngang đầu hàng trên (1050×700), điện thoại là ô khai giảng
+   dọc đứng đầu cột trái (520×650). DauKham dùng đúng 2 tệp này. */
+const preload = `${THU_MUC}${ANH_DAU[0].ten}-600.webp`;
+const preloadDt = `${THU_MUC}${ANH_DAU[1].ten}-400.webp`;
+/* Ảnh chia sẻ và primaryImageOfPage: ảnh ngang lớn của khoảnh khắc nổi bật */
+const anhChiaSe = { src: `${THU_MUC}${ANH_NOI_BAT.ten}-${ANH_NOI_BAT.og[0]}.webp`, width: ANH_NOI_BAT.og[0], height: ANH_NOI_BAT.og[1], alt: ANH_NOI_BAT.alt };
 
 const title = 'Hình Ảnh Trường Việt Anh: Album Sự Kiện, Dã Ngoại, Lễ Hội';
-const description = soAlbum
-  ? `${soAlbum} album ảnh thật của Trường Việt Anh: khai giảng, Trung thu, dã ngoại, câu lạc bộ, lễ tri ân. Xem và tải ảnh chất lượng cao trên photos.truongvietanh.com.`
-  : 'Album ảnh thật của Trường Việt Anh: khai giảng, Trung thu, dã ngoại, câu lạc bộ, lễ tri ân. Xem và tải ảnh chất lượng cao trên photos.truongvietanh.com.';
+const description = `${soAlbum ? `${soAlbum} album` : 'Album'} ảnh sự kiện trên photos.truongvietanh.com: lễ tổng kết, trưởng thành, dã ngoại, kỷ yếu, ngày hội lãnh đạo và nhiều hoạt động khác. Xem và tải ảnh chất lượng cao.`;
 
-const capHoc = [
-  { href: '/mam-non/', ten: 'Mầm non', tuoi: mnFacts.ageRange, anh: 'mam-non', alt: 'Bé mầm non Việt Anh vẽ pháo hoa bằng màu nước' },
-  { href: '/tieu-hoc/', ten: 'Tiểu học', tuoi: 'Lớp 1 – 5', anh: 'tieu-hoc', alt: 'Học sinh tiểu học Việt Anh giơ cao sản phẩm tự làm trong tiết STEAME' },
-  { href: '/thcs/', ten: 'THCS', tuoi: 'Lớp 6 – 9', anh: 'thcs', alt: 'Học sinh THCS Việt Anh trò chuyện trong lớp ở cuộc thi tiếng Anh' },
-  { href: '/thpt/', ten: 'THPT', tuoi: 'Lớp 10 – 12', anh: 'thpt', alt: 'Học sinh THPT Việt Anh mặc áo tốt nghiệp trong lễ trưởng thành 2026' },
-];
 
-const coSo = [
-  { href: '/co-so/lien-cap-go-vap/', ten: 'Cơ sở Gò Vấp', diaChi: '160/72 Phan Huy Ích, Phường An Hội Tây', anh: 'go-vap', alt: 'Lối vào và toà nhà mái vòm vàng của Trường Việt Anh Gò Vấp' },
-  { href: '/co-so/lien-cap-binh-tan/', ten: 'Cơ sở Bình Tân', diaChi: 'Số 7 Đường 38A, Phường Tân Tạo', anh: 'binh-tan', alt: 'Mặt tiền toà nhà Trường Việt Anh Bình Tân' },
-];
-
-/* Hỏi đáp: giữ 5 câu đang có. Chữ trong FAQPage lấy đúng chữ hiện trên trang (bỏ thẻ link). */
+/* Hỏi đáp: giữ 5 câu đang có. Chữ trong FAQPage lấy đúng chữ hiện trên trang (bỏ thẻ link).
+   20/12/2026: bỏ các con số chưa kiểm chứng (20+ câu lạc bộ, 4-6 chuyến dã ngoại, camera 24/7, hàng nghìn đầu sách). */
 const hoiDap = [
   {
-    hoi: 'Trường Việt Anh có cho phụ huynh xem hình ảnh hoạt động hàng ngày không?',
-    dap: 'Có. Ngoài thư viện ảnh photos.truongvietanh.com, phụ huynh còn nhận ảnh qua nhóm Zalo lớp, fanpage Facebook và bản tin định kỳ. Giáo viên chủ nhiệm gửi ảnh hoạt động hàng tuần để phụ huynh biết con đang học gì.',
+    hoi: 'Trường có cho phụ huynh xem hình ảnh hoạt động hàng ngày không?',
+    dap: 'Có. Ngoài thư viện hình ảnh trên website, phụ huynh còn nhận ảnh qua nhóm Zalo lớp, fanpage Facebook và bản tin định kỳ. Giáo viên chủ nhiệm gửi ảnh hoạt động hàng tuần để phụ huynh biết con đang học gì.',
   },
   {
-    hoi: 'Phụ huynh có thể đến tham quan trường Việt Anh trước khi đăng ký không?',
+    hoi: 'Phụ huynh có thể đến tham quan trường trước khi đăng ký không?',
     dap: `Có. Trường Việt Anh đón phụ huynh tham quan tại cả 2 cơ sở (Gò Vấp, Bình Tân), ${openingHours.display}. Phụ huynh đăng ký lịch tham quan qua hotline 0916 961 409, form trên website hoặc nhắn tin fanpage; đội ngũ tuyển sinh sẽ giới thiệu cơ sở vật chất và tư vấn chương trình phù hợp với con.`,
   },
   {
-    hoi: 'Trường Việt Anh có bao nhiêu cơ sở tại TP.HCM?',
-    dap: 'Trường Việt Anh có 2 cơ sở chính thức tại TP.HCM: Gò Vấp (160/72 Phan Huy Ích, Phường An Hội Tây) và Bình Tân (Số 7 Đường 38A, Phường Tân Tạo). Sứ mệnh và chương trình của trường có trong trang <a href="/gioi-thieu/">giới thiệu Trường Việt Anh</a>.',
+    hoi: 'Trường có bao nhiêu cơ sở tại TP.HCM?',
+    dap: 'Trường Việt Anh có 2 cơ sở chính thức tại TP.HCM: Gò Vấp (160/72 Phan Huy Ích, Phường An Hội Tây) và Bình Tân (Số 7 Đường 38A, Phường Tân Tạo). Trường Việt Anh dạy liên cấp từ Mầm non đến THPT.',
   },
   {
     hoi: 'Trường có tổ chức hoạt động ngoại khóa nào cho học sinh?',
-    dap: 'Trường Việt Anh có 20+ câu lạc bộ ngoại khóa: bóng đá, bóng rổ, bơi lội, cầu lông, dance, nhạc cụ, mỹ thuật, robotics, coding và các CLB khác. Mỗi năm học sinh tham gia 4-6 chuyến dã ngoại, tham quan học tập và trải nghiệm thực tế. Danh sách đầy đủ ở trang <a href="/ngoai-khoa/">câu lạc bộ ngoại khóa</a>.',
+    dap: 'Có. Học sinh tham gia các câu lạc bộ ngoại khóa như bóng đá, bóng rổ, bơi lội, cầu lông, dance, nhạc cụ, mỹ thuật, robotics, coding, cùng các chuyến dã ngoại, tham quan học tập và trải nghiệm thực tế trong năm học. Xem thêm: <a href="/ngoai-khoa/">Câu lạc bộ, thể thao và hoạt động phát triển</a>.',
   },
   {
-    hoi: 'Cơ sở vật chất Trường Việt Anh có gì nổi bật?',
-    dap: 'Trường Việt Anh có phòng lab STEM, thư viện song ngữ hàng nghìn đầu sách, sân thể thao đa năng, phòng nhạc, phòng mỹ thuật, nhà ăn đạt chuẩn vệ sinh an toàn thực phẩm và camera giám sát 24/7 tại cả 2 cơ sở.',
+    hoi: 'Cơ sở vật chất có gì nổi bật?',
+    dap: 'Trường Việt Anh có phòng lab STEM, thư viện song ngữ, sân thể thao đa năng, phòng nhạc, phòng mỹ thuật và nhà ăn đạt chuẩn vệ sinh an toàn thực phẩm.',
   },
 ];
 const chuTron = (html: string) => html.replace(/<[^>]+>/g, '');
@@ -90,7 +82,7 @@ const structuredData = [
     inLanguage: 'vi-VN',
     isPartOf: { '@type': 'WebSite', name: 'Trường Việt Anh', url: 'https://truongvietanh.com/' },
     about: { '@type': 'EducationalOrganization', name: 'Trường Việt Anh', url: 'https://truongvietanh.com/', foundingDate: String(schoolFacts.foundedYear) },
-    primaryImageOfPage: { '@type': 'ImageObject', url: `https://truongvietanh.com${anhDau.src}`, width: anhDau.width, height: anhDau.height, caption: anhDau.alt },
+    primaryImageOfPage: { '@type': 'ImageObject', url: `https://truongvietanh.com${anhChiaSe.src}`, width: anhChiaSe.width, height: anhChiaSe.height, caption: anhChiaSe.alt },
     mainEntity: {
       '@type': 'ImageGallery',
       name: 'Thư viện ảnh Trường Việt Anh',
@@ -111,199 +103,55 @@ const structuredData = [
     mainEntity: hoiDap.map((h) => ({ '@type': 'Question', name: h.hoi, acceptedAnswer: { '@type': 'Answer', text: chuTron(h.dap) } })),
   },
 ];
-
-/* Như bảng mặc định của hinh-anh, chỉ đổi ảnh 2 thẻ: ảnh mặc định (go-vap-640, thcs-480) đã có ở phần cơ sở và cấp học bên trên */
-const xemTiep = [
-  { ...M.gioiThieu, anh: '/images/tin-tuc/11-560.webp' },
-  M.danhGia,
-  { ...M.blog, anh: '/images/tin-tuc/14-560.webp' },
-  M.thanhTich,
-];
 ---
 <KhungTrang
   title={title}
   description={description}
   canonical={URL_TRANG}
   keywords="hình ảnh trường việt anh, album ảnh trường việt anh, ảnh sự kiện trường việt anh, thư viện ảnh trường việt anh"
-  ogImage={`https://truongvietanh.com${anhDau.src}`}
-  ogImageWidth={anhDau.width}
-  ogImageHeight={anhDau.height}
+  ogImage={`https://truongvietanh.com${anhChiaSe.src}`}
+  ogImageWidth={anhChiaSe.width}
+  ogImageHeight={anhChiaSe.height}
   structuredData={structuredData}
-  preloadImage={anhDau.src}
-  preloadImageMobile={anhDau.mobile}
+  preloadImage={preload}
+  preloadImageMobile={preloadDt}
 >
-  <DauTrang ma="ha" nhan="Thư viện ảnh" anh={anhDau} nut={[]}
-    mo="Ảnh thật từ lễ khai giảng, Trung thu, dã ngoại, câu lạc bộ đến lễ tri ân trưởng thành, xếp theo từng album. Bấm vào album để xem trọn bộ và tải ảnh chất lượng cao.">
-    <Fragment slot="tieu-de">{soAlbum ? <Fragment>Hình ảnh Trường Việt&nbsp;Anh qua <em>{soAlbum}&nbsp;album</em> sự kiện</Fragment> : 'Hình ảnh Trường Việt Anh'}</Fragment>
-    <div class="tm-hang-nut">
-      <a class="tm-nut tm-nut--vang" href="/tuyen-sinh/tham-quan-truong/#form-section" data-cta="ha-dau-tham-quan">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
-        Đặt lịch tham quan miễn phí
-      </a>
-      <a class="tm-nut tm-nut--trang" href={THU_VIEN} target="_blank" rel="noopener" data-cta="ha-dau-thu-vien">
-        Xem thư viện ảnh đầy đủ
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7" /><path d="M8 7h9v9" /></svg>
-      </a>
-    </div>
-  </DauTrang>
+  <DauKham album={album} soAlbum={soAlbum} thuVien={THU_VIEN} />
+
+  <MucLuc />
 
   {soAlbum > 0 && <KhoAlbum album={album} thuVien={THU_VIEN} />}
 
-  <section class="tm-dai tm-dai--vang tm-dai--sat" aria-label="Trường Việt Anh qua con số">
-    <ul class="tm-so">
-      <li><strong>{schoolFacts.currentEnrollment}</strong><span>học sinh đang theo học</span></li>
-      <li><strong>20+</strong><span>câu lạc bộ ngoại khóa</span></li>
-      <li><strong>{schoolFacts.foundedYear}</strong><span>năm thành lập</span></li>
-      <li><strong>{schoolFacts.campuses}</strong><span>cơ sở chính thức tại TP.HCM</span></li>
-    </ul>
-  </section>
+  <KhoanhKhac album={album} />
 
-  <section class="tm-dai tm-dai--xam" aria-labelledby="ha-cap-tieu-de">
-    <div class="tm-dau-phan">
-      <h2 id="ha-cap-tieu-de">Xem trường theo cấp học của con</h2>
-      <p>Chương trình và lớp học của từng cấp, từ mầm non đến lớp 12.</p>
-    </div>
-    <ul class="tm-luoi tm-luoi--4 ha-cap">
-      {capHoc.map((c) => (
-        <li>
-          <a class="tm-the tm-the--anh" href={c.href}>
-            <img
-              src={`/images/cap-hoc/${c.anh}-480.webp`}
-              srcset={`/images/cap-hoc/${c.anh}-480.webp 480w, /images/cap-hoc/${c.anh}-960.webp 960w`}
-              sizes="(max-width: 1023px) 46vw, 282px"
-              alt={c.alt}
-              width="480"
-              height="360"
-              loading="lazy"
-              decoding="async"
-            />
-            <h3>{c.ten}</h3>
-            <p>{c.tuoi}</p>
-            <span class="tm-the__di">Xem cấp học</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="tm-dai tm-dai--navy ha-tham" aria-labelledby="ha-tham-tieu-de">
-    <div class="ha-tham__trong">
-      <div class="ha-tham__chu">
-        <div class="tm-dau-phan tm-dau-phan--trai">
-          <h2 id="ha-tham-tieu-de">Đến trường xem tận nơi</h2>
-          <p>Ảnh chỉ kể được một phần. Ba mẹ chọn cơ sở gần nhà, sẽ có người của trường dẫn đi xem lớp.</p>
-        </div>
-        <ul class="ha-coso">
-          {coSo.map((c) => (
-            <li data-hien>
-              <a class="ha-coso__the" href={c.href}>
-                <img
-                  src={`/images/co-so/${c.anh}-640.webp`}
-                  srcset={`/images/co-so/${c.anh}-640.webp 640w, /images/co-so/${c.anh}-1120.webp 1120w`}
-                  sizes="(max-width: 640px) 128px, 200px"
-                  alt={c.alt}
-                  width="640"
-                  height="397"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span class="ha-coso__chu">
-                  <strong>{c.ten}</strong>
-                  <span>{c.diaChi}</span>
-                  <span class="ha-coso__di">Xem cơ sở</span>
-                </span>
-              </a>
-            </li>
+  <section class="tm-dai ha-hoi" id="hoi-dap" aria-labelledby="ha-hoi-tieu-de">
+    <h2 id="ha-hoi-tieu-de">Câu hỏi thường gặp</h2>
+    <div class="ha-hoi__cot">
+      {[hoiDap.slice(0, 2), hoiDap.slice(2)].map((cot) => (
+        <div class="tm-hoi">
+          {cot.map((h) => (
+            <details>
+              <summary>{h.hoi}</summary>
+              <p set:html={h.dap} />
+            </details>
           ))}
-        </ul>
-        <p class="ha-tham__phu" data-hien>Muốn nghe người trong cuộc kể trước, xem <a href="/danh-gia-cua-phu-huynh/">phụ huynh nói gì về Trường Việt Anh</a>.</p>
-      </div>
-      <div class="ha-tham__form lead-form-card--light" data-form-bg="light" data-hien>
-        <h3>Đặt lịch tham quan</h3>
-        <p>Để lại họ tên và số điện thoại, đội ngũ tuyển sinh gọi lại xếp lịch ở cơ sở gần nhà. Xem trước <a href="/tuyen-sinh/tham-quan-truong/">ba mẹ sẽ thấy gì khi tham quan trường</a>.</p>
-        <LeadFormTwoStepEmailFirst
-          formId="hinh-anh-form"
-          funnelCode="gallery"
-          schoolLevel="lien-cap"
-          submitText="Đặt lịch tham quan"
-          title=""
-        />
-      </div>
-    </div>
-  </section>
-
-  <section class="tm-dai tm-dai--hep" aria-labelledby="ha-hoi-tieu-de">
-    <div class="tm-dau-phan">
-      <h2 id="ha-hoi-tieu-de">Câu hỏi thường gặp</h2>
-    </div>
-    <div class="tm-hoi">
-      {hoiDap.map((h, i) => (
-        <details open={i === 0}>
-          <summary>{h.hoi}</summary>
-          <p set:html={h.dap} />
-        </details>
+        </div>
       ))}
     </div>
   </section>
 
-  <XemTiep trang="hinh-anh" muc={xemTiep} />
-  <DatLichCuoi ma="ha" />
+  <DenTruong />
+
+  <DiTiep />
 </KhungTrang>
 
 <style>
-  /* ---------- Cấp học: 2 cột trên điện thoại ---------- */
-  .ha-cap { list-style: none; margin: 0; padding: 0; }
-  .ha-cap > li { display: flex; }
-  .ha-cap .tm-the { width: 100%; }
-  .ha-cap img { aspect-ratio: 4 / 3; }
-
-  /* ---------- Đến xem tận nơi: cơ sở + form ---------- */
-  .ha-tham__trong { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; max-width: 1120px; margin: 0 auto; }
-  .ha-tham .tm-dau-phan { margin-bottom: 1.75rem; }
-  .ha-coso { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.875rem; }
-  .ha-coso a {
-    display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: center; gap: 1.25rem; padding: 0.625rem;
-    border-radius: 14px; background: rgba(255, 255, 255, 0.06); color: #ffffff; text-decoration: none;
-    transition: background-color 0.25s ease, transform 0.35s cubic-bezier(0.2, 0.75, 0.25, 1);
-  }
-  .ha-coso a:hover { background: rgba(255, 255, 255, 0.11); transform: translateY(-2px); }
-  .ha-coso a:focus-visible { outline: 3px solid var(--tm-vang); outline-offset: 3px; }
-  .ha-coso img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; }
-  .ha-coso__chu { display: flex; flex-direction: column; gap: 0.3rem; }
-  .ha-coso__chu strong { font-size: 1.15rem; font-weight: 600; }
-  .ha-coso__chu > span:not(.ha-coso__di) { color: #c9cce4; line-height: 1.5; }
-  .ha-coso__di { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.35rem; font-weight: 600; color: var(--tm-vang); }
-  .ha-coso__di::after { content: '→'; transition: transform 0.25s ease; }
-  .ha-coso a:hover .ha-coso__di::after { transform: translateX(4px); }
-  .ha-tham__phu { margin: 1.5rem 0 0; color: #c9cce4; }
-
-  .ha-tham__form { padding: clamp(1.5rem, 3vw, 2.25rem); border-radius: 16px; background: #ffffff; color: var(--tm-navy); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22); }
-  .ha-tham__form h3 { margin: 0; font-size: clamp(1.35rem, 2vw, 1.6rem); font-weight: 600; }
-  .ha-tham__form > p { margin: 0.5rem 0 1.5rem; color: var(--tm-phu); line-height: 1.6; }
-  .ha-tham__form > p a { color: var(--tm-xanh); }
-
-  /* Form dùng chung (LeadFormTwoStepEmailFirst): căn lại cho thẻ trắng, như khối brochure trang chủ */
-  .ha-tham__form :global(.lead-form) { max-width: none; }
-  .ha-tham__form :global(.form-step-content) { gap: 0; }
-  .ha-tham__form :global(.form-progress) { gap: 0.75rem; margin: 0 0 1.25rem; }
-  .ha-tham__form :global(.form-progress__step) { flex-direction: row; gap: 0.55rem; }
-  .ha-tham__form :global(.form-progress__label) { font-size: 1rem; line-height: 1.2; letter-spacing: 0; text-transform: none; white-space: nowrap; }
-  .ha-tham__form :global(.form-progress__dot) { flex: none; width: 30px; height: 30px; box-shadow: none; }
-  .ha-tham__form :global(.form-progress__line) { flex: 1; width: auto; min-width: 0.75rem; height: 1px; margin: 0; background: #c9cce0; }
-  .ha-tham__form :global(.form-group) { gap: 0; margin-bottom: 0.75rem; }
-  .ha-tham__form :global(.form-error:not(:empty)) { margin-top: 0.35rem; }
-  .ha-tham__form :global(:is(.form-btn--next, .form-btn--submit)) { box-shadow: none; }
-  .ha-tham__form :global(.form-social-proof) { margin: 0.9rem 0 0; line-height: 1.4; }
-
-  @media (max-width: 860px) {
-    .ha-tham__trong { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 640px) {
-    .ha-coso a { grid-template-columns: 128px minmax(0, 1fr); gap: 0.9rem; }
-    .ha-coso__chu strong { font-size: 1.05rem; }
-    .ha-tham__form :global(.form-progress__label) { font-size: clamp(0.82rem, 3.9vw, 0.95rem); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ha-coso a, .ha-coso a:hover { transition: none; transform: none; }
+  .ha-hoi h2 { margin: 0 0 0.5rem; color: var(--tm-navy); }
+  /* Hỏi đáp 2 cột cố định trên máy tính: mở một câu không làm câu khác nhảy cột.
+     Mọi câu trả lời vẫn nằm trong HTML cho FAQPage. */
+  .ha-hoi__cot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 2.5rem; align-items: start; }
+  .ha-hoi__cot .tm-hoi { max-width: none; margin: 0; }
+  @media (max-width: 768px) {
+    .ha-hoi__cot { grid-template-columns: 1fr; }
   }
 </style>

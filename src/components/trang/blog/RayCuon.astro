@@ -1,0 +1,61 @@
+---
+/**
+ * Hàng cuộn ngang của trang /blog/ (bản gọn 21/12/2026). Danh sách tự cuộn bên trong (không làm trang tràn ngang),
+ * vuốt được trên điện thoại (thẻ kế tiếp ló ra một phần), laptop có nút ‹ › tròn trắng: ẩn trên máy cảm ứng,
+ * ẩn khi không có gì để cuộn, mờ khi đã tới đầu hoặc cuối. Mã điều khiển nút nằm ở trang (src/pages/blog/index.astro).
+ * `luoiLaptop`: trên laptop (> 860px) xếp thành lưới n cột thay vì cuộn.
+ * Trang đặt cỡ thẻ qua biến: --ray-the (laptop), --ray-the-dt (điện thoại), --ray-nut-top (tâm nút = giữa ảnh thẻ).
+ */
+type Props = { nhan: string; luoiLaptop?: number; class?: string };
+const { nhan, luoiLaptop, class: lop } = Astro.props;
+const trai = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>';
+const phai = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>';
+---
+<div class:list={['ray', lop, { 'ray--luoi': !!luoiLaptop }]} style={luoiLaptop ? `--ray-cot:${luoiLaptop}` : undefined} data-bl-ray>
+  <ul class="ray__ds" data-bl-ray-ds aria-label={nhan}><slot /></ul>
+  <button type="button" class="ray__nut ray__nut--truoc" data-bl-ray-truoc aria-label="Trước" disabled><Fragment set:html={trai} /></button>
+  <button type="button" class="ray__nut ray__nut--sau" data-bl-ray-sau aria-label="Sau"><Fragment set:html={phai} /></button>
+</div>
+
+<style>
+  .ray { position: relative; min-width: 0; }
+  .ray__ds {
+    list-style: none; margin: 0; padding: 2px 0 4px; display: flex; gap: var(--ray-gap, 14px);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .ray__ds::-webkit-scrollbar { display: none; }
+  .ray__ds > :global(li) { flex: 0 0 var(--ray-the, 232px); min-width: 0; scroll-snap-align: start; }
+
+  .ray__nut {
+    position: absolute; top: var(--ray-nut-top, 50%); z-index: 3; width: 40px; height: 40px; margin-top: -20px; padding: 0;
+    display: grid; place-items: center; border: 1px solid #e2e8f0; border-radius: 50%; background: #ffffff; color: var(--tm-navy);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12); cursor: pointer; transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .ray__nut--truoc { left: -16px; }
+  .ray__nut--sau { right: -16px; }
+  .ray__nut:hover:not(:disabled) { transform: scale(1.06); }
+  .ray__nut:disabled { opacity: 0; pointer-events: none; }
+  .ray__nut:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  .ray:not([data-tran]) .ray__nut { display: none; }
+  @media (max-width: 1360px) {
+    .ray__nut--truoc { left: 4px; }
+    .ray__nut--sau { right: 4px; }
+  }
+  @media (hover: none) {
+    .ray__nut { display: none; }
+  }
+
+  /* Điện thoại: hàng tràn hai mép màn hình, thẻ kế tiếp ló ra */
+  @media (max-width: 860px) {
+    .ray__ds { margin: 0 calc(-1 * var(--tm-le)); padding-inline: var(--tm-le); scroll-padding-inline: var(--tm-le); gap: var(--ray-gap-dt, 10px); }
+    .ray__ds > :global(li) { flex-basis: var(--ray-the-dt, 62vw); }
+  }
+  /* Laptop, kiểu lưới: các ô đứng cạnh nhau, không cuộn, không nút */
+  @media (min-width: 861px) {
+    .ray--luoi .ray__ds { display: grid; grid-template-columns: repeat(var(--ray-cot), minmax(0, 1fr)); overflow: visible; padding: 0; }
+    .ray--luoi .ray__nut { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ray__nut { transition: none; }
+  }
+</style>

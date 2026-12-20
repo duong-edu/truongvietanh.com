@@ -1,0 +1,119 @@
+---
+/**
+ * Phần chốt cuối trang /thanh-tich-hoc-tap/ (bản 21/12/2026, góp ý lần 2; lời kêu gọi chốt DUY NHẤT của trang,
+ * thay DatLichCuoi chung): một hàng ba cột trên máy tính. Góp ý lần 3: không còn dải navy; nền là chính ảnh tân cử
+ * nhân bản 80px phóng to, làm nhoè, phủ lớp trắng (.tm-nhoe--sang, lớp trắng dày hơn mặc định để chữ navy đủ tương
+ * phản cả trên phần áo tốt nghiệp màu đen).
+ *   Trái: ảnh nhỏ tân cử nhân ôm hoa hướng dương (Lễ tri ân trưởng thành).
+ *   Giữa: lời mời xem hồ sơ khen thưởng, số điện thoại và giờ làm việc (ba liên kết Tham quan, Tuyển sinh, Học phí
+ *   bỏ sau soát 20/12: "Ba mẹ thường xem tiếp" ngay dưới đã có các trang này).
+ *   Phải: form tư vấn hai bước trên thẻ trắng (giữ nguyên component, chỉ đổi phần bao quanh).
+ * Máy tính bảng: bỏ ảnh, chữ và form hai cột. Điện thoại: một cột, không ảnh.
+ * id="dang-ky": hàng "Trên trang này" và hỏi đáp trỏ tới đây.
+ */
+import LeadFormTwoStepEmailFirst from '../../LeadFormTwoStepEmailFirst.astro';
+import { THU_MUC_ANH as T } from './du-lieu';
+import { openingHours } from '../../../data/school-facts';
+import { coSoBanDo } from '../../../data/co-so-ban-do';
+
+const coSo = coSoBanDo.filter((c) => c.nhom === 'Cơ sở chính thức');
+const TEN: Record<string, string> = { 'go-vap': 'Gò Vấp', 'binh-tan': 'Bình Tân' };
+---
+<section class="tm-dai tt3-chot tm-nhoe tm-nhoe--sang" id="dang-ky" aria-labelledby="tt3-chot-h">
+  <figure class="tt3-chot__anh">
+    <img src={`${T}hoc-sinh-tieu-hoc-vui-mung-le-tong-ket-2026-800.webp`} alt="Học sinh tiểu học vui mừng tại lễ tổng kết năm học 2025–2026" width="800" height="600" loading="lazy" decoding="async" />
+  </figure>
+
+  <div class="tt3-chot__chu tm-kinh">
+    <h2 id="tt3-chot-h">Xem hồ sơ thành tích và tham quan&nbsp;trường</h2>
+    <a class="tt3-chot__so" href="tel:0916961409" data-cta="tt3-chot-goi">0916 961 409</a>
+    <p class="tt3-chot__gio">{openingHours.display}</p>
+    <p class="tt3-chot__mo">Đội ngũ tư vấn sẽ liên hệ trong 24 giờ và sắp xếp buổi gặp Hội đồng nhà trường để xem hồ sơ thành tích chi tiết của từng em. Buổi tham quan miễn phí, không ràng buộc.</p>
+    <ul class="tt3-chot__cs">
+      {coSo.map((c) => (
+        <li>
+          <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.maps)}`} target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+            <span><strong>Cơ sở {TEN[c.ma]}</strong>{c.diaChi}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="tt3-chot__nut">
+      <a class="tm-nut tm-nut--navy" href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" data-cta="tt3-chot-zalo">Nhắn Zalo</a>
+      <a class="tm-nut tm-nut--vien" href="mailto:hoc@truongvietanh.com">hoc@truongvietanh.com</a>
+    </p>
+  </div>
+
+  <div class="tt3-chot__form lead-form-card--light" data-form-bg="light">
+    <LeadFormTwoStepEmailFirst
+      formId="thanh-tich-form" nhanForm
+      funnelCode="thanh-tich-pillar"
+      schoolLevel="lien-cap"
+      title="Đăng ký tham quan miễn phí"
+      socialProof=""
+    />
+  </div>
+</section>
+
+<style>
+  :global(.tm) .tt3-chot {
+    background-color: #f3efe3;
+    color: var(--tm-navy);
+    display: grid;
+    grid-template-columns: minmax(0, 2.5fr) minmax(0, 5fr) minmax(0, 4.6fr);
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+    align-items: center;
+  }
+
+
+  .tt3-chot__anh { margin: 0; }
+  .tt3-chot__anh img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; border-radius: 12px; box-shadow: 0 16px 32px -18px rgba(15, 23, 42, 0.45); }
+
+  :global(.tm) .tt3-chot .tt3-chot__chu.tm-kinh { padding: clamp(1rem, 2vw, 1.5rem); background: rgba(255, 255, 255, 0.86); }
+  :global(.tm) .tt3-chot h2 { color: var(--tm-navy); }
+  :global(.tm) .tt3-chot .tt3-chot__so {
+    display: inline-block; margin-top: 0.9rem; padding: 0.35rem 0.8rem; border-radius: 10px;
+    background: var(--tm-vang); color: var(--tm-navy); text-decoration: none; white-space: nowrap;
+    font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.1rem); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em;
+  }
+  :global(.tm) .tt3-chot .tt3-chot__gio { margin: 0.5rem 0 0; font-size: 0.875rem; color: #3a3f63; }
+
+  :global(html .tm) .tt3-chot .tt3-chot__mo { margin: 0.9rem 0 0; font-size: 1rem; line-height: 1.6; color: #2f3358; }
+  :global(html .tm) .tt3-chot__cs { margin: 0.9rem 0 0; padding: 0; list-style: none; border-top: 1px solid rgba(38, 39, 93, 0.16); }
+  :global(html .tm) .tt3-chot__cs li { margin: 0; border-bottom: 1px solid rgba(38, 39, 93, 0.16); }
+  .tt3-chot__cs a { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.65rem 0; color: var(--tm-navy); text-decoration: none; }
+  .tt3-chot__cs a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+  .tt3-chot__cs svg { flex: none; width: 20px; height: 20px; margin-top: 0.1rem; }
+  .tt3-chot__cs span { font-size: 0.875rem; line-height: 1.5; }
+  .tt3-chot__cs strong { display: block; font-size: 0.9375rem; }
+  :global(html .tm) .tt3-chot .tt3-chot__nut { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1rem 0 0; }
+
+  /* Hai thẻ cao bằng nhau: form giãn hết cột, phần dư chia đều quanh các ô nhập */
+  @media (min-width: 1024px) {
+    .tt3-chot__cs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+    :global(.tm) .tt3-chot .tt3-chot__form :global(form.lead-form) { flex: 1 1 auto; display: flex; flex-direction: column; }
+    :global(.tm) .tt3-chot .tt3-chot__form :global(.form-step) { flex: 1 1 auto; }
+    :global(.tm) .tt3-chot .tt3-chot__form :global(.form-step-content) { height: 100%; }
+    :global(.tm) .tt3-chot .tt3-chot__form :global(.form-step-content > .form-group), :global(.tm) .tt3-chot .tt3-chot__form :global(.form-step-content > .form-btn) { margin-top: auto; }
+    :global(.tm) .tt3-chot .tt3-chot__form :global(.form-step input:not([type='checkbox']):not([type='radio'])) { min-height: 56px; }
+  }
+
+  /* Form trên thẻ trắng (chữ của form màu tối, kiểu "nền sáng") */
+  .tt3-chot__form {
+    padding: clamp(0.9rem, 1.6vw, 1.2rem) clamp(1rem, 2vw, 1.5rem);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--tm-navy);
+    box-shadow: 0 18px 40px -22px rgba(15, 23, 42, 0.4);
+  }
+
+  @media (max-width: 1023px) {
+    :global(.tm) .tt3-chot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: start; }
+    .tt3-chot__anh { display: none; }
+  }
+  @media (max-width: 720px) {
+    :global(.tm) .tt3-chot { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  }
+</style>
+

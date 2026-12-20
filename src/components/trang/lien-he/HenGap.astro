@@ -1,0 +1,79 @@
+---
+/**
+ * Trang Liên hệ: lời hẹn cuối trang (20/12/2026; bản gọn cùng ngày), lời mời duy nhất ở cuối trang. Một hàng: thẻ vàng
+ * (ảnh nhỏ em học sinh bước vào trường qua cổng bóng bay, lời hẹn, nút đặt lịch tham quan, số hotline) cạnh các thẻ "Ba
+ * mẹ thường xem tiếp" (dùng đúng kiểu thẻ nhỏ chung của các trang menu). Thẻ vàng mang class tm-chot để nút nổi "Đặt
+ * lịch tham quan" trên máy tính tự nhường chỗ khi thẻ hiện ra (StickyMobileBar).
+ * Nền: chính ảnh em học sinh phóng to, làm nhoè kiểu điện ảnh dưới một lớp sáng (.tm-nhoe--sang, dùng chung; ảnh nhỏ 96px).
+ */
+import type { MucXemTiep } from '../../../data/menu-xem-tiep';
+import { giuCum } from './chu';
+import { ANH_HEN } from './anh';
+
+interface Props { muc: MucXemTiep[] }
+const { muc } = Astro.props;
+---
+<section class="tm-dai tm-nhoe tm-nhoe--sang lh-cuoi" aria-labelledby="lh-hen-tieu-de">
+  <div class="lh-cuoi__hang">
+    <div class="tm-chot lh-hen">
+      <div class="lh-hen__anh">
+        <img src={ANH_HEN.src} srcset={ANH_HEN.srcset} sizes="(max-width: 640px) 92vw, 240px" alt={ANH_HEN.alt} width={ANH_HEN.width} height={ANH_HEN.height} loading="lazy" decoding="async" />
+      </div>
+      <div class="lh-hen__chu">
+        <h2 id="lh-hen-tieu-de">Bước tiếp&nbsp;theo</h2>
+        <div class="lh-hen__nut">
+          <a class="tm-nut tm-nut--navy" href="/tuyen-sinh/tham-quan-truong/#form-section" data-cta="lh-cuoi-tham-quan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+            Đặt lịch tham quan
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {muc.length > 0 && (
+      <nav class="lh-tiep tm-kinh" aria-labelledby="lh-tiep-tieu-de">
+        <h3 id="lh-tiep-tieu-de">Xem tiếp</h3>
+        <div class="tm-tiep__luoi">
+          {muc.map((m) => (
+            <a class="tm-tiep__the" href={m.href} data-cta={`lh-xem-tiep-${m.href.replace(/\//g, '')}`}>
+              <img src={m.anh} alt="" width="480" height="300" loading="lazy" decoding="async" />
+              <span class="tm-tiep__chu"><strong>{m.ten}</strong></span>
+            </a>
+          ))}
+        </div>
+      </nav>
+    )}
+  </div>
+</section>
+
+<style>
+  /* Thẻ vàng (6 phần) cạnh tấm kính 4 thẻ xem tiếp (6 phần) */
+  .lh-cuoi__hang { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+  :global(.tm) .lh-hen.tm-chot { background: #ffffff; border: 1px solid #e5e7eb; }
+  :global(.tm) .lh-hen {
+    display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 18px; align-items: center;
+    padding: 12px; border-radius: 12px;
+  }
+  .lh-hen__anh { align-self: stretch; min-height: 180px; border-radius: 8px; overflow: hidden; background: #e5e7eb; }
+  .lh-hen__anh img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; }
+  .lh-hen__chu { padding: 6px 8px 6px 0; }
+  .lh-hen__nut { display: flex; margin-top: 14px; }
+  :global(.tm) .lh-hen h2 { font-size: clamp(1.375rem, 1rem + 1.2vw, 1.875rem); }
+
+  /* Ba mẹ thường xem tiếp: 4 thẻ nhỏ 2×2 (kiểu thẻ chung .tm-tiep__the) */
+  :global(.tm) .lh-tiep { padding: 12px; }
+  :global(.tm) .lh-tiep h3 { margin: 0 0 10px; font-size: 0.9375rem; line-height: 1.4; color: var(--tm-navy); }
+  :global(.tm) .lh-tiep .tm-tiep__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  @media (max-width: 1023px) {
+    .lh-cuoi__hang { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    :global(.tm) .lh-hen.tm-chot { background: #ffffff; border: 1px solid #e5e7eb; }
+  :global(.tm) .lh-hen { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
+    .lh-hen__anh { min-height: 0; aspect-ratio: 16 / 7; }
+    .lh-hen__chu { padding: 0 4px 4px; }
+    .lh-hen__nut { flex-direction: column; }
+    :global(.tm) .lh-tiep .tm-tiep__luoi { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

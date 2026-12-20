@@ -1,0 +1,224 @@
+---
+/**
+ * "Phụ huynh chia sẻ": mẫu "một lớn, ba nhỏ" như mục Nổi bật nhất của Sforum.
+ *  - Bên trái (rộng tối đa 620px): video chị Hà (phụ huynh lớp 9A1, cơ sở Gò Vấp, lời kể số 22), phát ngay trong khung
+ *    (bấm mới nạp youtube-nocookie). Máy tính: câu trích và người kể nằm trên tấm kính trắng (.tm-kinh) ở góc dưới
+ *    khung video, không dùng lớp mờ tối; điện thoại: dưới khung.
+ *  - Bên phải: ba lời ngắn, mỗi lời một cấp học: chị Mỹ Quyên (số 30, mầm non), anh Lê Thành Nhân (số 6, lớp 3A3),
+ *    chị Quỳnh (số 5, lớp 7). Bấm ảnh mở hộp xem video dùng chung (HopVideo.astro): video ngang kèm lời kể đầy đủ,
+ *    video dọc (Shorts) khung 9:16.
+ * Lời kể đầy đủ của chị Hà đọc trong hộp xem video, mở bằng nút "Đọc lời kể" dưới câu trích.
+ */
+import { loiKe, matCua } from './du-lieu';
+
+const v = loiKe(22);
+const ds = [loiKe(30), loiKe(6), loiKe(5)];
+const ANH = import.meta.glob<{ default: ImageMetadata }>('./anh/video/*.webp', { eager: true });
+const a = ANH[`./anh/video/${v.videoId}-480.webp`]?.default;
+const b = ANH[`./anh/video/${v.videoId}-960.webp`]?.default;
+const PLAY = 'M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10.3-6.4a.8.8 0 0 0 0-1.4L9.7 4.9a.8.8 0 0 0-1.2.7Z';
+const ai = (x: ReturnType<typeof loiKe>) => `${x.ten}${x.vai ? `, ${x.vai.charAt(0).toLowerCase()}${x.vai.slice(1)}` : ''}`;
+// Dữ liệu để khối lớn tự đổi lần lượt giữa 4 lời kể (TuChay.astro đọc). Chỉ lấy video có sẵn ảnh lớn.
+const xoay = [v, ...ds].flatMap((x) => {
+  const nho = ANH[`./anh/video/${x.videoId}-480.webp`]?.default, lon = ANH[`./anh/video/${x.videoId}-960.webp`]?.default;
+  if (!nho || !lon) return [];
+  return [{ id: x.videoId, src: lon.src, srcset: `${nho.src} 480w, ${lon.src} 960w`, gio: x.gio, trich: x.shortQuote, ten: x.ten, vai: x.vai, nhan: x.nhanPhat, ke: x.longQuote, ai: ai(x), alt: `${x.ten} trong video kể về con`, cap: x.cap ? { href: x.cap.href, link: x.cap.link } : null }];
+});
+---
+<section class="tm-dai tm-dai--xam dg-nb" id="loi-ke" aria-labelledby="dg-nb-h">
+  <!-- Dải ảnh thật độ phân giải cao (thay dải vàng cũ) -->
+  <div class="dg-nb__nen">
+    <picture>
+      <source type="image/avif" srcset="/images/trang/danh-gia/nen-thi-tieng-anh-800.avif 800w, /images/trang/danh-gia/nen-thi-tieng-anh-1280.avif 1280w, /images/trang/danh-gia/nen-thi-tieng-anh-1920.avif 1920w, /images/trang/danh-gia/nen-thi-tieng-anh-2560.avif 2560w, /images/trang/danh-gia/nen-thi-tieng-anh-3200.avif 3200w" sizes="100vw" />
+      <img src="/images/trang/danh-gia/nen-thi-tieng-anh-1280.webp" srcset="/images/trang/danh-gia/nen-thi-tieng-anh-800.webp 800w, /images/trang/danh-gia/nen-thi-tieng-anh-1280.webp 1280w, /images/trang/danh-gia/nen-thi-tieng-anh-1920.webp 1920w, /images/trang/danh-gia/nen-thi-tieng-anh-2560.webp 2560w, /images/trang/danh-gia/nen-thi-tieng-anh-3200.webp 3200w" sizes="100vw" alt="Giáo viên và học sinh Trường Việt Anh chụp chung sau phần thi nói tiếng Anh" width="3200" height="2134" loading="lazy" decoding="async" />
+    </picture>
+    <h2 id="dg-nb-h">Phụ huynh chia sẻ</h2>
+  </div>
+
+  <div class="dg-nb__luoi">
+    <figure class="dg-nb__the dg-the" data-hien>
+      <div class="dg-nb__khung">
+        <button type="button" class="dg-nb__phat" data-id={v.videoId} aria-label={v.nhanPhat}>
+          <img src={b?.src ?? `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`} srcset={a && b ? `${a.src} 480w, ${b.src} 960w` : undefined} sizes="(min-width: 1024px) 620px, 100vw" alt={`${v.ten}, phụ huynh học sinh lớp 9A1, ngồi kể về con trong video của trường`} width="960" height="540" loading="lazy" decoding="async" />
+          <span class="dg-nb__nut" aria-hidden="true"><span class="dg-nb__tron"><svg viewBox="0 0 24 24"><path d={PLAY} /></svg></span>{v.gio}</span>
+        </button>
+      </div>
+      <figcaption class="dg-nb__chu tm-kinh">
+        <blockquote class="dg-nb__trich"><p>“{v.shortQuote}”</p></blockquote>
+        <p class="dg-nb__ai"><strong>{v.ten}</strong> · {v.vai}</p>
+        <p class="dg-nb__lk">
+          <button type="button" class="dg-xem dg-nb__doc" data-hop-video data-chu-truoc data-id={v.videoId} data-ke={v.longQuote} data-ai={ai(v)} data-ten={v.nhanPhat} aria-haspopup="dialog">Đọc lời kể</button>
+          {v.cap && <a class="dg-xem dg-nb__di" href={v.cap.href}>{v.cap.link}</a>}
+        </p>
+      </figcaption>
+    </figure>
+
+    <ul class="dg-nb__ds" role="list">
+      {ds.map((x) => (
+        <li class="dg-q dg-the" data-hien>
+          <button type="button" class="dg-q__anh" data-hop-video data-id={x.videoId} data-doc={x.doc ? '' : undefined} data-ke={x.longQuote} data-ai={ai(x)} aria-haspopup="dialog" aria-label={x.nhanPhat}>
+            <img src={matCua(x.videoId)} width="360" height="450" alt={`${x.ten} trong video kể về con`} loading="lazy" decoding="async" />
+            <span class="dg-q__gio" aria-hidden="true"><span class="dg-q__tron"><svg viewBox="0 0 24 24"><path d={PLAY} /></svg></span>{x.gio}</span>
+          </button>
+          <div class="dg-q__chu">
+            <p class="dg-q__trich">“{x.shortQuote}”</p>
+            <p class="dg-q__ai"><strong>{x.ten}</strong>{x.vai && ` · ${x.vai}`}</p>
+            {x.cap && <a class="dg-xem" href={x.cap.href}>{x.cap.link}</a>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <script type="application/json" data-dg-xoay is:inline set:html={JSON.stringify(xoay).replace(/</g, '\\u003c')}></script>
+</section>
+
+<script>
+  const goc = document.querySelector<HTMLElement>('.dg-nb');
+  const the = goc?.querySelector<HTMLElement>('.dg-nb__the');
+  const khung = goc?.querySelector<HTMLElement>('.dg-nb__khung');
+  const nut = khung?.querySelector<HTMLButtonElement>('.dg-nb__phat');
+  if (goc && the && khung && nut?.dataset.id) {
+    const dung = () => {
+      khung.querySelector('iframe')?.remove();
+      nut.hidden = false;
+      the.classList.remove('is-phat');
+    };
+    nut.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('dg:phat', { detail: { nguon: goc } }));
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${nut.dataset.id}?autoplay=1&rel=0&playsinline=1`;
+      const ten = (nut.getAttribute('aria-label') || 'Video').replace(/^Phát /, '');
+      f.title = ten.charAt(0).toUpperCase() + ten.slice(1);
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      nut.hidden = true;
+      the.classList.add('is-phat');
+      khung.append(f);
+      f.focus({ preventScroll: true });
+    });
+    document.addEventListener('dg:phat', ((e: CustomEvent<{ nguon: Element }>) => { if (e.detail?.nguon !== goc) dung(); }) as EventListener);
+  }
+</script>
+
+<style>
+  .dg-nb__khung img, .dg-nb__chu { transition: opacity 0.35s ease; }
+  .dg-nb.is-doi .dg-nb__khung img, .dg-nb.is-doi .dg-nb__chu { opacity: 0; }
+  .dg-q { transition: border-color 0.3s ease, background-color 0.3s ease; }
+  :global(.tm) .dg-q.is-dang { border-color: var(--tm-navy); background: #fffbe0; }
+  .dg-nb__nen { position: relative; width: 100vw; margin: calc(-1 * clamp(1.5rem, 3vw, 2.5rem)) 0 1rem calc(50% - 50vw); height: clamp(230px, 34vw, 480px); }
+  .dg-nb__nen picture { display: block; width: 100%; height: 100%; }
+  .dg-nb__nen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+  :global(.tm) .dg-nb__nen h2 { position: absolute; left: max(1.25rem, calc((100vw - 1280px) / 2)); bottom: 0.9rem; margin: 0; padding: 0.4rem 0.9rem; border-radius: 10px; background: rgba(255, 255, 255, 0.9); color: var(--tm-navy); }
+  .dg-nb__luoi { display: grid; gap: 10px; }
+
+  /* ---------- Video lớn ---------- */
+  .dg-nb__the { position: relative; margin: 0; }
+  .dg-nb__khung { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #e6e8f0; }
+  .dg-nb__phat { position: absolute; inset: 0; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+  .dg-nb__phat[hidden] { display: none; }
+  .dg-nb__phat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .dg-nb__phat:focus-visible { outline: 3px solid var(--tm-vang); outline-offset: -3px; }
+  .dg-nb__khung :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000000; }
+  .dg-nb__nut {
+    position: absolute; left: 10px; bottom: 10px;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 4px 12px 4px 4px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92); color: var(--tm-navy);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+    font-size: 0.875rem; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .dg-nb__tron { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--tm-vang); color: var(--tm-navy); transition: transform 0.3s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .dg-nb__tron svg { width: 46%; height: 46%; fill: currentColor; margin-left: 8%; }
+  .dg-nb__phat:hover .dg-nb__tron, .dg-nb__phat:focus-visible .dg-nb__tron { transform: scale(1.1); }
+
+  .dg-nb__chu { padding: 10px 14px 12px; }
+  /* Điện thoại: chữ nằm dưới khung video, trên nền thẻ trắng: bỏ dáng kính */
+  @media (max-width: 1023px) {
+    .dg-nb .dg-nb__chu { background: none; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  .dg-nb__trich { margin: 0; }
+  .dg-nb .dg-nb__trich p { margin: 0; font-size: 1.0625rem; font-weight: 600 !important; line-height: 1.35; color: var(--tm-navy); }
+  .dg-nb .dg-nb__ai { margin: 0.3rem 0 0; font-size: 0.8125rem; line-height: 1.45; color: #3a3f63; }
+  .dg-nb .dg-nb__ai strong { color: var(--tm-navy); }
+  .dg-nb .dg-nb__lk { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0; }
+  .dg-nb__doc { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
+
+  /* ---------- Ba lời ngắn: ảnh 4:3 bên trái, chữ bên phải ---------- */
+  /* Điện thoại: ba lời là một hàng lướt ngang; mỗi thẻ câu trích trên cùng, ảnh nhỏ cạnh người kể, link cấp học */
+  .dg-nb__ds {
+    list-style: none; margin: 0 -1.25rem; padding: 2px 1.25rem 6px;
+    display: grid; grid-auto-flow: column; grid-auto-columns: min(84%, 340px); gap: 10px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+  .dg-nb__ds::-webkit-scrollbar { display: none; }
+  .dg-q {
+    scroll-snap-align: start;
+    display: grid; grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-areas: 'trich trich' 'anh ai' 'lk lk';
+    gap: 8px 12px; align-content: start; padding: 12px;
+  }
+  .dg-q__chu { display: contents; }
+  .dg-q__anh { grid-area: anh; }
+  .dg-nb .dg-q__trich { grid-area: trich; }
+  .dg-nb .dg-q__ai { grid-area: ai; align-self: center; }
+  .dg-q .dg-xem { grid-area: lk; justify-self: start; }
+  .dg-q__anh { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; margin: 0; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--tm-xam); cursor: pointer; }
+  .dg-q__anh img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+  .dg-q__anh:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  .dg-q__gio {
+    position: absolute; left: 4px; bottom: 4px;
+    display: inline-flex; align-items: center; gap: 0.25rem;
+    padding: 2px 7px 2px 2px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92); color: var(--tm-navy);
+    box-shadow: 0 1px 5px rgba(15, 23, 42, 0.18);
+    font-size: 0.8125rem; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .dg-q__tron { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--tm-vang); color: var(--tm-navy); }
+  .dg-q__tron svg { width: 50%; height: 50%; fill: currentColor; margin-left: 9%; }
+  .dg-nb .dg-q__trich {
+    margin: 0; font-size: 0.9375rem; font-weight: 500 !important; line-height: 1.4; color: var(--tm-navy);
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+  }
+  .dg-nb .dg-q__ai {
+    margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--tm-phu);
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  }
+  .dg-q__ai strong { color: var(--tm-navy); }
+
+  /* Máy tính: video khoảng 60% bên trái, ba lời xếp dọc bên phải cao bằng khung video */
+  @media (min-width: 1024px) {
+    .dg-nb__luoi { grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+    .dg-nb__nut { left: 14px; top: 14px; bottom: auto; }
+    /* Tấm kính trắng ở góc dưới trái khung video; đục 86% để chữ luôn đủ tương phản trên ảnh */
+    .dg-nb .dg-nb__chu {
+      position: absolute; left: 16px; bottom: 16px; max-width: min(520px, calc(100% - 32px));
+      padding: 14px 18px 10px;
+      pointer-events: none;
+    }
+    .dg-nb .dg-nb__chu.tm-kinh { background: rgba(255, 255, 255, 0.86); }
+    .dg-nb__chu a, .dg-nb__chu button { pointer-events: auto; }
+    .dg-nb .dg-nb__trich p { font-size: clamp(1.0625rem, 0.8rem + 0.5vw, 1.3125rem); color: var(--tm-navy); }
+    .dg-nb__the.is-phat .dg-nb__chu { display: none; }
+    .dg-nb__the { align-self: start; }
+    .dg-nb__ds {
+      grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 12px;
+      margin: 0; padding: 0; overflow: visible; scroll-snap-type: none;
+    }
+    /* Máy tính: ảnh bên trái cao cả thẻ, câu trích, người kể, link xếp dọc bên phải */
+    .dg-q {
+      grid-template-columns: 112px minmax(0, 1fr);
+      grid-template-areas: 'anh trich' 'anh ai' 'anh lk';
+      grid-template-rows: auto auto auto;
+      gap: 0 14px; align-content: center; padding: 10px 12px;
+    }
+    .dg-q__anh { align-self: center; }
+    .dg-nb .dg-q__trich { -webkit-line-clamp: 2; line-clamp: 2; }
+    .dg-nb .dg-q__ai { margin-top: 0.2rem; }
+    .dg-q .dg-xem { min-height: 0; margin-top: 0.35rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dg-nb__phat:hover .dg-nb__tron { transform: none; }
+  }
+</style>

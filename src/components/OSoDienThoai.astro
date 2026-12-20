@@ -1,0 +1,19 @@
+---
+// Ô số điện thoại: cờ + mã vùng nằm trong ô, mặc định Việt Nam +84.
+// Danh sách nước, cờ và bảng chọn: public/js/chon-ma-vung.js. Kiểm số và ghép mã: public/js/lead-form-2step.js.
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<div class="form-group">
+  <label class="form-label" for={id}>Số điện thoại</label>
+  <div class="form-phone">
+    <button type="button" class="form-cc" data-cc-nut data-iso="VN" aria-haspopup="dialog" aria-expanded="false" aria-label="Mã vùng: Việt Nam +84">
+      <span class="form-cc__co"><span class="cc-co" aria-hidden="true"><svg viewBox="0 0 36 24" width="24" height="16" focusable="false"><path fill="#da251d" d="M0 0h36v24H0z"/><path fill="#ff0" d="M18 5l1.66 5.11h5.38l-4.35 3.16 1.66 5.12L18 15.23l-4.35 3.16 1.66-5.12-4.35-3.16h5.38z"/></svg></span></span>
+      <span class="form-cc__ma">+84</span>
+      <svg class="form-cc__mui" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <input type="tel" id={id} name="phone" class="form-input form-input--large" placeholder="0912 345 678" inputmode="tel" autocomplete="tel" pattern="[0-9\+\-\s\(\)]+" required data-ma-vung />
+    <input type="hidden" name="phone_cc" value="VN" data-ma="84" autocomplete="off" />
+  </div>
+  <span class="form-error" role="alert"></span>
+</div>

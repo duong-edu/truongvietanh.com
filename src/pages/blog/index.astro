@@ -1,23 +1,27 @@
 ---
 /**
- * Trang /blog/ (20/12/2026): bố cục theo trang "Tin tức và sự kiện" của EMASI (khối blog phụ huynh trên nền xám,
- * hàng lọc cấp học / chủ đề, lưới 3 cột), màu và nhịp dải của trang chủ Việt Anh. Bài mới nhất nằm ở nửa phải màn đầu.
+ * Trang /blog/ (bản gọn 21/12/2026, theo góp ý "tận dụng màn hình, xếp cạnh nhau hoặc kéo ngang, như CellphoneS").
+ * Từ trên xuống: đầu trang gọn trên nền ảnh nhoè (tên trang + ô tìm, nút lọc cấp học và chủ đề; bấm lọc là cuộn xuống danh sách),
+ * "Bài mới nhất" (1 thẻ ảnh lớn + 4 dòng gọn), hàng ô ảnh "Chủ đề" (kéo ngang), "Theo cấp học" (4 tab, mỗi tab
+ * một hàng kéo ngang), ba chủ đề đứng cạnh nhau (điện thoại: kéo ngang), lưới 4 cột "Tất cả bài viết"
+ * (8 bài một lượt, có "Xem thêm"), lời mời tham quan. Hàng kéo ngang: src/components/trang/blog/RayCuon.astro.
  * Bài đọc từ CMS lúc build. Chạy trên máy (astro dev) mà không có khoá CMS thì lấy bài mẫu cục bộ để xem bố cục.
  * Worker chèn thêm bài đăng từ AEO vào #biGrid (injectAeoCardsIntoBlogIndex): giữ nguyên chỗ đánh dấu đó,
  * mã cuối trang đổi các thẻ ấy sang thẻ của trang và xếp theo ngày.
+ * Không trùng bài: 5 bài "Bài mới nhất" + 8 bài đầu danh sách được ưu tiên tránh ở các mô-đun chủ đề.
+ * Không trùng ảnh: ảnh của các mô-đun đang hiện không dùng lại trong lưới ở trạng thái mặc định.
  */
 import KhungTrang from '../../components/trang/KhungTrang.astro';
-import DauTrang from '../../components/trang/DauTrang.astro';
-import XemTiep from '../../components/trang/XemTiep.astro';
-import DatLichCuoi from '../../components/trang/DatLichCuoi.astro';
-import '../../styles/blog-rebrand.css';
+import RayCuon from '../../components/trang/blog/RayCuon.astro';
 import { readItems } from '@directus/sdk';
 import { createCmsClient, getDirectusUrl } from '../../lib/directus';
 import { CATEGORIES, getCategoryBySlug, resolveCategory } from '../../lib/blog-categories';
 import { applyBlogIntent, isMergedPost } from '../../lib/blog-intent';
 import { ngayVN } from '../../lib/bai-viet/khuon-bai.mjs';
 import { baiMauKhiChayMay } from '../../lib/bai-mau-khi-chay-may';
-import { KHO_ANH, NHOM_ANH, ganAnh, boDau, type AnhBlog } from '../../components/trang/blog/anh-blog';
+import XemTiep from '../../components/trang/XemTiep.astro';
+import { XEM_TIEP } from '../../data/menu-xem-tiep';
+import { KHO_ANH, ganAnh, boDau, type AnhBlog } from '../../components/trang/blog/anh-blog';
 import { CAP_HOC, laCapHoc, nhanBai, tenCap } from '../../components/trang/blog/nhan-bai';
 
 type Post = {
@@ -95,74 +99,98 @@ const bai = allPosts.map((p) => {
 });
 type Bai = (typeof bai)[number];
 const tong = bai.length;
+const soCua = (ma: string) => bai.filter((b) => b.dm === ma).length;
 
-const coBai = (ma: string) => bai.some((b) => b.dm === ma);
+// ─── Mới nhất: 1 thẻ lớn + 4 dòng gọn ───────────────────────────────────────────
+const SO_DAU = 5;
+const dau = bai.slice(0, SO_DAU);
+const noiBat: Bai | undefined = dau[0];
+const baiKe = dau.slice(1);
+const LO = 8;
 
-// ─── Bài mới nhất (nửa phải màn đầu) ───────────────────────────────────────────
-const noiBat: Bai | undefined = bai[0];
+// Ảnh của thẻ lớn (khoảnh khắc ảnh lớn duy nhất của trang): ảnh thật của trường, chương trình "Lớn lên cùng sách"
+// (tháng 3/2026), cắt 16:9. Ảnh riêng của bài thường là ảnh đồ hoạ có chữ nên không đặt chữ đè lên.
+const BIA = {
+  lt: '/images/trang/blog/bia-hoc-sinh-doc-sach-thu-vien-1200.webp',
+  dt: '/images/trang/blog/bia-hoc-sinh-doc-sach-thu-vien-dt-720.webp',
+  alt: 'Ba học sinh Trường Việt Anh cùng đọc sách trong thư viện trường',
+};
 
-// ─── Khối "Blog phụ huynh": ba nhóm bài, mỗi nhóm một ảnh thật ─────────────────
-const KHOI_PHU_HUYNH = [
-  { ma: 'tuyen-sinh', anh: 'ts-phu-huynh' },
-  { ma: 'thpt', anh: 'pt-tot-nghiep' },
-  { ma: 'phu-huynh', anh: 'ph-me-con' },
+// ─── Bài cho các mô-đun: ưu tiên bài chưa có ở "Mới nhất" và 8 bài đầu danh sách ──
+const daDung = new Set(bai.slice(0, SO_DAU + LO).map((b) => b.slug));
+function chonBai(ma: string, so: number): Bai[] {
+  const cua = bai.filter((b) => b.dm === ma);
+  return [...cua.filter((b) => !daDung.has(b.slug)), ...cua.filter((b) => daDung.has(b.slug))].slice(0, so);
+}
+
+// Theo cấp học: bốn tab, mỗi tab một hàng cuộn 6 bài + link trang cấp học của trường
+const CAP_TAB = [
+  { ma: 'mam-non', ten: 'Mầm non', trang: { ten: 'Mầm non Việt Anh', href: '/mam-non/' } },
+  { ma: 'tieu-hoc', ten: 'Tiểu học', trang: { ten: 'Tiểu học Việt Anh', href: '/tieu-hoc/' } },
+  { ma: 'thcs', ten: 'THCS', trang: { ten: 'THCS Việt Anh', href: '/thcs/' } },
+  { ma: 'thpt', ten: 'THPT', trang: { ten: 'THPT Việt Anh', href: '/thpt/' } },
 ]
-  .map((k) => ({
-    ...k,
-    ten: getCategoryBySlug(k.ma).label,
-    ds: bai.filter((b) => b.dm === k.ma && b !== noiBat).slice(0, 3),
-  }))
-  .filter((k) => k.ds.length > 0);
+  .map((c) => ({ ...c, bai: chonBai(c.ma, 6), so: soCua(c.ma) }))
+  .filter((c) => c.bai.length >= 3);
 
-// Ảnh bài mới nhất: ảnh riêng của bài, không có thì ảnh thật của trường hợp cấp học / chủ đề
-const anhKhoi = KHOI_PHU_HUYNH.map((k) => k.anh);
-const maAnhNoiBat = noiBat && !noiBat.anhRieng
-  ? [...(NHOM_ANH[noiBat.cap] ?? []), ...(NHOM_ANH[noiBat.chude] ?? []), ...NHOM_ANH.chung].find((id) => !anhKhoi.includes(id)) ?? 'gd-ban-go'
-  : null;
-const anhNoiBat: AnhBlog | null = noiBat
-  ? (noiBat.anhRieng ? { src: coverSrc(noiBat.featured_image, 1200, 630)!, w: 1200, h: 630 } : KHO_ANH[maAnhNoiBat!])
-  : null;
-const anhLon = (a: AnhBlog) => (a.srcset ? a.srcset.split(',').pop()!.trim().split(' ')[0] : a.src);
+// Ba chủ đề đứng cạnh nhau (điện thoại: 3 tab, đổi một danh sách 4 bài tại chỗ)
+const COT = [
+  { id: 'chon-truong', tab: 'Chọn trường', ma: 'tuyen-sinh', ten: 'Tuyển sinh & chọn trường', ngan: 'về chọn trường', them: { ten: 'Học phí', href: '/hoc-phi/' } },
+  { id: 'tieng-anh-du-hoc', tab: 'Tiếng Anh', ma: 'tieng-anh', ten: 'Tiếng Anh & du học', ngan: 'tiếng Anh, du học', them: { ten: 'Lộ trình 3 năm xây hồ sơ du học', href: '/du-hoc/' } },
+  { id: 'dong-hanh-cung-con', tab: 'Đồng hành', ma: 'phu-huynh', ten: 'Đồng hành cùng con', ngan: 'đồng hành cùng con', them: { ten: 'Triết lý giáo dục Việt Anh', href: '/triet-ly-giao-duc/' } },
+]
+  .map((c) => ({ ...c, bai: chonBai(c.ma, 4), so: soCua(c.ma) }))
+  .filter((c) => c.bai.length >= 3);
 
-// ─── Lưới: ảnh cho từng thẻ (không trùng trong 12 thẻ liền nhau) ────────────────
-const cam = [...anhKhoi, ...(maAnhNoiBat ? [maAnhNoiBat] : [])];
-const maAnhLuoi = [maAnhNoiBat, ...ganAnh(bai.slice(1).map((b) => ({ cap: b.cap, chude: b.chude, rieng: !!b.anhRieng })), cam)];
-const LO = 12;
-// Mặc định: lưới hiện 12 bài sau bài mới nhất; bộ đếm tính cả bài mới nhất ở màn đầu
-const soDauHien = Math.min(LO, Math.max(tong - 1, 0)) + (tong > 0 ? 1 : 0);
+// Chủ đề: mọi chuyên mục có bài, ô ảnh nhỏ dẫn tới trang chủ đề
+const chuyenMuc = CATEGORIES.slice(1).map((c) => ({ ...c, so: soCua(c.slug) })).filter((c) => c.so > 0);
 
-// Hàng lọc: cấp học và chủ đề (chỉ nút nào có bài)
+// ─── Ảnh: không trùng giữa các mô-đun đang hiện; tab ẩn và danh sách lấy phần còn lại ──
+type Cho = { khoa: string; cap?: string; chude?: string; rieng?: boolean };
+const choBai = (b: Bai): Cho => ({ khoa: `bai|${b.slug}`, cap: b.cap, chude: b.chude, rieng: !!b.anhRieng });
+const choHien: Cho[] = [
+  ...chuyenMuc.map((c): Cho => (laCapHoc(c.slug) ? { khoa: `cd|${c.slug}`, cap: c.slug } : { khoa: `cd|${c.slug}`, chude: c.slug })),
+  ...baiKe.map(choBai),
+  ...(CAP_TAB[0]?.bai ?? []).map(choBai),
+  ...COT.flatMap((c) => c.bai.map(choBai)),
+];
+const choAn: Cho[] = CAP_TAB.slice(1).flatMap((c) => c.bai.map(choBai));
+const maCho = ganAnh([...choHien, ...choAn], [], 80);
+const maTheo = new Map<string, string | null>([...choHien, ...choAn].map((c, i) => [c.khoa, maCho[i]]));
+const camMacDinh = [...new Set(maCho.slice(0, choHien.length).filter((x): x is string => !!x))];
+
+const anhRiengCua = (b: Bai): AnhBlog => ({ src: b.anhRieng!, w: 640, h: 427, alt: b.title });
+const anhKho = (id?: string | null): AnhBlog => KHO_ANH[id ?? ''] ?? KHO_ANH['gd-ban-go'];
+const anhBai = (b: Bai): AnhBlog => (b.anhRieng ? anhRiengCua(b) : anhKho(maTheo.get(`bai|${b.slug}`)));
+
+// ─── Danh sách tất cả bài ───────────────────────────────────────────────────────
+const laDau = new Set(dau.map((b) => b.slug));
+const baiSau = bai.filter((b) => !laDau.has(b.slug));
+const maSau = ganAnh(baiSau.map((b) => ({ cap: b.cap, chude: b.chude, rieng: !!b.anhRieng })), camMacDinh);
+const maLuoi = new Map<string, string | null>(baiSau.map((b, i) => [b.slug, maSau[i]]));
+const anhLuoi = (b: Bai): { anh: AnhBlog; ma: string | null } => {
+  if (b.anhRieng) return { anh: anhRiengCua(b), ma: null };
+  const ma = laDau.has(b.slug) ? (maTheo.get(`bai|${b.slug}`) ?? 'gd-thu-vien') : (maLuoi.get(b.slug) ?? 'gd-ban-go');
+  return { anh: anhKho(ma), ma };
+};
+
+// Nút lọc: cấp học và chủ đề (chỉ nút nào có bài)
 const capCo = CAP_HOC.filter((c) => bai.some((b) => b.cap === c.ma));
 const chuDeCo = ['tuyen-sinh', 'phu-huynh', 'tieng-anh', 'giao-duc', 'ai-cong-nghe', 'noi-tru', 'tin-tuc']
   .filter((m) => bai.some((b) => b.chude === m))
   .map((m) => getCategoryBySlug(m));
 
-// ─── Đọc theo chủ đề: mọi chuyên mục, kèm trang của trường cùng chủ đề ──────────
-const TRANG_TRUONG: Record<string, { ten: string; href: string }> = {
-  'mam-non': { ten: 'Mầm non Việt Anh', href: '/mam-non/' },
-  'tieu-hoc': { ten: 'Tiểu học Việt Anh', href: '/tieu-hoc/' },
-  thcs: { ten: 'THCS Việt Anh', href: '/thcs/' },
-  thpt: { ten: 'THPT Việt Anh', href: '/thpt/' },
-  'tuyen-sinh': { ten: 'Bảng học phí từng lớp', href: '/hoc-phi/' },
-  'noi-tru': { ten: 'Nội trú Việt Anh, lớp 6–12', href: '/noi-tru/' },
-  'tieng-anh': { ten: 'Lộ trình 3 năm xây hồ sơ du học', href: '/du-hoc/' },
-  'ai-cong-nghe': { ten: 'Chính sách dùng AI của trường', href: '/chinh-sach-ai/' },
-  'giao-duc': { ten: 'Triết lý giáo dục Việt Anh', href: '/triet-ly-giao-duc/' },
-  'tin-tuc': { ten: 'Hình ảnh trường', href: '/hinh-anh/' },
-};
-const chuyenMuc = CATEGORIES.slice(1).filter((c) => coBai(c.slug));
-const chuyenMucCap = chuyenMuc.filter((c) => laCapHoc(c.slug));
-const chuyenMucChuDe = chuyenMuc.filter((c) => !laCapHoc(c.slug));
-
 // ─── SEO ──────────────────────────────────────────────────────────────────────
-const moTa = `${tong > 0 ? `${tong} bài viết` : 'Bài viết'} cho phụ huynh về chọn trường, học phí, chuyển cấp, tiếng Anh và nuôi dạy con, từ mầm non đến lớp 12, chia theo cấp học và chủ đề.`;
+const moTa = 'Kiến thức nuôi dạy con, chọn trường, chuyển cấp và học tiếng Anh — viết cho phụ huynh, từ 15 năm làm giáo dục K-12.';
+// Hàng "xem tiếp": tiêu đề và tên mục lấy chữ đang có trên web; dòng mô tả không hiện ở trang này nên bỏ trống.
+const xemTiep = XEM_TIEP.blog.map((m) => ({ ...m, mo: '', ten: m.href === '/chuong-trinh/' ? 'Chương trình đào tạo' : m.ten }));
 const structuredData = [
   {
     '@context': 'https://schema.org',
     '@type': 'Blog',
     '@id': 'https://truongvietanh.com/blog/#blog',
     name: 'Blog Trường Việt Anh',
-    description: 'Kiến thức nuôi dạy con, chọn trường, chuyển cấp, tiếng Anh và tin tức giáo dục cho phụ huynh, từ Trường Việt Anh.',
+    description: 'Kiến thức nuôi dạy con, chuyển cấp, IELTS, kỹ năng sống và tin tức giáo dục từ Trường Việt Anh.',
     url: 'https://truongvietanh.com/blog/',
     inLanguage: 'vi-VN',
     publisher: {
@@ -188,6 +216,7 @@ const structuredData = [
     ],
   },
 ];
+const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg>';
 ---
 
 <KhungTrang
@@ -196,219 +225,258 @@ const structuredData = [
   canonical="https://truongvietanh.com/blog/"
   ogImage="https://media.truongvietanh.com/images/giao-vien-35.webp"
   structuredData={structuredData}
-  preloadImage={anhNoiBat ? anhLon(anhNoiBat) : undefined}
-  preloadImageMedia="(min-width: 1024px)"
+  preloadImage={noiBat ? BIA.lt : undefined}
+  preloadImageMobile={noiBat ? BIA.dt : undefined}
   noPopup={true}
 >
-  <DauTrang
-    ma="bl"
-    nhan="Dành cho phụ huynh"
-    tieuDe="Blog Trường Việt Anh"
-    mo="Chọn trường, học phí, chuyển cấp, tiếng Anh và chuyện nuôi dạy con, viết cho phụ huynh có con từ mầm non đến lớp 12."
-    nut={[]}
-  >
-    <div class="bl-tim-khoi">
-      <form class="bl-tim" action="/blog/" method="get" role="search" data-bl-tim>
+  {/* Đầu trang (chủ trường 20/12): bỏ khối tên, ô tìm và nút lọc; chỉ còn nút kính lúp nhỏ ở góc, bấm mới mở ô tìm.
+      Tên trang vẫn nằm trong HTML cho Google và trình đọc màn hình. */}
+  <h1 id="bl-h1" class="bl-an">Blog</h1>
+  <div class="bl-goc" id="tim-bai" data-dau>
+    <div class="bl-goc__trong">
+      <button type="button" class="bl-goc__nut" data-bl-mo-tim aria-expanded="false" aria-controls="bl-tim" aria-label="Tìm bài viết">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+      </button>
+      <form class="bl-tim" id="bl-tim" action="/blog/" method="get" role="search" data-bl-tim>
         <label class="bl-an" for="bl-q">Tìm bài viết</label>
-        <svg class="bl-tim__kinh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
-        <input id="bl-q" name="q" type="search" placeholder={tong > 0 ? `Tìm trong ${tong} bài viết` : 'Tìm bài viết'} autocomplete="off" enterkeyhint="search" />
+        <svg class="bl-tim__kinh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path></svg>
+        <input id="bl-q" name="q" type="search" placeholder="Tìm bài viết" autocomplete="off" enterkeyhint="search" />
+        <button class="bl-tim__nut" type="submit">Tìm</button>
       </form>
-      <p class="bl-tim__ket" data-bl-tim-ket hidden><span data-bl-tim-so></span><a class="bl-tim__xem" href="#tat-ca" data-bl-tim-xem>Xem kết quả</a></p>
     </div>
-    {noiBat && anhNoiBat && (
-      <a class:list={['bl-dau-moi', { 'bl-dau-moi--rieng': !!noiBat.anhRieng }]} href={`/blog/${noiBat.slug}/`}>
-        <span class="bl-dau-moi__anh">
-          <img
-            src={anhNoiBat.src}
-            srcset={anhNoiBat.srcset}
-            sizes="(max-width: 639px) 112px, (max-width: 1023px) 40vw, 1000px"
-            alt=""
-            width={anhNoiBat.w}
-            height={anhNoiBat.h}
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-          />
-        </span>
-        <span class="bl-dau-moi__chu">
-          <span class="bl-dau-moi__tren">Bài mới nhất · <time datetime={ngayMay(noiBat.published_at)}>{ngay(noiBat.published_at)}</time></span>
-          <span class="bl-dau-moi__ten">{noiBat.title}</span>
-        </span>
-      </a>
-    )}
-  </DauTrang>
+  </div>
+  <noscript><style>.bl-goc .bl-tim{display:flex!important}.bl-goc__nut{display:none!important}</style></noscript>
 
-  {KHOI_PHU_HUYNH.length > 0 && (
-    <section class="tm-dai tm-dai--xam bl-ph" aria-labelledby="bl-ph-h" data-bl-an-khi-tim>
-      <div class="tm-dau-phan tm-dau-phan--hang">
-        <div>
-          <h2 id="bl-ph-h">Blog phụ huynh</h2>
-          <p>Ba nhóm bài để bắt đầu: chọn trường, thi vào lớp 10 và chuyện đồng hành cùng con.</p>
-        </div>
-        <a class="tm-lien-ket bl-ph__tat" href="#chu-de">Tất cả chủ đề</a>
+  {/* ═══ Mới nhất: 1 thẻ lớn (khoảnh khắc ảnh lớn duy nhất) + 4 dòng gọn ═══ */}
+  {noiBat && (
+    <section class="tm-dai bl-moi" id="moi-nhat" aria-labelledby="bl-moi-h" data-bl-an-khi-tim>
+      <div class="bl-hang-dau">
+        <h2 id="bl-moi-h">Bài mới nhất</h2>
+        <a class="bl-xem" href="#tat-ca">Xem tất cả<Fragment set:html={muiPhai} /></a>
       </div>
-      <div class="bl-ph__luoi">
-        {KHOI_PHU_HUYNH.map((k) => {
-          const a = KHO_ANH[k.anh];
-          return (
-            <article class="bl-ph__the" data-hien>
-              <img class="bl-ph__anh" src={a.src} srcset={a.srcset} sizes="(max-width: 640px) 96px, (max-width: 1023px) 46vw, 380px" alt="" width={a.w} height={a.h} loading="lazy" decoding="async" />
-              <div class="bl-ph__chu">
-                <h3 class="bl-ph__ten">{k.ten}</h3>
-                <ul class="bl-ph__ds">
-                  {k.ds.map((b) => (
-                    <li><a class="bl-ph__bai" href={`/blog/${b.slug}/`}>{b.title}</a></li>
-                  ))}
-                </ul>
-                <a class="tm-the__di bl-ph__het" href={`/blog/danh-muc/${k.ma}/`}>Xem tất cả</a>
-              </div>
-            </article>
-          );
-        })}
+      <div class="bl-moi__luoi">
+        <article class="bl-moi__lon tm-the-trang">
+          <div class="bl-moi__khung">
+            <picture>
+              <source media="(max-width: 768px)" srcset={BIA.dt} width="720" height="405" />
+              <img class="bl-moi__anh" src={BIA.lt} alt={BIA.alt} width="1200" height="675" loading="eager" fetchpriority="high" decoding="async" />
+            </picture>
+          </div>
+          <div class="bl-moi__chu">
+            <h3 class="bl-moi__ten"><a class="bl-lk" href={`/blog/${noiBat.slug}/`}>{noiBat.title}</a></h3>
+            {noiBat.excerpt && <p class="bl-moi__tom">{noiBat.excerpt}</p>}
+            <p class="bl-moi__meta"><time datetime={ngayMay(noiBat.published_at)}>{ngay(noiBat.published_at)}</time></p>
+          </div>
+        </article>
+        <ul class="bl-moi__ds">
+          {baiKe.map((b) => {
+            const a = anhBai(b);
+            return (
+              <li class="bl-dong">
+                <div class="bl-dong__anh"><img src={a.src} srcset={a.srcset} sizes="120px" alt={a.alt} width={a.w} height={a.h} loading="lazy" decoding="async" /></div>
+                <h3 class="bl-dong__ten"><a class="bl-lk" href={`/blog/${b.slug}/`}>{b.title}</a></h3>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   )}
 
-  <section class="tm-dai bl-tat" id="tat-ca" aria-labelledby="bl-tat-h">
-    <div class="tm-dau-phan tm-dau-phan--hang bl-tat__dau">
-      <div><h2 id="bl-tat-h">Tất cả bài viết</h2></div>
-      <div class="bl-tat__tt">
-        {tong > 0 && <p class="bl-tat__so" data-bl-tong aria-live="polite">{tong} bài, mới nhất trước</p>}
-        <button type="button" class="bl-tat__bo" data-bl-bo hidden>Bỏ lọc</button>
+  {/* ═══ Chủ đề: hàng ô ảnh nhỏ, mỗi ô dẫn tới trang chủ đề ═══ */}
+  {chuyenMuc.length > 0 && (
+    <section class="tm-dai tm-dai--xam bl-cd" id="chu-de" aria-labelledby="bl-cd-h" data-bl-an-khi-tim>
+      <div class="bl-hang-dau">
+        <h2 id="bl-cd-h">Đọc theo chủ đề</h2>
       </div>
-    </div>
+      <RayCuon nhan="Các chủ đề của blog">
+        {chuyenMuc.map((c) => {
+          const a = anhKho(maTheo.get(`cd|${c.slug}`));
+          return (
+            <li class="bl-o">
+              <a class="bl-o__lk" href={`/blog/danh-muc/${c.slug}/`}>
+                <span class="bl-o__anh"><img src={a.src} srcset={a.srcset} sizes="(max-width: 860px) 120px, 148px" alt="" width={a.w} height={a.h} loading="lazy" decoding="async" /></span>
+                <strong class="bl-o__ten">{c.label}</strong>
+              </a>
+            </li>
+          );
+        })}
+      </RayCuon>
+    </section>
+  )}
 
-    <div class="bl-loc">
-      {capCo.length > 0 && (
-        <div class="bl-loc__hang">
-          <span class="bl-loc__ten" id="bl-loc-cap">Cấp học</span>
-          <div class="bl-loc__nut" role="group" aria-labelledby="bl-loc-cap" data-bl-cuon>
-            {capCo.map((c) => <button type="button" data-loc="cap" data-ma={c.ma} aria-pressed="false">{c.ten}</button>)}
-          </div>
+  {/* ═══ Theo cấp học: tab, mỗi tab một hàng cuộn ═══ */}
+  {CAP_TAB.length > 0 && (
+    <section class="tm-dai bl-cap" id="theo-cap" aria-labelledby="bl-cap-h" data-bl-an-khi-tim>
+      <div class="bl-hang-dau">
+        <h2 id="bl-cap-h">Theo cấp học</h2>
+        <div class="bl-tab" role="tablist" aria-labelledby="bl-cap-h" data-bl-tab>
+          {CAP_TAB.map((c, i) => (
+            <button type="button" role="tab" id={`bl-tab-${c.ma}`} aria-controls={`bl-cap-${c.ma}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{c.ten}</button>
+          ))}
         </div>
-      )}
-      {chuDeCo.length > 0 && (
-        <div class="bl-loc__hang">
-          <span class="bl-loc__ten" id="bl-loc-cd">Chủ đề</span>
-          <div class="bl-loc__nut" role="group" aria-labelledby="bl-loc-cd" data-bl-cuon>
-            {chuDeCo.map((c) => <button type="button" data-loc="chude" data-ma={c.slug} aria-pressed="false">{c.label}</button>)}
-          </div>
+        {CAP_TAB.map((c, i) => (
+          <a class="bl-xem bl-cap__tat" href={`/blog/danh-muc/${c.ma}/`} data-bl-tab-lk={`bl-cap-${c.ma}`} hidden={i > 0} aria-label={`Xem tất cả ${c.so} bài ${c.ten}`}>Xem tất cả<Fragment set:html={muiPhai} /></a>
+        ))}
+      </div>
+      {CAP_TAB.map((c, i) => (
+        <div class="bl-cap__o" role="tabpanel" id={`bl-cap-${c.ma}`} aria-labelledby={`bl-tab-${c.ma}`} hidden={i > 0}>
+          <RayCuon nhan={`Bài viết về ${c.ten.toLowerCase()}`}>
+            {c.bai.map((b) => {
+              const a = anhBai(b);
+              return (
+                <li class="bl-the">
+                  <div class="bl-the__anh"><img src={a.src} srcset={a.srcset} sizes="(max-width: 860px) 62vw, 236px" alt={a.alt} width={a.w} height={a.h} loading="lazy" decoding="async" /></div>
+                  <h3 class="bl-the__ten"><a class="bl-lk" href={`/blog/${b.slug}/`}>{b.title}</a></h3>
+                </li>
+              );
+            })}
+          </RayCuon>
+          <p class="bl-cap__di"><a class="bl-xem bl-xem--phu" href={c.trang.href}>{c.trang.ten}<Fragment set:html={muiPhai} /></a></p>
         </div>
-      )}
+      ))}
+    </section>
+  )}
+
+  {/* ═══ Ba chủ đề: laptop 3 cột cạnh nhau; điện thoại 3 tab đổi một danh sách tại chỗ ═══ */}
+  {COT.length > 0 && (
+    <div class="tm-dai tm-dai--kem bl-cot" data-bl-an-khi-tim>
+      <div class="bl-tab bl-cot__tab" role="tablist" aria-label="Chọn trường, tiếng Anh, đồng hành cùng con" data-bl-tab data-bl-tab-mem>
+        {COT.map((c, i) => (
+          <button type="button" role="tab" id={`bl-tab-${c.id}`} aria-controls={c.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{c.tab}</button>
+        ))}
+      </div>
+      <ul class="bl-cot__luoi">
+        {COT.map((c, i) => (
+          <li class="bl-cot__o">
+            <section class="bl-cot__khoi" id={c.id} role="tabpanel" aria-labelledby={`bl-cot-${c.id}`} data-an={i > 0 ? '' : undefined}>
+              <div class="bl-hang-dau">
+                <h2 id={`bl-cot-${c.id}`}>{c.ten}</h2>
+                <a class="bl-xem" href={`/blog/danh-muc/${c.ma}/`} aria-label={`Xem tất cả ${c.so} bài ${c.ngan}`}>Xem tất cả<Fragment set:html={muiPhai} /></a>
+              </div>
+              <ul class="bl-cot__ds">
+                {c.bai.map((b) => {
+                  const a = anhBai(b);
+                  return (
+                    <li class="bl-dong">
+                      <div class="bl-dong__anh"><img src={a.src} srcset={a.srcset} sizes="96px" alt={a.alt} width={a.w} height={a.h} loading="lazy" decoding="async" /></div>
+                      <h3 class="bl-dong__ten"><a class="bl-lk" href={`/blog/${b.slug}/`}>{b.title}</a></h3>
+                    </li>
+                  );
+                })}
+              </ul>
+              <a class="bl-xem bl-xem--phu bl-cot__them" href={c.them.href}>{c.them.ten}<Fragment set:html={muiPhai} /></a>
+            </section>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  {/* ═══ Tất cả bài viết: lưới 4 cột gọn (kết quả tìm, lọc hiện ở đây) ═══ */}
+  <section class="tm-dai bl-tat" id="tat-ca" aria-labelledby="bl-tat-h">
+    <div class="bl-hang-dau">
+      <h2 id="bl-tat-h">Tất cả bài viết</h2>
+      <p class="bl-tat__tt">
+        {tong > 0 && <span data-bl-tong aria-live="polite">{tong} bài</span>}
+        <button type="button" class="bl-bo" data-bl-bo data-bl-bo-tren hidden>Bỏ lọc</button>
+      </p>
     </div>
 
     {/* Chỗ worker chèn bài đăng từ AEO (chuỗi đánh dấu phải giữ đúng từng ký tự) */}
     <div class="bl-aeo" hidden><Fragment set:html={'<div class="bi-grid" id="biGrid"></div>'} /></div>
 
-    <ul class="bl-luoi" data-bl-luoi data-cam={cam.join(',')}>
+    <ul class="bl-luoi" data-bl-luoi data-cam={camMacDinh.join(',')} data-cam-loc="">
       {bai.map((b, i) => {
-        const id = maAnhLuoi[i];
-        const a: AnhBlog = b.anhRieng ? { src: b.anhRieng, w: 640, h: 427 } : KHO_ANH[id ?? 'gd-ban-go'];
-        const hien = i >= 1 && i <= LO;
+        const { anh: a, ma } = anhLuoi(b);
+        const laBaiDau = laDau.has(b.slug);
+        const hien = !laBaiDau && i < SO_DAU + LO;
         return (
           <li
             hidden={!hien}
             data-cap={b.cap || undefined}
             data-chude={b.chude || undefined}
             data-tim={b.tim}
-            data-anh={b.anhRieng ? undefined : id}
+            data-anh={ma ?? undefined}
             data-rieng={b.anhRieng ? '' : undefined}
-            data-noi-bat={i === 0 ? '' : undefined}
+            data-noi-bat={laBaiDau ? '' : undefined}
           >
-            <a class="bl-the" href={`/blog/${b.slug}/`}>
-              <span class="bl-the__anh">
-                <img src={a.src} srcset={a.srcset} sizes="(max-width: 640px) 112px, (max-width: 1023px) 46vw, 380px" alt="" width={a.w} height={a.h} loading="lazy" decoding="async" />
-              </span>
-              <span class="bl-the__chu">
-                {(b.cap || b.chude) && (
-                  <span class="bl-nhan">
-                    {b.cap && <span>{tenCap(b.cap)}</span>}
-                    {b.chude && <span class="bl-nhan__cd">{b.tenChuDe}</span>}
-                  </span>
-                )}
-                <h3 class="bl-the__ten">{b.title}</h3>
-                <time class="bl-the__ngay" datetime={ngayMay(b.published_at)}>{ngay(b.published_at)}</time>
-                <span class="tm-the__di bl-the__di">Xem thêm</span>
-              </span>
-            </a>
+            <article class="bl-muc">
+              <div class="bl-muc__anh">
+                <img src={a.src} srcset={a.srcset} sizes="(max-width: 640px) 96px, 300px" alt={a.alt} width={a.w} height={a.h} loading="lazy" decoding="async" />
+              </div>
+              <div class="bl-muc__chu">
+                <h3 class="bl-muc__ten"><a class="bl-lk" href={`/blog/${b.slug}/`}>{b.title}</a></h3>
+                <p class="bl-muc__meta">{(b.cap || b.chude) && <span class="bl-nhan">{b.cap && <span>{tenCap(b.cap)}</span>}{b.chude && <span class="bl-nhan__cd">{b.tenChuDe}</span>}</span>}<time hidden datetime={ngayMay(b.published_at)}>{ngay(b.published_at)}</time></p>
+              </div>
+            </article>
           </li>
         );
       })}
     </ul>
 
     <div class="bl-rong" data-bl-rong hidden>
-      <p data-bl-rong-chu>Chưa có bài khớp.</p>
+      <p data-bl-rong-chu>Không tìm thấy bài viết phù hợp.</p>
       <button type="button" class="tm-nut tm-nut--vien" data-bl-bo>Bỏ lọc</button>
     </div>
 
-    <div class="bl-them" data-bl-them-khoi hidden={tong - 1 <= LO}>
-      <button type="button" class="tm-nut tm-nut--vien" data-bl-them>Xem thêm bài viết</button>
-      <p class="bl-them__dem" data-bl-dem>Đang hiện {soDauHien} / {tong} bài</p>
+    <div class="bl-them" data-bl-them-khoi hidden={baiSau.length <= LO}>
+      <button type="button" class="tm-nut-them" data-bl-them>Xem thêm bài viết</button>
     </div>
   </section>
 
-  {chuyenMuc.length > 0 && (
-    <section class="tm-dai tm-dai--navy bl-dm" id="chu-de" aria-labelledby="bl-dm-h">
-      <div class="tm-dau-phan">
-        <h2 id="bl-dm-h">Đọc theo chủ đề</h2>
-        <p>Mỗi chủ đề có một trang riêng, xếp bài từ mới đến cũ.</p>
-      </div>
-      <div class="bl-dm__khung">
-        {[
-          { ten: 'Theo cấp học', ds: chuyenMucCap, lop: 'bl-dm__nhom bl-dm__nhom--cap' },
-          { ten: 'Theo chủ đề', ds: chuyenMucChuDe, lop: 'bl-dm__nhom bl-dm__nhom--cd' },
-        ].filter((n) => n.ds.length > 0).map((n) => (
-          <div class={n.lop}>
-            <h3 class="bl-dm__nhan">{n.ten}</h3>
-            <ul class="bl-dm__ds">
-              {n.ds.map((c) => {
-                const truong = TRANG_TRUONG[c.slug];
-                return (
-                  <li class="bl-dm__muc" data-hien>
-                    <a class="bl-dm__ten" href={`/blog/danh-muc/${c.slug}/`}>{c.label}</a>
-                    <p>{c.description}</p>
-                    {truong && <a class="bl-dm__truong" href={truong.href}>{truong.ten}</a>}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
+  {/* ═══ Lời mời cuối trang: ảnh nhỏ | lời mời | nút; sau cùng là hàng "Ba mẹ thường xem tiếp" (khung chung) ═══ */}
+  <section class="tm-dai tm-dai--vang bl-chot" aria-labelledby="bl-chot-h">
+    <img
+      class="bl-chot__anh"
+      src="/images/trang/blog/hoc-sinh-gioi-thieu-ban-than-gio-tieng-anh-800.webp"
+      alt="Năm học sinh Trường Việt Anh đứng trước lớp, lần lượt giới thiệu bản thân bằng tiếng Anh"
+      width="800" height="533" loading="lazy" decoding="async"
+    />
+    <div class="bl-chot__chu">
+      <h2 id="bl-chot-h">Muốn xem trường tận nơi?</h2>
+      <p>Ba mẹ đặt một buổi tham quan, đội tuyển sinh dẫn đi xem lớp học và trả lời trực tiếp.</p>
+    </div>
+    <div class="bl-chot__nut">
+      <a class="bl-chot__so" href="tel:0916961409" data-cta="bl-cuoi-goi">0916 961 409</a>
+      <a class="tm-nut tm-nut--navy" href="/tuyen-sinh/tham-quan-truong/#form-section" data-cta="bl-cuoi-tham-quan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+        Đặt lịch tham quan
+      </a>
+      <a class="bl-chot__zalo" href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" data-cta="bl-cuoi-zalo">Nhắn Zalo</a>
+    </div>
+  </section>
 
-  <XemTiep trang="blog" />
-  <DatLichCuoi ma="bl" />
+  <div class="bl-tiep"><XemTiep trang="blog" muc={xemTiep} tieuDe="Tìm hiểu thêm" /></div>
 </KhungTrang>
 
 <script>
   import { KHO_ANH, ganAnh, boDau } from '../../components/trang/blog/anh-blog';
 
-  // Lọc theo cấp học / chủ đề, tìm không dấu (đọc ?q= trên địa chỉ), "Xem thêm" từng 12 bài.
-  // Mọi con số đổi theo bộ lọc (dòng tổng, ô tìm, bộ đếm, nút mờ) đều đếm bằng cùng hàm khop();
-  // ở trạng thái mặc định, bài mới nhất ở màn đầu cũng được tính.
-  const LO = 12;
+  const giamChuyenDong = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Lọc theo cấp học / chủ đề, tìm không dấu (đọc ?q= trên địa chỉ), "Xem thêm" từng 8 bài.
+  // Mọi con số đổi theo bộ lọc (dòng tổng, bộ đếm, nút mờ) đều đếm bằng cùng hàm khop();
+  // dòng tổng đếm cả 5 bài của "Bài mới nhất", bộ đếm dưới lưới chỉ đếm thẻ trong lưới. Đang lọc hoặc tìm thì ẩn mọi mô-đun
+  // phía trên danh sách; bấm nút lọc thì cuộn xuống đầu danh sách để thấy ngay kết quả.
+  const LO = 8;
   const CAP: Record<string, string> = { 'mam-non': 'Mầm non', 'tieu-hoc': 'Tiểu học', thcs: 'THCS', thpt: 'THPT' };
   const luoi = document.querySelector<HTMLUListElement>('[data-bl-luoi]');
   if (luoi) {
     const ul: HTMLUListElement = luoi;
     let the = Array.from(ul.children) as HTMLLIElement[];
-    const cam = (ul.dataset.cam || '').split(',').filter(Boolean);
+    const camMacDinh = (ul.dataset.cam || '').split(',').filter(Boolean);
+    const camLoc = (ul.dataset.camLoc || '').split(',').filter(Boolean);
     const nutLoc = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-loc]'));
     const o = document.querySelector<HTMLInputElement>('#bl-q');
     const form = document.querySelector<HTMLFormElement>('[data-bl-tim]');
-    const timKet = document.querySelector<HTMLElement>('[data-bl-tim-ket]');
-    const timSo = document.querySelector<HTMLElement>('[data-bl-tim-so]');
-    const timXem = document.querySelector<HTMLElement>('[data-bl-tim-xem]');
     const tongEl = document.querySelector<HTMLElement>('[data-bl-tong]');
-    const boTren = document.querySelector<HTMLElement>('.bl-tat__bo');
+    const boTren = document.querySelector<HTMLElement>('[data-bl-bo-tren]');
     const themKhoi = document.querySelector<HTMLElement>('[data-bl-them-khoi]');
-    const dem = document.querySelector<HTMLElement>('[data-bl-dem]');
     const rong = document.querySelector<HTMLElement>('[data-bl-rong]');
     const rongChu = document.querySelector<HTMLElement>('[data-bl-rong-chu]');
     const anKhiTim = Array.from(document.querySelectorAll<HTMLElement>('[data-bl-an-khi-tim]'));
-    const tat = document.getElementById('tat-ca');
+    const congCu = document.getElementById('tim-bai');
 
     // Bài đăng từ AEO: worker chèn thẻ kiểu cũ (a.bi-card) vào #biGrid → đổi sang thẻ của trang, xếp theo ngày.
     const ngayCua = (li: HTMLLIElement) => Date.parse(li.querySelector('time')?.getAttribute('datetime') || '') || 0;
@@ -418,7 +486,7 @@ const structuredData = [
       const mau = the.find((li) => li.querySelector('.bl-nhan') && !('noiBat' in li.dataset)) || the[0];
       const mauCap = ul.querySelector('.bl-nhan > span:not(.bl-nhan__cd)');
       const mauCd = ul.querySelector('.bl-nhan__cd');
-      const coSan = new Set(the.map((li) => li.querySelector('a')?.getAttribute('href')));
+      const coSan = new Set(the.map((li) => li.querySelector('h3 a')?.getAttribute('href')));
       const moi: HTMLLIElement[] = [];
       if (mau) {
         khoAeo.querySelectorAll<HTMLAnchorElement>('a.bi-card').forEach((a) => {
@@ -433,10 +501,10 @@ const structuredData = [
           li.dataset.aeo = '';
           if (laCap) li.dataset.cap = ma;
           else if (ma) li.dataset.chude = ma;
+          // Thẻ trong lưới không hiện tóm tắt, nhưng tóm tắt vẫn được tìm
           li.dataset.tim = boDau(`${ten} ${tom}`).replace(/\s+/g, ' ').trim();
-          li.querySelector('a')?.setAttribute('href', href);
-          const h3 = li.querySelector('h3');
-          if (h3) h3.textContent = ten;
+          const lk = li.querySelector<HTMLAnchorElement>('h3 a');
+          if (lk) { lk.setAttribute('href', href); lk.textContent = ten; }
           const t = li.querySelector('time');
           const tg = a.querySelector('time');
           if (t) {
@@ -463,6 +531,7 @@ const structuredData = [
             img.src = anh;
             img.width = 480;
             img.height = 270;
+            img.alt = ten;
             li.dataset.rieng = '';
           }
           coSan.add(href);
@@ -478,8 +547,7 @@ const structuredData = [
     }
 
     const tenCua = new Map(the.map((li) => [li, boDau(li.querySelector('h3')?.textContent || '')]));
-    const coNoiBat = the.some((li) => 'noiBat' in li.dataset);
-    if (coAeo && o) o.placeholder = `Tìm trong ${the.length} bài viết`;
+    const soNoiBat = the.filter((li) => 'noiBat' in li.dataset).length;
 
     let cap = '';
     let chude = '';
@@ -503,6 +571,7 @@ const structuredData = [
       img.src = a.src;
       img.width = a.w;
       img.height = a.h;
+      img.alt = a.alt;
     }
 
     function ve() {
@@ -524,7 +593,8 @@ const structuredData = [
       const thuTu = tu.length ? [...ds, ...the.filter((li) => !trongDs.has(li))] : the;
       if (thuTu.some((li, i) => ul.children[i] !== li)) ul.append(...thuTu);
 
-      const ma = ganAnh(ds.map((li) => ({ cap: li.dataset.cap, chude: li.dataset.chude, rieng: 'rieng' in li.dataset })), cam);
+      // Mặc định: các mô-đun phía trên đang hiện nên lưới tránh ảnh của chúng; đang lọc thì chúng ẩn hết
+      const ma = ganAnh(ds.map((li) => ({ cap: li.dataset.cap, chude: li.dataset.chude, rieng: 'rieng' in li.dataset })), md ? camMacDinh : camLoc);
       ds.forEach((li, i) => {
         const id = ma[i];
         if (id) datAnh(li, id);
@@ -532,21 +602,18 @@ const structuredData = [
       const hien = new Set(ds.slice(0, soHien));
       the.forEach((li) => { li.hidden = !hien.has(li); });
 
-      const them1 = md && coNoiBat ? 1 : 0;
+      const them1 = md ? soNoiBat : 0;
       const soKhop = ds.length + them1;
       const boLoc = [cap && tenNut('cap', cap), chude && tenNut('chude', chude)].filter(Boolean).join(' · ');
-      if (tongEl) tongEl.textContent = md ? `${soKhop} bài, mới nhất trước` : `${soKhop} bài${boLoc ? ` · ${boLoc}` : ''}${q ? ` khớp “${q}”` : ''}`;
-      if (boTren) boTren.hidden = md;
-      if (timKet) {
-        timKet.hidden = !q;
-        if (timSo) timSo.textContent = ds.length ? `${ds.length} bài khớp “${q}”` : `Chưa có bài khớp “${q}”`;
-        if (timXem) timXem.hidden = !ds.length;
+      if (tongEl) {
+        tongEl.textContent = md ? `${soKhop} bài` : `${soKhop} bài${boLoc ? ` · ${boLoc}` : ''}${q ? ` khớp “${q}”` : ''}`;
+        tongEl.parentElement?.toggleAttribute('data-dang-loc', !md);
       }
+      if (boTren) boTren.hidden = md;
       if (rong) rong.hidden = ds.length > 0;
-      if (rongChu) rongChu.textContent = q ? `Chưa có bài khớp “${q}”. Thử từ khoá ngắn hơn hoặc bỏ bớt bộ lọc.` : 'Chưa có bài cho cấp học và chủ đề này.';
+      if (rongChu) rongChu.textContent = 'Không tìm thấy bài viết phù hợp.';
       if (themKhoi) themKhoi.hidden = ds.length <= soHien;
-      if (dem) dem.textContent = `Đang hiện ${Math.min(soHien, ds.length) + them1} / ${soKhop} bài`;
-      anKhiTim.forEach((k) => { k.hidden = tu.length > 0; });
+      anKhiTim.forEach((k) => { k.hidden = !md; });
 
       // Nút nào bấm vào sẽ ra 0 bài thì làm mờ (giữ bộ lọc kia và từ khoá đang có)
       nutLoc.forEach((n) => {
@@ -572,8 +639,10 @@ const structuredData = [
       soHien = LO;
     }
 
-    const toiKetQua = (cach: ScrollBehavior) => tat?.scrollIntoView({ behavior: cach, block: 'start' });
-    const giamChuyenDong = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Đưa ô tìm lên sát đầu màn hình: thấy ô tìm, nút lọc và kết quả ngay bên dưới
+    const toiKetQua = (cach: ScrollBehavior) => congCu?.scrollIntoView({ behavior: cach, block: 'start' });
+    // Bấm nút lọc: cuộn tới đầu danh sách (tên, số bài, bộ lọc đang bật)
+    const toiDanhSach = () => document.getElementById('tat-ca')?.scrollIntoView({ behavior: giamChuyenDong() ? 'auto' : 'smooth', block: 'start' });
 
     nutLoc.forEach((nut) => {
       nut.addEventListener('click', () => {
@@ -588,6 +657,7 @@ const structuredData = [
         });
         soHien = LO;
         ve();
+        toiDanhSach();
       });
     });
 
@@ -622,9 +692,21 @@ const structuredData = [
       ve();
     });
 
+    // Nút kính lúp ở góc: bấm mở ô tìm; đóng (bấm lại hay Esc) thì bỏ luôn từ khoá, không để lọc ngầm
+    const moNut = document.querySelector<HTMLButtonElement>('[data-bl-mo-tim]');
+    const moTim = (on: boolean, nhay = true) => {
+      congCu?.classList.toggle('is-mo', on);
+      moNut?.setAttribute('aria-expanded', String(on));
+      if (on) { if (nhay) o?.focus(); return; }
+      if (o && o.value) { o.value = ''; datTu(''); ve(); ghiDiaChi(); }
+    };
+    moNut?.addEventListener('click', () => moTim(!congCu?.classList.contains('is-mo')));
+    o?.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); moTim(false); moNut?.focus(); } });
+
     // Mở trang với ?q=… (ô tìm của trang chủ, link chia sẻ): lọc ngay rồi đưa thẳng tới kết quả
     const qDau = new URLSearchParams(location.search).get('q')?.trim();
     if (qDau && o) {
+      moTim(true, false);
       o.value = qDau;
       datTu(qDau);
       ve();
@@ -633,6 +715,69 @@ const structuredData = [
       ve();
     }
   }
+
+  // Hàng cuộn ngang (RayCuon): nút ‹ › cuộn đúng số thẻ đang thấy; mờ ở đầu/cuối; ẩn khi không có gì để cuộn
+  document.querySelectorAll<HTMLElement>('[data-bl-ray]').forEach((ray) => {
+    const ds = ray.querySelector<HTMLElement>('[data-bl-ray-ds]');
+    const truoc = ray.querySelector<HTMLButtonElement>('[data-bl-ray-truoc]');
+    const sau = ray.querySelector<HTMLButtonElement>('[data-bl-ray-sau]');
+    if (!ds || !truoc || !sau) return;
+    const xet = () => {
+      const tran = getComputedStyle(ds).overflowX !== 'visible' && ds.scrollWidth > ds.clientWidth + 2;
+      ray.toggleAttribute('data-tran', tran);
+      truoc.disabled = !tran || ds.scrollLeft <= 2;
+      sau.disabled = !tran || ds.scrollLeft + ds.clientWidth >= ds.scrollWidth - 2;
+    };
+    const buoc = () => {
+      const dau = ds.firstElementChild as HTMLElement | null;
+      const khe = parseFloat(getComputedStyle(ds).columnGap) || 0;
+      const rong = dau ? dau.getBoundingClientRect().width + khe : ds.clientWidth;
+      return Math.max(rong, Math.floor((ds.clientWidth + khe) / rong) * rong);
+    };
+    const di = (chieu: number) => ds.scrollBy({ left: chieu * buoc(), behavior: giamChuyenDong() ? 'auto' : 'smooth' });
+    truoc.addEventListener('click', () => di(-1));
+    sau.addEventListener('click', () => di(1));
+    ds.addEventListener('scroll', xet, { passive: true });
+    new ResizeObserver(xet).observe(ds);
+    xet();
+  });
+
+  // Tab ("Theo cấp học"; ba chủ đề trên điện thoại): bấm hoặc dùng phím mũi tên, Home, End.
+  // data-bl-tab-mem: chỉ ẩn ô bằng CSS trên điện thoại (data-an), laptop vẫn hiện cả ba cột.
+  // data-bl-tab-lk: link "Tất cả N bài" ở hàng tiêu đề, đổi theo tab đang chọn.
+  document.querySelectorAll<HTMLElement>('[data-bl-tab]').forEach((hang) => {
+    const tabs = Array.from(hang.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const mem = hang.hasAttribute('data-bl-tab-mem');
+    const lk = Array.from(hang.closest('section, .tm-dai')?.querySelectorAll<HTMLElement>('[data-bl-tab-lk]') ?? []);
+    const chon = (tab: HTMLButtonElement, dua = false) => {
+      tabs.forEach((t) => {
+        const bat = t === tab;
+        t.setAttribute('aria-selected', String(bat));
+        t.tabIndex = bat ? 0 : -1;
+        const o = document.getElementById(t.getAttribute('aria-controls') || '');
+        if (o && mem) o.toggleAttribute('data-an', !bat);
+        else if (o) o.hidden = !bat;
+      });
+      lk.forEach((l) => { l.hidden = l.dataset.blTabLk !== tab.getAttribute('aria-controls'); });
+      if (dua) {
+        tab.focus();
+        tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => chon(t));
+      t.addEventListener('keydown', (e) => {
+        const j = e.key === 'ArrowRight' ? (i + 1) % tabs.length
+          : e.key === 'ArrowLeft' ? (i - 1 + tabs.length) % tabs.length
+          : e.key === 'Home' ? 0
+          : e.key === 'End' ? tabs.length - 1
+          : -1;
+        if (j < 0) return;
+        e.preventDefault();
+        chon(tabs[j], true);
+      });
+    });
+  });
 
   // Hàng nút lọc trên điện thoại cuộn ngang: mép phải mờ đi chỉ khi còn nút bị che phía sau
   document.querySelectorAll<HTMLElement>('[data-bl-cuon]').forEach((hang) => {
@@ -658,221 +803,222 @@ const structuredData = [
 </script>
 
 <style>
+  /* Cỡ chữ, khoảng cách dải, nút: theo khung chung (trang-menu.css, bản gọn). Ở đây chỉ bố cục riêng của trang. */
+  [data-bl-an-khi-tim]:is(section, div, nav)[hidden], .bl-xem[hidden] { display: none; }
   .bl-an { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  :global(.tm-trang ::selection) { background: #f9dd0e; color: #1d1e4e; }
 
-  /* ---------- Màn đầu: ô tìm ---------- */
-  .bl-tim-khoi { max-width: 560px; margin-top: 1.75rem; }
-  .bl-tim { position: relative; }
-  .bl-tim__kinh { position: absolute; left: 1rem; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: #5b6084; pointer-events: none; }
+  /* Hàng tiêu đề mô-đun: H2 bên trái, "Xem tất cả ›" bên phải cùng đường chân chữ */
+  .bl-hang-dau { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.35rem 1.25rem; margin: 0 0 0.85rem; }
+  .bl-hang-dau h2 { color: var(--tm-navy); }
+  .bl-xem { display: inline-flex; align-items: center; gap: 0.15rem; min-height: 36px; color: var(--tm-xanh); font-size: 0.875rem; text-decoration: none; white-space: nowrap; }
+  .bl-xem :global(svg) { flex: none; transition: transform 0.2s ease; }
+  .bl-xem:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .bl-xem:hover :global(svg) { transform: translateX(2px); }
+  .bl-xem--phu { color: var(--tm-navy); }
+  .bl-xem:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; border-radius: 4px; }
+
+  /* Tên bài có link kéo giãn: bấm chỗ nào trên thẻ cũng được */
+  .bl-dong, .bl-the, .bl-muc { position: relative; }
+  .bl-dong__ten a, .bl-the__ten a, .bl-muc__ten a, .bl-moi__ten a { color: inherit; text-decoration: none; }
+  .bl-dong__ten a::after, .bl-the__ten a::after, .bl-muc__ten a::after, .bl-moi__ten a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+  .bl-dong__ten a:focus-visible, .bl-the__ten a:focus-visible, .bl-muc__ten a:focus-visible, .bl-moi__ten a:focus-visible { outline: none; }
+  .bl-dong__ten a:focus-visible::after, .bl-the__ten a:focus-visible::after, .bl-muc__ten a:focus-visible::after { outline: 3px solid var(--tm-xanh); outline-offset: 2px; border-radius: 12px; }
+  .bl-dong .bl-dong__ten, .bl-the .bl-the__ten, .bl-muc .bl-muc__ten { color: var(--tm-navy); display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .bl-dong:hover .bl-dong__ten, .bl-the:hover .bl-the__ten, .bl-muc:hover .bl-muc__ten { color: var(--tm-xanh); }
+
+  /* ════════ Nút tìm kiếm nhỏ ở góc; ô tìm chỉ hiện khi bấm ════════ */
+  .bl-goc { position: relative; z-index: 20; height: 0; scroll-margin-top: 130px; }
+  .bl-goc__trong { position: absolute; top: calc(clamp(1.25rem, 2.6vw, 2.1rem) + 4px); right: var(--tm-le); display: flex; flex-direction: row-reverse; align-items: center; gap: 8px; }
+  .bl-goc__nut { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #d6dae6; border-radius: 8px; background: #ffffff; color: var(--tm-navy); box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.3); cursor: pointer; }
+  .bl-goc__nut:hover, .bl-goc.is-mo .bl-goc__nut { background: var(--tm-navy); color: #ffffff; }
+  .bl-goc__nut:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  .bl-goc .bl-tim { display: none; width: min(380px, calc(100vw - 2 * var(--tm-le) - 52px)); }
+  .bl-goc.is-mo .bl-tim { display: flex; }
+  .bl-moi .bl-hang-dau, .bl-tat .bl-hang-dau { padding-right: 56px; }
+  /* Điện thoại: mở ô tìm thì chừa một dòng riêng, không che tiêu đề và số kết quả */
+  @media (max-width: 560px) {
+    .bl-goc.is-mo { height: 60px; }
+    .bl-goc.is-mo .bl-goc__trong { top: 10px; }
+  }
+  .bl-tim { position: relative; display: flex; align-items: center; min-width: 0; }
+  .bl-tim__kinh { position: absolute; left: 0.95rem; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--tm-nhat); pointer-events: none; }
   .bl-tim input {
-    width: 100%; height: 54px; box-sizing: border-box; padding: 0 1rem 0 2.9rem;
-    border: 0; border-radius: 10px; background: #ffffff; color: #26275d;
-    font: inherit; font-size: 1.0625rem; outline: none;
-    transition: box-shadow 0.2s ease;
+    flex: 1; width: 100%; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 4.6rem 0 2.6rem;
+    border: 1px solid rgba(38, 39, 93, 0.16); border-radius: 999px; background: #ffffff; color: var(--tm-navy);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); font: inherit; font-size: 0.9375rem; outline: none; transition: box-shadow 0.2s ease, border-color 0.2s ease;
   }
-  .bl-tim input::placeholder { color: #6b7090; }
-  .bl-tim input:focus-visible { box-shadow: 0 0 0 3px #f9dd0e; }
-  .bl-tim-khoi .bl-tim__ket { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; margin: 0.5rem 0 0; color: #d4d6ec; font-size: 0.95rem; line-height: 1.5; }
-  .bl-tim-khoi .bl-tim__ket[hidden] { display: none; }
-  .bl-tim__ket > span { font-size: inherit; line-height: inherit; }
-  .bl-tim-khoi .bl-tim__xem { display: inline-flex; align-items: center; min-height: 44px; color: #ffffff; font-size: 0.95rem; font-weight: 600; text-decoration: underline; text-decoration-color: #f9dd0e; text-underline-offset: 4px; }
-  .bl-tim-khoi .bl-tim__xem[hidden] { display: none; }
-
-  /* ---------- Màn đầu: bài mới nhất (điện thoại: một hàng gọn dưới ô tìm) ---------- */
-  .bl-dau-moi {
-    display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0.95rem; align-items: center;
-    margin-top: 1.6rem; padding-top: 1.35rem; border-top: 1px solid rgba(255, 255, 255, 0.16);
-    color: #ffffff; text-decoration: none;
+  .bl-tim input::placeholder { color: var(--tm-nhat); }
+  .bl-tim input:focus { border-color: var(--tm-xanh); box-shadow: 0 0 0 3px rgba(37, 87, 214, 0.22); }
+  .bl-tim input::-webkit-search-cancel-button { cursor: pointer; }
+  .bl-tim__nut {
+    position: absolute; right: 4px; top: 4px; bottom: 4px; padding: 0 1rem; border: 0; border-radius: 999px;
+    background: var(--tm-navy); color: #ffffff; font: inherit; font-size: 0.875rem; cursor: pointer; transition: background-color 0.2s ease;
   }
-  .bl-dau-moi__anh { display: block; overflow: hidden; border-radius: 10px; aspect-ratio: 4 / 3; background: #34356f; }
-  .bl-dau-moi__anh img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
-  .bl-dau-moi--rieng .bl-dau-moi__anh img { object-position: left center; }
-  .bl-dau-moi__chu { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
-  .bl-dau-moi .bl-dau-moi__tren { font-size: 0.85rem; line-height: 1.4; color: #d4d6ec; }
-  .bl-dau-moi .bl-dau-moi__ten {
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-    font-size: 1.02rem; line-height: 1.4; font-weight: 600; color: #ffffff;
-  }
-  .bl-dau-moi:hover .bl-dau-moi__ten { text-decoration: underline; text-decoration-color: #f9dd0e; text-underline-offset: 5px; }
-  .bl-dau-moi:hover .bl-dau-moi__anh img { transform: scale(1.04); }
-  .bl-dau-moi:focus-visible { outline: 3px solid #f9dd0e; outline-offset: 5px; border-radius: 12px; }
+  .bl-tim__nut:hover { background: var(--tm-navy-dam); }
+  .bl-tim__nut:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
 
-  /* ---------- Blog phụ huynh ---------- */
-  .bl-ph__luoi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.5rem); }
-  .bl-ph__the { display: flex; flex-direction: column; background: #ffffff; border-radius: 14px; overflow: hidden; }
-  .bl-ph__anh { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
-  .bl-ph__chu { display: flex; flex-direction: column; flex: 1; padding: 1.25rem 1.4rem 1.4rem; }
-  .bl-ph__the .bl-ph__ten { font-size: 1.25rem; line-height: 1.3; font-weight: 600; }
-  .bl-ph__ds { list-style: none; margin: 0.6rem 0 0; padding: 0; }
-  .bl-ph__ds li { border-top: 1px solid #e6e8f2; }
-  .bl-ph__ds li:first-child { border-top: 0; }
-  .bl-ph__bai { display: block; padding: 0.7rem 0; color: #26275d; font-size: 1rem; line-height: 1.45; font-weight: 500; text-decoration: none; }
-  .bl-ph__bai:hover { color: #2557d6; text-decoration: underline; text-underline-offset: 3px; }
-  .bl-ph__chu .bl-ph__het { min-height: 44px; padding-top: 0.3rem; text-decoration: none; }
-  .bl-ph__het:hover { color: #2557d6; }
-  .bl-ph .bl-ph__tat { display: inline-flex; align-items: flex-end; min-height: 44px; box-sizing: border-box; }
 
-  /* Nhãn "cấp học · chủ đề" */
-  .bl-nhan { display: inline-flex; flex-wrap: wrap; align-items: baseline; font-size: 0.85rem; font-weight: 600; line-height: 1.4; color: #26275d; }
-  .bl-nhan > span { font-size: inherit; line-height: inherit; }
-  .bl-nhan > span + span::before { content: '·'; margin: 0 0.45em; color: #9aa0bd; }
-  .bl-nhan .bl-nhan__cd { color: #2557d6; }
+  /* ════════ Bài mới nhất: thẻ lớn ~58% + 4 dòng gọn ════════ */
+  .bl-moi__luoi { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 1rem 1.5rem; }
+  /* Bài mới nhất là khối vàng của màn đầu: ảnh trên, tên bài to trên nền vàng */
+  .bl-moi__lon.tm-the-trang { position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+  .bl-moi__khung { position: relative; flex: 1; min-height: 250px; overflow: hidden; }
+  .bl-moi__khung picture { display: contents; }
+  .bl-moi__anh { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; transition: transform 0.9s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .bl-moi__chu { padding: 0.85rem 1.15rem 0.95rem; }
+  .bl-moi .bl-moi__ten { font-size: clamp(1.2rem, 0.9rem + 0.95vw, 1.625rem); line-height: 1.25; color: var(--tm-navy); }
+  .bl-moi .bl-moi__tom { margin: 0.25rem 0 0; font-size: 0.9375rem; line-height: 1.45; color: #2f3160; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bl-moi .bl-moi__meta { margin: 0.3rem 0 0; font-size: 0.8125rem; line-height: 1.45; color: #2f3160; }
+  .bl-moi__lon:hover .bl-moi__anh, .bl-moi__lon:focus-within .bl-moi__anh { transform: scale(1.04); }
+  .bl-moi__lon:hover .bl-moi__ten { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+  .bl-moi__ten a:focus-visible::after { outline: 3px solid var(--tm-xanh); outline-offset: -3px; border-radius: 12px; }
 
-  /* ---------- Tất cả bài viết ---------- */
-  .bl-tat__dau { margin-bottom: 1.5rem; }
-  .bl-tat__tt { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
-  .bl-tat__dau .bl-tat__so { margin: 0; color: #5b6084; font-size: 0.95rem; }
-  .bl-tat__bo {
-    min-height: 44px; padding: 0 0.25rem; border: 0; background: none; cursor: pointer;
-    font: inherit; font-size: 0.95rem; font-weight: 600; color: #2557d6; text-decoration: underline; text-underline-offset: 3px;
-  }
-  .bl-tat__bo[hidden] { display: none; }
+  .bl-moi__ds { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 0.75rem; }
+  .bl-dong { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 0.85rem; align-items: center; }
+  .bl-dong__anh { overflow: hidden; border-radius: 8px; aspect-ratio: 3 / 2; background: #e9ebf4; }
+  .bl-dong__anh img, .bl-the__anh img, .bl-muc__anh img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .bl-dong:hover .bl-dong__anh img, .bl-the:hover .bl-the__anh img, .bl-muc:hover .bl-muc__anh img { transform: scale(1.04); }
 
-  .bl-loc { display: grid; gap: 0.75rem; padding-bottom: 1.5rem; border-bottom: 1px solid #dfe2ee; }
-  .bl-loc__hang { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: start; gap: 0.75rem; }
-  .bl-loc__ten { padding-top: 0.6rem; font-size: 0.9rem; font-weight: 600; color: #5b6084; }
-  .bl-loc__nut { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-  .bl-loc__nut button {
-    min-height: 42px; padding: 0.4rem 0.85rem; border: 1px solid #d5d8e8; border-radius: 8px;
-    background: #ffffff; color: #26275d; font: inherit; font-size: 0.9rem; font-weight: 500; line-height: 1.2;
-    white-space: nowrap; cursor: pointer; transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
-  }
-  .bl-loc__nut button:hover { border-color: #26275d; }
-  .bl-loc__nut button[aria-pressed='true'] { background: #26275d; border-color: #26275d; color: #ffffff; }
-  .bl-loc__nut button[aria-disabled='true'] { opacity: 0.38; cursor: default; }
-  .bl-loc__nut button[aria-disabled='true']:hover { border-color: #d5d8e8; }
-  .bl-loc__nut button:focus-visible, .bl-tat__bo:focus-visible { outline: 3px solid #2557d6; outline-offset: 2px; }
+  /* ════════ Chủ đề: ô ảnh vuông nhỏ có tên + số bài ════════ */
+  .bl-cd :global(.ray) { --ray-the: 148px; --ray-the-dt: 28vw; --ray-gap: 14px; --ray-gap-dt: 8px; --ray-nut-top: 56px; }
+  .bl-o__lk { display: flex; flex-direction: column; gap: 0.1rem; color: var(--tm-navy); text-decoration: none; border-radius: 12px; }
+  .bl-o__anh { display: block; overflow: hidden; aspect-ratio: 4 / 3; margin-bottom: 0.4rem; border-radius: 12px; background: #e3e6f0; }
+  .bl-o__anh img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .bl-o__ten { font-size: 0.875rem; line-height: 1.3; transition: color 0.2s ease; }
+  .bl-o__lk:hover .bl-o__anh img, .bl-o__lk:focus-visible .bl-o__anh img { transform: scale(1.06); }
+  .bl-o__lk:hover .bl-o__ten { color: var(--tm-xanh); }
+  .bl-o__lk:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 3px; }
 
-  .bl-luoi { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.75rem 1.5rem; }
+  /* ════════ Theo cấp học: tab + hàng thẻ ════════ */
+  .bl-tab { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .bl-tab button { height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #f1f5f9; color: var(--tm-navy); font: inherit; font-size: 0.875rem; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+  .bl-tab button:hover { background: #e2e8f0; }
+  .bl-tab button[aria-selected='true'] { background: var(--tm-navy); color: #ffffff; }
+  .bl-tab button:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  .bl-cap__o[hidden] { display: none; }
+  .bl-cap :global(.ray) { --ray-the: 236px; --ray-nut-top: 76px; }
+  .bl-the { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+  .bl-the:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08); }
+  .bl-the__anh { overflow: hidden; aspect-ratio: 16 / 10; background: #e9ebf4; }
+  .bl-the .bl-the__ten { margin: 0.6rem 0.75rem 0.7rem; }
+  .bl-cap .bl-tab { margin-right: auto; }
+  .bl-cap .bl-cap__di { margin: 0.35rem 0 0; }
+
+  /* ════════ Ba chủ đề: laptop 3 cột; điện thoại 3 tab đổi danh sách tại chỗ ════════ */
+  .bl-cot__tab { display: none; }
+  .bl-cot__luoi { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .bl-cot__o { min-width: 0; }
+  .bl-cot__khoi { display: flex; flex-direction: column; height: 100%; padding: 0.9rem 1rem 0.5rem; border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff; scroll-margin-top: 90px; }
+  .bl-cot .bl-cot__khoi h2 { font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem); }
+  .bl-cot .bl-hang-dau { flex-wrap: nowrap; gap: 0.75rem; margin-bottom: 0.6rem; }
+  .bl-cot .bl-hang-dau h2 { min-width: 0; }
+  .bl-cot__ds { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+  .bl-cot .bl-dong { grid-template-columns: 96px minmax(0, 1fr); gap: 0.75rem; }
+  .bl-cot .bl-dong__anh { aspect-ratio: 4 / 3; }
+  .bl-cot__them { align-self: flex-start; margin-top: auto; padding-top: 0.35rem; }
+
+  /* ════════ Tất cả bài viết: lưới 4 cột gọn ════════ */
+  /* Số bài và "Bỏ lọc" đứng ngay cạnh tên danh sách, không dạt sang mép phải */
+  .bl-tat .bl-hang-dau { justify-content: flex-start; }
+  .bl-tat .bl-tat__tt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.85rem; margin: 0; font-size: 0.875rem; color: var(--tm-phu); }
+  .bl-tat .bl-tat__tt[data-dang-loc] { font-size: 0.9375rem; color: var(--tm-navy); }
+  .bl-tat { scroll-margin-top: 80px; }
+  .bl-tat .bl-tat__tt:not([data-dang-loc]) [data-bl-tong] { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .bl-bo { min-height: 36px; padding: 0 0.25rem; border: 0; background: none; cursor: pointer; font: inherit; font-size: 0.875rem; color: var(--tm-xanh); text-decoration: underline; text-underline-offset: 3px; }
+  .bl-bo[hidden] { display: none; }
+  .bl-bo:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  .bl-luoi { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   .bl-luoi > li[hidden] { display: none; }
-  .bl-the { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
-  .bl-the__anh { display: block; overflow: hidden; border-radius: 12px; aspect-ratio: 16 / 9; background: #e9ebf4; }
-  .bl-the__anh img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
-  .bl-the:hover .bl-the__anh img { transform: scale(1.04); }
-  /* Ảnh riêng của bài thường là ảnh đồ hoạ, chữ bắt đầu từ mép trái: cắt bớt phía phải thay vì hai bên */
-  .bl-luoi > li[data-rieng] .bl-the__anh img { object-position: left center; }
-  .bl-the__chu { display: flex; flex-direction: column; align-items: flex-start; flex: 1; padding-top: 1rem; }
-  .bl-the .bl-the__ten { margin: 0.4rem 0 0; font-size: 1.125rem; line-height: 1.4; font-weight: 600; }
-  .bl-the:hover .bl-the__ten { color: #2557d6; }
-  .bl-the__ngay { margin-top: 0.45rem; font-size: 0.875rem; color: #5b6084; }
-  .bl-the__chu .bl-the__di { padding-top: 0.75rem; font-size: 0.95rem; }
-  .bl-the:focus-visible { outline: 3px solid #2557d6; outline-offset: 4px; border-radius: 12px; }
-
-  .bl-rong { margin-top: 2rem; padding: 2.5rem 1.25rem; border-radius: 14px; background: #f2f3f9; text-align: center; }
+  .bl-muc { display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+  .bl-muc:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08); }
+  .bl-muc__anh { overflow: hidden; aspect-ratio: 16 / 10; background: #e9ebf4; }
+  .bl-luoi > li[data-rieng] .bl-muc__anh img { object-position: left center; }
+  .bl-muc__chu { display: flex; flex-direction: column; flex: 1; padding: 0.6rem 0.75rem 0.7rem; }
+  .bl-muc .bl-muc__meta { display: flex; min-width: 0; margin: auto 0 0; padding-top: 0.3rem; font-size: 0.8125rem; line-height: 1.45; color: var(--tm-nhat); }
+  .bl-nhan { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tm-navy); }
+  .bl-nhan > span + span::before { content: '·'; margin: 0 0.4em; color: #9aa0bd; }
+  .bl-nhan .bl-nhan__cd { color: var(--tm-xanh); }
+  .bl-rong { margin-top: 0.5rem; padding: 1.75rem 1rem; border-radius: 12px; background: var(--tm-xam); text-align: center; }
   .bl-rong[hidden] { display: none; }
-  .bl-rong p { margin: 0 0 1.1rem; color: #4a4f6b; }
-
-  .bl-them { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; margin-top: 3rem; }
+  .bl-rong p { margin: 0 0 0.85rem; color: var(--tm-phu); }
+  .bl-them { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem; margin-top: 1.25rem; }
   .bl-them[hidden] { display: none; }
-  .bl-them .bl-them__dem { margin: 0; font-size: 0.9rem; color: #5b6084; }
 
-  /* ---------- Đọc theo chủ đề (navy) ---------- */
-  .bl-dm__khung { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem clamp(2rem, 4vw, 3.5rem); max-width: 1120px; margin: 0 auto; }
-  .bl-dm .bl-dm__nhan { margin: 0 0 0.4rem; font-size: 0.95rem; font-weight: 600; color: #f9dd0e; }
-  .bl-dm__ds { list-style: none; margin: 0; padding: 0; display: grid; column-gap: clamp(2rem, 4vw, 3.5rem); }
-  .bl-dm__nhom--cd .bl-dm__ds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bl-dm__muc { padding: 0.6rem 0 1.1rem; border-top: 1px solid rgba(255, 255, 255, 0.18); }
-  .bl-dm__muc .bl-dm__ten { display: flex; align-items: center; min-height: 44px; color: #ffffff; font-size: 1.1rem; line-height: 1.35; font-weight: 600; text-decoration: none; }
-  .bl-dm__ten:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .bl-dm__muc p { margin: 0.1rem 0 0; font-size: 0.95rem; line-height: 1.55; color: #d4d6ec; }
-  .bl-dm__truong { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; color: #ffffff; font-size: 0.95rem; font-weight: 600; text-decoration: none; }
-  .bl-dm__truong::after { content: '→'; color: #f9dd0e; transition: transform 0.25s ease; }
-  .bl-dm__truong:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .bl-dm__truong:hover::after { transform: translateX(4px); }
-  .bl-dm a:focus-visible { outline: 3px solid #f9dd0e; outline-offset: 3px; }
+  /* ════════ Lời mời cuối trang: dải vàng, ảnh | lời mời | số điện thoại to + nút ════════ */
+  .bl-chot.tm-dai { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; gap: 1rem 2rem; align-items: center; }
+  .bl-chot__anh { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; }
+  .bl-chot h2 { color: var(--tm-navy); }
+  .bl-chot p { margin: 0.35rem 0 0; }
+  .bl-chot__nut { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+  .bl-chot__so { font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); font-weight: 700; line-height: 1.1; color: var(--tm-navy); text-decoration: none; white-space: nowrap; }
+  .bl-chot__so:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .bl-chot__nut .tm-nut { align-self: stretch; }
+  .bl-chot__zalo { display: inline-flex; align-items: center; min-height: 28px; font-size: 0.875rem; color: var(--tm-navy); text-decoration: underline; text-underline-offset: 3px; }
+  .bl-chot a:focus-visible { outline: 3px solid var(--tm-navy); outline-offset: 3px; }
+  .bl-tiep :global(.tm-tiep__chu > span) { display: none; }
 
-  /* ---------- Máy tính bảng ---------- */
-  @media (min-width: 640px) and (max-width: 1023px) {
-    .bl-dau-moi { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: 1.5rem; max-width: 760px; }
-    .bl-dau-moi__anh { aspect-ratio: 3 / 2; border-radius: 12px; }
-    .bl-dau-moi .bl-dau-moi__ten { font-size: 1.25rem; -webkit-line-clamp: 4; }
+  /* ════════ Máy tính bảng ════════ */
+  @media (max-width: 1100px) {
+    .bl-chot.tm-dai { grid-template-columns: minmax(0, 1fr) auto; }
+    .bl-chot__anh { display: none; }
   }
-  @media (max-width: 1023px) {
-    .bl-luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .bl-ph__luoi { grid-template-columns: 1fr; }
-    .bl-ph__the { flex-direction: row; }
-    .bl-ph__anh { width: 38%; aspect-ratio: auto; min-height: 100%; flex: none; }
-    .bl-dm__khung { grid-template-columns: 1fr; }
+  @media (max-width: 960px) {
+    .bl-luoi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .bl-moi__luoi { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
   }
 
-  /* ---------- Máy tính: bài mới nhất sang nửa phải màn đầu ----------
-     Bộ khung đặt mọi thứ của màn đầu trong một cột chữ (.tm-dau__chu). Ở đây cột chữ nhường chỗ (display: contents)
-     để lưới của màn đầu xếp chữ + ô tìm bên trái, thẻ bài mới nhất bên phải; hai hàng 1fr trên dưới giữ khối chữ ở giữa. */
-  @media (min-width: 1024px) {
-    :global(.tm .tm-dau:has(.bl-dau-moi) .tm-dau__trong) {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
-      grid-template-rows: 1fr auto auto auto auto 1fr;
-      column-gap: clamp(2.5rem, 4.5vw, 4.5rem);
-      row-gap: 0;
-      align-items: start;
-    }
-    :global(.tm .tm-dau:has(.bl-dau-moi) .tm-dau__chu) { display: contents; }
-    :global(.tm .tm-dau:has(.bl-dau-moi) .tm-dau__nhan) { grid-column: 1; grid-row: 2; }
-    :global(.tm .tm-dau:has(.bl-dau-moi) h1) { grid-column: 1; grid-row: 3; }
-    :global(.tm .tm-dau:has(.bl-dau-moi) .tm-dau__mo) { grid-column: 1; grid-row: 4; }
-    .bl-tim-khoi { grid-column: 1; grid-row: 5; }
-    .bl-dau-moi { grid-column: 2; grid-row: 1 / 7; align-self: center; display: block; margin: 0; padding: 0; border: 0; }
-    .bl-dau-moi__anh { aspect-ratio: 3 / 2; border-radius: 16px; }
-    .bl-dau-moi--rieng .bl-dau-moi__anh { aspect-ratio: auto; background: none; }
-    .bl-dau-moi--rieng .bl-dau-moi__anh img { height: auto; object-fit: contain; }
-    .bl-dau-moi__chu { margin-top: 1.1rem; gap: 0.45rem; }
-    .bl-dau-moi .bl-dau-moi__tren { font-size: 0.9rem; }
-    .bl-dau-moi .bl-dau-moi__ten { font-size: clamp(1.3rem, 1.7vw, 1.6rem); line-height: 1.3; }
-  }
+  /* ════════ Điện thoại ════════ */
+  @media (max-width: 860px) {
+    /* Nút "Tìm" cao 44px */
+    .bl-tim input { height: 52px; padding-right: 5rem; }
+    .bl-tim__nut { top: 4px; right: 4px; bottom: 4px; padding: 0 1.15rem; font-size: 0.9375rem; }
 
-  /* ---------- Điện thoại ---------- */
+    .bl-moi__luoi { grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
+    .bl-moi__khung { flex: none; min-height: 0; aspect-ratio: 16 / 9; max-height: 220px; }
+    .bl-moi__anh { object-position: 50% 50%; }
+    .bl-moi__chu { padding: 0.7rem 0.9rem 0.75rem; }
+    .bl-moi .bl-moi__ten { font-size: 1.1875rem; }
+    .bl-dong { grid-template-columns: 96px minmax(0, 1fr); gap: 0.75rem; }
+    .bl-dong__anh { aspect-ratio: 4 / 3; }
+
+    /* Tab: chia đều bề ngang, không cuộn */
+    .bl-tab { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+    .bl-tab button { min-width: 0; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bl-cap .bl-hang-dau { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
+    .bl-cap .bl-hang-dau h2 { grid-column: 1; grid-row: 1; }
+    .bl-cap .bl-cap__tat { grid-column: 2; grid-row: 1; }
+    .bl-cap .bl-tab { grid-column: 1 / -1; grid-row: 2; margin: 0.25rem 0 0; }
+
+    /* Ba chủ đề: 3 tab, một danh sách */
+    .bl-cot__tab { display: grid; margin-bottom: 0.75rem; }
+    .bl-cot__luoi { grid-template-columns: minmax(0, 1fr); }
+    .bl-cot__khoi[data-an] { display: none; }
+    .bl-cot__o:has(> .bl-cot__khoi[data-an]) { display: none; }
+    .bl-cot__khoi { flex-flow: row wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; padding: 0.85rem 0.9rem 0.45rem; }
+    .bl-cot__ds { flex: 1 0 100%; }
+    .bl-cot .bl-hang-dau { order: 2; margin: 0.35rem 0 0; }
+    .bl-cot .bl-hang-dau h2 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .bl-cot__them { order: 1; margin-top: 0.35rem; padding-top: 0; }
+
+    .bl-chot.tm-dai { grid-template-columns: minmax(0, 1fr); gap: 0.85rem; text-align: center; }
+    .bl-chot__nut { align-items: center; }
+  }
+  @media (max-width: 760px) {
+    .bl-luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  }
   @media (max-width: 640px) {
-    .bl-tim-khoi { margin-top: 1.5rem; }
-
-    .bl-ph__the { flex-direction: column; }
-    .bl-ph__chu { padding: 0 1.15rem 1.1rem; }
-    .bl-ph__anh { display: none; }
-    .bl-ph__the .bl-ph__ten { padding: 1rem 0 0.25rem; font-size: 1.15rem; }
-
-    .bl-loc { gap: 0.9rem; padding-bottom: 1.25rem; }
-    .bl-loc__hang { grid-template-columns: minmax(0, 1fr); gap: 0.45rem; }
-    .bl-loc__ten { padding-top: 0; }
-    .bl-loc__nut {
-      flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--tm-le)); padding: 0 var(--tm-le) 2px;
-      scroll-snap-type: x proximity; scroll-padding-inline: var(--tm-le); scrollbar-width: none; overscroll-behavior-x: contain;
-    }
-    .bl-loc__nut[data-con] {
-      -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent);
-      mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent);
-    }
-    .bl-loc__nut::-webkit-scrollbar { display: none; }
-    .bl-loc__nut button { flex: none; min-height: 44px; padding: 0.4rem 0.7rem; font-size: 0.95rem; scroll-snap-align: start; }
-    .bl-loc__nut button:last-child { margin-right: var(--tm-le); }
-
-    .bl-luoi { grid-template-columns: 1fr; gap: 0; margin-top: 0.5rem; }
-    .bl-the { flex-direction: row; align-items: flex-start; gap: 0.95rem; padding: 1.1rem 0; border-bottom: 1px solid #e6e8f2; }
-    .bl-the__anh { flex: none; width: 112px; aspect-ratio: 4 / 3; border-radius: 10px; }
-    .bl-the__chu { padding-top: 0; }
-    .bl-the .bl-the__ten { margin-top: 0.3rem; font-size: 1rem; line-height: 1.42; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .bl-the__ngay { margin-top: 0.35rem; font-size: 0.85rem; }
-    .bl-the__chu .bl-the__di { display: none; }
-    .bl-them { margin-top: 2rem; }
-    .bl-them .tm-nut { width: 100%; }
-
-    .bl-dm__nhom--cd .bl-dm__ds { grid-template-columns: 1fr; }
-    .bl-dm__muc p { display: none; }
-    .bl-dm__muc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 1rem; padding: 0.35rem 0; }
-    .bl-dm__muc .bl-dm__ten { flex: 1 1 100%; }
-    .bl-dm__truong { margin-top: -0.35rem; font-size: 0.9rem; font-weight: 500; color: #d4d6ec; }
+    /* Danh sách: dòng gọn, ảnh vuông nhỏ bên trái */
+    .bl-luoi { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .bl-muc { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0.75rem; align-items: start; height: auto; overflow: visible; border: 0; border-radius: 0; background: none; }
+    .bl-muc:hover { transform: none; box-shadow: none; }
+    .bl-muc__anh { aspect-ratio: 4 / 3; border-radius: 8px; }
+    .bl-muc__chu { padding: 0; }
   }
-
-  /* blog-rebrand.css vẫn được import (trang danh mục và aeo-the-shell còn dùng tệp này) nhưng nó ép nút và
-     biểu tượng chân trang thành khối navy đặc. Trả chân trang của trang này về như các trang menu khác. */
-  :global(.tm-trang .site-footer svg[fill='none']) { fill: none !important; }
-  :global(.tm-trang .site-footer svg:not([stroke])) { stroke: none !important; }
-  :global(.tm-trang .site-footer svg:not([fill])) { fill: initial !important; }
-  :global(.tm-trang .footer-trust-strip) { border-color: currentColor !important; }
-  :global(.tm-trang .footer-cta-btn--zalo), :global(.tm-trang .footer-cta-btn--fb) { background-color: #ffffff !important; }
-  :global(.tm-trang .footer-cta-btn--zalo), :global(.tm-trang .footer-cta-btn--zalo *),
-  :global(.tm-trang .footer-cta-btn--fb), :global(.tm-trang .footer-cta-btn--fb *) { color: #26275d !important; }
 
   @media (prefers-reduced-motion: reduce) {
-    .bl-dau-moi__anh img, .bl-the__anh img, .bl-loc__nut button, .bl-dm__truong::after { transition: none; }
-    .bl-dau-moi:hover .bl-dau-moi__anh img, .bl-the:hover .bl-the__anh img { transform: none; }
+    .bl-moi__anh, .bl-dong__anh img, .bl-the__anh img, .bl-muc__anh img, .bl-o__anh img, .bl-the, .bl-muc, .bl-xem :global(svg) { transition: none; }
+    .bl-moi__lon:hover .bl-moi__anh, .bl-moi__lon:focus-within .bl-moi__anh, .bl-dong:hover .bl-dong__anh img, .bl-the:hover .bl-the__anh img,
+    .bl-muc:hover .bl-muc__anh img, .bl-o__lk:hover .bl-o__anh img, .bl-o__lk:focus-visible .bl-o__anh img, .bl-the:hover, .bl-muc:hover { transform: none; }
   }
 </style>

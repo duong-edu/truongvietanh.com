@@ -1,5 +1,7 @@
 ---
 import { vaUtmFallbackJs } from '../lib/gtm-loader';
+import { NHAN_FORM, NHAN_POPUP } from '../lib/nhan-form.js';
+import OSoDienThoai from './OSoDienThoai.astro';
 
 type Props = {
   formId?: string;
@@ -25,6 +27,8 @@ type Props = {
   // Bật cờ này để bước 2 hỏi khối lớp thay vì gửi cứng schoolLevel (gắn sai nhãn cho
   // nửa số lead). Chỉ dùng cùng phoneFirst; bước 1 vẫn chỉ có họ tên + SĐT.
   levelChoice?: boolean;
+  // Bật ở các trang đã làm lại (8 trang menu): lead gửi kèm dấu NHAN_FORM để đếm riêng. Mặc định tắt.
+  nhanForm?: boolean;
 };
 
 const {
@@ -44,7 +48,9 @@ const {
   mode = 'email',
   phoneFirst: phoneFirstProp,
   levelChoice = false,
+  nhanForm = false,
 } = Astro.props;
+const nhan = funnelCode === NHAN_POPUP ? NHAN_POPUP : nhanForm ? NHAN_FORM : '';
 const isTuoi = mode === 'tuoi';
 const phoneFirst = phoneFirstProp ?? !isTuoi;
 const tuoiOptions = ['12 – 23 tháng', '2 tuổi', '3 tuổi', '4 tuổi', '5 tuổi'];
@@ -67,8 +73,10 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
 
 <form
   id={formIdWithFunnel}
-  class="lead-form"
+  class="lead-form lf"
   data-funnel-code={funnelCode}
+  data-nhan={nhan || undefined}
+  data-o-lai={funnelCode === NHAN_POPUP ? '1' : undefined}
   data-tuoi={isTuoi ? '1' : undefined}
   data-phone-first={phoneFirst ? '1' : undefined}
   novalidate
@@ -106,57 +114,42 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
       ) : phoneFirst ? (
         <>
           <div class="form-group">
+            <label class="form-label" for={`parent-name-${formIdWithFunnel}`}>Họ và tên phụ huynh</label>
             <input
               type="text"
               id={`parent-name-${formIdWithFunnel}`}
               name="parent_name"
               class="form-input form-input--large"
-              placeholder="Họ và tên phụ huynh"
               autocomplete="name"
               required
-              aria-label="Họ và tên phụ huynh"
             />
             <span class="form-error" role="alert"></span>
           </div>
-          <div class="form-group">
-            <input
-              type="tel"
-              id={`phone-${formIdWithFunnel}`}
-              name="phone"
-              class="form-input form-input--large"
-              placeholder="Số điện thoại"
-              inputmode="tel"
-              autocomplete="tel"
-              pattern="[0-9\+\-\s\(\)]+"
-              required
-              aria-label="Số điện thoại"
-            />
-            <span class="form-error" role="alert"></span>
-          </div>
+          <OSoDienThoai id={`phone-${formIdWithFunnel}`} />
 
           <button type="button" class="form-btn form-btn--next" data-action="next-step">
             {nextText}
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
           </button>
         </>
       ) : (
         <>
       <div class="form-group">
+        <label class="form-label" for={`email-${formIdWithFunnel}`}>Email của bạn</label>
         <input
           type="email"
           id={`email-${formIdWithFunnel}`}
           name="email"
           class="form-input form-input--large"
-          placeholder="Nhập email của bạn"
+          autocomplete="email"
           required
-          aria-label="Email của bạn"
         />
         <span class="form-error" role="alert"></span>
       </div>
 
       <button type="button" class="form-btn form-btn--next" data-action="next-step">
         {nextText}
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       </button>
 
         </>
@@ -192,11 +185,11 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
           </p>
           {levelChoice && (
             <div class="form-group">
+              <label class="form-label" for={`school-level-${formIdWithFunnel}`}>Khối lớp con đăng ký</label>
               <select
                 id={`school-level-${formIdWithFunnel}`}
                 name="school_level"
                 class="form-input form-input--large form-select"
-                aria-label="Khối lớp con đăng ký"
               >
                 <option value="">Chọn khối lớp</option>
                 {LEVEL_OPTIONS.map(o => <option value={o.value}>{o.label}</option>)}
@@ -205,14 +198,13 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
             </div>
           )}
           <div class="form-group">
+            <label class="form-label" for={`email-${formIdWithFunnel}`}>Email (không bắt buộc)</label>
             <input
               type="email"
               id={`email-${formIdWithFunnel}`}
               name="email"
               class="form-input form-input--large"
-              placeholder="Email (không bắt buộc)"
               autocomplete="email"
-              aria-label="Email (không bắt buộc)"
             />
             <span class="form-error" role="alert"></span>
           </div>
@@ -225,45 +217,32 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
         : <p class="form-step-description">Giúp chúng tôi hỗ trợ tốt hơn</p>}
 
       <div class="form-group">
+        <label class="form-label" for={`parent-name-${formIdWithFunnel}`}>Họ và tên phụ huynh</label>
         <input
           type="text"
           id={`parent-name-${formIdWithFunnel}`}
           name="parent_name"
           class="form-input"
-          placeholder="Họ và tên phụ huynh"
+          autocomplete="name"
           required
-          aria-label="Tên phụ huynh"
         />
         <span class="form-error" role="alert"></span>
       </div>
 
-      <div class="form-group">
-        <input
-          type="tel"
-          id={`phone-${formIdWithFunnel}`}
-          name="phone"
-          class="form-input"
-          placeholder="Số điện thoại"
-          pattern="[0-9\+\-\s\(\)]+"
-          required
-          aria-label="Số điện thoại"
-        />
-        <span class="form-error" role="alert"></span>
-      </div>
+      <OSoDienThoai id={`phone-${formIdWithFunnel}`} />
         </>
       )}
 
       {isTuoi && (
         <div class="form-group">
+          <label class="form-label" for={`email-${formIdWithFunnel}`}>Email</label>
           <input
             type="email"
             id={`email-${formIdWithFunnel}`}
             name="email"
             class="form-input"
-            placeholder="Email"
             autocomplete="email"
             required
-            aria-label="Email"
           />
           <span class="form-error" role="alert"></span>
         </div>
@@ -271,20 +250,20 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
 
       {askProvince && (
         <div class="form-group">
+          <label class="form-label" for={`province-${formIdWithFunnel}`}>{provinceLabel}</label>
           <input
             type="text"
             id={`province-${formIdWithFunnel}`}
             name="province"
             class="form-input"
             placeholder={provincePlaceholder}
-            aria-label={provinceLabel}
           />
           <span class="form-error" role="alert"></span>
         </div>
       )}
 
       <div class="form-actions">
-        <button type="button" class="form-btn form-btn--back" data-action="prev-step">← Quay lại</button>
+        <button type="button" class="form-btn form-btn--back" data-action="prev-step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Quay lại</button>
         <button type="submit" class="form-btn form-btn--submit">{submitText}</button>
       </div>
 
@@ -301,7 +280,7 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
     <div class="form-step-content">
       <div class="success-icon-wrapper">
         <div class="success-icon">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
         </div>
         <div class="success-ring"></div>
       </div>
@@ -324,394 +303,216 @@ const formIdWithFunnel = `${formId}-${funnelCode}`;
   <input type="hidden" name="source" value="squeeze-landing" />
 </form>
 
-<style is:global>.form-tuoi-q{margin:0;font-weight:600;font-size:1rem;color:#fff}
-  [data-form-bg="light"] .form-tuoi-q,.gi-form-card .form-tuoi-q,.sp-form-block .form-tuoi-q,.F .form-tuoi-q,.lead-form-card--light .form-tuoi-q{color:#26275D}
-  .form-tuoi{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
-  .form-tuoi-btn{padding:.9rem .6rem;border:2px solid #cbd5e1;border-radius:10px;background:#fff;color:#26275D;font:inherit;font-weight:700;font-size:1rem;cursor:pointer;transition:border-color .15s,background .15s}
-  .form-tuoi-btn:hover,.form-tuoi-btn:focus-visible{border-color:#26275D;background:#fffbe0;outline:none}
-  .form-tuoi-btn:last-child:nth-child(odd){grid-column:1/-1}
-  .lead-form{
-    width: 100%;
-    max-width: 400px;
-    margin: 0 auto;
-    overflow: hidden;
-    box-sizing: border-box;
-  }.form-step{
-    transition: opacity 0.3s ease, visibility 0.3s ease;
-    opacity: 1;
-    visibility: visible;
-  }.form-step[hidden]{
-    display: none;
-    opacity: 0;
-    visibility: hidden;
-  }.form-step-content{
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-  }/* ===== PROGRESS INDICATOR ===== */
-  .form-progress{
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0;
-    margin-bottom: .5rem;
-  }.form-progress__step{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: .35rem;
-  }.form-progress__dot{
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    font-size: 1rem;
-    font-weight: 700;
-    font-family: "Montserrat", sans-serif;
-    background: #e8e8e8;
-    color: #999;
-    transition: all .3s ease;
-  }.form-progress__step--active .form-progress__dot{
-    background: #26275D;
-    color: #fff;
-    box-shadow: 0 2px 8px rgba(38,39,93,.3);
-  }.form-progress__step--done .form-progress__dot{
-    background: #27ae60;
-    color: #fff;
-    font-size: 1rem;
-  }.form-progress__label{
-    font-size: 1rem;
-    font-weight: 600;
-    color: rgba(255,255,255,0.7);
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    /* nhãn 3 chữ hay xuống dòng thành "NHẬN THÔNG" / "TIN" — balance chia đều 2 dòng */
-    text-wrap: balance;
-  }.form-progress__step--active .form-progress__label,
-  .form-progress__step--done .form-progress__label{
-    color: #fff;
-  }.form-progress__line{
-    width: 60px;
-    height: 3px;
-    background: #e8e8e8;
-    border-radius: 2px;
-    margin: 0 1rem;
-    margin-bottom: 1.2rem;
-    transition: background .3s ease;
-  }.form-progress__line--active{
-    background: linear-gradient(90deg, #27ae60, #26275D);
-  }/* ===== FORM TITLES ===== */
-  .form-step-title{
-    font-family: "Montserrat", sans-serif;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #ffffff;
-    margin: 0;
-  }.form-step-description{
-    font-size: 1rem;
-    color: rgba(255, 255, 255, 0.7);
-    margin: 0;
-  }/* Auto-contrast: khi form nằm trong card nền trắng → text dark navy */
-  .gi-form-card .form-step-title,
-  .sp-form-block .form-step-title,
-  .F .form-step-title,
-  .lead-form-card--light .form-step-title,
-  [data-form-bg="light"] .form-step-title{
-    color: #26275D;
-  }.gi-form-card .form-step-description,
-  .sp-form-block .form-step-description,
-  .F .form-step-description,
-  .lead-form-card--light .form-step-description,
-  [data-form-bg="light"] .form-step-description{
-    color: #475569;
-  }/* Social proof trên card trắng */
-  .gi-form-card .form-social-proof,
-  .sp-form-block .form-social-proof,
-  .lead-form-card--light .form-social-proof,
-  [data-form-bg="light"] .form-social-proof{
-    color: #26275D;
-  }/* Progress label trên card trắng */
-  .gi-form-card .form-progress__label,
-  .sp-form-block .form-progress__label,
-  .lead-form-card--light .form-progress__label,
-  [data-form-bg="light"] .form-progress__label{
-    color: rgba(38,39,93,.78);
-  }.gi-form-card .form-progress__step--active .form-progress__label,
-  .gi-form-card .form-progress__step--done .form-progress__label,
-  .sp-form-block .form-progress__step--active .form-progress__label,
-  .sp-form-block .form-progress__step--done .form-progress__label,
-  .lead-form-card--light .form-progress__step--active .form-progress__label,
-  .lead-form-card--light .form-progress__step--done .form-progress__label,
-  [data-form-bg="light"] .form-progress__step--active .form-progress__label,
-  [data-form-bg="light"] .form-progress__step--done .form-progress__label{
-    color: #26275D;
-  }/* ===== SOCIAL PROOF ===== */
-  .form-social-proof{
-    font-size: 1rem;
-    color: rgba(255, 255, 255, 0.85);
-    font-weight: 500;
-    text-align: left;
-    margin: 0;
-    opacity: .85;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: .4rem;
-    white-space: normal;
-    word-wrap: break-word;
-    max-width: 100%;
-  }/* ===== FORM GROUPS ===== */
-  .form-group{
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-  }.form-row{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-  }.form-input,
-  .form-checkbox{
-    font-family: "Open Sans", sans-serif;
-    font-size: 1rem;
-    line-height: 1.5;
-  }.form-input{
-    padding: 0.85rem 1rem;
-    border: 1.5px solid #e0e0e0;
-    border-radius: 6px;
-    background-color: #fafbfc;
-    color: #1a1a1a;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
-  }.form-input--large{
-    padding: 1rem 1.15rem;
-    font-size: 1.05rem;
-  }.form-select{
-    appearance: none;
-    -webkit-appearance: none;
-    cursor: pointer;
-    /* Chữ dài phải cắt gọn, không chui xuống dưới mũi tên (đã thấy ở 375px). */
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-    padding-right: 2.75rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9' fill='none'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23555' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 1.1rem center;
-  }.form-skip{
-    display: block;
-    width: 100%;
-    margin-top: 0.85rem;
-    padding: 0.35rem;
-    border: 0;
-    background: none;
-    font-family: "Open Sans", sans-serif;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    color: #fff;
-    opacity: 0.75;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-  }.form-skip:hover,
-  .form-skip:focus-visible{
-    opacity: 1;
-  }/* Nút bỏ qua trên card TRẮNG (hero .gi-form-card là nền trắng) — để màu trắng
-      mặc định thì chữ biến mất hẳn. */
-  .gi-form-card .form-skip,
-  .sp-form-block .form-skip,
-  .F .form-skip,
-  .lead-form-card--light .form-skip,
-  [data-form-bg="light"] .form-skip{
-    color: #475569;
-  }.form-input:focus{
-    outline: none;
-    border-color: #f9dd0e;
-    box-shadow: 0 0 0 3px rgba(249, 221, 14, 0.15);
-    background-color: #fff;
-    transform: translateY(-1px);
-  }.form-input.error{
-    border-color: #e74c3c;
-    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
-    animation: inputShake 0.4s ease;
-  }
+<style is:global>
+/* ═══ Form thu lead: MỘT giao diện cho mọi trang (dựng lại 20/12/2026) ═══
+   Luật lặp .lf năm lần để thắng các bản căn chỉnh cũ của từng trang (chỉ dùng class);
+   popup và những chỗ cố ý gọn dùng #id hoặc !important nên vẫn thắng được.
+   Ba kiểu khung: thẻ riêng (mặc định) · nằm trong thẻ trắng có tiêu đề sẵn · nằm trong khối navy. */
+.lead-form{width:100%;max-width:440px;margin:0 auto;box-sizing:border-box;text-align:left}
 
-  @keyframes inputShake {0%, 100%{ transform: translateX(0); }20%{ transform: translateX(-4px); }40%{ transform: translateX(4px); }60%{ transform: translateX(-3px); }80%{ transform: translateX(2px); }
-  }.form-error{
-    font-size: 1rem;
-    color: #e74c3c;
-    min-height: 1.2em;
-    display: block;
-  }.form-checkbox{
-    width: 18px;
-    height: 18px;
-    cursor: pointer;
-    accent-color: #f9dd0e;
-  }.form-consent{
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    font-size: 1rem;
-    color: #666666;
-    margin: 0;
-  }.form-consent label{
-    cursor: pointer;
-    line-height: 1.4;
-  }/* ===== BUTTONS ===== */
-  .form-btn{
-    padding: 0.7rem 1.2rem;
-    border: none;
-    border-radius: 6px;
-    font-family: "Montserrat", sans-serif;
-    font-size: 1.15rem;
-    font-weight: 800;
-    cursor: pointer;
-    transition: background-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, color 0.25s ease, opacity 0.25s ease;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: .5rem;
-    text-align: center;
-    white-space: nowrap;
-  }.form-btn--next,
-  .form-btn--submit{
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    background: #f9dd0e;
-    color: #26275D;
-    box-shadow: 0 4px 15px rgba(249, 221, 14, 0.35);
-    white-space: normal;
-    word-wrap: break-word;
-  }.form-btn--next:hover,
-  .form-btn--submit:hover{
-    background: #fae34a;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(249, 221, 14, 0.45);
-  }.form-btn--next:active,
-  .form-btn--submit:active{
-    transform: translateY(0);
-    box-shadow: 0 2px 8px rgba(249, 221, 14, 0.3);
-  }.form-btn--loading{
-    pointer-events: none;
-    opacity: 0.8;
-  }.form-btn--loading::after{
-    content: '';
-    display: inline-block;
-    width: 16px; height: 16px;
-    border: 2px solid rgba(26,26,26,0.3);
-    border-top-color: #1a1a1a;
-    border-radius: 50%;
-    animation: btnSpin 0.6s linear infinite;
-    margin-left: 0.5rem;
-  }
-  @keyframes btnSpin {to{ transform: rotate(360deg); } }.form-btn--new{
-    width: 100%;
-    background: transparent;
-    color: #26275D;
-    border: 1.5px solid #26275D;
-  }.form-btn--new:hover{
-    background: #26275D;
-    color: #fff;
-  }.form-actions{
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 1rem;
-  }.form-btn--back{
-    background-color: #f0f0f0;
-    color: #1a1a1a;
-    white-space: nowrap;
-    font-size: 1.05rem;
-  }.form-btn--back:hover{
-    background-color: #e0e0e0;
-  }/* ===== SUCCESS STATE ===== */
-  .form-success{
-    text-align: center;
-  }.success-icon-wrapper{
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 90px;
-    height: 90px;
-    margin: 0 auto 1rem;
-  }.success-icon{
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #27ae60, #2ecc71);
-    color: white;
-    animation: successPop .5s cubic-bezier(.175,.885,.32,1.275);
-    z-index: 1;
-  }.success-ring{
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
-    border: 3px solid rgba(39,174,96,.3);
-    animation: ringExpand .8s ease-out;
-  }
+.lf.lf.lf.lf.lf{
+  --lf-p:clamp(16px,4.6vw,24px);
+  --lf-chu:#26275D;--lf-phu:#565b76;--lf-loi:#b42318;--lf-vach:#dfe2ee;--lf-vach-on:#26275D;
+  position:relative;box-sizing:border-box;padding:var(--lf-p);overflow:hidden;
+  background:#fff;color:var(--lf-chu);border:1px solid #d9dced;border-top:5px solid #26275D;border-radius:12px;
+  box-shadow:0 22px 44px -18px rgba(20,21,66,.42),0 4px 14px rgba(20,21,66,.10);
+  font-family:Inter,system-ui,sans-serif;text-align:left;
+}
+.form-step[hidden]{display:none}
+.form-success:focus{outline:none}
+.lf.lf.lf.lf.lf .form-step-content{display:flex;flex-direction:column;gap:.85rem}
 
-  @keyframes successPop {0%{ transform: scale(0); opacity: 0; }60%{ transform: scale(1.15); }100%{ transform: scale(1); opacity: 1; }
-  }
+/* Hai bước: hai vạch mảnh, chữ chỉ còn cho trình đọc màn hình */
+.lf.lf.lf.lf.lf .form-progress{display:flex;align-items:center;gap:6px;margin:0;padding:0}
+.lf.lf.lf.lf.lf .form-progress .form-progress__step{flex:1 1 0;display:block;height:4px;min-width:0;border-radius:2px;background:var(--lf-vach)}
+.lf.lf.lf.lf.lf .form-progress .form-progress__step--active,
+.lf.lf.lf.lf.lf .form-progress .form-progress__step--done{background:var(--lf-vach-on)}
+.lf.lf.lf.lf.lf .form-progress .form-progress__line{display:none}
+.lf.lf.lf.lf.lf .form-progress :is(.form-progress__dot,.form-progress__label){position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-  @keyframes ringExpand {0%{ transform: scale(.5); opacity: 0; }50%{ opacity: 1; }100%{ transform: scale(1); opacity: .5; }
-  }.form-success .form-step-title{
-    color: #27ae60;
-  }.success-next-steps{
-    background: #f0faf4;
-    border: 1px solid #d4edda;
-    border-radius: 8px;
-    padding: 1rem;
-  }.success-next-step{
-    font-size: 1rem;
-    color: #1a5e3a;
-    margin: 0;
-    font-weight: 500;
-  }
+/* Đầu thẻ: tiêu đề trên dải navy */
+.lf.lf.lf.lf.lf .form-step-title{
+  order:-1;margin:calc(-1 * var(--lf-p)) calc(-1 * var(--lf-p)) 0;padding:14px var(--lf-p) 18px;
+  background:#26275D;color:#fff;
+  font-family:Inter,system-ui,sans-serif;font-size:1.3rem;line-height:1.35;letter-spacing:-.01em;text-align:left;text-wrap:balance;
+}
+.lf.lf.lf.lf.lf .form-step-description{margin:0;color:var(--lf-phu);font-size:.95rem;line-height:1.5;text-align:left}
 
-  /* ===== RESPONSIVE ===== */
-  @media (max-width: 480px) {.form-row{
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }.form-actions{
-      grid-template-columns: 1fr 1fr;
-    }.form-step-title{
-      font-size: 1.5rem;
-    }.form-input{
-      padding: 0.85rem 0.9rem;
-      font-size: 16px; /* Prevents zoom on iOS */
-    }.form-input--large{
-      padding: 1rem;
-      font-size: 16px;
-    }.form-btn{
-      padding: 0.85rem 1rem;
-      font-size: 1rem;
-    }.form-progress__line{
-      width: 40px;
-      margin: 0 .65rem;
-    }
-  }
-/* ===== CHUẨN CHUNG (18/12/2026): thanh bước một dòng, nhãn chữ thường, không xuống dòng.
-     Đặt cuối và dùng .lead-form để thắng các bản ghi đè cũ ở từng trang. ===== */
-  .lead-form .form-progress{ display:flex; align-items:center; gap:10px; margin:0 0 .85rem; }
-  .lead-form .form-progress .form-progress__step{ flex-direction:row; align-items:center; gap:8px; flex:none; }
-  .lead-form .form-progress .form-progress__dot{ width:24px; height:24px; font:600 13px/1 Inter,system-ui,sans-serif; box-shadow:none; background:#eef1f5; color:#5b6478; }
-  .lead-form .form-progress .form-progress__step--active .form-progress__dot{ background:#26275D; color:#fff; }
-  .lead-form .form-progress .form-progress__step--done .form-progress__dot{ background:#16a34a; color:#fff; }
-  .lead-form .form-progress .form-progress__label{ font:500 13.5px/1.3 Inter,system-ui,sans-serif; text-transform:none; letter-spacing:0; white-space:nowrap; }
-  .lead-form .form-progress .form-progress__line{ flex:1 1 auto; width:auto; min-width:16px; max-width:64px; height:1px; margin:0; border-radius:0; background:#e2e8f0; }
-  .lead-form .form-progress .form-progress__line--active{ background:#26275D; }
-  .lead-form .form-step-title{ font-family:Inter,system-ui,sans-serif; font-size:1.25rem; line-height:1.35; font-weight:700; letter-spacing:-.01em; }
-  .lead-form .form-step-description{ font-size:15px; line-height:1.55; }
-  .lead-form .form-social-proof{ font-size:14px; }
+/* Ô nhập: nhãn trên, cao 52px */
+.lf.lf.lf.lf.lf .form-group{display:flex;flex-direction:column;gap:0;margin:0}
+.lf.lf.lf.lf.lf .form-label{display:block;margin:0 0 6px;padding:0;color:var(--lf-chu);font-family:Inter,system-ui,sans-serif;font-size:.95rem;font-weight:700;line-height:1.3;letter-spacing:0;text-transform:none;text-align:left}
+.lf.lf.lf.lf.lf .form-input{
+  width:100%;min-height:52px;box-sizing:border-box;margin:0;padding:.7rem .9rem;
+  background-color:#fff;color:#14163a;border:1.5px solid #aeb3cf;border-radius:8px;
+  font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.4;
+  transition:border-color .2s,box-shadow .2s;
+}
+.lf.lf.lf.lf.lf .form-input::placeholder{color:#7a7f9c;opacity:1}
+.lf.lf.lf.lf.lf .form-input:hover{border-color:#8a90b3}
+.lf.lf.lf.lf.lf .form-input:focus{outline:none;border-color:#26275D;box-shadow:0 0 0 3px rgba(38,39,93,.2)}
+.lf.lf.lf.lf.lf .form-input.error{border-color:#d92d20;box-shadow:0 0 0 3px rgba(217,45,32,.14);animation:inputShake .4s ease}
+.lf.lf.lf.lf.lf .form-select{
+  appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:2.75rem;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='m6 9 6 6 6-6' stroke='%23565b76' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 1.1rem center;
+}
+.lf.lf.lf.lf.lf .form-error{display:block;min-height:0;margin:0;color:var(--lf-loi);font-size:.875rem;line-height:1.4;text-align:left}
+.lf.lf.lf.lf.lf .form-error:not(:empty){margin-top:6px}
+.lf.lf.lf.lf.lf .form-error:not(:empty)::before{content:"";display:inline-block;width:15px;height:15px;margin:0 6px 0 0;vertical-align:-2px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 8v4.5M12 16h.01'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 8v4.5M12 16h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+@keyframes inputShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+
+/* Số điện thoại: nút "cờ +mã ▾" nằm trong ô, ô giữ nguyên kiểu của từng nơi đặt form */
+.lf.lf.lf.lf.lf .form-phone{position:relative;display:block}
+.lf.lf.lf.lf.lf .form-phone .form-input{padding-left:120px!important}
+.lf.lf.lf.lf.lf .form-cc{position:absolute;z-index:1;left:2px;top:2px;bottom:2px;width:106px;display:flex;align-items:center;gap:6px;box-sizing:border-box;min-height:0;margin:0;padding:0 8px 0 11px;background:transparent;color:#14163a;border:0;border-right:1px solid #d3d6e8;border-radius:6px 0 0 6px!important;box-shadow:none;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1;text-align:left;text-transform:none;letter-spacing:0;white-space:nowrap;cursor:pointer;transition:background-color .15s}
+.lf.lf.lf.lf.lf .form-cc:hover{background:#f4f5fa}
+.lf.lf.lf.lf.lf .form-cc:active{background:#e9ebf5}
+.lf.lf.lf.lf.lf .form-cc[aria-expanded="true"]{background:#eef0f8}
+.lf.lf.lf.lf.lf .form-cc:focus-visible{outline:2px solid #26275D;outline-offset:-2px}
+.lf.lf.lf.lf.lf .form-cc__ma{font-variant-numeric:tabular-nums}
+.lf.lf.lf.lf.lf .form-cc__mui{flex:none;margin-left:auto;color:#565b76;transition:transform .2s}
+.lf.lf.lf.lf.lf .form-cc[aria-expanded="true"] .form-cc__mui{transform:rotate(180deg)}
+.lf.lf.lf.lf.lf .cc-co{flex:none;display:inline-flex;width:24px;height:16px;border-radius:2px;overflow:hidden;position:relative;line-height:0}
+.lf.lf.lf.lf.lf .cc-co::after{content:"";position:absolute;inset:0;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(20,21,66,.16)}
+.lf.lf.lf.lf.lf .form-cc__co{display:inline-flex}
+.lf.lf.lf.lf.lf .cc-co--chu{align-items:center;justify-content:center;background:#eef0f7;color:#3d4166;font-size:10px;line-height:1;letter-spacing:.02em}
+.lf.lf.lf.lf.lf .vn-phone-cc{display:none}
+
+/* Bảng chọn mã vùng (lớp trên cùng). Đặt lại đủ kiểu vì form có thể nằm trong khối navy. */
+.lf.lf.lf.lf.lf .cc-hop{position:fixed;margin:0;padding:0;box-sizing:border-box;max-width:none;max-height:none;overflow:hidden;background:#fff;color:#14163a;border:1px solid #d9dced;border-radius:12px;box-shadow:0 24px 48px -16px rgba(20,21,66,.38),0 4px 12px rgba(20,21,66,.12);font-family:Inter,system-ui,sans-serif;text-align:left}
+.lf.lf.lf.lf.lf .cc-hop:not([open]){display:none}
+.lf.lf.lf.lf.lf .cc-hop::backdrop{background:transparent}
+.lf.lf.lf.lf.lf .cc-hop__khung{display:flex;flex-direction:column;height:100%;min-height:0}
+.lf.lf.lf.lf.lf .cc-hop__dau{display:none}
+.lf.lf.lf.lf.lf .cc-hop__tim{position:relative;flex:none;padding:8px;border-bottom:1px solid #e7e9f3}
+.lf.lf.lf.lf.lf .cc-hop__tim > svg{position:absolute;left:19px;top:50%;margin-top:-10px;color:#6b7090;pointer-events:none}
+.lf.lf.lf.lf.lf .cc-hop__o{display:block;width:100%;height:44px;min-height:0;box-sizing:border-box;margin:0;padding:0 12px 0 40px;background:#f4f5fa;color:#14163a;border:1.5px solid transparent;border-radius:8px!important;box-shadow:none;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.4;-webkit-text-fill-color:#14163a}
+.lf.lf.lf.lf.lf .cc-hop__o::placeholder{color:#6b7090;-webkit-text-fill-color:#6b7090;opacity:1}
+.lf.lf.lf.lf.lf .cc-hop__o:focus{outline:none;background:#fff;border-color:#26275D;box-shadow:0 0 0 3px rgba(38,39,93,.2)}
+.lf.lf.lf.lf.lf .cc-hop__ds{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;list-style:none;margin:0;padding:6px}
+.lf.lf.lf.lf.lf .cc-hop__ds:focus{outline:none}
+.lf.lf.lf.lf.lf .cc-hop__ds li{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:6px 10px;box-sizing:border-box;list-style:none;color:#14163a;border-radius:8px;font-size:15px;line-height:1.35;cursor:pointer}
+.lf.lf.lf.lf.lf .cc-hop__ds li::before,.lf.lf.lf.lf.lf .cc-hop__ds li::marker{content:none}
+.lf.lf.lf.lf.lf .cc-hop__ds li[hidden]{display:none}
+.lf.lf.lf.lf.lf .cc-hop__ds li.cc-dang{background:#eef0f8}
+.lf.lf.lf.lf.lf .cc-hop__ds li:active{background:#e2e5f4}
+.lf.lf.lf.lf.lf .cc-hop__ds:focus-visible li.cc-dang,.lf.lf.lf.lf.lf .cc-hop__o:focus-visible ~ .cc-hop__ds li.cc-dang{box-shadow:inset 0 0 0 2px #26275D}
+.lf.lf.lf.lf.lf .cc-hop__nuoc{flex:1 1 auto;min-width:0;color:#14163a}
+.lf.lf.lf.lf.lf .cc-hop__ma{flex:none;color:#565b76;font-variant-numeric:tabular-nums}
+.lf.lf.lf.lf.lf .cc-hop__ds li > svg{flex:none;width:18px;height:18px;color:#26275D;visibility:hidden}
+.lf.lf.lf.lf.lf .cc-hop__ds li[aria-selected="true"] > svg{visibility:visible}
+.lf.lf.lf.lf.lf .cc-hop__trong{margin:0;padding:20px 16px;color:#565b76;font-size:15px;text-align:center}
+.lf.lf.lf.lf.lf .cc-hop__trong[hidden]{display:none}
+@media (max-width:639px){
+  .lf.lf.lf.lf.lf .cc-hop{left:0;right:0;top:auto;bottom:var(--cc-che,0px);width:100%;height:min(520px,calc(var(--cc-cao,100dvh) - 48px));border:0;border-radius:12px 12px 0 0;animation:ccLen .22s ease-out}
+  .lf.lf.lf.lf.lf .cc-hop::backdrop{background:rgba(15,16,48,.5)}
+  .lf.lf.lf.lf.lf .cc-hop__dau{display:flex;flex:none;align-items:center;justify-content:space-between;padding:6px 6px 0 16px}
+  .lf.lf.lf.lf.lf .cc-hop__ten{color:#26275D;font-size:1.05rem}
+  .lf.lf.lf.lf.lf .cc-hop__dong{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:0;margin:0;padding:0;background:transparent;color:#3d4166;border:0;border-radius:8px!important;box-shadow:none;cursor:pointer}
+  .lf.lf.lf.lf.lf .cc-hop__dong:active{background:#eef0f8}
+  .lf.lf.lf.lf.lf .cc-hop__dong:focus-visible{outline:2px solid #26275D;outline-offset:-2px}
+  .lf.lf.lf.lf.lf .cc-hop__ds{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+  .lf.lf.lf.lf.lf .cc-hop__ds li{min-height:48px;font-size:16px}
+}
+@keyframes ccLen{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+
+/* Một nút gửi to, tương phản cao */
+.lf.lf.lf.lf.lf :is(.form-btn--next,.form-btn--submit){
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  width:100%;max-width:100%;min-height:56px;box-sizing:border-box;margin:0;padding:.8rem 1rem;
+  background:#F9DD0E;color:#26275D;border:0;border-bottom:3px solid #c9b100;border-radius:8px;
+  font-family:Inter,system-ui,sans-serif;font-size:1.125rem;font-weight:800;line-height:1.3;white-space:normal;text-align:center;cursor:pointer;
+  box-shadow:0 10px 20px -10px rgba(38,39,93,.55);transition:background-color .2s,transform .2s,box-shadow .2s;
+}
+.lf.lf.lf.lf.lf :is(.form-btn--next,.form-btn--submit):hover{background:#ffe733;transform:translateY(-1px);box-shadow:0 14px 24px -10px rgba(38,39,93,.55)}
+.lf.lf.lf.lf.lf :is(.form-btn--next,.form-btn--submit):active{background:#efd200;transform:translateY(2px);border-bottom-width:1px;box-shadow:0 4px 10px -8px rgba(38,39,93,.55)}
+.lf.lf.lf.lf.lf :is(.form-btn--next,.form-btn--submit,.form-btn--back,.form-btn--new,.form-skip,.form-tuoi-btn):focus-visible{outline:2px solid var(--lf-chu);outline-offset:2px}
+.lf.lf.lf.lf.lf :is(.form-btn--next,.form-btn--submit) svg{flex:none;transition:transform .2s}
+.lf.lf.lf.lf.lf :is(.form-btn--next,.form-btn--submit):hover svg{transform:translateX(3px)}
+.lf.lf.lf.lf.lf .form-btn--loading{pointer-events:none;opacity:.8}
+.lf.lf.lf.lf.lf .form-btn--loading::after{content:'';width:16px;height:16px;border:2px solid rgba(38,39,93,.3);border-top-color:#26275D;border-radius:50%;animation:btnSpin .6s linear infinite}
+@keyframes btnSpin{to{transform:rotate(360deg)}}
+.lf.lf.lf.lf.lf .form-actions{display:flex;flex-wrap:wrap-reverse;gap:8px;margin:0}
+.lf.lf.lf.lf.lf .form-actions .form-btn--back{flex:1 0 auto}
+.lf.lf.lf.lf.lf .form-actions .form-btn--submit{flex:999 1 200px;width:auto}
+.lf.lf.lf.lf.lf .form-btn--back{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:56px;margin:0;padding:.6rem .8rem;background:#fff;color:#26275D;border:1.5px solid #aeb3cf;border-radius:8px;font-family:Inter,system-ui,sans-serif;font-size:.95rem;font-weight:700;white-space:nowrap;cursor:pointer}
+.lf.lf.lf.lf.lf .form-btn--back:hover{background:#f4f5fa;border-color:#8a90b3}
+.lf.lf.lf.lf.lf .form-btn--back:active,.lf.lf.lf.lf.lf .form-btn--new:active,.lf.lf.lf.lf.lf .form-tuoi-btn:active{background:#e9ebf5;color:#26275D;transform:translateY(1px)}
+.lf.lf.lf.lf.lf .form-skip{display:block;width:100%;margin:0;padding:.35rem;border:0;background:none;color:var(--lf-phu);font-family:Inter,system-ui,sans-serif;font-size:.95rem;line-height:1.5;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lf.lf.lf.lf.lf .form-skip:hover{color:var(--lf-chu)}
+
+/* Dòng trấn an dưới nút */
+.lf.lf.lf.lf.lf .form-social-proof{display:block;margin:0;padding:0;color:var(--lf-phu);opacity:1;font-size:.875rem;font-weight:500;line-height:1.45;text-align:center;text-wrap:balance}
+.lf.lf.lf.lf.lf .form-social-proof::before{content:"";display:inline-block;width:15px;height:15px;margin:0 6px 0 0;vertical-align:-2px;background:currentColor;border-radius:0;animation:none;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* Chọn tuổi con (mode="tuoi") */
+.lf.lf.lf.lf.lf .form-tuoi-q{margin:0;color:var(--lf-chu);font-weight:700;font-size:1rem}
+.lf.lf.lf.lf.lf .form-tuoi{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+.lf.lf.lf.lf.lf .form-tuoi-btn{min-height:52px;padding:.8rem .6rem;border:1.5px solid #aeb3cf;border-radius:8px;background:#fff;color:#26275D;font:inherit;font-weight:700;font-size:1rem;cursor:pointer;transition:border-color .15s,background .15s}
+.lf.lf.lf.lf.lf .form-tuoi-btn:hover,.lf.lf.lf.lf.lf .form-tuoi-btn:focus-visible{border-color:#26275D;background:#fffbe0;outline:none}
+.lf.lf.lf.lf.lf .form-tuoi-btn:last-child:nth-child(odd){grid-column:1/-1}
+
+/* Gửi xong */
+.lf.lf.lf.lf.lf .form-success{text-align:center}
+.lf.lf.lf.lf.lf .form-success .form-step-title{order:0;margin:0;padding:0;background:none;color:#157f3b;text-align:center}
+.lf.lf.lf.lf.lf .form-success .form-step-description{text-align:center}
+.lf.lf.lf.lf.lf .success-icon-wrapper{position:relative;display:inline-flex;align-items:center;justify-content:center;align-self:center;width:90px;height:90px;margin:0 auto}
+.lf.lf.lf.lf.lf .success-icon{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;background:#1f9d55;color:#fff;z-index:1;animation:successPop .5s cubic-bezier(.175,.885,.32,1.275)}
+.lf.lf.lf.lf.lf .success-ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(31,157,85,.3);animation:ringExpand .8s ease-out}
+.lf.lf.lf.lf.lf .success-next-steps{background:#f0faf4;border:1px solid #d4edda;border-radius:8px;padding:.9rem}
+.lf.lf.lf.lf.lf .success-next-step{margin:0;color:#1a5e3a;font-size:.95rem;font-weight:500;line-height:1.5}
+.lf.lf.lf.lf.lf .form-btn--new{width:100%;min-height:48px;background:transparent;color:var(--lf-chu);border:1.5px solid currentColor;border-radius:8px;font-family:Inter,system-ui,sans-serif;font-size:1rem;font-weight:700;cursor:pointer}
+@keyframes successPop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes ringExpand{0%{transform:scale(.5);opacity:0}50%{opacity:1}100%{transform:scale(1);opacity:.5}}
+
+/* ── Khung trắng chỉ chứa form: bỏ khung đó, form tự làm thẻ (không lồng thẻ trong thẻ) ── */
+:is([data-form-bg="light"],.lead-form-card--light,.th-hero__form,.th-cta__form,.ts-cta__form):not(:has(> :not(.lf,script,style))){padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+:is([data-form-bg="light"],.lead-form-card--light,.th-hero__form,.th-cta__form,.ts-cta__form):not(:has(> :not(.lf,script,style))) > .lf.lf.lf.lf.lf{max-width:520px}
+
+/* ── Nằm trong thẻ trắng đã có tiêu đề riêng: thẻ ngoài làm khung, form nằm phẳng ── */
+:is(.gi-form-card,.lh-tv,.formcard,.form-sec,.tvn__the,.exit-popup__form,.bt-card,.tl-form-wrap,.lmp__than) .lf.lf.lf.lf.lf,
+:is([data-form-bg="light"],.lead-form-card--light):has(> :not(.lf,script,style)) > .lf.lf.lf.lf.lf{
+  padding:0;overflow:visible;background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+:is(.gi-form-card,.lh-tv,.formcard,.form-sec,.tvn__the,.exit-popup__form,.bt-card,.tl-form-wrap,.lmp__than) .lf.lf.lf.lf.lf .form-step:not(.form-success) .form-step-title,
+:is([data-form-bg="light"],.lead-form-card--light):has(> :not(.lf,script,style)) > .lf.lf.lf.lf.lf .form-step:not(.form-success) .form-step-title{
+  order:-1;margin:0;padding:0;background:none;color:var(--lf-chu);font-size:1.2rem;
+}
+:is(.ha-cuoi__form,.ts-dk__form,.lh-tv,.gi-form-card):has(.lf){--lf-p:clamp(16px,4.6vw,24px);padding:var(--lf-p)!important;overflow:hidden;border-top:5px solid #26275D!important}
+/* …và lời mời đó thành dải đầu thẻ, giống đầu thẻ của form đứng riêng */
+:is(.ha-cuoi__form > h3,.ts-dk__form > .ts-dk__dan,.gi-form-card > .gi-form-heading,.lh-tv > h2):has(~ *){
+  margin:calc(-1 * var(--lf-p)) calc(-1 * var(--lf-p)) 16px!important;padding:14px var(--lf-p) 18px!important;
+  background:#26275D!important;color:#fff!important;font-size:1.2rem!important;font-weight:600!important;line-height:1.4!important;text-align:left!important;
+}
+.lh-tv > h2:has(~ .lh-tv__loi){margin-bottom:0!important;padding-bottom:6px!important}
+.lh-tv > .lh-tv__loi{margin:0 calc(-1 * var(--lf-p)) 16px!important;padding:0 var(--lf-p) 16px!important;background:#26275D}
+.lh-tv > .lh-tv__loi li{color:rgba(255,255,255,.86)!important}
+.lh-tv > .lh-tv__form{margin:0!important;padding:0!important;border:0!important}
+
+/* ── Nằm trong khối navy sẵn có: chữ sáng, không thêm khung trắng ── */
+:is(.mn-hero__form,.squeeze-form-section__inner,.nl-cta__form,.mn-cta__form,.bv-form) .lf.lf.lf.lf.lf{
+  --lf-chu:#fff;--lf-phu:rgba(255,255,255,.84);--lf-loi:#ffb4a8;--lf-vach:rgba(255,255,255,.24);--lf-vach-on:#F9DD0E;
+  padding:0;overflow:visible;background:transparent;border:0;border-radius:0;box-shadow:none;
+}
+:is(.mn-hero__form,.squeeze-form-section__inner,.nl-cta__form,.mn-cta__form,.bv-form) .lf.lf.lf.lf.lf .form-step:not(.form-success) .form-step-title{margin:0;padding:0;background:none;color:#fff;font-size:1.2rem}
+:is(.mn-hero__form,.squeeze-form-section__inner,.nl-cta__form,.mn-cta__form,.bv-form) .lf.lf.lf.lf.lf .form-success .form-step-title{color:#86efac}
+
+/* Bo góc chuẩn: thẻ 12px, ô và nút 8px (đè quy tắc 6px !important dùng chung toàn site) */
+.lf.lf.lf.lf.lf{border-radius:12px!important}
+.lf.lf.lf.lf.lf :is(.form-input,.form-btn,.form-tuoi-btn,.form-skip,.success-next-steps){border-radius:8px!important}
+:is([data-form-bg="light"],.lead-form-card--light,.lead-form-card,.gi-form-card,.ha-cuoi__form,.ts-dk__form,.lh-tv):has(.lf){border-radius:12px!important}
+
+/* phong-chu.css ép mọi chữ về 400: nhắc lại độ đậm theo đúng các bậc của nó */
+.lf.lf.lf.lf.lf :is(.form-step-title,.form-btn--next,.form-btn--submit){font-weight:600!important}
+.lf.lf.lf.lf.lf :is(.form-label,.form-tuoi-q,.form-tuoi-btn,.form-btn--back,.form-btn--new,.cc-hop__ten){font-weight:500!important}
+@media (prefers-reduced-motion:reduce){.lf.lf.lf.lf.lf *{animation:none!important;transition:none!important}}
 </style>
 
 <script is:inline set:html={vaUtmFallbackJs} />
-<script src="/js/lead-form-2step.min.js?v=4" is:inline defer></script>
+<script src="/js/chon-ma-vung.min.js?v=1" is:inline defer></script>
+<script src="/js/lead-form-2step.min.js?v=6" is:inline defer></script>

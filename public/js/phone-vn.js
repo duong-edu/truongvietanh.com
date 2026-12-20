@@ -43,6 +43,8 @@
     var visible = [];
     for (var i = 0; i < list.length; i++) {
       var input = list[i];
+      // Form dùng chung đã có ô chọn mã vùng riêng (OSoDienThoai.astro): không chèn thêm "+84".
+      if (input.hasAttribute('data-ma-vung')) continue;
       if (!input.__vnPhoneAttrs) {
         input.__vnPhoneAttrs = true;
         input.setAttribute('inputmode', 'numeric');

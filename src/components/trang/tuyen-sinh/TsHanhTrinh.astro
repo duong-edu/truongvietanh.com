@@ -1,0 +1,170 @@
+---
+/**
+ * Quy trình 4 bước của /tuyen-sinh/ (bản gọn SUA2): bốn bước nhỏ trên một hàng, mỗi bước một ảnh thật cỡ nhỏ
+ * (khổ 16:10, rộng khoảng 300px), số bước nối với nhau bằng một vạch. Điện thoại: đường dọc gọn, mỗi bước treo
+ * một ảnh vuông nhỏ làm "mốc". Lướt tới thì ảnh từng bước mở ra lần lượt (nhẹ, cách nhau 150ms); máy bật
+ * "giảm chuyển động" hoặc tắt JavaScript thì mọi thứ đứng yên. Chữ của 4 bước lấy nguyên văn trang cũ.
+ */
+interface Props {
+  tel: string;
+  hotline: string;
+}
+const { tel, hotline } = Astro.props;
+const A = '/images/trang/tuyen-sinh/';
+
+const buoc = [
+  {
+    ten: 'Đăng ký online',
+    mo: `Điền <a href="#dang-ky">form</a> hoặc gọi <a href="${tel}">${hotline}</a>. Tư vấn viên gọi lại trong 24h.`,
+    anh: 'me-va-con-trai-viet-thiep-hop-phu-huynh',
+    alt: 'Mẹ cúi viết lên tấm thiệp nhỏ, con trai đứng sát bên chăm chú nhìn, trong buổi họp phụ huynh đầu năm học',
+    vi: '50% 45%',
+  },
+  {
+    ten: 'Tham quan trường',
+    mo: 'Miễn phí. Gặp ban giám hiệu, dự giờ lớp mẫu, xem cơ sở vật chất. <a href="/hinh-anh/">Xem ảnh trường</a>.',
+    anh: 'gia-dinh-den-truong-ngay-chao-don-lop-1',
+    alt: 'Ba mẹ và con gái chỉ lên bảng chào đón học sinh lớp 1 khi đến thăm trường',
+    vi: '45% 40%',
+  },
+  {
+    ten: 'Kiểm tra đầu vào',
+    mo: 'Mầm non: không kiểm tra. Tiểu học: phỏng vấn. THCS/THPT: kiểm tra Toán + Anh + Văn.',
+    anh: 'co-giao-tro-chuyen-cung-hoc-sinh-lop-1',
+    alt: 'Cô giáo cúi xuống trò chuyện, hướng dẫn hai bé gái làm hoạt động trong ngày chào đón học sinh lớp 1',
+    vi: '50% 40%',
+  },
+  {
+    ten: 'Nhập học',
+    mo: 'Nộp hồ sơ, đóng phí giữ chỗ, nhận lịch học và đồng phục.',
+    anh: 'hoc-sinh-buoc-vao-truong-ngay-dau-nam',
+    alt: 'Hai học sinh tiểu học cười tươi bước qua cổng bóng bay vào trường ngày đầu năm học, cơ sở Gò Vấp',
+    vi: '40% 40%',
+  },
+];
+---
+
+<section class="tm-dai ts-ht" id="quy-trinh" aria-labelledby="ts-ht-h2" data-ts-ht>
+  <div class="ts-hang">
+    <h2 id="ts-ht-h2">Quy trình đăng&nbsp;ký: 4&nbsp;bước, 5–7&nbsp;ngày làm&nbsp;việc</h2>
+  </div>
+
+  <ol class="ts-ht__ds">
+    {buoc.map((b, i) => (
+      <li class="ts-ht__buoc">
+        <div class="ts-ht__anh">
+          <img
+            src={`${A}${b.anh}-400.webp`}
+            srcset={`${A}${b.anh}-400.webp 400w, ${A}${b.anh}-600.webp 600w`}
+            sizes="(max-width: 1023px) 132px, 300px"
+            alt={b.alt} width="400" height="300" loading="lazy" decoding="async" style={`object-position:${b.vi}`}
+          />
+        </div>
+        <div class="ts-ht__moc" aria-hidden="true">
+          <span class="ts-ht__so">{i + 1}</span>
+          <span class="ts-ht__vach"></span>
+        </div>
+        <h3><span class="ts-an">Bước {i + 1}: </span>{b.ten}</h3>
+        <p set:html={b.mo} />
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  // Ảnh từng bước mở ra lần lượt khi lướt tới. Chỉ giấu những bước còn nằm dưới màn hình lúc tải trang.
+  const khung = document.querySelector('[data-ts-ht]');
+  if (khung && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const nhin = new IntersectionObserver((ds) => {
+      const vao = ds.filter((d) => d.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left);
+      vao.forEach((d, i) => {
+        const el = d.target as HTMLElement;
+        el.style.setProperty('--tre', `${i * 150}ms`);
+        el.classList.add('hien');
+        nhin.unobserve(el);
+      });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    khung.querySelectorAll<HTMLElement>('.ts-ht__buoc').forEach((li) => {
+      if (li.getBoundingClientRect().top > innerHeight * 0.92) {
+        li.classList.add('cho');
+        nhin.observe(li);
+      }
+    });
+  }
+</script>
+
+<style>
+  .ts-an { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  /* Hàng tiêu đề: H2 bên trái, một dòng chú thích bên phải cùng đường chân chữ */
+  .ts-hang { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 1rem; }
+  :global(.tm) .ts-ht .ts-hang h2 { color: var(--tm-navy); }
+
+  /* ---------- Bốn bước trên một hàng ---------- */
+  .ts-ht__ds {
+    --ts-khe: 1rem;
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--ts-khe);
+  }
+  .ts-ht__buoc { display: flex; flex-direction: column; min-width: 0; }
+  .ts-ht__anh { overflow: hidden; border-radius: 12px; background: #eceae4; }
+  .ts-ht__anh img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+  .ts-ht__moc { display: flex; align-items: center; margin: 0.75rem 0 0.5rem; }
+  .ts-ht__so {
+    flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--tm-navy); color: var(--tm-vang); font-size: 0.9375rem; line-height: 1;
+  }
+  .ts-ht__vach {
+    flex: 1; height: 2px; margin-left: 0.6rem; margin-right: calc(-1 * var(--ts-khe));
+    background: var(--tm-navy); opacity: 0.8; transform-origin: left center;
+  }
+  .ts-ht__buoc:last-child .ts-ht__vach { margin-right: 0; opacity: 0.2; }
+  :global(.tm) .ts-ht__buoc h3 { color: var(--tm-navy); }
+  :global(.tm) .ts-ht__buoc p { margin: 0.25rem 0 0; color: var(--tm-phu); font-size: 0.9375rem; line-height: 1.55; }
+
+  /* ---------- Hiệu ứng nhẹ: ảnh mở từ dưới lên, số bật ra, vạch chạy sang bước sau ---------- */
+  .ts-ht__buoc.cho .ts-ht__anh { clip-path: inset(100% 0 0 0); }
+  .ts-ht__buoc.cho .ts-ht__anh img { transform: scale(1.1); }
+  .ts-ht__buoc.cho .ts-ht__so { transform: scale(0.4); opacity: 0; }
+  .ts-ht__buoc.cho .ts-ht__vach { transform: scaleX(0); }
+  .ts-ht__buoc.cho :is(h3, p) { opacity: 0; transform: translateY(10px); }
+
+  .ts-ht__buoc.cho.hien .ts-ht__anh { clip-path: inset(0 0 0 0); transition: clip-path 0.85s cubic-bezier(0.22, 0.8, 0.24, 1) var(--tre, 0ms); }
+  .ts-ht__buoc.cho.hien .ts-ht__anh img { transform: none; transition: transform 1.2s cubic-bezier(0.22, 0.8, 0.24, 1) var(--tre, 0ms); }
+  .ts-ht__buoc.cho.hien .ts-ht__so { transform: none; opacity: 1; transition: transform 0.5s cubic-bezier(0.34, 1.45, 0.5, 1) calc(var(--tre, 0ms) + 300ms), opacity 0.3s ease calc(var(--tre, 0ms) + 300ms); }
+  .ts-ht__buoc.cho.hien .ts-ht__vach { transform: none; transition: transform 0.8s cubic-bezier(0.65, 0, 0.25, 1) calc(var(--tre, 0ms) + 450ms); }
+  .ts-ht__buoc.cho.hien :is(h3, p) { opacity: 1; transform: none; transition: opacity 0.5s ease calc(var(--tre, 0ms) + 250ms), transform 0.6s cubic-bezier(0.22, 0.8, 0.24, 1) calc(var(--tre, 0ms) + 250ms); }
+
+  /* ---------- Máy tính bảng và điện thoại: đường dọc gọn, ảnh vuông nhỏ làm mốc ---------- */
+  @media (max-width: 1023px) {
+    .ts-ht__ds { --ts-moc: clamp(76px, 15vw, 120px); grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+    .ts-ht__buoc {
+      display: grid; grid-template-columns: var(--ts-moc) minmax(0, 1fr); grid-template-rows: auto 1fr;
+      grid-template-areas: 'anh ten' 'anh mo'; column-gap: 0.85rem; align-content: start;
+      padding-bottom: 1rem;
+    }
+    .ts-ht__buoc:last-child { padding-bottom: 0; }
+    .ts-ht__anh { grid-area: anh; align-self: start; border-radius: 10px; }
+    .ts-ht__anh img { aspect-ratio: 1 / 1; }
+    /* Số bước đè lên góc ảnh, vạch dọc nối ảnh này xuống ảnh sau */
+    .ts-ht__moc { grid-area: anh; position: relative; z-index: 1; display: block; margin: 0; pointer-events: none; }
+    .ts-ht__so { position: absolute; top: -6px; left: -6px; width: 28px; height: 28px; font-size: 0.875rem; box-shadow: 0 0 0 3px #ffffff; }
+    .ts-ht__vach {
+      position: absolute; left: calc(var(--ts-moc) / 2 - 1px); top: calc(var(--ts-moc) + 5px); bottom: calc(-1rem + 5px);
+      width: 2px; height: auto; margin: 0; transform-origin: center top;
+    }
+    .ts-ht__buoc:last-child .ts-ht__vach { display: none; }
+    :global(.tm) .ts-ht__buoc h3 { grid-area: ten; margin-top: 0.05rem; }
+    :global(.tm) .ts-ht__buoc p { grid-area: mo; align-self: start; }
+    .ts-ht__buoc.cho .ts-ht__vach { transform: scaleY(0); }
+  }
+
+  @media (max-width: 640px) {
+    .ts-hang { margin-bottom: 0.75rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ts-ht__buoc.cho :is(.ts-ht__anh, .ts-ht__anh img, .ts-ht__so, .ts-ht__vach, h3, p) { clip-path: none; transform: none; opacity: 1; }
+  }
+</style>

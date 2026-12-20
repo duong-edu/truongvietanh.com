@@ -643,7 +643,7 @@ reg('class-contact-multiple-locations', {
   heroTitle: 'Liên hệ Trường Việt Anh — Tìm cơ sở gần nhất và kênh hỗ trợ phù hợp',
   heroCopy: 'Ba mẹ có thể liên hệ tổng đài, nhắn Zalo hoặc đến trực tiếp các cơ sở. Đội ngũ tuyển sinh hỗ trợ từ thứ 2 đến thứ 7, sáng 8h đến chiều 17h.',
   asideEyebrow: 'Liên hệ nhanh', asideTitle: 'Các kênh hỗ trợ',
-  asidePoints: ['Tổng đài: 0916 961 409', 'Zalo: @truongvietanh', 'Email: info@truongvietanh.com', 'Giờ hỗ trợ: T2–T7, 8h–17h'],
+  asidePoints: ['Tổng đài: 0916 961 409', 'Zalo: @truongvietanh', 'Email: hoc@truongvietanh.com', 'Giờ hỗ trợ: T2–T7, 8h–17h'],
   ctaPrimaryText: 'Liên hệ tuyển sinh', ctaPrimaryHref: '/tuyen-sinh',
   ctaSecondaryText: 'Xem cơ sở', ctaSecondaryHref: '/co-so',
   statsEyebrow: 'Hệ thống', statsTitle: 'Nhiều cơ sở, một tiêu chuẩn',

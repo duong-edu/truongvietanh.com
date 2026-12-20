@@ -604,4 +604,8 @@ h1, h2, h3{
   height: auto;
 }
 
-
+/* Rê chuột vào ảnh thì ảnh phóng nhẹ (chủ trường 20/12), trừ popup, đầu trang, chân trang, ô tư vấn và logo. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  main img:not(#bvInvite img, header img, footer img, .tvn img, [class*='logo'], [class*='flag']) { transition: scale 0.35s ease; }
+  main img:not(#bvInvite img, header img, footer img, .tvn img, [class*='logo'], [class*='flag']):hover { scale: 1.04; }
+}

@@ -1,0 +1,121 @@
+---
+/**
+ * Lời mời cuối /hinh-anh/ (20/12/2026): "Ảnh chỉ kể được một phần" trên nền ảnh lối vào cơ sở Gò Vấp (phủ navy),
+ * hai cơ sở chính thức và form đặt lịch tham quan (giữ nguyên LeadFormTwoStepEmailFirst, chỉ chỉnh phần bao quanh).
+ * Thay cho DatLichCuoi ở trang này.
+ */
+import LeadFormTwoStepEmailFirst from '../../LeadFormTwoStepEmailFirst.astro';
+import { openingHours } from '../../../data/school-facts';
+
+const coSo = [
+  { href: '/co-so/lien-cap-go-vap/', ten: 'Cơ sở Gò Vấp', diaChi: '160/72 Phan Huy Ích, Phường An Hội Tây', anh: 'go-vap', alt: 'Lối vào và toà nhà mái vòm vàng của Trường Việt Anh Gò Vấp' },
+  { href: '/co-so/lien-cap-binh-tan/', ten: 'Cơ sở Bình Tân', diaChi: 'Số 7 Đường 38A, Phường Tân Tạo', anh: 'binh-tan', alt: 'Mặt tiền toà nhà Trường Việt Anh Bình Tân' },
+];
+---
+<section class="tm-dai ha-cuoi tm-nhoe" id="tham-quan" aria-labelledby="ha-cuoi-tieu-de">
+  <div class="ha-cuoi__trong">
+    <div class="ha-cuoi__chu tm-noi">
+      <h2 id="ha-cuoi-tieu-de">Đặt lịch tham quan trường</h2>
+      <p>Đội ngũ tuyển sinh sẽ xếp lịch tham quan ở cơ sở gần nhà.</p>
+      <a class="ha-cuoi__so" href="tel:0916961409" data-cta="ha-cuoi-goi">0916 961 409</a>
+      <p>{openingHours.display}</p>
+      <ul class="ha-cuoi__coso">
+        {coSo.map((c) => (
+          <li>
+            <a class="ha-cuoi__lk" href={c.href}>
+              <img src={`/images/trang/hinh-anh/co-so-${c.anh}-176.webp`} alt={c.alt} width="176" height="132" loading="lazy" decoding="async" />
+              <span>
+                <strong>{c.ten}</strong>
+                <span>{c.diaChi}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="ha-cuoi__phu">
+        <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" data-cta="ha-cuoi-zalo">Nhắn Zalo</a>
+        <a href="/hoc-phi/">Học phí</a>
+        <a href="/tuyen-sinh/">Quy trình tuyển sinh</a>
+      </p>
+    </div>
+
+    <div class="ha-cuoi__form lead-form-card--light" data-form-bg="light">
+      <h3>Đặt lịch tham quan</h3>
+      <LeadFormTwoStepEmailFirst
+        formId="hinh-anh-form" nhanForm
+        funnelCode="gallery"
+        schoolLevel="lien-cap"
+        submitText="Đặt lịch tham quan"
+        title=""
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Nền: ảnh cơ sở Gò Vấp làm nhoè nhẹ, lớp tối mỏng để còn nhận ra toà nhà. Chữ không nằm trực tiếp trên ảnh:
+     cột trái là thẻ vàng (khối nhấn của trang), cột phải là thẻ form trắng. */
+  :global(.tm) .ha-cuoi { background: #2b2d36; }
+  :global(.tm) .ha-cuoi.tm-nhoe::before { background: rgba(8, 8, 12, 0.36); }
+  .ha-cuoi__trong { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1rem, 3vw, 2.5rem); align-items: center; max-width: 1080px; margin: 0 auto; }
+
+  .ha-cuoi__chu { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25); }
+  .ha-cuoi__chu h2 { margin: 0; }
+  .ha-cuoi__so { display: inline-block; margin-top: 0.35rem; font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.15; text-decoration: none; white-space: nowrap; }
+  .ha-cuoi__so:hover { text-decoration: underline; text-underline-offset: 5px; }
+  .ha-cuoi__chu > p:not(.ha-cuoi__phu) { margin: 0.15rem 0 0; font-size: 0.875rem; }
+
+  /* Hai cơ sở: thẻ trắng, ảnh nhỏ + tên + địa chỉ */
+  .ha-cuoi__coso { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0.9rem 0 0; padding: 0; list-style: none; }
+  .ha-cuoi__coso a {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: center;
+    gap: 0.65rem;
+    height: 100%;
+    padding: 0.5rem 0.6rem 0.5rem 0.5rem;
+    border-radius: 10px;
+    background: #ffffff;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .ha-cuoi__coso a:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14); }
+  .ha-cuoi__coso a:focus-visible { outline: 3px solid var(--tm-navy); outline-offset: 3px; }
+  .ha-cuoi__coso img { display: block; width: 72px; height: 60px; object-fit: cover; border-radius: 8px; }
+  .ha-cuoi__coso a > span { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+  .ha-cuoi__coso strong { font-size: 0.9375rem; }
+  .ha-cuoi__coso a > span > span { font-size: 0.8125rem; line-height: 1.4; }
+
+  .ha-cuoi__phu { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0.6rem 0 0; font-size: 0.875rem; }
+  .ha-cuoi .ha-cuoi__phu a { display: inline-flex; align-items: center; min-height: 36px; color: var(--tm-navy); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+  /* Thẻ form trắng */
+  .ha-cuoi__form { padding: 1.25rem 1.4rem; border-radius: 12px; background: #ffffff; color: var(--tm-navy); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25); }
+  .ha-cuoi__form h3 { margin: 0 0 0.75rem; font-size: 1.0625rem; line-height: 1.3; color: var(--tm-navy); }
+
+  /* Form dùng chung (LeadFormTwoStepEmailFirst): căn lại cho thẻ trắng, như khối brochure trang chủ (giữ như bản trước) */
+  .ha-cuoi__form :global(.lead-form) { max-width: none; }
+  .ha-cuoi__form :global(.form-step-content) { gap: 0; }
+  .ha-cuoi__form :global(.form-progress) { gap: 0.75rem; margin: 0 0 0.9rem; }
+  .ha-cuoi__form :global(.form-progress__step) { flex-direction: row; gap: 0.55rem; }
+  .ha-cuoi__form :global(.form-progress__label) { font-size: 0.875rem; line-height: 1.2; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+  .ha-cuoi__form :global(.form-progress__dot) { flex: none; width: 26px; height: 26px; box-shadow: none; }
+  .ha-cuoi__form :global(.form-progress__line) { flex: 1; width: auto; min-width: 0.75rem; height: 1px; margin: 0; background: #c9cce0; }
+  .ha-cuoi__form :global(.form-group) { gap: 0; margin-bottom: 0.6rem; }
+  .ha-cuoi__form :global(.form-error:not(:empty)) { margin-top: 0.35rem; }
+  .ha-cuoi__form :global(:is(.form-btn--next, .form-btn--submit)) { box-shadow: none; }
+  .ha-cuoi__form :global(.form-social-proof) { display: none; }
+
+  @media (max-width: 900px) {
+    .ha-cuoi__trong { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .ha-cuoi__coso { grid-template-columns: 1fr; gap: 8px; }
+    .ha-cuoi__form { padding: 1.1rem 1rem; }
+    .ha-cuoi__form :global(.form-progress__label) { font-size: clamp(0.8125rem, 3.7vw, 0.875rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ha-cuoi__coso a { transition: none; }
+    .ha-cuoi__coso a:hover { transform: none; }
+  }
+</style>

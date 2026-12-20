@@ -24,6 +24,7 @@ import {
   chuyenHuongDanhMucCu,
 } from './lib/aeo-webhook.js';
 import { nhoLuotXem, nhanLuaChon, boSungLead } from './lib/khach-cookie.js';
+import { NHAN_FORM, NHAN_POPUP, THE_POPUP_CU } from './lib/nhan-form.js';
 import { BROKEN_LINKS_2026_12_15, REDIRECTS_MERGED_2026_12_16 } from './lib/broken-blog-redirects.js';
 
 const GHL_LOCATION_ID = 'Mo8F9woTvjBHFakzawxY';
@@ -780,6 +781,28 @@ function isValidVnPhone(p) {
   return /^0[35789][0-9]{8}$/.test(p);
 }
 
+// Số nước khác: form gửi dạng quốc tế "+<mã><số>" (+84 đã được normalizePhone đổi về 0…).
+function isValidIntlPhone(p) {
+  return /^\+[1-9]\d{6,16}$/.test(p) && !p.startsWith('+84');
+}
+function isValidPhone(p) {
+  return isValidVnPhone(p) || isValidIntlPhone(p);
+}
+// Dạng +84… cho GetResponse; số nước khác đã có sẵn mã.
+function soQuocTe(p) {
+  return p.startsWith('+') ? p : '+84' + p.slice(1);
+}
+// So hai số khi tìm lead trùng: CRM có thể lưu số nước ngoài không kèm dấu "+".
+function khoaSoSanh(p) {
+  return normalizePhone(p || '').replace(/^\+/, '');
+}
+
+// Dấu đếm riêng (lib/nhan-form.js): form gửi trong tags; popup còn nhận ra qua funnel.
+function nhanNguon(data) {
+  if (data.source === NHAN_POPUP || data.funnelCode === NHAN_POPUP || data.tags.includes(NHAN_POPUP)) return NHAN_POPUP;
+  return data.tags.includes(NHAN_FORM) ? NHAN_FORM : '';
+}
+
 function resolveKhoiQuanTam(schoolLevel, grade) {
   // Try grade first (more specific), THEN fall back to schoolLevel.
   // Quiz gửi grade dạng "Mầm non · 3–4 tuổi" (không phải key trong map) → phải lùi
@@ -957,6 +980,23 @@ const PANCAKE_CAMPUS_TAGS = {
 function joinNote(oldNote, add) {
   return oldNote ? oldNote + '\n---\n' + add : add;
 }
+/**
+ * Số đã có trong Pancake mà khách gửi form có dấu: ghi chú mới cần lưu (hoặc '' nếu khỏi sửa).
+ * - Ô ghi chú chỉ có dấu do chính bước 1 vừa ghi: thay bằng bản đầy đủ của bước 2.
+ * - Lead đã có từ trước: giữ nguyên ghi chú cũ, thêm dòng "Gửi lại…" để KHÔNG bị đếm là lead mới.
+ */
+function ghiDauLeadCu(cu, moi, nhan) {
+  const dau = 'Nguồn form: ' + nhan;
+  const guiLai = 'Gửi lại qua ' + nhan + ' (số đã có trong CRM)';
+  const old = String(cu || '').replace(/\r\n/g, '\n').trim();
+  const khac = String(moi || '').split('\n').filter((l) => l && l !== dau);
+  let ra;
+  if (old === dau) ra = [...khac, dau].join('\n');
+  else if (!old || old === guiLai) ra = [...khac, guiLai].join('\n');
+  else if (old.includes(nhan)) return '';
+  else ra = joinNote(old, guiLai);
+  return ra === old ? '' : ra;
+}
 async function signRecordId(id, secret) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -973,7 +1013,7 @@ async function findLeadByPhone(phone, apiKey) {
   // Luôn tự khớp lại số: không bao giờ ghi vào hồ sơ của phụ huynh khác.
   return (json?.data?.entries || []).find((e) => {
     const ph = Array.isArray(e.phone_number) ? e.phone_number : [e.phone_number];
-    return ph.some((p) => normalizePhone(p || '') === phone);
+    return ph.some((p) => khoaSoSanh(p) === khoaSoSanh(phone));
   }) || null;
 }
 async function handleQuizChoice(raw, env) {
@@ -1036,12 +1076,16 @@ async function handleLeadSubmission(request, env) {
     }
 
     const data = normalizeFormData(rawData);
+    data.nhan = nhanNguon(data);
+    if (data.nhan && !data.tags.includes(data.nhan)) data.tags.push(data.nhan); // vào tags GHL
+    // Lead popup mang thêm thẻ của popup cũ để luồng tự động đang chạy không bị đứt.
+    if (data.nhan === NHAN_POPUP && !data.tags.includes(THE_POPUP_CU)) data.tags.push(THE_POPUP_CU);
     // Khách đã đồng ý cookie: thêm nguồn đã nhớ và hành trình. Lỗi ở đây không được làm rơi lead.
     try { boSungLead(data, request.headers.get('Cookie')); } catch (err) { console.warn('[lead] cookie khách: ' + err.message); }
 
-    // Chặn SĐT sai định dạng VN ngay tại cổng — tránh đổ rác vào CRM.
+    // Chặn SĐT sai định dạng (di động VN, hoặc số quốc tế "+mã…") ngay tại cổng — tránh đổ rác vào CRM.
     // Có email thì vẫn nhận lead (bỏ số rác); chỉ có SĐT mà sai → trả 400 để form báo người dùng.
-    if (data.phone && !isValidVnPhone(data.phone)) {
+    if (data.phone && !isValidPhone(data.phone)) {
       if (rawData.email) {
         data.phone = '';
       } else {
@@ -1333,7 +1377,8 @@ async function handleLeadSubmission(request, env) {
           utm_source: data.utmSource || 'website',
           utm_medium: utmMediumFromChannel(mktChannel, data.utmMedium),
           // Giữ tên chiến dịch marketer đặt (file build UTM); nếu link không có thì dùng funnel trang.
-          utm_campaign: data.utmCampaign || data.source || '',
+          // Popup: không lấy tên funnel điền thay utm_campaign (utm_* là của người chạy quảng cáo).
+          utm_campaign: data.utmCampaign || (data.source === NHAN_POPUP ? '' : data.source) || '',
         };
         if (data.utmContent) record.utm_content = data.utmContent;
         if (data.utmTerm) record.utm_term = data.utmTerm;
@@ -1362,15 +1407,19 @@ async function handleLeadSubmission(request, env) {
           if (data.province) lines.push('Khu vực: ' + data.province);
           // Bước 1 chỉ có tên + SĐT thì CHƯA ghi: ô này có chữ rồi thì ghi chú ở bước 2 không vá vào được nữa.
           if (data.hanhTrinh && !isPhonePartial) lines.push(data.hanhTrinh);
+          // Pancake không tạo được tag mới qua API nên dấu nguồn nằm trong ghi chú, ghi ngay từ bước 1.
+          if (data.nhan) lines.push('Nguồn form: ' + data.nhan);
           if (lines.length) record.mo_ta_khach_hang = lines.join('\n');
         }
 
         // "Diễn giải nguồn MKT" (dien_giai_nguon_mkt) là TEXT tự do → ghi funnel/landing
         // page + nhãn kênh trong ngoặc để sales đọc nhanh, vd:
         //   "lop10-noitru (Google Ads)" · "squeeze-hoc-phi (Facebook Ads)" · "tieu-hoc-pillar (Organic)"
+        let dienGiai = '';
         if (data.source) {
-          record.dien_giai_nguon_mkt = data.source + ' (' + mktChannel + ')' +
+          dienGiai = data.source + ' (' + mktChannel + ')' +
             (data.pkeMkter ? ' · ' + data.pkeMkter : '');
+          record.dien_giai_nguon_mkt = dienGiai + (data.nhan ? ' · ' + data.nhan : '');
         }
 
         const isQuiz16 = isQuiz16Funnel(data.source);
@@ -1440,10 +1489,12 @@ async function handleLeadSubmission(request, env) {
               // KHÁC) → tự khớp lại số. Không khớp được thì KHÔNG vá, để không ghi đè lên
               // hồ sơ của một phụ huynh khác.
               const want = normalizePhone(data.phone);
-              const existing = entries.find((e) => {
+              let existing = entries.find((e) => {
                 const ph = Array.isArray(e.phone_number) ? e.phone_number : [e.phone_number];
-                return ph.some((p) => normalizePhone(p) === want);
+                return ph.some((p) => khoaSoSanh(p) === khoaSoSanh(want));
               }) || null;
+              // Lead có dấu nguồn: tra thêm bằng filter để dấu không bị rơi.
+              if (!existing && data.nhan && !isQuiz16) existing = await findLeadByPhone(want, pancakeApiKey);
               results.pancake = {
                 status: 200,
                 id: existing?.id || null,
@@ -1470,7 +1521,8 @@ async function handleLeadSubmission(request, env) {
                   email: record.email,
                   khoi_quan_tam: record.khoi_quan_tam,
                   mo_ta_khach_hang: record.mo_ta_khach_hang,
-                  dien_giai_nguon_mkt: record.dien_giai_nguon_mkt,
+                  // Lead đã có từ trước: không gắn dấu vào ô nguồn, tránh tính nhầm là lead mới.
+                  dien_giai_nguon_mkt: dienGiai,
                   utm_source: data.utmSource ? record.utm_source : '',
                   utm_medium: data.utmSource ? record.utm_medium : '',
                   utm_campaign: data.utmCampaign || '',
@@ -1485,6 +1537,11 @@ async function handleLeadSubmission(request, env) {
                   const isEmpty = cur === null || cur === undefined || cur === '' ||
                     (Array.isArray(cur) && cur.length === 0);
                   if (isEmpty) patch[k] = v;
+                }
+                if (data.nhan) {
+                  const note = ghiDauLeadCu(existing.mo_ta_khach_hang, record.mo_ta_khach_hang, data.nhan);
+                  if (note) patch.mo_ta_khach_hang = note;
+                  else delete patch.mo_ta_khach_hang;
                 }
                 if (Object.keys(patch).length) {
                   const upRes = await postPancake({ id: existing.id, ...patch });
@@ -1690,7 +1747,7 @@ async function addToNurtureList(data, env) {
   if (!listId) return { skipped: true, reason: 'no_list' };
   // Chỉ gắn trường tùy chỉnh và thẻ nuôi dưỡng, KHÔNG gắn tag lead magnet: automation theo tag LMxx sẽ gửi lại email quà tặng nếu tag xuất hiện ở đây.
   const customFieldValues = [
-    data.phone ? { customFieldId: GR_FIELDS.phone, value: ['+84' + data.phone.slice(1)] } : null,
+    data.phone ? { customFieldId: GR_FIELDS.phone, value: [soQuocTe(data.phone)] } : null,
     data.source ? { customFieldId: GR_FIELDS.origin, value: [String(data.source).slice(0, 255)] } : null,
   ].filter(Boolean);
   const nurtureTagId = await ensureGrTag(gr, GR_NURTURE_TAG).catch(() => null);
@@ -1726,7 +1783,7 @@ async function addToGetResponseMain(raw, data, env) {
     hinh_thuc: isSite ? '' : isMn ? 'Học thử 1 buổi' : hocThu ? `Tham quan + học thử ${raw.trial_days} ngày` : 'Tham quan trường',
     lop: isMn ? raw.program : String(raw.grade || '').replace(/^lop-(\d+)$/, 'Lớp $1'),
     nhom_dinh_tuyen: isMn ? 'MN' : raw.routing_group,
-    phone: data.phone ? '+84' + data.phone.slice(1) : '',
+    phone: data.phone ? soQuocTe(data.phone) : '',
     origin: data.source,
     chien_dich: data.utmCampaign,
     ref: data.page,
@@ -2137,6 +2194,10 @@ async function sendEmailNotification(data, env) {
         <td style="padding:10px 12px;border:1px solid #e0e0e0;font-weight:bold;color:#1a1a5e;">Ten con em</td>
         <td style="padding:10px 12px;border:1px solid #e0e0e0;">${data.childName}</td>
       </tr>` : ''}
+      ${data.nhan ? `<tr>
+        <td style="padding:10px 12px;border:1px solid #e0e0e0;font-weight:bold;color:#1a1a5e;">Nguon form</td>
+        <td style="padding:10px 12px;border:1px solid #e0e0e0;"><strong>${data.nhan}</strong></td>
+      </tr>` : ''}
       ${data.province ? `<tr>
         <td style="padding:10px 12px;border:1px solid #e0e0e0;font-weight:bold;color:#1a1a5e;">Tinh/Thanh</td>
         <td style="padding:10px 12px;border:1px solid #e0e0e0;font-size:16px;font-weight:bold;">${data.province}</td>
@@ -2218,6 +2279,7 @@ async function sendZaloNotification(data, env) {
 
   if (data.province) lines.push(`📍 Tỉnh/Thành: ${data.province}`);
   if (data.note) lines.push(`📝 ${data.note}`);
+  if (data.nhan) lines.push(`🏷️ Nguồn form: ${data.nhan}`);
 
   // Add quiz info if available
   if (isQuizLead(data)) {

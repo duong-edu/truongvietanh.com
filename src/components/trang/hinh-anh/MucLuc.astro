@@ -1,0 +1,60 @@
+---
+/**
+ * "Trên trang này" (mẫu chung, bản soát 20/12/2026): một dòng chip ngay dưới màn đầu, nhảy tới các phần chính.
+ * Chip là chính liên kết: cao 32px trên máy tính, 36px trên điện thoại, 14px, nền #f1f5f9, bo tròn, cách nhau 8px.
+ * Không dính khi cuộn. Điện thoại: dòng trượt ngang.
+ * Mỗi đích phải có id, theo đúng thứ tự trên trang: album (KhoAlbum), khoanh-khac (KhoanhKhac), hoi-dap (trang),
+ * tham-quan (DenTruong), cap-hoc (DiTiep, phần cuối trang).
+ */
+const muc = [
+  { href: '#album', ten: 'Tất cả album' },
+  { href: '#khoanh-khac', ten: 'Dã ngoại nổi bật' },
+  { href: '#hoi-dap', ten: 'Câu hỏi thường gặp' },
+  { href: '#tham-quan', ten: 'Đặt lịch tham quan' },
+  { href: '#cap-hoc', ten: 'Theo cấp học' },
+];
+---
+<nav class="ha-ml" aria-label="Trên trang này">
+  <ul>
+    {muc.map((m) => (
+      <li><a class="ha-ml__lk" href={m.href}>{m.ten}</a></li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .ha-ml {
+    display: flex;
+    align-items: center;
+    padding: 0.875rem var(--tm-le);
+    border-bottom: 1px solid #e5e7eb;
+    background: #ffffff;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .ha-ml::-webkit-scrollbar { display: none; }
+  .ha-ml ul { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .ha-ml li { flex: none; }
+  .ha-ml__lk {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: var(--tm-navy);
+    font-size: 0.875rem;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+  .ha-ml__lk:hover { background: #e2e8f0; }
+  .ha-ml__lk:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  @media (max-width: 768px) {
+    .ha-ml { padding: 0.75rem var(--tm-le); }
+    .ha-ml ul { padding-right: var(--tm-le); }
+    .ha-ml__lk { height: 36px; }
+  }
+</style>

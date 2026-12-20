@@ -1,0 +1,46 @@
+---
+/**
+ * Hàng chip nhảy mục ngay dưới màn đầu (không có nhãn chữ, nav giữ aria-label): một dòng, chip là
+ * chính thẻ link: cao 32px (điện thoại 36px), chữ 14px, nền trắng viền mảnh trên dải xám. Không dính; điện thoại lướt ngang.
+ * Mỗi phần đích có id riêng (loi-ke, video, thu-tay, tu-van).
+ */
+const MUC = [
+  { href: '#loi-ke', ten: 'Lời kể nổi bật' },
+  { href: '#video', ten: 'Kho video' },
+  { href: '#thu-tay', ten: 'Thư tay' },
+  { href: '#tu-van', ten: 'Tư vấn miễn phí' },
+];
+---
+<nav class="dg-ml" aria-label="Trên trang này">
+  <div class="dg-ml__khung">
+    <ul class="dg-ml__ds" role="list">
+      {MUC.map((m) => (
+        <li><a class="dg-ml__lk" href={m.href}>{m.ten}</a></li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .dg-ml { background: var(--tm-xam); }
+  .dg-ml__khung {
+    display: flex; align-items: center;
+    padding: 14px var(--tm-le);
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .dg-ml__khung::-webkit-scrollbar { display: none; }
+  .dg-ml__ds { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .dg-ml__ds li { flex: none; }
+  .dg-ml .dg-ml__lk {
+    display: inline-flex; align-items: center; height: 32px; padding: 0 12px;
+    border-radius: 999px; background: #ffffff; border: 1px solid #d9dcea; color: var(--tm-navy); text-decoration: none;
+    font-size: 0.875rem; line-height: 1; white-space: nowrap;
+    transition: background-color 0.2s ease;
+  }
+  .dg-ml .dg-ml__lk:hover { background: var(--tm-vang); border-color: var(--tm-vang); }
+  .dg-ml__lk:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  @media (max-width: 768px) {
+    .dg-ml .dg-ml__lk { height: 36px; }
+  }
+</style>

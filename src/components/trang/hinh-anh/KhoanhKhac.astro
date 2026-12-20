@@ -1,0 +1,115 @@
+---
+/**
+ * "Dã ngoại nổi bật" (bản gọn 20/12/2026, SUA2): kiểu "nổi bật nhất" của trang tin, một ô ảnh lớn + danh sách gọn bên cạnh.
+ *   Ô lớn: ảnh flycam chuyến đi biển đảo (anh.ts, ANH_NOI_BAT; ảnh Drive của trường nên không ghi địa danh, ngày).
+ *     Bấm: lọc kho album theo chủ đề dã ngoại rồi cuộn lên kho (script trong KhoAlbum.astro bắt data-ha-chon).
+ *   Danh sách: 6 album dã ngoại mới nhất (chu-de.ts), mỗi dòng một bìa nhỏ + tên + ngày, mở album gốc ở thẻ mới.
+ * Máy tính: ô ảnh rộng tối đa 520px (màn đầu là khoảnh khắc ảnh lớn duy nhất), 6 dòng xếp 2 cột bên phải.
+ * Màn vừa: 4 dòng một cột. Điện thoại: ô ảnh rồi 4 dòng gọn.
+ */
+import type { FotoowlAlbum } from '../../../lib/fotoowl';
+import { ANH_NOI_BAT as A, THU_MUC } from './anh';
+import { lamTenAlbum } from './ten-album';
+import { chuDeCua } from './chu-de';
+
+type Props = { album: FotoowlAlbum[] };
+const { album } = Astro.props;
+
+const CO = /\/cdn-cgi\/image\/[^/]+\//;
+const bia = (url: string, w: number) => (CO.test(url) ? url.replace(CO, `/cdn-cgi/image/w=${w},q=75,f=auto/`) : url);
+const iso = (d: string | null) => {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((d || '').trim());
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';
+};
+const daNgoai = album
+  .filter((a) => chuDeCua(a.name).includes('da-ngoai'))
+  .sort((x, y) => iso(y.date).localeCompare(iso(x.date)))
+  .slice(0, 4)
+  .map((a) => ({ ...a, ...lamTenAlbum(a.name), iso: iso(a.date) }));
+---
+<section class="tm-dai tm-dai--xam ha-kk" id="khoanh-khac" aria-labelledby="ha-kk-tieu-de">
+  <div class="ha-kk__dong">
+    <h2 id="ha-kk-tieu-de">Dã ngoại nổi bật</h2>
+    <a class="ha-kk__het" aria-label="Xem tất cả album dã ngoại" href="#album" data-ha-chon={A.chon} data-cta="ha-khoanh-khac">
+      Xem tất cả
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </a>
+  </div>
+  <div class="ha-kk__luoi">
+    <a class="ha-kk__lon" href="#album" data-ha-chon={A.chon}>
+      <img
+        src={`${THU_MUC}${A.ten}-1280.webp`}
+        srcset={`${THU_MUC}${A.ten}-640.webp 640w, ${THU_MUC}${A.ten}-1280.webp 1280w`}
+        sizes="(max-width: 768px) 100vw, 520px"
+        alt={A.alt}
+        width="1280"
+        height="720"
+        loading="lazy"
+        decoding="async"
+      />
+    </a>
+    {daNgoai.length > 0 && (
+      <ul class="ha-kk__ds">
+        {daNgoai.map((a) => (
+          <li>
+            <a class="ha-kk__dong-ab" href={a.link} target="_blank" rel="noopener">
+              {a.cover ? (
+                <img src={bia(a.cover, 240)} alt={`Ảnh bìa album ${a.ten}`} width="240" height="160" loading="lazy" decoding="async" />
+              ) : (
+                <span class="ha-kk__trong" aria-hidden="true" />
+              )}
+              <strong class="ha-kk__ten">{a.ten}</strong>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>
+
+<style>
+  .ha-kk__dong { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem; margin: 0 0 0.6rem; }
+  .ha-kk__dong h2 { color: var(--tm-navy); }
+  .ha-kk__het { display: inline-flex; align-items: center; gap: 0.15rem; min-height: 44px; color: var(--tm-xanh); font-size: 0.875rem; text-decoration: none; }
+  .ha-kk__het:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ha-kk__het svg { width: 16px; height: 16px; }
+
+  .ha-kk__luoi { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 16px 20px; align-items: stretch; }
+
+  /* Ô lớn: ảnh 16:9, chú thích đè dưới đáy */
+  .ha-kk__lon { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; color: var(--tm-navy); text-decoration: none; background: #e8eaf3; }
+  .ha-kk__lon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .ha-kk__lon:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 3px; }
+  @media (hover: hover) { .ha-kk__lon:hover img { transform: scale(1.04); } }
+
+  /* Danh sách gọn: bìa 96×72 + tên 2 dòng + ngày */
+  .ha-kk__ds { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+  .ha-kk__ds li { flex: 1; display: flex; }
+  .ha-kk__ds li + li { border-top: 1px solid rgba(38, 39, 93, 0.14); }
+  @media (min-width: 1100px) {
+    .ha-kk__ds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; column-gap: 1.5rem; }
+    .ha-kk__ds li + li { border-top: 0; }
+    .ha-kk__ds li:nth-child(n + 3) { border-top: 1px solid rgba(38, 39, 93, 0.14); }
+  }
+  .ha-kk__dong-ab { flex: 1; display: flex; align-items: center; gap: 0.85rem; padding: 0.6rem 0; color: var(--tm-navy); text-decoration: none; }
+  .ha-kk__dong-ab img, .ha-kk__trong { flex: none; width: 96px; height: 72px; object-fit: cover; border-radius: 8px; background: #e6e1d3; transition: transform 0.3s ease; }
+  .ha-kk__ten {
+    display: -webkit-box; min-width: 0; font-size: 0.9375rem; line-height: 1.35; color: var(--tm-navy);
+    overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; transition: color 0.2s ease;
+  }
+  .ha-kk__dong-ab:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; border-radius: 8px; }
+  @media (hover: hover) {
+    .ha-kk__dong-ab:hover strong { color: var(--tm-xanh); }
+    .ha-kk__dong-ab:hover img { transform: scale(1.04); }
+  }
+
+  @media (max-width: 768px) {
+    .ha-kk__luoi { grid-template-columns: 1fr; gap: 6px; }
+    .ha-kk__dong-ab { padding: 0.55rem 0; }
+    .ha-kk__dong-ab img, .ha-kk__trong { width: 88px; height: 66px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ha-kk__lon img, .ha-kk__dong-ab img { transition: none; }
+    .ha-kk__lon:hover img, .ha-kk__dong-ab:hover img { transform: none; }
+  }
+</style>

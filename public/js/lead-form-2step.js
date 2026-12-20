@@ -16,6 +16,22 @@
     return /^0[35789][0-9]{8}$/.test(p);
   }
 
+  // Số theo mã vùng đã chọn. Việt Nam: kiểm như cũ, gửi đúng chữ khách gõ (máy chủ tự chuẩn hoá).
+  // Nước khác: 6–14 số, gửi dạng quốc tế "+<mã><số>" (bỏ số 0 đầu, trừ Ý).
+  // Khách tự gõ "+..." hoặc "00..." thì theo số đó, không theo ô chọn.
+  function chuanSo(raw, ma) {
+    var p = String(raw).replace(/[\s\-\.\(\)]/g, '').replace(/^00/, '+');
+    var vn = p.charAt(0) === '+' ? p.indexOf('+84') === 0 : ma === '84';
+    if (vn) return { dung: isValidPhone(p), so: String(raw) };
+    if (p.charAt(0) === '+') return { dung: /^\+[1-9][0-9]{6,16}$/.test(p), so: p };
+    var trong = ma === '39' ? p : p.replace(/^0/, '');
+    return { dung: /^[0-9]{6,14}$/.test(trong), so: '+' + ma + trong };
+  }
+
+  function khungO(input) {
+    return input.closest('.form-group') || input.parentElement;
+  }
+
   function bindForm(form) {
     if (!form || form.dataset.vaFormBound === '1') return;
     form.dataset.vaFormBound = '1';
@@ -24,6 +40,8 @@
     var funnelCode = form.getAttribute('data-funnel-code') || 'squeeze-landing';
     var isTuoi = form.getAttribute('data-tuoi') === '1';
     var phoneFirst = form.getAttribute('data-phone-first') === '1';
+    // Form trong popup: gửi xong ở lại popup, không chuyển sang /cam-on.
+    var oLai = form.getAttribute('data-o-lai') === '1';
 
     var utmData = Object.assign(
       {},
@@ -36,6 +54,30 @@
 
     // Bẫy bot: ô ẩn _hp_web; gửi kèm mọi lần gửi lead (utmData được ghép vào mọi payload). Máy chủ bỏ lead nếu ô có chữ.
     Object.defineProperty(utmData, 'hp', { enumerable: true, get: function () { var i = form.querySelector('input[name="_hp_web"]'); return i ? i.value : ''; } });
+
+    // Dấu đếm riêng (src/lib/nhan-form.js), đi kèm mọi lần gửi. Không đụng utm_*.
+    var nhan = form.getAttribute('data-nhan');
+    if (nhan) utmData.tags = [nhan];
+
+    // Ô ẩn của bộ chọn mã vùng (chon-ma-vung.js vẽ nút và bảng chọn).
+    var maVung = form.querySelector('input[name="phone_cc"]');
+    function maDangChon() {
+      return (maVung && maVung.getAttribute('data-ma')) || '84';
+    }
+    function datLoi(input, thongBao) {
+      var error = khungO(input).querySelector('.form-error');
+      if (!error) return;
+      error.textContent = thongBao;
+      input.classList.toggle('error', !!thongBao);
+      if (thongBao) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+    }
+    if (maVung) maVung.addEventListener('change', function () {
+      var so = form.querySelector('input[name="phone"]');
+      if (!so) return;
+      so.placeholder = maDangChon() === '84' ? '0912 345 678' : '';
+      datLoi(so, '');
+    });
 
     var currentStep = 1;
     var formData = {};
@@ -87,7 +129,6 @@
       var isValid = true;
 
       inputs.forEach(function (input) {
-        var error = input.parentElement && input.parentElement.querySelector('.form-error');
         var errorMsg = '';
 
         if (input.name === 'email') {
@@ -104,7 +145,7 @@
           if (!input.value.trim()) {
             errorMsg = 'Vui lòng nhập số điện thoại';
             isValid = false;
-          } else if (!isValidPhone(input.value)) {
+          } else if (!chuanSo(input.value, maDangChon()).dung) {
             errorMsg = 'Số điện thoại không hợp lệ';
             isValid = false;
           }
@@ -115,10 +156,7 @@
           }
         }
 
-        if (error) {
-          error.textContent = errorMsg;
-          input.classList.toggle('error', !!errorMsg);
-        }
+        datLoi(input, errorMsg);
       });
 
       return isValid;
@@ -132,6 +170,7 @@
           formData[input.name] = input.value;
         }
       });
+      if (formData.phone) formData.phone = chuanSo(formData.phone, maDangChon()).so;
     }
 
     form.querySelectorAll('[data-action="next-step"]').forEach(function (btn) {
@@ -240,6 +279,7 @@
       var submitBtn = form.querySelector('.form-btn--submit');
       if (submitBtn) {
         submitBtn.classList.add('form-btn--loading');
+        submitBtn.setAttribute('aria-busy', 'true');
         submitBtn.textContent = 'Đang gửi...';
       }
 
@@ -305,6 +345,24 @@
         console.error('Error submitting form:', error);
       }
 
+      if (oLai) {
+        // Trang /cam-on trước đây làm hai việc: ghi nhớ khách đã gửi, và có một lượt xem trang cho đo lường.
+        try { localStorage.setItem('va_form_submitted', '1'); } catch (err) {}
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: 'virtual_page_view',
+          page_path: '/cam-on',
+          form_id: formIdWithFunnel,
+          funnel_code: funnelCode,
+        });
+        var xong = form.querySelector('[data-step="success"]');
+        if (xong) {
+          xong.setAttribute('tabindex', '-1');
+          xong.focus({ preventScroll: true });
+        }
+        return;
+      }
+
       setTimeout(function () {
         try {
           var nm = (formData.parent_name || '').trim();
@@ -324,6 +382,12 @@
       btn.addEventListener('click', function (e) {
         e.preventDefault();
         form.reset();
+        // Ô ẩn không tự về mặc định khi reset.
+        if (maVung) {
+          maVung.value = 'VN';
+          maVung.setAttribute('data-ma', '84');
+          maVung.dispatchEvent(new Event('change', { bubbles: true }));
+        }
         showStep(1);
         formData = {};
       });
@@ -331,11 +395,7 @@
 
     form.querySelectorAll('.form-input').forEach(function (input) {
       input.addEventListener('focus', function () {
-        var error = this.parentElement && this.parentElement.querySelector('.form-error');
-        if (error) {
-          error.textContent = '';
-          this.classList.remove('error');
-        }
+        datLoi(this, '');
       });
     });
   }

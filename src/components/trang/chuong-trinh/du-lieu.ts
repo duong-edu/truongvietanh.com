@@ -1,10 +1,18 @@
 /**
- * Dữ liệu trang /chuong-trinh (dựng lại 20/12/2026 theo bộ khung trang menu).
- * Mọi dữ kiện lấy từ trang cũ hoặc từ chính trang đích (mam-non, tieu-hoc, thcs, thpt, school-ready...),
- * không thêm số mới. Cam kết IELTS luôn đi kèm điều kiện (xem schoolFacts.ieltsWarranty).
+ * Dữ liệu trang /chuong-trinh (dựng lại lần 3 ngày 20–21/12/2026; bản gọn kiểu CellphoneS ngày 21/12: thẻ nhỏ, dải lướt ngang).
+ * Mọi câu chữ lấy từ bản đang chạy của trang này hoặc của chính trang đích (school-ready, toan-tu-duy, chinh-sach-ai,
+ * noi-tru, du-hoc...), chỉ cắt gọt; không viết câu mới, không thêm số mới (chủ trường, 20/12/2026). Cam kết IELTS luôn đi kèm điều kiện (xem schoolFacts.ieltsWarranty).
+ * Ảnh là ảnh thật của trường (photos.truongvietanh.com và bộ ảnh Drive "Hình ảnh Background"), lưu ở /images/trang/chuong-trinh/.
  */
 import { schoolFacts } from '../../../data/school-facts';
 import { mnFacts } from '../../../data/mam-non-govap-facts';
+
+export const ANH = '/images/trang/chuong-trinh';
+
+// Ảnh LCP của màn đầu: ô lớn của bộ ghép ảnh (album Ngày hội lãnh đạo THCS & THPT 2026), bản máy tính 1000px và
+// bản điện thoại 600px. Trang truyền đúng hai tệp này cho preloadImage/preloadImageMobile của KhungTrang.
+export const ANH_DAU = `${ANH}/hoc-sinh-dan-chuong-trinh-ngay-hoi-lanh-dao-1000.webp`;
+export const ANH_DAU_DT = `${ANH}/hoc-sinh-dan-chuong-trinh-ngay-hoi-lanh-dao-600.webp`;
 
 export type CapHoc = {
   id: string;
@@ -12,15 +20,13 @@ export type CapHoc = {
   tenDai: string;
   tuoi: string;
   href: string;
+  /** Tên tệp ảnh (không đuôi): có bản -400 và -600 (3:2, mầm non 4:3) trong thư mục ANH. */
   anh: string;
   alt: string;
+  /** Dòng hiện sẵn trên thẻ; các dòng còn lại (them) nằm trong khối gập "Đọc thêm". */
   y: string;
-  diem: string[];
+  them: { chu: string; href?: string }[];
 };
-
-const dieuKien = schoolFacts.ieltsWarranty.conditions;
-// "con đi học đủ, dự đủ các buổi kèm bổ sung và làm hết bài tập giáo viên giao"
-export const DIEU_KIEN_IELTS = `con ${dieuKien[0]}, ${dieuKien[1]} và ${dieuKien[2]}`;
 
 // Mốc tuổi, lớp không được gãy giữa chừng ("Lớp 10 /–12"): khoảng trắng thành khoảng trắng dính,
 // sau gạch nối thêm dấu nối vô hình (U+2060) vì trình duyệt vẫn cho xuống dòng ngay sau dấu gạch.
@@ -33,13 +39,13 @@ export const CAP_HOC: CapHoc[] = [
     tenDai: 'Mầm non',
     tuoi: lien(mnFacts.ageRange),
     href: '/mam-non/',
-    anh: 'mam-non',
-    alt: 'Bé mầm non Việt Anh vẽ pháo hoa bằng màu nước',
-    y: 'Học qua chơi, không ép học trước lớp 1',
-    diem: [
-      'Tiếng Anh từ sớm cùng giáo viên bản ngữ',
-      'Cô quan sát và hỗ trợ từng bé theo nhịp riêng',
-      'Không bài tập về nhà',
+    anh: 'cap-mam-non',
+    alt: 'Bé gái mầm non mặc đồng phục vàng mỉm cười trong giờ làm thủ công',
+    y: 'Học qua vui chơi, không bài tập về nhà',
+    them: [
+      { chu: 'Tiếng Anh Immersion 100% với giáo viên bản ngữ' },
+      { chu: 'Phương pháp PDR: Plan – Do – Review', href: '/he-thong-pdr/' },
+      { chu: 'Sĩ số 15–20 bé/lớp, 2 GV + trợ giảng' },
     ],
   },
   {
@@ -48,13 +54,13 @@ export const CAP_HOC: CapHoc[] = [
     tenDai: 'Tiểu học',
     tuoi: lien('Lớp 1–5'),
     href: '/tieu-hoc/',
-    anh: 'tieu-hoc',
-    alt: 'Học sinh tiểu học Việt Anh giơ cao sản phẩm tự làm trong tiết STEAME',
-    y: 'Biết cách học, tự giác và làm chủ bản thân từ lớp 1',
-    diem: [
-      'Chương trình Bộ GD&ĐT kết hợp học liệu Oxford',
-      '16 kỹ năng thế kỷ 21 theo khung WEF',
-      'STEAM, Coding và dự án sáng tạo',
+    anh: 'cap-tieu-hoc',
+    alt: 'Nữ sinh tiểu học mặc đồng phục xanh cười tươi trong giờ tự giới thiệu bằng tiếng Anh',
+    y: '50% thời lượng bằng tiếng Anh',
+    them: [
+      { chu: 'Chương trình UK Oxford kết hợp Bộ GD&ĐT' },
+      { chu: '16 kỹ năng thế kỷ 21 theo chuẩn WEF' },
+      { chu: 'STEAM: Coding, Robotics, dự án sáng tạo' },
     ],
   },
   {
@@ -63,13 +69,13 @@ export const CAP_HOC: CapHoc[] = [
     tenDai: 'Trung học cơ sở',
     tuoi: lien('Lớp 6–9'),
     href: '/thcs/',
-    anh: 'thcs',
-    alt: 'Học sinh THCS Việt Anh trò chuyện trong lớp ở cuộc thi tiếng Anh',
-    y: 'Dẫn dắt tuổi dậy thì: không kiểm soát, không bỏ lỏng',
-    diem: [
-      'Leader in Me: 7 thói quen của Franklin Covey',
-      'Thuyết trình, phản biện song ngữ',
-      'Hướng nghiệp từ lớp 8',
+    anh: 'cap-thcs',
+    alt: 'Nữ sinh trung học cơ sở mặc đồng phục xanh thuyết trình tiếng Anh trước bảng trắng',
+    y: 'Leader in Me — 7 thói quen Franklin Covey',
+    them: [
+      { chu: 'Mục tiêu IELTS B1–B2 đầu ra lớp 9' },
+      { chu: 'Thuyết trình, phản biện song ngữ' },
+      { chu: 'Hướng nghiệp sớm từ lớp 8' },
     ],
   },
   {
@@ -78,101 +84,107 @@ export const CAP_HOC: CapHoc[] = [
     tenDai: 'Trung học phổ thông',
     tuoi: lien('Lớp 10–12'),
     href: '/thpt/',
-    anh: 'thpt',
-    alt: 'Học sinh THPT Việt Anh mặc áo tốt nghiệp trong lễ trưởng thành 2026',
-    y: 'Ba năm để hiểu mình và chọn đúng con đường',
-    diem: [
-      // Cam kết IELTS và điều kiện nằm ở dải lộ trình tiếng Anh ngay bên dưới, không nhắc lại ở đây.
-      // school-facts: không hạ "cam kết" xuống thành "mục tiêu"; nêu cam kết thì phải kèm điều kiện, nên ở đây chỉ nêu việc luyện.
-      'Luyện IELTS chuyên sâu',
-      'Hướng nghiệp 1-\u20601, định hướng đại học và du học từ lớp 10',
-      'Kỹ năng khởi nghiệp và kỹ năng số',
+    anh: 'cap-thpt',
+    alt: 'Nam sinh trung học phổ thông cười, cầm micro trong ngày hội hướng nghiệp',
+    y: 'Định hướng đại học và du học từ lớp 10',
+    them: [
+      { chu: 'Bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng — không đạt trường kèm miễn phí cho đến khi đạt (theo điều kiện trong hợp đồng)' },
+      { chu: 'Hướng nghiệp 1-1, hỗ trợ hồ sơ du học' },
+      { chu: 'Kỹ năng khởi nghiệp, Digital Literacy' },
     ],
   },
 ];
 
-export type ChuongTrinh = { ten: string; tuoi: string; mo: string; href: string; anh: string; alt: string; w: number; h: number };
+/**
+ * Thẻ của dải "Chương trình riêng" (một dải thẻ lướt ngang). o = mã ngắn cho data-cta, anh = tên tệp ảnh không đuôi:
+ * mỗi ảnh có bản -400 và -600 (cắt sẵn 3:2) trong thư mục ANH. Thứ tự trong mảng = thứ tự trên dải, gần đúng theo tuổi.
+ */
+export type ChuongTrinh = { ten: string; tuoi: string; mo: string; href: string; anh: string; alt: string; o: string };
 
-const MEDIA = 'https://media.truongvietanh.com/images';
-
-// Xếp theo tuổi, nhỏ trước. Ảnh nhỏ (≤ 560px) khi trường có sẵn; ảnh trên media chỉ có một cỡ 1200px.
 export const CHUONG_TRINH: ChuongTrinh[] = [
   {
-    ten: 'School Ready', tuoi: lien('Lớp Lá'), href: '/school-ready/',
-    mo: 'Không dạy trước lớp 1. Chuẩn bị 16 năng lực để con vào lớp 1 tự tin, tự lập.',
-    anh: '/images/tin-tuc/3-4-560.webp', alt: 'Lớp Lá ngồi vòng tròn trong giờ sinh hoạt buổi sáng', w: 560, h: 370,
+    ten: 'School Ready', tuoi: lien('Lớp Lá'), href: '/school-ready/', o: 'ready',
+    mo: 'Chuẩn bị 16 năng lực để con vào lớp 1 tự tin, tự lập.',
+    anh: 'be-lop-la-khoe-do-thu-cong', alt: 'Cô giáo và các bé mầm non cười, giơ sản phẩm thủ công bằng giấy các bé vừa làm',
   },
   {
-    ten: 'Tiếng Anh Trẻ Em', tuoi: lien('4–12 tuổi'), href: '/tuyen-sinh/tieng-anh-tre-em/',
-    mo: 'Phương pháp Cambridge, giáo viên bản ngữ, lớp nhỏ.',
-    anh: '/images/tin-tuc/11-560.webp', alt: 'Cô giáo bản ngữ đọc sách cùng nhóm học sinh', w: 560, h: 370,
+    ten: 'STEAM-E', tuoi: lien('5–10 tuổi'), href: '/steame/', o: 'steam',
+    mo: 'Mỗi cấp độ 30 giờ, con tự làm 1–3 dự án giải quyết một vấn đề đời sống có thật.',
+    anh: 'lop-steame-khoe-ten-lua-giay', alt: 'Cả lớp STEAM-E giơ cao tên lửa giấy tự làm trong phòng học sáng tạo',
   },
   {
-    ten: 'Toán Tư Duy', tuoi: lien('4–15 tuổi'), href: '/toan-tu-duy/',
-    mo: 'Toán tư duy Singapore (SAM): hiểu bản chất, không học thuộc công thức.',
-    anh: `${MEDIA}/thuyet-trinh-04.webp`, alt: 'Học sinh lên bảng trình bày bài giải, cô giáo đứng cạnh theo dõi', w: 1200, h: 800,
+    ten: 'Tiếng Anh Trẻ Em', tuoi: lien('4–12 tuổi'), href: '/tuyen-sinh/tieng-anh-tre-em/', o: 'tate',
+    mo: 'Cambridge Young Learners, giáo viên bản ngữ 100%.',
+    anh: 'thi-noi-tieng-anh-lop-1-2', alt: 'Học sinh lớp 1–2 đứng cùng thầy cô Việt Nam và giáo viên nước ngoài trong buổi thi nói tiếng Anh',
   },
   {
-    ten: 'STEAM-E', tuoi: lien('5–10 tuổi'), href: '/steame/',
-    mo: 'Lớp dự án cuối tuần: con tự làm 1–3 dự án giải quyết một vấn đề đời sống có thật.',
-    anh: '/images/tin-tuc/7-10-560.webp', alt: 'Học sinh tiểu học làm mô hình trong lớp STEAM-E', w: 560, h: 370,
+    ten: 'Toán Tư Duy', tuoi: lien('4–15 tuổi'), href: '/toan-tu-duy/', o: 'toan',
+    mo: 'Dạy trẻ hiểu bản chất, tự tìm cách giải, không học thuộc công thức.',
+    anh: 'hoc-sinh-lam-bai-toan-tu-duy', alt: 'Cậu bé chăm chú làm bài kiểm tra toán tư duy SAM',
   },
   {
-    ten: 'Trại hè Lion Camp', tuoi: lien('Lớp 1–12'), href: '/trai-he/',
-    mo: 'Trại hè 6 tuần, tiểu học, THCS và THPT mỗi cấp một chương trình riêng.',
-    anh: `${MEDIA}/vui-ve-06.webp`, alt: 'Học sinh tiểu học khoe tranh vẽ chung ở trại hè', w: 1200, h: 800,
+    ten: 'Trại hè Lion Camp', tuoi: lien('Lớp 1–12'), href: '/trai-he/', o: 'camp',
+    mo: 'Trại hè AI 6 tuần.',
+    anh: 'trai-he-lion-camp-hoc-boi', alt: 'Bé gái đeo phao tay cười trong giờ học bơi ở khóa hè Lion Camp 2026',
   },
   {
-    ten: 'Nội trú', tuoi: lien('Lớp 6–12'), href: '/noi-tru/',
-    mo: 'Ở lại trường tại Gò Vấp và Bình Tân, mỗi tối có giáo viên kèm bài.',
-    anh: '/images/tin-tuc/14-560.webp', alt: 'Ba học sinh THCS đọc sách cùng nhau trong thư viện', w: 560, h: 370,
+    ten: 'AI Education', tuoi: lien('Lớp 3–12'), href: '/chinh-sach-ai/', o: 'ai',
+    // Câu lấy từ trang /chinh-sach-ai/.
+    mo: 'Chương trình AI 30 tiết/lớp/năm cho lớp 3–12 nằm trong học phí.',
+    anh: 'hoc-sinh-dung-may-tinh-xach-tay', alt: 'Nữ sinh Việt Anh ghi chép bên chiếc máy tính xách tay',
   },
   {
-    ten: 'Giải Mã Tiềm Năng', tuoi: 'THPT', href: '/giai-ma-tiem-nang/',
-    mo: 'Đánh giá khoa học và tư vấn 1-\u20601 để con hiểu mình trước khi chọn ngành.',
-    anh: `${MEDIA}/giao-vien-15.webp`, alt: 'Cô giáo và học sinh đập tay sau buổi trao đổi riêng', w: 1200, h: 800,
+    ten: 'Nội trú', tuoi: lien('Lớp 6–12'), href: '/noi-tru/', o: 'noitru',
+    mo: 'Mỗi tối có giáo viên kèm homework.',
+    anh: 'hoc-sinh-doc-sach-thu-vien', alt: 'Nữ sinh THCS ngồi đọc sách trong thư viện trường',
   },
   {
-    ten: 'Du học', tuoi: 'THPT', href: '/du-hoc/',
-    mo: 'Chuẩn bị hồ sơ, bài luận, học bổng và visa cho học sinh muốn đi du học.',
-    anh: '/images/tin-tuc/12-13-560.webp', alt: 'Học sinh thuyết trình bằng tiếng Anh trước lớp', w: 560, h: 370,
+    ten: 'Du học', tuoi: 'THPT', href: '/du-hoc/', o: 'duhoc',
+    mo: 'Lộ trình 3 năm xây dựng hồ sơ du học từ lớp 10.',
+    anh: 'hoc-sinh-cam-co-viet-nam-singapore', alt: 'Học sinh Việt Anh cầm cờ Việt Nam và Singapore trong buổi giao lưu với trường bạn',
   },
   {
-    ten: 'Kỷ luật tích cực', tuoi: lien('Mọi cấp'), href: '/chuong-trinh/ky-luat-tich-cuc/',
-    mo: 'Dạy hành vi đúng trước, khắc phục khi sai, đồng hành khi lặp lại. Không dùng hình phạt thể chất.',
-    anh: '/images/tin-tuc/1-2-560.webp', alt: 'Cô giáo mầm non trò chuyện với cả lớp', w: 560, h: 370,
+    ten: 'Giải Mã Tiềm Năng', tuoi: 'THPT', href: '/giai-ma-tiem-nang/', o: 'gmtn',
+    mo: 'Hiểu mình trước, chọn nghề sau.',
+    anh: 'nu-sinh-cuoi-trong-buoi-clb-tam-ly', alt: 'Nữ sinh đeo kính cười tươi, cầm tấm thẻ trong buổi sinh hoạt câu lạc bộ tâm lý học đường',
+  },
+  {
+    ten: 'Kỷ luật tích cực', tuoi: lien('Mọi cấp'), href: '/chuong-trinh/ky-luat-tich-cuc/', o: 'kltc',
+    mo: 'Dạy hành vi mong đợi trước, khắc phục khi sai, đồng hành khi lặp lại.',
+    anh: 'co-giao-om-be-mam-non', alt: 'Cô giáo ôm bé mầm non, cùng bé tô màu',
   },
 ];
 
-/** Hỏi đáp: chữ trên trang và FAQPage lấy chung một nguồn này nên luôn khớp nhau. */
+/** Hỏi đáp: chữ trên trang và FAQPage lấy chung một nguồn này nên luôn khớp nhau. Câu hỏi và câu trả lời lấy
+ *  nguyên văn (hoặc cắt gọt nhẹ) từ bản đang chạy của trang này: đừng viết câu mới. */
 export const HOI_DAP: { hoi: string; dap: string }[] = [
   {
-    hoi: 'Trường Việt Anh có những chương trình học nào?',
-    dap: '4 cấp học liên tục: Mầm non (12 tháng đến 6 tuổi), Tiểu học (lớp 1–5), THCS (lớp 6–9) và THPT (lớp 10–12). Học sinh có thể học xuyên suốt trong cùng hệ thống từ 1 đến 18 tuổi, không bị gián đoạn khi chuyển cấp. Bên cạnh đó có School Ready cho lớp Lá, Tiếng Anh Trẻ Em, Toán Tư Duy, STEAM-E, trại hè Lion Camp, nội trú từ lớp 6 và tư vấn du học.',
+    hoi: 'Trường có những chương trình học nào?',
+    dap: '4 cấp học liên tục: Mầm non (1–6 tuổi), Tiểu học (lớp 1–5), THCS (lớp 6–9) và THPT (lớp 10–12). Học sinh theo học xuyên suốt trong cùng hệ thống từ 1 đến 18 tuổi, không bị gián đoạn khi chuyển cấp.',
   },
   {
     hoi: 'Chương trình tiếng Anh có liên tục giữa các cấp không?',
-    dap: `Có. Lộ trình nối tiếp nhau: Immersion cùng giáo viên bản ngữ ở Mầm non, học liệu Oxford ở Tiểu học, Academic English với mục tiêu B1–B2 ở THCS, luyện IELTS chuyên sâu ở THPT. Đầu ra THPT có cam kết IELTS ${schoolFacts.ielts} ghi trong hợp đồng: chưa đạt thì trường kèm miễn phí đến khi đạt, với điều kiện ${DIEU_KIEN_IELTS}.`,
+    dap: 'Có. Lộ trình xuyên suốt: Immersion 100% (Mầm non) → UK Oxford (Tiểu học) → Academic English, mục tiêu IELTS B1–B2 (THCS) → IELTS Prep chuyên sâu, bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng, theo điều kiện trong hợp đồng (THPT). Không bị đứt gãy hay lặp lại giữa các cấp.',
   },
   {
     hoi: 'Học sinh có thể chuyển cấp trong nội bộ không?',
-    dap: 'Có. Học sinh chuyển cấp nội bộ được ưu tiên xét tuyển, không cần thi đầu vào lại. Hồ sơ học tập, kế hoạch phát triển cá nhân và đánh giá tiếng Anh được chuyển giao liên tục giữa các cấp.',
+    dap: 'Có. Học sinh chuyển cấp nội bộ được ưu tiên xét tuyển, không cần thi đầu vào lại. Toàn bộ hồ sơ học tập, kế hoạch phát triển cá nhân và đánh giá tiếng Anh đều được chuyển giao liên tục giữa các cấp.',
   },
   {
-    hoi: 'Học phí các cấp học tại Trường Việt Anh là bao nhiêu?',
-    dap: 'Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng. Đây là học phí chương trình chính khoá, tiền ăn và phí dịch vụ tính riêng. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Các trường ở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. Anh chị em ruột cùng đang học trong hệ thống được giảm 50% cho con thứ hai và 25% cho con thứ ba. <a href="/hoc-phi/">Xem bảng học phí từng khối lớp</a>.',
+    hoi: 'Học phí các cấp học là bao nhiêu?',
+    dap: 'Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng — là học phí chương trình chính khoá, tiền ăn và phí dịch vụ tính riêng. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Các cơ sở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. Gia đình có anh chị em ruột được giảm 50% cho con thứ hai và 25% cho con thứ ba. <a href="/hoc-phi/">Xem bảng học phí chi tiết</a>.',
   },
   {
-    hoi: 'Trường có nhận học sinh chuyển trường giữa năm không?',
-    dap: 'Có. Trường nhận học sinh ở tất cả các cấp, vào bất kỳ thời điểm nào trong năm nếu còn chỗ. Học sinh mới làm bài kiểm tra đầu vào tiếng Anh để xếp lớp phù hợp và có chương trình hỗ trợ hoà nhập trong 4 tuần đầu. <a href="/tuyen-sinh/">Xem quy trình tuyển sinh từng cấp</a>.',
+    hoi: 'Trường nhận học sinh chuyển trường giữa chừng không?',
+    dap: 'Có. Trường nhận học sinh ở tất cả các cấp, bất kỳ thời điểm nào trong năm nếu còn chỗ. Học sinh mới được kiểm tra đầu vào tiếng Anh để xếp lớp phù hợp và có chương trình hỗ trợ hoà nhập trong 4 tuần đầu. <a href="/tuyen-sinh/">Xem thông tin tuyển sinh</a>.',
   },
   {
-    hoi: 'Học liên cấp có lợi gì so với học nhiều trường?',
-    dap: 'Con không bị gián đoạn khi chuyển cấp, tiếng Anh tiến bộ liên tục, giáo viên nắm rõ lộ trình từng em, ba mẹ không phải tìm trường mới mỗi 3–4 năm.',
+    hoi: 'Lợi ích của hệ thống liên cấp so với học nhiều trường?',
+    dap: 'Không bị gián đoạn khi chuyển cấp, tiếng Anh tiến bộ liên tục, giáo viên nắm rõ lộ trình từng em, phụ huynh yên tâm không phải tìm trường mới mỗi 3–4 năm. Hơn 70% phụ huynh Việt Anh cho con học liên cấp từ Mầm non đến THPT.',
   },
   {
     hoi: 'Làm thế nào để đăng ký tham quan trường?',
-    dap: 'Điền form trên trang này hoặc gọi <a href="tel:0916961409">0916 961 409</a>. Buổi tham quan miễn phí, không ràng buộc: ba mẹ thăm cơ sở, gặp giáo viên và tìm hiểu chương trình từng cấp trong 60–90 phút. Trường đón khách Thứ 2 – Thứ 7, 07:00 – 19:00.',
+    dap: 'Điền form trên trang này hoặc gọi <a href="tel:0916961409">0916 961 409</a>. Buổi tham quan hoàn toàn miễn phí, không ràng buộc — phụ huynh thăm cơ sở, gặp giáo viên và tìm hiểu chương trình chi tiết từng cấp trong 60–90 phút.',
   },
 ];
 

@@ -1,0 +1,70 @@
+---
+/**
+ * Màn đầu trang Giới thiệu (bản "tin cậy"): chữ đặt trên nền trắng sạch, một ảnh lớp học thật thật lớn tràn mép phải,
+ * bên dưới là bốn con số chính. Không kính, không lớp phủ.
+ * Ảnh lớn là ảnh LCP: trang truyền đúng hai địa chỉ này cho KhungTrang (preloadImage, preloadImageMobile).
+ * Lớp tm-dau phải giữ trên thẻ ngoài cùng: thanh nút ở đáy điện thoại (StickyMobileBar) theo dõi nó.
+ */
+type Anh = { src: string; mobile: string; alt: string; width: number; height: number; mobileWidth: number; mobileHeight: number };
+type So = { so: string; nhan: string };
+type Props = { anh: Anh; so: So[]; mo: string };
+const { anh, so, mo } = Astro.props;
+---
+<section class="tm-dau gt2-dau" aria-labelledby="gt-h1">
+  <div class="gt2-dau__chu">
+    <h1 id="gt-h1"><slot name="tieu-de" /></h1>
+    <p class="gt2-dau__mo">{mo}</p>
+    <div class="tm-hang-nut">
+      <a class="tm-nut tm-nut--vang gt2-dau__dat" href="/tuyen-sinh/tham-quan-truong/#form-section" data-cta="gt-dau-tham-quan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2" /><path d="M16 2.5v4M8 2.5v4M3 10h18" /></svg>
+        Đặt lịch tham quan
+      </a>
+      <a class="tm-nut tm-nut--vien gt2-dau__phu" href="/chuong-trinh/" data-cta="gt-dau-chuong-trinh">Tìm hiểu chương trình</a>
+    </div>
+  </div>
+  <div class="gt2-dau__khung">
+    <picture class="gt-dau__anh">
+      <source media="(max-width: 768px)" srcset={anh.mobile} width={anh.mobileWidth} height={anh.mobileHeight} />
+      <img src={anh.src} alt={anh.alt} width={anh.width} height={anh.height} loading="eager" fetchpriority="high" decoding="async" />
+    </picture>
+  </div>
+  <ul class="gt2-dau__so">
+    {so.map((s) => <li><strong>{s.so}</strong><span>{s.nhan}</span></li>)}
+  </ul>
+</section>
+
+<style>
+  :global(html .tm) .gt2-dau.tm-dau {
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: 'chu anh' 'so so';
+    padding: 0; background: #ffffff; color: var(--tm-navy);
+  }
+  .gt2-dau__chu { grid-area: chu; align-self: center; min-width: 0; padding: 2rem clamp(1.25rem, 3vw, 3rem) 2rem max(1.25rem, calc((100vw - 1280px) / 2)); }
+  :global(html .tm) .gt2-dau h1 { margin: 0; color: var(--tm-navy); font-size: clamp(1.875rem, 1rem + 2.6vw, 3.25rem); line-height: 1.14; letter-spacing: -0.015em; text-wrap: balance; }
+  :global(html .tm) .gt2-dau .gt2-dau__mo { margin: 1.1rem 0 1.5rem; max-width: 34ch; font-size: clamp(1.0625rem, 0.95rem + 0.35vw, 1.25rem); line-height: 1.6; color: #3a3f63; }
+  .gt2-dau__khung { grid-area: anh; position: relative; min-width: 0; height: clamp(420px, calc(100svh - 236px), 580px); overflow: hidden; background: #dfe2ee; }
+  .gt-dau__anh { display: block; width: 100%; height: 100%; }
+  .gt2-dau__khung :global(img) { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 45%; content-visibility: visible; }
+  :global(html .tm) .gt2-dau .gt2-dau__so {
+    grid-area: so; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0;
+    padding: 0 max(1.25rem, calc((100vw - 1280px) / 2)); list-style: none; border-bottom: 1px solid #e3e5ee;
+  }
+  :global(html .tm) .gt2-dau .gt2-dau__so li { margin: 0; padding: 1.1rem 0 1.1rem 1.5rem; border-left: 1px solid #e3e5ee; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.75rem; }
+  :global(html .tm) .gt2-dau .gt2-dau__so li:first-child { border-left: 0; padding-left: 0; }
+  :global(html .tm) .gt2-dau .gt2-dau__so strong { font-size: clamp(1.75rem, 1.1rem + 1.8vw, 2.75rem); font-weight: 700; line-height: 1.1; color: var(--tm-navy); font-variant-numeric: tabular-nums; }
+  :global(html .tm) .gt2-dau .gt2-dau__so span { font-size: 0.875rem; line-height: 1.4; color: #4a4f6b; }
+
+  @media (max-width: 860px) {
+    :global(html .tm) .gt2-dau.tm-dau { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'anh' 'chu' 'so'; }
+    .gt2-dau__khung { height: clamp(220px, 62vw, 420px); }
+    .gt2-dau__chu { padding: 1.1rem 1.25rem; }
+  }
+  @media (max-width: 768px) {
+    :global(html .tm) .gt2-dau .gt2-dau__dat { display: none; }
+    :global(html .tm) .gt2-dau .gt2-dau__mo { margin: 0.7rem 0 0.9rem; }
+    :global(html .tm) .gt2-dau .gt2-dau__so { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid #e3e5ee; }
+    :global(html .tm) .gt2-dau .gt2-dau__so li { display: block; padding: 0.75rem 0 0.75rem 1rem; }
+    :global(html .tm) .gt2-dau .gt2-dau__so li:nth-child(odd) { padding-left: 0; border-left: 0; }
+    :global(html .tm) .gt2-dau .gt2-dau__so li:nth-child(n + 3) { border-top: 1px solid #e3e5ee; }
+    :global(html .tm) .gt2-dau .gt2-dau__so span { display: block; }
+  }
+</style>

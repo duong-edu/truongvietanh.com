@@ -1,0 +1,292 @@
+---
+/**
+ * Phần "tự chạy" của 8 trang menu (chủ trường 20/12/2026: trang phải động, tự đổi nội dung, không chỉ hiện dần).
+ *  1. Ảnh đầu trang tự chuyển (mờ chồng + phóng rất chậm). Ảnh thứ hai trở đi chỉ tải khi sắp hiện.
+ *  2. Hàng cuộn ngang tự trượt từng thẻ, hết thì quay lại đầu.
+ *  3. Thẻ chọn (tab) tự đổi; khách bấm hay gõ vào là dừng hẳn, để khách chọn.
+ *  4. Số lớn đếm lên khi lướt tới.
+ *  5. Ảnh ô chủ đề ở trang Hình ảnh đổi luân phiên.
+ * Chỉ chạy khi phần đó đang thấy trên màn hình; dừng khi rê chuột, đang gõ, đang chạm, đang mở popup/hộp hay đổi tab
+ * trình duyệt. Máy bật "giảm chuyển động" thì không chạy gì. Không có JavaScript thì trang đứng yên như cũ.
+ */
+---
+
+<script>
+  type Anh = { src: string; srcset?: string; alt: string; pos?: string };
+  const T = '/images/trang';
+  const co = (ten: string, rong: number[]) => ({ src: `${T}/${ten}-${rong[1] ?? rong[0]}.webp`, srcset: rong.map((w) => `${T}/${ten}-${w}.webp ${w}w`).join(', ') });
+  const mot = (ten: string) => ({ src: `${T}/${ten}.webp` });
+
+  // [khung ảnh, ảnh tiếp theo (ảnh đầu là ảnh đang có trong trang), nhịp ms, lệch giờ bắt đầu]
+  const SLIDE: [string, Anh[], number, number?][] = [
+    ['.ts-dau__nen', [
+      { ...co('tuyen-sinh/slide-gio-tay', [800, 1280, 1920, 2560]), alt: 'Cô giáo và học sinh tiểu học giơ tay trong giờ học tiếng Anh', pos: '50% 45%' },
+      { ...co('tuyen-sinh/slide-lop-hoc', [800, 1280, 1920, 2560]), alt: 'Học sinh tiểu học cười tươi trong phòng học', pos: '50% 60%' },
+    ], 5500],
+    ['.lh-dau__anh', [
+      { ...co('lien-he/slide-sanh-truong', [800, 1600]), alt: 'Sảnh tiếp đón của Trường Việt Anh' },
+      { ...co('lien-he/slide-phong-hoc', [800, 1600]), alt: 'Phòng học của Trường Việt Anh' },
+    ], 5500],
+    ['.gt-dau__anh', [
+      { ...co('gioi-thieu/nen-co-tro-gio-tay', [800, 1280, 1920, 2560]), alt: 'Cô giáo và học sinh giơ tay trong tiết tiếng Anh', pos: '50% 45%' },
+      { ...co('gioi-thieu/slide-tu-gioi-thieu', [800, 1280, 1920, 2560]), alt: 'Học sinh tiểu học tự giới thiệu bằng tiếng Anh', pos: '50% 55%' },
+    ], 5500],
+    ['.ct3-dau__o--mn', [
+      { ...mot('chuong-trinh/co-giao-om-be-mam-non-600'), alt: 'Cô giáo ôm bé mầm non' },
+      { ...mot('chuong-trinh/be-mam-non-khoe-tranh-phao-hoa-600'), alt: 'Bé mầm non khoe tranh pháo hoa' },
+    ], 4500, 0],
+    ['.ct3-dau__o--th', [
+      { ...mot('chuong-trinh/hoc-sinh-tieu-hoc-cuoi-trong-lop-600'), alt: 'Học sinh tiểu học cười trong lớp' },
+      { ...mot('chuong-trinh/lop-steame-khoe-ten-lua-giay-600'), alt: 'Lớp STEAM-E khoe tên lửa giấy' },
+    ], 4500, 1500],
+    ['.tm .tm-dau:has(#ct3-h1) .ct3-dau__o:not(.ct3-dau__o--mn):not(.ct3-dau__o--th) picture', [
+      { ...mot('chuong-trinh/hoc-sinh-phong-van-nu-du-khach-1200'), alt: 'Học sinh phỏng vấn nữ du khách bằng tiếng Anh' },
+    ], 4500, 3000],
+  ];
+
+  const giam = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const goc = document.documentElement;
+  const dangChe = () => document.hidden || goc.classList.contains('bv-invite-open') || !!document.querySelector('dialog[open]');
+  const thay = new WeakMap<Element, boolean>();
+  const xem = new IntersectionObserver((ds) => ds.forEach((d) => thay.set(d.target, d.isIntersecting)), { threshold: 0.35 });
+
+  type Viec = { el: Element; ms: number; den: number; chay: () => void; nghi: () => boolean };
+  const viec: Viec[] = [];
+  const them = (el: Element, ms: number, chay: () => void, nghi: () => boolean = () => false, lech = 0) => {
+    xem.observe(el);
+    viec.push({ el, ms, den: performance.now() + ms + lech, chay, nghi });
+  };
+  /** Đang rê chuột, đang có tiêu điểm bàn phím, hay vừa chạm/cuộn tay thì nghỉ */
+  const dungKhiDung = (el: Element, giay = 8) => {
+    let den = 0, re = false;
+    el.addEventListener('pointerenter', (e) => { if ((e as PointerEvent).pointerType === 'mouse') re = true; });
+    el.addEventListener('pointerleave', () => { re = false; });
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((ten) => el.addEventListener(ten, () => { den = performance.now() + giay * 1000; }, { passive: true }));
+    return () => re || !!el.querySelector(':focus-visible') || performance.now() < den;
+  };
+
+  /* ---------- 1. Ảnh tự chuyển ---------- */
+  function slide(hop: Element, them_: Anh[], ms: number, lech: number) {
+    const anhGoc = hop.querySelector('img');
+    if (!anhGoc) return;
+    const khung = (anhGoc.closest('picture') ?? anhGoc) as HTMLElement;
+    const cha = khung.parentElement as HTMLElement;
+    if (getComputedStyle(cha).position === 'static') cha.style.position = 'relative';
+    const ds: Anh[] = [{ src: '', alt: anhGoc.alt }, ...them_];
+    let i = 0, hien: HTMLElement | null = null, dang = false;
+    // Mỗi ảnh mới nằm trong một khung cắt (overflow: hidden) để lúc phóng không đè sang ảnh bên cạnh
+    const dat = (lop: HTMLElement) => {
+      let x = 0, y = 0, o: HTMLElement | null = anhGoc;
+      while (o && o !== cha) { x += o.offsetLeft; y += o.offsetTop; o = o.offsetParent as HTMLElement | null; }
+      // z-index của khung chỉ có nghĩa khi khung được định vị (trên điện thoại có khung đứng tĩnh)
+      const ks = getComputedStyle(khung);
+      Object.assign(lop.style, { left: `${x}px`, top: `${y}px`, width: `${anhGoc.offsetWidth}px`, height: `${anhGoc.offsetHeight}px`, zIndex: ks.position === 'static' ? '' : ks.zIndex });
+    };
+    new ResizeObserver(() => { if (hien) dat(hien); }).observe(anhGoc);
+    them(anhGoc, ms, () => {
+      if (dang) return;
+      dang = true;
+      i = (i + 1) % ds.length;
+      const s = ds[i];
+      const cu = hien;
+      const lop = document.createElement('span');
+      const anh = document.createElement('img');
+      const kieu = getComputedStyle(anhGoc);
+      lop.className = 'tc-khung';
+      anh.alt = s.alt;
+      anh.sizes = anhGoc.sizes || `${anhGoc.offsetWidth}px`;
+      if (s.srcset) anh.srcset = s.srcset;
+      anh.src = s.src || anhGoc.currentSrc || anhGoc.src;
+      anh.style.objectPosition = s.pos || kieu.objectPosition;
+      lop.style.borderRadius = kieu.borderRadius;
+      lop.append(anh);
+      dat(lop);
+      cha.insertBefore(lop, (cu ?? khung).nextSibling);
+      anh.decode().catch(() => {}).then(() => {
+        requestAnimationFrame(() => lop.classList.add('tc-khung--hien'));
+        anhGoc.setAttribute('aria-hidden', 'true');
+        setTimeout(() => { cu?.remove(); hien = lop; dang = false; }, 1100);
+      });
+    }, () => false, lech);
+  }
+
+  /* ---------- 2. Hàng cuộn tự trượt ---------- */
+  function hang(el: HTMLElement) {
+    const nghi = dungKhiDung(el.parentElement ?? el);
+    them(el, 3500, () => {
+      const max = el.scrollWidth - el.clientWidth;
+      if (max < 40) return;
+      if (el.scrollLeft >= max - 4) { el.scrollTo({ left: 0, behavior: 'smooth' }); return; }
+      let the = el.firstElementChild as HTMLElement | null;
+      if (the && the.offsetWidth >= el.clientWidth * 0.9 && the.firstElementChild) the = the.firstElementChild as HTMLElement;
+      const buoc = the && the.offsetWidth < el.clientWidth ? the.offsetWidth + 12 : el.clientWidth * 0.8;
+      el.scrollBy({ left: buoc, behavior: 'smooth' });
+    }, nghi);
+  }
+
+  /* ---------- 3. Thẻ chọn tự đổi ---------- */
+  function theChon(ds: HTMLElement) {
+    const the = [...ds.querySelectorAll<HTMLElement>('[role="tab"]')];
+    if (the.length < 2) return;
+    const phan = (ds.closest('section') ?? ds.parentElement) as HTMLElement;
+    const o = the.map((t) => document.getElementById(t.getAttribute('aria-controls') || '')).filter((x): x is HTMLElement => !!x);
+    let khachChon = false, daDo = false, re = false;
+    // (bấm thật, không tính cú chạm để cuộn trang)
+    ['click', 'keydown'].forEach((ten) => phan.addEventListener(ten, (e) => { if (e.isTrusted) khachChon = true; }, { passive: true }));
+    [ds, ...o].forEach((x) => {
+      x.addEventListener('pointerenter', (e) => { if ((e as PointerEvent).pointerType === 'mouse') re = true; });
+      x.addEventListener('pointerleave', () => { re = false; });
+    });
+    them(ds, 5000, () => {
+      // Đo trước chiều cao các ô để trang không nhảy khi tự đổi
+      if (!daDo) {
+        daDo = true;
+        const cao = Math.max(0, ...o.map((x) => { const an = x.hidden; x.hidden = false; const h = x.offsetHeight; x.hidden = an; return h; }));
+        if (cao) o.forEach((x) => { x.style.minHeight = `${cao}px`; });
+      }
+      // Chỉ đổi khi hàng thẻ nằm trọn trong màn hình, để trang không bị tự cuộn
+      const r = ds.getBoundingClientRect();
+      if (r.top < 120 || r.bottom > window.innerHeight) return;
+      const dangO = Math.max(0, the.findIndex((t) => t.getAttribute('aria-selected') === 'true' || t.getAttribute('aria-pressed') === 'true'));
+      the[(dangO + 1) % the.length].click();
+    }, () => khachChon || re);
+  }
+
+  /* ---------- 4. Số đếm lên ---------- */
+  function dem() {
+    const can: [HTMLElement, number, string, boolean][] = [];
+    document.querySelectorAll<HTMLElement>('.tm :is(strong, b, span, p, dt, dd, div)').forEach((el) => {
+      if (el.children.length) return;
+      const chu = (el.textContent || '').trim();
+      const m = chu.match(/^(\d{1,3}(?:\.\d{3})*|\d+)([+%]?)$/);
+      if (!m || parseFloat(getComputedStyle(el).fontSize) < 22) return;
+      const so = Number(m[1].replace(/\./g, ''));
+      if (so < 4 || (so >= 1900 && so <= 2099 && !m[1].includes('.'))) return;
+      can.push([el, so, m[2], m[1].includes('.')]);
+    });
+    const mat = new IntersectionObserver((ds) => ds.forEach((d) => {
+      if (!d.isIntersecting) return;
+      mat.unobserve(d.target);
+      const muc = can.find((c) => c[0] === d.target)!;
+      const [el, so, duoi, cham] = muc;
+      const cuoi = el.textContent!;
+      const tu = performance.now();
+      el.style.minWidth = `${el.offsetWidth}px`;
+      const buoc = (now: number) => {
+        const k = Math.min(1, (now - tu) / 1400);
+        const v = Math.round(so * (1 - Math.pow(1 - k, 3)));
+        el.textContent = k < 1 ? (cham ? v.toLocaleString('vi-VN') : String(v)) + duoi : cuoi;
+        if (k < 1) requestAnimationFrame(buoc);
+      };
+      requestAnimationFrame(buoc);
+    }), { threshold: 0.6 });
+    can.forEach(([el]) => mat.observe(el));
+  }
+
+  /* ---------- 5. Ô chủ đề trang Hình ảnh: mỗi lần một ô đổi sang ảnh bìa album khác cùng chủ đề ---------- */
+  function oChuDe() {
+    const o = [...document.querySelectorAll<HTMLButtonElement>('.ha-cdr__o[data-loc-cd]')].map((nut) => {
+      const ma = nut.dataset.locCd || '';
+      const bia = [...document.querySelectorAll<HTMLImageElement>(ma ? `.ha-ab[data-cd~="${ma}"] .album-card img` : '.ha-ab .album-card img')]
+        .map((i) => i.getAttribute('src') || '').filter((x) => /^(https?:)?\//.test(x)).slice(0, 8);
+      return { img: nut.querySelector('img'), bia, k: 0 };
+    }).filter((x) => x.img && x.bia.length > 1);
+    if (!o.length) return;
+    let luot = 0;
+    const khoi = document.querySelector('.ha-cdr')!;
+    them(khoi, 1800, () => {
+      const x = o[luot++ % o.length];
+      const src = x.bia[x.k++ % x.bia.length];
+      const moi = new Image();
+      moi.src = src;
+      moi.decode().then(() => {
+        const img = x.img!;
+        img.style.transition = 'opacity 0.45s ease';
+        img.style.opacity = '0';
+        setTimeout(() => { img.removeAttribute('srcset'); img.src = src; img.style.opacity = '1'; }, 450);
+      }).catch(() => {});
+    }, dungKhiDung(khoi, 6));
+  }
+
+  /* ---------- 6. Trang Đánh giá: khối lời kể lớn đổi lần lượt, thẻ bên phải sáng theo ---------- */
+  function loiKe() {
+    const khoi = document.querySelector<HTMLElement>('.dg-nb');
+    const du = khoi?.querySelector('[data-dg-xoay]');
+    const the = khoi?.querySelector<HTMLElement>('.dg-nb__the');
+    if (!khoi || !du || !the) return;
+    type Loi = { id: string; src: string; srcset: string; gio: string; trich: string; ten: string; vai: string; nhan: string; ke: string; ai: string; alt: string; cap: { href: string; link: string } | null };
+    const ds = JSON.parse(du.textContent || '[]') as Loi[];
+    if (ds.length < 2) return;
+    let i = 0;
+    const doi = () => {
+      i = (i + 1) % ds.length;
+      const x = ds[i];
+      const moi = new Image();
+      moi.srcset = x.srcset;
+      moi.sizes = '620px';
+      moi.src = x.src;
+      moi.decode().catch(() => {}).then(() => {
+        if (the.classList.contains('is-phat')) return;
+        khoi.classList.add('is-doi');
+        setTimeout(() => {
+          const nut = the.querySelector<HTMLElement>('.dg-nb__phat')!;
+          const anh = nut.querySelector('img')!;
+          anh.srcset = x.srcset; anh.src = x.src; anh.alt = x.alt;
+          nut.dataset.id = x.id;
+          nut.setAttribute('aria-label', x.nhan);
+          const gio = nut.querySelector('.dg-nb__nut')?.lastChild;
+          if (gio && gio.nodeType === 3) gio.textContent = x.gio;
+          the.querySelector('.dg-nb__trich p')!.textContent = `“${x.trich}”`;
+          const ai = the.querySelector('.dg-nb__ai')!;
+          const ten = document.createElement('strong');
+          ten.textContent = x.ten;
+          ai.replaceChildren(ten, x.vai ? ` · ${x.vai}` : '');
+          const doc = the.querySelector<HTMLElement>('.dg-nb__doc')!;
+          Object.assign(doc.dataset, { id: x.id, ke: x.ke, ai: x.ai, ten: x.nhan });
+          const lk = the.querySelector<HTMLAnchorElement>('.dg-nb__di');
+          if (lk) { lk.hidden = !x.cap; if (x.cap) { lk.href = x.cap.href; lk.textContent = x.cap.link; } }
+          khoi.querySelectorAll<HTMLElement>('.dg-q').forEach((q) => q.classList.toggle('is-dang', q.querySelector<HTMLElement>('.dg-q__anh')?.dataset.id === x.id));
+          khoi.classList.remove('is-doi');
+        }, 360);
+      });
+    };
+    const nghi = dungKhiDung(khoi.querySelector<HTMLElement>('.dg-nb__luoi') ?? khoi, 10);
+    them(the, 6000, doi, () => nghi() || the.classList.contains('is-phat'));
+  }
+
+  function batDau() {
+    if (giam.matches) return;
+    SLIDE.forEach(([chon, anh, ms, lech]) => {
+      const hop = document.querySelector(chon);
+      if (hop) slide(hop, anh, ms, lech ?? 0);
+    });
+    document.querySelectorAll<HTMLElement>('.tm *').forEach((el) => {
+      if (el.clientWidth < 250 || el.offsetHeight < 100 || el.scrollWidth - el.clientWidth < 40) return;
+      if (!/(auto|scroll)/.test(getComputedStyle(el).overflowX) || el.closest('form, dialog, [role="tablist"]')) return;
+      hang(el);
+    });
+    document.querySelectorAll<HTMLElement>('.tm [role="tablist"]').forEach(theChon);
+    dem();
+    oChuDe();
+    loiKe();
+
+    setInterval(() => {
+      const now = performance.now();
+      const che = dangChe();
+      for (const v of viec) {
+        if (che || !thay.get(v.el) || v.nghi()) { v.den = Math.max(v.den, now + v.ms * 0.6); continue; }
+        if (now >= v.den) { v.den = now + v.ms; v.chay(); }
+      }
+    }, 300);
+  }
+
+  if (document.readyState === 'complete') batDau();
+  else window.addEventListener('load', batDau, { once: true });
+</script>
+
+<style is:global>
+  .tm .tc-khung { position: absolute; display: block; overflow: hidden; margin: 0; padding: 0; opacity: 0; transition: opacity 1s ease; pointer-events: none; }
+  .tm .tc-khung--hien { opacity: 1; }
+  .tm .tc-khung > img { display: block; width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; aspect-ratio: auto !important; margin: 0 !important; border-radius: 0 !important; object-fit: cover; animation: tc-phong 8s ease-out both; }
+  @keyframes tc-phong { from { transform: scale(1); } to { transform: scale(1.07); } }
+</style>

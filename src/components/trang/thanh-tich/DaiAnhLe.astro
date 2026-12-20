@@ -1,0 +1,139 @@
+---
+/**
+ * "Lễ vinh danh": trái là cả lời nhà sáng lập, chữ to, tự trôi từ dưới lên rồi lặp lại; phải là hàng ảnh các buổi lễ
+ * tự trôi ngang. Rê chuột (hay đưa tiêu điểm bàn phím) vào đâu thì chỗ đó dừng; điện thoại có nút tạm dừng.
+ * Máy bật "giảm chuyển động": đứng yên, chữ và ảnh cuộn bằng tay.
+ * Ảnh: DAI_ANH trong du-lieu.ts.
+ */
+import { DAI_ANH, THU_MUC_ANH as T } from './du-lieu';
+---
+<section class="tm-dai tt3-dai tm-nhoe tm-nhoe--toi" id="buoi-le" aria-labelledby="tt3-dai-h" data-tt5>
+
+  <div class="tt3-dai__chu">
+    <h2 id="tt3-dai-h">Lễ vinh danh</h2>
+    <div class="tt5-cuon" tabindex="0" role="group" aria-label="Lời nhà sáng lập">
+      <div class="tt5-cuon__ray">
+        {[0, 1].map((lan) => (
+          <figure class="tt5-loi" aria-hidden={lan ? 'true' : undefined}>
+            <blockquote>
+              <p>“Tôi không chạy đua thành tích.</p>
+              <p>Tôi tổ chức thi cử để mỗi đứa trẻ có một sân chơi xứng đáng: đứa giỏi IOE thì đi IOE, đứa hợp Toán thì đi Violympic, đứa rụt rè thì có hạng mục Tiến bộ và Đôi bạn cùng tiến.</p>
+              <p>Khen thưởng đúng người, đúng việc, đúng lúc. Đó mới là động lực thật sự.”</p>
+            </blockquote>
+            <figcaption><strong>Nguyễn Mạnh Dương</strong>, nhà sáng lập</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+    <p class="tt5-lk">
+      <a class="tt3-dai__xem" href="/hinh-anh/">Album ảnh sự kiện<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></a>
+      <a class="tt3-dai__xem" href="/triet-ly-giao-duc/">Triết lý giáo dục của trường<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></a>
+    </p>
+  </div>
+
+  <div class="tt3-dai__khung">
+    <div class="tt5-anh" tabindex="0" role="group" aria-label="Ảnh các buổi lễ">
+      <ul class="tt5-anh__ray">
+        {[0, 1].map((lan) => DAI_ANH.map((a) => (
+          <li aria-hidden={lan ? 'true' : undefined}>
+            <figure>
+              <img src={`${T}${a.tep}`} alt={lan ? '' : a.alt} width={a.rong} height={a.cao} loading="lazy" decoding="async" style={`aspect-ratio: ${a.rong} / ${a.cao}`} />
+            </figure>
+          </li>
+        )))}
+      </ul>
+    </div>
+    <button type="button" class="tt5-dung" aria-pressed="false" aria-label="Tạm dừng ảnh và chữ chạy">
+      <svg class="tt5-dung__tam" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+      <svg class="tt5-dung__chay" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.9-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7Z" fill="currentColor" /></svg>
+    </button>
+  </div>
+</section>
+
+<script>
+  const khoi = document.querySelector<HTMLElement>('[data-tt5]');
+  const nutDung = khoi?.querySelector<HTMLButtonElement>('.tt5-dung');
+  if (khoi && nutDung) {
+    nutDung.addEventListener('click', () => {
+      const dung = !khoi.classList.contains('is-dung');
+      khoi.classList.toggle('is-dung', dung);
+      nutDung.setAttribute('aria-pressed', String(dung));
+      nutDung.setAttribute('aria-label', dung ? 'Cho ảnh và chữ chạy tiếp' : 'Tạm dừng ảnh và chữ chạy');
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([d]) => khoi.classList.toggle('is-khuat', !d.isIntersecting)).observe(khoi);
+    }
+  }
+</script>
+
+<style>
+  :global(.tm) .tt3-dai {
+    --cao: clamp(300px, 32vw, 460px);
+    background-color: #12133a;
+    padding-right: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: 'chu khung';
+    gap: 1rem clamp(1.25rem, 3vw, 2.5rem);
+    overflow: clip;
+  }
+  :global(.tm) .tt3-dai .tt3-dai__chu { grid-area: chu; min-width: 0; color: #ffffff; justify-content: flex-start; }
+  :global(html .tm) .tt3-dai h2 { margin: 0 0 0.5rem; color: var(--tm-vang); font-size: 1.25rem; }
+
+  /* Cả lời, chữ to, trôi từ dưới lên rồi lặp lại */
+  .tt5-cuon {
+    flex: 1 1 0; min-height: 0; overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 9%, #000 88%, transparent 100%);
+  }
+  .tt5-cuon:focus-visible, .tt5-anh:focus-visible { outline: 2px solid var(--tm-vang); outline-offset: 2px; }
+  .tt5-cuon__ray { animation: tt5-len 34s linear infinite; }
+  .tt5-loi { margin: 0; padding: 0 0 3rem; }
+  .tt5-loi blockquote { margin: 0; padding: 0; border: 0; quotes: none; }
+  :global(html .tm) .tt3-dai .tt5-loi blockquote p { margin: 0 0 0.6em; font-size: clamp(1.625rem, 0.9rem + 1.7vw, 2.5rem); font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; color: #ffffff; }
+  :global(html .tm) .tt3-dai .tt5-loi figcaption { font-size: 1.125rem; line-height: 1.5; color: var(--tm-vang); }
+  :global(html .tm) .tt3-dai .tt5-loi strong { color: var(--tm-vang); }
+  @keyframes tt5-len { to { transform: translate3d(0, -50%, 0); } }
+
+  :global(html .tm) .tt3-dai .tt5-lk { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0.5rem 0 0; }
+  :global(.tm) .tt3-dai .tt3-dai__xem { display: inline-flex; align-items: center; gap: 0.15rem; min-height: 36px; font-size: 0.875rem; color: var(--tm-vang); text-decoration: none; }
+  .tt3-dai__xem svg { width: 16px; height: 16px; transition: transform 0.25s ease; }
+  :global(.tm) .tt3-dai .tt3-dai__xem:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Hàng ảnh trôi ngang */
+  .tt3-dai__khung { grid-area: khung; position: relative; min-width: 0; }
+  .tt5-anh { overflow: hidden; }
+  :global(html .tm) .tt5-anh__ray { display: flex; width: max-content; margin: 0; padding: 0; list-style: none; animation: tt5-ngang 48s linear infinite; }
+  :global(html .tm) .tt3-dai .tt5-anh__ray > li { flex: none; margin: 0 12px 0 0; padding: 0; }
+  .tt5-anh__ray figure { margin: 0; height: var(--cao); overflow: hidden; border-radius: 12px; background: rgba(255, 255, 255, 0.1); }
+  .tt5-anh__ray img { display: block; height: 100%; width: auto; max-width: none; object-fit: cover; transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .tt5-anh__ray figure:hover img { transform: scale(1.04); }
+  @keyframes tt5-ngang { to { transform: translate3d(-50%, 0, 0); } }
+
+  /* Rê chuột hay đưa tiêu điểm vào đâu thì chỗ đó dừng */
+  .tt5-cuon:hover .tt5-cuon__ray, .tt5-cuon:focus-within .tt5-cuon__ray, .tt5-cuon:focus .tt5-cuon__ray,
+  .tt5-anh:hover .tt5-anh__ray, .tt5-anh:focus .tt5-anh__ray,
+  .tt3-dai.is-dung .tt5-cuon__ray, .tt3-dai.is-dung .tt5-anh__ray,
+  .tt3-dai.is-khuat .tt5-cuon__ray, .tt3-dai.is-khuat .tt5-anh__ray { animation-play-state: paused; }
+
+  .tt5-dung { position: absolute; z-index: 2; right: 14px; bottom: 12px; width: 40px; height: 40px; padding: 0; cursor: pointer; display: grid; place-items: center; border-radius: 50%; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.45); background: rgba(18, 19, 58, 0.75); }
+  .tt5-dung svg { grid-area: 1 / 1; width: 18px; height: 18px; }
+  .tt5-dung__chay, .tt5-dung[aria-pressed='true'] .tt5-dung__tam { display: none; }
+  .tt5-dung[aria-pressed='true'] .tt5-dung__chay { display: block; }
+
+  @media (max-width: 1023px) {
+    :global(.tm) .tt3-dai { padding-right: var(--tm-le); grid-template-columns: minmax(0, 1fr); grid-template-areas: 'khung' 'chu'; }
+    .tt3-dai__khung { margin: 0 calc(-1 * var(--tm-le)); }
+    .tt5-cuon { flex: none; height: 320px; }
+  }
+  @media (max-width: 640px) {
+    :global(.tm) .tt3-dai { --cao: 200px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tt5-cuon, .tt5-anh { overflow: auto; -webkit-mask-image: none; mask-image: none; }
+    .tt5-cuon__ray, :global(html .tm) .tt5-anh__ray { animation: none; }
+    .tt5-loi[aria-hidden], .tt5-anh__ray li[aria-hidden], .tt5-dung { display: none; }
+  }
+</style>
+
+

@@ -1,86 +1,205 @@
 ---
 /**
- * Lộ trình tiếng Anh nối bốn cấp (dải navy). Một vạch kẻ chạy qua bốn chặng cho thấy lộ trình liền mạch;
- * chặng cuối (THPT, đích IELTS) vạch vàng, chữ vàng. Cam kết IELTS luôn kèm điều kiện ngay bên dưới.
+ * Lộ trình tiếng Anh nối bốn cấp: phần "to" duy nhất của trang (bản 21/12/2026, góp ý chủ trường "lâu lâu một cái to,
+ * có hiệu ứng đẹp"). Nền dải là chính tấm ảnh phóng to và làm nhoè như điện ảnh (.tm-nhoe--sang, ảnh 96px vài KB);
+ * ảnh rõ (học sinh phỏng vấn du khách nước ngoài) chiếm hơn nửa bên phải, trôi chậm hơn trang khi cuộn (parallax nhẹ,
+ * chỉ transform); một tấm kính trắng (.tm-kinh, góp ý 21/12: không dùng khối navy) chồng lên mép trái ảnh, chứa bốn
+ * chặng đặt cạnh nhau, mỗi chặng có cột màu cao dần (nhạt → navy → vàng ở đích IELTS); cột "mọc lên" lần lượt khi
+ * thẻ lướt tới. Máy bật "giảm chuyển động" hoặc tắt JavaScript: ảnh đứng yên, cột hiện sẵn đủ cao.
+ * Điện thoại: ảnh thành dải ở trên, thẻ chồng lên mép dưới ảnh, bốn chặng xếp 2 × 2 với thanh ngang dài dần.
+ * Cam kết IELTS chỉ nêu MỘT lần trên cả trang (ở đây): khối vàng chữ to, ghi rõ "có điều kiện", điều kiện đầy đủ
+ * nằm trong <details> ngay dưới (schoolFacts.ieltsWarranty).
  */
 import { schoolFacts } from '../../../data/school-facts';
-import { DIEU_KIEN_IELTS } from './du-lieu';
+import { ANH } from './du-lieu';
 
 const chang = [
-  { cap: 'Mầm non', ten: 'Immersion', mo: 'Học tiếng Anh qua chơi, cùng giáo viên bản ngữ.' },
-  { cap: 'Tiểu học', ten: 'Oxford', mo: 'Học liệu Oxford, đọc và viết học thuật từ lớp 1.' },
-  { cap: 'THCS', ten: 'Academic English', mo: 'Tiếng Anh học thuật, mục tiêu B1–\u2060B2 khi hết lớp 9.' },
-  { cap: 'THPT', ten: `IELTS ${schoolFacts.ielts}`, mo: 'Luyện IELTS chuyên sâu. Cam kết đầu ra ghi trong hợp đồng: chưa đạt thì trường kèm miễn phí đến khi đạt.' },
+  { cap: 'Mầm non', ten: 'Immersion', mo: '100% English Immersion — giáo viên bản ngữ toàn thời gian' },
+  { cap: 'Tiểu học', ten: 'UK Oxford', mo: 'Academic Reading & Writing từ lớp 1' },
+  { cap: 'THCS', ten: 'Academic English', mo: 'Mục tiêu IELTS B1–\u2060B2' },
+  { cap: 'THPT', ten: `IELTS ${schoolFacts.ielts}`, mo: 'IELTS Prep chuyên sâu' },
 ];
+const anh = `${ANH}/hoc-sinh-phong-van-nu-du-khach`;
 ---
-<section class="tm-dai tm-dai--navy ct2-ta-dai" aria-labelledby="ct2-ta-tieu-de">
-  <div class="tm-dau-phan">
-    <h2 id="ct2-ta-tieu-de">Lộ trình tiếng Anh liền&nbsp;mạch qua bốn cấp</h2>
-    <p>Mỗi cấp nối tiếp cấp trước, không học lại từ đầu, không bị hổng giữa chừng.</p>
+<section class="tm-dai ct3-dai ct3-ta tm-nhoe tm-nhoe--sang" id="tieng-anh" aria-labelledby="ct3-ta-tieu-de">
+  <figure class="ct3-ta__anh">
+    <img
+      src={`${anh}-1200.webp`}
+      srcset={`${anh}-800.webp 800w, ${anh}-1200.webp 1200w, ${anh}-1600.webp 1600w`}
+      sizes="(max-width: 860px) 100vw, 60vw"
+      alt="Nam sinh Việt Anh cầm phiếu câu hỏi, phỏng vấn bằng tiếng Anh một nữ du khách nước ngoài trên phố"
+      width="1200"
+      height="800"
+      loading="lazy"
+      decoding="async"
+    />
+  </figure>
+
+  <div class="ct3-ta__the tm-kinh">
+    <h2 id="ct3-ta-tieu-de">Tiếng Anh xuyên suốt 16&nbsp;năm — không bị đứt&nbsp;gãy</h2>
+    <ol class="ct3-bac">
+      {chang.map((c, i) => (
+        <li class={`ct3-bac--${i + 1}`} style={`--i: ${i}`}>
+          <span class="ct3-bac__cap">{c.cap}</span>
+          <strong>{c.ten}</strong>
+          <p>{c.mo}</p>
+          <span class="ct3-bac__cot" aria-hidden="true"></span>
+        </li>
+      ))}
+    </ol>
+    <div class="tm-noi ct3-ta__cam">
+      <p><strong>IELTS {schoolFacts.ielts}</strong> <span>Bảo hành đầu ra ghi trong hợp đồng (theo điều kiện trong hợp&nbsp;đồng)</span></p>
+      <details>
+        <summary>Điều kiện cam kết</summary>
+        <p class="ct3-ta__dk">{schoolFacts.ieltsWarranty.full}</p>
+      </details>
+    </div>
   </div>
-  <ol class="ct2-ta">
-    {chang.map((c, i) => (
-      <li class:list={{ 'ct2-ta--dich': i === chang.length - 1 }} data-hien>
-        <span class="ct2-ta__cap">{c.cap}</span>
-        <strong>{c.ten}</strong>
-        <p>{c.mo}</p>
-      </li>
-    ))}
-  </ol>
-  <p class="ct2-ta__dk" data-hien>Điều kiện của cam kết: {DIEU_KIEN_IELTS}.</p>
 </section>
 
 <style>
-  .ct2-ta {
+  .ct3-ta.tm-dai { background: var(--tm-giay); }
+  /* Ảnh: chiếm 60% bề ngang bên phải, hết chiều cao dải */
+  .ct3-ta__anh {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 40%;
+    margin: 0;
+    overflow: hidden;
+    background: #d9dcea;
+  }
+  .ct3-ta__anh img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 32%;
+  }
+  /* JavaScript bật hiệu ứng trôi thì phóng ảnh sẵn một chút để khi trôi không lộ mép */
+  .ct3-ta--troi .ct3-ta__anh img { transform: scale(1.12); will-change: transform; }
+  .ct3-ta__anh figcaption {
+    position: absolute;
+    right: var(--tm-le);
+    bottom: 1rem;
+    color: var(--tm-navy);
+  }
+
+  /* Tấm kính trắng chồng lên mép trái ảnh; kính dày hơn mặc định một chút để chữ nhỏ luôn đủ tương phản,
+     kể cả khi phần ảnh phía sau tối (áo xanh, vòm cây). */
+  .ct3-ta__the {
+    position: relative;
+    width: min(640px, 54%);
+    padding: clamp(1.25rem, 2.2vw, 1.75rem);
+  }
+  .ct3-ta .ct3-ta__the.tm-kinh { background: rgba(255, 255, 255, 0.84); }
+
+  /* Bốn chặng cạnh nhau, đáy thẳng hàng; cột màu cao dần thành bậc thang */
+  .ct3-bac {
     list-style: none;
-    margin: clamp(0.5rem, 2vw, 1.25rem) 0 0;
+    margin: 1.1rem 0 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 12px;
+    align-items: end;
+    border-bottom: 1px solid rgba(38, 39, 93, 0.18);
   }
-  .ct2-ta > li {
-    padding: 1.6rem clamp(1rem, 2.6vw, 2.25rem) 0 0;
-    border-top: 2px solid rgba(255, 255, 255, 0.24);
-  }
-  .ct2-ta > li.ct2-ta--dich { border-top-color: var(--tm-vang); padding-right: 0; }
-  .ct2-ta__cap {
+  .ct3-bac li { display: flex; flex-direction: column; min-width: 0; }
+  .ct3-ta .ct3-bac__cap { font-size: 0.8125rem; line-height: 1.35; color: #3a3f63; }
+  .ct3-ta .ct3-bac strong { margin-top: 0.1rem; font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--tm-navy); }
+  .ct3-ta .ct3-bac p { margin: 0.2rem 0 0.6rem; font-size: 0.8125rem; line-height: 1.45; color: #3a3f63; }
+  .ct3-bac__cot {
     display: block;
-    font-size: 1rem;
-    font-weight: 600;
-    color: #c9cce4;
+    height: calc(14px + var(--i) * 16px);
+    border-radius: 4px 4px 0 0;
+    transform-origin: 50% 100%;
+    transition: transform 0.9s cubic-bezier(0.2, 0.75, 0.25, 1) calc(var(--i) * 140ms);
   }
-  .ct2-ta strong {
-    display: block;
-    margin-top: 0.4rem;
-    font-size: clamp(1.45rem, 2.3vw, 2rem);
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-    color: #ffffff;
-  }
-  .ct2-ta--dich strong { color: var(--tm-vang); font-size: clamp(1.7rem, 2.9vw, 2.5rem); }
-  .ct2-ta p { margin: 0.7rem 0 0; color: #d4d6ec; }
-  .ct2-ta__dk {
-    max-width: 760px;
-    margin: clamp(2rem, 4vw, 2.75rem) auto 0;
-    padding-top: 1.25rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
-    text-align: center;
-    font-size: 1rem;
-    color: #d4d6ec;
-  }
+  .ct3-bac--1 .ct3-bac__cot { background: #d7dbef; }
+  .ct3-bac--2 .ct3-bac__cot { background: #aeb4df; }
+  .ct3-bac--3 .ct3-bac__cot { background: var(--tm-navy); }
+  .ct3-bac--4 .ct3-bac__cot { background: var(--tm-vang); box-shadow: inset 0 0 0 1px rgba(38, 39, 93, 0.12); }
+  /* Chờ lướt tới: cột thu thấp, rồi mọc lên lần lượt */
+  .ct3-bac--cho .ct3-bac__cot { transform: scaleY(0.08); }
 
-  /* Máy tính bảng, điện thoại: bốn chặng xếp dọc, vạch kẻ chạy dọc bên trái */
-  @media (max-width: 900px) {
-    .ct2-ta { grid-template-columns: 1fr; }
-    .ct2-ta > li,
-    .ct2-ta > li.ct2-ta--dich {
-      padding: 0 0 1.75rem 1.25rem;
-      border-top: 0;
-      border-left: 2px solid rgba(255, 255, 255, 0.24);
+  /* Cam kết IELTS: khối vàng nổi nhất phần này */
+  .ct3-ta__cam { margin-top: 1rem; }
+  .ct3-ta .ct3-ta__cam > p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin: 0; }
+  .ct3-ta .ct3-ta__cam strong { font-size: clamp(2.1rem, 3.6vw, 3rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; }
+  .ct3-ta .ct3-ta__cam span { flex: 1 1 12rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
+  .ct3-ta__cam summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 36px; font-size: 0.875rem; font-weight: 600; }
+  .ct3-ta__cam summary::-webkit-details-marker { display: none; }
+  .ct3-ta__cam summary::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }
+  .ct3-ta__cam details[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
+  .ct3-ta .ct3-ta__dk { margin: 0; font-size: 0.875rem; line-height: 1.55; }
+
+  @media (max-width: 1023px) {
+    .ct3-ta__anh { left: 34%; }
+    .ct3-ta__the { width: min(600px, 62%); }
+  }
+  /* Máy tính bảng dọc, điện thoại: ảnh thành dải ngang ở trên, thẻ chồng lên mép dưới ảnh, chặng 2 × 2 */
+  @media (max-width: 860px) {
+    .ct3-ta.tm-dai { padding-top: 0; }
+    .ct3-ta__anh {
+      position: relative;
+      z-index: 0;
+      left: auto;
+      height: clamp(200px, 48vw, 300px);
+      margin: 0 calc(-1 * var(--tm-le));
     }
-    .ct2-ta > li.ct2-ta--dich { border-left-color: var(--tm-vang); padding-bottom: 0.25rem; }
-    .ct2-ta strong { margin-top: 0.2rem; }
-    .ct2-ta__dk { text-align: left; }
+    .ct3-ta__anh figcaption { right: auto; left: var(--tm-le); top: 0.75rem; bottom: auto; }
+    .ct3-ta__the { width: auto; margin-top: -2rem; z-index: 1; }
+    .ct3-bac { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; align-items: start; border-bottom: 0; }
+    .ct3-bac__cot {
+      order: -1;
+      width: calc((var(--i) + 1) * 25%);
+      height: 6px;
+      margin-bottom: 0.5rem;
+      border-radius: 999px;
+      transform-origin: 0 50%;
+    }
+    .ct3-bac--cho .ct3-bac__cot { transform: scaleX(0.08); }
+    .ct3-ta .ct3-bac p { margin-bottom: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ct3-bac__cot { transition: none; }
   }
 </style>
+
+<script>
+  // Hiệu ứng của phần "to": ảnh trôi chậm hơn trang (chỉ trên máy tính) và bốn cột mọc lên khi thẻ lướt tới.
+  // Máy bật "giảm chuyển động": không làm gì, ảnh đứng yên và cột hiện sẵn.
+  const ta = document.querySelector<HTMLElement>('.ct3-ta');
+  const anh = ta?.querySelector<HTMLImageElement>('.ct3-ta__anh img');
+  const bac = ta?.querySelector<HTMLElement>('.ct3-bac');
+  if (ta && anh && bac && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (bac.getBoundingClientRect().top > innerHeight * 0.85) {
+      bac.classList.add('ct3-bac--cho');
+      const moc = new IntersectionObserver(([d]) => {
+        if (!d.isIntersecting) return;
+        bac.classList.remove('ct3-bac--cho');
+        moc.disconnect();
+      }, { rootMargin: '0px 0px -15% 0px' });
+      moc.observe(bac);
+    }
+    const rong = matchMedia('(min-width: 861px)');
+    let thay = false;
+    let cho = 0;
+    const ve = () => {
+      cho = 0;
+      if (!rong.matches) { anh.style.transform = ''; ta.classList.remove('ct3-ta--troi'); return; }
+      ta.classList.add('ct3-ta--troi');
+      const r = ta.getBoundingClientRect();
+      const t = Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2 + r.height / 2)));
+      anh.style.transform = `translate3d(0, ${(t * -5).toFixed(2)}%, 0) scale(1.12)`;
+    };
+    if (rong.matches && ta.getBoundingClientRect().top > innerHeight) ta.classList.add('ct3-ta--troi');
+    new IntersectionObserver(([d]) => { thay = d.isIntersecting; if (thay) ve(); }).observe(ta);
+    addEventListener('scroll', () => { if (thay && !cho) cho = requestAnimationFrame(ve); }, { passive: true });
+    addEventListener('resize', () => { if (thay && !cho) cho = requestAnimationFrame(ve); }, { passive: true });
+  }
+</script>

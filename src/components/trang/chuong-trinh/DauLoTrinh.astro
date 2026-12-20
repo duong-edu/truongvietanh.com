@@ -1,0 +1,246 @@
+---
+/**
+ * Màn đầu trang /chuong-trinh, bản gọn (21/12/2026, góp ý chủ trường "tận dụng màn hình như CellphoneS"):
+ * tấm giấy ấm (--tm-giay) cao khoảng 400px trên máy tính. Bên trái H1, một câu mở, nút đặt lịch và link học phí; bên phải ghép ba ảnh trải qua các cấp (soát 20/12: ảnh cũ trùng buổi học với màn đầu Giới thiệu):
+ * hai ô nhỏ Mầm non, Tiểu học bên trái và ô lớn THCS – THPT bên phải, đọc từ trái sang như một lộ trình; nhãn cấp là
+ * chip kính trắng (đã bỏ ở sửa 4). Ngay dưới là hàng nhảy (chip 36px, nền xám), không dính khi cuộn.
+ * Điện thoại (≤768px): ẩn nút đặt lịch (thanh 3 nút đáy màn hình đã có), chỉ giữ link "Xem học phí ›", bộ ảnh ghép
+ * thấp 190px, để màn đầu thấy luôn phần bốn cấp học. Giữ lớp tm-dau ở thẻ ngoài cùng cho thanh 3 nút.
+ * Ô lớn là ảnh LCP: eager + fetchpriority high, trang đã truyền preloadImage/preloadImageMobile cùng hai tệp này.
+ */
+import { ANH, ANH_DAU, ANH_DAU_DT } from './du-lieu';
+
+// Hàng nhảy tới các phần chính (mỗi đích có id trên trang).
+const MUC = [
+  { href: '#cap-hoc', ten: '4 cấp học' },
+  { href: '#chuong-trinh-rieng', ten: 'Chương trình chi tiết' },
+  { href: '#tieng-anh', ten: 'Lộ trình tiếng Anh' },
+  { href: '#faq', ten: 'Câu hỏi thường gặp' },
+  { href: '#ct-bottom-form', ten: 'Nhận tư vấn' },
+];
+---
+
+<section class="tm-dau ct3-dau" aria-labelledby="ct3-h1">
+  <div class="ct3-dau__khung">
+    <div class="ct3-dau__chu">
+      {/* Ảnh làm nền của khối chữ (chủ trường 20/12): pha đen dần ở dưới, chữ nằm đáy */}
+      <img
+        class="ct3-dau__nen"
+        src={`${ANH}/nen-co-tro-quanh-may-tinh-1200.webp`}
+        srcset={`${ANH}/nen-co-tro-quanh-may-tinh-800.webp 800w, ${ANH}/nen-co-tro-quanh-may-tinh-1200.webp 1200w, ${ANH}/nen-co-tro-quanh-may-tinh-1600.webp 1600w`}
+        sizes="(max-width: 860px) 100vw, 580px"
+        alt="Cô giáo và năm học sinh mặc đồng phục xanh cùng xem máy tính trong lớp học tiếng Anh"
+        width="1200"
+        height="800"
+        decoding="async"
+      />
+      <h1 id="ct3-h1">Chương trình liên&nbsp;cấp</h1>
+      <p class="ct3-dau__mo">4 cấp học liên tục — Lộ trình phát triển toàn diện từ 1 đến 18&nbsp;tuổi</p>
+      <div class="ct3-dau__nut">
+        <a class="tm-nut tm-nut--vang" href="/tuyen-sinh/tham-quan-truong/#form-section" data-cta="ct3-dau-tham-quan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+          Đặt lịch tham quan
+        </a>
+        <a class="ct3-dau__phu" href="/hoc-phi/" data-cta="ct3-dau-hoc-phi">Xem học phí<span aria-hidden="true">&nbsp;›</span></a>
+      </div>
+    </div>
+
+    <div class="ct3-dau__ghep">
+      <figure class="ct3-dau__o ct3-dau__o--mn">
+        <img
+          src={`${ANH}/be-mam-non-ngay-khai-giang-400.webp`}
+          srcset={`${ANH}/be-mam-non-ngay-khai-giang-400.webp 400w, ${ANH}/be-mam-non-ngay-khai-giang-600.webp 600w`}
+          sizes="(max-width: 860px) 36vw, 220px"
+          alt="Bé gái mầm non mặc đồng phục vàng tạo dáng trước bảng chào năm học mới 2026 – 2027"
+          width="600"
+          height="400"
+          decoding="async"
+        />
+      </figure>
+      <figure class="ct3-dau__o ct3-dau__o--th">
+        <img
+          src={`${ANH}/hoc-sinh-tieu-hoc-hung-bien-tieng-anh-400.webp`}
+          srcset={`${ANH}/hoc-sinh-tieu-hoc-hung-bien-tieng-anh-400.webp 400w, ${ANH}/hoc-sinh-tieu-hoc-hung-bien-tieng-anh-600.webp 600w`}
+          sizes="(max-width: 860px) 36vw, 220px"
+          alt="Nam sinh tiểu học Việt Anh thuyết trình bằng tiếng Anh trong cuộc thi hùng biện"
+          width="600"
+          height="451"
+          decoding="async"
+        />
+      </figure>
+      <figure class="ct3-dau__o ct3-dau__o--lon">
+        <picture>
+          <source media="(max-width: 768px)" srcset={ANH_DAU_DT} width="600" height="357" />
+          <img
+            src={ANH_DAU}
+            alt="Hai nữ sinh Việt Anh cầm micro dẫn chương trình Ngày hội lãnh đạo THCS và THPT"
+            width="1000"
+            height="596"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<nav class="ct3-muc" aria-label="Trên trang này">
+  <ul>
+    {MUC.map((m) => (
+      <li><a href={m.href} data-cta={`ct3-muc-${m.href.slice(1)}`}>{m.ten}</a></li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  /* Bỏ nền navy và lề của đầu trang dùng chung: màn đầu trang này là tấm giấy ấm */
+  :global(.tm) .ct3-dau.tm-dau {
+    padding: clamp(1rem, 2vw, 1.5rem) var(--tm-le);
+    background: var(--tm-giay);
+    color: var(--tm-chu);
+  }
+  .ct3-dau__khung {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(1.25rem, 3vw, 2.75rem);
+    align-items: center;
+  }
+  .ct3-dau h1 { max-width: 14em; color: var(--tm-navy); }
+  .ct3-dau .ct3-dau__mo {
+    max-width: 34rem;
+    margin: 0.6rem 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: #3e4366;
+  }
+  .ct3-dau__nut {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+    margin-top: 1.1rem;
+  }
+  .ct3-dau .ct3-dau__phu {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--tm-xanh);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .ct3-dau .ct3-dau__phu:hover { text-decoration: underline; text-underline-offset: 3px; }
+  /* Ghép ba ảnh: hai ô nhỏ chồng nhau bên trái, ô lớn bên phải; mặt người được giữ trong khung bằng object-position */
+  .ct3-dau__ghep {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    height: clamp(300px, 26vw, 370px);
+  }
+  .ct3-dau__o {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #d9dcea;
+  }
+  .ct3-dau__o picture { display: contents; }
+  .ct3-dau__o img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .ct3-dau__o--lon { grid-column: 2; grid-row: 1 / span 2; }
+  .ct3-dau__o--lon img { object-position: 50% 20%; }
+  .ct3-dau__o--mn img { object-position: 66% 30%; }
+  .ct3-dau__o--th img { object-position: 56% 28%; }
+
+  /* Hàng nhảy: nền xám, viên trắng, cách trên dưới 14px; điện thoại lướt ngang */
+  .ct3-muc {
+    display: flex;
+    padding: 14px var(--tm-le);
+    background: var(--tm-xam);
+  }
+  .ct3-muc ul {
+    display: flex;
+    gap: 0.5rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .ct3-muc ul::-webkit-scrollbar { display: none; }
+  .ct3-muc li { flex: none; }
+  .ct3-muc a {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid #dfe2ee;
+    background: #ffffff;
+    color: var(--tm-navy);
+    font-size: 0.875rem;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.18s ease;
+  }
+  .ct3-muc a:hover { border-color: var(--tm-navy); }
+  .ct3-muc a:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: -2px; }
+
+  /* Máy tính bảng dọc, điện thoại: chữ trước, bộ ảnh ghép thấp ngay dưới */
+  @media (max-width: 860px) {
+    .ct3-dau__khung { grid-template-columns: 1fr; gap: 0.9rem; }
+    .ct3-dau__ghep { height: 190px; gap: 8px; }
+  }
+  /* Điện thoại: thanh 3 nút đáy màn hình đã có "Đặt lịch tham quan", màn đầu chỉ giữ link học phí */
+  @media (max-width: 768px) {
+    .ct3-dau .ct3-dau__nut .tm-nut--vang { display: none; }
+    .ct3-dau__nut { margin-top: 0.4rem; }
+  }
+  @media (max-width: 640px) {
+    .ct3-dau__nut { gap: 0 1rem; margin-top: 0.9rem; }
+    .ct3-muc { padding: 12px 0 12px var(--tm-le); }
+    .ct3-muc ul { padding-right: var(--tm-le); }
+  }
+
+  /* Khối chữ là một tấm ảnh: chữ trắng ở đáy, phần pha đen chỉ đủ cho chữ đọc rõ */
+  :global(.tm) .ct3-dau .ct3-dau__chu {
+    position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; align-self: stretch;
+    min-height: clamp(300px, 26vw, 370px); margin: 0; padding: clamp(1rem, 2.2vw, 1.75rem); border: 0; border-radius: 12px;
+    background: #14152b; color: #ffffff; box-shadow: var(--tm-bong);
+  }
+  .ct3-dau__chu .ct3-dau__nen { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; object-position: 50% 30%; }
+  .ct3-dau__chu::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(10, 11, 24, 0) 34%, rgba(10, 11, 24, 0.66) 62%, rgba(10, 11, 24, 0.92) 100%); }
+  :global(.tm) .ct3-dau .ct3-dau__chu h1 { max-width: none; color: #ffffff; text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35); }
+  :global(.tm) .ct3-dau .ct3-dau__chu .ct3-dau__mo { max-width: 34em; color: #ffffff; }
+  :global(.tm) .ct3-dau .ct3-dau__chu .ct3-dau__phu { color: #ffffff; }
+  @media (max-width: 860px) {
+    :global(.tm) .ct3-dau .ct3-dau__chu { min-height: 340px; padding: 1rem; }
+    .ct3-dau__chu .ct3-dau__nen { bottom: auto; height: 70%; object-position: 50% 40%; }
+    .ct3-dau__chu::after { background: linear-gradient(180deg, rgba(20, 21, 43, 0) 40%, rgba(20, 21, 43, 0.82) 62%, #14152b 70%); }
+  }
+  /* Màn 861–1279px: tiêu đề một dòng, ảnh đẩy lên để chữ không đè mặt */
+  @media (min-width: 861px) and (max-width: 1279px) {
+    :global(.tm) .ct3-dau .ct3-dau__chu h1 { font-size: clamp(1.5rem, 0.5rem + 1.9vw, 2rem); white-space: nowrap; }
+    :global(.tm) .ct3-dau .ct3-dau__chu .ct3-dau__mo { margin-top: 0.35rem; font-size: 0.9375rem; line-height: 1.45; }
+    .ct3-dau__chu .ct3-dau__nen { top: -12%; height: 112%; }
+  }
+</style>
+
+<script>
+  // Bấm một mục: cuộn mượt tới phần đó (máy bật "giảm chuyển động" thì nhảy thẳng).
+  document.querySelectorAll<HTMLAnchorElement>('.ct3-muc a').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const dich = document.getElementById(a.hash.slice(1));
+      if (!dich) return;
+      e.preventDefault();
+      const muot = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      dich.scrollIntoView({ behavior: muot ? 'smooth' : 'auto', block: 'start' });
+      history.replaceState(null, '', a.hash);
+    });
+  });
+</script>

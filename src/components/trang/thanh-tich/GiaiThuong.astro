@@ -1,31 +1,57 @@
 ---
 /**
- * Giải các cuộc thi học thuật: bảng số giải theo cấp và thứ hạng (THCS–THPT), khối Tiểu học, và tên các em đạt
- * giải cao (Quốc gia; Nhất, Nhì Thành phố) CHƯA có thẻ ở Bảng vàng. Em nào đã có thẻ thì giải đã ghi trên thẻ,
- * không in lại tên ở đây (soát 20/12: trang dài vì một em bị in tới 4 lần).
- * Dải xám, hai cột trên máy tính, một cột trên điện thoại.
+ * Giải các cuộc thi học thuật (bản 21/12/2026, góp ý lần 2): thẻ bên phải của hàng "IELTS | Giải các cuộc thi",
+ * bốn thẻ chọn (tab) đổi nội dung tại chỗ:
+ *   Tổng hợp   bảng số giải khối THCS–THPT theo thứ hạng và cấp (BANG_GIAI, hàng "Cộng" tính từ chính bảng),
+ *              cạnh bảng là ảnh nhỏ Chung kết Scrabble;
+ *   Quốc gia   4 giải IOE Tiếng Anh, mỗi giải một dòng;
+ *   Thành phố  9 giải Nhất, Nhì, mỗi giải một dòng;
+ *   Tiểu học   30 giải của khối Tiểu học, kèm ảnh nhỏ Hùng biện tiếng Anh.
+ * Chữ của cả bốn thẻ luôn nằm trong HTML (thẻ chưa chọn chỉ có thuộc tính hidden), nên công cụ tìm kiếm vẫn đọc đủ.
+ * Bàn phím: mũi tên trái phải, Home, End chuyển thẻ (đoạn script cuối tệp).
  */
-import { GIAI_QUOC_GIA, GIAI_THANH_PHO, BANG_GIAI, GUONG_MAT, giuCum, tachPhan } from './du-lieu';
+import { GIAI_QUOC_GIA, GIAI_THANH_PHO, BANG_GIAI, THU_MUC_ANH as T, giuCum } from './du-lieu';
 
-const coThe = new Set(GUONG_MAT.map((g) => g.ten));
-const giaiCaoKhac = [
-  ...GIAI_QUOC_GIA.map((g) => ({ ...g, cap: 'Quốc gia', mon: 'IOE Tiếng Anh' })),
-  ...GIAI_THANH_PHO.map((g) => ({ ...g, cap: 'Thành phố' })),
-].filter((g) => !coThe.has(g.ten));
-const demMon = (mon: string) => GIAI_THANH_PHO.filter((g) => g.mon === mon).length;
+const cong = [0, 1, 2, 3].map((i) => BANG_GIAI.reduce((n, d) => n + d.so[i], 0));
+const THE = [
+  { ma: 'tong', ten: 'Tổng hợp' },
+  { ma: 'qg', ten: 'Quốc gia' },
+  { ma: 'tp', ten: 'Thành phố' },
+  { ma: 'th', ten: 'Tiểu học' },
+];
+const hangCua = (hang: string) => (hang.includes('Nhất') ? 'nhat' : hang.includes('Nhì') ? 'nhi' : hang.includes('Ba') ? 'ba' : 'kk');
+const dinh = Math.max(...BANG_GIAI.map((d) => d.so[3]));
+const CAP = ['Phường', 'Thành phố', 'Quốc gia'];
+const quocGia = GIAI_QUOC_GIA.map((g) => ({ ...g, mon: 'IOE Tiếng Anh' }));
 ---
-<section class="tm-dai tm-dai--xam tt2-gt" id="giai-thuong" aria-labelledby="tt2-gt-h">
-  <div class="tm-dau-phan">
-    <h2 id="tt2-gt-h">Giải các cuộc thi học thuật</h2>
-    <p>Cả {GIAI_QUOC_GIA.length}&nbsp;giải cấp Quốc gia đều ở cuộc thi IOE Tiếng&nbsp;Anh. {GIAI_THANH_PHO.length}&nbsp;giải Nhất, Nhì cấp Thành phố gồm {demMon('IOE Tiếng Anh')}&nbsp;giải IOE Tiếng&nbsp;Anh, {demMon('Violympic Toán')}&nbsp;giải Violympic Toán và {demMon('Học sinh giỏi Sinh học')}&nbsp;giải học sinh giỏi môn Sinh&nbsp;học.</p>
-  </div>
+<section class="tt3-o tt3-gt" id="giai-thuong" aria-labelledby="tt3-gt-h">
+  <h2 id="tt3-gt-h">Giải các cuộc thi học thuật</h2>
 
-  <div class="tt2-gt__luoi">
-    <div class="tt2-gt__cot">
-      <h3 class="tt2-gt__tieu" id="tt2-bang-h">Số giải theo cấp và thứ hạng</h3>
-      <div class="tt2-bang" data-hien>
-        <table aria-labelledby="tt2-bang-h">
-          <caption>Khối THCS và THPT, năm học 2025&#8288;–&#8288;2026</caption>
+  <div class="tt3-tab" data-tab>
+    <div class="tt3-tab__ds" role="tablist" aria-label="Xem giải theo cấp">
+      {THE.map((t, i) => (
+        <button type="button" role="tab" id={`tt3-tab-${t.ma}`} aria-controls={`tt3-pn-${t.ma}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.ten}</button>
+      ))}
+    </div>
+
+    <div class="tt3-tab__pn tt4-gt" role="tabpanel" id="tt3-pn-tong" aria-labelledby="tt3-tab-tong" tabindex="0">
+      <div class="tt4-cg" data-moc aria-hidden="true">
+        {BANG_GIAI.map((d) => (
+          <div class="tt4-cg__cot">
+            <strong>{d.so[3]}</strong>
+            <div class="tt4-cg__than" style={`--cao:${d.so[3] / dinh}`}>
+              {[2, 1, 0].map((i) => d.so[i] > 0 && <span class={`tt4-cg__o tt4-cg__o--${i}`} style={`flex-grow:${d.so[i]}`}>{d.so[i]}</span>)}
+            </div>
+            <p>{giuCum(d.hang)}</p>
+          </div>
+        ))}
+      </div>
+      <ul class="tt4-cg__chu" aria-hidden="true">{CAP.map((c, i) => <li class={`tt4-cg__c tt4-cg__c--${i}`}>{c}</li>)}<li>Khối THCS và THPT</li></ul>
+
+      <details class="tt4-bang">
+        <summary class="tm-nut-them">Xem bảng số</summary>
+        <table class="tt3-bang">
+          <caption>Khối THCS và THPT</caption>
           <thead>
             <tr><th scope="col">Thứ hạng</th><th scope="col">Phường</th><th scope="col">Thành phố</th><th scope="col">Quốc gia</th><th scope="col">Tổng</th></tr>
           </thead>
@@ -33,74 +59,187 @@ const demMon = (mon: string) => GIAI_THANH_PHO.filter((g) => g.mon === mon).leng
             {BANG_GIAI.map((d) => (
               <tr>
                 <th scope="row">{giuCum(d.hang)}</th>
-                {d.so.map((s, i) => (i === 3 ? <td class="tt2-bang__tong"><strong>{s}</strong></td> : <td class:list={{ 'tt2-bang__khong': s === 0 }}>{s}</td>))}
+                {d.so.map((s, i) => (i === 3 ? <td class="tt3-bang__tong">{s}</td> : <td class:list={{ 'tt3-bang__khong': s === 0 }}>{s}</td>))}
               </tr>
             ))}
           </tbody>
+          <tfoot>
+            <tr><th scope="row">Cộng</th>{cong.map((s, i) => <td class:list={{ 'tt3-bang__tong': i === 3 }}>{s}</td>)}</tr>
+          </tfoot>
         </table>
-      </div>
-
-      <h3 class="tt2-gt__tieu">Khối Tiểu học</h3>
-      <p class="tt2-gt__doan">Khối <a href="/tieu-hoc/">Tiểu học Việt Anh</a> có 30 học sinh đạt giải, tập trung ở hai sân chơi IOE Tiếng Anh và ViOlympic, VioEdu: 10 giải cấp Thành phố và 20 giải cấp Phường.</p>
+      </details>
     </div>
 
-    <div class="tt2-gt__cot">
-      <h3 class="tt2-gt__tieu">Các em đạt giải cao khác</h3>
-      <ul class="tt2-ds">
-        {giaiCaoKhac.map((g) => (
-          <li class="tt2-ds__dong" data-hien>
-            <p class="tt2-ds__hang">{giuCum(`${g.hang} ${g.cap}`)}</p>
-            <p class="tt2-ds__ten">{g.ten}</p>
-            <p class="tt2-ds__lop tt2-noi">{tachPhan(`Lớp ${g.lop}`, g.mon).map((p) => <span>{p}</span>)}</p>
+    <div class="tt3-tab__pn" role="tabpanel" id="tt3-pn-qg" aria-labelledby="tt3-tab-qg" tabindex="0" hidden>
+      <ul class="tt3-dong">
+        {quocGia.map((g) => (
+          <li>
+            <span class="tt3-hang" data-hang={hangCua(g.hang)}>{giuCum(g.hang)}</span>
+            <span class="tt3-dong__nguoi"><span class="tt3-dong__ten">{g.ten}</span> <span class="tt3-dong__lop">Lớp {g.lop}</span></span>
+            <span class="tt3-dong__mon">{giuCum(g.mon)}</span>
           </li>
         ))}
       </ul>
-      <p class="tt2-gt__doan tt2-gt__cuoi">Trong bốn em đạt giải Quốc gia có một em lớp 7, <a href="/thcs/">khối THCS</a>. Thành tích thi đấu cũng là căn cứ xét <a href="/hoc-bong/#champions">học bổng CHAMPIONS</a>, mức học bổng theo độ khó của kỳ thi.</p>
+    </div>
+
+    <div class="tt3-tab__pn" role="tabpanel" id="tt3-pn-tp" aria-labelledby="tt3-tab-tp" tabindex="0" hidden>
+      <ul class="tt3-dong">
+        {GIAI_THANH_PHO.map((g) => (
+          <li>
+            <span class="tt3-hang" data-hang={hangCua(g.hang)}>{giuCum(g.hang)}</span>
+            <span class="tt3-dong__nguoi"><span class="tt3-dong__ten">{g.ten}</span> <span class="tt3-dong__lop">Lớp {g.lop}</span></span>
+            <span class="tt3-dong__mon">{giuCum(g.mon)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="tt3-tab__pn tt3-th" role="tabpanel" id="tt3-pn-th" aria-labelledby="tt3-tab-th" tabindex="0" hidden>
+      <img class="tt3-th__anh" src={`${T}hung-bien-tieng-anh-tieu-hoc-400.webp`} alt="Hai học sinh tiểu học cầm bìa kẹp màu xanh, đọc bài thi hùng biện tiếng Anh" width="400" height="300" loading="lazy" decoding="async" />
+      <div>
+        <h3>Khen thưởng khối <a href="/tieu-hoc/">Tiểu học</a></h3>
+        <p>Khối Tiểu học có <strong><span class="tt3-th__so">30</span> học sinh đạt giải</strong> (Phi Long: 12 em, Bình Tân: 18 em), tập trung ở hai sân chơi IOE Tiếng Anh và ViOlympic / VioEdu. Trong đó có 10 giải cấp TP và 20 giải cấp Phường.</p>
+      </div>
     </div>
   </div>
+  <p class="tt3-gt__lk"><a href="/hoc-bong/#champions">Học bổng CHAMPIONS</a> · <a href="/thcs/">Khối THCS</a></p>
 </section>
 
+<script>
+  // Cột giải mọc lên khi cuộn tới
+  document.querySelectorAll<HTMLElement>('[data-moc]').forEach((bd) => {
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    bd.classList.add('cho-moc');
+    const xem = new IntersectionObserver(([d]) => { if (d.isIntersecting) { bd.classList.remove('cho-moc'); xem.disconnect(); } }, { threshold: 0.4 });
+    xem.observe(bd);
+  });
+
+  // Thẻ chọn: bấm hoặc dùng phím mũi tên, Home, End; thẻ chưa chọn chỉ ẩn bằng hidden (chữ vẫn trong HTML).
+  document.querySelectorAll<HTMLElement>('[data-tab]').forEach((khoi) => {
+    const the = [...khoi.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const chon = (t: HTMLButtonElement, layNhay: boolean) => {
+      the.forEach((x) => {
+        const dung = x === t;
+        x.setAttribute('aria-selected', String(dung));
+        x.tabIndex = dung ? 0 : -1;
+        const pn = document.getElementById(x.getAttribute('aria-controls') || '');
+        if (pn) pn.hidden = !dung;
+      });
+      if (layNhay) t.focus();
+      t.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+    the.forEach((t, i) => {
+      t.addEventListener('click', () => chon(t, false));
+      t.addEventListener('keydown', (e) => {
+        const j = e.key === 'ArrowRight' ? (i + 1) % the.length
+          : e.key === 'ArrowLeft' ? (i - 1 + the.length) % the.length
+          : e.key === 'Home' ? 0
+          : e.key === 'End' ? the.length - 1
+          : -1;
+        if (j < 0) return;
+        e.preventDefault();
+        chon(the[j], true);
+      });
+    });
+  });
+</script>
+
 <style>
-  .tt2-gt__luoi {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(2.25rem, 5vw, 4.5rem);
-    align-items: start;
+  /* ---------- Tổng hợp: cột xếp chồng theo cấp ---------- */
+  .tt4-cg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.5rem, 2vw, 1.5rem); align-items: end; margin-top: 1rem; --dinh: 250px; }
+  @media (min-width: 1024px) { .tt4-cg { --dinh: 390px; } }
+  .tt4-cg__cot { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  :global(.tm) .tt3-gt .tt4-cg__cot > strong { font-size: clamp(1.75rem, 1.4rem + 1vw, 2.5rem); line-height: 1.1; color: var(--tm-navy); }
+  .tt4-cg__than { display: flex; flex-direction: column; gap: 2px; width: min(100%, 96px); height: calc(var(--cao) * var(--dinh)); min-height: 44px; margin-top: 0.35rem; overflow: hidden; border-radius: 10px 10px 0 0; transform-origin: bottom; transition: transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .cho-moc .tt4-cg__than { transform: scaleY(0); }
+  .tt4-cg__cot:nth-child(2) .tt4-cg__than { transition-delay: 0.1s; }
+  .tt4-cg__cot:nth-child(3) .tt4-cg__than { transition-delay: 0.2s; }
+  .tt4-cg__cot:nth-child(4) .tt4-cg__than { transition-delay: 0.3s; }
+  :global(.tm) .tt3-gt .tt4-cg__o { flex-basis: 0; min-height: 20px; display: grid; place-items: center; font-size: 0.8125rem; line-height: 1; }
+  :global(.tm) .tt3-gt .tt4-cg__o--0 { background: #d5d8ee; color: #26275d; }
+  :global(.tm) .tt3-gt .tt4-cg__o--1 { background: #373a82; color: #ffffff; }
+  :global(.tm) .tt3-gt .tt4-cg__o--2 { background: linear-gradient(180deg, #ffec5c, #ffc800); color: #26275d; font-weight: 700; }
+  :global(.tm) .tt3-gt .tt4-cg__cot p { margin: 0; width: 100%; padding-top: 0.5rem; border-top: 2px solid #26275d; text-align: center; font-size: 0.875rem; line-height: 1.3; color: var(--tm-navy); }
+  :global(.tm) .tt3-gt .tt4-cg__chu { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; margin: 0.9rem 0 0; padding: 0; list-style: none; }
+  :global(.tm) .tt3-gt .tt4-cg__chu li { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 0.8125rem; color: #5c6080; }
+  .tt4-cg__c::before { content: ''; width: 12px; height: 12px; border-radius: 3px; background: #d5d8ee; }
+  .tt4-cg__c--1::before { background: #373a82; }
+  .tt4-cg__c--2::before { background: #ffc800; }
+  .tt4-bang { margin-top: 0.75rem; }
+  .tt4-bang summary { list-style: none; }
+  .tt4-bang summary::-webkit-details-marker { display: none; }
+  .tt4-bang table { margin-top: 0.6rem; }
+
+  /* ---------- Thẻ chọn: viên thuốc cao 36px, đang chọn nền navy ---------- */
+  .tt3-tab { margin-top: 0.85rem; }
+  .tt3-tab__ds { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .tt3-tab__ds::-webkit-scrollbar { display: none; }
+  .tt3-tab__ds button {
+    flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+    font-size: 0.875rem; line-height: 1; white-space: nowrap;
+    background: #f1f5f9; color: var(--tm-navy); transition: background-color 0.18s ease, color 0.18s ease;
   }
-  :global(.tm) .tt2-gt__tieu { margin: 0 0 0.85rem; font-size: 1.2rem; }
-  :global(.tm) .tt2-gt__cot > .tt2-gt__tieu:not(:first-child) { margin-top: clamp(2rem, 3.5vw, 2.75rem); }
+  .tt3-tab__ds button:hover { background: #e2e8f0; }
+  .tt3-tab__ds button[aria-selected='true'] { background: var(--tm-navy); color: #ffffff; }
+  .tt3-tab__ds button:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
+  .tt3-tab__pn { margin-top: 0.85rem; }
+  .tt3-tab__pn:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 4px; border-radius: 8px; }
+  :global(.tm) .tt3-gt .tt3-gt__lk { margin: 0.75rem 0 0; font-size: 0.875rem; }
+  :global(.tm) .tt3-gt .tt3-th h3 a { color: var(--tm-xanh); }
 
-  /* Bảng số giải: nền trắng cho dễ dò cột, số canh phải, cột Tổng đậm */
-  .tt2-bang { background: #ffffff; border-radius: 12px; padding: 0.4rem 1.1rem 0.9rem; }
-  .tt2-bang table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .tt2-bang caption { caption-side: bottom; text-align: left; padding-top: 0.75rem; font-size: 0.95rem; line-height: 1.45; color: var(--tm-nhat); }
-  .tt2-bang th, .tt2-bang td { padding: 0.8rem 0.35rem; border-bottom: 1px solid #e6e8f1; font-size: 1rem; line-height: 1.3; }
-  .tt2-bang thead th { font-size: 0.9rem; color: var(--tm-nhat); text-align: right; vertical-align: bottom; border-bottom-color: #d5d9e8; }
-  .tt2-bang thead th:first-child, .tt2-bang tbody th { text-align: left; }
-  .tt2-bang tbody th { color: var(--tm-navy); white-space: nowrap; }
-  .tt2-bang td { text-align: right; color: var(--tm-navy); }
-  .tt2-bang tbody tr:last-child > * { border-bottom: 0; }
-  .tt2-bang .tt2-bang__tong strong { font-size: inherit; color: var(--tm-navy); }
-  .tt2-bang .tt2-bang__khong { color: var(--tm-nhat); }
+  /* ---------- Tổng hợp: bảng số giải, cạnh bảng là ảnh nhỏ ---------- */
+  .tt3-tong:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 34%); gap: 1rem; align-items: start; }
+  .tt3-bang { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  :global(.tm) .tt3-gt .tt3-bang caption { caption-side: bottom; text-align: left; padding-top: 0.5rem; font-size: 0.8125rem; line-height: 1.45; color: #5c6080; }
+  :global(.tm) .tt3-gt .tt3-bang :is(th, td) { padding: 0.5rem 0.6rem; font-size: 0.9375rem; line-height: 1.3; border-bottom: 1px solid #eceef3; text-align: right; color: var(--tm-navy); }
+  :global(.tm) .tt3-gt .tt3-bang :is(th, td):first-child { text-align: left; padding-left: 0; }
+  :global(.tm) .tt3-gt .tt3-bang thead th { font-size: 0.8125rem; color: #5c6080; border-bottom-color: #d9dce6; }
+  :global(.tm) .tt3-gt .tt3-bang tfoot :is(th, td) { border-bottom: 0; border-top: 1px solid #d9dce6; }
+  :global(.tm) .tt3-gt .tt3-bang .tt3-bang__tong { background: #f7f4ec; }
+  :global(.tm) .tt3-gt .tt3-bang tfoot .tt3-bang__tong { background: var(--tm-vang); }
+  :global(.tm) .tt3-gt .tt3-bang .tt3-bang__khong { color: #6e7391; }
+  .tt3-tong__anh { margin: 0; }
+  .tt3-tong__anh img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
 
-  /* Tên các em đạt giải cao chưa có thẻ ở Bảng vàng: cùng cách ghi với thẻ (giải, tên, lớp) */
-  .tt2-ds { list-style: none; margin: 0; padding: 0; }
-  .tt2-ds__dong { padding: 0.9rem 0; border-top: 1px solid #dcdfeb; }
-  .tt2-ds__dong:last-child { border-bottom: 1px solid #dcdfeb; }
-  :global(.tm) .tt2-ds__dong p { margin: 0; }
-  :global(.tm) .tt2-ds__hang { font-size: 0.97rem; line-height: 1.45; color: #946200; }
-  :global(.tm) .tt2-ds__ten { margin-top: 0.15rem; font-size: 1.1rem; line-height: 1.4; color: var(--tm-navy); }
-  :global(.tm) .tt2-ds__lop { margin-top: 0.15rem; font-size: 0.97rem; line-height: 1.45; color: var(--tm-phu); }
-
-  :global(.tm) .tt2-gt__doan { margin: 0; color: var(--tm-phu); }
-  :global(.tm) .tt2-gt__cuoi { margin-top: 1.5rem; }
-
-  @media (max-width: 860px) {
-    .tt2-gt__luoi { grid-template-columns: 1fr; }
+  /* ---------- Quốc gia, Thành phố: mỗi giải một dòng ---------- */
+  .tt3-dong { list-style: none; margin: 0; padding: 0; border-top: 1px solid #eceef3; }
+  :global(.tm) .tt3-gt .tt3-dong li {
+    margin: 0; padding: 0.45rem 0; border-bottom: 1px solid #eceef3;
+    display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; gap: 0 0.75rem;
   }
+  :global(.tm) .tt3-gt .tt3-hang {
+    justify-self: start; display: inline-grid; place-items: center; height: 1.625rem; padding: 0 0.55rem;
+    border-radius: 8px; font-size: 0.8125rem; line-height: 1; white-space: nowrap;
+    background: #eef0f6; color: var(--tm-navy);
+  }
+  :global(.tm) .tt3-gt .tt3-hang[data-hang='nhat'] { background: var(--tm-vang); }
+  :global(.tm) .tt3-gt .tt3-hang[data-hang='nhi'] { background: var(--tm-navy); color: #ffffff; }
+  :global(.tm) .tt3-gt .tt3-hang[data-hang='kk'] { background: #ffffff; box-shadow: inset 0 0 0 1px #d6dae6; }
+  .tt3-dong__nguoi { min-width: 0; }
+  :global(.tm) .tt3-gt .tt3-dong__ten { font-size: 0.9375rem; line-height: 1.35; color: var(--tm-navy); }
+  :global(.tm) .tt3-gt .tt3-dong__lop,
+  :global(.tm) .tt3-gt .tt3-dong__mon { font-size: 0.8125rem; line-height: 1.35; color: #5c6080; white-space: nowrap; }
+
+  /* ---------- Tiểu học ---------- */
+  .tt3-th:not([hidden]) { display: grid; grid-template-columns: minmax(120px, 36%) minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .tt3-th__anh { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+  :global(.tm) .tt3-gt .tt3-th h3 { margin: 0 0 0.35rem; color: var(--tm-navy); }
+  .tt3-th__so { background: var(--tm-vang); padding: 0 0.25em; border-radius: 6px; }
+  :global(.tm) .tt3-gt .tt3-th p { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: var(--tm-phu); }
+
   @media (max-width: 640px) {
-    .tt2-bang { padding: 0.25rem 0.8rem 0.8rem; }
-    .tt2-bang th, .tt2-bang td { padding: 0.75rem 0.2rem; }
-    .tt2-bang thead th { font-size: 0.875rem; }
+    /* Bốn thẻ chia đều bề ngang, không cuộn */
+    .tt3-tab__ds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; overflow: visible; }
+    .tt3-tab__ds button { min-width: 0; padding: 0 4px; }
+    .tt3-tong:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+    .tt3-tong__anh { display: none; }
+    :global(.tm) .tt3-gt .tt3-bang :is(th, td) { padding: 0.45rem 0.4rem; font-size: 0.875rem; }
+    :global(.tm) .tt3-gt .tt3-dong li { grid-template-columns: 5.75rem minmax(0, 1fr); }
+    .tt3-dong__mon { grid-column: 2; }
+    .tt3-th:not([hidden]) { grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.75rem; }
+  }
+  @media (max-width: 380px) {
+    .tt3-tab__ds button { font-size: 0.8125rem; }
   }
 </style>
+

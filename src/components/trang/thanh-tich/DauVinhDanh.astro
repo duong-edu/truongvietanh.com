@@ -1,0 +1,162 @@
+---
+/**
+ * Màn đầu "sân khấu vinh danh": con số 120 thật lớn bên trái, bức tường chân dung 15 học sinh trôi nghiêng bên phải.
+ * Bức tường chỉ để nhìn (aria-hidden): tên, lớp, giải đầy đủ nằm ở Bảng vàng ngay dưới.
+ */
+import { GUONG_MAT, ANH_HS, giuCum } from './du-lieu';
+
+const COT = [0, 1, 2].map((i) => GUONG_MAT.filter((_, k) => k % 3 === i));
+---
+<section class="tm-dau tt4-dau" aria-labelledby="tt3-h1" data-tt4>
+  <div class="tt4-dau__chu">
+    <h1 id="tt3-h1">Thành tích học&nbsp;tập</h1>
+    <p class="tt4-dau__tong"><strong class="tt4-dau__so">120</strong><span>giải thưởng các loại năm 2025&#8288;–&#8288;2026, trong&nbsp;đó</span></p>
+    <ul class="tt4-dau__cap">
+      <li><strong>4</strong><span>giải cấp Quốc&nbsp;gia</span></li>
+      <li><strong>48</strong><span>giải cấp Thành&nbsp;phố</span></li>
+      <li><strong>64</strong><span>giải cấp Phường</span></li>
+    </ul>
+    <div class="tt4-dau__nut">
+      <a class="tm-nut tm-nut--vang" href="/tuyen-sinh/tham-quan-truong/#form-section" data-cta="tt3-dau-tham-quan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+        Đặt lịch tham quan miễn phí
+      </a>
+      <a class="tt4-dau__xem" href="#bang-vang" data-cta="tt3-dau-bang-vang">Xem bảng vàng<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></a>
+    </div>
+    <p class="tt4-dau__capnhat">Cập nhật tháng 5/2026, theo bảng tổng kết khen thưởng chính thức của nhà trường</p>
+  </div>
+
+  <div class="tt4-tuong" aria-hidden="true">
+    <div class="tt4-tuong__mat">
+      {COT.map((cot, i) => (
+        <div class={`tt4-cot tt4-cot--${i + 1}`}>
+          <div class="tt4-cot__ray">
+            {[0, 1].map((lan) => cot.map((g) => (
+              <figure class:list={['tt4-o', { 'tt4-o--vang': g.giai.includes('Quốc gia') }]}>
+                <img src={`${ANH_HS}${g.anh}.webp`} alt="" width="360" height="360" loading={lan === 0 ? 'eager' : 'lazy'} decoding="async" />
+                <figcaption><strong>{g.ten}</strong><span>{giuCum(g.giai)}</span></figcaption>
+              </figure>
+            )))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <button type="button" class="tt4-dung" aria-pressed="false" aria-label="Tạm dừng ảnh chạy">
+    <svg class="tt4-dung__tam" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+    <svg class="tt4-dung__chay" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.9-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7Z" fill="currentColor" /></svg>
+  </button>
+</section>
+
+<script>
+  const dau = document.querySelector<HTMLElement>('[data-tt4]');
+  const nut = dau?.querySelector<HTMLButtonElement>('.tt4-dung');
+  if (dau && nut) {
+    nut.addEventListener('click', () => {
+      const dung = !dau.classList.contains('is-dung');
+      dau.classList.toggle('is-dung', dung);
+      nut.setAttribute('aria-pressed', String(dung));
+      nut.setAttribute('aria-label', dung ? 'Cho ảnh chạy tiếp' : 'Tạm dừng ảnh chạy');
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([d]) => dau.classList.toggle('is-khuat', !d.isIntersecting)).observe(dau);
+    }
+  }
+</script>
+
+<style>
+  :global(html .tm) .tt4-dau.tm-dau {
+    --vang-kim: linear-gradient(180deg, #fff7b0 0%, #ffdd00 52%, #f0a500 100%);
+    position: relative; overflow: hidden; padding: 0; color: #ffffff;
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    height: clamp(540px, calc(100svh - 107px), 700px);
+    background:
+      radial-gradient(44% 46% at 0% 70%, rgba(255, 221, 0, 0.24), transparent 66%),
+      radial-gradient(55% 80% at 72% 30%, rgba(78, 80, 205, 0.5), transparent 72%),
+      #12133a;
+  }
+  .tt4-dau__chu { position: relative; z-index: 2; align-self: center; min-width: 0; padding: 1.5rem 0 1.5rem max(1.25rem, calc((100vw - 1280px) / 2)); }
+  :global(html .tm) .tt4-dau h1 { margin: 0; color: #ffffff; font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem); line-height: 1.15; }
+  :global(html .tm) .tt4-dau .tt4-dau__tong { margin: 0.5rem 0 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 1rem; }
+  :global(html .tm) .tt4-dau .tt4-dau__so {
+    display: inline-block; font-size: clamp(7rem, 3rem + 11vw, 13rem); line-height: 0.95; letter-spacing: -0.05em;
+    font-weight: 800 !important; font-variant-numeric: lining-nums tabular-nums; padding-right: 0.04em;
+    background: var(--vang-kim); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 10px 28px rgba(255, 196, 0, 0.28));
+  }
+  :global(html .tm) .tt4-dau .tt4-dau__tong span { max-width: 13em; padding-bottom: 0.9rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; color: rgba(255, 255, 255, 0.92); }
+  :global(html .tm) .tt4-dau .tt4-dau__cap { display: flex; gap: 0; margin: 0.9rem 0 0; padding: 0.9rem 0 0; list-style: none; border-top: 1px solid rgba(255, 221, 0, 0.45); max-width: 30rem; }
+  :global(html .tm) .tt4-dau .tt4-dau__cap li { flex: 1; margin: 0; padding: 0 0.9rem; border-left: 1px solid rgba(255, 255, 255, 0.18); display: flex; flex-direction: column; gap: 0.1rem; }
+  :global(html .tm) .tt4-dau .tt4-dau__cap li:first-child { padding-left: 0; border-left: 0; }
+  :global(html .tm) .tt4-dau .tt4-dau__cap strong { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.75rem); line-height: 1.05; color: #ffffff; }
+  :global(html .tm) .tt4-dau .tt4-dau__cap span { font-size: 0.875rem; line-height: 1.35; color: rgba(255, 255, 255, 0.82); }
+  .tt4-dau__nut { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-top: 1.4rem; }
+  :global(html .tm) .tt4-dau .tt4-dau__xem { display: inline-flex; align-items: center; gap: 0.2rem; min-height: 44px; font-size: 0.9375rem; font-weight: 600; color: #ffffff; text-decoration: none; }
+  .tt4-dau__xem svg { width: 16px; height: 16px; transition: transform 0.25s ease; }
+  .tt4-dau__xem:hover svg { transform: translateX(3px); }
+  :global(html .tm) .tt4-dau .tt4-dau__capnhat { margin: 0.9rem 0 0; max-width: 34rem; font-size: 0.8125rem; line-height: 1.45; color: rgba(255, 255, 255, 0.66); }
+
+  /* ---------- Bức tường chân dung nghiêng ---------- */
+  .tt4-tuong {
+    position: relative; min-width: 0; overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 15%, #000 85%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 15%, #000 85%, transparent 100%);
+  }
+  .tt4-tuong__mat {
+    position: absolute; inset: -14% 2% -14% 6%;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+    transform: perspective(1500px) rotateY(-15deg) rotateX(5deg) rotateZ(3deg);
+    transform-origin: 45% 50%;
+  }
+  .tt4-cot { min-width: 0; }
+  .tt4-cot__ray { display: flex; flex-direction: column; animation: tt4-len 46s linear infinite; will-change: transform; }
+  .tt4-cot--2 .tt4-cot__ray { animation-duration: 56s; animation-direction: reverse; }
+  .tt4-cot--3 .tt4-cot__ray { animation-duration: 50s; }
+  @keyframes tt4-len { to { transform: translate3d(0, -50%, 0); } }
+  .tt4-dau.is-dung .tt4-cot__ray,
+  .tt4-dau.is-khuat .tt4-cot__ray { animation-play-state: paused; }
+  .tt4-o { margin: 0 0 16px; overflow: hidden; border-radius: 12px; background: #ffffff; box-shadow: 0 18px 36px -16px rgba(0, 0, 0, 0.65); }
+  .tt4-o img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: #eceef1; }
+  .tt4-o figcaption { padding: 0.5rem 0.7rem 0.65rem; }
+  :global(html .tm) .tt4-dau .tt4-o figcaption strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.875rem; line-height: 1.35; color: var(--tm-navy); }
+  :global(html .tm) .tt4-dau .tt4-o figcaption span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.75rem; line-height: 1.35; color: #5c6080; }
+  .tt4-o--vang { background: var(--tm-vang); box-shadow: 0 0 0 3px var(--tm-vang), 0 0 32px rgba(255, 221, 0, 0.45); }
+  :global(html .tm) .tt4-dau .tt4-o--vang figcaption span { color: var(--tm-navy); }
+
+  .tt4-dung {
+    position: absolute; z-index: 3; right: 14px; top: 14px; width: 40px; height: 40px; padding: 0; cursor: pointer;
+    display: grid; place-items: center; border-radius: 50%; color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.4); background: rgba(18, 19, 58, 0.7);
+  }
+  .tt4-dung svg { grid-area: 1 / 1; width: 18px; height: 18px; }
+  .tt4-dung__chay, .tt4-dung[aria-pressed='true'] .tt4-dung__tam { display: none; }
+  .tt4-dung[aria-pressed='true'] .tt4-dung__chay { display: block; }
+
+  @media (max-width: 1023px) {
+    :global(html .tm) .tt4-dau.tm-dau { grid-template-columns: minmax(0, 1fr); height: auto; }
+    .tt4-dau__chu { padding: 1.25rem 1.25rem 0.5rem; }
+    .tt4-tuong { height: 340px; }
+    .tt4-tuong__mat { inset: -10% -2%; gap: 10px; transform: perspective(900px) rotateX(8deg) rotateZ(3deg); }
+    .tt4-o { margin-bottom: 10px; }
+    .tt4-dung { top: auto; bottom: 8px; right: 8px; }
+  }
+  @media (max-width: 768px) {
+    :global(html .tm) .tt4-dau .tt4-dau__so { font-size: 7rem; }
+    :global(html .tm) .tt4-dau .tt4-dau__tong span { padding-bottom: 0.5rem; font-size: 0.9375rem; max-width: 10em; }
+    :global(html .tm) .tt4-dau .tt4-dau__cap li { padding: 0 0.65rem; }
+    :global(html .tm) .tt4-dau .tt4-dau__nut .tm-nut { display: none; }
+    .tt4-dau__nut { margin-top: 0.4rem; }
+    :global(html .tm) .tt4-dau .tt4-dau__capnhat { margin-top: 0.2rem; }
+    .tt4-tuong { height: 300px; }
+    :global(html .tm) .tt4-dau .tt4-o figcaption strong { font-size: 0.75rem; }
+    :global(html .tm) .tt4-dau .tt4-o figcaption span { font-size: 0.6875rem; }
+    .tt4-o figcaption { padding: 0.35rem 0.45rem 0.45rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tt4-cot__ray { animation: none; will-change: auto; }
+    .tt4-dung { display: none; }
+  }
+</style>
+
+

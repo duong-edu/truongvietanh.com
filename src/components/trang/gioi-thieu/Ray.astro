@@ -1,0 +1,90 @@
+---
+/**
+ * Hàng cuộn ngang (rail) của trang Giới thiệu, không dùng thư viện.
+ * - Vuốt hoặc con lăn, có điểm dừng (scroll-snap), cuộn trong khung, không kéo cả trang tràn ngang.
+ * - Máy có chuột: nút ‹ › tròn 40px; mờ đi ở hai đầu, tự ẩn khi mọi thẻ đã vừa khung. Máy cảm ứng: không có nút.
+ * - Khung cuộn nhận phím Tab (role=region) để người dùng bàn phím cuộn bằng phím mũi tên.
+ * Thẻ do trang tự vẽ (slot, mỗi thẻ một <li>). Trang chỉnh bằng biến CSS đặt ở khối chứa:
+ *   --gt-ray-the: bề rộng một thẻ (mặc định 200px; dùng % để chia đều), --gt-ray-khe: khe giữa thẻ (12px),
+ *   --gt-ray-giua: tâm nút ‹ › tính từ mép trên hàng (50%).
+ * nutTren: hàng chỉ có chữ, hai nút nằm trên một dòng riêng phía trên các thẻ (ở giữa thẻ thì đè lên chữ).
+ */
+type Props = { nhan: string; lop?: string; so?: boolean; nutTren?: boolean };
+const { nhan, lop = '', so = false, nutTren = false } = Astro.props;
+const The = so ? 'ol' : 'ul';
+---
+<div class={`gt-ray${nutTren ? ' gt-ray--tren' : ''} ${lop}`}>
+  <div class="gt-ray__khung" role="region" aria-label={nhan} tabindex="0">
+    <The class="gt-ray__ds"><slot /></The>
+  </div>
+  <button type="button" class="gt-ray__nut gt-ray__nut--truoc" aria-label="Trước" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+  </button>
+  <button type="button" class="gt-ray__nut gt-ray__nut--sau" aria-label="Sau">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+  </button>
+</div>
+
+<script>
+  const giam = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('.gt-ray').forEach((ray) => {
+    const khung = ray.querySelector<HTMLElement>('.gt-ray__khung');
+    const ds = ray.querySelector<HTMLElement>('.gt-ray__ds');
+    const truoc = ray.querySelector<HTMLButtonElement>('.gt-ray__nut--truoc');
+    const sau = ray.querySelector<HTMLButtonElement>('.gt-ray__nut--sau');
+    if (!khung || !ds || !truoc || !sau) return;
+    const capNhat = () => {
+      const max = khung.scrollWidth - khung.clientWidth;
+      ray.toggleAttribute('data-tran', max > 2);
+      truoc.disabled = khung.scrollLeft <= 2;
+      sau.disabled = khung.scrollLeft >= max - 2;
+    };
+    // Mỗi lần bấm cuộn gần trọn một khung, giữ lại một thẻ để không mất chỗ đang xem
+    const buoc = (huong: number) => {
+      const the = ds.firstElementChild as HTMLElement | null;
+      const khe = parseFloat(getComputedStyle(ds).columnGap) || 12;
+      const rong = the ? the.getBoundingClientRect().width + khe : khung.clientWidth * 0.8;
+      const soThe = Math.max(1, Math.floor((khung.clientWidth + khe) / rong) - 1);
+      khung.scrollBy({ left: huong * rong * soThe, behavior: giam.matches ? 'auto' : 'smooth' });
+    };
+    truoc.addEventListener('click', () => buoc(-1));
+    sau.addEventListener('click', () => buoc(1));
+    khung.addEventListener('scroll', capNhat, { passive: true });
+    new ResizeObserver(capNhat).observe(khung);
+    capNhat();
+  });
+</script>
+
+<style>
+  .gt-ray { position: relative; min-width: 0; }
+  .gt-ray__khung {
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin: -6px; padding: 6px; scroll-padding: 0 6px;
+  }
+  .gt-ray__khung::-webkit-scrollbar { display: none; }
+  .gt-ray__khung:focus-visible { outline: 2px solid #2557d6; outline-offset: -2px; border-radius: 14px; }
+  .gt-ray__ds { display: flex; gap: var(--gt-ray-khe, 12px); margin: 0; padding: 0; list-style: none; }
+  .gt-ray__ds > :global(li) { flex: 0 0 var(--gt-ray-the, 200px); min-width: 0; scroll-snap-align: start; }
+  .gt-ray__nut {
+    position: absolute; z-index: 2; top: calc(var(--gt-ray-giua, 50%) - 20px);
+    display: none; place-items: center; width: 40px; height: 40px; padding: 0;
+    border: 1px solid #e2e8f0; border-radius: 50%; background: #ffffff; color: #26275d;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12); cursor: pointer; transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .gt-ray__nut svg { width: 20px; height: 20px; }
+  .gt-ray__nut--truoc { left: -14px; }
+  .gt-ray__nut--sau { right: -14px; }
+  .gt-ray[data-tran] .gt-ray__nut { display: grid; }
+  .gt-ray__nut:hover:not(:disabled) { transform: scale(1.06); }
+  .gt-ray__nut:disabled { opacity: 0; pointer-events: none; }
+  .gt-ray__nut:focus-visible { outline: 2px solid #2557d6; outline-offset: 2px; }
+  @media (max-width: 1360px) { .gt-ray__nut--truoc { left: 6px; } .gt-ray__nut--sau { right: 6px; } }
+  /* Hàng chỉ có chữ (nutTren): hai nút xếp ở góc phải phía trên hàng, chừa một dòng riêng */
+  @media (hover: hover) {
+    .gt-ray--tren[data-tran] { padding-top: 48px; }
+    .gt-ray--tren .gt-ray__nut { top: 0; }
+    .gt-ray--tren .gt-ray__nut--truoc { left: auto; right: 48px; }
+    .gt-ray--tren .gt-ray__nut--sau { right: 0; }
+  }
+  @media (hover: none) { .gt-ray[data-tran] .gt-ray__nut { display: none; } }
+</style>

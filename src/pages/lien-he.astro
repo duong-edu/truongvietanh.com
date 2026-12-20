@@ -1,59 +1,67 @@
 ---
 import KhungTrang from '../components/trang/KhungTrang.astro';
-import DauTrang from '../components/trang/DauTrang.astro';
-import XemTiep from '../components/trang/XemTiep.astro';
-import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
-import KenhLienHe from '../components/trang/lien-he/KenhLienHe.astro';
+import DauLienHe from '../components/trang/lien-he/DauLienHe.astro';
+import ThamTruong from '../components/trang/lien-he/ThamTruong.astro';
 import FormTuVan from '../components/trang/lien-he/FormTuVan.astro';
-import CoSo from '../components/trang/lien-he/CoSo.astro';
-import GioLamViec from '../components/trang/lien-he/GioLamViec.astro';
+import KenhLienHe from '../components/trang/lien-he/KenhLienHe.astro';
+import TruongKhac from '../components/trang/lien-he/TruongKhac.astro';
+import HenGap from '../components/trang/lien-he/HenGap.astro';
 import { openingHoursSpecification } from '../data/school-facts';
 import { coSoBanDo } from '../data/co-so-ban-do';
 import { SAME_AS_TRUONG } from '../data/kenh-chinh-thuc';
 import { XEM_TIEP } from '../data/menu-xem-tiep';
 import { giuCum } from '../components/trang/lien-he/chu';
-import { ANH_GIO } from '../components/trang/lien-he/anh';
+import { ANH_DAU, DUNG_TREN_TRANG } from '../components/trang/lien-he/anh';
 
 // 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
 // từng đè lên và đưa ra web số đã bị bỏ (học phí 5–8 triệu/tháng, 6 cơ sở, IELTS 6.0–8.0, tỉ lệ đậu 99%).
-// 20/12/2026: dựng lại theo khung trang menu (src/components/trang/). Không nhúng Google Maps: ảnh cơ sở + nút
-// Chỉ đường. Email theo chân trang và trang Công khai (hoc@truongvietanh.com); Facebook, Messenger theo kenh-chinh-thuc.
-
+// 20/12/2026: dựng lại thành trang "Mời ba mẹ ghé trường"; cùng ngày rút gọn hai lần theo góp ý chủ trường (chữ như
+// trang chủ; trang ngắn, xếp cạnh nhau như CellphoneS thay vì dàn hàng dọc). Thứ tự: dải ảnh sảnh trường thấp mang tiêu đề,
+// hàng đầu nổi đè mép ảnh (thẻ 3 kênh cạnh thẻ 2 cơ sở), hàng "Trên trang này", "Khi đến thăm trường" cạnh form tư vấn,
+// hàng kênh chính thức, hỏi đáp hai cột, các trường khác (4 thẻ nhỏ), lời hẹn cuối trang cạnh thẻ xem tiếp.
+// Không nhúng Google Maps: ảnh cơ sở + nút Chỉ đường. Email theo chân trang và trang Công khai (hoc@truongvietanh.com);
+// Facebook, Messenger theo kenh-chinh-thuc.
 const URL_TRANG = 'https://truongvietanh.com/lien-he/';
 const TIEU_DE = 'Liên hệ Trường Việt Anh: hotline 0916 961 409, Zalo, địa chỉ';
 const MO_TA = 'Hotline 0916 961 409, Zalo OA, email và địa chỉ 2 cơ sở Gò Vấp, Bình Tân của Trường Việt Anh. Đón khách Thứ 2 – Thứ 7, 07:00 – 19:00; Chủ Nhật hẹn trước.';
-const ANH_DAU = 'https://media.truongvietanh.com/images/giao-vien-15.webp';
-const ZALO = 'https://zalo.me/1678310120468101523';
+const ANH_CHIA_SE = `https://truongvietanh.com${ANH_DAU.src}`;
 
 // Hỏi đáp: một nguồn cho cả chữ trên trang và FAQPage (schema lấy đúng chữ này, bỏ thẻ link).
 const hoiDap = [
   {
-    hoi: 'Liên hệ Trường Việt Anh qua kênh nào nhanh nhất?',
-    tra: 'Nhanh nhất là nhắn Zalo OA Trường Việt Anh (số 0916 961 409 trên Zalo). Trong giờ làm việc, tư vấn viên trả lời Zalo sau 15–30 phút. Cần nói chuyện ngay thì gọi hotline 0916 961 409.',
+    id: 'faq-kenh-nhanh-nhat',
+    hoi: 'Liên hệ qua kênh nào nhanh nhất?',
+    tra: 'Kênh nhanh nhất là Zalo OA (nhắn tin đến số 0916 961 409 trên Zalo). Đội ngũ tư vấn phản hồi qua Zalo trong vòng 15–30 phút trong giờ làm việc. Ngoài Zalo, phụ huynh có thể gọi trực tiếp Hotline 0916 961 409 để được tư vấn ngay lập tức.',
   },
   {
-    hoi: 'Tham quan trường Việt Anh có cần đặt lịch trước không?',
-    tra: 'Có. Ba mẹ nên đặt lịch trước qua hotline, Zalo hoặc form trên website để trường sắp xếp giờ phù hợp. Buổi tham quan kéo dài khoảng 45–60 phút, gồm xem cơ sở vật chất, nghe giới thiệu chương trình và gặp giáo viên. Nên chọn giờ học (8:00 – 16:00 ngày thường) để xem trực tiếp hoạt động dạy và học.',
+    id: 'faq-dat-lich-tham-quan',
+    hoi: 'Tham quan trường có cần đặt lịch trước không?',
+    tra: 'Có. Phụ huynh nên đặt lịch trước qua Hotline, Zalo hoặc điền form trên website để được sắp xếp lịch tham quan phù hợp. Buổi tham quan diễn ra trong giờ học (8:00–16:00) để phụ huynh quan sát trực tiếp hoạt động dạy và học. Mỗi buổi kéo dài 45–60 phút, bao gồm tham quan cơ sở vật chất, giới thiệu chương trình và gặp gỡ giáo viên.',
   },
   {
-    hoi: 'Tư vấn tuyển sinh tại Trường Việt Anh có miễn phí không?',
-    tra: 'Miễn phí. Tư vấn viên giải thích chương trình học, lộ trình hợp với độ tuổi của con, <a href="/hoc-phi/">học phí từng khối lớp</a>, <a href="/hoc-bong/">chính sách học bổng</a> và xe đưa rước. Tư vấn không phát sinh chi phí và không ràng buộc nhập học.',
+    id: 'faq-tu-van-mien-phi',
+    hoi: 'Tư vấn tuyển sinh có miễn phí không?',
+    tra: 'Miễn phí. Đội ngũ tư vấn giải thích chương trình học, lộ trình hợp với độ tuổi của con, <a href="/hoc-phi/">học phí chi tiết</a>, <a href="/hoc-bong/">chính sách học bổng</a> và xe đưa rước. Tư vấn không phát sinh chi phí và không ràng buộc cam kết nhập học.',
   },
   {
-    hoi: 'Ngoài giờ làm việc, liên hệ Trường Việt Anh bằng cách nào?',
-    tra: 'Trường đón khách Thứ 2 – Thứ 7, 07:00 – 19:00. Ngoài khung giờ đó và vào Chủ Nhật, ba mẹ nhắn Zalo OA hoặc điền form trên trang này; tư vấn viên trả lời vào đầu ngày làm việc tiếp theo. Tham quan trường vào Chủ Nhật vẫn sắp xếp được nếu hẹn trước qua hotline hoặc Zalo OA. Việc gấp liên quan đến học sinh đang học tại trường, ba mẹ gọi thẳng giáo viên chủ nhiệm theo số đã được cung cấp.',
+    id: 'faq-ngoai-gio',
+    hoi: 'Ngoài giờ làm việc, liên hệ bằng cách nào?',
+    tra: 'Trường đón khách Thứ 2 – Thứ 7, 07:00 – 19:00. Ngoài khung giờ đó và vào Chủ Nhật, phụ huynh có thể nhắn tin qua Zalo OA hoặc điền form trên website; đội ngũ tư vấn sẽ phản hồi vào đầu ngày làm việc tiếp theo. Riêng tham quan trường vào Chủ Nhật vẫn sắp xếp được nếu hẹn trước qua Hotline hoặc Zalo OA. Đối với trường hợp khẩn cấp liên quan đến học sinh đang học tại trường, phụ huynh liên hệ trực tiếp giáo viên chủ nhiệm qua số điện thoại đã cung cấp.',
   },
   {
-    hoi: 'Trường Việt Anh có tư vấn online không?',
-    tra: 'Có. Ba mẹ ở xa hoặc không tiện đến trường có thể hẹn tư vấn online qua Zalo Video Call hoặc Google Meet. Tư vấn viên giới thiệu chương trình, gửi hình ảnh, video cơ sở và trả lời câu hỏi ngay trong buổi gọi.',
+    id: 'faq-tu-van-online',
+    hoi: 'Trường có tư vấn online không?',
+    tra: 'Có. Phụ huynh ở xa (các tỉnh khác TP.HCM, Tây Ninh, An Giang) hoặc không tiện đến trường có thể đặt lịch tư vấn online qua Zalo Video Call hoặc Google Meet. Đội ngũ tư vấn sẽ giới thiệu chi tiết chương trình, chia sẻ hình ảnh thực tế cơ sở và trả lời câu hỏi ngay trong buổi gọi.',
   },
   {
-    hoi: 'Phụ huynh ở tỉnh có thể cho con học tại Trường Việt Anh không?',
-    tra: 'Được. Trường có <a href="/noi-tru/">nội trú từ lớp 6 đến lớp 12</a> và bán trú cho học sinh ở tỉnh. Cùng chủ đầu tư với Trường Việt Anh còn có các trường ở Cần Giuộc (Tây Ninh); Trường Việt Anh cũng phụ trách vận hành Trường Mầm non và Tiểu học Mekong Xanh ở Rạch Giá (An Giang). Tư vấn viên sẽ hướng dẫn cụ thể về lưu trú và đưa đón.',
+    id: 'faq-phu-huynh-o-tinh',
+    hoi: 'Phụ huynh ở tỉnh có thể cho con học tại trường không?',
+    tra: 'Được. Trường Việt Anh có hệ thống <a href="/noi-tru/">nội trú</a>/bán trú phục vụ học sinh từ các tỉnh. Cùng chủ đầu tư với Trường Việt Anh còn có các trường ở Cần Giuộc (Tây Ninh); Trường Việt Anh cũng phụ trách vận hành Trường Mầm non và Tiểu học Mekong Xanh ở Rạch Giá (An Giang). Tư vấn viên sẽ hướng dẫn cụ thể về lưu trú và đưa đón.',
   },
   {
-    hoi: 'Trường Việt Anh có hỗ trợ hồ sơ chuyển trường không?',
-    tra: 'Có. Phòng Tuyển sinh hỗ trợ trọn thủ tục chuyển trường: tư vấn hồ sơ cần chuẩn bị, kiểm tra đầu vào để xếp lớp phù hợp, liên hệ trường cũ để lấy học bạ. Toàn bộ quy trình mất 5–7 ngày làm việc. Ba mẹ gọi 0916 961 409 để bắt đầu.',
+    id: 'faq-chuyen-truong',
+    hoi: 'Trường có hỗ trợ hồ sơ chuyển trường không?',
+    tra: 'Có. Phòng Tuyển sinh hỗ trợ phụ huynh toàn bộ thủ tục chuyển trường: (1) Tư vấn hồ sơ cần chuẩn bị, (2) Kiểm tra đầu vào để xếp lớp phù hợp, (3) Hỗ trợ liên hệ trường cũ để lấy học bạ. Toàn bộ quy trình mất 5–7 ngày làm việc. Phụ huynh gọi 0916 961 409 để bắt đầu.',
   },
 ];
 const chuTron = (html: string) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -76,7 +84,7 @@ const structuredData = [
     description: MO_TA,
     inLanguage: 'vi',
     dateModified: '2026-12-20',
-    primaryImageOfPage: ANH_DAU,
+    primaryImageOfPage: ANH_CHIA_SE,
     mainEntity: {
       '@type': 'EducationalOrganization',
       '@id': 'https://truongvietanh.com/#organization',
@@ -117,15 +125,19 @@ const structuredData = [
   },
 ];
 
-// "Ba mẹ thường xem tiếp": giữ đúng 4 trang đích của bảng chung, chỉ đổi ảnh nào trùng với ảnh đã có trên trang
-// (thẻ "Giới thiệu" của bảng chung dùng ảnh cơ sở Gò Vấp, trùng với khối Địa chỉ). goc() bỏ đuôi bề rộng -480, -640…
+// Hỏi đáp: hai cột (4 câu bên trái, 3 câu bên phải), mỗi câu gập; chữ trả lời nằm sẵn trong HTML, khớp FAQPage
+const NUA = Math.ceil(hoiDap.length / 2);
+const cotHoi = [hoiDap.slice(0, NUA), hoiDap.slice(NUA)];
+
+// "Ba mẹ thường xem tiếp" (nay là hàng link nhỏ trong lời mời cuối trang): giữ đúng 4 trang đích của bảng chung, chỉ đổi ảnh nào trùng với ảnh đã có trên trang
+// (vd thẻ "Giới thiệu" của bảng chung dùng ảnh cơ sở Gò Vấp, trùng với khối Địa chỉ). goc() bỏ đuôi bề rộng -480, -640…
 const goc = (anh: string) => anh.replace(/-\d{3,4}\.webp$/, '');
-const daDung = new Set([...coSoChinh.map((c) => `/images/co-so/${c.ma}`), goc(ANH_DAU), goc(ANH_GIO.src)]);
+const daDung = new Set([...coSoBanDo.map((c) => `/images/co-so/${c.ma}`), ...DUNG_TREN_TRANG.map(goc)]);
 const anhThay = ['/images/cap-hoc/thpt-480.webp', '/images/cap-hoc/tieu-hoc-480.webp', '/images/nguyen-tac/5-hung-bien-1100.webp'];
 const xemTiep = XEM_TIEP['lien-he'].map((m) => {
   const anh = daDung.has(goc(m.anh)) ? anhThay.find((a) => !daDung.has(goc(a))) ?? m.anh : m.anh;
   daDung.add(goc(anh));
-  return { ...m, anh, mo: giuCum(m.mo) };
+  return { ...m, anh };
 });
 ---
 
@@ -134,64 +146,58 @@ const xemTiep = XEM_TIEP['lien-he'].map((m) => {
   description={MO_TA}
   keywords="liên hệ trường việt anh, hotline trường việt anh, zalo trường việt anh, địa chỉ trường việt anh gò vấp, bình tân, giờ tham quan"
   canonical={URL_TRANG}
-  ogImage={ANH_DAU}
-  ogImageWidth={1200}
-  ogImageHeight={800}
+  ogImage={ANH_CHIA_SE}
+  ogImageWidth={ANH_DAU.width}
+  ogImageHeight={ANH_DAU.height}
   structuredData={structuredData}
-  preloadImage="/images/trang/co-giao-va-hoc-sinh-dap-tay-1200.webp"
-  preloadImageMobile="/images/trang/co-giao-va-hoc-sinh-dap-tay-800.webp"
+  preloadImage={ANH_DAU.bang}
+  preloadImageMobile={ANH_DAU.bangDt}
 >
-  <DauTrang
-    ma="lh"
-    tieuDe="Liên hệ Trường Việt Anh"
-    mo={giuCum('Gọi hoặc nhắn Zalo là nhanh nhất. Trường đón khách Thứ 2 – Thứ 7, 07:00 – 19:00; Chủ Nhật hẹn trước.')}
-    nut={[]}
-    anh={{ src: '/images/trang/co-giao-va-hoc-sinh-dap-tay-1200.webp', mobile: '/images/trang/co-giao-va-hoc-sinh-dap-tay-800.webp', alt: 'Cô giáo mặc áo dài xanh và một nữ sinh đập tay bên bàn có máy tính xách tay', width: 1200, height: 800 }}
-  >
-    <div class="tm-hang-nut lh-dau__nut">
-      <a class="tm-nut tm-nut--vang" href="tel:0916961409" data-cta="lh-dau-goi">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
-        Gọi 0916 961 409
-      </a>
-      <a class="tm-nut tm-nut--trang" href={ZALO} target="_blank" rel="noopener" data-cta="lh-dau-zalo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>
-        Nhắn Zalo
-      </a>
-    </div>
-    <ul class="tm-dau__so lh-dau__so">
-      <li><strong>15–30 phút</strong><span>Zalo trả lời trong giờ làm&nbsp;việc</span></li>
-      <li><strong>2 cơ sở</strong><span>chính thức: Gò Vấp, Bình Tân</span></li>
-    </ul>
-  </DauTrang>
+  <DauLienHe />
+
+  <div class="tm-dai tm-dai--xam lh-hai">
+    <ThamTruong />
+    <FormTuVan />
+  </div>
 
   <KenhLienHe />
-  <FormTuVan />
-  <CoSo />
-  <GioLamViec />
 
-  <section class="tm-dai" id="hoi-dap" aria-labelledby="lh-hoi-tieu-de">
-    <div class="tm-dau-phan">
-      <h2 id="lh-hoi-tieu-de">Câu hỏi thường gặp khi liên hệ Trường Việt Anh</h2>
+  <section class="tm-dai tm-dai--xam lh-hoi" id="hoi-dap" aria-labelledby="lh-hoi-tieu-de">
+    <div class="lh-hoi__dau">
+      <h2 id="lh-hoi-tieu-de">Câu hỏi thường&nbsp;gặp</h2>
     </div>
-    <div class="tm-hoi">
-      {hoiDap.map((h, i) => (
-        <details open={i === 0}>
-          <summary>{h.hoi}</summary>
-          <p set:html={giuCum(h.tra)} />
-        </details>
+    <div class="lh-hoi__cot">
+      {cotHoi.map((cot) => (
+        <div class="tm-hoi lh-hoi__ds">
+          {cot.map((h) => (
+            <details id={h.id}>
+              <summary>{h.hoi}</summary>
+              <p set:html={giuCum(h.tra)} />
+            </details>
+          ))}
+        </div>
       ))}
     </div>
   </section>
 
-  <XemTiep trang="lien-he" muc={xemTiep} />
-  <DatLichCuoi ma="lh" />
+  <TruongKhac />
+  <HenGap muc={xemTiep} />
 </KhungTrang>
 
 <style>
-  .lh-dau__nut .tm-nut { min-height: 56px; font-size: 1.05rem; padding-left: 1.5rem; padding-right: 1.5rem; }
-  /* Điện thoại: hai con số dưới nút nằm chung một hàng */
-  @media (max-width: 640px) {
-    .lh-dau__so { flex-wrap: nowrap; margin-top: 1.5rem; }
-    .lh-dau__so li { flex: 1 1 0; min-width: 0; }
+  /* "Khi đến thăm trường" (7 phần) cạnh form tư vấn (5 phần), hai thẻ cao bằng nhau */
+  .lh-hai { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: stretch; }
+
+  /* Hỏi đáp: câu hỏi chia hai cột, mở câu nào thì chỉ cột đó dài ra */
+  .lh-hoi__dau { margin-bottom: 12px; }
+  .lh-hoi__cot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; align-items: start; }
+  :global(.tm) .lh-hoi .tm-hoi { max-width: none; margin: 0; border-top: 1px solid var(--tm-vien); }
+
+  @media (max-width: 1023px) {
+    .lh-hai { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  }
+  @media (max-width: 760px) {
+    .lh-hoi__cot { grid-template-columns: minmax(0, 1fr); }
+    :global(.tm) .lh-hoi .lh-hoi__ds + .lh-hoi__ds { border-top: 0; }
   }
 </style>

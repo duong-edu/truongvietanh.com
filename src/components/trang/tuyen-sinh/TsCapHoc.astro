@@ -1,0 +1,207 @@
+---
+/**
+ * Đầu vào và đầu ra 4 cấp học của /tuyen-sinh/ (bản gọn SUA2): 4 thẻ chọn cấp (Mầm non, Tiểu học, THCS, THPT)
+ * đổi nội dung ngay tại chỗ; bên cạnh là một thẻ nhỏ chia hai phần: học ở đâu, nội trú và chương trình.
+ * Cả 4 bảng nội dung đều nằm sẵn trong HTML (bảng chưa chọn mang thuộc tính hidden) để công cụ tìm kiếm vẫn đọc
+ * được. Thẻ chọn theo mẫu ARIA tabs: bấm chuột hoặc dùng phím mũi tên, Home, End.
+ * Chữ lấy từ thẻ cấp học của trang cũ và thẻ giá trị ở trang từng cấp; cam kết IELTS luôn đi kèm điều kiện (ieltsWarranty.short).
+ */
+import { schoolFacts } from '../../../data/school-facts';
+import { mnFacts } from '../../../data/mam-non-govap-facts';
+
+const A = '/images/trang/tuyen-sinh/';
+const capHoc = [
+  {
+    ma: 'mn', ten: 'Mầm non', tuoi: mnFacts.ageRange,
+    dauVao: 'Không kiểm tra.',
+    nhan: 'Chương trình', ra: '100% immersion', duoc: 'Yêu việc học · Tự tin và tự lập · Giao tiếp tốt',
+    href: '/tuyen-sinh/mam-non/', di: 'Tuyển sinh mầm non',
+    anh: 'be-mam-non-gieo-hat-tren-san-co', vi: '50% 45%',
+    alt: 'Hai bé mầm non mặc đồng phục vàng ngồi trên sân cỏ, cười và giơ cốc gieo hạt',
+  },
+  {
+    ma: 'th', ten: 'Tiểu học', tuoi: 'Lớp 1–5',
+    dauVao: 'Phỏng vấn nhẹ.',
+    nhan: 'Chương trình', ra: 'UK Curriculum + STEAM', duoc: 'Biết cách học · Tự giác hơn · Giao tiếp tốt hơn',
+    href: '/tuyen-sinh/tieu-hoc/', di: 'Tuyển sinh tiểu học',
+    anh: 'hoc-sinh-tieu-hoc-trong-lop-binh-tan', vi: '50% 40%',
+    alt: 'Hai học sinh tiểu học ngồi tại bàn học, cười và giơ tay chào trong buổi ký cam kết lớp học, cơ sở Bình Tân',
+  },
+  {
+    ma: 'thcs', ten: 'THCS', tuoi: 'Lớp 6–9',
+    dauVao: 'Bài Toán, Văn, Anh.',
+    nhan: 'Đầu ra', ra: 'IELTS 4.5–5.5', duoc: 'Bản lĩnh hơn · Tự chủ hơn · Giao tiếp tốt hơn',
+    href: '/tuyen-sinh/thcs/', di: 'Tuyển sinh THCS',
+    anh: 'hoc-sinh-lop-7-le-khai-giang-go-vap', vi: '50% 45%',
+    alt: 'Học sinh lớp 7 cầm bảng tên lớp 7B2, cười giữa các bạn trong lễ khai giảng năm học 2026–2027, cơ sở Gò Vấp',
+  },
+  {
+    ma: 'thpt', ten: 'THPT', tuoi: 'Lớp 10–12',
+    dauVao: 'Bài Toán, Văn, Anh.',
+    nhan: 'Đầu ra', duoc: '', ra: `Cam kết IELTS ${schoolFacts.ielts} trong hợp đồng, ${schoolFacts.ieltsWarranty.short}.`,
+    href: '/tuyen-sinh/thpt/', di: 'Tuyển sinh THPT',
+    anh: 'hoc-sinh-lop-12-le-khai-giang-go-vap', vi: '50% 40%',
+    alt: 'Học sinh lớp 12 cầm bóng bay, giơ tay chào bên bảng tên lớp 12C2 và 12D2 trong lễ khai giảng năm học 2026–2027, cơ sở Gò Vấp',
+  },
+];
+---
+
+<section class="tm-dai ts-cap" id="cap-hoc" aria-labelledby="ts-cap-h2">
+  <div class="ts-hang">
+    <h2 id="ts-cap-h2">Các cấp tuyển&nbsp;sinh</h2>
+  </div>
+
+  <div class="ts-cap__luoi">
+    <div class="ts-cap__chon" data-ts-tab>
+      <div class="ts-cap__the-chon" role="tablist" aria-label="Chọn cấp học">
+        {capHoc.map((c, i) => (
+          <button
+            type="button" role="tab" id={`ts-cap-t-${c.ma}`} aria-controls={`ts-cap-p-${c.ma}`}
+            aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}
+          >{c.ten}</button>
+        ))}
+      </div>
+
+      {capHoc.map((c, i) => (
+        <div class="ts-cap__bang" role="tabpanel" id={`ts-cap-p-${c.ma}`} aria-labelledby={`ts-cap-t-${c.ma}`} hidden={i !== 0}>
+          <a class="ts-cap__anh" href={c.href} tabindex="-1" aria-hidden="true">
+            <img
+              src={`${A}${c.anh}-400.webp`}
+              srcset={`${A}${c.anh}-400.webp 400w, ${A}${c.anh}-600.webp 600w`}
+              sizes="(max-width: 640px) 92vw, 340px"
+              alt={c.alt} width="400" height="267" loading="lazy" decoding="async" style={`object-position:${c.vi}`}
+            />
+          </a>
+          <div class="ts-cap__chu">
+            <h3>{c.ten} <span>{c.tuoi}</span></h3>
+            <dl>
+              <div><dt>Đầu vào</dt><dd>{c.dauVao}</dd></div>
+              <div class:list={{ 'ts-cap__ket': c.ma === 'thpt' }}><dt>{c.nhan}</dt><dd>{c.ra}</dd></div>
+              {c.duoc && <div><dt>Con được</dt><dd>{c.duoc}</dd></div>}
+            </dl>
+            <a class="ts-cap__di" href={c.href}>{c.di} <span aria-hidden="true">›</span></a>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="ts-cap__ben">
+      <div class="ts-cap__nho">
+        <h3>Học ở đâu</h3>
+        <p><strong>Tiểu học, THCS và THPT học tại 2 cơ sở chính thức ở TP.HCM (Gò Vấp, Bình Tân);</strong> mầm non học tại các trường cùng chủ đầu tư và trường do Việt Anh phụ trách vận hành.</p>
+        <a class="ts-cap__di" href="/co-so/">Xem địa chỉ từng cơ sở <span aria-hidden="true">›</span></a>
+      </div>
+      <div class="ts-cap__nho">
+        <h3>Nội trú từ lớp&nbsp;6</h3>
+        <a class="ts-cap__di" href="/noi-tru/">Nội trú tại trường <span aria-hidden="true">›</span></a>
+        <a class="ts-cap__di" href="/chuong-trinh/">Chương trình đào tạo <span aria-hidden="true">›</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Thẻ chọn cấp học theo mẫu ARIA tabs: bấm, mũi tên trái phải, Home, End (chọn ngay khi chuyển).
+  document.querySelectorAll<HTMLElement>('[data-ts-tab]').forEach((khung) => {
+    const the = [...khung.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const chon = (t: HTMLButtonElement, dua = false) => {
+      the.forEach((x) => {
+        const dung = x === t;
+        x.setAttribute('aria-selected', String(dung));
+        x.tabIndex = dung ? 0 : -1;
+        const bang = document.getElementById(x.getAttribute('aria-controls') || '');
+        if (bang) bang.hidden = !dung;
+      });
+      if (dua) t.focus();
+    };
+    the.forEach((t, i) => {
+      t.addEventListener('click', () => chon(t));
+      t.addEventListener('keydown', (e) => {
+        const di = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: the.length - 1 }[e.key];
+        if (di === undefined) return;
+        e.preventDefault();
+        chon(the[(di + the.length) % the.length], true);
+      });
+    });
+  });
+</script>
+
+<style>
+  :global(.tm) .ts-cap { background: var(--tm-giay); }
+
+  .ts-hang { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 1rem; }
+  :global(.tm) .ts-cap .ts-hang h2 { color: var(--tm-navy); }
+
+  .ts-cap__luoi { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+  :global(.tm) .ts-cap .ts-cap__nho strong { color: var(--tm-navy); }
+
+  /* ---------- Thẻ chọn cấp: viên thuốc 36px, đang chọn nền navy ---------- */
+  /* Theo mẫu chung: cao 36px, chữ 14px, chưa chọn nền #f1f5f9 không viền, đang chọn nền navy chữ trắng */
+  .ts-cap__the-chon { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .ts-cap__the-chon button {
+    height: 36px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+    background: #f1f5f9; color: var(--tm-navy);
+    font: inherit; font-size: 0.875rem; line-height: 1;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+  .ts-cap__the-chon button:hover { background: #e2e8f0; }
+  .ts-cap__the-chon button[aria-selected='true'] { background: var(--tm-navy); color: #ffffff; }
+  .ts-cap__the-chon button:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
+
+  /* ---------- Bảng nội dung: ảnh nhỏ bên trái, đầu vào và đầu ra bên phải ---------- */
+  .ts-cap__bang {
+    display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.25rem; align-items: start;
+    padding: 0.75rem; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px;
+  }
+  .ts-cap__bang[hidden] { display: none; }
+  .ts-cap__anh { display: block; overflow: hidden; border-radius: 8px; }
+  .ts-cap__anh img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .ts-cap__chu { padding: 0.35rem 0.4rem 0.25rem 0; }
+  :global(.tm) .ts-cap__chu h3 { color: var(--tm-navy); font-size: 1.125rem; }
+  :global(.tm) .ts-cap__chu h3 span { margin-left: 0.35rem; color: var(--tm-phu); font-size: 0.875rem; }
+  .ts-cap__chu dl { margin: 0.6rem 0 0; display: grid; gap: 0.45rem; }
+  .ts-cap__chu dl > div { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr); gap: 0.6rem; }
+  .ts-cap__chu dt { color: var(--tm-phu); font-size: 0.875rem; line-height: 1.6; }
+  .ts-cap__chu dd { margin: 0; color: var(--tm-chu); font-size: 0.9375rem; line-height: 1.55; }
+  :global(.tm) .ts-cap .ts-cap__di {
+    display: inline-flex; align-items: center; gap: 0.3rem; min-height: 36px; margin-top: 0.4rem;
+    color: var(--tm-xanh); font-size: 0.875rem; text-decoration: none;
+  }
+  :global(.tm) .ts-cap .ts-cap__di:hover { text-decoration: underline; text-underline-offset: 3px; }
+  @media (hover: hover) {
+    .ts-cap__bang:hover .ts-cap__anh img { transform: scale(1.04); }
+  }
+
+  /* ---------- Cột bên: một thẻ, hai phần ngăn bằng vạch mảnh ---------- */
+  /* Cam kết IELTS (THPT): nền vàng cho nổi */
+  .ts-cap__chu dl > .ts-cap__ket { padding: 0.5rem 0.6rem; margin-inline: -0.6rem; border-radius: 8px; background: var(--tm-vang); }
+  :global(.tm) .ts-cap__ket :is(dt, dd) { color: var(--tm-navy); }
+  .ts-cap__ben { display: flex; flex-direction: column; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 0 1.1rem; }
+  .ts-cap__nho { display: flex; flex-direction: column; align-items: flex-start; padding: 0.9rem 0 0.45rem; }
+  .ts-cap__nho + .ts-cap__nho { border-top: 1px solid #eef0f3; }
+  :global(.tm) .ts-cap__nho h3 { color: var(--tm-navy); }
+  :global(.tm) .ts-cap .ts-cap__nho p { margin: 0.3rem 0 0; color: var(--tm-phu); font-size: 0.9375rem; line-height: 1.55; }
+
+  /* Máy tính bảng, điện thoại: hai ô riêng dưới bảng cấp học, nền giấy đậm hơn, không viền,
+     để không bị đọc nhầm là một phần của thẻ đang chọn */
+  @media (max-width: 1023px) {
+    .ts-cap__luoi { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+    .ts-cap__ben { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; padding: 0; background: none; border: 0; border-radius: 0; }
+    .ts-cap__nho { padding: 0.85rem 1rem 0.45rem; background: #efe9da; border-radius: 12px; }
+    .ts-cap__nho + .ts-cap__nho { border-top: 0; }
+  }
+  /* ---------- Điện thoại: thẻ chọn trên một hàng, ảnh trên chữ dưới, hai thẻ nhỏ xếp dọc ---------- */
+  /* ---------- Điện thoại: 4 thẻ chọn chia đều một hàng, ảnh trên chữ dưới ---------- */
+  @media (max-width: 640px) {
+    .ts-cap__the-chon { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; margin-bottom: 0.6rem; }
+    .ts-cap__the-chon button { padding: 0 0.35rem; }
+    .ts-cap__bang { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; padding: 0.6rem; }
+    .ts-cap__anh img { aspect-ratio: 16 / 9; }
+    .ts-cap__chu { padding: 0 0.3rem 0.1rem; }
+    .ts-cap__ben { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ts-cap__bang:hover .ts-cap__anh img { transform: none; }
+  }
+</style>

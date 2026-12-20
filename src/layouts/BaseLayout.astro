@@ -257,6 +257,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     
       <script src="/js/phone-vn.js?v=5" defer></script>
       <script src="/js/va-track.min.js?v=2" defer></script>
-    {!khongMoi && <LoiMoiThamQuan coForm={Astro.url.pathname === '/'} />}
+    {!khongMoi && <LoiMoiThamQuan />}
+    {/* Đã tới trang cảm ơn tức là đã gửi form: popup không mời nữa */}
+    {/cam-on/.test(Astro.url.pathname) && <script is:inline>{`try{localStorage.setItem('va_form_submitted','1')}catch(e){}`}</script>}
   </body>
 </html>

@@ -150,3 +150,71 @@ test.describe('Critical pages & lead-capture flows', () => {
     expect(currentSearch).not.toContain('name=');
   });
 });
+
+// 20/12/2026: popup gửi xong ở lại popup; form trên trang vẫn chuyển sang /cam-on; ô số chọn được mã vùng.
+test.describe('Popup và ô chọn mã vùng', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  // Không gửi lead thật, không bắn pixel quảng cáo trong lúc kiểm.
+  test.beforeEach(async ({ page }) => {
+    await page.route(/googletagmanager|google-analytics|facebook\.(net|com)|tiktok|zzcdn/, (route) => route.abort());
+    await page.route('**/api/lead', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '{"success":true}' }),
+    );
+  });
+
+  test('popup: gửi xong ở lại popup, vẫn có sự kiện đo lường và cờ đã gửi', async ({ page }) => {
+    const gui: any[] = [];
+    page.on('request', (r) => { if (r.url().includes('/api/lead')) gui.push(r.postDataJSON()); });
+    await page.goto('/?xem-loi-moi');
+    const popup = page.locator('#bvInvite');
+    await expect(async () => {
+      await page.mouse.wheel(0, 200);
+      await expect(popup).toBeVisible({ timeout: 500 });
+    }).toPass();
+
+    // Chọn mã vùng ngay trong popup: bảng chọn không được đóng popup.
+    await popup.locator('[data-cc-nut]:visible').click();
+    const bang = popup.locator('dialog.cc-hop[open]');
+    await expect(bang).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(bang).toBeHidden();
+    await expect(popup).toBeVisible();
+
+    await popup.locator('input[name="parent_name"]:visible').fill('Kiểm thử');
+    await popup.locator('input[name="phone"]:visible').fill('0912345678');
+    await popup.locator('[data-action="next-step"]').click();
+    await popup.locator('.form-btn--submit').click();
+    await expect(popup.locator('[data-step="success"]')).toBeVisible();
+    await page.waitForTimeout(2200); // form thường chuyển trang sau 1,5 giây
+
+    expect(new URL(page.url()).pathname).toBe('/');
+    await expect(popup).toBeVisible();
+    const suKien = await page.evaluate(() => (window as any).dataLayer.map((e: any) => e && e.event));
+    expect(suKien).toContain('form_submit');
+    expect(suKien).toContain('virtual_page_view');
+    expect(await page.evaluate(() => localStorage.getItem('va_form_submitted'))).toBe('1');
+    expect(gui.at(-1)).toMatchObject({ step: 'full_submit', source: 'popup-hung', tags: ['popup-hung'] });
+  });
+
+  test('form trên trang: chọn Úc bằng bàn phím, gửi +61 và vẫn chuyển sang /cam-on', async ({ page }) => {
+    const gui: any[] = [];
+    page.on('request', (r) => { if (r.url().includes('/api/lead')) gui.push(r.postDataJSON()); });
+    await page.goto('/noi-tru');
+    const form = page.locator('form.lead-form[data-phone-first]').first();
+    await form.locator('input[name="parent_name"]').fill('Kiểm thử');
+
+    await form.locator('[data-cc-nut]').focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.type('uc');
+    await page.keyboard.press('Enter');
+    await expect(form.locator('[data-cc-nut]')).toContainText('+61');
+    await expect(form.locator('input[name="phone"]')).toBeFocused();
+
+    await page.keyboard.type('0412 345 678');
+    await form.locator('[data-action="next-step"]').click();
+    await form.locator('.form-btn--submit').click();
+    await page.waitForURL(/\/cam-on/);
+    expect(gui.at(-1)).toMatchObject({ step: 'full_submit', phone: '+61412345678' });
+  });
+});

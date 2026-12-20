@@ -13,6 +13,41 @@ import { schoolFacts } from '../../../data/school-facts';
 export const ANH_HS = 'https://media.truongvietanh.com/images/vinh-danh-2025-2026/std/';
 export const ANH_LE_TONG_KET = 'https://media.truongvietanh.com/images/hoc-bong/champions-le-tong-ket.webp';
 
+/**
+ * Ảnh lễ thật của trường (album photos.truongvietanh.com), cắt và xuất lại cỡ web ở public/images/trang/thanh-tich/.
+ * Mỗi ảnh ghi album gốc (mã#số thứ tự) để lần sau tìm lại. Chú thích chỉ nêu tên buổi lễ và thời gian theo tên album,
+ * không nêu tên học sinh. Ảnh năm học 2024–2025 ghi đúng năm đó, không gán sang năm học 2025–2026.
+ */
+export const THU_MUC_ANH = '/images/trang/thanh-tich/';
+/**
+ * Ảnh lớn màn đầu (ảnh LCP), chọn ảnh theo màn: máy tính là ảnh chuyên nghiệp tập thể thầy cô ở Lễ tổng kết
+ * 2024–2025; điện thoại là ảnh học sinh tiểu học cười đùa ở Lễ tổng kết 2025–2026 (mặt ở nửa trên, nên hai ảnh nhỏ
+ * chồng lên mép dưới không che mặt). sanKhauNho: sân khấu Lễ tổng kết 2025–2026, ô nhỏ của khối ảnh ghép.
+ * Trang truyền đúng hai địa chỉ lon, dt cho KhungTrang để tải trước.
+ */
+export const ANH_DAU = {
+  // Một ảnh lớn đúng buổi lễ của năm có số liệu: học sinh cầm giấy khen trước phông "Lễ tổng kết năm học 2025–2026"
+  // (bản 1200px cho máy tính, 720px cho điện thoại)
+  lon: '/images/trang/le-tong-ket-vinh-danh-hoc-sinh-1200.webp',
+  dt: '/images/trang/le-tong-ket-vinh-danh-hoc-sinh-720.webp',
+};
+export type AnhLe = { tep: string; rong: number; cao: number; alt: string; le: string };
+
+/**
+ * Dải ảnh các buổi lễ: MỘT hàng trôi theo thao tác lướt (DaiAnhLe.astro), khối nổi bật duy nhất của trang.
+ * Bản 21/12/2026 (góp ý lần 2): 8 ảnh, ảnh ngang và ảnh dọc xen nhau; thêm ảnh Lễ tri ân trưởng thành trước nằm ở khối IELTS.
+ */
+export const DAI_ANH: AnhLe[] = [
+  { tep: 'tao-hinh-trai-tim-tren-san-khau-tong-ket-1000.webp', rong: 1000, cao: 480, alt: 'Học sinh cầm giấy khen, ba bạn giơ tay tạo hình trái tim trên sân khấu Lễ tổng kết', le: 'Lễ tổng kết năm học 2024–2025' }, // 160046#32
+  { tep: 'hai-nu-sinh-nhan-giay-khen-cung-co-giao-480.webp', rong: 480, cao: 667, alt: 'Hai nữ sinh cầm giấy khen đứng cạnh cô giáo mặc áo dài xanh', le: 'Lễ tổng kết năm học 2024–2025' }, // 160046#25
+  { tep: 'ban-giam-khao-hung-bien-vo-tay-900.webp', rong: 900, cao: 600, alt: 'Ban giám khảo người Việt và người nước ngoài vỗ tay cho thí sinh hùng biện tiếng Anh', le: 'Hùng biện tiếng Anh Tiểu học, tháng 11/2025' }, // 183450#5
+  { tep: 'hai-nu-sinh-mac-ao-tot-nghiep-le-tri-an-480.webp', rong: 480, cao: 600, alt: 'Hai nữ sinh lớp 12 mặc áo tốt nghiệp đứng trước phông vàng Lễ tri ân trưởng thành', le: 'Lễ tri ân trưởng thành, tháng 6/2025' }, // 160047#31
+  { tep: 'hoc-sinh-tieu-hoc-le-tong-ket-2026-900.webp', rong: 900, cao: 600, alt: 'Học sinh tiểu học vẫy tay chụp ảnh cùng hai cô giáo mặc áo dài vàng', le: 'Lễ tổng kết năm học 2025–2026' }, // 297160#24
+  { tep: 'me-om-con-ngay-tri-an-truong-thanh-480.webp', rong: 480, cao: 600, alt: 'Mẹ ôm con gái mặc áo tốt nghiệp trước phông vàng', le: 'Lễ tri ân trưởng thành, tháng 6/2025' }, // 160047#16
+  { tep: 'co-vu-le-ra-quan-olympic-900.webp', rong: 900, cao: 600, alt: 'Hai học sinh tiểu học cười, cầm bông cổ vũ màu xanh và vàng', le: 'Lễ ra quân Olympic Việt Anh, cơ sở Bình Tân, tháng 1/2026' }, // 219329#26
+  { tep: 'hoc-sinh-cam-co-le-ra-quan-olympic-480.webp', rong: 480, cao: 600, alt: 'Nam sinh cầm lá cờ Tổ quốc trong Lễ ra quân Olympic Việt Anh', le: 'Lễ ra quân Olympic Việt Anh, cơ sở Bình Tân, tháng 1/2026' }, // 219329#28
+];
+
 /** Mỗi em có ảnh xuất hiện MỘT lần, giải cao nhất đứng đầu, các giải khác ghi kèm. */
 export type GuongMat = { anh: string; ten: string; lop: string; giai: string; mon?: string; them?: string };
 export const GUONG_MAT: GuongMat[] = [
@@ -99,28 +134,28 @@ export const HOA_TIEU: [string, string][] = [
  */
 export const HOI_DAP = [
   {
-    q: 'Năm học 2025–2026, học sinh Trường Việt Anh đạt bao nhiêu giải thưởng?',
-    a: 'Theo bảng tổng kết khen thưởng của nhà trường, năm học 2025–2026 học sinh Trường Việt Anh đạt 120 giải thưởng các loại, trong đó có 4 giải cấp Quốc gia, 48 giải cấp Thành phố và 64 giải cấp Phường. Riêng khối THCS–THPT có 7 giải Nhất, 12 giải Nhì, 36 giải Ba và 31 giải Khuyến khích.',
+    q: 'Năm học 2025-2026 có bao nhiêu giải thưởng?',
+    a: 'Theo bảng tổng kết khen thưởng của nhà trường: 120 giải thưởng các loại, trong đó có 4 giải cấp Quốc gia, 48 giải cấp Thành phố, 64 giải cấp Phường. Phân bổ giải thưởng theo cấp và thứ hạng (THCS-THPT): 7 giải Nhất, 12 giải Nhì, 36 giải Ba, 31 giải Khuyến khích.',
   },
   {
-    q: '4 học sinh đạt giải cấp Quốc gia năm học 2025–2026 là ai?',
-    a: 'Cả 4 em đạt giải ở cuộc thi IOE Tiếng Anh: Huỳnh Hiệp Tuấn Khải (lớp 11A2) và Tạ Khôi Nguyên (lớp 10A2) đạt giải Ba, Nguyễn Trí Cường (lớp 11B1) và Nguyễn Quincey (lớp 7A3) đạt giải Khuyến khích.',
+    q: '4 học sinh đạt giải cấp Quốc gia năm 2025-2026 là ai?',
+    a: 'Cả 4 em đều đạt giải tại cuộc thi IOE Tiếng Anh: Huỳnh Hiệp Tuấn Khải (K2526/11A2), giải Ba; Tạ Khôi Nguyên (K2526/10A2), giải Ba; Nguyễn Trí Cường (K2526/11B1), giải Khuyến khích; Nguyễn Quincey (K2526/7A3), giải Khuyến khích.',
   },
   {
-    q: 'Năm học 2025–2026 có bao nhiêu học sinh đạt IELTS từ 6.0 trở lên?',
-    a: '21 học sinh THPT đạt IELTS từ 6.0 trở lên. Trong đó 2 em đạt 8.0 (Nguyễn Trí Dũng, lớp 12C1 và Đào Khánh An, lớp 11A1), 3 em đạt 7.5, 3 em đạt 7.0, 4 em đạt 6.5 và 9 em đạt 6.0.',
+    q: 'Năm 2025-2026 có bao nhiêu học sinh đạt IELTS từ 6.0 trở lên?',
+    a: '21 học sinh THPT đạt IELTS 6.0+. Trong đó: 2 em đạt IELTS 8.0 (Nguyễn Trí Dũng, K2526/12C1 và Đào Khánh An, K2526/11A1), 3 em đạt 7.5, 3 em đạt 7.0, 4 em đạt 6.5, 9 em đạt 6.0.',
   },
   {
-    q: 'Ngoài giải học thuật, Trường Việt Anh còn khen thưởng những hạng mục nào?',
-    a: 'Năm học 2025–2026, ngoài giải các cuộc thi học thuật, nhà trường còn vinh danh 14 Hoa tiêu xuất sắc (học sinh tiêu biểu toàn diện), 22 Đôi bạn cùng tiến, 31 Học sinh tiến bộ và 8 giải Việt Anh Voice (Nét Cọ Vàng và Ngòi Bút Vàng).',
+    q: 'Có những hạng mục khen thưởng nào ngoài giải học thuật?',
+    a: 'Năm học 2025-2026, ngoài giải học thuật, nhà trường còn vinh danh: 14 Hoa tiêu xuất sắc (HS tiêu biểu toàn diện), 22 Đôi bạn cùng tiến, 31 Học sinh tiến bộ, và 8 giải Việt Anh Voice (Nét Cọ Vàng + Ngòi Bút Vàng).',
   },
   {
-    q: 'Trường Việt Anh có bao nhiêu cơ sở?',
+    q: 'Trường có bao nhiêu cơ sở?',
     a: schoolFacts.coSoDayDu.replace('2 cơ sở chính thức tại TP.HCM', '<a href="/co-so/">2 cơ sở chính thức tại TP.HCM</a>'),
   },
   {
     q: 'Làm sao để xem hồ sơ thành tích chi tiết?',
-    a: 'Anh chị để lại họ tên và số điện thoại ở <a href="#dang-ky">mục đăng ký</a> trên trang này, hoặc gọi <a href="tel:0916961409">0916 961 409</a>. Đội ngũ tư vấn liên hệ trong 24 giờ và sắp xếp buổi gặp Hội đồng nhà trường để xem hồ sơ thành tích chi tiết của từng em.',
+    a: 'Phụ huynh đăng ký trực tuyến qua <a href="#dang-ky">form trên trang này</a> hoặc gọi <a href="tel:0916961409">0916 961 409</a>. Đội ngũ tư vấn sẽ liên hệ trong 24 giờ và sắp xếp buổi gặp Hội đồng nhà trường để xem hồ sơ thành tích chi tiết của từng em.',
   },
 ];
 

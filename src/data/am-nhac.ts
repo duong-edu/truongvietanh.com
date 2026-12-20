@@ -466,7 +466,7 @@ export function giayRaISO(giay: number): string {
 // Sửa ở đây = đổi nội dung mục "Bản quyền & Điều khoản sử dụng".
 // ---------------------------------------------------------------------
 
-export const emailBanQuyen = 'info@truongvietanh.com';
+export const emailBanQuyen = 'hoc@truongvietanh.com';
 export const zaloBanQuyen = 'https://zalo.me/1678310120468101523';
 
 export const duocPhep: string[] = [

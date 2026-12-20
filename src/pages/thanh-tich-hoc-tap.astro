@@ -1,22 +1,35 @@
 ---
 /**
- * /thanh-tich-hoc-tap/: kết quả học tập năm học 2025–2026, dựng lại 20/12/2026 theo khung chung của 8 trang menu
- * (src/components/trang/), cùng nhịp với trang chủ. Dữ liệu (tên, lớp, giải, điểm, hỏi đáp) ở
- * src/components/trang/thanh-tich/du-lieu.ts, chép nguyên từ bảng tổng kết khen thưởng của nhà trường.
+ * /thanh-tich-hoc-tap/: kết quả học tập năm học 2025–2026.
+ * Bản 21/12/2026, góp ý lần 2 ("còn nhiều khoảng trống, ảnh và nút to quá, đừng dàn hàng lần lượt, phải biết xếp
+ * cạnh nhau hoặc kéo ngang"): chữ dùng phông chung của site như trang chủ, cỡ gọn theo khung chung trang-menu.css;
+ * các khối đặt cạnh nhau hoặc cuộn ngang, danh sách dài gập trong nút "Xem thêm". Các hàng trên máy tính:
+ *   1. màn đầu gọn (dưới 460px): H1, dải số liệu 120 / 4 / 48 / 64, nút | khối ảnh ghép nhỏ (DauVinhDanh)
+ *   2. hàng "Trên trang này" (viên thuốc nhỏ)
+ *   3. Bảng vàng: hàng thẻ chân dung cuộn ngang, thấy 6 thẻ, có nút ‹ › (BangVang)
+ *   4. IELTS dạng bảng xếp hạng (IeltsBac) | Giải các cuộc thi theo thẻ chọn Tổng hợp, Quốc gia, Thành phố, Tiểu học
+ *      (GiaiThuong)
+ *   5. khối nổi bật duy nhất: ảnh các buổi lễ trôi theo lướt trang, cạnh lời nhà sáng lập (DaiAnhLe)
+ *   6. Tuyên dương: tiêu đề | bốn thẻ nhỏ một hàng (TuyenDuong)
+ *   7. Hỏi đáp hai cột · 8. phần chốt: ảnh nhỏ | lời mời, số điện thoại | form (ChotTrang) · 9. "Ba mẹ thường xem
+ *      tiếp" (XemTiep) là phần cuối cùng trước chân trang (góp ý sau soát 20/12).
+ * Dữ liệu (tên, lớp, giải, điểm, hỏi đáp, ảnh) ở src/components/trang/thanh-tich/du-lieu.ts, chép nguyên từ bảng
+ * tổng kết khen thưởng của nhà trường.
  *
  * 17/12/2026: title, mô tả và hỏi đáp viết thẳng trong mã. Bản cũ trong CMS (pillar_pages) từng đè lên và đưa
  * ra web số đã bị bỏ (học phí 5–8 triệu/tháng, 6 cơ sở, IELTS 6.0–8.0, tỉ lệ đậu 99%). Đừng nối lại CMS.
  * Breadcrumb (thanh hiện và schema) do bước build tự chèn, nên trang không tự khai.
  */
 import KhungTrang from '../components/trang/KhungTrang.astro';
-import DauTrang from '../components/trang/DauTrang.astro';
 import XemTiep from '../components/trang/XemTiep.astro';
-import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
-import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
+import { XEM_TIEP } from '../data/menu-xem-tiep';
+import DauVinhDanh from '../components/trang/thanh-tich/DauVinhDanh.astro';
 import BangVang from '../components/trang/thanh-tich/BangVang.astro';
-import GiaiThuong from '../components/trang/thanh-tich/GiaiThuong.astro';
 import IeltsBac from '../components/trang/thanh-tich/IeltsBac.astro';
+import GiaiThuong from '../components/trang/thanh-tich/GiaiThuong.astro';
 import TuyenDuong from '../components/trang/thanh-tich/TuyenDuong.astro';
+import DaiAnhLe from '../components/trang/thanh-tich/DaiAnhLe.astro';
+import ChotTrang from '../components/trang/thanh-tich/ChotTrang.astro';
 import { HOI_DAP, ANH_LE_TONG_KET, chuThuan } from '../components/trang/thanh-tich/du-lieu';
 
 // Có "/" cuối như sitemap (canonical và mọi url trong JSON-LD dùng chung dạng này)
@@ -24,6 +37,29 @@ const URL_TRANG = 'https://truongvietanh.com/thanh-tich-hoc-tap/';
 const tieuDe = 'Thành Tích Học Tập Trường Việt Anh Năm Học 2025–2026';
 // 120 là "giải thưởng các loại" (schoolFacts.awards), không phải 120 học sinh: xem ghi chú đầu du-lieu.ts
 const moTa = 'Năm học 2025–2026, học sinh Trường Việt Anh đạt 120 giải thưởng các loại, 4 giải Quốc gia IOE, 21 em đạt IELTS 6.0+ (2 em 8.0). Danh sách có tên, có lớp.';
+
+// "Ba mẹ thường xem tiếp": lời tả trên thẻ dùng câu có sẵn của trường (web cũ), thay cho câu trong bảng chung
+const MO_CU: Record<string, string> = {
+  '/chuong-trinh/': 'Song ngữ từ Mầm non đến THPT.',
+  '/danh-gia-cua-phu-huynh/': 'Chia sẻ của phụ huynh và học sinh.',
+  '/tuyen-sinh/': 'Hồ sơ, quy trình, lịch thi và học bổng.',
+  '/hinh-anh/': 'Ảnh sự kiện và hoạt động của Trường Việt Anh.',
+};
+const xemTiep = XEM_TIEP['thanh-tich-hoc-tap'].map((m) => ({
+  ...m,
+  ten: m.href === '/chuong-trinh/' ? 'Chương trình đào tạo' : m.ten,
+  mo: MO_CU[m.href] ?? m.mo,
+}));
+
+// Hàng "Trên trang này": mỗi mục trỏ tới id của một phần trên trang
+const MUC = [
+  ['#bang-vang', 'Bảng vàng'],
+  ['#ielts', 'IELTS'],
+  ['#giai-thuong', 'Giải thưởng'],
+  ['#tuyen-duong', 'Tuyên dương'],
+  ['#hoi-dap', 'Hỏi đáp'],
+  ['#dang-ky', 'Đăng ký tham quan'],
+];
 
 const structuredData = [
   {
@@ -75,145 +111,172 @@ const structuredData = [
   ogImageWidth={1200}
   ogImageHeight={675}
   structuredData={structuredData}
-  preloadImage="/images/trang/le-tong-ket-vinh-danh-hoc-sinh-1200.webp"
-  preloadImageMobile="/images/trang/le-tong-ket-vinh-danh-hoc-sinh-720.webp"
 >
-  <DauTrang
-    ma="tt2"
-    nhan="Vinh danh năm học 2025–2026"
-    mo="Năm học 2025–2026, học sinh Việt Anh đạt 120 giải thưởng các loại, trong đó có 4 giải cấp Quốc gia. Cùng năm, 21 em đạt IELTS từ 6.0 trở lên. Giải cao, điểm IELTS và danh hiệu Hoa tiêu đều ghi rõ tên, lớp của từng em."
-    anh={{
-      src: '/images/trang/le-tong-ket-vinh-danh-hoc-sinh-1200.webp',
-      mobile: '/images/trang/le-tong-ket-vinh-danh-hoc-sinh-720.webp',
-      alt: 'Học sinh Trường Việt Anh cầm giấy khen trên sân khấu Lễ tổng kết năm học 2025–2026',
-      width: 1200,
-      height: 675,
-      chuThich: 'Lễ tổng kết năm học 2025–2026',
-    }}
-  >
-    <Fragment slot="tieu-de">Thành tích học tập <em>Trường Việt Anh</em></Fragment>
-  </DauTrang>
+  <DauVinhDanh />
 
-  <!-- Dải vàng ngay dưới màn đầu navy (nhịp như trang chủ). 120 là tổng giải các loại; 4/48/64 là "trong đó có"
-       theo cấp (cộng lại 116, phần còn lại là giải loại khác), nên trình bày thành hai tầng, không xếp 4 số ngang hàng. -->
-  <section class="tm-dai tm-dai--vang tm-dai--sat tt2-tong" aria-label="Giải thưởng năm học 2025–2026 bằng con số">
-    <div class="tt2-tong__trong">
-      <p class="tt2-tong__lon"><strong>120</strong><span>giải thưởng các loại<br />năm&nbsp;học 2025&#8288;–&#8288;2026</span></p>
-      <div class="tt2-tong__cap">
-        <p class="tt2-tong__nhan">Trong đó có</p>
-        <ul>
-          <li><strong>4</strong><span>giải cấp Quốc&nbsp;gia</span></li>
-          <li><strong>48</strong><span>giải cấp Thành&nbsp;phố</span></li>
-          <li><strong>64</strong><span>giải cấp Phường</span></li>
-        </ul>
-      </div>
-    </div>
-    <p class="tt2-tong__nguon">Theo bảng tổng kết khen thưởng của nhà trường, cập nhật tháng 5/2026.</p>
-  </section>
+  <nav class="tt3-muc" aria-label="Trên trang này">
+    <ul>
+      {MUC.map(([href, ten]) => <li><a href={href}>{ten}</a></li>)}
+    </ul>
+  </nav>
 
   <BangVang />
-  <GiaiThuong />
-  <IeltsBac />
+
+  <div class="tm-dai tt3-cap">
+    <IeltsBac />
+    <GiaiThuong />
+  </div>
+
+  <DaiAnhLe />
   <TuyenDuong />
 
-  <section class="tm-dai tm-dai--xam tt2-dk" id="dang-ky" aria-labelledby="tt2-dk-h">
-    <div class="tt2-dk__luoi">
-      <div class="tt2-dk__chu">
-        <h2 id="tt2-dk-h">Xem hồ sơ khen&nbsp;thưởng tại trường</h2>
-        <p class="tt2-dk__mo">Hồ sơ khen thưởng của từng em được lưu tại trường. Anh chị muốn xem hồ sơ hoặc tham quan trường, đội ngũ tư vấn sẽ liên hệ trong 24 giờ để xếp lịch.</p>
-        <p class="tt2-dk__phu">Ngoài hồ sơ, anh chị có thể nghe <a href="/danh-gia-cua-phu-huynh/">phụ huynh Việt Anh kể về việc học của con</a>.</p>
-      </div>
-      <div class="tt2-dk__form lead-form-card--light" data-form-bg="light">
-        <LeadFormTwoStepEmailFirst
-          formId="thanh-tich-form"
-          funnelCode="thanh-tich-pillar"
-          schoolLevel="lien-cap"
-          title="Nhận hồ sơ thành tích và đăng ký tham quan miễn phí"
-        />
-      </div>
-    </div>
-  </section>
-
-  <section class="tm-dai" id="hoi-dap" aria-labelledby="tt2-hd-h">
-    <div class="tm-dau-phan">
-      <h2 id="tt2-hd-h">Câu hỏi thường gặp về thành tích Trường Việt Anh</h2>
-    </div>
-    <div class="tm-hoi">
-      {HOI_DAP.map((h, i) => (
-        <details open={i === 0}>
-          <summary>{h.q}</summary>
-          <p set:html={h.a} />
-        </details>
+  <section class="tm-dai tt3-hd" id="hoi-dap" aria-labelledby="tt3-hd-h">
+    <h2 id="tt3-hd-h">Câu hỏi thường gặp</h2>
+    <div class="tt3-hd__cot">
+      {[HOI_DAP.slice(0, 3), HOI_DAP.slice(3)].map((cot) => (
+        <div class="tm-hoi">
+          {cot.map((h) => (
+            <details>
+              <summary>{h.q}</summary>
+              <p set:html={h.a} />
+            </details>
+          ))}
+        </div>
       ))}
     </div>
   </section>
 
-  <XemTiep trang="thanh-tich-hoc-tap" />
-  <DatLichCuoi ma="tt2" />
+  <ChotTrang />
+  <XemTiep trang="thanh-tich-hoc-tap" muc={xemTiep} tieuDe="Tìm hiểu thêm" />
 </KhungTrang>
 
-<style>
-  /* Ảnh màn đầu: mép trên ảnh gốc cắt ngang dòng chữ "Vinh danh" (hàng 0–19 của ảnh cao 675px, hàng 20–24 trống).
-     Phóng 3,3% tính từ đáy ảnh thì 22px trên cùng ra ngoài khung: khung bắt đầu từ dòng "TRƯỞNG THÀNH VÀ TỎA SÁNG"
-     trọn vẹn. Khung tự cắt phần thừa, bo góc như bộ khung (điện thoại: tràn viền, không bo). */
-  :global(.tm .tm-dau__anh) { overflow: hidden; border-radius: 16px; }
-  :global(.tm .tm-dau__anh img) { transform: scale(1.033); transform-origin: 50% 100%; }
-  @media (max-width: 860px) { :global(.tm .tm-dau__anh) { border-radius: 0; } }
-  /* Laptop: khung 4:3 của bộ khung cắt hai bên ảnh 16:9 mất chữ "T" của "TRƯỞNG" (x≈140/1200); khung 3:2 giữ đủ
-     cả dòng chữ lẫn em đứng ngoài cùng bên phải (x≈1045). */
-  @media (min-width: 861px) { :global(.tm .tm-dau .tm-dau__anh img) { aspect-ratio: 3 / 2; } }
+<script>
+  // Hàng cuộn ngang (Bảng vàng, ảnh các buổi lễ): nút ‹ › cuộn đúng số thẻ đang thấy (hàng ảnh khác bề ngang: 80% khung);
+  // tới đầu hoặc cuối thì nút tương ứng tắt và ẩn.
+  document.querySelectorAll<HTMLElement>('[data-rail]').forEach((rail) => {
+    const cuon = rail.querySelector<HTMLElement>('[data-rail-cuon]');
+    const truoc = rail.querySelector<HTMLButtonElement>('[data-rail-truoc]');
+    const sau = rail.querySelector<HTMLButtonElement>('[data-rail-sau]');
+    if (!cuon || !truoc || !sau) return;
+    const giam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const capNhat = () => {
+      truoc.disabled = cuon.scrollLeft <= 2;
+      sau.disabled = cuon.scrollLeft >= cuon.scrollWidth - cuon.clientWidth - 2;
+    };
+    const buoc = () => {
+      if (rail.hasAttribute('data-rail-anh')) return Math.round(cuon.clientWidth * 0.8);
+      const the = cuon.querySelector('li');
+      if (!the) return cuon.clientWidth;
+      const w = the.getBoundingClientRect().width + (parseFloat(getComputedStyle(cuon).columnGap) || 0);
+      return Math.max(1, Math.floor((cuon.clientWidth + 1) / w)) * w;
+    };
+    truoc.addEventListener('click', () => cuon.scrollBy({ left: -buoc(), behavior: giam ? 'auto' : 'smooth' }));
+    sau.addEventListener('click', () => cuon.scrollBy({ left: buoc(), behavior: giam ? 'auto' : 'smooth' }));
+    cuon.addEventListener('scroll', capNhat, { passive: true });
+    new ResizeObserver(capNhat).observe(cuon);
+    capNhat();
+  });
+</script>
 
-  /* Dải số (vàng, ngay dưới màn đầu navy như trang chủ): 120 lớn bên trái, "Trong đó có" ba số theo cấp bên phải */
-  .tt2-tong__trong {
-    display: grid;
-    grid-template-columns: auto auto;
-    justify-content: center;
-    align-items: center;
-    gap: 1.5rem clamp(2.5rem, 6vw, 5rem);
+<style is:global>
+  /* ---------- Chung cho các phần của trang này (chỉ nạp ở trang này). Cỡ chữ, đệm phần, nút: theo trang-menu.css ---------- */
+
+  /* ---------- Hàng "Trên trang này": viên thuốc nhỏ, một dòng, điện thoại vuốt ngang, không dính ---------- */
+  .tm .tt3-muc {
+    display: flex; align-items: center;
+    padding: 14px var(--tm-le);
+    background: #12133a;
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
   }
-  :global(.tm) .tt2-tong__lon { margin: 0; display: flex; align-items: center; gap: 1rem; }
-  .tt2-tong__lon strong { font-size: clamp(3.5rem, 6.6vw, 5.4rem); line-height: 0.95; letter-spacing: -0.03em; color: var(--tm-navy); font-variant-numeric: tabular-nums; }
-  .tt2-tong__lon span { font-size: clamp(1.05rem, 1.45vw, 1.25rem); line-height: 1.35; color: var(--tm-navy); }
-  .tt2-tong__cap { padding-left: clamp(2.5rem, 6vw, 5rem); border-left: 1px solid rgba(38, 39, 93, 0.25); }
-  :global(.tm) .tt2-tong__nhan { margin: 0 0 0.35rem; font-size: 0.98rem; line-height: 1.4; color: #3a3d66; }
-  .tt2-tong__cap ul { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(1.5rem, 3.5vw, 3rem); }
-  :global(.tm) .tt2-tong__cap li { margin: 0; }
-  .tt2-tong__cap strong { display: block; font-size: clamp(2.1rem, 3.4vw, 2.75rem); line-height: 1.05; letter-spacing: -0.02em; color: var(--tm-navy); font-variant-numeric: tabular-nums; }
-  .tt2-tong__cap span { display: block; margin-top: 0.3rem; font-size: 1rem; line-height: 1.4; color: #2f3160; }
-  :global(.tm) .tt2-tong__nguon { margin: 1.5rem auto 0; max-width: 62ch; text-align: center; font-size: 0.95rem; line-height: 1.5; color: #3a3d66; }
-
-  @media (max-width: 760px) {
-    .tt2-tong__trong { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-    .tt2-tong__cap { width: 100%; padding: 1.25rem 0 0; border-left: 0; border-top: 1px solid rgba(38, 39, 93, 0.25); text-align: center; }
-    .tt2-tong__cap ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+  .tm .tt3-muc::-webkit-scrollbar { display: none; }
+  .tm .tt3-muc ul { flex: none; display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .tm .tt3-muc li { flex: none; margin: 0; }
+  .tm .tt3-muc a {
+    display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.22); color: #ffffff; font-size: 0.875rem; line-height: 1; white-space: nowrap; text-decoration: none;
+    transition: background-color 0.18s ease;
+  }
+  .tm .tt3-muc a:hover { background: var(--tm-vang); border-color: var(--tm-vang); color: var(--tm-navy); }
+  .tm .tt3-muc a:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
+  @media (max-width: 768px) {
+    .tm .tt3-muc { padding-right: 0; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent); }
+    .tm .tt3-muc ul { padding-right: 2.5rem; }
+    .tm .tt3-muc a { height: 36px; }
   }
 
-  /* Hồ sơ tại trường + form: trải hết khung 1200 của dải */
-  .tt2-dk__luoi {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: clamp(2rem, 5vw, 4.5rem);
-    align-items: center;
-  }
-  :global(.tm) .tt2-dk__mo { margin: 0.9rem 0 0; max-width: 54ch; color: var(--tm-phu); font-size: 1.05rem; }
-  :global(.tm) .tt2-dk__phu { margin: 1.25rem 0 0; max-width: 54ch; color: var(--tm-phu); }
-  .tt2-dk__form { background: #ffffff; border-radius: 14px; padding: clamp(1.4rem, 2.5vw, 2rem); }
+  /* ---------- Thẻ: nền trắng, viền 1px #e5e7eb, bo 12px (một kiểu cho cả trang) ---------- */
+  .tm .tt3-the { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; }
 
+  /* Hàng "IELTS | Giải các cuộc thi": hai thẻ khối cạnh nhau */
+  .tm .tm-dai.tt3-cap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: stretch; background: #ffffff; }
+  .tm .tt3-o { min-width: 0; padding: clamp(1rem, 1.8vw, 1.35rem); background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; scroll-margin-top: 90px; }
+  .tm .tt3-o h2 { color: var(--tm-navy); text-wrap: balance; }
+  @media (max-width: 1023px) {
+    .tm .tm-dai.tt3-cap { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  }
+  @media (max-width: 640px) {
+    .tm .tm-dai.tt3-cap { gap: 0; }
+    .tm .tt3-o { padding: 0; border: 0; border-radius: 0; }
+    .tm .tt3-o + .tt3-o { margin-top: 1.25rem; }
+    .tm .tt3-o.tt3-ie { padding: 1rem; border-radius: 12px; }
+  }
+
+  /* ---------- Hàng cuộn ngang: thẻ theo bề ngang khung (--so thẻ một màn), nút ‹ › giữa ảnh ---------- */
+  .tm .tt3-rail { position: relative; container-type: inline-size; --so: 6; --khe: 14px; --dem: 0px; }
+  .tm .tt3-rail__cuon {
+    list-style: none; margin: 0; padding: 4px 0 12px;
+    display: flex; gap: var(--khe);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+  .tm .tt3-rail__cuon::-webkit-scrollbar { display: none; }
+  .tm .tt3-rail__cuon:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; border-radius: 12px; }
+  .tm .tt3-rail__cuon > li { flex: 0 0 calc((100cqw - var(--dem) - (var(--so) - 1) * var(--khe)) / var(--so)); scroll-snap-align: start; }
+  .tm .tt3-rail__nut {
+    position: absolute; z-index: 2;
+    top: calc(4px + (100cqw - var(--dem) - (var(--so) - 1) * var(--khe)) / var(--so) / 2);
+    width: 40px; height: 40px; margin-top: -20px; padding: 0;
+    display: grid; place-items: center; cursor: pointer;
+    border: 1px solid #e2e8f0; border-radius: 50%; background: #ffffff; color: var(--tm-navy);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    transition: opacity 0.2s ease, background-color 0.2s ease;
+  }
+  .tm .tt3-rail__nut svg { width: 20px; height: 20px; }
+  .tm .tt3-rail__nut--truoc { left: -20px; }
+  .tm .tt3-rail__nut--sau { right: -20px; }
+  .tm .tt3-rail__nut:hover { background: #f8fafc; }
+  .tm .tt3-rail__nut:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
+  .tm .tt3-rail__nut:disabled { opacity: 0; pointer-events: none; }
+  @media (hover: none) { .tm .tt3-rail__nut { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .tm .tt3-rail__cuon { scroll-behavior: auto; } }
+  @media (max-width: 1023px) { .tm .tt3-rail { --so: 4.3; } }
+  @media (max-width: 640px) {
+    .tm .tt3-rail { --so: 2.3; --khe: 10px; --dem: 1.25rem; margin: 0 -1.25rem; }
+    .tm .tt3-rail__cuon { padding-inline: 1.25rem; scroll-padding-inline: 1.25rem; }
+  }
+
+  /* ---------- Nút gập "Xem thêm" (details): hình nút do lớp chung .tm-nut-them; ở đây chỉ bỏ dấu tam giác mặc định,
+     thêm mũi tên trạng thái và đổi chữ "Xem thêm"/"Thu gọn" ---------- */
+  .tm .tt3-mo { margin-top: 0.75rem; }
+  .tm .tt3-mo > summary { list-style: none; }
+  .tm .tt3-mo > summary::-webkit-details-marker { display: none; }
+  .tm .tt3-mo > summary::after {
+    content: ''; flex: none; width: 7px; height: 7px;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) translateY(-2px); transition: transform 0.25s ease;
+  }
+  .tm .tt3-mo[open] > summary::after { transform: rotate(-135deg) translateY(-1px); }
+  .tm .tt3-mo .tt3-mo__dong { display: none; }
+  .tm .tt3-mo[open] .tt3-mo__mo { display: none; }
+  .tm .tt3-mo[open] .tt3-mo__dong { display: inline; }
+
+  /* ---------- Hỏi đáp: hai cột câu hỏi trên máy tính ---------- */
+  .tm .tt3-hd { background: #ffffff; }
+  .tm .tt3-hd h2 { color: var(--tm-navy); }
+  .tm .tt3-hd .tt3-hd__cot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.25rem, 3vw, 2.5rem); margin-top: 0.85rem; align-items: start; }
+  .tm .tt3-hd .tm-hoi { max-width: none; margin: 0; border-top: 1px solid var(--tm-vien); }
   @media (max-width: 860px) {
-    .tt2-dk__luoi { grid-template-columns: 1fr; }
+    .tm .tt3-hd .tt3-hd__cot { grid-template-columns: minmax(0, 1fr); }
+    .tm .tt3-hd .tm-hoi + .tm-hoi { border-top: 0; }
   }
-
-  /* Dòng phụ nhiều phần ở Bảng vàng và danh sách giải: mỗi phần là một span, dấu chấm giữa đứng trước phần
-     sau. Khối lùi trái đúng một khoảng dấu chấm rồi cắt khoảng đó đi, nên phần nào rơi xuống đầu dòng thì
-     dấu chấm của nó bị cắt: không bao giờ có dấu chấm đứng đầu dòng. */
-  :global(.tt2-noi) {
-    display: flex;
-    flex-wrap: wrap;
-    position: relative;
-    left: -0.9em;
-    width: calc(100% + 0.9em);
-    clip-path: inset(-0.6em 0 -0.6em 0.9em);
-  }
-  :global(.tt2-noi > span) { position: relative; padding-left: 0.9em; font-size: inherit; line-height: inherit; color: inherit; }
-  :global(.tt2-noi > span::before) { content: '·'; content: '·' / ''; position: absolute; left: 0; width: 0.9em; text-align: center; }
 </style>

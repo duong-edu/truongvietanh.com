@@ -177,7 +177,7 @@ export const contactLinks = {
   phoneDisplay: '0916 961 409',
   phoneHref: 'tel:0916961409',
   zaloHref: 'https://zalo.me/1678310120468101523',
-  email: 'info@truongvietanh.com',
+  email: 'hoc@truongvietanh.com',
   contactHref: '/lien-he',
   facebookHref: 'https://www.facebook.com/truongvietanhhcm',
   youtubeHref: 'https://www.youtube.com/',

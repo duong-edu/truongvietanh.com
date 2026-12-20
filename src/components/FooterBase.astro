@@ -5,7 +5,7 @@ const settings = await getSiteSettings();
 const hotline = settings?.hotline || '0916 961 409';
 const zaloOaId = (settings as any)?.zalo_oa_id || '1678310120468101523';
 const zaloUrl = `https://zalo.me/${zaloOaId}`;
-const email = settings?.email || 'info@truongvietanh.com';
+const email = settings?.email || 'hoc@truongvietanh.com';
 const logoUrl = "/logo-vietanh.png";
 import { coSoBanDo } from '../data/co-so-ban-do';
 // Hai cơ sở chính thức (dữ liệu chung với bản đồ trang chủ). Không gọi các trường cùng chủ đầu tư là cơ sở.
@@ -195,7 +195,7 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
     align-items: center;
     gap: 0.4rem;
     padding: 0.7rem 1.2rem;
-    border-radius: 6px;
+    border-radius: 8px;
     font-weight: 700;
     font-size: 1rem;
     text-decoration: none;

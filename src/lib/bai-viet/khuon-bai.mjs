@@ -145,7 +145,6 @@ const SVG_ZALO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" st
 const SVG_FB = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>';
 const SVG_LINK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 const SVG_CHEVRON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
-const SVG_X = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 
 /* ───────────────────────── Các phần của bài ───────────────────────── */
 
@@ -191,11 +190,6 @@ function veHoiDapChung() {
 /** Dải kêu gọi cuối bài: navy tràn ngang, nút vàng + nút viền trắng. */
 export function veKetBai() {
   return `<section class="bv-ket" aria-labelledby="bvKet"><div class="bv-ket__trong"><div class="bv-ket__chu"><h2 class="bv-ket__tieu-de" id="bvKet">Gặp trực tiếp đội tuyển sinh Việt Anh</h2><p class="bv-ket__mo-ta">Ba mẹ đi một vòng trường cùng tư vấn viên, hỏi thẳng những điều bài viết chưa trả lời: lộ trình của con, học phí, xe đưa đón.</p><div class="bv-nut-hang"><a class="bv-nut bv-nut--vang" href="/dat-lich-tham-quan/" data-cta="blog-end-tour">Đặt lịch tham quan</a><a class="bv-nut bv-nut--vien" href="tel:${TRUONG.tel}" data-cta="blog-end-phone">${SVG_DT}${TRUONG.hotline}</a><a class="bv-nut bv-nut--vien" href="${TRUONG.zalo}" target="_blank" rel="noopener" data-cta="blog-end-zalo">${SVG_ZALO}Zalo</a></div></div><img class="bv-ket__anh" src="/images/cap-hoc/thcs-480.webp" alt="Giờ học nhóm của học sinh Trường Việt Anh" width="480" height="360" loading="lazy" decoding="async"></div></section>`;
-}
-
-/** Lời mời tham quan (góc màn hình). Hiện/ẩn do /js/blog-tour-invite.min.js; ảnh nạp khi sắp hiện. */
-export function veLoiMoi() {
-  return `<div class="bv-invite" id="bvInvite" role="dialog" aria-modal="true" aria-labelledby="bvInviteTitle" hidden><button type="button" class="bv-invite__x" data-invite="close" aria-label="Đóng">${SVG_X}</button><img class="bv-invite__anh" data-src="/images/cap-hoc/tieu-hoc-480.webp" alt="" width="480" height="360" decoding="async"><div class="bv-invite__chu"><p class="bv-invite__title" id="bvInviteTitle">Mời ba mẹ ghé thăm Trường Việt Anh</p><p class="bv-invite__text">Một buổi sáng đi xem lớp học, nhà ăn và trò chuyện với thầy cô, trước khi quyết định cho con.</p><div class="bv-nut-hang"><a class="bv-nut bv-nut--vang" href="/dat-lich-tham-quan/" data-invite="go">Đặt lịch tham quan</a><button type="button" class="bv-nut bv-nut--chu" data-invite="later">Để sau</button></div></div></div>`;
 }
 
 function veLienQuan(ds) {

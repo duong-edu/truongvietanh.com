@@ -1,0 +1,147 @@
+---
+/**
+ * Màn đầu trang Liên hệ (dựng lại 20/12/2026; bản gọn cùng ngày theo góp ý "còn nhiều khoảng trống, xếp cạnh nhau
+ * như CellphoneS"). Một dải ảnh thấp thầy cô vẫy tay chào ở cửa trường (ảnh lớn duy nhất của trang) mang tiêu đề trên
+ * tấm kính đặt ở khoảng cửa kính trống, gương mặt thầy cô ngay dưới; hàng đầu tiên nổi đè lên mép
+ * dưới dải ảnh gồm thẻ 4 kênh (Hotline tuyển sinh, Hotline Mầm non, Zalo, Email; mỗi dòng là một link thật) và thẻ 2 cơ sở (địa chỉ mở Google Maps,
+ * giờ đón khách, nút Chỉ đường); rồi hàng "Trên trang này".
+ * Tiêu đề nằm trên một tấm kính trắng (.tm-kinh, dùng chung) đặt lên ảnh, không phủ màu navy lên ảnh (góp ý chủ trường
+ * 20/12: "trắng kính glass liquid ... chứ màu xanh navy ko phải lúc nào cũng nên bỏ vào"); phần ảnh bên phải để nguyên màu.
+ * Hiệu ứng riêng của trang: hàng thẻ nâng lên chỗ khi tải trang (chỉ dịch chuyển, không ẩn chữ; tắt khi máy bật "giảm
+ * chuyển động"); ảnh sau tấm kính đứng yên để kính không phải vẽ lại. Giữ class tm-dau trên khung ngoài: nút nổi đặt lịch
+ * trên máy tính dựa vào nó.
+ */
+import BieuTuongMxh from '../../BieuTuongMxh.astro';
+import { coSoBanDo } from '../../../data/co-so-ban-do';
+import { ANH_DAU } from './anh';
+import { giuCum, giuDiaChi } from './chu';
+
+const chinh = coSoBanDo.filter((c) => c.nhom === 'Cơ sở chính thức');
+const chiDuong = (lat: number, lng: number) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+const banDo = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+const ten = (goi: string) => goi.replace(/^Việt Anh\s+/, '');
+const ZALO = 'https://zalo.me/1678310120468101523';
+type O = { href: string; ma: 'goi' | 'mam-non' | 'zalo' | 'email'; nhan: string; gia: string; ngoai?: boolean };
+const kenh: O[] = [
+  { href: 'tel:0916961409', ma: 'goi', nhan: 'Hotline tuyển sinh', gia: '0916 961 409' },
+  { href: 'tel:0774588988', ma: 'mam-non', nhan: 'Hotline Mầm non', gia: '0774 588 988' },
+  { href: ZALO, ma: 'zalo', nhan: 'Zalo OA', gia: 'Nhắn Zalo', ngoai: true },
+  { href: 'mailto:hoc@truongvietanh.com', ma: 'email', nhan: 'Email', gia: 'hoc@truongvietanh.com' },
+];
+// Hàng nhảy nhanh (không có chữ dẫn): mỗi mục trỏ tới id của một phần bên dưới (2 cơ sở đã nằm ngay trên hàng này)
+const muc = [
+  { href: '#tham-truong', ten: 'Tham quan trường' },
+  { href: '#tu-van', ten: 'Đăng ký tư vấn' },
+  { href: '#kenh-lien-he', ten: 'Kênh chính thức' },
+  { href: '#hoi-dap', ten: 'Câu hỏi thường gặp' },
+  { href: '#truong-khac', ten: 'Các trường liên quan' },
+];
+---
+<section class="tm-dau lh-dau" aria-labelledby="lh-dau-h1">
+  <div class="lh-dau__luoi">
+    <picture class="lh-dau__anh">
+      <img src={ANH_DAU.src} alt={ANH_DAU.alt} width={ANH_DAU.width} height={ANH_DAU.height} loading="eager" fetchpriority="high" />
+    </picture>
+
+    <div class="lh-bang tm-the-trang" id="dia-chi">
+      <h1 id="lh-dau-h1">Liên&nbsp;hệ</h1>
+      <ul class="lh-kenh" aria-label="Gọi, nhắn Zalo hoặc gửi email cho Trường Việt Anh">
+        {kenh.map((o) => (
+          <li>
+            <a class:list={['lh-kenh__o', `lh-kenh__o--${o.ma}`]} href={o.href} data-cta={`lh-dau-${o.ma}`} title={o.nhan} {...(o.ngoai ? { target: '_blank', rel: 'noopener' } : {})}>
+              <span class="lh-kenh__bieu" aria-hidden="true">
+                {(o.ma === 'goi' || o.ma === 'mam-non') && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>}
+                {o.ma === 'zalo' && <BieuTuongMxh nenTang="zalo" size={22} />}
+                {o.ma === 'email' && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg>}
+              </span>
+              <span class="lh-kenh__chu"><small>{o.nhan}</small><strong>{o.ma === 'email' ? o.gia : giuCum(o.gia)}</strong></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <ul class="lh-cs2" aria-label="2 cơ sở chính thức tại TP.HCM">
+        {chinh.map((c) => (
+          <li>
+            <span class="lh-cs2__ghim" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <span class="lh-cs2__chu">
+              <a class="lh-cs2__ten" href={`${c.href}/`}>Cơ sở {ten(c.goi)}</a>
+              <a class="lh-cs2__dc" href={banDo(c.maps)} target="_blank" rel="noopener" data-cta={`lh-ban-do-${c.ma}`}>{giuDiaChi(c.diaChi)}</a>
+            </span>
+            <a class="lh-cs2__di" href={chiDuong(c.lat, c.lng)} target="_blank" rel="noopener" data-cta={`lh-chi-duong-${c.ma}`} aria-label={`Chỉ đường tới cơ sở ${ten(c.goi)}`} title="Chỉ đường"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></svg></a>
+          </li>
+        ))}
+      </ul>
+
+      <ul class="lh-phu">
+        <li id="gio-lam-viec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><span class="lh-an">Giờ đón khách: </span>{giuCum('Thứ 2 – Thứ 7, 07:00 – 19:00')} · Chủ&nbsp;Nhật hẹn trước</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 11h18M7 21v-4M17 21v-4"/></svg><span>Xe đưa rước: Gò Vấp, Phú Nhuận, Bình Thạnh, Tân Bình, Tân Phú, Quận 12, Bình&nbsp;Tân</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <nav class="lh-nhay" aria-label="Trên trang này">
+    <ul class="lh-nhay__ds">
+      {muc.map((m) => (
+        <li><a href={m.href} data-cta={`lh-nhay-${m.href.slice(1)}`}>{m.ten}</a></li>
+      ))}
+    </ul>
+  </nav>
+</section>
+
+<style>
+  :global(.tm) .lh-dau.tm-dau { background: var(--tm-giay); color: var(--tm-navy); padding: clamp(0.75rem, 1.8vw, 1.25rem) var(--tm-le) 0; }
+  .lh-dau__luoi { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .lh-dau__anh { display: block; min-height: 320px; position: relative; border-radius: var(--tm-bo); overflow: hidden; }
+  .lh-dau__anh img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+  .lh-bang { display: flex; flex-direction: column; gap: 10px; min-width: 0; scroll-margin-top: 90px; }
+  :global(.tm) .lh-bang h1 { margin: 0; color: var(--tm-navy); font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem); line-height: 1.15; }
+  .lh-kenh, .lh-cs2, .lh-phu { list-style: none; margin: 0; padding: 0; }
+  .lh-kenh { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .lh-kenh__o { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 10px; border: 1px solid #e5e7eb; border-radius: 8px; text-decoration: none; color: var(--tm-navy); transition: background-color 0.18s ease; }
+  .lh-kenh__o:hover { background: #f8fafc; }
+  .lh-kenh__o--goi { background: var(--tm-vang); border-color: var(--tm-vang); }
+  .lh-kenh__o--goi:hover { background: #ffe94a; }
+  .lh-kenh__bieu { flex: none; width: 28px; height: 28px; display: grid; place-items: center; }
+  .lh-kenh__bieu svg { width: 20px; height: 20px; }
+  .lh-kenh__chu { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+  :global(.tm) .lh-kenh__chu small { font-size: 0.8125rem; color: #4a4f6b; }
+  :global(.tm) .lh-kenh__chu strong { font-size: 0.9375rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :global(.tm) .lh-kenh__o--email strong { font-size: 0.8125rem; }
+  .lh-kenh li { min-width: 0; }
+  .lh-kenh__o--zalo .lh-kenh__bieu { color: #0068ff; }
+  @media (max-width: 560px) {
+    .lh-kenh { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .lh-kenh__o { min-height: 46px; }
+    .lh-kenh__chu { flex: 1; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+  }
+  .lh-cs2 { display: grid; gap: 2px; border-top: 1px solid #eef0f4; padding-top: 8px; }
+  .lh-cs2 li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+  .lh-cs2__ghim { flex: none; width: 28px; display: grid; place-items: center; color: var(--tm-navy); }
+  .lh-cs2__ghim svg { width: 19px; height: 19px; }
+  .lh-cs2__chu { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+  :global(.tm) .lh-cs2__ten { font-size: 0.9375rem; font-weight: 600; color: var(--tm-navy); text-decoration: none; }
+  :global(.tm) .lh-cs2__dc { font-size: 0.8125rem; color: var(--tm-xanh); text-decoration: none; }
+  .lh-cs2__di { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; border: 1px solid #d6dae6; color: var(--tm-navy); }
+  .lh-cs2__di:hover { background: var(--tm-navy); color: #ffffff; }
+  .lh-cs2__di svg { width: 18px; height: 18px; }
+  .lh-phu { display: grid; gap: 4px; border-top: 1px solid #eef0f4; padding-top: 8px; }
+  .lh-phu li { display: flex; gap: 8px; align-items: flex-start; font-size: 0.8125rem; line-height: 1.45; color: #4a4f6b; }
+  .lh-phu svg { flex: none; width: 17px; height: 17px; margin-top: 1px; color: var(--tm-navy); }
+  /* chữ chỉ cho trình đọc màn hình */
+  .lh-an { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lh-nhay { padding: 16px 0; }
+  .lh-nhay__ds { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+  .lh-nhay__ds::-webkit-scrollbar { display: none; }
+  .lh-nhay__ds li { flex: none; }
+  .lh-nhay__ds a { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px; background: #f1f5f9; color: var(--tm-navy); font-size: 0.875rem; line-height: 1; text-decoration: none; white-space: nowrap; }
+  .lh-nhay__ds a:hover { background: #e2e8f0; }
+  .lh-nhay__ds a:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  @media (max-width: 768px) {
+    .lh-nhay__ds a { height: 36px; }
+  }
+  @media (max-width: 900px) {
+    .lh-dau__luoi { grid-template-columns: minmax(0, 1fr); }
+    .lh-dau__anh { min-height: 0; aspect-ratio: 16 / 9; }
+  }
+</style>

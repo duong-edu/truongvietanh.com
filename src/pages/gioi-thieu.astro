@@ -1,43 +1,77 @@
 ---
 /**
- * Trang Giới thiệu, dựng lại 20/12/2026 theo bộ khung chung của 8 trang menu (KhungTrang, lớp tm-*), cùng nhịp
- * với trang chủ. Trả lời "Trường Việt Anh là trường thế nào": thành lập, cơ sở, sứ mệnh, cách dạy, đầu ra,
- * người dẫn dắt, cơ sở vật chất.
+ * Trang Giới thiệu. Bản v3 (20/12/2026); sửa 1: chữ cùng họ với trang chủ, trang ngắn lại; sửa 2 cùng ngày theo góp ý
+ * chủ trường ("không gian dư địa còn nhiều… đừng dàn hàng ra lần lượt, phải biết xếp hoặc kéo ngang"): các khối xếp
+ * cạnh nhau hoặc thành hàng cuộn ngang, ảnh cỡ thẻ, chỉ màn đầu có cụm ảnh lớn chuyển động.
+ * Bố cục máy tính, từng hàng:
+ *   màn đầu: chữ + 4 con số | cụm 3 ảnh (khối "nổi" duy nhất) · hàng "Trên trang này"
+ *   trường thế nào | 4 cấp học trên một đường · khối sứ mệnh: người sáng lập | tầm nhìn | mục tiêu | 5 giá trị
+ *   người cùng dẫn dắt | hai cơ sở + tiện ích · cách dạy (3 thẻ chuyển qua lại) | ra trường mang theo gì
+ *   video: 1 lớn + 2 nhỏ · hoạt động qua ảnh (hàng cuộn) · hỏi đáp 2 cột · liên hệ | form
+ * Ảnh lấy từ album của trường (photos.truongvietanh.com) và thư mục ảnh nền trên Drive của trường, lưu ở
+ * public/images/trang/gioi-thieu/; nguồn ghi cạnh từng ảnh để tra lại.
  *
  * 17/12/2026: title, mô tả và FAQ viết thẳng trong mã. Bản cũ trong CMS (pillar_pages) từng đè lên và đưa ra web
  * số đã bị bỏ (học phí 5–8 triệu/tháng, 6 cơ sở, IELTS 6.0–8.0, tỉ lệ đậu 99%).
  * 20/12/2026: bỏ 5 lời phụ huynh dạng chữ (không rõ nguồn, tên cơ sở của "phụ huynh" từng bị sửa theo danh sách
  * cơ sở, có người ghi "cơ sở Tây Ninh"), thay bằng 3 video thật đang dùng ở trang chủ.
- * Chữ hỏi đáp trên trang và dữ liệu FAQPage cùng lấy từ mảng hoiDap bên dưới để luôn khớp nhau.
+ * Sửa 3 (20/12/2026, chủ trường: "thay vì nền xanh mờ gradient chuyển tôi muốn là trắng kính glass liquid hoặc là ảnh mờ
+ * nhoè như điện ảnh"): không còn dải navy, không còn lớp phủ chuyển màu. Màn đầu và khối liên hệ: ảnh nhoè sáng + kính
+ * trắng; khối sứ mệnh: ảnh nhoè tối (một lần duy nhất) + kính trắng. Khối navy còn lại duy nhất: thẻ "Ra trường mang theo gì".
+ * Sửa 4 (20/12/2026, chủ trường: "nhiều chữ lặt vặt quá… cái quan trọng thì cho nó nổi bật lên, cứ màu trắng đều đều, ảnh mờ ít thôi"):
+ * cắt chữ phụ (mỗi phần một tiêu đề, tối đa một câu ngắn), hai khối vàng duy nhất là "Ra trường mang theo gì" và ô hotline
+ * cuối trang; nền các phần đổi xen kẽ; bỏ khối ảnh nhoè tối.
+ * Chữ hỏi đáp trên trang và dữ liệu FAQPage cùng lấy từ mảng hoiDap bên dưới để luôn khớp nhau (câu bị gập vẫn có
+ * trong HTML). Chữ của cả 3 thẻ "cách dạy" luôn nằm trong HTML (thẻ đang ẩn chỉ mang thuộc tính hidden).
+ * Sửa 5 (20/12/2026, chủ trường: "viết mới không được bịa, cùng lắm là cắt gọt cái cũ thôi"): tiêu đề, câu chữ, hỏi đáp
+ * lấy lại từ bản đang chạy của trang này (origin/main), chỉ cắt gọt; bảng so sánh, địa chỉ các trường, hoạt động học
+ * sinh trở lại trong các khối gập. Đừng viết câu mới.
  */
 import KhungTrang from '../components/trang/KhungTrang.astro';
-import DauTrang from '../components/trang/DauTrang.astro';
-import XemTiep from '../components/trang/XemTiep.astro';
-import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
+import DauGioiThieu from '../components/trang/gioi-thieu/DauGioiThieu.astro';
 import VideoPhuHuynh from '../components/trang/gioi-thieu/VideoPhuHuynh.astro';
+import Ray from '../components/trang/gioi-thieu/Ray.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
-import { schoolFacts, openingHoursSpecification } from '../data/school-facts';
+import { schoolFacts, openingHours, openingHoursSpecification } from '../data/school-facts';
 import { coSoBanDo } from '../data/co-so-ban-do';
 import { banLanhDao } from '../data/ban-lanh-dao-phong-ban';
 import { SAME_AS_TRUONG } from '../data/kenh-chinh-thuc';
 import { plainAnswer } from '../data/home-faq';
+import albumAnh from '../data/fotoowl-albums.json';
 
 const URL_TRANG = 'https://truongvietanh.com/gioi-thieu/';
 const ORG_ID = 'https://truongvietanh.com/#organization';
 const TIEU_DE = 'Giới Thiệu Trường Việt Anh TP.HCM: Sứ Mệnh, Chương Trình';
 const MO_TA = 'Trường Việt Anh ở TP.HCM, thành lập 2011, dạy liên cấp tại Gò Vấp và Bình Tân, hơn 1.000 học sinh mỗi năm. Xem sứ mệnh, cách dạy, đầu ra IELTS 6.0+, cơ sở.';
+const ANH = '/images/trang/gioi-thieu/';
 
-// Ảnh màn đầu: ảnh đồng phục chụp studio, anh Dương chọn cho trang này 03/11/2026 (thay ảnh vui-ve-07).
+// Màn đầu: ảnh lớp tiểu học thật (thư mục "Hình ảnh Background" của trường trên Drive). Hai ảnh kế tiếp do TuChay đổi.
 const anhDau = {
-  src: 'https://media.truongvietanh.com/images/extra-big-img3-scaled.webp',
-  alt: 'Thầy giáo cùng sáu học sinh Trường Việt Anh mặc đồng phục xem sách luyện IELTS',
+  src: `${ANH}slide-lop-tieu-hoc-1920.webp`,
+  mobile: `${ANH}slide-lop-tieu-hoc-800.webp`,
+  alt: 'Học sinh tiểu học Trường Việt Anh ngồi học ngay ngắn, tươi cười trong lớp',
   width: 1920,
-  height: 1376,
+  height: 1280,
+  mobileWidth: 800,
+  mobileHeight: 533,
 };
-// Màn đầu dùng bản cắt sẵn trên chính web (bản 800px cho điện thoại): tải nhanh hơn, không mở thêm kết nối tới máy chủ ảnh.
-// og:image và JSON-LD vẫn dùng ảnh gốc ở media.truongvietanh.com.
-const anhDauTrang = { ...anhDau, src: '/images/trang/thay-tro-viet-anh-xem-sach-ielts-1200.webp', width: 1200, height: 860, mobile: '/images/trang/thay-tro-viet-anh-xem-sach-ielts-800.webp' };
-const moDau = `Thành lập năm ${schoolFacts.foundedYear}, trường dạy từ mầm non đến lớp 12, có 2\u00a0cơ\u00a0sở chính thức ở Gò Vấp và Bình Tân. Chương trình Bộ GD&ĐT, học liệu Oxford, 30 tiết AI mỗi năm, bảo hành đầu ra IELTS\u00a0${schoolFacts.ielts} có\u00a0điều\u00a0kiện.`;
+const soDau = [
+  { so: String(schoolFacts.foundedYear), nhan: 'năm thành lập' },
+  { so: String(schoolFacts.campuses), nhan: 'cơ sở chính thức' },
+  { so: '4 cấp', nhan: 'mầm non đến lớp 12' },
+  { so: schoolFacts.currentEnrollment, nhan: 'học sinh mỗi năm' },
+];
+
+// Hàng 'Trên trang này' dưới màn đầu: mỗi mục là id của một phần bên dưới
+const MUC_LUC = [
+  { id: 'su-menh', ten: 'Sứ mệnh' },
+  { id: 'dau-ra', ten: 'Đầu ra' },
+  { id: 'co-so', ten: 'Hệ thống cơ sở' },
+  { id: 'doi-ngu', ten: 'Đội ngũ' },
+  { id: 'phu-huynh', ten: 'Đánh giá phụ huynh' },
+  { id: 've-truong', ten: 'Chương trình đào tạo' },
+  { id: 'hoi-dap', ten: 'Câu hỏi thường gặp' },
+];
 
 const giaTri = [
   { ten: 'Tôn trọng và tự trọng', mo: 'Tôn trọng sự khác biệt và học tập trong khiêm nhường.' },
@@ -51,38 +85,69 @@ const giaTri = [
 const thoiQuen = ['Chủ động', 'Bắt đầu từ mục tiêu', 'Ưu tiên việc quan trọng', 'Tư duy cùng thắng', 'Hiểu người trước', 'Hợp tác sáng tạo', 'Rèn luyện bản thân'];
 
 const loTrinh = [
-  { cap: 'Mầm non', khoi: '12\u00a0tháng\u00a0–\u2060\u00a06\u00a0tuổi', mo: '100% tiếng Anh immersion với giáo viên bản ngữ, học qua chơi theo nhịp Plan\u00a0–\u2060\u00a0Do\u00a0–\u2060\u00a0Review.', href: '/mam-non/', link: 'Chương trình mầm non' },
-  { cap: 'Tiểu học', khoi: 'Lớp 1–5', mo: 'UK Curriculum với học liệu Oxford: học Toán, Khoa học bằng tiếng Anh, thêm STEAM-E, Coding và dự án thực tế hằng tháng.', href: '/tieu-hoc/', link: 'Chương trình tiểu học' },
-  { cap: 'THCS', khoi: 'Lớp 6–9', mo: 'Tiếng Anh học thuật: thuyết trình, viết luận bằng tiếng Anh, mục tiêu IELTS 4.5–5.5. Leader in Me, trao đổi văn hoá quốc tế.', href: '/thcs/', link: 'Chương trình THCS' },
-  { cap: 'THPT', khoi: 'Lớp 10–12', mo: `Luyện IELTS chuyên sâu với giáo viên bản ngữ, bảo hành đầu ra ${schoolFacts.ielts} có điều kiện. Hướng nghiệp, du học, xét tuyển đại học.`, href: '/thpt/', link: 'Chương trình THPT' },
+  { cap: 'Mầm non', khoi: '12\u00a0tháng\u00a0–\u2060\u00a06\u00a0tuổi', mo: '100% Immersion: trẻ tiếp xúc tiếng Anh qua vui chơi, hát, kể chuyện với giáo viên bản ngữ.', href: '/mam-non/', link: 'Tìm hiểu Mầm non' },
+  { cap: 'Tiểu học', khoi: 'Lớp 1–5', mo: 'UK Curriculum: học Toán, Khoa học bằng tiếng Anh, rèn kỹ năng đọc, viết học thuật (Academic Reading & Writing).', href: '/tieu-hoc/', link: 'Tìm hiểu Tiểu học' },
+  { cap: 'THCS', khoi: 'Lớp 6–9', mo: 'Giao tiếp và học thuật: học sinh thuyết trình, viết luận bằng tiếng Anh. Mục tiêu IELTS 4.5-5.5.', href: '/thcs/', link: 'Tìm hiểu THCS' },
+  { cap: 'THPT', khoi: 'Lớp 10–12', mo: 'Luyện thi IELTS chuyên sâu với giáo viên bản ngữ. Bảo hành đầu ra IELTS 6.0+ (theo điều kiện trong hợp đồng).', href: '/thpt/', link: 'Tìm hiểu THPT' },
+];
+
+// Hai bảng so sánh của bản đang chạy (gập). Bảng cấp học bỏ cột "Độ tuổi" (2–5, 6–10…) vì lệch mốc tuổi ở thẻ cấp học.
+const COT_CAP = ['Chương trình Tiếng Anh', 'Kỹ năng trọng tâm', 'Đặc điểm nổi bật'];
+const soSanhCap = [
+  { cap: 'Mầm non', o: ['100% Immersion với GV bản ngữ', 'Giao tiếp, sáng tạo, tự lập', 'Hệ thống PDR (Plan-Do-Review), học qua chơi'] },
+  { cap: 'Tiểu học', o: ['UK Curriculum, 50% thời lượng TA', 'Tư duy phản biện, giải quyết vấn đề', 'SteamE, Coding, dự án thực tế hàng tháng'] },
+  { cap: 'THCS', o: ['Academic English, mục tiêu IELTS 4.5-5.5', 'Lãnh đạo, hợp tác, thuyết trình', 'Leader in Me, trao đổi văn hoá quốc tế'] },
+  { cap: 'THPT', o: ['IELTS Prep, bảo hành đầu ra 6.0+ (theo điều kiện trong hợp đồng)', 'Tự học, nghiên cứu, khởi nghiệp', 'Hướng nghiệp, du học, xét tuyển đại học'] },
+];
+const COT_TT = ['Truyền thống', 'Trường Việt Anh'];
+const soSanhTruyenThong = [
+  { tc: 'Phương pháp', o: ['Học thuộc, thi cử', 'Dự án thực tế, tư duy phản biện'] },
+  { tc: 'Kỹ năng', o: ['Tập trung kiến thức sách', '16 kỹ năng WEF + lãnh đạo'] },
+  { tc: 'Tiếng Anh', o: ['4-8 tiết/tuần', '30-50% thời lượng bằng Tiếng Anh'] },
+  { tc: 'Công nghệ', o: ['Tin học cơ bản', 'AI, Coding, Digital Literacy'] },
+  { tc: 'Đầu ra', o: ['Điểm thi cao', 'Kỹ năng + IELTS + Tự tin'] },
+];
+
+// Hoạt động do học sinh tham gia quản lý trường (bản đang chạy)
+const quanLyTruong = [
+  'Hội đồng học sinh tự tổ chức sự kiện',
+  'Chương trình "Đại sứ trường học" cho lớp lớn',
+  'Dự án cộng đồng do học sinh dẫn dắt',
+  'Thuyết trình và phản biện hàng tuần',
+  'Cuộc thi lãnh đạo "Việt Anh Young Leaders"',
+];
+
+// Địa chỉ các trường cùng chủ đầu tư và trường phụ trách vận hành (nguyên văn bản đang chạy)
+const truongKhac = [
+  {
+    nhom: 'Cơ sở cùng chủ đầu tư',
+    ds: [
+      { ten: 'Mầm non Việt Anh', dc: '573 Lê Đức Thọ, Phường An Hội Đông, TP.HCM' },
+      { ten: 'Mầm non Nhân Lễ', dc: '22 Đường D2, KDC Long Hậu, Ấp Long Hậu 3, Xã Cần Giuộc, Tây Ninh' },
+      { ten: 'Mầm non Thái Sơn và Tiểu học Thái Sơn', dc: 'Khu Dân cư Thái Sơn, Long Hậu, Cần Giuộc, Tây Ninh' },
+    ],
+  },
+  {
+    nhom: 'Cơ sở phụ trách vận hành (An Giang)',
+    ds: [{ ten: 'Mầm non và Tiểu học Mekong Xanh', dc: 'Lô E7, Đường số 13, KĐT Tây Bắc, P. Rạch Giá, An Giang' }],
+  },
 ];
 
 // Người dẫn dắt: lấy từ dữ liệu trang /doi-ngu (src/data/ban-lanh-dao-phong-ban.ts), không gõ lại tên.
+// Ảnh chân dung cắt sẵn 320×400 (đầu cao gần bằng nhau), người sáng lập cắt dọc 420×600 cho ô ảnh cao.
 const VAI: Record<string, string> = {
   chairman: 'Người sáng lập, Chủ tịch Hội\u00a0đồng\u00a0trường',
   'vice-chairman': 'Phó Chủ tịch Hội\u00a0đồng\u00a0trường',
   research: 'Viện trưởng Viện Nghiên cứu và Phát\u00a0triển MERDI',
   principal: 'Hiệu trưởng Trường TH\u00a0–\u2060\u00a0THCS\u00a0–\u2060\u00a0THPT Việt\u00a0Anh',
 };
-const CO_ANH: Record<string, [number, number]> = {
-  '/nguyen-manh-duong.jpg': [1181, 1656],
-  '/pham-thi-cam-tu.jpg': [2048, 2560],
-  '/nguyen-thuy-anh.jpg': [800, 1200],
-  '/tran-thi-ngoc-tuyen.jpg': [800, 1200],
-};
-// Bản webp của ảnh chân dung, rộng tối đa 1200px để còn nét khi phóng to khung đầu-vai (ảnh gốc JPG 46–234 KB, bản này 22–42 KB)
-const WEBP: Record<string, [string, number, number]> = {
-  '/nguyen-manh-duong.jpg': ['/images/lanh-dao/nguyen-manh-duong-1200.webp', 1181, 1656],
-  '/pham-thi-cam-tu.jpg': ['/images/lanh-dao/pham-thi-cam-tu-1200.webp', 1200, 1500],
-  '/nguyen-thuy-anh.jpg': ['/images/lanh-dao/nguyen-thuy-anh-1200.webp', 800, 1200],
-  '/tran-thi-ngoc-tuyen.jpg': ['/images/lanh-dao/tran-thi-ngoc-tuyen-1200.webp', 800, 1200],
-};
+const boKyTu = (s: string) => s.replace(/\u2060/g, '').replace(/\u00a0/g, ' ');
+const tenTep = (photo: string) => photo.replace(/^\//, '').replace(/\.jpg$/, '');
 const lanhDao = banLanhDao
   .filter((n) => VAI[n.role])
-  .map((n) => {
-    const w = WEBP[n.photo];
-    return { ma: n.role, ten: n.name, vai: VAI[n.role], anh: w ? w[0] : n.photo, co: w ? [w[1], w[2]] : (CO_ANH[n.photo] ?? [800, 1000]) };
-  });
+  .map((n) => ({ ma: n.role, ten: n.name, vai: VAI[n.role], anh: `${ANH}chan-dung-${tenTep(n.photo)}-320.webp`, mo: n.description }));
+const sangLap = lanhDao.find((n) => n.ma === 'chairman');
+const cungDanDat = lanhDao.filter((n) => n.ma !== 'chairman');
 
 // 3 video thật ở trang chủ (khung: khung hình 1–3 của video dùng làm ảnh)
 const video = [
@@ -91,26 +156,40 @@ const video = [
   { yt: 'NAYd7sM0d-8', khung: 1 as const, ten: 'Chu Anh Tài', vai: 'Học sinh lớp 12, Chủ tịch Hội học sinh', loi: 'Từ một người khép kín, em đã khám phá khả năng lãnh đạo và đảm nhận Chủ tịch Hội học sinh.' },
 ];
 
+// Hoạt động qua ảnh: mỗi thẻ là một album có thật trên photos.truongvietanh.com (tên, ngày lấy theo album,
+// src/data/fotoowl-albums.json); ảnh cắt 400×300 từ chính album đó. Album bị gỡ khỏi danh sách thì thẻ trỏ về /hinh-anh/.
+const linkAlbum = (id: number) => albumAnh.album.find((a) => a.id === id)?.link ?? '/hinh-anh/';
+const hoatDong = [
+  { id: 396575, anh: 'ngay-nha-giao-20-11-go-vap-400.webp', ten: 'Lễ kỷ niệm Ngày Nhà giáo Việt Nam 20/11', alt: 'Học sinh Trường Việt Anh Gò Vấp vỗ tay trong lễ kỷ niệm Ngày Nhà giáo Việt Nam 20/11' },
+  { id: 389334, anh: 'giao-luu-nan-hua-singapore-400.webp', ten: 'Giao lưu học sinh Nan Hua High School (Singapore)', alt: 'Nữ sinh Trường Việt Anh mặc áo dài và trang phục dân tộc trong buổi giao lưu với học sinh Nan Hua High School, Singapore' },
+  { id: 354727, anh: 'khai-giang-2026-binh-tan-400.webp', ten: 'Khai giảng năm học 2026–2027', alt: 'Học sinh nhỏ Trường Việt Anh Bình Tân biểu diễn múa trong lễ khai giảng năm học 2026–2027' },
+  { id: 303616, anh: 'tri-an-truong-thanh-2026-400.webp', ten: 'Lễ Tri ân Trưởng thành 2026', alt: 'Học sinh lớp 12 Trường Việt Anh mặc lễ phục và áo dài trong Lễ Tri ân Trưởng thành 2026' },
+  { id: 297160, anh: 'tong-ket-2025-2026-ca-lop-400.webp', ten: 'Lễ Tổng kết năm học 2025–2026', alt: 'Cả lớp tiểu học Trường Việt Anh cùng cô giáo chụp ảnh trước phông Lễ Tổng kết năm học 2025–2026' },
+  { id: 226010, anh: 'hoi-xuan-go-vap-2026-400.webp', ten: 'Hội Xuân Việt Anh Gò Vấp 2026', alt: 'Học sinh Trường Việt Anh Gò Vấp mặc trang phục Tết biểu diễn trong Hội Xuân 2026' },
+  { id: 216354, anh: 'alumni-cuu-hoc-sinh-ve-truong-400.webp', ten: 'Alumni 2026', alt: 'Cựu học sinh, thầy cô và gia đình Trường Việt Anh chụp ảnh chung trong buổi gặp mặt Alumni' },
+  { id: 160128, anh: 'khai-giang-2025-hoc-sinh-cam-co-400.webp', ten: 'Khai giảng năm học 2025–2026', alt: 'Học sinh tiểu học Trường Việt Anh Gò Vấp cầm cờ Tổ quốc trong lễ khai giảng năm học 2025–2026' },
+];
+
 const coSoChinh = coSoBanDo.filter((c) => c.nhom === 'Cơ sở chính thức');
 const TEN_CO_SO: Record<string, string> = { 'go-vap': 'Gò Vấp', 'binh-tan': 'Bình Tân' };
 
 const hoiDap: { q: string; a: string }[] = [
   {
-    q: 'Học phí Trường Việt Anh bao nhiêu 1 tháng?',
-    a: 'Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng. Mức này là học phí chương trình chính khoá, tiền ăn và phí dịch vụ tính riêng. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn và phí. Các trường ở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. <a href="/hoc-phi/">Xem bảng học phí từng khối lớp</a>.',
+    q: 'Học phí bao nhiêu 1 tháng?',
+    a: 'Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng. Mức này là học phí chương trình chính khoá, tiền ăn và phí dịch vụ tính riêng. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn và phí. Các cơ sở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. <a href="/hoc-phi/">Xem bảng học phí chi tiết</a>.',
   },
-  { q: 'Trường Việt Anh có bao nhiêu cơ sở?', a: schoolFacts.coSoDayDu },
+  { q: 'Trường có bao nhiêu cơ sở?', a: schoolFacts.coSoDayDu },
   {
     q: 'Trường nhận học sinh từ mấy tuổi?',
-    a: 'Trường Việt Anh nhận học sinh từ 12 tháng tuổi đến lớp 12: mầm non nhận trẻ 12 tháng – 6 tuổi, sau đó là tiểu học, THCS và THPT. Học sinh có thể nhập học bất kỳ thời điểm nào trong năm học nếu còn chỗ.',
+    a: 'Trường Việt Anh nhận học sinh từ 1 tuổi (nhà trẻ, Mầm non) đến 18 tuổi (lớp 12, THPT). Học sinh có thể nhập học bất kỳ thời điểm nào trong năm học nếu còn chỗ.',
   },
   {
-    q: 'Chương trình tiếng Anh của Trường Việt Anh khác gì trường quốc tế?',
-    a: `Trường Việt Anh dạy tiếng Anh theo phương pháp immersion (đắm chìm) từ mầm non, chuyển sang UK Curriculum ở tiểu học, học tiếng Anh học thuật ở THCS và luyện IELTS chuyên sâu ở THPT. Bảo hành đầu ra IELTS ${schoolFacts.ielts} ghi trong hợp đồng, ${schoolFacts.ieltsWarranty.short}. Bảng so sánh học phí với các trường quốc tế (có nguồn) nằm ở trang Học phí.`,
+    q: 'Chương trình tiếng Anh khác gì trường quốc tế?',
+    a: `Trường Việt Anh sử dụng phương pháp Immersion (đắm chìm) từ Mầm non, chuyển sang UK Curriculum ở Tiểu học, và luyện thi IELTS chuyên sâu từ THCS. Bảo hành đầu ra IELTS ${schoolFacts.ielts} ghi trong hợp đồng, ${schoolFacts.ieltsWarranty.short}; bảng so sánh học phí với các trường quốc tế (có nguồn) xem tại <a href="/hoc-phi/">trang Học phí</a>.`,
   },
   {
     q: 'Có chính sách học bổng không?',
-    a: 'Có, gồm <strong>9 chính sách</strong>. Bốn <strong>ưu đãi học phí</strong> do cha mẹ quyết định, có ngay khi ghi danh: đóng trọn năm giảm 6%, trọn học kỳ giảm 2%, anh chị em ruột giảm 50% cho con thứ hai và 25% cho con thứ ba, Early Bird đóng trước nhiều năm giảm từ 6–46% kèm khoá giá học phí năm đầu. Năm <strong>học bổng</strong> thì con phải tự giành: GRIT, CHAMPIONS, LEADERS, TALENTS, cùng quỹ LOVE miễn 50–100% học phí cho gia đình gặp biến cố. Xem đủ mức và điều kiện tại <a href="/hoc-bong/">trang Học bổng và ưu đãi học phí</a>.',
+    a: 'Có, gồm <strong>9 chính sách</strong>. Bốn <strong>ưu đãi học phí</strong> do cha mẹ quyết định, có ngay khi ghi danh: đóng trọn năm giảm 6%, trọn học kỳ giảm 2%, anh chị em ruột giảm 50% cho con thứ hai và 25% cho con thứ ba, Early Bird đóng trước nhiều năm giảm từ 6–46% kèm khoá giá học phí năm đầu. Năm <strong>học bổng</strong> thì con phải tự giành: GRIT, CHAMPIONS, LEADERS, TALENTS, cùng quỹ LOVE miễn 50–100% học phí cho gia đình gặp biến cố. Xem đủ số và điều kiện tại <a href="/hoc-bong/">trang Học bổng & ưu đãi học phí</a>.',
   },
   {
     q: 'Trường có xe đưa rước không?',
@@ -118,11 +197,7 @@ const hoiDap: { q: string; a: string }[] = [
   },
   {
     q: 'Làm sao đăng ký tham quan trường?',
-    a: 'Phụ huynh đặt lịch ở cuối trang này hoặc gọi <a href="tel:0916961409">0916 961 409</a> để nhà trường xếp lịch. Trường đón khách từ Thứ 2 đến Thứ 7, 07:00 – 19:00; Chủ Nhật tham quan được nếu hẹn trước. Buổi tham quan miễn phí, không ràng buộc.',
-  },
-  {
-    q: 'Trường Việt Anh có liên quan đến các trường Việt Anh ở Bình Dương, Trà Vinh không?',
-    a: 'Không. Trường Việt Anh trong trang này là trường liên cấp tại TP.HCM, thành lập năm 2011, có 2 cơ sở chính thức ở Gò Vấp và Bình Tân, website truongvietanh.com. Trường không liên quan đến các trường trùng tên ở Bình Dương hay Trà Vinh.',
+    a: `Phụ huynh đăng ký trực tuyến ở cuối trang này hoặc gọi <a href="tel:0916961409">0916 961 409</a> để nhà trường xếp lịch tham quan. Buổi tham quan miễn phí, không ràng buộc. ${openingHours.displayFull}`,
   },
 ];
 
@@ -139,7 +214,7 @@ const structuredData = [
     inLanguage: 'vi',
     isPartOf: { '@type': 'WebSite', name: 'Trường Việt Anh', url: 'https://truongvietanh.com/' },
     about: { '@id': ORG_ID },
-    primaryImageOfPage: { '@type': 'ImageObject', url: anhDau.src, width: anhDau.width, height: anhDau.height },
+    primaryImageOfPage: { '@type': 'ImageObject', url: `https://truongvietanh.com${anhDau.src}`, width: anhDau.width, height: anhDau.height },
   },
   // Gỡ aggregateRating/review 27-28/08/2026: Google không chấp nhận self-serving review (tổ chức tự đánh giá
   // mình trên chính website của mình), để lại có nguy cơ bị manual action.
@@ -232,308 +307,672 @@ const structuredData = [
   ogImageWidth={800}
   ogImageHeight={670}
   structuredData={structuredData}
-  preloadImage={anhDauTrang.src}
-  preloadImageMobile={anhDauTrang.mobile}
+  preloadImage={anhDau.src}
+  preloadImageMobile={anhDau.mobile}
 >
-  <DauTrang ma="gt" nhan="Giới thiệu · Từ năm 2011" mo={moDau} anh={anhDauTrang}>
-    <Fragment slot="tieu-de">Trường&nbsp;Việt&nbsp;Anh, <em>liên cấp song&nbsp;ngữ</em> tại&nbsp;TP.HCM</Fragment>
-  </DauTrang>
+  <DauGioiThieu anh={anhDau} so={soDau} mo="Trường Việt Anh dạy liên cấp cho học sinh từ 1 đến 18 tuổi, nên kỹ năng và tiếng Anh được nối liền qua các cấp học.">
+    <Fragment slot="tieu-de">Hệ thống giáo&nbsp;dục liên&nbsp;cấp song&nbsp;ngữ tại&nbsp;TP.HCM</Fragment>
+  </DauGioiThieu>
 
-  <section class="tm-dai tm-dai--vang tm-dai--sat" aria-label="Trường Việt Anh qua các con số">
-    <ul class="tm-so">
-      <li><strong>{schoolFacts.foundedYear}</strong><span>năm thành lập</span></li>
-      <li><strong>{schoolFacts.campuses}</strong><span>cơ sở chính thức tại TP.HCM</span></li>
-      <li><strong>{schoolFacts.currentEnrollment}</strong><span>học sinh đang học mỗi năm</span></li>
-      <li><strong>4</strong><span>cấp học, từ mầm non đến lớp 12</span></li>
-    </ul>
-  </section>
+  <nav class="gt-nhay" aria-label="Trên trang này">
+    <ul>{MUC_LUC.map((m) => <li><a href={`#${m.id}`}>{m.ten}</a></li>)}</ul>
+  </nav>
 
-  <section class="tm-dai gt-su-menh" id="su-menh" aria-labelledby="gt-h-su-menh">
-    <div class="tm-dau-phan">
-      <h2 id="gt-h-su-menh">Sứ mệnh, tầm&nbsp;nhìn và mục&nbsp;tiêu</h2>
-    </div>
-    <div class="tm-doi">
-      <img src="/images/nguyen-tac/6-khai-giang-1100.webp" alt="Cô trò Trường Việt Anh trong lễ khai giảng năm học 2026–2027" width="1100" height="733" loading="lazy" decoding="async" />
-      <dl class="gt-smtn">
-        <div><dt>Sứ mệnh</dt><dd>Xây dựng môi trường học tập vui vẻ và thực dụng.</dd></div>
-        <div><dt>Tầm nhìn</dt><dd>Tất cả học sinh hạnh phúc, ra trường với 16&nbsp;kỹ&nbsp;năng thế kỷ 21 và nền tảng tiếng Anh đủ&nbsp;du&nbsp;học.</dd></div>
-        <div><dt>Mục tiêu</dt><dd>100% học sinh tiến bộ so với chính mình qua từng năm học, xét trên 4 lĩnh vực phát triển toàn diện: Kiến thức, Kỹ năng lãnh đạo, Phẩm chất và Sức khoẻ.</dd></div>
-      </dl>
-    </div>
-    <div class="gt-gia-tri">
-      <h3>5 giá trị cốt lõi</h3>
-      <ol>
-        {giaTri.map((g) => <li data-hien><strong>{g.ten}</strong><span>{g.mo}</span></li>)}
-      </ol>
-    </div>
-  </section>
-
-  <section class="tm-dai tm-dai--xam gt-cach-day" id="cach-day" aria-labelledby="gt-h-cach-day">
-    <div class="tm-dau-phan">
-      <h2 id="gt-h-cach-day">Cách Trường&nbsp;Việt&nbsp;Anh dạy&nbsp;học</h2>
-      <p>Ba điều xuyên suốt từ mầm non đến lớp 12.</p>
-    </div>
-
-    <div class="tm-doi">
-      <img src="/images/steame/lop-hoc-che-tao-800.webp" srcset="/images/steame/lop-hoc-che-tao-800.webp 800w, /images/steame/lop-hoc-che-tao.webp 1400w" sizes="(max-width: 860px) calc(100vw - 2.5rem), (max-width: 1240px) 46vw, 568px" alt="Học sinh tiểu học Trường Việt Anh làm việc nhóm quanh bàn trong giờ STEAM-E" width="800" height="533" loading="lazy" decoding="async" />
-      <div>
-        <span class="gt-so">01</span>
-        <h3 class="gt-tru">Nội dung học thực dụng</h3>
-        <p>Chương trình học xây trên 16 kỹ năng thế kỷ 21 do Diễn đàn Kinh tế Thế giới (WEF) công bố. Học sinh học lý thuyết rồi áp dụng vào dự án thực tế để rèn tư duy phản biện và cách giải quyết vấn đề.</p>
-        <p>Các con học theo nhịp <a href="/he-thong-pdr/"><span class="gt-lien">Plan – Do – Review</span></a>: tự lên kế hoạch, làm, rồi nhìn lại. Giáo trình cập nhật hằng năm, có cách dùng AI có trách nhiệm, kỹ năng số và khởi nghiệp; ranh giới dùng AI trong lớp được viết thành <a href="/chinh-sach-ai/">chính sách sử dụng AI</a>.</p>
+  <!-- Người sáng lập và sứ mệnh: chân dung lớn, chữ không đóng khung -->
+  <section class="tm-dai gt2-sm" id="su-menh" aria-labelledby="gt-h-sm">
+    {sangLap && (
+      <figure class="gt2-sm__anh">
+        <img src={`${ANH}chan-dung-sang-lap-840.webp`} srcset={`${ANH}chan-dung-sang-lap-560.webp 560w, ${ANH}chan-dung-sang-lap-840.webp 840w`} sizes="(max-width: 860px) 60vw, 380px" alt={`${sangLap.ten}, ${boKyTu(sangLap.vai)} Trường Việt Anh`} width="840" height="1092" loading="lazy" decoding="async" />
+        <figcaption><strong>{sangLap.ten}</strong><span>{sangLap.vai}</span></figcaption>
+      </figure>
+    )}
+    <div class="gt2-sm__noi">
+      <h2 id="gt-h-sm">Sứ mệnh: xây dựng môi trường học tập vui vẻ và thực&nbsp;dụng</h2>
+      <div class="gt2-sm__hai">
+        <div>
+          <h3>Tầm nhìn</h3>
+          <p>Tất cả học sinh hạnh phúc, ra trường với 16&nbsp;kỹ&nbsp;năng thế kỷ 21 và nền tảng tiếng Anh đủ&nbsp;du&nbsp;học.</p>
+        </div>
+        <div>
+          <h3>Mục tiêu</h3>
+          <p>100% học sinh tiến bộ so với chính mình qua từng năm học, xét trên 4 lĩnh vực phát triển toàn diện: Kiến thức, Kỹ năng lãnh đạo, Phẩm chất và Sức&nbsp;khoẻ.</p>
+        </div>
       </div>
-    </div>
-
-    <div class="tm-doi tm-doi--dao">
-      <img src="https://media.truongvietanh.com/images/giao-vien-36.webp" alt="Cô giáo nước ngoài mặc áo dài đứng lớp, học sinh Trường Việt Anh ngồi nghe" width="1200" height="800" loading="lazy" decoding="async" />
-      <div>
-        <span class="gt-so">02</span>
-        <h3 class="gt-tru">Tiếng Anh đủ du học</h3>
-        <p>Tiếng Anh học liền mạch từ mầm non đến lớp 12 để con tiến bộ đều, không bị quá tải: 30–50% thời lượng học bằng tiếng Anh, có giáo viên bản ngữ, học liệu Oxford.</p>
-        <p>Đích đến là IELTS {schoolFacts.ielts} trước khi tốt nghiệp THPT, đủ để xét tuyển phần lớn đại học trên thế giới. Chương trình tiếng Anh của trường còn được hợp tác triển khai ở hơn 100 trường tại TP.HCM.</p>
-      </div>
-    </div>
-
-    <div class="tm-doi">
-      <img src="/images/nguyen-tac/5-hung-bien-1100.webp" srcset="/images/nguyen-tac/5-hung-bien-1100.webp 1100w, /images/nguyen-tac/5-hung-bien-1920.webp 1920w" sizes="(max-width: 860px) calc(100vw - 2.5rem), (max-width: 1240px) 46vw, 568px" alt="Hai học sinh Trường Việt Anh thuyết trình trước bảng trắng" width="1100" height="733" loading="lazy" decoding="async" />
-      <div>
-        <span class="gt-so">03</span>
-        <h3 class="gt-tru">Học sinh sớm trưởng thành</h3>
-        <p>Trường áp dụng chương trình Leader in Me (bản quyền Franklin Covey) cùng 5 giá trị cốt lõi. Các con rèn 7 thói quen lãnh đạo bản thân trước, rồi mở rộng ra nhóm, lớp và cộng đồng.</p>
-        <ol class="gt-thoi-quen">
-          {thoiQuen.map((t) => <li>{t}</li>)}
-        </ol>
-        <p>Học sinh tự làm việc của trường: Hội đồng học sinh tổ chức sự kiện, lớp lớn làm Đại sứ trường học, các con dẫn dắt dự án cộng đồng và thuyết trình, phản biện hằng tuần. Xem thêm <a href="/triet-ly-giao-duc/">triết lý giáo dục của Trường Việt Anh</a>.</p>
+      <div id="gia-tri">
+        <h3>5 giá trị cốt lõi</h3>
+        <ul class="gt2-gt">{giaTri.map((g) => <li><strong>{g.ten}</strong><span>{g.mo}</span></li>)}</ul>
       </div>
     </div>
   </section>
 
-  <section class="tm-dai tm-dai--navy gt-dau-ra" id="dau-ra" aria-labelledby="gt-h-dau-ra">
-    <div class="tm-dau-phan">
-      <h2 id="gt-h-dau-ra">Ra trường, con mang theo&nbsp;gì?</h2>
+  <!-- Cam kết đầu ra: khối nổi duy nhất của trang -->
+  <section class="tm-dai gt2-dr" id="dau-ra" aria-labelledby="gt-h-dr">
+    <div class="gt2-dr__chinh">
+      <h2 id="gt-h-dr">Đầu ra</h2>
+      <p class="gt2-dr__lon"><strong>IELTS {schoolFacts.ielts}</strong><span>bảo hành đầu ra (theo điều kiện trong hợp&nbsp;đồng)</span></p>
+      <details class="gt2-dr__dk">
+        <summary>Điều kiện cam kết</summary>
+        <p>{schoolFacts.ieltsWarranty.full}</p>
+      </details>
     </div>
-    <ul class="tm-so">
-      <li><strong>IELTS {schoolFacts.ielts}</strong><span>bảo hành đầu ra THPT, có&nbsp;điều&nbsp;kiện</span></li>
-      <li><strong>30 tiết AI</strong><span>mỗi năm cho lớp&nbsp;3–&#8288;12, nằm trong học phí</span></li>
-      <li><strong>{schoolFacts.universitiesCount}</strong><span>trường đại học trong và ngoài nước tiếp nhận học sinh</span></li>
-      <li><strong>{schoolFacts.awards}</strong><span>giải thưởng các loại năm&nbsp;2025–&#8288;2026</span></li>
-    </ul>
-    <p class="gt-dieu-kien" data-hien>{schoolFacts.ieltsWarranty.full}</p>
+    <div>
+      <ul class="gt2-dr__so">
+        <li><strong>30</strong><span>tiết AI mỗi năm, lớp&nbsp;3–&#8288;12</span></li>
+        <li><strong>{schoolFacts.universitiesCount}</strong><span>trường đại học tiếp nhận học&nbsp;sinh</span></li>
+        <li><strong>{schoolFacts.awards}</strong><span>giải thưởng các loại năm 2025–&#8288;2026</span></li>
+      </ul>
+      <a class="gt-xem" href="/thanh-tich-hoc-tap/">Xem thành tích học sinh<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
+    </div>
+  </section>
 
-    <div class="gt-lo-trinh">
-      <h3>Lộ trình 4 cấp học</h3>
-      <ol>
-        {loTrinh.map((b, i) => (
-          <li data-hien>
-            <span class="gt-lo-trinh__so">{String(i + 1).padStart(2, '0')}</span>
-            <h4>{b.cap}</h4>
-            <span class="gt-lo-trinh__khoi">{b.khoi}</span>
-            <p>{b.mo}</p>
-            <a class="gt-di" href={b.href}>{b.link}</a>
+  <!-- Hai cơ sở: ảnh lớn -->
+    <section class="tm-dai gt-cs" id="co-so" aria-labelledby="gt-h-cs">
+      <div class="tm-dau-phan tm-dau-phan--hang">
+        <h2 id="gt-h-cs">Có bao nhiêu cơ&nbsp;sở? Ở&nbsp;đâu?</h2>
+        <a class="gt-xem" href="/co-so/">Xem bản đồ và địa chỉ chi tiết<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
+      </div>
+      <div class="gt-cs__luoi">
+        {coSoChinh.map((c) => (
+          <a class="gt2-cs__the" href={`${c.href}/`}>
+            <img src={`/images/co-so/${c.ma}-1120.webp`} srcset={`/images/co-so/${c.ma}-640.webp 640w, /images/co-so/${c.ma}-1120.webp 1120w`} sizes="(max-width: 768px) 100vw, 634px" alt={c.alt} width="1120" height="694" loading="lazy" decoding="async" />
+            <h3>Cơ sở {TEN_CO_SO[c.ma]}</h3>
+            <p class="gt2-cs__dc">{c.diaChi}</p>
+            <p class="gt2-cs__cap">{c.cap.join(' · ')}</p>
+          </a>
+        ))}
+        <p class="gt-cs__trang">Mỗi cơ sở được trang bị đầy đủ phòng học máy lạnh, sân chơi, phòng lab và thư viện.</p>
+        <ul class="gt-cs__ti">
+          <li><a href="/noi-tru/">Nội trú từ lớp 6</a></li>
+          <li>Xe đưa rước</li>
+        </ul>
+        {truongKhac.map((t) => (
+          <details class="gt-bang gt-cs__khac">
+            <summary>{t.nhom}</summary>
+            <ul>{t.ds.map((d) => <li><strong>{d.ten}</strong><span>{d.dc}</span></li>)}</ul>
+          </details>
+        ))}
+        <p class="gt-cs__pb"><strong>Phân biệt:</strong> Trường Việt Anh trong trang này là hệ thống liên cấp tại TP.HCM, thành lập năm 2011, có 2 cơ sở chính thức ở Gò Vấp và Bình Tân. Trường không liên quan đến các trường trùng tên ở Bình Dương hay Trà Vinh.</p>
+      </div>
+    </section>
+
+  <!-- Lãnh đạo: ảnh tập thể thật bên trái, ba người đứng đầu bên phải -->
+  <section class="tm-dai tm-dai--kem gt2-ld" id="doi-ngu" aria-labelledby="gt-h-ld">
+    <div class="tm-dau-phan tm-dau-phan--hang">
+      <h2 id="gt-h-ld">Ban lãnh đạo &amp; đội&nbsp;ngũ</h2>
+      <a class="gt-xem" href="/doi-ngu/">Toàn bộ đội ngũ<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
+    </div>
+    <div class="gt2-ld__luoi">
+      <figure class="gt2-ld__tap">
+        <img src={`${ANH}tap-the-thay-co-1280.webp`} srcset={`${ANH}tap-the-thay-co-800.webp 800w, ${ANH}tap-the-thay-co-1280.webp 1280w, ${ANH}tap-the-thay-co-1920.webp 1920w`} sizes="(max-width: 900px) 100vw, 780px" alt="Tập thể thầy cô Trường Việt Anh chụp ảnh chung tại Lễ Tổng kết năm học" width="1280" height="853" loading="lazy" decoding="async" />
+      </figure>
+      <ul class="gt2-ld__ds">
+        {cungDanDat.map((n) => (
+          <li>
+            <img src={n.anh} alt={`${n.ten}, ${boKyTu(n.vai)}`} width="320" height="400" loading="lazy" decoding="async" />
+            <div><h3>{n.ten}</h3><p>{n.vai}</p></div>
           </li>
         ))}
-      </ol>
+      </ul>
     </div>
   </section>
 
-  <section class="tm-dai tm-dai--xam gt-doi-ngu" id="doi-ngu" aria-labelledby="gt-h-doi-ngu">
+  <!-- Hàng 5: video phụ huynh, học sinh (1 lớn + 2 nhỏ) -->
+  <section class="tm-dai gt-vd" id="phu-huynh" aria-labelledby="gt-h-vd">
     <div class="tm-dau-phan tm-dau-phan--hang">
-      <div>
-        <h2 id="gt-h-doi-ngu">Người dẫn&nbsp;dắt Trường&nbsp;Việt&nbsp;Anh</h2>
-        <p>Hội đồng trường, viện nghiên cứu chương trình và ban giám hiệu.</p>
-      </div>
-      <a class="gt-di" href="/doi-ngu/">Xem toàn bộ đội ngũ giáo viên</a>
-    </div>
-    <ul class="gt-nguoi">
-      {lanhDao.map((n) => (
-        <li data-hien>
-          <div class={`gt-nguoi__anh gt-nguoi__anh--${n.ma}`}>
-            <img src={n.anh} alt={`${n.ten}, ${n.vai.replace(/\u2060/g, '').replace(/\u00a0/g, ' ')}`} width={n.co[0]} height={n.co[1]} loading="lazy" decoding="async" />
-          </div>
-          <h3>{n.ten}</h3>
-          <p>{n.vai}</p>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="tm-dai" id="phu-huynh" aria-labelledby="gt-h-phu-huynh">
-    <div class="tm-dau-phan">
-      <h2 id="gt-h-phu-huynh">Phụ huynh và học sinh nói&nbsp;gì?</h2>
+      <h2 id="gt-h-vd">Phụ huynh đánh giá như thế&nbsp;nào?</h2>
+      <a class="gt-xem" href="/danh-gia-cua-phu-huynh/">Đánh giá phụ huynh<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
     </div>
     <VideoPhuHuynh muc={video} />
-  </section>
-
-  <section class="tm-dai tm-dai--xam gt-co-so" id="co-so" aria-labelledby="gt-h-co-so">
-    <div class="tm-dau-phan">
-      <h2 id="gt-h-co-so">Hai cơ sở chính&nbsp;thức tại&nbsp;TP.HCM</h2>
-      <p>Cả hai dạy tiểu học, THCS, THPT và nhận học sinh nội trú từ lớp 6.</p>
-    </div>
-    <div class="tm-luoi tm-luoi--2">
-      {coSoChinh.map((c) => (
-        <a class="tm-the tm-the--anh" href={`${c.href}/`}>
-          <img
-            src={`/images/co-so/${c.ma}-1120.webp`}
-            srcset={`/images/co-so/${c.ma}-640.webp 640w, /images/co-so/${c.ma}-1120.webp 1120w`}
-            sizes="(max-width: 640px) 100vw, (max-width: 1240px) 50vw, 590px"
-            alt={c.alt}
-            width="1120"
-            height="694"
-            loading="lazy"
-            decoding="async"
-          />
-          <h3>Cơ sở {TEN_CO_SO[c.ma]}</h3>
-          <p>{c.diaChi}</p>
-          <span class="tm-the__di">Xem cơ sở {TEN_CO_SO[c.ma]}</span>
-        </a>
+    <Ray nhan="Lời phụ huynh" lop="gt-loi__ray" nutTren>
+      {[
+        {"loi":"Con gái tôi học ở Việt Anh từ lớp 1, đến lớp 5 đã tự tin giao tiếp tiếng Anh với người nước ngoài. Tiến bộ vượt bậc so với trường cũ.","ai":"Chị Nguyễn Thị Minh Thư, phụ huynh cơ sở Gò Vấp"},
+        {"loi":"Điều tôi ấn tượng nhất là con trai tôi tự tin hơn hẳn. Từ một đứa nhút nhát, giờ cháu dám đứng lên thuyết trình trước cả trường.","ai":"Anh Trần Văn Đức, phụ huynh cơ sở Bình Tân"},
+        {"loi":"Học phí hợp lý so với chất lượng. Con tôi học cả tiếng Anh, kỹ năng sống mà chỉ bằng 1/3 trường quốc tế. Rất đáng đồng tiền.","ai":"Chị Lê Thị Hồng Nhung, phụ huynh cơ sở Gò Vấp"},
+        {"loi":"Giáo viên tận tâm lắm. Cô giáo chủ nhiệm nhắn tin cập nhật tình hình con hàng tuần. Tôi cảm thấy an tâm khi gửi con ở đây.","ai":"Anh Phạm Thanh Long, phụ huynh cơ sở Tây Ninh"},
+        {"loi":"Xe đưa rước rất tiện. Nhà tôi ở Quận 12 mà xe vẫn đón con tận nơi, đúng giờ. Tài xế thân thiện, con thích lắm.","ai":"Chị Võ Thị Kim Oanh, phụ huynh cơ sở Bình Tân"},
+      ].map((l) => (
+        <li class="gt-loi">
+          <blockquote><p>“{l.loi}”</p></blockquote>
+          <p class="gt-loi__ai">{l.ai}</p>
+        </li>
       ))}
-    </div>
-    <ul class="gt-tien-ich">
-      <li data-hien>
-        <h3>Phòng học, lab và thư viện</h3>
-        <p>Mỗi cơ sở có phòng học máy lạnh, sân chơi, phòng lab và thư viện.</p>
-      </li>
-      <li data-hien>
-        <h3>Nội trú từ lớp 6</h3>
-        <p>Học sinh lớp 6–12 ở nội trú tại cả hai cơ sở, mỗi tối có giáo viên kèm bài. Xem <a href="/noi-tru/">con sống và học thế nào ở khu nội trú</a>.</p>
-      </li>
-      <li data-hien>
-        <h3>Xe đưa rước</h3>
-        <p>Xe phục vụ các cơ sở tại TP.HCM, phủ khắp các quận, có camera giám sát và theo dõi GPS.</p>
-      </li>
-    </ul>
-    <p class="gt-he-thong" data-hien>Ngoài 2 cơ sở chính thức, cùng chủ đầu tư với trường có 4 trường tại TP.HCM và Tây Ninh (Cần Giuộc); Trường Việt Anh còn phụ trách vận hành 2 trường tại An Giang (Rạch Giá). Xem <a href="/co-so/">bản đồ và địa chỉ các trường</a> hoặc <a href="/cong-khai/">thông tin công khai theo Thông tư 09/2024/TT-BGDĐT</a>.</p>
+    </Ray>
   </section>
 
-  <section class="tm-dai tm-dai--navy gt-tu-van" id="tu-van" aria-labelledby="gt-h-tu-van">
-    <div class="gt-tu-van__trong">
-      <div class="gt-tu-van__chu" data-hien>
-        <h2 id="gt-h-tu-van">Còn điều gì muốn hỏi nhà&nbsp;trường?</h2>
-        <p>Để lại họ tên và số điện thoại. Tư vấn viên gọi lại, trả lời về lớp học, học phí và lịch tham quan theo đúng khối của con.</p>
-      </div>
-      <div class="gt-tu-van__form" data-form-bg="light" data-hien>
-        <LeadFormTwoStepEmailFirst formId="gioi-thieu-bottom-form" funnelCode="gioi-thieu-bottom" schoolLevel="tieu-hoc" />
-      </div>
+  <!-- Hàng 1: trường là trường thế nào | 4 cấp học trên một đường -->
+  <section class="tm-dai gt-ve" id="ve-truong" aria-labelledby="gt-h-ve">
+    <div class="gt-ve__chu">
+      <h2 id="gt-h-ve">So sánh chương trình đào tạo các cấp</h2>
+      <a class="gt-xem" href="/hoc-phi/">Xem bảng học phí chi tiết<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
     </div>
+    <Ray nhan="4 cấp học, từ mầm non đến lớp 12" lop="gt-cap" so nutTren>
+      {loTrinh.map((b) => (
+        <li class="gt-cap__tram">
+          <h3>{b.cap}</h3>
+          <p class="gt-cap__khoi">{b.khoi}</p>
+          <p class="gt-cap__mo">{b.mo}</p>
+          <a class="gt-cap__di" href={b.href}>{b.link}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
+        </li>
+      ))}
+    </Ray>
+    <details class="gt-bang gt-ve__bang">
+      <summary>So sánh tất cả cấp học</summary>
+      <table>
+        <thead><tr><th scope="col">Cấp học</th>{COT_CAP.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+        <tbody>
+          {soSanhCap.map((h) => (
+            <tr><th scope="row">{h.cap}</th>{h.o.map((o, i) => <td data-cot={COT_CAP[i]}>{o}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
   </section>
 
-  <section class="tm-dai" id="hoi-dap" aria-labelledby="gt-h-hoi-dap">
-    <div class="tm-dau-phan">
-      <h2 id="gt-h-hoi-dap">Câu hỏi thường gặp về Trường&nbsp;Việt&nbsp;Anh</h2>
+  <!-- Hàng 4: cách dạy (3 thẻ chuyển qua lại, chữ cả 3 thẻ luôn có trong HTML) | ra trường mang theo gì -->
+  <section class="tm-dai gt-cd" id="cach-day" aria-labelledby="gt-h-cd">
+    <div class="gt-cd__trai">
+      <div class="gt-cd__dau">
+        <h2 id="gt-h-cd">Nội dung học có gì khác&nbsp;biệt?</h2>
+        <div class="gt-tab__ds" role="tablist" aria-label="Nội dung học">
+          <button type="button" role="tab" id="gt-tab-1" aria-controls="gt-pn-1" aria-selected="true" tabindex="0">Nội dung học</button>
+          <button type="button" role="tab" id="gt-tab-2" aria-controls="gt-pn-2" aria-selected="false" tabindex="-1">Tiếng Anh</button>
+          <button type="button" role="tab" id="gt-tab-3" aria-controls="gt-pn-3" aria-selected="false" tabindex="-1">Leader in Me</button>
+        </div>
+      </div>
+      <div class="gt-the gt-tab__pn" role="tabpanel" id="gt-pn-1" aria-labelledby="gt-tab-1">
+        <img src={`${ANH}hoc-sinh-trinh-bay-du-an-thu-vien-400.webp`} srcset={`${ANH}hoc-sinh-trinh-bay-du-an-thu-vien-400.webp 400w, ${ANH}hoc-sinh-trinh-bay-du-an-thu-vien-760.webp 760w`} sizes="(max-width: 700px) calc(100vw - 62px), (max-width: 860px) 34vw, 280px" alt="Bốn học sinh trung học Trường Việt Anh cùng xem và giới thiệu tài liệu tại một gian trưng bày" width="400" height="300" loading="lazy" decoding="async" />
+        <div>
+          <h3>Nội dung học thực dụng</h3>
+          <p>Chương trình học tại Trường Việt Anh được thiết kế dựa trên 16 kỹ năng thế kỷ 21 do Diễn đàn Kinh tế Thế giới (WEF) công bố. Học sinh học lý thuyết rồi áp dụng vào dự án thực tế để rèn tư duy phản biện và cách giải quyết vấn đề.</p>
+          <p class="gt-cd__lk"><a href="/he-thong-pdr/">Plan – Do – Review</a><a href="/chinh-sach-ai/">Chính sách sử dụng AI</a></p>
+        </div>
+      </div>
+      <div class="gt-the gt-tab__pn" role="tabpanel" id="gt-pn-2" aria-labelledby="gt-tab-2" hidden>
+        <img src={`${ANH}thay-tro-xem-sach-ielts-400.webp`} srcset={`${ANH}thay-tro-xem-sach-ielts-400.webp 400w, /images/trang/thay-tro-viet-anh-xem-sach-ielts-800.webp 800w`} sizes="(max-width: 700px) calc(100vw - 62px), (max-width: 860px) 34vw, 280px" alt="Thầy giáo cùng sáu học sinh Trường Việt Anh mặc đồng phục xem sách luyện IELTS" width="400" height="300" loading="lazy" decoding="async" />
+        <div>
+          <h3>Tiếng Anh đủ du học</h3>
+          <p>Lộ trình tiếng Anh nối liền từ Mầm non đến lớp 12 để học sinh tiến bộ đều, không bị quá tải.</p>
+          <p>Trường Việt Anh cũng hợp tác triển khai chương trình tiếng Anh cho hơn <strong>100 trường tại TP.HCM</strong>.</p>
+        </div>
+      </div>
+      <div class="gt-the gt-tab__pn" role="tabpanel" id="gt-pn-3" aria-labelledby="gt-tab-3" hidden>
+        <img src={`${ANH}hoc-sinh-thuyet-trinh-ngay-hoi-lanh-dao-400.webp`} srcset={`${ANH}hoc-sinh-thuyet-trinh-ngay-hoi-lanh-dao-400.webp 400w, ${ANH}hoc-sinh-thuyet-trinh-ngay-hoi-lanh-dao-760.webp 760w`} sizes="(max-width: 700px) calc(100vw - 62px), (max-width: 860px) 34vw, 280px" alt="Học sinh trung học Trường Việt Anh thuyết trình trước cô giáo trong Ngày hội lãnh đạo" width="400" height="300" loading="lazy" decoding="async" />
+        <div>
+          <h3>Học sinh sớm trưởng thành</h3>
+          <p>Trường Việt Anh áp dụng chương trình Leader in Me (bản quyền Franklin Covey), kết hợp với 5 giá trị cốt lõi của trường.</p>
+          <p class="gt-cd__lk"><a href="/triet-ly-giao-duc/">Triết lý giáo dục</a></p>
+          <details class="gt-cd__tq">
+            <summary>7 thói quen lãnh đạo</summary>
+            <ol>{thoiQuen.map((t) => <li>{t}</li>)}</ol>
+          </details>
+          <details class="gt-cd__tq gt-cd__ql">
+            <summary>Học sinh tham gia quản lý trường</summary>
+            <ul>{quanLyTruong.map((t) => <li>{t}</li>)}</ul>
+          </details>
+        </div>
+      </div>
     </div>
-    <div class="tm-hoi">
-      {hoiDap.map((h, i) => (
-        <details open={i === 0}>
-          <summary>{h.q.replace(/Trường Việt Anh/g, 'Trường\u00a0Việt\u00a0Anh')}</summary>
-          <p set:html={h.a} />
+    <details class="gt-bang gt-cd__bang">
+      <summary>So sánh với giáo dục Việt Nam truyền thống</summary>
+      <table>
+        <thead><tr><th scope="col">Tiêu chí</th>{COT_TT.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+        <tbody>
+          {soSanhTruyenThong.map((h) => (
+            <tr><th scope="row">{h.tc}</th>{h.o.map((o, i) => <td data-cot={COT_TT[i]}>{o}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  </section>
+
+  <!-- Hàng 6: hoạt động qua ảnh (hàng cuộn, mỗi thẻ mở album thật) -->
+  <section class="tm-dai tm-dai--kem gt-hdg" aria-labelledby="gt-h-hdg">
+    <div class="tm-dau-phan tm-dau-phan--hang">
+      <h2 id="gt-h-hdg">Hoạt động của học&nbsp;sinh</h2>
+      <a class="gt-xem" href="/hinh-anh/">Tất cả album ảnh<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
+    </div>
+    <Ray nhan="Album hoạt động gần đây" lop="gt-hdg__ray">
+      {hoatDong.map((h) => (
+        <li>
+          <a class="gt-the gt-hdg__the" href={linkAlbum(h.id)} target="_blank" rel="noopener">
+            <img src={`${ANH}${h.anh}`} alt={h.alt} width="400" height="300" loading="lazy" decoding="async" />
+            <h3>{h.ten}</h3>
+          </a>
+        </li>
+      ))}
+    </Ray>
+  </section>
+
+  <!-- Hàng 7: hỏi đáp 2 cột (5 câu hiện, 3 câu gập; dữ liệu FAQPage đủ 8 câu) -->
+  <section class="tm-dai gt-hd" id="hoi-dap" aria-labelledby="gt-h-hd">
+    <div class="tm-dau-phan tm-dau-phan--hang">
+      <h2 id="gt-h-hd">Câu hỏi thường&nbsp;gặp</h2>
+    </div>
+    <div class="gt-hd__cot">
+      <div class="tm-hoi gt-hd__ds">
+        {hoiDap.slice(0, 3).map((h) => (
+          <details>
+            <summary>{h.q.replace(/Trường Việt Anh/g, 'Trường\u00a0Việt\u00a0Anh')}</summary>
+            <p set:html={h.a} />
+          </details>
+        ))}
+      </div>
+      <div class="gt-hd__cot2">
+        <div class="tm-hoi gt-hd__ds">
+        {hoiDap.slice(3, 5).map((h) => (
+          <details>
+            <summary>{h.q.replace(/Trường Việt Anh/g, 'Trường\u00a0Việt\u00a0Anh')}</summary>
+            <p set:html={h.a} />
+          </details>
+        ))}
+        </div>
+        <details class="gt-hd__them">
+          <summary class="tm-nut-them">Đọc thêm</summary>
+          <div class="tm-hoi gt-hd__ds gt-hd__con">
+            {hoiDap.slice(5).map((h) => (
+              <details>
+                <summary>{h.q.replace(/Trường Việt Anh/g, 'Trường\u00a0Việt\u00a0Anh')}</summary>
+                <p set:html={h.a} />
+              </details>
+            ))}
+          </div>
         </details>
-      ))}
+      </div>
     </div>
   </section>
 
-  <XemTiep trang="gioi-thieu" />
-  <DatLichCuoi ma="gt" />
+  <!-- Chốt trang duy nhất: ô hotline vàng | form, trên ảnh thật làm nhoè -->
+  <section class="tm-dai tm-nhoe tm-nhoe--sang gt-tv" id="tu-van" aria-labelledby="gt-h-tv">
+    <div class="tm-the-trang gt-tv__chu">
+      <h2 id="gt-h-tv">Đăng ký tham quan trường miễn&nbsp;phí</h2>
+      <a class="gt-tv__so" href="tel:0916961409" data-cta="gt-cuoi-goi">0916 961 409</a>
+      <p class="gt-tv__gio">{openingHours.display} · CN: hẹn trước</p>
+      <div class="tm-hang-nut">
+        <a class="tm-nut tm-nut--navy" href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" data-cta="gt-cuoi-zalo">Nhắn Zalo</a>
+        <a class="tm-nut tm-nut--vien" href="/tuyen-sinh/tham-quan-truong/#form-section" data-cta="gt-cuoi-tham-quan">Đặt lịch tham quan</a>
+      </div>
+    </div>
+    <div class="gt-tv__form" data-form-bg="light">
+      <LeadFormTwoStepEmailFirst formId="gioi-thieu-bottom-form" nhanForm funnelCode="gioi-thieu-bottom" schoolLevel="tieu-hoc" />
+    </div>
+  </section>
 </KhungTrang>
 
+<script>
+  // Ba thẻ "cách dạy": tablist chuẩn (bấm, phím mũi tên, Home, End). Thẻ ẩn chỉ mang thuộc tính hidden.
+  document.querySelectorAll<HTMLElement>('.gt-tab__ds').forEach((ds) => {
+    const tabs = [...ds.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const chon = (tab: HTMLButtonElement, focus = false) => {
+      tabs.forEach((t) => {
+        const bat = t === tab;
+        t.setAttribute('aria-selected', String(bat));
+        t.tabIndex = bat ? 0 : -1;
+        const pn = document.getElementById(t.getAttribute('aria-controls') ?? '');
+        if (pn) pn.hidden = !bat;
+      });
+      if (focus) tab.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => chon(t));
+      t.addEventListener('keydown', (e) => {
+        const toi: Record<string, number> = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 };
+        if (e.key in toi) { e.preventDefault(); chon(tabs[toi[e.key]], true); }
+      });
+    });
+  });
+</script>
+
 <style>
-  /* Ảnh màn đầu: giữ đầu các con khi khung cắt 16:10 trên điện thoại */
-  :global(.tm .tm-dau__anh img) { object-position: 50% 15%; }
+  /* =========================================================================================
+     Trang Giới thiệu, bản v3 sửa 2 (20/12/2026). Mọi lớp bắt đầu bằng gt-.
+     Cỡ chữ, khoảng đệm dải, nút, hỏi đáp lấy từ trang-menu.css; ở đây chỉ xếp chỗ và vẽ thẻ.
+     Thẻ: nền trắng, viền 1px #e5e7eb, bo 12px (dùng chung cả trang); thẻ là link thì nhích lên 2px, ảnh phóng 1,04.
+     ========================================================================================= */
+  .gt-lien { white-space: nowrap; }
+  .gt-the { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+  a.gt-the { display: block; color: inherit; text-decoration: none; transition: transform 0.3s cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 0.3s ease; }
+  a.gt-the img { transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  @media (hover: hover) {
+    a.gt-the:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08); }
+    a.gt-the:hover img { transform: scale(1.04); }
+  }
+  a.gt-the:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
+  /* Link "Xem tất cả ›" ở đầu hàng tiêu đề */
+  .tm-dai .gt-xem { gap: 0.2rem; font-size: 0.875rem; font-weight: 600; color: var(--tm-xanh); text-decoration: none; white-space: nowrap; }
+  .tm-dai .gt-xem:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .gt-xem svg, .gt-cap__di svg, .gt-cs__di svg { width: 16px; height: 16px; flex: none; }
 
-  /* ---------- Sứ mệnh, tầm nhìn, mục tiêu ---------- */
-  .gt-smtn { margin: 0; }
-  .gt-smtn > div { padding: 1.1rem 0 1.25rem; border-top: 1px solid var(--tm-vien); }
-  .gt-smtn > div:last-child { border-bottom: 1px solid var(--tm-vien); }
-  .gt-smtn dt { font-size: 1rem; color: var(--tm-nhat); }
-  .gt-smtn dd { margin: 0.35rem 0 0; font-size: clamp(1.2rem, 1.9vw, 1.6rem); line-height: 1.45; color: var(--tm-navy); text-wrap: pretty; }
-  /* global.css tô chữ trong <li> màu #1f2937; trả về màu navy của trang */
-  .gt-gia-tri li, .gt-thoi-quen li, .gt-nguoi li, .gt-tien-ich li { color: var(--tm-chu); }
+  /* ---------- Hàng nhảy tới từng phần: nền xám, viên trắng, cách trên dưới 14px (khỏi dính vào phần dưới) ---------- */
+  .gt-nhay {
+    display: flex; align-items: center; padding: 14px var(--tm-le);
+    background: var(--tm-xam); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .gt-nhay::-webkit-scrollbar { display: none; }
+  .gt-nhay ul { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .gt-nhay li { flex: none; }
+  .gt-nhay a {
+    display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: #ffffff; border: 1px solid #dfe2ee;
+    font-size: 0.875rem; font-weight: 500; line-height: 1.2; color: var(--tm-navy); text-decoration: none; white-space: nowrap;
+    transition: background-color 0.2s ease;
+  }
+  .gt-nhay a:hover { border-color: var(--tm-navy); }
+  .gt-nhay a:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
 
-  .gt-gia-tri { margin-top: clamp(2.75rem, 5.5vw, 4.25rem); }
-  /* phong-chu.css đặt h3 nét 500 (!important): tiêu đề nhóm này cần đậm như tiêu đề mục */
-  .tm-dai .gt-gia-tri h3 { text-align: center; margin: 0 0 1.5rem; font-size: 1.25rem; font-weight: 600 !important; }
-  .gt-gia-tri ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .gt-gia-tri li { padding: 0.15rem clamp(0.9rem, 1.6vw, 1.4rem); border-left: 1px solid var(--tm-vien); }
-  .gt-gia-tri li:first-child { border-left: 0; padding-left: 0; }
-  .gt-gia-tri li:last-child { padding-right: 0; }
-  .gt-gia-tri strong { display: block; font-size: 1.08rem; font-weight: 600; line-height: 1.35; }
-  .gt-gia-tri span { display: block; margin-top: 0.45rem; color: var(--tm-phu); font-size: 1rem; line-height: 1.55; }
+  /* ---------- Hàng 1: trường thế nào | 4 cấp học ---------- */
+  .gt-ve.tm-dai { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8.4fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; --gt-ray-the: calc((100% - 36px) / 4); }
+  .tm-dai .gt-ve__dan { margin: 0.6rem 0 0.25rem; font-size: 0.9375rem; line-height: 1.6; color: var(--tm-phu); }
+  .gt-ve__chu .gt-xem { display: inline-flex; align-items: center; min-height: 36px; }
+  /* Mỗi cấp một thẻ; chấm vàng và đường nối chạy phía trên các thẻ */
+  .gt-cap__tram {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start;
+    margin-top: 22px; padding: 0.85rem 0.9rem 0.6rem; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px;
+  }
+  .gt-cap__tram::before { content: ''; position: absolute; top: -22px; left: 0.9rem; z-index: 1; width: 12px; height: 12px; border-radius: 50%; background: var(--tm-vang); box-shadow: 0 0 0 3px #ffffff, 0 0 0 4px rgba(38, 39, 93, 0.3); }
+  .gt-cap__tram::after { content: ''; position: absolute; top: -17px; left: 0.9rem; right: -12px; height: 2px; background: rgba(38, 39, 93, 0.16); }
+  .gt-cap__tram:last-child::after { right: 0.9rem; }
+  .tm-dai .gt-cap__tram .gt-cap__khoi { margin: 0.1rem 0 0; font-size: 0.8125rem; font-weight: 600; color: var(--tm-xanh); }
+  .tm-dai .gt-cap__tram .gt-cap__mo { flex: 1; margin: 0.4rem 0 0; font-size: 0.875rem; line-height: 1.55; color: var(--tm-phu); }
+  .gt-cap__di { display: inline-flex; align-items: center; gap: 0.15rem; min-height: 36px; font-size: 0.875rem; font-weight: 600; color: var(--tm-xanh); text-decoration: none; }
+  .gt-cap__di:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-  /* ---------- Cách dạy: ba khối ảnh + chữ ---------- */
-  .gt-cach-day .tm-doi + .tm-doi { margin-top: clamp(3rem, 6vw, 4.75rem); }
-  .gt-cach-day .gt-so { display: block; margin-bottom: 0.4rem; font-size: 1rem; color: var(--tm-phu); font-variant-numeric: tabular-nums; }
-  .tm-dai .gt-tru { font-size: clamp(1.45rem, 2.3vw, 1.9rem); line-height: 1.25; }
-  .gt-cach-day .tm-doi p { font-size: 1.04rem; }
-  .gt-cach-day .gt-thoi-quen { list-style: none; counter-reset: tq; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
-  .gt-thoi-quen li { counter-increment: tq; display: flex; gap: 0.65rem; padding: 0.45rem 0; border-top: 1px solid var(--tm-vien); font-weight: 600; font-size: 1rem; line-height: 1.4; }
-  .gt-thoi-quen li::before { content: counter(tq); min-width: 1ch; color: var(--tm-nhat); font-variant-numeric: tabular-nums; }
-  .gt-cach-day .gt-lien { white-space: nowrap; }
-  /* global.css ép mọi a, span về 1rem: link trong đoạn văn theo cỡ chữ của đoạn */
-  .tm-dai p a, .gt-cach-day .gt-lien { font-size: inherit; }
+  /* ---------- Khối gập: hai bảng so sánh, địa chỉ các trường ---------- */
+  .gt-bang { min-width: 0; border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff; padding: 0 0.9rem; }
+  .gt-bang summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--tm-navy); }
+  .gt-bang summary::-webkit-details-marker { display: none; }
+  .gt-bang summary::after { content: ''; flex: none; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-3px); }
+  .gt-bang[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
+  .gt-ve__bang, .gt-cd__bang { grid-column: 1 / -1; }
+  .gt-bang table { width: 100%; margin: 0 0 0.75rem; border-collapse: collapse; font-size: 0.875rem; line-height: 1.5; }
+  .gt-bang :is(th, td) { padding: 0.55rem 0.6rem 0.55rem 0; border-top: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+  .gt-bang th { font-weight: 600; color: var(--tm-navy); }
+  .gt-cs__khac ul { margin: 0 0 0.75rem; padding: 0; list-style: none; }
+  .gt-cs__khac li { padding: 0.45rem 0; border-top: 1px solid #e5e7eb; font-size: 0.875rem; line-height: 1.45; }
+  .gt-cs__khac :is(strong, span) { display: block; }
+  .gt-cs__khac span { color: var(--tm-phu); }
 
-  /* Link "đi tiếp" có vùng bấm đủ 44px */
-  .tm-dai .gt-di { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--tm-vang); text-decoration-thickness: 2px; text-underline-offset: 6px; transition: text-decoration-color 0.2s ease; }
-  .tm-dai .gt-di:hover { text-decoration-color: currentColor; }
+  /* ---------- Hàng 2: ô sứ mệnh (chân dung sát mép) | tầm nhìn | mục tiêu | 5 giá trị ---------- */
+  .gt-sm.tm-dai { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+  .gt-sm__o { border-radius: 12px; padding: clamp(0.9rem, 1.4vw, 1.2rem); background: #ffffff; border: 1px solid #e5e7eb; }
+  .gt-sm__sl { grid-column: 1 / 6; grid-row: 1 / 3; display: grid; grid-template-columns: 200px minmax(0, 1fr); padding: 0; overflow: hidden; }
+  .gt-sm__anh { position: relative; margin: 0; min-height: 220px; background: #ffffff; }
+  .gt-sm__anh img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; content-visibility: visible; }
+  .gt-sm__noi { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; padding: clamp(1rem, 1.6vw, 1.25rem); }
+  .tm-dai .gt-sm__ten { margin: 0; padding-top: 0.75rem; border-top: 1px solid #e5e7eb; }
+  .gt-sm__ten strong { display: block; font-size: 0.9375rem; font-weight: 600; }
+  .tm-dai .gt-sm__ten span { display: block; margin-top: 0.15rem; font-size: 0.8125rem; line-height: 1.5; color: var(--tm-phu); }
+  .gt-sm__o--tn { grid-column: 6 / 9; }
+  .gt-sm__o--mt { grid-column: 9 / 13; }
+  .gt-sm__o--gt { grid-column: 6 / 13; }
+  .tm-dai .gt-sm__o > p { margin: 0.4rem 0 0; font-size: 1rem; line-height: 1.55; }
+  .gt-gt { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.65rem 0 0.35rem; padding: 0; list-style: none; }
+  .tm-dai .gt-gt li { padding: 0.35rem 0.85rem; border-radius: 999px; background: var(--tm-xam); font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
+  .gt-gap summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 36px; font-size: 0.875rem; font-weight: 600; }
+  .gt-gap summary::-webkit-details-marker { display: none; }
+  .gt-gap summary::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }
+  .gt-gap[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
+  .gt-gap dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1.25rem; margin: 0.25rem 0 0; }
+  .gt-gap dt { font-size: 0.875rem; font-weight: 600; }
+  .gt-gap dd { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--tm-phu); }
 
-  /* ---------- Đầu ra + lộ trình (dải navy) ---------- */
-  .gt-dau-ra .gt-dieu-kien { max-width: 62ch; margin: clamp(1.75rem, 3.5vw, 2.5rem) auto 0; text-align: left; color: #c9cce4; font-size: 1rem; }
-  .gt-lo-trinh { margin-top: clamp(3rem, 6vw, 4.5rem); }
-  .tm-dai .gt-lo-trinh h3 { text-align: center; margin-bottom: clamp(1.25rem, 2.5vw, 2rem); font-size: clamp(1.3rem, 2vw, 1.6rem); }
-  .gt-lo-trinh ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(1rem, 2.4vw, 2rem); }
-  .gt-lo-trinh li { display: flex; flex-direction: column; align-items: flex-start; padding-top: 1.1rem; border-top: 1px solid rgba(255, 255, 255, 0.22); }
-  .gt-lo-trinh .gt-lo-trinh__so { font-weight: 600; color: var(--tm-vang); font-variant-numeric: tabular-nums; }
-  .tm-dai .gt-lo-trinh h4 { margin: 0.4rem 0 0; font-size: 1.3rem; line-height: 1.3; font-weight: 600; color: #ffffff; }
-  .gt-lo-trinh .gt-lo-trinh__khoi { display: block; margin-top: 0.15rem; font-size: 1rem; color: #c9cce4; }
-  .gt-lo-trinh p { flex: 1; margin: 0.7rem 0 0; color: #c9cce4; font-size: 1rem; line-height: 1.6; }
-  .gt-lo-trinh .gt-di { margin-top: 0.5rem; color: #ffffff; }
+  /* ---------- Hàng 3: người cùng dẫn dắt, dưới là hai cơ sở ---------- */
+  /* Hai dải riêng (trước là hai cột lệch chiều cao, dưới chân dung còn trống một mảng lớn) */
+  .gt-nc.tm-dai { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.75rem, 3.5vw, 2.75rem); }
+  .gt-nc > section { min-width: 0; scroll-margin-top: 90px; }
+  .gt-ld { --gt-ray-the: calc((100% - 24px) / 3); --gt-ray-giua: 38%; }
+  .gt-ld__the img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  .tm-dai .gt-ld__the h3 { padding: 0.6rem 0.75rem 0; font-size: 0.9375rem; }
+  .tm-dai .gt-ld__the p { margin: 0.15rem 0 0; padding: 0 0.75rem 0.7rem; font-size: 0.8125rem; line-height: 1.45; color: var(--tm-phu); }
+  .gt-cs__luoi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  a.gt-the.gt-cs__the { display: flex; flex-direction: column; }
+  .gt-cs__the img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 11; object-fit: cover; }
+  .tm-dai .gt-cs__the h3 { padding: 0.75rem 0.9rem 0; font-size: 1.1875rem; }
+  .tm-dai .gt-cs__the h3::after { content: ' ›'; color: var(--tm-xanh); }
+  .tm-dai .gt-cs__the p { margin: 0.25rem 0 0; padding: 0 0.9rem; font-size: 0.875rem; line-height: 1.45; color: var(--tm-phu); }
+  .tm-dai .gt-cs__the .gt-cs__cap { margin-top: auto; padding-top: 0.45rem; padding-bottom: 0.85rem; font-weight: 600; color: var(--tm-navy); }
+  .gt-cs__ti { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .tm-dai .gt-cs__ti li { display: inline-flex; align-items: center; min-height: 36px; padding: 0 0.9rem; border-radius: 999px; background: var(--tm-xam); font-size: 0.875rem; font-weight: 600; }
+  .gt-cs__ti a { display: inline-flex; align-items: center; min-height: 36px; }
+  .gt-cs__trang, .gt-cs__pb { grid-column: 1 / -1; }
+  .gt-cs__khac { align-self: start; }
+  /* Máy tính: thẻ nằm ngang, ảnh trái chữ phải (chân dung và ảnh cơ sở giữ cỡ vừa, không phóng quá ảnh gốc) */
+  @media (min-width: 901px) {
+    .gt-ld__the { display: grid; grid-template-columns: clamp(104px, 10vw, 144px) minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 0.25rem; }
+    .gt-ld__the img { grid-row: 1 / 3; height: 100%; }
+    .tm-dai .gt-ld__the h3 { align-self: end; font-size: 1.0625rem; }
+    .tm-dai .gt-ld__the p { align-self: start; }
+    a.gt-the.gt-cs__the { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-content: start; }
+    .gt-cs__the img { grid-row: 1 / 4; height: 100%; min-height: 176px; aspect-ratio: auto; }
+    .gt-cs__the :is(h3, p) { grid-column: 2; }
+  }
+  .tm-dai .gt-cs__trang { margin: 0; font-size: 0.875rem; line-height: 1.55; }
+  .tm-dai .gt-cs__pb { margin: 0; font-size: 0.8125rem; line-height: 1.55; color: var(--tm-phu); }
 
-  /* ---------- Người dẫn dắt ---------- */
-  .gt-doi-ngu .tm-dau-phan--hang .gt-di { flex: none; }
-  .gt-nguoi { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2.4vw, 1.75rem); }
-  /* Ảnh gốc chụp mỗi người một cỡ (thầy Dương cận mặt, ba người kia nửa người). Phóng và dời riêng từng ảnh để
-     đầu cao gần bằng nhau (47–52% khung), đỉnh tóc cách mép trên ~9%, mắt ở 38% chiều cao khung (đo trên ảnh
-     lanh-dao/*-1200.webp). contain: paint cắt phần thừa theo góc bo. */
-  .gt-nguoi__anh { position: relative; aspect-ratio: 4 / 5; border-radius: 14px; background: #ffffff; contain: paint; }
-  /* global.css đặt img content-visibility: auto; ảnh nằm tuyệt đối trong khung cắt thì có lúc không được vẽ */
-  .gt-nguoi__anh img { position: absolute; display: block; max-width: none; height: auto; content-visibility: visible; }
-  .gt-nguoi__anh--chairman img { width: 100%; left: 0; top: -8.5%; }
-  .gt-nguoi__anh--vice-chairman img { width: 200%; left: -54%; top: -11.2%; }
-  .gt-nguoi__anh--research img { width: 174%; left: -37%; top: -9%; }
-  .gt-nguoi__anh--principal img { width: 175%; left: -35.6%; top: -6.3%; }
-  .tm-dai .gt-nguoi h3 { margin-top: 1rem; font-size: 1.12rem; }
-  .gt-nguoi p { margin: 0.3rem 0 0; color: var(--tm-phu); font-size: 1rem; line-height: 1.5; }
+  /* ---------- Hàng 4: cách dạy | ra trường mang theo gì ---------- */
+  .gt-cd.tm-dai { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1rem, 2vw, 1.5rem); align-items: stretch; }
+  .gt-cd__trai { display: flex; flex-direction: column; min-width: 0; }
+  .gt-cd__dau { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem 1.5rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
+  .gt-tab__ds { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .gt-tab__ds::-webkit-scrollbar { display: none; }
+  .gt-tab__ds [role='tab'] {
+    flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+    font-size: 0.875rem; font-weight: 600; line-height: 1.2; background: #ffffff; color: var(--tm-navy);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .gt-tab__ds [role='tab']:hover { background: #e2e8f0; }
+  .gt-tab__ds [role='tab'][aria-selected='true'] { background: var(--tm-navy); color: #ffffff; }
+  .gt-tab__ds [role='tab']:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
+  .gt-tab__pn { flex: 1; display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr); gap: clamp(0.9rem, 1.8vw, 1.4rem); padding: 12px; }
+  .gt-tab__pn[hidden] { display: none; }
+  .gt-tab__pn img { display: block; width: 100%; height: 100%; min-height: 220px; object-fit: cover; border-radius: 8px; }
+  .gt-tab__pn > div { align-self: center; padding: 0.3rem 0.4rem 0.2rem 0; }
+  .tm-dai .gt-tab__pn h3 { font-size: 1.1875rem; }
+  .tm-dai .gt-tab__pn p.gt-cd__lk { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 0.35rem; }
+  .gt-cd__lk a { display: inline-flex; align-items: center; min-height: 36px; font-size: 0.875rem; font-weight: 600; }
+  .tm-dai .gt-tab__pn p { margin: 0.45rem 0 0; font-size: 0.9375rem; line-height: 1.6; color: var(--tm-phu); }
+  .gt-cd__tq { margin: 0.6rem 0 0; border-top: 1px solid #e5e7eb; }
+  .gt-cd__tq summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    min-height: 40px; font-weight: 600; font-size: 0.875rem; color: var(--tm-navy);
+  }
+  .gt-cd__tq summary::-webkit-details-marker { display: none; }
+  .gt-cd__tq summary::after { content: ''; flex: none; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-3px); transition: transform 0.25s ease; }
+  .gt-cd__tq[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
+  .gt-cd__tq.gt-cd__ql { margin-top: 0; }
+  .gt-cd__ql ul { margin: 0 0 0.25rem; padding: 0 0 0 1.2rem; font-size: 0.875rem; line-height: 1.5; color: var(--tm-navy); }
+  .gt-cd__tq ol { margin: 0 0 0.25rem; padding: 0 0 0 1.2rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.1rem 1rem; font-size: 0.875rem; line-height: 1.5; color: var(--tm-navy); }
+  .gt-dr { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(1.1rem, 2vw, 1.6rem); scroll-margin-top: 90px; }
+  .tm-dai .gt-dr__lon { margin: 0.6rem 0 0; }
+  .gt-dr__lon strong { display: block; font-size: clamp(2.4rem, 4.6vw, 3.75rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; }
+  .tm-dai .gt-dr__lon span { display: block; font-size: 1rem; font-weight: 600; line-height: 1.45; }
+  .tm-dai .gt-dr__dk p { margin: 0 0 0.25rem; font-size: 0.8125rem; line-height: 1.55; }
+  .gt-dr__so { align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 0.6rem 0 0.4rem; padding: 0.85rem 0 0; border-top: 1px solid rgba(38, 39, 93, 0.25); list-style: none; }
+  .gt-dr__so strong { display: block; font-size: clamp(1.15rem, 1.9vw, 1.55rem); font-weight: 700; line-height: 1.15; white-space: nowrap; }
+  .tm-dai .gt-dr__so span { display: block; margin-top: 0.2rem; font-size: 0.8125rem; line-height: 1.4; }
+  .gt-dr .gt-xem { display: inline-flex; align-items: center; min-height: 36px; }
 
-  /* ---------- Cơ sở ---------- */
-  .gt-co-so .tm-the--anh > img { aspect-ratio: 16 / 10; }
-  .tm-dai .gt-co-so .tm-the--anh h3, .gt-co-so .tm-the--anh > h3 { font-size: clamp(1.25rem, 1.8vw, 1.5rem); }
-  .gt-co-so .tm-the--anh p { font-size: 1rem; }
-  .gt-tien-ich { list-style: none; margin: clamp(2.25rem, 4.5vw, 3.25rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(1.25rem, 3vw, 2.5rem); }
-  .gt-tien-ich li { padding-top: 1.1rem; border-top: 1px solid var(--tm-vien); }
-  .tm-dai .gt-tien-ich h3 { font-size: 1.1rem; }
-  .gt-tien-ich p { margin: 0.45rem 0 0; color: var(--tm-phu); font-size: 1rem; }
-  .gt-co-so .gt-he-thong { max-width: 62ch; margin: clamp(2.25rem, 4.5vw, 3rem) 0 0; text-align: left; color: var(--tm-phu); font-size: 1rem; }
+  /* ---------- Hàng 6: hoạt động qua ảnh ---------- */
+  .gt-hdg { --gt-ray-the: 200px; --gt-ray-giua: 75px; }
+  .gt-hdg__the { height: 100%; }
+  .gt-hdg__the img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .tm-dai .gt-hdg__the h3 {
+    margin: 0.55rem 0.7rem 0.65rem; font-size: 0.9375rem; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
 
-  /* ---------- Hỏi trực tiếp (form, dải navy) ---------- */
-  .gt-tu-van__trong { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; max-width: 1040px; margin: 0 auto; }
-  .gt-tu-van__chu p { margin: 0.9rem 0 0; color: #c9cce4; font-size: 1.08rem; }
-  .gt-tu-van__form { background: #ffffff; color: var(--tm-chu); border-radius: 14px; padding: clamp(1.25rem, 2.5vw, 1.75rem); }
+  /* ---------- Hàng 7: hỏi đáp 2 cột ---------- */
+  .gt-hd__cot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.25rem, 3vw, 2.5rem); align-items: start; }
+  .gt-hd__ds.tm-hoi { max-width: none; margin: 0; }
+  .gt-hd__ds > details:first-child { border-top: 1px solid var(--tm-vien); }
+  .gt-hd__them > summary { list-style: none; cursor: pointer; margin-top: 0.75rem; }
+  .gt-hd__con > details:first-child { border-top: 0; }
+  .gt-hd__them > summary::-webkit-details-marker { display: none; }
+  .gt-hd__them[open] > summary { display: none; }
+  .gt-hd__them > .gt-hd__con { margin: 0; color: inherit; }
 
-  /* ---------- Điện thoại, máy tính bảng ---------- */
+  /* ---------- Chốt trang: ô hotline vàng | form, trên ảnh mờ ---------- */
+  .gt-tv.tm-dai { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 440px); justify-content: center; gap: clamp(1rem, 2.5vw, 2rem); align-items: center; }
+  .gt-tv__chu { padding: clamp(1.25rem, 2.5vw, 2rem); box-shadow: 0 20px 50px rgba(10, 11, 40, 0.25); }
+  .gt-tv__chu .tm-nut--navy { color: #ffffff; }
+  .gt-tv__so { display: inline-block; margin-top: 0.75rem; font-size: clamp(2.25rem, 4vw, 3.25rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
+  .gt-tv__so:hover { text-decoration: underline; text-underline-offset: 6px; }
+  .tm-dai .gt-tv__gio { margin: 0.35rem 0 1rem; font-size: 0.875rem; font-weight: 600; }
+  .gt-tv__form { background: #ffffff; color: var(--tm-chu); border-radius: 12px; padding: clamp(1rem, 2vw, 1.4rem); box-shadow: 0 20px 50px rgba(10, 11, 40, 0.35); }
+
+  /* ---------- Máy tính bảng ---------- */
+  @media (max-width: 1100px) {
+    /* Ô người sáng lập lên một hàng riêng để tiêu đề sứ mệnh không bị bóp thành 5 dòng */
+    .gt-sm__sl { grid-column: 1 / -1; grid-row: auto; }
+    .gt-sm__o--tn { grid-column: 1 / 7; }
+    .gt-sm__o--mt { grid-column: 7 / 13; }
+    .gt-sm__o--gt { grid-column: 1 / -1; }
+    .gt-sm__noi { justify-content: flex-start; }
+  }
+  @media (max-width: 900px) {
+    .gt-ld { --gt-ray-the: 190px; }
+    .gt-cs__khac { grid-column: 1 / -1; }
+  }
+  @media (max-width: 1023px) {
+    .gt-ve.tm-dai { grid-template-columns: minmax(0, 1fr); --gt-ray-the: calc((100% - 24px) / 2.3); }
+    .gt-tv.tm-dai { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .gt-sm__noi { justify-content: flex-start; }
+    .gt-sm__sl { grid-column: 1 / -1; grid-row: auto; grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr); }
+    .gt-sm__o--tn { grid-column: 1 / 7; }
+    .gt-sm__o--mt { grid-column: 7 / 13; }
+    .gt-sm__o--gt { grid-column: 1 / -1; }
+    .gt-cd.tm-dai { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* ---------- Điện thoại ---------- */
   @media (max-width: 860px) {
-    .gt-gia-tri ol { grid-template-columns: 1fr; }
-    .gt-gia-tri li, .gt-gia-tri li:first-child, .gt-gia-tri li:last-child { padding: 0.95rem 0; border-left: 0; border-top: 1px solid var(--tm-vien); }
-    .gt-gia-tri li:last-child { border-bottom: 1px solid var(--tm-vien); }
-    .tm-dai .gt-gia-tri h3 { text-align: left; }
-    .gt-cach-day .tm-doi img, .gt-su-menh .tm-doi img { aspect-ratio: 3 / 2; }
-    .gt-lo-trinh ol { grid-template-columns: 1fr; }
-    .gt-lo-trinh li { padding: 1.1rem 0 0.4rem; }
-    .gt-nguoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .tm-dai .gt-nguoi h3 { font-size: 1.02rem; }
-    .gt-tien-ich { grid-template-columns: 1fr; }
-    .gt-tien-ich li + li { margin-top: 1.25rem; }
-    .gt-tu-van__trong { grid-template-columns: 1fr; }
+    .gt-ld { --gt-ray-the: 44%; }
+    .gt-cs__luoi { gap: 10px; }
+    .gt-cd__dau { flex-direction: column; align-items: flex-start; }
+    .gt-hdg { --gt-ray-the: 44%; }
+    .gt-hd__cot { grid-template-columns: minmax(0, 1fr); }
+    .gt-hd__cot2 > .gt-hd__ds > details:first-child { border-top: 0; }
+    .gt-tv.tm-dai { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* Máy tính bảng dọc: ba chân dung đủ một hàng, không phóng ảnh 320px quá cỡ */
+  @media (min-width: 641px) and (max-width: 900px) {
+    .gt-ld { --gt-ray-the: calc((100% - 24px) / 3); }
+  }
+  @media (max-width: 700px) {
+    .gt-ve.tm-dai { --gt-ray-the: 74%; }
+    .gt-tab__ds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; overflow: visible; }
+    .gt-tab__ds [role='tab'] { min-width: 0; padding: 0 8px; }
+    .gt-tab__pn { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+    .gt-tab__pn img { height: auto; min-height: 0; aspect-ratio: 5 / 2; }
+    .gt-tab__pn > div { padding: 0 0.2rem 0.2rem; }
   }
   @media (max-width: 640px) {
-    .gt-cach-day .gt-thoi-quen { grid-template-columns: 1fr; }
-    .gt-doi-ngu .tm-dau-phan--hang { gap: 0.25rem; }
+    .gt-sm__o--tn, .gt-sm__o--mt { grid-column: 1 / -1; }
+    .gt-sm__sl { grid-template-columns: 128px minmax(0, 1fr); }
+    .gt-cd__tq ol { grid-template-columns: minmax(0, 1fr); }
+    .gt-gap dl { grid-template-columns: minmax(0, 1fr); }
+    /* Bảng so sánh: mỗi hàng thành một khối, tên cột đứng trước từng ô */
+    .gt-bang table, .gt-bang tbody, .gt-bang tr, .gt-bang tbody :is(th, td) { display: block; }
+    .gt-bang thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .gt-bang tr { padding: 0.55rem 0; border-top: 1px solid #e5e7eb; }
+    .gt-bang tbody :is(th, td) { padding: 0; border: 0; }
+    .gt-bang td { margin-top: 0.3rem; }
+    .gt-bang td::before { content: attr(data-cot); display: block; font-size: 0.75rem; font-weight: 600; color: var(--tm-phu); }
+    .tm-dai .gt-cs__the h3 { font-size: 1.0625rem; }
+    .tm-dai .gt-cs__the p { font-size: 0.8125rem; }
   }
+  @media (prefers-reduced-motion: reduce) {
+    a.gt-the, a.gt-the img { transition: none; }
+    a.gt-the:hover, a.gt-the:hover img { transform: none; }
+  }
+
+  /* Lời phụ huynh (nguyên văn trang cũ): thẻ nhỏ, kéo ngang trên màn hẹp */
+  :global(.tm .gt-loi__ray) { --gt-ray-the: calc((100% - 48px) / 5); margin-top: 1rem; }
+  @media (max-width: 1100px) { :global(.tm .gt-loi__ray) { --gt-ray-the: calc((100% - 24px) / 3); } }
+  @media (max-width: 700px) { :global(.tm .gt-loi__ray) { --gt-ray-the: 76%; } }
+  :global(.tm) .gt-loi { display: flex; flex-direction: column; gap: 0.6rem; justify-content: space-between; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 0.9rem 1rem; }
+  :global(.tm) .gt-loi blockquote { margin: 0; padding: 0; border: 0; background: none; }
+  :global(.tm) .gt-loi blockquote p { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: #2f3160; font-style: normal; }
+  :global(.tm) .gt-loi__ai { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--tm-nhat); }
+
+  /* ========== Bản "tin cậy": ít khung, chữ có thứ bậc, một khối nổi duy nhất (Đầu ra) ========== */
+  :global(html .tm) section[id] { scroll-margin-top: 80px; }
+  :global(html .tm) .gt2-sm.tm-dai { display: grid; grid-template-columns: minmax(0, 3.5fr) minmax(0, 8.5fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: stretch; background: #ffffff; }
+  .gt2-sm__anh { display: flex; flex-direction: column; margin: 0; min-height: 0; }
+  .gt2-sm__anh img { display: block; flex: 1 1 0; width: 100%; min-height: 360px; object-fit: cover; object-position: 50% 30%; border-radius: 12px; background: #f3f4f8; box-shadow: 0 14px 30px -20px rgba(18, 19, 58, 0.45); }
+  .gt2-sm__anh figcaption { padding-top: 0.85rem; }
+  .gt2-sm__anh strong { display: block; font-size: 1.125rem; color: var(--tm-navy); }
+  .gt2-sm__anh span { display: block; margin-top: 0.15rem; font-size: 0.875rem; line-height: 1.45; color: var(--tm-phu); }
+  :global(html .tm) .gt2-sm h2 { margin: 0; font-size: clamp(1.75rem, 1rem + 2.2vw, 2.75rem); line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+  .gt2-sm__hai { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 2.5rem); margin: 1.75rem 0; }
+  .gt2-sm__hai > div { border-top: 2px solid var(--tm-navy); padding-top: 0.85rem; }
+  :global(html .tm) .gt2-sm h3 { margin: 0 0 0.4rem; font-size: 1.0625rem; color: var(--tm-navy); }
+  :global(html .tm) .gt2-sm__hai p { margin: 0; font-size: 1.0625rem; line-height: 1.6; color: #3a3f63; }
+  .gt2-gt { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0.75rem 0 0; padding: 0; list-style: none; border-top: 1px solid #e3e5ee; }
+  .gt2-gt li { margin: 0; padding: 0.85rem 0.85rem 0 0; }
+  .gt2-gt li + li { padding-left: 0.85rem; border-left: 1px solid #e3e5ee; }
+  .gt2-gt strong { display: block; font-size: 0.9375rem; line-height: 1.35; color: var(--tm-navy); }
+  .gt2-gt span { display: block; margin-top: 0.35rem; font-size: 0.8125rem; line-height: 1.5; color: var(--tm-phu); }
+
+  :global(html .tm) .gt2-dr.tm-dai { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: center; color: #ffffff; background: radial-gradient(40% 60% at 0% 100%, rgba(255, 221, 0, 0.2), transparent 70%), #1c1e52; }
+  :global(html .tm) .gt2-dr h2 { margin: 0; color: #ffffff; font-size: 1.25rem; }
+  :global(html .tm) .gt2-dr .gt2-dr__lon { margin: 0.25rem 0 0; }
+  :global(html .tm) .gt2-dr .gt2-dr__lon strong { display: block; font-size: clamp(3.25rem, 1.5rem + 6vw, 7rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; color: var(--tm-vang); }
+  :global(html .tm) .gt2-dr .gt2-dr__lon span { display: block; margin-top: 0.35rem; font-size: 1.0625rem; line-height: 1.5; color: rgba(255, 255, 255, 0.9); }
+  .gt2-dr__dk summary { display: inline-flex; align-items: center; min-height: 40px; cursor: pointer; font-size: 0.875rem; color: rgba(255, 255, 255, 0.82); text-decoration: underline; text-underline-offset: 3px; }
+  :global(html .tm) .gt2-dr .gt2-dr__dk p { margin: 0.25rem 0 0; max-width: 62ch; font-size: 0.875rem; line-height: 1.6; color: rgba(255, 255, 255, 0.82); }
+  .gt2-dr__so { margin: 0 0 0.75rem; padding: 0; list-style: none; }
+  .gt2-dr__so li { display: grid; grid-template-columns: minmax(6.5rem, max-content) minmax(0, 1fr); gap: 1.25rem; align-items: center; margin: 0; padding: 0.85rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.18); }
+  :global(html .tm) .gt2-dr .gt2-dr__so strong { font-size: clamp(2rem, 1.3rem + 1.8vw, 3rem); line-height: 1.05; color: #ffffff; font-variant-numeric: tabular-nums; }
+  :global(html .tm) .gt2-dr .gt2-dr__so span { font-size: 1rem; line-height: 1.45; color: rgba(255, 255, 255, 0.88); }
+  :global(html .tm) .gt2-dr .gt-xem { display: inline-flex; align-items: center; min-height: 40px; color: var(--tm-vang); }
+
+  :global(html .tm) .gt-cs.tm-dai .gt-cs__luoi { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-start; }
+  .gt2-cs__the { flex: 1 1 calc(50% - 8px); min-width: min(100%, 320px); display: block; overflow: hidden; border-radius: 12px; background: #ffffff; color: inherit; text-decoration: none; border: 1px solid #e5e7eb; box-shadow: 0 16px 28px -20px rgba(18, 19, 58, 0.5); }
+  .gt2-cs__the img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; transition: transform 0.6s ease; }
+  .gt2-cs__the:hover img { transform: scale(1.03); }
+  :global(html .tm) .gt2-cs__the h3 { position: relative; margin: 0; padding: 0.9rem 1.1rem 0; background: #ffffff; font-size: 1.25rem; color: var(--tm-navy); }
+  :global(html .tm) .gt2-cs__the p { position: relative; margin: 0.2rem 0 0; padding: 0 1.1rem; background: #ffffff; font-size: 0.9375rem; line-height: 1.5; color: #3a3f63; }
+  :global(html .tm) .gt2-cs__the .gt2-cs__cap { padding-bottom: 1rem; font-size: 0.8125rem; color: var(--tm-phu); }
+  .gt-cs__trang, .gt-cs__ti, .gt-cs__pb { flex: 1 1 100%; }
+  .gt-cs__khac { flex: 1 1 calc(50% - 8px); }
+
+  :global(html .tm) .gt2-ld__luoi { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: stretch; }
+  .gt2-ld__tap { position: relative; margin: 0; min-height: 320px; overflow: hidden; border-radius: 12px; }
+  .gt2-ld__tap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gt2-ld__ds { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .gt2-ld__ds li { flex: 1; display: flex; align-items: center; gap: 1rem; margin: 0; padding: 0.75rem 1rem; border-radius: 12px; background: #ffffff; border: 1px solid #e5e7eb; box-shadow: 0 10px 20px -16px rgba(18, 19, 58, 0.5); }
+  .gt2-ld__ds img { flex: none; width: 84px; height: 105px; border-radius: 8px; object-fit: cover; object-position: 50% 12%; background: #f3f4f8; }
+  :global(html .tm) .gt2-ld__ds h3 { margin: 0; font-size: 1.0625rem; color: var(--tm-navy); }
+  :global(html .tm) .gt2-ld__ds p { margin: 0.2rem 0 0; font-size: 0.875rem; line-height: 1.45; color: var(--tm-phu); }
+
+  :global(html .tm) .gt-cd.tm-dai { grid-template-columns: minmax(0, 1fr); }
+  :global(html .tm) .gt-vd .gt-video__chu { box-shadow: none !important; }
+
+  @media (max-width: 1100px) { .gt2-gt { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gt2-gt li + li { border-left: 0; padding-left: 0; } }
+  @media (max-width: 860px) {
+    :global(html .tm) .gt2-sm.tm-dai, :global(html .tm) .gt2-dr.tm-dai { grid-template-columns: minmax(0, 1fr); }
+    .gt2-sm__anh { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 1rem; align-items: end; }
+    .gt2-sm__anh img { min-height: 0; height: 170px; }
+    :global(html .tm) .gt2-ld__luoi { grid-template-columns: minmax(0, 1fr); }
+    .gt2-ld__tap { min-height: 0; aspect-ratio: 3 / 2; }
+  }
+  @media (max-width: 640px) {
+    .gt2-sm__hai { grid-template-columns: minmax(0, 1fr); margin: 1.25rem 0; }
+    .gt2-gt { grid-template-columns: minmax(0, 1fr); }
+    .gt2-gt li, .gt2-gt li + li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid #e3e5ee; }
+    .gt2-gt span { margin-top: 0; }
+    .gt-cs__khac { flex-basis: 100%; }
+  }
+
+  /* 4 cấp học, mỗi cấp một màu (chữ trắng đạt tương phản trên cả bốn màu); chấm trên đường lộ trình cùng màu */
+  :global(html .tm) .gt-cap__tram:nth-child(1) { --mau: #c2410c; }
+  :global(html .tm) .gt-cap__tram:nth-child(2) { --mau: #047857; }
+  :global(html .tm) .gt-cap__tram:nth-child(3) { --mau: #1d4ed8; }
+  :global(html .tm) .gt-cap__tram:nth-child(4) { --mau: #6d28d9; }
+  :global(html .tm) .gt-cap__tram { background: var(--mau); border-color: var(--mau); color: #ffffff; }
+  :global(html .tm) .gt-cap__tram::before { background: var(--mau); }
+  :global(html .tm) .gt-cap__tram::after { background: var(--mau); }
+  :global(html .tm) .gt-cap__tram h3 { color: #ffffff; font-size: 1.375rem; }
+  :global(html .tm .tm-dai) .gt-cap__tram .gt-cap__khoi { color: #ffffff; }
+  :global(html .tm .tm-dai) .gt-cap__tram .gt-cap__mo { color: rgba(255, 255, 255, 0.94); }
+  :global(html .tm) .gt-cap__tram .gt-cap__di { margin-top: 0.6rem; padding: 0 0.85rem; border-radius: 8px; background: #ffffff; color: var(--mau); }
+  :global(html .tm) .gt-cap__tram .gt-cap__di:hover { text-decoration: none; background: #fff7cc; }
 </style>

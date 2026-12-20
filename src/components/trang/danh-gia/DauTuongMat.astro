@@ -1,0 +1,215 @@
+---
+/**
+ * Màn đầu trang đánh giá: "bức tường gương mặt", phần "wow" duy nhất của trang. Hai hàng ảnh nhỏ trôi chậm ngang,
+ * hàng dưới trôi ngược chiều; tấm kính trắng (.tm-kinh) mang H1 nằm lệch trái trên tường (điện thoại: ngay dưới tường).
+ * Nền là chính ảnh cô trò phóng to, làm nhoè, phủ lớp trắng (.tm-nhoe--sang, ảnh nhỏ 96px), không dùng nền navy
+ * hay lớp mờ navy (góp ý thứ ba 20/12).
+ * Gọn theo góp ý thứ hai (20/12): laptop cao khoảng 380px (tối đa 460), điện thoại tường cao khoảng 220px.
+ * Ảnh "ke-*" là khung hình cắt từ chính video phụ huynh, học sinh kể; ảnh sự kiện có phụ huynh lấy từ thư viện ảnh
+ * của trường (album 359098, 227050, 160047, 317818, 293384). Ảnh mở đầu hàng 1 (ảnh chính, tải trước) là ảnh chụp
+ * chuyên nghiệp số 4 trong thư mục Drive "Hình ảnh Background" (DSC03821.jpg): cô và trò trong giờ tiếng Anh,
+ * không ghi cơ sở, ngày. Máy tính: hàng 1 bắt đầu lệch sang phải để ảnh này nằm ngay cạnh thẻ chữ lúc mở trang.
+ * Mỗi hàng lặp ba lần để vòng trôi liền mạch; hai bản lặp ẩn khỏi trình đọc màn hình, ảnh để alt rỗng.
+ * Nút dừng/chạy ở góc; máy bật "giảm chuyển động" thì tường đứng yên và không có nút. Tường tự dừng khi lướt qua.
+ * Chữ dùng phông chung của site; cỡ H1, nút lấy theo trang-menu.css.
+ */
+import { ANH, ANH_DAU_LON, ANH_DAU_NHO } from './du-lieu';
+
+type O = { anh: string; alt: string; ngang?: boolean; rong?: boolean; dau?: boolean; co?: number };
+const HANG: O[][] = [
+  [
+    { anh: 'co-va-tro-gio-tieng-anh-gioi-thieu-ban-than', alt: 'Hai cô giáo và năm học sinh ngồi quanh bàn, cười trong giờ tiếng Anh với chủ đề Introduce yourself', rong: true, dau: true },
+    { anh: 'ke-anh-quoc-long-phu-huynh', alt: 'Anh Quốc Long, phụ huynh, kể về các con trong video của trường' },
+    { anh: 'me-va-con-gai-ao-dai-hoi-xuan-binh-tan', alt: 'Mẹ và con gái mặc áo dài ở hội xuân cơ sở Bình Tân, tháng 1/2026' },
+    { anh: 'ke-chi-quynh-phu-huynh-lop-7', alt: 'Chị Quỳnh, phụ huynh học sinh lớp 7, kể về con trong video của trường' },
+    { anh: 'ke-hoc-sinh-noi-tru-cung-phong', alt: 'Hai bạn học sinh nội trú cười trong video kể về bạn cùng phòng', ngang: true },
+    { anh: 'ke-chi-ha-phu-huynh-lop-9a1', alt: 'Chị Hà, phụ huynh học sinh lớp 9A1, kể về con trong video của trường' },
+    { anh: 'bo-va-con-gai-viet-thu-hop-phu-huynh', alt: 'Ba và con gái cùng viết trong buổi họp phụ huynh đầu năm học 2026–2027 ở cơ sở Bình Tân', ngang: true },
+    { anh: 'ke-chi-mai-phu-huynh-lop-3', alt: 'Chị Mai, mẹ học sinh lớp 3 cơ sở Gò Vấp, kể về con trong video của trường' },
+    { anh: 'me-va-con-trai-le-tri-an-truong-thanh', alt: 'Mẹ và con trai cầm hoa ở Lễ Tri ân Trưởng thành năm học 2024–2025' },
+    { anh: 'ke-chi-kim-trinh-phu-huynh-lop-3a', alt: 'Chị Bùi Thị Kim Trinh, phụ huynh học sinh lớp 3A, kể về con trong video của trường' },
+    { anh: 'ke-hoc-sinh-lop-10a1-noi-tru', alt: 'Học sinh lớp 10A1 kể về thời gian học nội trú trong video của trường' },
+    { anh: 'me-buoc-vong-tay-cho-con-ngay-hoi-lanh-dao', alt: 'Mẹ buộc vòng tay cho con gái ở Ngày hội lãnh đạo, cơ sở Bình Tân, tháng 5/2026' },
+  ],
+  [
+    { anh: 'bo-om-con-gai-hop-phu-huynh-binh-tan', alt: 'Ba ôm con gái trong buổi họp phụ huynh đầu năm học 2026–2027 ở cơ sở Bình Tân', co: 480 },
+    { anh: 'ke-anh-cong-phu-huynh-lop-1a3', alt: 'Anh Công, phụ huynh học sinh lớp 1A3, kể về con trong video của trường' },
+    { anh: 'me-om-con-gai-hop-phu-huynh-binh-tan', alt: 'Mẹ ôm con gái cười trong buổi họp phụ huynh đầu năm học 2026–2027 ở cơ sở Bình Tân' },
+    { anh: 'ke-chi-my-quyen-phu-huynh', alt: 'Chị Mỹ Quyên, phụ huynh có hai con học ở trường, kể trong video của trường' },
+    { anh: 'ke-chi-quynh-anh-anh-phong-phu-huynh-lop-5a', alt: 'Chị Quỳnh Anh và anh Phong, phụ huynh học sinh lớp 5A, kể về con trong video của trường', ngang: true },
+    { anh: 'ke-anh-thanh-nhan-phu-huynh-lop-3a3', alt: 'Anh Lê Thành Nhân, phụ huynh học sinh lớp 3A3, kể về con trong video của trường' },
+    { anh: 'me-va-con-ngay-hoi-gia-dinh-mam-non-viet-anh', alt: 'Mẹ và con trai cười ở Ngày hội gia đình của Mầm non Việt Anh' },
+    { anh: 'ke-chi-dao-phu-huynh-lop-7', alt: 'Chị Đào, phụ huynh học sinh lớp 7, kể về con trong video của trường' },
+    { anh: 'ke-phu-huynh-lop-4-binh-tan', alt: 'Phụ huynh học sinh lớp 4 cơ sở Bình Tân kể về con trong video của trường' },
+    { anh: 'hoc-sinh-va-phu-huynh-xem-thu-hop-phu-huynh', alt: 'Học sinh cùng phụ huynh xem tờ giấy trong buổi họp phụ huynh đầu năm học 2026–2027 ở cơ sở Bình Tân', ngang: true },
+    { anh: 'ke-anh-trung-thanh-phu-huynh-lop-11', alt: 'Anh Lê Trung Thành, phụ huynh học sinh lớp 11, kể trong video của trường' },
+    { anh: 'me-om-con-gai-le-tri-an-truong-thanh', alt: 'Mẹ ôm con gái ở Lễ Tri ân Trưởng thành năm học 2024–2025' },
+    { anh: 'ke-hoc-sinh-lop-12b2-noi-tru', alt: 'Học sinh lớp 12B2 kể về thời gian học nội trú trong video của trường' },
+  ],
+];
+
+const src = (o: O) => `${ANH}/${o.anh}-${o.co ?? (o.ngang ? 480 : 360)}.webp`;
+const rong = (o: O) => o.co ?? (o.ngang ? 480 : 360);
+const cao = (o: O) => (o.ngang ? 360 : Math.round(rong(o) * 1.25));
+---
+<section class="tm-dau dg-dau tm-nhoe tm-nhoe--sang" aria-labelledby="dg-h1">
+  <div class="dg-dau__tuong">
+    {HANG.map((hang, h) => (
+      <div class:list={['dg-hang', `dg-hang--${h + 1}`]}>
+        <div class="dg-hang__ray">
+          {[0, 1, 2].map((lan) => (
+            <div class="dg-hang__lan" aria-hidden={lan > 0 ? 'true' : undefined}>
+              {hang.map((o) => (
+                <div class:list={['dg-o', { 'dg-o--ngang': o.ngang, 'dg-o--rong': o.rong }]}>
+                  {o.dau ? (
+                    <picture>
+                      <source media="(max-width: 768px)" srcset={ANH_DAU_NHO} width="640" height="320" />
+                      <img src={ANH_DAU_LON} width="960" height="480" alt={lan === 0 ? o.alt : ''} loading={lan === 0 ? 'eager' : 'lazy'} fetchpriority={lan === 0 ? 'high' : undefined} decoding="async" />
+                    </picture>
+                  ) : (
+                    <img src={src(o)} width={rong(o)} height={cao(o)} alt={lan === 0 ? o.alt : ''} loading="lazy" decoding="async" />
+                  )}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="dg-dau__the tm-kinh-navy">
+    <h1 id="dg-h1" class="dg-dau__h1">Phụ huynh &amp; học&nbsp;sinh nói&nbsp;gì?</h1>
+    <p class="dg-dau__phu">Chia sẻ của phụ huynh và học sinh, quay tại trường, không dàn dựng.</p>
+    <div class="dg-dau__nut">
+      <a class="tm-nut tm-nut--vang" href="/tuyen-sinh/tham-quan-truong/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M8 3v4M16 3v4M3.5 10h17" /></svg>
+        Đặt lịch tham quan miễn phí
+      </a>
+      <a class="dg-xem" href="/hoc-phi/">Xem học phí</a>
+    </div>
+  </div>
+
+  <button type="button" class="dg-dau__dung" aria-pressed="false" aria-label="Dừng ảnh trôi">
+    <svg class="dg-dau__i-dung" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+    <svg class="dg-dau__i-chay" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.9-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7Z" fill="currentColor" /></svg>
+  </button>
+</section>
+
+<script>
+  const dau = document.querySelector<HTMLElement>('.dg-dau');
+  const nut = dau?.querySelector<HTMLButtonElement>('.dg-dau__dung');
+  if (dau && nut) {
+    nut.addEventListener('click', () => {
+      const dung = !dau.classList.contains('is-dung');
+      dau.classList.toggle('is-dung', dung);
+      nut.setAttribute('aria-pressed', String(dung));
+      nut.setAttribute('aria-label', dung ? 'Cho ảnh trôi tiếp' : 'Dừng ảnh trôi');
+    });
+    // Lướt qua khỏi màn đầu thì tường dừng hẳn (đỡ tốn pin), quay lại thì trôi tiếp
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([d]) => dau.classList.toggle('is-khuat', !d.isIntersecting)).observe(dau);
+    }
+  }
+</script>
+
+<style>
+  .tm-dau.dg-dau {
+    --khe: 8px;
+    --cao: clamp(88px, 25vw, 104px);
+    position: relative;
+    padding: 0 0 1.25rem;
+    background: #eceef5;
+    overflow: hidden;
+  }
+
+  /* ---------- Tường gương mặt ---------- */
+  .dg-dau__tuong { display: grid; gap: var(--khe); padding-top: var(--khe); }
+  .dg-hang { overflow: hidden; }
+  .dg-hang__ray {
+    display: flex; width: max-content;
+    animation: dg-troi var(--lau, 80s) linear infinite;
+    will-change: transform;
+  }
+  .dg-hang--1 { --lau: 70s; }
+  .dg-hang--2 { --lau: 84s; }
+  .dg-hang--2 .dg-hang__ray { animation-direction: reverse; }
+  .dg-hang__lan { display: flex; gap: var(--khe); padding-right: var(--khe); }
+  @keyframes dg-troi { to { transform: translateX(calc(-100% / 3)); } }
+  @keyframes dg-troi-lech {
+    from { transform: translateX(calc(-100% / 3 + var(--lech, 0px))); }
+    to { transform: translateX(calc(-200% / 3 + var(--lech, 0px))); }
+  }
+  .dg-dau.is-dung .dg-hang__ray,
+  .dg-dau.is-khuat .dg-hang__ray { animation-play-state: paused; }
+
+  .dg-o {
+    flex: none; position: relative;
+    height: var(--cao); aspect-ratio: 4 / 5;
+    border-radius: 10px; overflow: hidden;
+    background: #dfe3ee;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+  }
+  .dg-o--ngang { aspect-ratio: 4 / 3; }
+  .dg-o--rong { aspect-ratio: 2 / 1; }
+  .dg-o picture { display: contents; }
+  .dg-o img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  /* ---------- Thẻ chữ ---------- */
+  /* Tấm kính trắng: đục hơn mặc định một chút để chữ luôn đủ tương phản dù ảnh bên dưới trôi qua chỗ tối */
+  /* Khối chữ: kiểu kính navy dùng chung (.tm-kinh-navy trong trang-menu.css) */
+  .dg-dau .dg-dau__h1 { border: 0; }
+  .dg-dau .dg-dau__phu { margin: 0.6rem 0 0; font-size: 0.9375rem; line-height: 1.5; }
+  .dg-dau__nut { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; margin-top: 0.85rem; }
+
+  .dg-dau__dung {
+    position: absolute; z-index: 3; top: calc(var(--khe) + 6px); right: 8px;
+    width: 40px; height: 40px; padding: 0;
+    display: grid; place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9); color: var(--tm-navy); cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+    transition: background-color 0.2s ease;
+  }
+  .dg-dau__dung svg { width: 18px; height: 18px; grid-area: 1 / 1; }
+  .dg-dau__dung:hover { background: #ffffff; }
+  .dg-dau__dung:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  .dg-dau__i-chay { display: none; }
+  .dg-dau.is-dung .dg-dau__i-chay { display: block; }
+  .dg-dau.is-dung .dg-dau__i-dung { display: none; }
+
+  /* Điện thoại: thanh dưới đáy đã có "Đặt lịch tham quan", màn đầu chỉ giữ link chữ để phần đầu tiên ló lên */
+  @media (max-width: 768px) {
+    .tm-dau.dg-dau { padding-bottom: 0; }
+    .dg-dau__nut { margin-top: 0.35rem; }
+  }
+  /* Máy bảng: hàng ảnh cao hơn để đủ chỗ cho khối chữ đứng cạnh */
+  @media (min-width: 769px) and (max-width: 1023px) {
+    .tm-dau.dg-dau { --cao: 150px; padding-bottom: 8px; }
+  }
+
+  /* ---------- Máy tính: hai hàng thấp, thẻ nằm lệch trái trên tường ---------- */
+  @media (min-width: 1024px) {
+    .tm-dau.dg-dau { --khe: 12px; --cao: clamp(150px, 12vw, 176px); padding: 0; }
+    .dg-dau__tuong { padding: var(--khe) 0; }
+    .dg-hang--1 { --lau: 140s; }
+    .dg-hang--2 { --lau: 160s; }
+    /* Hàng 1 bắt đầu lệch phải một đoạn bằng mép trái thẻ chữ + bề rộng thẻ + 20px: ảnh cô trò hiện ngay cạnh thẻ.
+       Nội dung lặp theo chu kỳ một bản (100% / 3) nên trôi từ (-1/3 + lệch) tới (-2/3 + lệch) vẫn liền mạch. */
+    .dg-hang--1 { --lech: calc(max(1.25rem, (100vw - 1280px) / 2) + min(560px, 44vw) + 20px); }
+    .dg-hang--1 .dg-hang__ray { animation-name: dg-troi-lech; }
+    .dg-dau__dung { top: auto; bottom: calc(var(--khe) + 8px); right: calc(var(--tm-le) - 4px); }
+    @media (hover: hover) {
+      .dg-dau__tuong:hover .dg-hang__ray { animation-play-state: paused; }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dg-hang__ray, .dg-hang--1 .dg-hang__ray { animation: none; will-change: auto; }
+    .dg-hang--2 .dg-hang__ray { transform: translateX(-12%); }
+    .dg-dau__dung { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) and (min-width: 1024px) {
+    .dg-hang--1 .dg-hang__ray { transform: translateX(calc(-100% / 3 + var(--lech))); }
+  }
+</style>

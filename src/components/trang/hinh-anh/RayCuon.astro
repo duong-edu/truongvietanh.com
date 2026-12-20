@@ -1,0 +1,29 @@
+---
+/**
+ * Mũi tên cho các hàng trượt ngang của /hinh-anh/ (20/12/2026, mẫu chung SUA2). Chỉ có script, không có giao diện.
+ * Hàng trượt: phần tử [data-ray] chứa [data-ray-cuon] (vùng cuộn) và 2 nút [data-ray-lui] / [data-ray-toi].
+ * Bấm nút: cuộn gần một khung nhìn. Nút tự tắt ở hai đầu; khi hàng vừa đủ chỗ (không cần cuộn) thì ẩn cả hai nút.
+ * Máy cảm ứng (hover: none) ẩn nút bằng CSS ở nơi dùng; vuốt là đủ.
+ */
+---
+<script>
+  const giam = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-ray]').forEach((ray) => {
+    const cuon = ray.querySelector<HTMLElement>('[data-ray-cuon]');
+    const lui = ray.querySelector<HTMLButtonElement>('[data-ray-lui]');
+    const toi = ray.querySelector<HTMLButtonElement>('[data-ray-toi]');
+    if (!cuon || !lui || !toi) return;
+    const capNhat = () => {
+      const du = cuon.scrollWidth - cuon.clientWidth;
+      ray.toggleAttribute('data-ray-vua', du <= 2);
+      lui.disabled = cuon.scrollLeft <= 2;
+      toi.disabled = cuon.scrollLeft >= du - 2;
+    };
+    const di = (huong: number) => cuon.scrollBy({ left: huong * Math.max(160, cuon.clientWidth * 0.8), behavior: giam ? 'auto' : 'smooth' });
+    lui.addEventListener('click', () => di(-1));
+    toi.addEventListener('click', () => di(1));
+    cuon.addEventListener('scroll', capNhat, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(capNhat).observe(cuon);
+    capNhat();
+  });
+</script>

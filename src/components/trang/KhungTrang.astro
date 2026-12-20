@@ -9,6 +9,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import HeaderBase from '../HeaderBase.astro';
 import FooterBase from '../FooterBase.astro';
 import HienDanTrang from './HienDanTrang.astro';
+import TuChay from './TuChay.astro';
 import StickyMobileBar from '../homepage/StickyMobileBar.astro';
 import '../../styles/trang-menu.css';
 
@@ -23,6 +24,31 @@ const props = Astro.props as Record<string, any>;
     <FooterBase />
   </div>
   <HienDanTrang />
+  <TuChay />
   {/* Giống trang chủ: trên điện thoại một thanh 3 nút (Gọi · Zalo · Đặt lịch), ô tư vấn nổi tự ẩn để không che nút. */}
   <StickyMobileBar />
 </BaseLayout>
+
+<script>
+  // Hỏi đáp là phần phụ (chủ trường 20/12: "không thuộc về trang, không gây khó chịu"): thu gọn thành một thanh chữ nhỏ,
+  // bấm mới mở. Chữ vẫn nằm sẵn trong HTML và schema; không có JavaScript thì hiện đầy đủ.
+  document.querySelectorAll<HTMLElement>('.tm section#hoi-dap, .tm section#faq').forEach((phan) => {
+    const h = phan.querySelector('h2');
+    if (!h) return;
+    const nut = document.createElement('button');
+    nut.type = 'button';
+    nut.className = 'tm-phu__nut';
+    nut.setAttribute('aria-expanded', 'false');
+    nut.append(...Array.from(h.childNodes));
+    nut.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+    h.append(nut);
+    phan.classList.add('tm-phu');
+    const mo = (on: boolean) => { phan.classList.toggle('is-mo', on); nut.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+    nut.addEventListener('click', () => mo(!phan.classList.contains('is-mo')));
+    // Đi thẳng tới phần này (liên kết neo) thì mở sẵn
+    const theoNeo = () => { const id = decodeURIComponent(location.hash.slice(1)); if (id && (id === phan.id || phan.querySelector(`#${CSS.escape(id)}`))) mo(true); };
+    window.addEventListener('hashchange', theoNeo);
+    theoNeo();
+  });
+</script>
+

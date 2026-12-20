@@ -1,0 +1,87 @@
+---
+/**
+ * Chốt trang: "Tư vấn miễn phí cho con" với form tư vấn sẵn có (LeadFormTwoStepEmailFirst, giữ nguyên formId,
+ * funnelCode, schoolLevel). Đây là lời mời duy nhất có form trên trang.
+ * Nền xám nhạt, thẻ trắng (20/12: bỏ nền ảnh làm mờ).
+ * VABT họp phụ huynh đầu năm học 2026–2027, ảnh 44) phóng to, làm nhoè, phủ lớp tối trung tính; không còn dải navy.
+ * Máy tính: hai cột; bên trái khối vàng: tiêu đề, số điện thoại lớn, ảnh nhỏ cạnh ba điều phụ huynh nhận được, hai link;
+ * bên phải là thẻ trắng chứa form. Điện thoại: khối vàng rồi form.
+ */
+import LeadFormTwoStepEmailFirst from '../../LeadFormTwoStepEmailFirst.astro';
+import { ANH } from './du-lieu';
+
+const DIEU = [
+  { ten: 'Tư vấn 1-1, không đại trà', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20a7.5 7.5 0 0 1 15 0' },
+  { ten: 'Xem thực tế lớp học & gặp giáo viên', icon: 'M3 10.5 12 5l9 5.5M5 9.5V19h14V9.5M9.5 19v-5h5v5' },
+  { ten: 'Nhận bảng học phí và ưu đãi hiện hành', icon: 'M7 3.5h7l4 4V20.5H7zM14 3.5v4h4M9.5 12h6M9.5 15.5h6' },
+];
+---
+<section class="tm-dai dg-tvc" id="tu-van" aria-labelledby="dg-tu-van-h">
+  <div class="dg-tvc__luoi">
+    <div class="dg-tvc__chu">
+      <h2 id="dg-tu-van-h" class="dg-tvc__h2">Tư vấn miễn&nbsp;phí: nhà&nbsp;trường liên&nbsp;hệ lại trong 24&nbsp;giờ làm&nbsp;việc</h2>
+      <a class="dg-tvc__so" href="tel:0916961409" data-cta="dg-tu-van-goi">0916 961 409</a>
+      <div class="dg-tvc__goi">
+        <figure class="dg-tvc__anh">
+          <img src={`${ANH}/bo-be-con-gap-co-giao-hop-phu-huynh-binh-tan-600.webp`} srcset={`${ANH}/bo-be-con-gap-co-giao-hop-phu-huynh-binh-tan-400.webp 400w, ${ANH}/bo-be-con-gap-co-giao-hop-phu-huynh-binh-tan-600.webp 600w`} sizes="(min-width: 1024px) 220px, 128px" width="600" height="450" alt="Ba bế con nhỏ trò chuyện với cô giáo trong buổi họp phụ huynh đầu năm học 2026–2027 ở cơ sở Bình Tân" loading="lazy" decoding="async" />
+        </figure>
+        <ul class="dg-tvc__ds" role="list">
+          {DIEU.map((d) => (
+            <li><span class="dg-tvc__i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={d.icon} /></svg></span>{d.ten}</li>
+          ))}
+        </ul>
+      </div>
+      <p class="dg-tvc__them">
+        <a class="dg-xem" href="/tuyen-sinh/tham-quan-truong/">Đặt lịch tham quan</a>
+        <a class="dg-xem" href="/tuyen-sinh/">Tuyển sinh</a>
+      </p>
+    </div>
+
+    <div class="dg-tvc__form" data-form-bg="light" data-hien>
+      <LeadFormTwoStepEmailFirst
+        formId="danh-gia-form" nhanForm
+        funnelCode="danh-gia-pillar"
+        schoolLevel="lien-cap"
+        socialProof=""
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Nền: ảnh nhoè tối ở mức mặc định (vẫn nhận ra ảnh). Chữ không đặt thẳng lên ảnh: khối gọi điện nền vàng, form nền trắng */
+  .tm-dai.dg-tvc { background: #f2f3f9; }
+  .dg-tvc .dg-tvc__chu { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.25rem 1.4rem; }
+  .dg-tvc .dg-tvc__nen { position: absolute; inset: 0; z-index: -1; }
+  .dg-tvc .dg-tvc__h2 { border: 0; }
+  .dg-tvc__luoi { display: grid; gap: 1rem; }
+  .dg-tvc .dg-tvc__so {
+    display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.4rem;
+    font-size: clamp(2rem, 1.4rem + 2vw, 3rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap;
+    color: var(--tm-navy); text-decoration: none;
+  }
+
+  /* Ảnh nhỏ cạnh ba điều nhận được */
+  .dg-tvc__goi { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 14px; align-items: center; margin-top: 0.75rem; }
+  .dg-tvc__anh { margin: 0; }
+  .dg-tvc__anh img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 45% 30%; border-radius: 8px; }
+  .dg-tvc__ds { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .dg-tvc .dg-tvc__ds li { display: flex; align-items: center; gap: 0.6rem; font-size: 0.9375rem; line-height: 1.35; color: var(--tm-navy); }
+  .dg-tvc__i { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 8px; background: #ffffff; color: var(--tm-navy); }
+  .dg-tvc__i svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+  .dg-tvc .dg-tvc__them { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0.75rem 0 0; }
+  .dg-tvc .dg-tvc__them .dg-xem { color: var(--tm-navy); text-decoration: underline; text-underline-offset: 3px; }
+
+  .dg-tvc__form { padding: clamp(1rem, 3vw, 1.5rem); border-radius: 12px; background: #ffffff; color: var(--tm-navy); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28); }
+
+  /* Máy tính: chữ và ảnh bên trái, form bên phải, hai cột canh giữa theo chiều dọc */
+  @media (min-width: 1024px) {
+    .tm-dai.dg-tvc { padding-top: 3rem; padding-bottom: 3rem; }
+    .dg-tvc__luoi { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 32px; align-items: stretch; max-width: 1100px; margin: 0 auto; }
+    .dg-tvc .dg-tvc__chu { padding: 1.5rem 1.75rem; align-self: center; }
+    .dg-tvc__goi { grid-template-columns: 200px minmax(0, 1fr); gap: 18px; margin-top: 1rem; }
+    .dg-tvc__ds { gap: 12px; }
+    .dg-tvc__form { padding: 1.5rem 1.75rem; }
+  }
+</style>

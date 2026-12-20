@@ -1,0 +1,101 @@
+---
+/**
+ * Học phí, học bổng và ưu đãi (/tuyen-sinh/ bản gọn SUA2): hai thẻ cạnh nhau.
+ *   Trái: học phí 2026–2027 (đúng câu trả lời đã công bố ở phần hỏi đáp của trang); học phí mầm non và chương trình
+ *   AI không thu thêm nằm trong "Chi tiết ›" (gập trên điện thoại, tự mở trên màn rộng).
+ *   Phải: mảng vàng, 4 mức ưu đãi và học bổng xếp 2 x 2, mỗi con số đi kèm điều kiện (như trang /hoc-bong).
+ * Cả dải nền vàng nhạt, giá và mức ưu đãi viết số to (đây là thông tin ba mẹ tìm nhất).
+ * Điện thoại: hai thẻ xếp dọc, 4 mức ưu đãi vẫn 2 cột.
+ */
+const uuDai = [
+  { so: '50%', chu: 'Anh chị em ruột: con thứ hai (con thứ ba giảm 25%)' },
+  { so: '6–46%', chu: 'Early Bird: đóng trước 1–5 năm, khoá giá học phí năm đầu' },
+  { so: '6%', chu: 'Đóng trọn năm học (trọn học kỳ giảm 2%)' },
+  { so: '5', chu: 'Học bổng riêng: GRIT, CHAMPIONS, LEADERS, TALENTS, LOVE' },
+];
+---
+
+<section class="tm-dai tm-dai--xam ts-hp" id="hoc-phi-hoc-bong" aria-labelledby="ts-hp-h2">
+  <div class="ts-hang">
+    <h2 id="ts-hp-h2">Học phí, học&nbsp;bổng</h2>
+    <a class="ts-hang__xem" href="/hoc-phi/" data-cta="ts-hp-hoc-phi">Bảng học phí 2026–2027 <span aria-hidden="true">›</span></a>
+  </div>
+
+  <div class="ts-hp__luoi">
+    <article class="ts-hp__the ts-hp__the--phi">
+      <h3>Học phí năm học 2026–2027</h3>
+      <p class="ts-hp__lop">Lớp 1–12 (cơ sở Gò Vấp và Bình Tân)</p>
+      <p class="ts-hp__so"><strong>109,9–164,8</strong> <span>triệu đồng/năm</span></p>
+      <p class="ts-hp__phu">Tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng, chưa gồm tiền ăn và phí dịch vụ.</p>
+      <p class="ts-hp__phu ts-hp__mn">Mầm non Việt Anh Gò Vấp: <strong>8,0–12,0 triệu đồng/tháng</strong>, đã gồm ăn.</p>
+      <details class="ts-hp__chi">
+        <summary>Chương trình AI <span aria-hidden="true">›</span></summary>
+        <p class="ts-hp__phu">Chương trình AI 30 tiết/lớp/năm cho lớp 3–12 nằm trong học phí đã công bố, nhà trường không thu thêm. Ranh giới sử dụng AI với học sinh được công bố thành văn bản, xem tại trang <a href="/chinh-sach-ai/">Trường Việt Anh dùng AI như thế nào</a>.</p>
+      </details>
+    </article>
+
+    <article class="ts-hp__the ts-hp__the--vang">
+      <h3>Học bổng &amp; ưu đãi</h3>
+      <ul class="ts-hp__ds">
+        {uuDai.map((u) => (
+          <li><strong>{u.so}</strong><span>{u.chu}</span></li>
+        ))}
+      </ul>
+      <div class="ts-hp__cuoi">
+        <p>Mọi mức tính trên học phí. Điều kiện từng chính sách và luật cộng dồn xem tại <a href="/hoc-bong/" data-cta="ts-hp-hoc-bong">trang Học bổng &amp; ưu đãi</a>.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style>
+  .ts-hang { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; margin-bottom: 1rem; }
+  :global(.tm) .ts-hp .ts-hang h2 { color: var(--tm-navy); }
+  :global(.tm) .ts-hp .ts-hang__xem { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 36px; color: var(--tm-xanh); font-size: 0.875rem; text-decoration: none; }
+  :global(.tm) .ts-hp .ts-hang__xem:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .ts-hp__luoi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1rem; align-items: stretch; }
+  .ts-hp__the { display: flex; flex-direction: column; padding: 1rem 1.15rem 0.95rem; border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff; }
+  :global(.tm) .ts-hp__the h3 { color: var(--tm-navy); }
+  :global(.tm) .ts-hp .ts-hp__lop { margin: 0.2rem 0 0; color: var(--tm-phu); font-size: 0.9375rem; line-height: 1.45; }
+  /* Số tiền và đơn vị đi liền một dòng (màn quá hẹp thì đơn vị xuống ngay dưới, vẫn đậm) */
+  :global(.tm) .ts-hp .ts-hp__so { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4rem; margin: 0.4rem 0 0; color: var(--tm-navy); line-height: 1.2; }
+  .ts-hp__so strong { font-size: clamp(2rem, 1.2rem + 2vw, 3rem); line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; }
+  :global(.tm) .ts-hp .ts-hp__so span { font-size: clamp(1.0625rem, 0.9rem + 0.4vw, 1.25rem); font-weight: 700; white-space: nowrap; }
+  :global(.tm) .ts-hp .ts-hp__phu { margin: 0.5rem 0 0; color: var(--tm-phu); font-size: 0.9375rem; line-height: 1.55; }
+  :global(.tm) .ts-hp .ts-hp__mn { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid #eef0f3; }
+  :global(.tm) .ts-hp .ts-hp__mn strong { color: var(--tm-navy); white-space: nowrap; }
+  /* Phần gập: liên kết chữ xanh 14px; mở ra thì mũi tên quay xuống */
+  .ts-hp__chi { margin-top: auto; padding-top: 0.25rem; }
+  .ts-hp__chi > summary {
+    display: inline-flex; align-items: center; gap: 0.3rem; min-height: 36px;
+    color: var(--tm-xanh); font-size: 0.875rem; cursor: pointer; list-style: none;
+  }
+  .ts-hp__chi > summary::-webkit-details-marker { display: none; }
+  .ts-hp__chi > summary span { display: inline-block; transition: transform 0.2s ease; }
+  .ts-hp__chi[open] > summary span { transform: rotate(90deg); }
+  .ts-hp__chi > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ts-hp__chi > summary:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; border-radius: 4px; }
+  :global(.tm) .ts-hp .ts-hp__di {
+    display: inline-flex; align-items: center; gap: 0.3rem; min-height: 36px; flex: none;
+    color: var(--tm-navy); font-size: 0.875rem; text-decoration: none;
+  }
+  :global(.tm) .ts-hp .ts-hp__di:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Thẻ vàng: bốn mức ưu đãi 2 x 2 */
+  .ts-hp__the--vang { background: #ffffff; border-color: #e5e7eb; padding-bottom: 0.35rem; }
+  .ts-hp__ds { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; }
+  .ts-hp__ds li { padding: 0.6rem 0; border-top: 1px solid rgba(38, 39, 93, 0.2); }
+  .ts-hp__ds strong { display: block; color: var(--tm-navy); font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem); line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
+  :global(.tm) .ts-hp .ts-hp__ds span { display: block; margin-top: 0.25rem; color: #2f3160; font-size: 0.875rem; line-height: 1.5; }
+  .ts-hp__cuoi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-top: auto; padding-top: 0.2rem; border-top: 1px solid rgba(38, 39, 93, 0.2); }
+  :global(.tm) .ts-hp .ts-hp__cuoi p { margin: 0; color: #3a3d66; font-size: 0.8125rem; line-height: 1.5; }
+
+  @media (max-width: 860px) {
+    .ts-hp__luoi { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+    .ts-hp__the { padding: 0.85rem 0.9rem 0.8rem; }
+    .ts-hp__the--vang { padding-bottom: 0.3rem; }
+    .ts-hp__ds { gap: 0 0.75rem; }
+    .ts-hp__cuoi { padding-top: 0.45rem; }
+  }
+</style>

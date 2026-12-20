@@ -1,0 +1,82 @@
+---
+/**
+ * Trang Liên hệ: "Khi đến thăm trường" (20/12/2026; bản gọn cùng ngày), một thẻ nằm cạnh thẻ form tư vấn. Trên: buổi
+ * tham quan dài bao lâu; giờ nhận khách (dòng của hôm nay có nhãn nhỏ) cạnh lời khuyên nên đến trong giờ học và nút đặt
+ * lịch. Dưới: bốn ảnh thật nhỏ theo thứ tự một buổi tham quan (quầy tiếp đón, lớp đang học, phòng học, gặp giáo viên). Điện thoại: ảnh thành
+ * một dải kéo ngang (thấy ảnh thứ hai ló ra).
+ * Giờ theo src/data/school-facts.ts (openingHours): Thứ 2 – Thứ 7, 07:00 – 19:00; Chủ Nhật hẹn trước.
+ */
+import { giuCum } from './chu';
+import { ANH_THAM } from './anh';
+
+---
+<section class="lh-tham" id="tham-truong" aria-labelledby="lh-tham-tieu-de">
+  <h2 id="lh-tham-tieu-de">Tham quan trường</h2>
+  <p class="lh-tham__mo">{giuCum('Nên chọn khung giờ học (8:00 – 16:00 ngày thường) để quan sát trực tiếp môi trường học tập và hoạt động của học sinh. Mỗi buổi tham quan kéo dài khoảng 45–60 phút, miễn phí và không ràng buộc.')}</p>
+
+  <ul class="lh-tham__anh" aria-label="Ảnh tham quan trường">
+    {ANH_THAM.map((a) => (
+      <li>
+        <figure>
+          <div class="lh-tham__khung">
+            <img src={a.src} srcset={a.srcset} sizes="(max-width: 640px) 62vw, 180px" alt={a.alt} width={a.width} height={a.height} loading="lazy" decoding="async" />
+          </div>
+          <figcaption>{a.tieuDe}</figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+
+  <div class="lh-tham__nut">
+    <a class="tm-nut tm-nut--navy" href="/tuyen-sinh/tham-quan-truong/" data-cta="lh-tham-dat-lich">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+      Đặt lịch tham quan
+    </a>
+    <a class="lh-tham__lk" href="/hoc-phi/">Học phí<span aria-hidden="true">&nbsp;›</span></a>
+    <a class="lh-tham__lk" href="/chuong-trinh/">Chương trình<span aria-hidden="true">&nbsp;›</span></a>
+  </div>
+</section>
+
+<script>
+  // Dải ảnh trên điện thoại cuộn ngang được: cho phím Tab dừng ở dải ảnh để kéo bằng phím mũi tên (máy rộng thì không)
+  const dai = document.querySelector<HTMLElement>('.lh-tham__anh');
+  const xet = () => {
+    if (!dai) return;
+    if (dai.scrollWidth > dai.clientWidth + 1) dai.setAttribute('tabindex', '0');
+    else dai.removeAttribute('tabindex');
+  };
+  xet();
+  addEventListener('resize', xet, { passive: true });
+</script>
+
+<style>
+  .lh-tham { display: flex; flex-direction: column; min-width: 0; scroll-margin-top: 90px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: clamp(16px, 1.6vw, 22px); }
+  :global(.tm) .lh-tham h2 { margin: 0; }
+  :global(.tm) .lh-tham__mo { margin: 6px 0 0; font-size: 0.9375rem; line-height: 1.55; color: var(--tm-phu); }
+
+  /* Bốn ảnh một hàng; điện thoại thành dải kéo ngang */
+  .lh-tham__anh { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .lh-tham__anh figure { margin: 0; }
+  .lh-tham__khung { overflow: hidden; border-radius: 8px; background: #e6e8f2; aspect-ratio: 4 / 5; }
+  .lh-tham__khung img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  :global(.tm) .lh-tham__anh figcaption { padding-top: 8px; font-size: 0.9375rem; line-height: 1.35; font-weight: 600; color: var(--tm-navy); }
+  @media (hover: hover) { .lh-tham__anh li:hover img { transform: scale(1.04); } }
+  .lh-tham__anh:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 4px; border-radius: 8px; }
+
+  .lh-tham__nut { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: auto; padding-top: 14px; }
+  .lh-tham__lk { display: inline-flex; align-items: center; min-height: 40px; font-size: 0.875rem; color: var(--tm-xanh); text-decoration: none; }
+  .lh-tham__lk:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (max-width: 640px) {
+    .lh-tham { padding: 16px 14px; }
+    .lh-tham__khung { aspect-ratio: 3 / 2; }
+    .lh-tham__nut .tm-nut { flex: 1 1 100%; }
+    .lh-tham__anh {
+      display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+      margin: 14px -14px 0; padding: 0 14px 4px; scroll-padding-inline: 14px; scrollbar-width: none;
+    }
+    .lh-tham__anh::-webkit-scrollbar { display: none; }
+    .lh-tham__anh li { flex: none; width: 62%; scroll-snap-align: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .lh-tham__anh li:hover img { transform: none; } }
+</style>
