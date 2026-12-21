@@ -124,6 +124,7 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     ],
   },
   'blog-truong-mam-non-song-ngu-la-gi': {
+    title: 'Trường mầm non song ngữ là gì, học phí gồm những khoản nào?',
     links: [
       { lead: 'Tìm trường cho con từ lớp 1 trở lên?', label: 'Trường song ngữ TP.HCM: học phí và tiêu chí chọn', href: '/blog/top-truong-song-ngu-tphcm-2026-2027/' },
     ],
@@ -180,7 +181,7 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
   },
   'tieu-hoc-binh-tan': {
     h1: 'Trường tiểu học tư thục ở Bình Tân: chỉ tiêu lớp 1, chi phí cả năm và chuyện đường xa',
-    title: 'Tiểu học tư thục Bình Tân: chỉ tiêu, chi phí và quãng đường',
+    title: 'Trường tiểu học ở Bình Tân: trường tư nào tuyển lớp 1?',
     description:
       'Chỉ tiêu lớp 1 năm 2026 ở Bình Tân: Ngô Thời Nhiệm 280, Trí Tuệ Việt 120, Chu Văn An 60. Kèm chi phí cả năm ở Việt Anh Tân Tạo và tuyến công lập 5 phường.',
     links: [
@@ -225,6 +226,9 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     ],
   },
   'chuyen-truong-giua-nam-hoc': {
+    title: 'Chuyển trường giữa học kỳ được không? Thủ tục, hồ sơ mới',
+    description:
+      'Theo Thông tư 15/2026, hồ sơ chuyển trường còn 3 loại giấy và không còn khung thời gian cứng. Thủ tục từng bước và cách giúp con theo kịp bài.',
     links: [
       { lead: 'Còn phân vân có nên chuyển?', label: 'Học liên cấp hay chuyển trường', href: '/blog/blog-lien-cap-vs-chuyen-truong/' },
     ],
@@ -395,6 +399,50 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
   },
   'gioi-thieu-cac-truong-noi-tru-nuoc-ngoai': {
     links: [{ lead: 'Muốn con quen nội trú trong nước trước khi đi du học?', label: 'Trường nội trú tại TP.HCM, lớp 6–12', href: '/noi-tru/' }],
+  },
+  // ── Đợt 21/12/2026: title theo đúng câu người đọc gõ (Search Console 28 ngày) ──
+  'tien-tieu-hoc-la-gi': {
+    title: 'Tiền tiểu học là gì? Học gì và chuẩn bị ra sao trước lớp 1',
+    description:
+      'Tiền tiểu học là giai đoạn trước lớp 1, khi trẻ xây ngôn ngữ, thói quen và tự lập qua học mà chơi. Ba mẹ nên bắt đầu từ đâu và tránh điều gì.',
+  },
+  'day-hoc-theo-nhom-va-du-an-pbl': {
+    title: 'Học theo nhóm và dạy học dự án (PBL): cách làm đúng',
+    description:
+      'Vì sao học theo nhóm hay rơi vào cảnh một bạn làm hết, dạy học dự án (PBL) khác ở đâu và cách nhận ra một dự án thật.',
+  },
+  'code-org-la-gi': {
+    title: 'Code.org (nay là CodeAI): cách vào học lập trình miễn phí',
+  },
+  'so-sanh-viet-anh-ngo-thoi-nhiem': {
+    title: 'Học phí Ngô Thời Nhiệm và Việt Anh: chênh nhau ở đâu?',
+  },
+  'tu-hoc-o-cap-2-bat-dau-tu-dau': {
+    title: 'Tự học ở cấp 2: bắt đầu từ đâu khi con còn phải nhắc?',
+  },
+  'truong-quoc-te-viet-anh-6-buoc-giup-hoc-tieng-anh-hieu-qua': {
+    title: 'Cách học tiếng Anh hiệu quả cho người mới bắt đầu: 6 bước',
+  },
+  'phuong-phap-day-hoc-truc-quan': {
+    title: 'Trực quan là gì? Phương pháp dạy học trực quan và ví dụ',
+    description:
+      'Trực quan là dùng vật thật, hình ảnh, mô hình hay sơ đồ để quan sát thay vì chỉ nghe mô tả. Các loại phương tiện và bốn nguyên tắc dùng cho đúng.',
+  },
+  'grit-ben-bi-la-gi-duckworth-noi-gi': {
+    title: 'Grit là gì? Nghĩa của grit và cách rèn sự bền bỉ cho con',
+    description:
+      'Grit là đam mê bền bỉ cộng kiên trì dài hạn, do Angela Duckworth đặt tên. Điều còn đúng, điều đã bị phản biện và cách rèn cho con.',
+  },
+  'tro-choi-cho-tre-mam-non-theo-do-tuoi': {
+    title: 'Trò chơi vận động cho trẻ mầm non: chọn theo độ tuổi',
+    description:
+      'Trò chơi vận động và trò chơi dân gian cho trẻ mầm non 2–5 tuổi, chơi được cả khi nhà chật, kèm mức vận động mỗi ngày WHO khuyến nghị.',
+  },
+  'hoc-phi-truong-nguyen-khuyen-noi-tru': {
+    title: 'Học phí Nguyễn Khuyến 2026–2027: nội trú từ 10,99 triệu/tháng',
+  },
+  'cam-nang-kinh-nghiem-cho-be-di-nha-tre-lan-dau-danh-cho-phu-huynh': {
+    title: 'Cách chuẩn bị cho bé đi nhà trẻ lần đầu, từng bước',
   },
 };
 

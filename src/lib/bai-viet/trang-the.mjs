@@ -83,7 +83,9 @@ export function dungTrangThe(the, theKhac = []) {
     { name: 'Blog', href: '/blog/' },
     { name: `Thẻ: ${the.ten}`, href: `/blog/the/${the.ma}/` },
   ];
-  const title = `${the.ten}: ${n} bài viết cho phụ huynh | Blog Trường Việt Anh`;
+  const dau = `${the.ten}: ${n} bài viết cho phụ huynh`;
+  // Thẻ tên dài thì bỏ chữ "Blog" để title không bị Google cắt.
+  const title = `${dau} | ${dau.length <= 40 ? 'Blog Trường Việt Anh' : 'Trường Việt Anh'}`;
   const desc = `Tổng hợp ${n} bài viết về ${the.ten} trên Blog Trường Việt Anh, viết cho phụ huynh đang chọn trường và đồng hành cùng con.`;
 
   const goiY = theKhac.filter((t) => t.ma !== the.ma).slice(0, 12);
