@@ -88,7 +88,7 @@ export const CAP_HOC: CapHoc[] = [
     alt: 'Nam sinh trung học phổ thông cười, cầm micro trong ngày hội hướng nghiệp',
     y: 'Định hướng đại học và du học từ lớp 10',
     them: [
-      { chu: 'Bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng — không đạt trường kèm miễn phí cho đến khi đạt (theo điều kiện trong hợp đồng)' },
+      { chu: 'Bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng. Không đạt trường kèm miễn phí cho đến khi đạt (theo điều kiện trong hợp đồng)' },
       { chu: 'Hướng nghiệp 1-1, hỗ trợ hồ sơ du học' },
       { chu: 'Kỹ năng khởi nghiệp, Digital Literacy' },
     ],

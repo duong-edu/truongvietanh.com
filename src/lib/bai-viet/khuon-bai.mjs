@@ -60,7 +60,7 @@ export const FAQ_CHUNG = [
   {
     id: 'faq-hoc-sinh-tot-nghiep-dat-ielts-bao-nhieu',
     q: 'Học sinh tốt nghiệp đạt IELTS bao nhiêu?',
-    aHtml: '<p>Bảo hành đầu ra <a href="https://www.ielts.org" target="_blank" rel="noopener" class="bv-ngoai">IELTS</a> 6.0+ ghi trong hợp đồng — không đạt trường kèm miễn phí cho đến khi đạt (theo điều kiện trong hợp đồng). Điều kiện gồm đi học đủ, dự đủ các buổi kèm bổ sung và làm hết bài tập giáo viên giao.</p>',
+    aHtml: '<p>Bảo hành đầu ra <a href="https://www.ielts.org" target="_blank" rel="noopener" class="bv-ngoai">IELTS</a> 6.0+ ghi trong hợp đồng. Không đạt trường kèm miễn phí cho đến khi đạt (theo điều kiện trong hợp đồng). Điều kiện gồm đi học đủ, dự đủ các buổi kèm bổ sung và làm hết bài tập giáo viên giao.</p>',
   },
   {
     id: 'faq-hoc-phi-truong-viet-anh-bao-nhieu',
