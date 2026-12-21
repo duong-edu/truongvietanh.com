@@ -62,9 +62,12 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     ],
   },
   'truong-tieu-hoc-tu-thuc-tphcm': {
-    h1: 'Tiểu học tư thục hay công lập: khác nhau ở đâu, phụ huynh nên chọn thế nào?',
-    title: 'Tiểu học tư thục hay công lập: khác gì, nên chọn thế nào?',
+    h1: 'Trường tư thục là gì? Tiểu học tư thục khác công lập ở đâu, nên chọn thế nào?',
+    title: 'Trường tư thục là gì? Tiểu học tư khác công lập thế nào',
+    description:
+      'Trường tư thục do nhà đầu tư bỏ vốn và bảo đảm điều kiện hoạt động (Luật Giáo dục 2019). Tiểu học tư khác công lập ở 4 điểm, chọn theo đâu?',
     links: [
+      { lead: 'Muốn xem cách học ở cấp 1?', label: 'Tiểu học Việt Anh', href: '/tieu-hoc/' },
       { lead: 'Cần danh sách trường để so sánh?', label: 'Top trường tiểu học tư thục TP.HCM', href: '/blog/top-truong-tieu-hoc-tu-thuc-tphcm/' },
       { lead: 'Con sắp vào lớp 10?', label: 'THPT tư thục và công lập khác nhau thế nào', href: '/blog/truong-thpt-tu-thuc-tphcm/' },
     ],
@@ -90,6 +93,7 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
   'top-truong-mam-non-tu-thuc-tphcm': {
     links: [
       { lead: 'Lần đầu chọn trường cho con?', label: '3 sai lầm ba mẹ thường mắc', href: '/blog/truong-mam-non-tu-thuc-tphcm/' },
+      { lead: 'Muốn xem giờ học và mức phí của một trường?', label: 'Mầm non Việt Anh Gò Vấp', href: '/mam-non/' },
     ],
   },
 
@@ -98,11 +102,13 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     title: 'Top trường quốc tế TP.HCM 2026–2027: danh sách và cách chọn',
     links: [
       { lead: 'Chỉ cần xem học phí?', label: 'Bảng học phí trường quốc tế TP.HCM', href: '/blog/hoc-phi-truong-quoc-te-tphcm-2026-2027/' },
+      { lead: 'Muốn đối chiếu với trường liên cấp song ngữ?', label: 'Bảng học phí Trường Việt Anh', href: '/hoc-phi/' },
     ],
   },
   'hoc-phi-truong-quoc-te-tphcm-2026-2027': {
     links: [
       { lead: 'Muốn so sánh cả chương trình và cách chọn?', label: 'Top trường quốc tế TP.HCM', href: '/blog/top-truong-quoc-te-tphcm-2026-2027/' },
+      { lead: 'Muốn đối chiếu với trường liên cấp song ngữ?', label: 'Bảng học phí Trường Việt Anh', href: '/hoc-phi/' },
     ],
   },
   'top-truong-song-ngu-tphcm-2026-2027': {
@@ -210,6 +216,9 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     title: 'Học Phí Trường Mầm Non Tư Thục TPHCM 2026: 3 Mức Mỗi Tháng',
     description:
       'Học phí mầm non tư thục TPHCM 2026: 2–4, 4–8 hoặc 8–15+ triệu/tháng. Mỗi mức con được gì, khoản ăn sáng, xe, ngoại khóa hay bị quên và cách chọn vừa sức.',
+    links: [
+      { lead: 'Muốn xem giờ học và mức phí của một trường?', label: 'Mầm non Việt Anh Gò Vấp', href: '/mam-non/' },
+    ],
   },
   'tong-chi-phi-that-hoc-truong-cong': {
     title: 'Học trường công một năm tốn bao nhiêu? Bảng tính tự điền',
@@ -415,7 +424,10 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     title: 'Code.org (nay là CodeAI): cách vào học lập trình miễn phí',
   },
   'so-sanh-viet-anh-ngo-thoi-nhiem': {
-    title: 'Học phí Ngô Thời Nhiệm và Việt Anh: chênh nhau ở đâu?',
+    title: 'Học phí Ngô Thời Nhiệm 2026–2027 so với Việt Anh',
+    links: [
+      { lead: 'Cần học phí từng lớp?', label: 'Bảng học phí Trường Việt Anh', href: '/hoc-phi/' },
+    ],
   },
   'tu-hoc-o-cap-2-bat-dau-tu-dau': {
     title: 'Tự học ở cấp 2: bắt đầu từ đâu khi con còn phải nhắc?',
