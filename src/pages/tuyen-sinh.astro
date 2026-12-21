@@ -230,6 +230,14 @@ const structuredData = [
     </div>
   </section>
 
+  <nav class="ts-cam-nang" aria-label="Cẩm nang chọn trường">
+    <strong>Cẩm nang chọn trường</strong>
+    <a href="/chon-truong-mam-non/">Mầm non</a>
+    <a href="/chon-truong-tieu-hoc/">Tiểu học</a>
+    <a href="/chon-truong-thcs/">THCS</a>
+    <a href="/chon-truong-thpt/">THPT</a>
+  </nav>
+
   <!-- 7. Ba mẹ thường xem tiếp: khối cuối cùng trước chân trang (theo bảng chung menu-xem-tiep) -->
   <XemTiep trang="tuyen-sinh" tieuDe="Xem tiếp" muc={XEM_TIEP['tuyen-sinh'].map((m) => ({ ...m, ten: m.href === '/chuong-trinh/' ? 'Chương trình đào tạo' : m.ten, mo: '' }))} />
 </KhungTrang>
@@ -335,4 +343,11 @@ const structuredData = [
     .ts-hoi__luoi { grid-template-columns: minmax(0, 1fr); }
     :global(.tm) .ts-hoi__cot + .ts-hoi__cot details:first-child { border-top: 0; }
   }
+</style>
+
+<style>
+  .ts-cam-nang { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem; padding: 1.5rem 1rem; }
+  .ts-cam-nang strong { margin-right: .4rem; }
+  .ts-cam-nang a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.1rem; border: 1px solid #d9dce8; border-radius: 999px; text-decoration: none; color: #26275D; font-weight: 600; }
+  .ts-cam-nang a:hover { border-color: #26275D; }
 </style>
