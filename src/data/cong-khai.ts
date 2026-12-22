@@ -268,7 +268,7 @@ export const nhomCongKhai: NhomCongKhai[] = [
         cacDong: [
           { nhan: 'Phòng Nhân sự & Vận hành (HR&OP)', noiDung: 'Huỳnh Hoa Hải Đường (Senior); Châu Thanh Trường (Nhân viên); Cần Văn Hải (Nhân viên); Thập Anh Mười (Nhân viên); Phạm Hoàng Sơn (Nhân viên); Hoàng Quốc Bình (Tài xế); Dương Hữu Tài (Tài xế); Nguyễn Thành Nhân (Tài xế); Trần Vinh (Tài xế).' },
           { nhan: 'Phòng Tài chính (FI)', noiDung: 'Nguyễn Thị Tuyết Mai (Leader); Nguyễn Ngọc Bích Loan (Nhân viên); Đỗ Thị Sang (Nhân viên); Bạch Thị Hoà (Nhân viên).' },
-          { nhan: 'Phòng Marketing (MA)', noiDung: 'Võ Song Hương (MA); Lương Văn Hùng (Video Editor); Nguyễn Hiếu Thịnh (Video Editor); Lê Như Ngọc (CTV); Nguyễn Thị Thiên Thanh (CTV); Nguyễn Yến Xuân (CTV); Nguyễn Thị Yến Nhi (CTV); Lê Nguyễn Phương Linh (CTV); Lê Nguyễn Bảo Ngân (CTV); Phạm Đức Nghĩa (MA).' },
+          { nhan: 'Phòng Marketing (MA)', noiDung: 'Võ Song Hương (MA); Lương Văn Hùng (Video Editor); Nguyễn Hiếu Thịnh (Video Editor); Lê Nguyễn Bảo Ngân (Marketing Online); Phạm Đức Nghĩa (MA).' },
         ],
         danhSach: [
           'Nguyễn Mạnh Dương: Chủ tịch Hội đồng trường, Hệ thống Trường Việt Anh.',
