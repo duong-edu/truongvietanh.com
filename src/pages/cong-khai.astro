@@ -2,9 +2,28 @@
 // Trang Công khai theo Thông tư 09/2024/TT-BGDĐT.
 // ĐÃ ĐĂNG ĐỢT 1 (11/11/2026): chỉ hiện các khoản có trong CONG_BO (src/data/cong-khai.ts).
 // Khoản chưa có dữ liệu không hiện; ghi chú nội bộ không bao giờ hiện.
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeaderBase from '../components/HeaderBase.astro';
-import FooterBase from '../components/FooterBase.astro';
+//
+// 22/12/2026: dựng lại THÂN trang theo khung trang con bản 2 (src/components/trang/trang-con/ + src/styles/trang-con.css,
+// trang mẫu là /hoc-phi/; bản 1 bị chê "xấu quá": danh sách phẳng, không ảnh). Thứ tự khối:
+//   DauCon (ảnh lớp học bản gốc 2560px + tấm navy) → MucLucCon
+//   → 1. Cơ sở: tab theo 3 nhóm (KHÔNG gộp thành một danh sách, xem ghi chú trong cong-khai.ts). Hai cơ sở chính thức
+//        là hai thẻ ảnh lớn (cùng ảnh với /gioi-thieu/); hai nhóm còn lại là hàng thẻ chữ ở hai tab sau.
+//   → 2. Nội dung công khai: tab theo Điều; trong tab, các khoản chia HAI cột dùng hết bề ngang, mỗi khoản một dòng
+//        (số khoản + tên khoản), bấm mới mở nội dung. Nội dung nằm sẵn trong HTML (<details>, tab ẩn chỉ mang hidden).
+//   → 3. Lịch công khai: dải navy DUY NHẤT của trang, sáu mốc thời gian in vàng thật to.
+//   → 4. Nội dung đang cập nhật: hàng 4 thẻ gọn, nền kem → XemTiep → DatLichCuoi.
+// Chữ lấy nguyên từ dữ liệu và bản cũ, chỉ sắp lại; không viết câu mới.
+// Giữ id: co-so, co-so-chinh-thuc, cung-chu-dau-tu, phu-trach-van-hanh, thong-tin-chung, tai-chinh,
+// pho-thong-dieu-kien, pho-thong-ket-qua, lich-cong-khai, dang-cap-nhat. Link neo tới một nhóm nằm trong tab ẩn:
+// TabCon tự bật đúng tab khi địa chỉ đổi; đoạn script cuối trang lo thêm trường hợp bấm lại đúng link neo cũ.
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauCon from '../components/trang/trang-con/DauCon.astro';
+import MucLucCon from '../components/trang/trang-con/MucLucCon.astro';
+import PhanCon from '../components/trang/trang-con/PhanCon.astro';
+import TabCon from '../components/trang/trang-con/TabCon.astro';
+import XemTiep from '../components/trang/XemTiep.astro';
+import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
+import { XEM_TIEP_CONG_KHAI } from '../data/con-xem-tiep';
 import {
   BAN_NHAP,
   CONG_BO,
@@ -26,6 +45,55 @@ const nhanTrangThai = {
   thieu: 'Chưa có dữ liệu',
 } as const;
 
+// Tên ngắn cho tab và ô mục lục (cắt từ tiêu đề nhóm). Tiêu đề đầy đủ vẫn hiện ở đầu mỗi tab.
+const TEN_NGAN: Record<string, string> = {
+  'thong-tin-chung': 'Thông tin chung',
+  'tai-chinh': 'Thu, chi tài chính',
+  'mam-non-dieu-kien': 'Mầm non: điều kiện',
+  'mam-non-ket-qua': 'Mầm non: kết quả',
+  'pho-thong-dieu-kien': 'Điều kiện chất lượng',
+  'pho-thong-ket-qua': 'Kế hoạch và kết quả',
+};
+const tenNgan = (n: { id: string; tieuDe: string }) => TEN_NGAN[n.id] ?? n.tieuDe;
+// Tra nhóm theo id, để gắn vào slot tên tĩnh của TabCon. Thêm nhóm mới vào dữ liệu thì thêm một dòng slot ở dưới.
+const coSoTheo = Object.fromEntries(nhomCoSo.map((n) => [n.id, n]));
+const dieuTheo = Object.fromEntries(nhomCongKhai.map((n) => [n.id, n]));
+
+// Ảnh của hai cơ sở chính thức: cùng ảnh, cùng alt với /gioi-thieu/ (src/data/co-so-ban-do.ts). Tra theo tên trường.
+const ANH_CO_SO = [
+  { khop: 'Gò Vấp', ma: 'go-vap', alt: 'Lối vào và toà nhà mái vòm vàng của Trường Việt Anh Gò Vấp' },
+  { khop: 'Bình Tân', ma: 'binh-tan', alt: 'Mặt tiền toà nhà Trường Việt Anh Bình Tân' },
+];
+const anhCoSo = (ten: string) => ANH_CO_SO.find((a) => ten.includes(a.khop));
+
+// Lịch công khai: đoạn in vàng thật to trong mỗi mốc. Chữ của mốc giữ nguyên văn trong dữ liệu (lichCongKhai);
+// ở đây chỉ chỉ ra đoạn nào in to, phần trước và phần sau in nhỏ ở dòng trên và dòng dưới.
+const SO_MOC = ['30/6', '10', '25', 'thứ Bảy', 'Tháng đầu', '05'];
+const tachMoc = (moc: string) => {
+  const k = SO_MOC.find((s) => moc.includes(s));
+  if (!k) return { tren: '', so: moc, duoi: '' };
+  const i = moc.indexOf(k);
+  return { tren: moc.slice(0, i).trim(), so: k, duoi: moc.slice(i + k.length).trim() };
+};
+
+const duong = [
+  { name: 'Trang chủ', href: '/' },
+  { name: 'Công khai', href: '/cong-khai' },
+];
+
+// Mục lục tối đa 6 ô: cơ sở, từng Điều (bấm là bật đúng tab), lịch công khai.
+const mucLuc = [
+  { href: '#co-so', ten: 'Cơ sở' },
+  ...nhomCongKhai.slice(0, 4).map((n) => ({ href: `#${n.id}`, ten: `${n.dieu} · ${tenNgan(n)}` })),
+  { href: '#lich-cong-khai', ten: 'Lịch công khai' },
+];
+
+// Ảnh nền đầu trang (22/12/2026, luật độ nét): giếng trời toà nhà cơ sở Gò Vấp, học sinh đứng dọc lan can hai tầng. Cắt từ
+// ảnh gốc 5915px, đủ bốn cỡ 800/1280/1920/2560 (+ AVIF 1920, 2560): điện thoại tải bản 800, màn hình lớn phóng 125% tải
+// bản 1920 hoặc 2560. Đã thử ảnh lối vào cơ sở Bình Tân (co-so-binh-tan-loi-vao): dải màn đầu thấp nên ở màn hình rộng chỉ
+// còn thấy biển chữ, linh vật và người bị cắt mất. Ảnh giếng trời có nửa trái là tường trắng, hợp với tấm navy.
+const BO_NEN = { goc: '/images/trang/trang-con/co-so-go-vap-gieng-troi', co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1440 };
+
 const structuredData = [
   {
     '@context': 'https://schema.org',
@@ -38,255 +106,326 @@ const structuredData = [
 ];
 ---
 
-<BaseLayout
-  title="Công khai thông tin — Hệ thống Trường Việt Anh"
+<KhungTrang
+  title="Công khai thông tin | Hệ thống Trường Việt Anh"
   description="Thông tin công khai của Hệ thống Trường Việt Anh theo Thông tư 09/2024/TT-BGDĐT: thông tin chung, học phí và học bổng, điều kiện bảo đảm chất lượng, kết quả giáo dục phổ thông."
   canonical={canonical}
   structuredData={structuredData}
 >
-  <div class="gi-page">
-    <HeaderBase currentPath="/cong-khai" />
+  <!-- ══════════ MÀN ĐẦU: ảnh lớp học nét + tấm navy; H1, một dòng, dòng năm học; không form ══════════ -->
+  <DauCon
+    duong={duong}
+    tieuDe="Công khai thông tin"
+    mo="Hệ thống Trường Việt Anh, theo Thông tư 09/2024/TT-BGDĐT"
+    nguoi="Năm học 2026–2027 · cập nhật khi có thay đổi"
+    nguoiHref=""
+    bo={BO_NEN}
+    alt="Giếng trời nhìn xuyên các tầng của toà nhà Trường Việt Anh cơ sở Gò Vấp: học sinh áo đồng phục xanh đứng dọc lan can hai tầng, tường vẽ tranh"
+    viTri="50% 85%"
+    viTriDt="78% 60%"
+  />
 
-    <section class="gi-hero">
-      <div class="gi-container gi-hero-inner">
-        <div class="gi-hero-left" style="flex:1">
-          <nav class="gi-breadcrumb" aria-label="Breadcrumb">
-            <a href="/">Trang chủ</a>
-            <span aria-hidden="true">›</span>
-            <span>Công khai</span>
-          </nav>
-          <h1 class="gi-h1">Công khai thông tin</h1>
-          <p class="gi-subtitle">Hệ thống Trường Việt Anh, theo Thông tư 09/2024/TT-BGDĐT</p>
-          <p class="gi-last-updated ck-updated">Năm học 2026–2027 · cập nhật khi có thay đổi</p>
-        </div>
-      </div>
-    </section>
+  <MucLucCon muc={mucLuc} />
 
-    <div class="gi-container gi-body" data-no-collapse>
-      <nav class="gi-toc" aria-label="Mục lục">
-        <p class="gi-toc-title">Nội dung công khai</p>
-        <ol class="gi-toc-list">
-          <li><a href="#co-so">Cơ sở chính thức và các trường liên quan</a></li>
-          {nhomCongKhai.map((n) => (
-            <li><a href={`#${n.id}`}>{n.dieu} · {n.tieuDe}</a></li>
-          ))}
-          <li><a href="#lich-cong-khai">Điều 14, 15 · Lịch công khai và thời gian lưu thông tin</a></li>
-        </ol>
-      </nav>
-
-      <article class="gi-main">
-        <p class="gi-lead">
-          Trang này đăng các thông tin mà Thông tư 09/2024/TT-BGDĐT của Bộ Giáo dục và Đào tạo
-          yêu cầu mọi cơ sở giáo dục công khai, để phụ huynh, giáo viên và xã hội theo dõi hoạt động
-          của nhà trường. Số liệu được cập nhật theo năm học và khi có thay đổi.
-        </p>
-
-        <section id="co-so" class="gi-section">
-          <h2>Cơ sở chính thức và các trường liên quan</h2>
-          {nhomCoSo.map((n, i) => (
-            <div id={n.id} class="ck-nhomcs">
-              <h3>{i + 1}. {n.tieuDe}</h3>
-              <p class="ck-mota">{n.moTa}</p>
-              {BAN_NHAP && n.ghiChu && <p class="ck-noibo-cs">Nội bộ: {n.ghiChu}</p>}
-              <div class="ck-coso">
-                {n.coSo.map((c) => (
-                  <div class="ck-coso-the">
-                    <h4>{c.ten}</h4>
-                    <p class="ck-coso-cap">{c.cap} · {c.tinh}</p>
-                    <p>{c.diaChi}</p>
-                    <p><a href={`tel:${c.dienThoai.replace(/\s/g, '')}`}>{c.dienThoai}</a></p>
+  <!-- ══════════ 1. CƠ SỞ: tab theo 3 nhóm; hai cơ sở chính thức là hai thẻ ảnh lớn ══════════ -->
+  <PhanCon id="co-so" tieuDe="Cơ sở chính thức và các trường liên quan">
+    {/* Slot của TabCon phải mang tên tĩnh (tên động trong .map() bị trình biên dịch Astro đưa ra ngoài vòng lặp), nên khuôn
+        của một nhóm viết một lần trong hàm ve() rồi gọi lại ở từng slot. */}
+    {(() => {
+      const goi = (c) => (
+        <a class="tc-tep__nut" href={`tel:${c.dienThoai.replace(/\s/g, '')}`}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+          {c.dienThoai}
+        </a>
+      );
+      // Hai cơ sở chính thức: thẻ ảnh lớn, cấp học là nhãn kính trên ảnh
+      const veChinh = (n) => n && (
+        <div id={n.id} class="tcck-nhom">
+          <p class="tcck-ghi">{n.moTa}</p>
+          {BAN_NHAP && n.ghiChu && <p class="tcck-noibo">Nội bộ: {n.ghiChu}</p>}
+          <ul class="tc-hang tcck-cs tcck-cs--lon" style="--tc-cot:2">
+            {n.coSo.map((c) => {
+              const a = anhCoSo(c.ten);
+              return (
+                <li class="tc-the" data-hien>
+                  {a && (
+                    <span class="tc-the__anh">
+                      {/* Chỉ dùng bản 1120px (không srcset): thẻ rộng 630px, bản 640px lên màn hình phóng 125% bị mờ */}
+                      <img
+                        src={`/images/co-so/${a.ma}-1120.webp`}
+                        alt={a.alt}
+                        width="1120" height="694" loading="lazy" decoding="async"
+                      />
+                      <b class="tcck-nhan tm-kinh">{c.cap}</b>
+                    </span>
+                  )}
+                  <div class="tc-the__than">
+                    <h3>{c.ten}</h3>
+                    {!a && <p>{c.cap}</p>}
+                    <p>{c.diaChi}, {c.tinh}</p>
+                    {goi(c)}
                   </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </section>
-
-        {nhomCongKhai.map((n) => (
-          <section id={n.id} class="gi-section">
-            <h2><span class="ck-dieu">{n.dieu}</span> {n.tieuDe}</h2>
-            {n.moTa && <p class="ck-mota">{n.moTa}</p>}
-            <dl class="ck-ds">
-              {n.muc.map((m) => (
-                <div class={`ck-muc ck-${m.trangThai}`}>
-                  <dt>
-                    <span class="ck-khoan">{m.khoan}</span>
-                    {m.nhan}
-                  </dt>
-                  <dd>
-                    {m.giaTri && <p>{m.giaTri}</p>}
-                    {m.cacDong && m.cacDong.map((d) => <p class="ck-dong"><strong>{d.nhan}:</strong> {d.noiDung}</p>)}
-                    {!m.giaTri && !m.cacDong && <p class="ck-cho">Đang cập nhật.</p>}
-                    {m.danhSach && <ol class="ck-ol">{m.danhSach.map((d) => <li>{d}</li>)}</ol>}
-                    {m.lien && <p><a href={m.lien.href}>{m.lien.text} →</a></p>}
-                    {BAN_NHAP && (
-                      <p class="ck-noibo">
-                        <span class={`ck-nhan ck-nhan-${m.trangThai}`}>{nhanTrangThai[m.trangThai]}</span>
-                        {m.ghiChu && <span class="ck-ghichu">{m.ghiChu}</span>}
-                      </p>
-                    )}
-                  </dd>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      );
+      // Hai nhóm còn lại: hàng thẻ chữ, không ảnh (để không lẫn với cơ sở chính thức)
+      const ve = (n) => n && (
+        <div id={n.id} class="tcck-nhom">
+          <p class="tcck-ghi">{n.moTa}</p>
+          {BAN_NHAP && n.ghiChu && <p class="tcck-noibo">Nội bộ: {n.ghiChu}</p>}
+          <ul class="tc-hang tcck-cs" style={`--tc-cot:${Math.min(n.coSo.length, 4)}`}>
+            {n.coSo.map((c) => (
+              <li class="tc-the">
+                <div class="tc-the__than">
+                  <p class="tcck-cs__cap">{c.cap}</p>
+                  <h3>{c.ten}</h3>
+                  <p>{c.diaChi}, {c.tinh}</p>
+                  <div class="tcck-cs__nut">{goi(c)}</div>
                 </div>
-              ))}
-            </dl>
-          </section>
-        ))}
-
-        <section id="lich-cong-khai" class="gi-section">
-          <h2><span class="ck-dieu">Điều 14, 15</span> Lịch công khai và thời gian lưu thông tin</h2>
-          <p class="ck-mota">
-            Thông tư 09/2024/TT-BGDĐT quy định các mốc thời gian sau cho việc công khai và cập nhật
-            thông tin của cơ sở giáo dục.
-          </p>
-          <dl class="ck-lich">
-            {lichCongKhai.map((l) => (
-              <div class="ck-lich-dong">
-                <dt>{l.moc}</dt>
-                <dd>{l.viec}</dd>
-              </div>
+              </li>
             ))}
-          </dl>
-        </section>
+          </ul>
+        </div>
+      );
+      return (
+        <TabCon id="ck-cs" nhan="Nhóm cơ sở" tab={nhomCoSo.map((n) => ({ ma: n.id, ten: n.tieuDe }))}>
+          <Fragment slot="co-so-chinh-thuc">{veChinh(coSoTheo['co-so-chinh-thuc'])}</Fragment>
+          <Fragment slot="cung-chu-dau-tu">{ve(coSoTheo['cung-chu-dau-tu'])}</Fragment>
+          <Fragment slot="phu-trach-van-hanh">{ve(coSoTheo['phu-trach-van-hanh'])}</Fragment>
+        </TabCon>
+      );
+    })()}
+  </PhanCon>
 
-        <section id="dang-cap-nhat" class="gi-section">
-          <h2>Nội dung đang cập nhật</h2>
-          <p>
-            Các nội dung sau đang được nhà trường tổng hợp và sẽ đăng khi hoàn tất: giáo dục mầm non
-            (điều kiện bảo đảm chất lượng, kế hoạch và kết quả hoạt động), tình hình tài chính, báo cáo thường niên,
-            danh mục sách giáo khoa và xuất bản phẩm tham khảo năm học 2026–2027.
-          </p>
-          <p class="ck-nguon">
-            Căn cứ: Thông tư 09/2024/TT-BGDĐT của Bộ trưởng Bộ Giáo dục và Đào tạo, hiệu lực từ 19/7/2024.
-            Xem thêm <a href="/van-ban">các văn bản đã ban hành</a> của nhà trường.
-          </p>
-        </section>
-      </article>
-    </div>
+  <!-- ══════════ 2. NỘI DUNG CÔNG KHAI: tab theo Điều, các khoản chia hai cột, bấm mới mở ══════════ -->
+  <PhanCon id="noi-dung-cong-khai" tieuDe="Nội dung công khai" nen="xam">
+    <p slot="mo">
+      Trang này đăng các thông tin mà Thông tư 09/2024/TT-BGDĐT của Bộ Giáo dục và Đào tạo
+      yêu cầu mọi cơ sở giáo dục công khai, để phụ huynh, giáo viên và xã hội theo dõi hoạt động
+      của nhà trường.
+    </p>
 
-    <FooterBase />
-  </div>
-</BaseLayout>
+    {(() => {
+      const veMuc = (m) => (
+        <li>
+          <details>
+            <summary>
+              <span class="tcck-khoan">{m.khoan}</span>
+              <span class="tc-muc__ten">{m.nhan}</span>
+            </summary>
+            <div class="tcck-nd">
+              {m.giaTri && <p>{m.giaTri}</p>}
+              {m.cacDong && (
+                <dl class="tcck-cap">
+                  {m.cacDong.map((d) => (
+                    <div>
+                      <dt>{d.nhan}</dt>
+                      <dd>{d.noiDung}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {!m.giaTri && !m.cacDong && <p class="tcck-cho-so">Đang cập nhật.</p>}
+              {m.danhSach && <ol>{m.danhSach.map((d) => <li>{d}</li>)}</ol>}
+              {m.lien && <p><a href={m.lien.href}>{m.lien.text}</a></p>}
+              {BAN_NHAP && (
+                <p class="tcck-noibo">
+                  {nhanTrangThai[m.trangThai]}
+                  {m.ghiChu && <span>: {m.ghiChu}</span>}
+                </p>
+              )}
+            </div>
+          </details>
+        </li>
+      );
+      // Các khoản của một Điều chia hai cột (nửa đầu bên trái, nửa sau bên phải) để dùng hết bề ngang.
+      const ve = (n) => {
+        if (!n) return null;
+        const nua = Math.ceil(n.muc.length / 2);
+        const cot = [n.muc.slice(0, nua), n.muc.slice(nua)].filter((c) => c.length > 0);
+        // Cột số khoản rộng vừa đủ nhãn dài nhất của nhóm ("4.7.a" hẹp, "9.2.b (thống kê)" rộng hơn và xuống hai dòng)
+        const rongKhoan = Math.min(Math.max(2.75, Math.max(...n.muc.map((m) => m.khoan.length)) * 0.5 + 0.75), 5);
+        return (
+          <div id={n.id} class="tcck-nhom">
+            <h3 class="tcck-td"><span>{n.dieu}</span> {n.tieuDe}</h3>
+            {n.moTa && <p class="tcck-ghi">{n.moTa}</p>}
+            <div class="tcck-hai" style={`--tcck-kh:${rongKhoan}rem`}>
+              {cot.map((ds) => <ol class="tc-muc tcck-ds">{ds.map(veMuc)}</ol>)}
+            </div>
+          </div>
+        );
+      };
+      return (
+        <TabCon id="ck-dieu" nhan="Nhóm nội dung công khai" tab={nhomCongKhai.map((n) => ({ ma: n.id, ten: tenNgan(n) }))}>
+          <Fragment slot="thong-tin-chung">{ve(dieuTheo['thong-tin-chung'])}</Fragment>
+          <Fragment slot="tai-chinh">{ve(dieuTheo['tai-chinh'])}</Fragment>
+          <Fragment slot="mam-non-dieu-kien">{ve(dieuTheo['mam-non-dieu-kien'])}</Fragment>
+          <Fragment slot="mam-non-ket-qua">{ve(dieuTheo['mam-non-ket-qua'])}</Fragment>
+          <Fragment slot="pho-thong-dieu-kien">{ve(dieuTheo['pho-thong-dieu-kien'])}</Fragment>
+          <Fragment slot="pho-thong-ket-qua">{ve(dieuTheo['pho-thong-ket-qua'])}</Fragment>
+        </TabCon>
+      );
+    })()}
+    <p class="tcck-ghi tcck-ghi--duoi">Số liệu được cập nhật theo năm học và khi có thay đổi.</p>
+  </PhanCon>
 
-<style>
-  .ck-nhap {
-    background: #fff7d6;
-    border-bottom: 2px solid #f9dd0e;
-    color: #4a3b00;
-    font-size: 0.92rem;
-    line-height: 1.5;
-    padding: 0.7rem 0;
-  }
+  <!-- ══════════ 3. LỊCH CÔNG KHAI (Điều 14, 15): dải navy duy nhất, sáu mốc in vàng thật to ══════════ -->
+  <PhanCon id="lich-cong-khai" tieuDe="Lịch công khai và thời gian lưu thông tin (Điều 14, 15)" nen="navy">
+    <p slot="mo">
+      Thông tư 09/2024/TT-BGDĐT quy định các mốc thời gian sau cho việc công khai và cập nhật
+      thông tin của cơ sở giáo dục.
+    </p>
+    <dl class="tcck-moc" data-hien>
+      {lichCongKhai.map((l) => {
+        const m = tachMoc(l.moc);
+        return (
+          <div>
+            <dt>{m.tren ? <span>{m.tren}</span> : <span class="tcck-moc__giu" aria-hidden="true">{'\u00a0'}</span>} <b>{m.so}</b> <span>{m.duoi}</span></dt>
+            <dd>{l.viec}</dd>
+          </div>
+        );
+      })}
+    </dl>
+  </PhanCon>
 
-  .ck-updated {
-    display: inline-block;
-    background: rgba(15, 23, 42, 0.72);
-    color: #fff;
-    padding: 0.3rem 0.8rem;
-    border-radius: 999px;
-  }
+  <!-- ══════════ 4. NỘI DUNG ĐANG CẬP NHẬT: hàng 4 thẻ gọn ══════════ -->
+  <PhanCon id="dang-cap-nhat" tieuDe="Nội dung đang cập nhật" nen="kem">
+    <p slot="mo">Các nội dung sau đang được nhà trường tổng hợp và sẽ đăng khi hoàn tất.</p>
+    <ul class="tc-hang tcck-cho" style="--tc-cot:4">
+      <li class="tc-the"><span>giáo dục mầm non (điều kiện bảo đảm chất lượng, kế hoạch và kết quả hoạt động)</span></li>
+      <li class="tc-the"><span>tình hình tài chính</span></li>
+      <li class="tc-the"><span>báo cáo thường niên</span></li>
+      <li class="tc-the"><span>danh mục sách giáo khoa và xuất bản phẩm tham khảo năm học 2026–2027</span></li>
+    </ul>
+    <p class="tcck-ghi tcck-ghi--duoi">
+      Căn cứ: Thông tư 09/2024/TT-BGDĐT của Bộ trưởng Bộ Giáo dục và Đào tạo, hiệu lực từ 19/7/2024.
+      Xem thêm <a href="/van-ban">các văn bản đã ban hành</a> của nhà trường.
+    </p>
+  </PhanCon>
 
-  .ck-mota { color: #475569; margin: -0.3rem 0 1rem; }
-  .ck-dieu {
-    display: inline-block;
-    font-size: 0.78em;
-    background: #26275D;
-    color: #fff;
-    border-radius: 6px;
-    padding: 0.1rem 0.5rem;
-    margin-right: 0.35rem;
-    vertical-align: 0.12em;
-  }
+  <XemTiep muc={XEM_TIEP_CONG_KHAI} nen="trang" />
+  <DatLichCuoi ma="cong-khai" />
+</KhungTrang>
 
-  .ck-coso {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 0.9rem;
-  }
-  .ck-coso-the {
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 0.9rem 1.1rem;
-    background: #fff;
-  }
-  .ck-nhomcs + .ck-nhomcs { margin-top: 1.5rem; }
-  .ck-nhomcs h3 { margin: 0 0 0.2rem; font-size: 1.08rem; color: #26275D; }
-  .ck-noibo-cs { font-size: 0.85rem; color: #92400e; background: #fef3c7; border-radius: 6px; padding: 0.4rem 0.6rem; }
-  .ck-coso-the h4 { margin: 0 0 0.25rem; font-size: 1rem; color: #26275D; }
-  .ck-coso-the p { margin: 0.15rem 0; font-size: 0.93rem; }
-  .ck-coso-cap { color: #64748b; }
+<script is:inline>
+  // TabCon tự bật tab khi địa chỉ đổi (ví dụ vào thẳng /cong-khai#tai-chinh). Đoạn này lo trường hợp còn lại: bấm lại
+  // đúng link neo cũ (địa chỉ không đổi) trong khi nhóm đó đang nằm ở tab ẩn. Chỉ bấm hộ nút tab, không sinh chữ nào.
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a || a.getAttribute('href') !== location.hash) return;
+    var el;
+    try { el = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (loi) { return; }
+    var pn = el && el.closest('.tc-tab__pn');
+    if (!pn || !pn.hidden) return;
+    var tab = document.getElementById(pn.getAttribute('aria-labelledby') || '');
+    if (!tab) return;
+    e.preventDefault();
+    tab.click();
+    requestAnimationFrame(function () { el.scrollIntoView({ block: 'start' }); });
+  });
+</script>
 
-  .ck-ds { margin: 0; }
-  .ck-muc {
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    background: #fff;
-    padding: 0.85rem 1.1rem;
-    margin-bottom: 0.7rem;
-  }
-  .ck-muc dt { font-weight: 600; color: #1e293b; line-height: 1.45; }
-  .ck-muc dd { margin: 0.45rem 0 0; }
-  .ck-muc dd p { margin: 0.25rem 0; }
-  .ck-dong { margin: 0.25rem 0; }
-  .ck-ol { margin: 0.35rem 0 0.5rem; padding-left: 1.25rem; }
-  .ck-ol li { margin: 0.3rem 0; line-height: 1.55; }
-  .ck-khoan {
-    display: inline-block;
-    min-width: 2.6rem;
-    margin-right: 0.45rem;
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: #26275D;
-  }
-  .ck-cho { color: #94a3b8; font-style: italic; }
+<style is:global>
+  /* Riêng trang Công khai (tiền tố tcck-). Khối chính dùng TabCon, .tc-hang, .tc-the, ol.tc-muc của khung chung. */
+  .tm.tm .tcck-nhom { scroll-margin-top: 150px; }
+  /* Tiêu đề đầy đủ của nhóm ở đầu tab: "Điều 8" nhạt, tên nhóm đậm vừa */
+  .tm.tm .tcck-td { margin: 4px 0 10px; font-size: 1.0625rem; line-height: 1.4; color: var(--tm-navy); }
+  .tm.tm .tcck-td span { margin-right: 0.35em; color: var(--tm-nhat); }
+  /* Dòng ghi chú nhỏ trên hoặc dưới khối chính */
+  .tm.tm .tcck-ghi { margin: 0 0 12px; max-width: 68ch; font-size: 0.9375rem; line-height: 1.55; color: var(--tm-nhat); }
+  .tm.tm .tcck-ghi--duoi { margin: 14px 0 0; }
+  .tm.tm .tcck-ghi a { color: var(--tm-xanh); font-size: inherit; line-height: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .tm.tm .tc-tep__nut svg { flex: none; width: 16px; height: 16px; }
 
-  .ck-noibo { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; align-items: baseline; }
-  .ck-nhan {
-    font-size: 0.74rem;
-    font-weight: 700;
-    border-radius: 999px;
-    padding: 0.1rem 0.55rem;
-    white-space: nowrap;
-  }
-  .ck-nhan-co { background: #dcfce7; color: #166534; }
-  .ck-nhan-xacnhan { background: #fef3c7; color: #92400e; }
-  .ck-nhan-thieu { background: #fee2e2; color: #991b1b; }
-  .ck-ghichu {
-    flex: 1 1 14rem;
-    font-size: 0.86rem;
-    color: #64748b;
-    line-height: 1.45;
-  }
-  .ck-lich { margin: 0; display: grid; gap: 0.6rem; }
-  .ck-lich-dong {
-    display: grid;
-    grid-template-columns: 13.5rem 1fr;
-    gap: 0.2rem 1.1rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    background: #fff;
-    padding: 0.75rem 1.1rem;
-  }
-  .ck-lich-dong dt {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: #26275D;
-    line-height: 1.5;
-  }
-  .ck-lich-dong dd {
-    margin: 0;
-    font-size: 1.02rem;
-    color: #3b4963;
-    line-height: 1.7;
-  }
-  .ck-nguon { color: #64748b; font-size: 0.92rem; margin-top: 1.2rem; }
+  /* 1. Cơ sở. Thẻ ảnh lớn của hai cơ sở chính thức: cấp học là nhãn kính trên ảnh; tên, địa chỉ bên trái, nút gọi bên phải */
+  .tm.tm .tcck-cs--lon .tc-the__anh { aspect-ratio: 16 / 9; }
+  .tm.tm .tcck-nhan { position: absolute; z-index: 1; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 0.4rem 0.75rem; border-radius: 8px; font-size: 0.9375rem; line-height: 1.3; color: var(--tm-navy); font-weight: 600 !important; }
+  .tm.tm .tcck-cs--lon .tc-the__than { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 18px; padding: 1.1rem 1.35rem 1.2rem; }
+  .tm.tm .tcck-cs--lon .tc-the__than > h3 { grid-column: 1; font-size: 1.1875rem; }
+  .tm.tm .tcck-cs--lon .tc-the__than > p { grid-column: 1; margin: 0; color: var(--tm-nhat); }
+  .tm.tm .tcck-cs--lon .tc-the__than > .tc-tep__nut { grid-column: 2; grid-row: 1 / span 2; }
+  /* Thẻ chữ của hai nhóm còn lại: cấp học nhỏ ở trên, tên, địa chỉ, nút gọi sát đáy thẻ */
+  .tm.tm .tcck-cs .tcck-cs__cap { margin: 0 0 0.3rem; font-size: 0.875rem; line-height: 1.4; color: var(--tm-nhat); }
+  .tm.tm .tcck-cs:not(.tcck-cs--lon) .tc-the__than > h3 + p { color: var(--tm-nhat); }
+  .tm.tm .tcck-cs__nut { margin-top: auto; padding-top: 0.85rem; }
 
-  @media (max-width: 760px) {
-    .ck-lich-dong { grid-template-columns: 1fr; gap: 0.3rem; }
-  }
+  /* 2. Danh sách khoản: hai cột; cột đầu của mỗi dòng là số khoản của Thông tư (thay cho số thứ tự tự đếm của .tc-muc) */
+  .tm.tm .tcck-hai { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tc-khe); align-items: stretch; }
+  /* Chưa mở khoản nào: hai cột cao bằng nhau, các dòng của cột thấp giãn đều. Mở một khoản thì mỗi cột về cao tự nhiên. */
+  .tm.tm .tcck-hai > ol.tc-muc { display: flex; flex-direction: column; }
+  .tm.tm .tcck-hai > ol.tc-muc > li { display: flex; flex-direction: column; justify-content: center; flex: 1 1 auto; }
+  .tm.tm .tcck-hai:has(details[open]) { align-items: start; }
+  .tm.tm .tcck-hai:has(details[open]) > ol.tc-muc > li { flex: none; }
+  .tm.tm ol.tcck-ds summary { grid-template-columns: var(--tcck-kh, 3.25rem) minmax(0, 1fr) 12px; }
+  .tm.tm ol.tcck-ds summary::before { content: none; }
+  .tm.tm .tcck-khoan { font-size: 0.875rem; line-height: 1.65; color: var(--tm-nhat); font-variant-numeric: tabular-nums; }
+  .tm.tm ol.tcck-ds .tc-muc__ten { font-weight: 400 !important; }
+  .tm.tm ol.tcck-ds details[open] .tc-muc__ten { font-weight: 500 !important; }
+  /* Dòng khoản bấm mở được: mũi tên màu xanh liên kết, rê chuột thì tên khoản đổi sang xanh */
+  .tm.tm ol.tcck-ds summary::after { width: 9px; height: 9px; border-color: var(--tm-xanh); }
+  @media (hover: hover) { .tm.tm ol.tcck-ds summary:hover .tc-muc__ten { color: var(--tm-xanh); } }
+  .tm.tm .tcck-nd { padding: 0 0 16px calc(var(--tcck-kh, 3.25rem) + 12px); }
+  .tm.tm .tcck-nd > p { margin: 0 0 0.75rem; max-width: 68ch; font-size: 1rem; line-height: 1.6; color: var(--tc-chu); }
+  .tm.tm .tcck-nd > p a { color: var(--tm-xanh); font-size: inherit; line-height: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .tm.tm .tcck-nd > :last-child { margin-bottom: 0; }
+  .tm.tm .tcck-nd > ol { margin: 0 0 0.75rem; padding-left: 1.35rem; max-width: 68ch; }
+  .tm.tm .tcck-nd > ol li { margin: 0 0 0.45rem; font-size: 1rem; line-height: 1.6; color: var(--tc-chu); }
+  .tm.tm .tcck-cho-so { color: var(--tm-nhat); }
+  .tm.tm .tcck-noibo { padding: 6px 10px; border-radius: 6px; background: #fef3c7; color: #92400e; font-size: 0.875rem; line-height: 1.5; }
+  /* Cặp nhãn, giá trị trong nội dung một khoản: nhãn bên trái, nội dung bên phải */
+  .tm.tm .tcck-cap { margin: 0 0 0.75rem; }
+  .tm.tm .tcck-cap > div { display: grid; grid-template-columns: minmax(0, 10.5rem) minmax(0, 1fr); gap: 2px 18px; padding: 10px 0; border-top: 1px solid var(--tc-ke); }
+  .tm.tm .tcck-cap dt { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--tm-navy); font-weight: 500 !important; }
+  .tm.tm .tcck-cap dd { margin: 0; font-size: 1rem; line-height: 1.6; color: var(--tc-chu); }
 
-  @media (max-width: 600px) {
-    .ck-muc { padding: 0.75rem 0.9rem; }
-    .ck-khoan { display: block; margin: 0 0 0.15rem; }
-    .ck-lich-dong { padding: 0.7rem 0.9rem; }
+  /* 3. Lịch công khai trên dải navy: sáu mốc, ba cột; đoạn chính của mốc in vàng thật to, chữ trước và sau in nhỏ */
+  .tm.tm .tcck-moc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 2.8vw, 2.5rem) 0; margin: 0; padding: 0; }
+  .tm.tm .tcck-moc > div { min-width: 0; margin: 0; padding: 0.15rem clamp(1rem, 2.6vw, 2.5rem); border-left: 1px solid rgba(255, 255, 255, 0.2); }
+  .tm.tm .tcck-moc > div:nth-child(3n + 1) { padding-left: 0; border-left: 0; }
+  .tm.tm .tcck-moc dt { margin: 0; font-size: 1.0625rem; line-height: 1.4; color: rgba(255, 255, 255, 0.9); font-weight: 400 !important; }
+  .tm.tm .tcck-moc dt > span { display: block; min-height: 1.4em; }
+  .tm.tm .tcck-moc dt > b { display: block; margin: 0.1rem 0 0.2rem; font-size: clamp(2.5rem, 1rem + 3.6vw, 4.25rem); line-height: 1.04; letter-spacing: -0.03em; color: var(--tm-vang); font-weight: 600 !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tm.tm .tcck-moc dd { margin: 0.7rem 0 0; max-width: 36ch; font-size: 1rem; line-height: 1.55; color: rgba(255, 255, 255, 0.88); }
+
+  /* 4. Nội dung đang chờ: mỗi nội dung một thẻ gọn, viền đứt và không bóng (chưa có, không bấm được);
+     vòng tròn rỗng thay dấu kiểm vì dấu kiểm nghĩa là đã có */
+  .tm.tm .tcck-cho > li.tc-the { flex-direction: row; align-items: center; gap: 12px; padding: 16px 18px; background: rgba(255, 255, 255, 0.55); border: 1px dashed #b9b4a3; box-shadow: none; font-size: 1rem; line-height: 1.5; color: var(--tm-navy); }
+  .tm.tm .tcck-cho > li.tc-the::before { content: ''; flex: none; width: 0.7rem; height: 0.7rem; border: 2px solid var(--tm-nhat); border-radius: 50%; }
+  .tm.tm .tcck-cho > li.tc-the > span { display: block; min-width: 0; }
+  .tm.tm .tcck-cho > li.tc-the > span::first-letter { text-transform: uppercase; }
+
+  @media (max-width: 1023px) {
+    /* máy tính bảng: sáu mốc xếp hai cột */
+    .tm.tm .tcck-moc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tm.tm .tcck-moc > div:nth-child(3n + 1) { padding-left: clamp(1rem, 2.6vw, 2.5rem); border-left: 1px solid rgba(255, 255, 255, 0.2); }
+    .tm.tm .tcck-moc > div:nth-child(2n + 1) { padding-left: 0; border-left: 0; }
+  }
+  @media (max-width: 900px) {
+    .tm.tm .tcck-hai { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    /* Hàng tab xuống dòng để thấy đủ mọi tab, không bắt vuốt ngang */
+    .tm.tm :is(#co-so, #noi-dung-cong-khai) .tc-tab__ds { flex-wrap: wrap; overflow: visible; }
+    .tm.tm :is(#co-so, #noi-dung-cong-khai) .tc-tab__ds [role='tab'] { padding: 0 12px; font-size: 0.875rem; }
+    .tm.tm .tcck-cs--lon .tc-the__than { grid-template-columns: minmax(0, 1fr); padding: 1rem 1.1rem 1.1rem; }
+    .tm.tm .tcck-cs--lon .tc-the__than > .tc-tep__nut { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 0.7rem; }
+    /* Số khoản lên một dòng riêng phía trên tên khoản; nội dung thẳng lề trái */
+    .tm.tm ol.tcck-ds summary { grid-template-columns: minmax(0, 1fr) 12px; gap: 0 12px; }
+    .tm.tm ol.tcck-ds .tcck-khoan { grid-column: 1; grid-row: 1; }
+    .tm.tm ol.tcck-ds .tc-muc__ten { grid-column: 1; grid-row: 2; }
+    .tm.tm ol.tcck-ds summary::after { grid-column: 2; grid-row: 1 / span 2; }
+    .tm.tm .tcck-nd { padding-left: 0; }
+    .tm.tm .tcck-cap > div { grid-template-columns: minmax(0, 1fr); }
+    /* Sáu mốc xếp dọc, mỗi mốc một dòng: chữ nhỏ và số vàng nằm cùng hàng */
+    .tm.tm .tcck-moc { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .tm.tm .tcck-moc > div, .tm.tm .tcck-moc > div:nth-child(n) { padding: 0.85rem 0; border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+    .tm.tm .tcck-moc > div:first-child { padding-top: 0.2rem; border-top: 0; }
+    .tm.tm .tcck-moc dt > span { display: inline; min-height: 0; }
+    .tm.tm .tcck-moc dt > .tcck-moc__giu { display: none; }
+    .tm.tm .tcck-moc dt > b { display: inline; margin: 0; font-size: 2.25rem; line-height: 1.1; }
+    .tm.tm .tcck-moc dd { margin-top: 0.3rem; max-width: none; }
   }
 </style>

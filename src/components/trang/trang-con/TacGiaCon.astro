@@ -1,0 +1,26 @@
+---
+/**
+ * "Người chịu trách nhiệm nội dung" của trang con, gọn: ảnh chân dung nhỏ (nếu có), một đoạn giới thiệu, ngày cập nhật;
+ * nguồn tham khảo gập trong <details>. Đặt ở khe "trai" của phần cuối (PhanCon), không làm thành một phần riêng.
+ * Chữ do trang truyền vào qua khe:
+ *   khe mặc định: đoạn giới thiệu người viết (giữ nguyên chữ của trang);
+ *   khe "nguon": danh sách nguồn (ol/ul).
+ * Giữ id "ve-tac-gia" vì dòng cập nhật ở màn đầu và nơi khác link tới.
+ */
+type Props = { id?: string; tieuDe?: string; anh?: string; ten?: string; tenNguon?: string };
+const { id = 've-tac-gia', tieuDe = 'Về tác giả', anh, ten = '', tenNguon = 'Nguồn tham khảo' } = Astro.props;
+const coNguon = Astro.slots.has('nguon');
+---
+<section class:list={['tc-tg', { 'tc-tg--khong-anh': !anh }]} id={id} aria-labelledby={`${id}-td`}>
+  {anh && <img class="tc-tg__anh" src={anh} alt={ten} width="48" height="48" loading="lazy" decoding="async" />}
+  <div class="tc-tg__chu">
+    <h2 id={`${id}-td`}>{tieuDe}</h2>
+    <slot />
+    {coNguon && (
+      <details class="tc-gap">
+        <summary><h3>{tenNguon}</h3></summary>
+        <slot name="nguon" />
+      </details>
+    )}
+  </div>
+</section>

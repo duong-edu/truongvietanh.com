@@ -1,0 +1,63 @@
+---
+/**
+ * Tab cho trang con: nhiều bảng hoặc danh sách cùng loại thì chia tab, mỗi lần chỉ thấy một khối (3–5 dòng).
+ * Dùng: <TabCon id="hp-lop" nhan="Chọn cấp học" tab={[{ ma: 'tieu-hoc', ten: 'Tiểu học' }, ...]}>
+ *         <div slot="tieu-hoc">...</div> ...
+ *       </TabCon>
+ * Nội dung tab ẩn vẫn nằm sẵn trong HTML do máy chủ dựng, chỉ mang thuộc tính hidden (như tab ở trang Giới thiệu).
+ * Tablist chuẩn: bấm, phím mũi tên, Home, End. Hàng tab kéo ngang được trên điện thoại.
+ * Vào bằng link neo tới một thứ nằm trong tab đang ẩn (ví dụ #champions) thì tab đó tự mở.
+ */
+type Tab = { ma: string; ten: string };
+type Props = { id: string; nhan: string; tab: Tab[] };
+const { id, nhan, tab } = Astro.props;
+const noiDung = await Promise.all(tab.map((t) => Astro.slots.render(t.ma)));
+---
+<div class="tc-tab">
+  <div class="tc-tab__ds" role="tablist" aria-label={nhan} data-tc-tab>
+    {tab.map((t, i) => (
+      <button type="button" role="tab" id={`${id}-t-${t.ma}`} aria-controls={`${id}-p-${t.ma}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.ten}</button>
+    ))}
+  </div>
+  {tab.map((t, i) => (
+    <div class="tc-tab__pn" role="tabpanel" id={`${id}-p-${t.ma}`} aria-labelledby={`${id}-t-${t.ma}`} hidden={i > 0} set:html={noiDung[i]} />
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tc-tab]').forEach((ds) => {
+    const tabs = [...ds.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const chon = (tab: HTMLButtonElement, focus = false) => {
+      tabs.forEach((t) => {
+        const bat = t === tab;
+        t.setAttribute('aria-selected', String(bat));
+        t.tabIndex = bat ? 0 : -1;
+        const pn = document.getElementById(t.getAttribute('aria-controls') ?? '');
+        if (pn) pn.hidden = !bat;
+      });
+      if (focus) tab.focus();
+    };
+    // Link neo trỏ vào tab đang ẩn: mở tab chứa nó rồi cuộn tới
+    const theoNeo = () => {
+      let id = '';
+      try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+      if (!id) return;
+      const dich = document.getElementById(id);
+      const pn = dich?.closest<HTMLElement>('.tc-tab__pn');
+      if (!dich || !pn || !pn.hidden) return;
+      const tab = tabs.find((t) => t.getAttribute('aria-controls') === pn.id);
+      if (!tab) return;
+      chon(tab);
+      requestAnimationFrame(() => dich.scrollIntoView({ block: 'start' }));
+    };
+    window.addEventListener('hashchange', theoNeo);
+    theoNeo();
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => chon(t));
+      t.addEventListener('keydown', (e) => {
+        const toi: Record<string, number> = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i - 1 + tabs.length) % tabs.length, Home: 0, End: tabs.length - 1 };
+        if (e.key in toi) { e.preventDefault(); chon(tabs[toi[e.key]], true); }
+      });
+    });
+  });
+</script>

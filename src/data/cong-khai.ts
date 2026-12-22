@@ -210,7 +210,7 @@ export const nhomCongKhai: NhomCongKhai[] = [
       {
         khoan: '4.6',
         nhan: 'Người đại diện pháp luật / người phát ngôn / người đại diện để liên hệ (họ tên, chức vụ, nơi làm việc, điện thoại, email)',
-        giaTri: 'Người đại diện / người phát ngôn: ông Nguyễn Mạnh Dương — Chủ tịch Hội đồng trường; làm việc tại trụ sở chính (160/72 Phan Huy Ích, Phường An Hội Tây, TP. Hồ Chí Minh). Liên hệ qua hotline 0916 961 409 hoặc hoc@truongvietanh.com.',
+        giaTri: 'Người đại diện / người phát ngôn: ông Nguyễn Mạnh Dương, Chủ tịch Hội đồng trường; làm việc tại trụ sở chính (160/72 Phan Huy Ích, Phường An Hội Tây, TP. Hồ Chí Minh). Liên hệ qua hotline 0916 961 409 hoặc hoc@truongvietanh.com.',
         trangThai: 'xacnhan',
         ghiChu: 'Nguồn: BC 009/BC-VA mục 6. KHÔNG mâu thuẫn: BC là của NĂM HỌC 2025–2026, khi đó Hiệu trưởng là Phạm Nguyễn Phương Duy (QĐ 2259 ngày 24/11/2025); cô Trần Thị Ngọc Tuyền lên Hiệu trưởng từ đầu năm học 2026–2027 (hiện tại, khớp /ban-lanh-dao). Khi công khai nêu rõ Hiệu trưởng HIỆN TẠI là cô Tuyền; cần bổ sung số QĐ bổ nhiệm cô Tuyền.',
       },
@@ -236,11 +236,11 @@ export const nhomCongKhai: NhomCongKhai[] = [
         nhan: 'Quyết định công nhận hội đồng trường, chủ tịch và danh sách thành viên',
         giaTri: 'Hội đồng trường được thành lập và công nhận Chủ tịch theo Quyết định số 974/QĐ-SGDĐT ngày 27/04/2022 của Sở Giáo dục và Đào tạo TP. Hồ Chí Minh.',
         danhSach: [
-          'Nguyễn Mạnh Dương — Chủ tịch Hội đồng trường (đại diện nhà đầu tư)',
-          'Nguyễn Tiến Dũng — Thành viên Hội đồng trường (đại diện nhà đầu tư)',
-          'Nguyễn Thị Mỹ Linh — Thành viên Hội đồng trường (đại diện nhà đầu tư)',
-          'Nguyễn Thị Xuân Hương — Ủy viên Hội đồng trường',
-          'Phạm Thị Cẩm Tú — Phó Chủ tịch Hội đồng trường',
+          'Nguyễn Mạnh Dương: Chủ tịch Hội đồng trường (đại diện nhà đầu tư)',
+          'Nguyễn Tiến Dũng: Thành viên Hội đồng trường (đại diện nhà đầu tư)',
+          'Nguyễn Thị Mỹ Linh: Thành viên Hội đồng trường (đại diện nhà đầu tư)',
+          'Nguyễn Thị Xuân Hương: Ủy viên Hội đồng trường',
+          'Phạm Thị Cẩm Tú: Phó Chủ tịch Hội đồng trường',
         ],
         lien: { text: 'Ban lãnh đạo', href: '/doi-ngu' },
         trangThai: 'xacnhan',
@@ -271,14 +271,14 @@ export const nhomCongKhai: NhomCongKhai[] = [
           { nhan: 'Phòng Marketing (MA)', noiDung: 'Võ Song Hương (MA); Lương Văn Hùng (Video Editor); Nguyễn Hiếu Thịnh (Video Editor); Lê Như Ngọc (CTV); Nguyễn Thị Thiên Thanh (CTV); Nguyễn Yến Xuân (CTV); Nguyễn Thị Yến Nhi (CTV); Lê Nguyễn Phương Linh (CTV); Lê Nguyễn Bảo Ngân (CTV); Phạm Đức Nghĩa (MA).' },
         ],
         danhSach: [
-          'Nguyễn Mạnh Dương — Chủ tịch Hội đồng trường, Hệ thống Trường Việt Anh.',
-          'Phạm Thị Cẩm Tú — Phó Chủ tịch Hội đồng trường Việt Anh.',
-          'Phạm Nguyễn Phương Duy — Hiệu trưởng, Trường TH - THCS - THPT Việt Anh.',
-          'Nguyễn Thị Ái Hoa — Phó Hiệu trưởng, Trường TH - THCS - THPT Việt Anh.',
-          'Nguyễn Thị Lan — Phó Hiệu trưởng, Trường TH - THCS - THPT Việt Anh.',
-          'Nguyễn Thùy Anh — Viện trưởng, Viện Nghiên cứu và Phát triển MERDI.',
-          'Nguyễn Duy Khải — Regional Manager, khu vực Cần Giuộc.',
-          'Nguyễn Kim Hùng Tiến — HR&OP Manager, Phòng Nhân sự & Vận hành (HR&OP), Major Education.',
+          'Nguyễn Mạnh Dương: Chủ tịch Hội đồng trường, Hệ thống Trường Việt Anh.',
+          'Phạm Thị Cẩm Tú: Phó Chủ tịch Hội đồng trường Việt Anh.',
+          'Phạm Nguyễn Phương Duy: Hiệu trưởng, Trường TH - THCS - THPT Việt Anh.',
+          'Nguyễn Thị Ái Hoa: Phó Hiệu trưởng, Trường TH - THCS - THPT Việt Anh.',
+          'Nguyễn Thị Lan: Phó Hiệu trưởng, Trường TH - THCS - THPT Việt Anh.',
+          'Nguyễn Thùy Anh: Viện trưởng, Viện Nghiên cứu và Phát triển MERDI.',
+          'Nguyễn Duy Khải: Regional Manager, khu vực Cần Giuộc.',
+          'Nguyễn Kim Hùng Tiến: HR&OP Manager, Phòng Nhân sự & Vận hành (HR&OP), Major Education.',
         ],
         lien: { text: 'Ban lãnh đạo và đội ngũ', href: '/doi-ngu' },
         trangThai: 'xacnhan',
@@ -336,7 +336,7 @@ export const nhomCongKhai: NhomCongKhai[] = [
   {
     id: 'mam-non-dieu-kien',
     dieu: 'Điều 6',
-    tieuDe: 'Giáo dục mầm non — điều kiện bảo đảm chất lượng',
+    tieuDe: 'Giáo dục mầm non: điều kiện bảo đảm chất lượng',
     moTa: 'Áp dụng cho: Mầm non Việt Anh Gò Vấp, Mầm non Nhân Lễ, và khối mầm non của Thái Sơn, Mekong Xanh.',
     muc: [
       {
@@ -371,7 +371,7 @@ export const nhomCongKhai: NhomCongKhai[] = [
   {
     id: 'mam-non-ket-qua',
     dieu: 'Điều 7',
-    tieuDe: 'Giáo dục mầm non — kế hoạch và kết quả hoạt động',
+    tieuDe: 'Giáo dục mầm non: kế hoạch và kết quả hoạt động',
     muc: [
       {
         khoan: '7.1.a',
@@ -407,18 +407,18 @@ export const nhomCongKhai: NhomCongKhai[] = [
   {
     id: 'pho-thong-dieu-kien',
     dieu: 'Điều 8',
-    tieuDe: 'Giáo dục phổ thông — điều kiện bảo đảm chất lượng',
+    tieuDe: 'Giáo dục phổ thông: điều kiện bảo đảm chất lượng',
     moTa: 'Số liệu dưới đây là của cơ sở Gò Vấp (trụ sở chính). Số liệu của các cơ sở và trường khác đang được cập nhật.',
     muc: [
       {
         khoan: '8.1',
         nhan: 'Đội ngũ giáo viên, cán bộ quản lý, nhân viên: số lượng theo nhóm vị trí và trình độ; tỷ lệ đạt chuẩn nghề nghiệp; tỷ lệ hoàn thành bồi dưỡng hằng năm',
         lien: { text: 'Đội ngũ giáo viên', href: '/doi-ngu' },
-        giaTri: 'Năm học 2025–2026: 84 cán bộ, giáo viên, nhân viên — 70 giáo viên cơ hữu người Việt Nam (đã gồm 3 cán bộ quản lý), 5 giáo viên người nước ngoài, 9 nhân viên; không có giáo viên thỉnh giảng. 100% giáo viên cơ hữu đủ chuẩn văn bằng, đạt chuẩn nghề nghiệp và tham gia BHXH; 5/5 giáo viên nước ngoài có giấy phép lao động còn hiệu lực. Trình độ giáo viên người Việt Nam: 56 đại học, 11 thạc sĩ; cán bộ quản lý: 1 đại học, 2 thạc sĩ.',
+        giaTri: 'Năm học 2025–2026: 84 cán bộ, giáo viên, nhân viên: 70 giáo viên cơ hữu người Việt Nam (đã gồm 3 cán bộ quản lý), 5 giáo viên người nước ngoài, 9 nhân viên; không có giáo viên thỉnh giảng. 100% giáo viên cơ hữu đủ chuẩn văn bằng, đạt chuẩn nghề nghiệp và tham gia BHXH; 5/5 giáo viên nước ngoài có giấy phép lao động còn hiệu lực. Trình độ giáo viên người Việt Nam: 56 đại học, 11 thạc sĩ; cán bộ quản lý: 1 đại học, 2 thạc sĩ.',
         cacDong: [
           { nhan: 'Cán bộ quản lý (Hiệu trưởng, Phó hiệu trưởng)', noiDung: '3 người; 100% đạt chuẩn trình độ đào tạo (1 đại học, 2 thạc sĩ).' },
-          { nhan: 'Giáo viên người Việt Nam — tiểu học', noiDung: '16 người; 100% đạt chuẩn trình độ (15 đại học, 1 thạc sĩ).' },
-          { nhan: 'Giáo viên người Việt Nam — THCS, THPT', noiDung: '51 người; 100% đạt chuẩn trình độ (41 đại học, 10 thạc sĩ).' },
+          { nhan: 'Giáo viên người Việt Nam (tiểu học)', noiDung: '16 người; 100% đạt chuẩn trình độ (15 đại học, 1 thạc sĩ).' },
+          { nhan: 'Giáo viên người Việt Nam (THCS, THPT)', noiDung: '51 người; 100% đạt chuẩn trình độ (41 đại học, 10 thạc sĩ).' },
           { nhan: 'Giáo viên người nước ngoài', noiDung: '5 người; 100% đạt chuẩn trình độ (5 đại học).' },
           { nhan: 'Nhân viên (kế toán, học vụ, hành chính nhân sự, y tế, phòng thí nghiệm)', noiDung: '9 người; 100% đạt chuẩn trình độ (9 đại học).' },
           { nhan: 'Chuẩn nghề nghiệp và bồi dưỡng', noiDung: 'Giáo viên được đánh giá hằng năm theo Thông tư 20/2018/TT-BGDĐT; Hiệu trưởng, Phó hiệu trưởng theo Thông tư 14/2018/TT-BGDĐT. 100% cán bộ quản lý và giáo viên đạt chuẩn nghề nghiệp, 100% hoàn thành bồi dưỡng thường xuyên. Trọng tâm bồi dưỡng năm học: ứng dụng trí tuệ nhân tạo trong dạy học, Kỷ luật tích cực, Giáo dục cảm xúc – xã hội, phương pháp Leader in Me.' },
@@ -470,7 +470,7 @@ export const nhomCongKhai: NhomCongKhai[] = [
   {
     id: 'pho-thong-ket-qua',
     dieu: 'Điều 9',
-    tieuDe: 'Giáo dục phổ thông — kế hoạch và kết quả hoạt động',
+    tieuDe: 'Giáo dục phổ thông: kế hoạch và kết quả hoạt động',
     moTa: 'Số liệu dưới đây là của cơ sở Gò Vấp (trụ sở chính).',
     muc: [
       {
@@ -486,9 +486,9 @@ export const nhomCongKhai: NhomCongKhai[] = [
         cacDong: [
           { nhan: 'Quy mô năm học 2025–2026', noiDung: '35 lớp, 609 học sinh (344 nam, 265 nữ), bình quân 17,4 học sinh/lớp; 100% học sinh học 2 buổi/ngày; 17 học sinh dân tộc thiểu số; không có học sinh khuyết tật học hòa nhập; 9 học sinh chuyển đi, 7 học sinh chuyển đến.' },
           { nhan: 'Tuyển sinh đầu cấp 2025–2026', noiDung: 'Lớp 1: 21 học sinh; lớp 6: 55 học sinh; lớp 10: 29 học sinh.' },
-          { nhan: 'Tiểu học — đánh giá theo Thông tư 27/2020/TT-BGDĐT', noiDung: 'Hoàn thành xuất sắc 56,6%; hoàn thành tốt 22,1%; hoàn thành 21,3%; chưa hoàn thành 0%.' },
-          { nhan: 'THCS — đánh giá theo Thông tư 22/2021/TT-BGDĐT', noiDung: 'Lên lớp 100%; học sinh Xuất sắc 21,58%; học sinh Giỏi 40,25%; lưu ban 0%.' },
-          { nhan: 'THPT — đánh giá theo Thông tư 22/2021/TT-BGDĐT', noiDung: 'Lên lớp 100%; học sinh Xuất sắc 21,57% (55 em); học sinh Giỏi 36,08% (92 em); lưu ban 0%.' },
+          { nhan: 'Tiểu học, đánh giá theo Thông tư 27/2020/TT-BGDĐT', noiDung: 'Hoàn thành xuất sắc 56,6%; hoàn thành tốt 22,1%; hoàn thành 21,3%; chưa hoàn thành 0%.' },
+          { nhan: 'THCS, đánh giá theo Thông tư 22/2021/TT-BGDĐT', noiDung: 'Lên lớp 100%; học sinh Xuất sắc 21,58%; học sinh Giỏi 40,25%; lưu ban 0%.' },
+          { nhan: 'THPT, đánh giá theo Thông tư 22/2021/TT-BGDĐT', noiDung: 'Lên lớp 100%; học sinh Xuất sắc 21,57% (55 em); học sinh Giỏi 36,08% (92 em); lưu ban 0%.' },
         ],
         giaTri: 'Năm học 2026–2027 (cơ sở Gò Vấp): 37 lớp, 550 học sinh (300 nam, 250 nữ), bình quân 14,9 học sinh/lớp; tất cả các khối tổ chức bán trú, khối 6–12 có nội trú; không có học sinh khuyết tật học hòa nhập. Tốt nghiệp: lớp 9 được công nhận tốt nghiệp THCS 40 (2024–2025) và 65 (2025–2026); lớp 5 hoàn thành chương trình tiểu học 23/23.',
         trangThai: 'xacnhan',

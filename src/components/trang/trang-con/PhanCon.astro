@@ -1,0 +1,51 @@
+---
+/**
+ * Một phần của thân trang con. Bản 2 (22/12/2026): tiêu đề phần nằm TRÊN, khối chính dùng hết bề ngang bên dưới
+ * (bản 1 "tiêu đề trái, khối phải" để lại cả mảng trống, chủ trường chê xấu).
+ * Thứ nhìn thấy ngay vẫn chỉ gồm: H2 ngắn (giữ từ khoá) + tối đa MỘT câu (khe "mo") + MỘT khối chính (khe mặc định).
+ * Khối chính chọn một dáng trong trang-con.css cho hợp nội dung, mỗi phần một dáng khác nhau:
+ *   .tc-doi (ảnh cạnh nội dung) · .tc-hang (hàng thẻ) · .tc-solon (số vàng to, đi với nen="navy") · .tc-o (ô ảnh có nhãn)
+ *   · .tc-ss (bảng so sánh cột nổi) · .tc-dong (hàng con số to) · bảng, tab, danh sách.
+ * Mọi đoạn giải thích, ghi chú, điều kiện đặt ở khe "gap" dưới dạng <details class="tc-gap">: hiện thành một hàng link
+ * nhỏ dưới khối chính, bấm mới mở (chữ vẫn nằm sẵn trong HTML).
+ *
+ * Khe:
+ *   "mo"   một câu dưới H2.            "lk"   một link nhỏ ở bên phải tiêu đề (<a class="tc-td__lk">).
+ *   "anh"  ảnh đứng cạnh CẢ phần (tiêu đề + khối chính sang cột bên kia), thường là <figure class="tc-anh">.
+ *          `anhBen="phai"` để ảnh sang phải, `anhHep` cho ảnh dọc (chân dung).
+ *   "trai" thứ gọn đặt ngay dưới tiêu đề (giữ cho các trang cũ).   "duoi" một khối trải hết bề ngang dưới cùng.
+ * `nen`: trang | xam | kem | navy (mỗi trang chỉ MỘT dải navy). `kieu` giữ lại cho các trang cũ, không còn tác dụng.
+ */
+type Props = {
+  id: string;
+  tieuDe: string;
+  nen?: 'trang' | 'xam' | 'kem' | 'navy';
+  kieu?: 'hai-cot' | 'rong';
+  anhBen?: 'trai' | 'phai';
+  anhHep?: boolean;
+};
+const { id, tieuDe, nen = 'trang', anhBen = 'trai', anhHep = false } = Astro.props;
+// Khoảng năm học (2026–2027) không bị ngắt đôi khi tiêu đề xuống dòng; chữ của tiêu đề giữ nguyên.
+const manh = tieuDe.split(/(\d{4}[–-]\d{4})/);
+const coAnh = Astro.slots.has('anh');
+---
+<section class:list={['tm-dai', 'tc-dai', { 'tm-dai--xam': nen === 'xam', 'tc-dai--kem': nen === 'kem', 'tc-dai--navy': nen === 'navy' }]} id={id} aria-labelledby={`${id}-td`}>
+  <div class:list={['tc-phan', { 'tc-phan--anh': coAnh, 'tc-phan--anh-phai': coAnh && anhBen === 'phai', 'tc-phan--anh-hep': coAnh && anhHep }]}>
+    {coAnh && <div class="tc-phan__anh" data-hien><slot name="anh" /></div>}
+    <div class="tc-phan__than">
+      <div class="tm-dau-phan tc-td">
+        <div>
+          <h2 id={`${id}-td`}>{manh.map((m, i) => (i % 2 ? <span class="tc-lien">{m}</span> : m))}</h2>
+          <slot name="mo" />
+        </div>
+        <slot name="lk" />
+      </div>
+      {Astro.slots.has('trai') && <div class="tc-phan__trai"><slot name="trai" /></div>}
+      <div class="tc-phan__khoi">
+        <slot />
+        {Astro.slots.has('gap') && <div class="tc-gap-hang"><slot name="gap" /></div>}
+      </div>
+    </div>
+  </div>
+  <slot name="duoi" />
+</section>

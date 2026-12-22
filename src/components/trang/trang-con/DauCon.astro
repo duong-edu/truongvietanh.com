@@ -1,0 +1,124 @@
+---
+/**
+ * Màn đầu của trang con mục Giới thiệu. Bản 2 (22/12/2026), cùng kiểu với đầu trang /tuyen-sinh/ đã duyệt:
+ *   ảnh thật NÉT tràn hết bề ngang (lùi sang phải, mép trái tan vào nền navy) + tấm .tm-kinh-navy áp mép trái:
+ *   H1 chữ trắng, MỘT câu, dòng cập nhật nhỏ, một hàng tối đa ba con số (số màu vàng), nút vàng.
+ * Khe mặc định (bên phải): thẻ form tư vấn (FormCon), đè lên ảnh. Trang không có form thì bỏ trống khe này, ảnh lộ hết.
+ * Thấp hơn /tuyen-sinh/ một bậc vì là trang con. Điện thoại: ảnh trên, tấm navy dưới, form dưới cùng.
+ *
+ * Ảnh: `anh` là bản ~800px (điện thoại), `anhLon` là bản lớn nhất có (máy tính), `rongLon` là bề rộng thật của bản lớn
+ * (mặc định 1200) để srcset khai đúng. `rongAnh` × `caoAnh`: kích thước bản lớn (mặc định 1200 × 800).
+ * `bo` (22/12, luật độ nét): bộ ảnh nhiều cỡ cắt từ ảnh gốc lớn, thay cho `anh` + `anhLon`:
+ *   { goc: '/images/trang/trang-con/ten-anh', co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1440 }
+ *   → tệp `${goc}-${cỡ}.webp` (và `.avif` cho các cỡ trong `avif`). Trình duyệt tự chọn cỡ: điện thoại tải bản 800,
+ *   màn hình lớn phóng 125% tải bản 1920 hoặc 2560. Ảnh nền nào cũng nên có bản 2560.
+ * `viTri`: object-position của ảnh trên máy tính (ví dụ "40% 35%") sao cho mặt người nằm ở khoảng GIỮA màn đầu:
+ *   bên trái bị tấm navy phủ, bên phải (trang có form) bị thẻ form che. `viTriDt`: object-position trên điện thoại.
+ * `alt`: mô tả đúng thứ có trong ảnh (ảnh nền là ảnh thật, nhìn thấy rõ). Bỏ trống thì coi là ảnh trang trí.
+ * `nutPhu`: nút thứ hai (viền trắng), chỉ dùng khi trang thật sự có hai việc ngang nhau.
+ * `thap`: màn đầu thấp (khoảng 200–250px) cho trang mà khối chính cần nằm ngay trong màn đầu, ví dụ trang công cụ.
+ * Chữ là của từng trang truyền vào: thành phần này không tự viết câu nào.
+ *
+ * `duong`: đường dẫn (breadcrumb) riêng của trang khi nó khác đường dẫn suy từ địa chỉ. Vẽ bằng thanh chung
+ * của site (va-bc.mjs); bước sau build nhận ra thanh này và đặt lại ngay dưới header như mọi trang khác.
+ * Giữ class `tm-dau` và `data-dau`: nút nổi "Đặt lịch" trên máy tính dựa vào đây để biết màn đầu đã cuộn qua.
+ */
+import { veBreadcrumb } from '../../../lib/va-bc.mjs';
+// Nạp ở đây vì trang con nào cũng dùng DauCon.
+import '../../../styles/trang-con.css';
+// Ba dáng ảnh dùng chung (dải ảnh điện ảnh, nửa trang ảnh, cụm ghép) và luật dùng ảnh: đọc đầu tệp này.
+import '../../../styles/trang-con-anh.css';
+
+// `noi`: giữ lại cho các trang cũ (bản 2 mọi con số đều màu vàng).
+type OSo = { so: string; nhan: string; noi?: boolean };
+// `ngoai`: link ra ngoài site (biểu mẫu, mạng xã hội): mở tab mới.
+type Nut = { chu: string; href: string; viTri?: string; cta?: string; ngoai?: boolean };
+type BoAnh = { goc: string; co: number[]; avif?: number[]; rong?: number; cao?: number };
+type Props = {
+  tieuDe: string;
+  mo: string;
+  anh?: string;
+  bo?: BoAnh;
+  /** Thuộc tính sizes của ảnh nền khi trang nới vùng ảnh rộng hơn mặc định (mặc định ảnh chiếm khoảng 72% bề ngang trên máy tính). */
+  coHien?: string;
+  anhLon?: string;
+  rongLon?: number;
+  rongAnh?: number;
+  caoAnh?: number;
+  viTri?: string;
+  viTriDt?: string;
+  alt?: string;
+  id?: string;
+  capNhat?: string;
+  capNhatIso?: string;
+  nguoi?: string;
+  nguoiHref?: string;
+  so?: OSo[];
+  nut?: Nut;
+  nutPhu?: Nut;
+  thap?: boolean;
+  duong?: { name: string; href: string }[];
+};
+const {
+  tieuDe, mo, anh, bo, coHien, anhLon, rongLon = 1200, rongAnh = 1200, caoAnh = 800, viTri, viTriDt, alt = '',
+  id = 'tc-h1', capNhat, capNhatIso, nguoi, nguoiHref = '#ve-tac-gia', so = [], nut, nutPhu, thap = false, duong,
+} = Astro.props;
+const coPhai = Astro.slots.has('default');
+// Ảnh nền chiếm khoảng 70% bề ngang trên máy tính, hết bề ngang trên điện thoại.
+const CO_HIEN = coHien ?? '(max-width: 900px) 100vw, 72vw';
+const coBo = bo ? [...bo.co].sort((a, b) => a - b) : [];
+const boSet = (duoi: string, ds: number[]) => ds.map((w) => `${bo!.goc}-${w}.${duoi} ${w}w`).join(', ');
+// Bản dự phòng (trình duyệt không hiểu srcset): cỡ lớn nhất không quá 1920.
+const boSrc = bo ? `${bo.goc}-${[...coBo].reverse().find((w) => w <= 1920) ?? coBo[0]}.webp` : undefined;
+const anhSrc = boSrc ?? anhLon ?? anh;
+const anhSet = bo ? boSet('webp', coBo) : anhLon ? `${anh} 800w, ${anhLon} ${rongLon}w` : undefined;
+const anhRong = bo?.rong ?? rongAnh;
+const anhCao = bo?.cao ?? caoAnh;
+// Khoảng năm học (2026–2027) không bị ngắt đôi khi H1 xuống dòng; chữ của H1 giữ nguyên.
+const manh = tieuDe.split(/(\d{4}[–-]\d{4})/);
+const kieuAnh = [viTri ? `--tc-vt:${viTri}` : '', viTriDt ? `--tc-vt-dt:${viTriDt}` : ''].filter(Boolean).join(';') || undefined;
+---
+{duong && <Fragment set:html={veBreadcrumb(duong)} />}
+<section class:list={['tm-dau', 'tc-dau', coPhai ? 'tc-dau--form' : 'tc-dau--don', { 'tc-dau--thap': thap }]} data-dau aria-labelledby={id}>
+  <picture class="tc-dau__nen" style={kieuAnh}>
+    {/* AVIF chỉ có cỡ lớn thì chỉ dành cho máy tính, để điện thoại vẫn tải bản WebP 800 */}
+    {bo?.avif?.length ? <source type="image/avif" media={Math.min(...bo.avif) > 1000 ? '(min-width: 901px)' : undefined} srcset={boSet('avif', [...bo.avif].sort((a, b) => a - b))} sizes={CO_HIEN} /> : null}
+    <img
+      src={anhSrc}
+      srcset={anhSet}
+      sizes={anhSet ? CO_HIEN : undefined}
+      alt={alt}
+      aria-hidden={alt ? undefined : 'true'}
+      width={anhRong}
+      height={anhCao}
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+    />
+  </picture>
+  <div class="tc-dau__tam tm-kinh-navy">
+    <h1 id={id}>{manh.map((m, i) => (i % 2 ? <span class="tc-lien">{m}</span> : m))}</h1>
+    <p class="tc-dau__mo">{mo}</p>
+    {(capNhat || nguoi) && (
+      <p class="tc-dau__cn">
+        {capNhat && <>Cập nhật <time datetime={capNhatIso}>{capNhat}</time></>}
+        {capNhat && nguoi && ' · '}
+        {nguoi && (nguoiHref ? <a href={nguoiHref}>{nguoi}</a> : nguoi)}
+      </p>
+    )}
+    {so.length > 0 && (
+      <ul class="tc-dau__so">
+        {so.slice(0, 3).map((o) => (
+          <li><b>{o.so}</b><span>{o.nhan}</span></li>
+        ))}
+      </ul>
+    )}
+    {(nut || nutPhu) && (
+      <div class="tc-dau__nuts">
+        {nut && <a class="tm-nut tm-nut--vang tc-dau__nut" href={nut.href} target={nut.ngoai ? '_blank' : undefined} rel={nut.ngoai ? 'noopener' : undefined} data-cta-position={nut.viTri} data-cta={nut.cta}>{nut.chu}</a>}
+        {nutPhu && <a class="tm-nut tm-nut--vien tc-dau__nut" href={nutPhu.href} target={nutPhu.ngoai ? '_blank' : undefined} rel={nutPhu.ngoai ? 'noopener' : undefined} data-cta-position={nutPhu.viTri} data-cta={nutPhu.cta}>{nutPhu.chu}</a>}
+      </div>
+    )}
+  </div>
+  {coPhai && <div class="tc-dau__phai"><slot /></div>}
+</section>

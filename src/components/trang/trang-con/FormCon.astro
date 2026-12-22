@@ -1,0 +1,13 @@
+---
+/**
+ * Form tư vấn của trang con: MỘT kiểu cho mọi trang (thẻ sáng, form tự làm thẻ, như form đứng riêng của site).
+ * Đặt ở khe bên phải của DauCon. Mọi prop chuyển thẳng cho LeadFormTwoStepEmailFirst, nên mỗi trang giữ nguyên
+ * formId, funnelCode, schoolLevel, lời mời và thông báo của mình. Form tự nạp /js/va-utm.js và tự gắn UTM.
+ * Khung bọc chỉ chứa form (không thêm thẻ nào khác vào đây): có thêm thẻ khác là form đổi sang kiểu nằm phẳng.
+ */
+import LeadFormTwoStepEmailFirst from '../../LeadFormTwoStepEmailFirst.astro';
+const props = Astro.props as Record<string, any>;
+---
+<div class="tc-form lead-form-card--light" data-form-bg="light">
+  <LeadFormTwoStepEmailFirst {...props} />
+</div>

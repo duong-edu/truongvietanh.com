@@ -1,0 +1,54 @@
+---
+/**
+ * Hỏi đáp của trang con: gập bằng <details>, chia hai cột. Truyền vào CÙNG mảng mà trang dùng để sinh schema FAQPage,
+ * nên chữ hiện ra luôn trùng chữ trong schema. Mỗi câu giữ id của nó (nơi khác đang link tới #faq-...).
+ * Câu trả lời nằm sẵn trong HTML do máy chủ dựng, không nạp bằng JavaScript (xem CLAUDE.md mục FAQ).
+ * Lớp gi-faq-item trên mỗi câu: nhãn mà bộ kiểm (scripts/verify-build.mjs, smoke, e2e) và CLAUDE.md dùng để đếm câu hỏi.
+ * KhungTrang tự thu section#faq / section#hoi-dap thành một thanh nhỏ, bấm mới mở; vào bằng link neo thì mở sẵn.
+ */
+type Hoi = { id?: string; q: string; a: string };
+type Props = { hoi: Hoi[]; id?: string; tieuDe?: string };
+const { hoi, id = 'faq', tieuDe = 'Câu hỏi thường gặp' } = Astro.props;
+const giua = Math.ceil(hoi.length / 2);
+const cot = [hoi.slice(0, giua), hoi.slice(giua)].filter((c) => c.length > 0);
+---
+<section class="tm-dai tc-dai tc-hoi" id={id} aria-labelledby={`${id}-td`}>
+  <div class="tc-hoi__dau">
+    <h2 id={`${id}-td`}>{tieuDe}</h2>
+  </div>
+  <div class="tc-hoi__cot">
+    {cot.map((c) => (
+      <div class="tm-hoi">
+        {c.map((h) => (
+          <details id={h.id} class="gi-faq-item">
+            <summary><h3>{h.q}</h3></summary>
+            {/* Chữ thuần, không set:html: chữ hiện ra trùng đúng chữ đưa vào schema FAQPage. */}
+            <p>{h.a}</p>
+          </details>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<script is:inline>
+  // Vào bằng link neo tới một câu (#faq-...): mở sẵn câu đó. Chỉ bật thuộc tính `open`, không sinh chữ nào.
+  (function () {
+    if (window.__tcHoiNeo) return;
+    window.__tcHoiNeo = true;
+    function mo() {
+      var h = location.hash;
+      if (!h || h.length < 2) return;
+      var el;
+      try { el = document.getElementById(decodeURIComponent(h.slice(1))); } catch (e) { return; }
+      if (!el) return;
+      var d = el.tagName === 'DETAILS' ? el : null;
+      if (d && d.closest('.tc-hoi')) {
+        d.open = true;
+        setTimeout(function () { d.scrollIntoView({ block: 'start' }); }, 60);
+      }
+    }
+    window.addEventListener('hashchange', mo);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mo); else mo();
+  })();
+</script>

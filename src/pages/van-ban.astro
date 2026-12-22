@@ -1,15 +1,30 @@
 ---
-// Danh mục VĂN BẢN đã ban hành — menu Giới thiệu › Văn bản (anh Dương giao 03/11/2026 trong file
+// Danh mục VĂN BẢN đã ban hành: menu Giới thiệu › Văn bản (anh Dương giao 03/11/2026 trong file
 // đối chiếu TT09: "tạo Menu Văn bản trong Menu Giới thiệu và để link pdf các văn bản đã phát hành").
 // Toàn văn vẫn nằm ở /chinh-sach và trang riêng của từng văn bản; trang này chỉ là danh mục + link PDF.
 //
+// 22/12/2026: dựng lại THÂN trang theo khung trang con bản 2 (src/components/trang/trang-con/ + src/styles/trang-con.css,
+// trang mẫu là /hoc-phi/; bản 1 bị chê "xấu quá": ba danh sách phẳng, không ảnh). Thứ tự khối:
+//   DauCon (ảnh nét + tấm navy, ba con số vàng) → MucLucCon
+//   → 1. Quyết định, chính sách: hàng 3 thẻ có ảnh (số hiệu là nhãn kính trên ảnh)
+//   → 2. Văn bản của cơ quan quản lý: 6 văn bản là 6 thẻ nhỏ ba cột dùng hết bề ngang, nền kem (không ảnh: kho chưa có
+//        ảnh nào vừa hợp nội dung vừa đủ nét cho khung dọc cạnh lưới thẻ)
+//   → 3. Quy định khác: hàng 4 thẻ liên kết → XemTiep → DatLichCuoi.
+// Chữ lấy nguyên từ bản cũ, chỉ sắp lại; không viết câu mới. Ảnh là ảnh thật của trường, đã mở xem trước khi viết alt.
+// Luật độ nét 22/12/2026 (màn hình chủ trường phóng 125%): ảnh nền đầu trang dùng bản gốc 2560px; ảnh trong thẻ có bản
+// gốc từ 1,5 lần bề rộng hiển thị (thẻ rộng 418px, ảnh gốc 800px và 1200px).
+//
 // THÊM VĂN BẢN: thêm một dòng vào mảng vanBan. Có bản scan thì chép PDF vào public/van-ban/ rồi điền `pdf`.
 // Còn thiếu PDF có chữ ký, con dấu (xin anh Dương / anh Trường):
-//   · QĐ 0828/2026/QĐ-HĐT — Chính sách sử dụng AI
+//   · QĐ 0828/2026/QĐ-HĐT: Chính sách sử dụng AI
 //   · Văn bản phê duyệt chính sách học bổng 2026–2027 (số hiệu?)
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeaderBase from '../components/HeaderBase.astro';
-import FooterBase from '../components/FooterBase.astro';
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauCon from '../components/trang/trang-con/DauCon.astro';
+import MucLucCon from '../components/trang/trang-con/MucLucCon.astro';
+import PhanCon from '../components/trang/trang-con/PhanCon.astro';
+import XemTiep from '../components/trang/XemTiep.astro';
+import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
+import { XEM_TIEP_VAN_BAN } from '../data/con-xem-tiep';
 
 const canonical = 'https://truongvietanh.com/van-ban';
 
@@ -18,7 +33,7 @@ interface VanBan {
   ngay: string;
   coQuan: string;
   trichYeu: string;
-  /** đường dẫn PDF trong public/ — bỏ trống khi chưa có bản scan */
+  /** đường dẫn PDF trong public/; bỏ trống khi chưa có bản scan */
   pdf?: string;
   web: { text: string; href: string };
 }
@@ -28,7 +43,7 @@ const vanBan: VanBan[] = [
     soHieu: '0728.1/2026/QĐ-MAJOR',
     ngay: '29/7/2026',
     coQuan: 'Công ty CP Giáo dục Major',
-    trichYeu: 'Quyết định ban hành Chính sách "Cam kết Giá trị 4 Tuần" — hoàn học phí trong 4 tuần đầu năm học.',
+    trichYeu: 'Quyết định ban hành Chính sách "Cam kết Giá trị 4 Tuần": hoàn học phí trong 4 tuần đầu năm học.',
     pdf: '/van-ban/quyet-dinh-0728-1-2026-cam-ket-gia-tri-4-tuan.pdf',
     web: { text: 'Toàn văn', href: '/chinh-sach#cam-ket-4-tuan' },
   },
@@ -49,7 +64,7 @@ const vanBan: VanBan[] = [
 
 // Văn bản do CƠ QUAN QUẢN LÝ ban hành, nhà trường đăng lại để phụ huynh tra cứu.
 // KHÔNG gộp vào mảng vanBan ở trên: đó là văn bản của trường, mảng này không phải.
-// Bản nhận ngày 04/12/2026 CHƯA có số và ngày (ô trống trong file) — vì vậy không điền
+// Bản nhận ngày 04/12/2026 CHƯA có số và ngày (ô trống trong file), vì vậy không điền
 // soHieu/ngay; khi Sở phát hành bản có số thì thay file và điền vào.
 interface VanBanCoQuan {
   nhan: string;
@@ -97,6 +112,36 @@ const quyDinhKhac = [
   { text: 'Bảng học phí năm học 2026–2027', href: '/hoc-phi' },
 ];
 
+// Đường dẫn (breadcrumb) riêng: trang nằm trong mục Giới thiệu, khớp BreadcrumbList bên dưới.
+const duong = [
+  { name: 'Trang chủ', href: '/' },
+  { name: 'Giới thiệu', href: '/gioi-thieu' },
+  { name: 'Văn bản', href: '/van-ban' },
+];
+
+// Ba con số ở màn đầu: đếm từ chính các mảng trên, thêm văn bản là số tự đổi.
+const soPdf = vanBan.filter((v) => v.pdf).length + vanBanCoQuan.length;
+const soDau = [
+  { so: String(vanBan.length), nhan: 'quyết định, chính sách', noi: true },
+  { so: String(vanBanCoQuan.length), nhan: 'văn bản của cơ quan quản lý' },
+  { so: String(soPdf), nhan: 'bản PDF để tải về' },
+];
+
+const mucLuc = [
+  { href: '#quyet-dinh-chinh-sach', ten: 'Quyết định, chính sách' },
+  { href: '#co-quan-quan-ly', ten: 'Văn bản của cơ quan quản lý' },
+  { href: '#quy-dinh-khac', ten: 'Quy định khác' },
+];
+
+// "Xem tiếp": trong bảng chung, ô Công khai và ô Liên hệ cùng dùng ảnh toà nhà Bình Tân. Riêng trang này đổi ảnh
+// ô Công khai sang ảnh sảnh trường để bốn ô không trùng ảnh (không sửa tệp dữ liệu dùng chung).
+const xemTiep = XEM_TIEP_VAN_BAN.map((m) => (m.href === '/cong-khai' ? { ...m, anh: '/images/trang/lien-he/sanh-quay-tiep-don-400.webp' } : m));
+
+// Ảnh nền đầu trang (22/12/2026, luật độ nét): sảnh toà nhà trường, cắt từ ảnh gốc 5760px, đủ bốn cỡ
+// 800/1280/1920/2560 (+ AVIF 1920, 2560): điện thoại tải bản 800, màn hình lớn phóng 125% tải bản 1920 hoặc 2560.
+// Chưa xác minh đây là cơ sở nào nên alt không ghi tên cơ sở.
+const BO_NEN = { goc: '/images/trang/trang-con/sanh-toa-nha-truong', co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1440 };
+
 const structuredData = [
   {
     '@context': 'https://schema.org',
@@ -123,96 +168,124 @@ const structuredData = [
 ];
 ---
 
-<BaseLayout
+<KhungTrang
   title="Văn bản đã ban hành: số hiệu, ngày, bản PDF | Trường Việt Anh"
   description="Danh mục các văn bản Trường Việt Anh đã ban hành: số hiệu, ngày, cơ quan ban hành, kèm bản PDF có chữ ký và con dấu để tải về."
   canonical={canonical}
   structuredData={structuredData}
 >
-  <div class="gi-page">
-    <HeaderBase currentPath="/van-ban" />
+  <!-- ══════════ MÀN ĐẦU: ảnh nét + tấm navy, H1, một câu, ba con số vàng; không form ══════════ -->
+  <DauCon
+    duong={duong}
+    tieuDe="Văn bản đã ban hành"
+    mo="Số hiệu, ngày ban hành và bản PDF để phụ huynh tải về, đối chiếu."
+    so={soDau}
+    bo={BO_NEN}
+    alt="Sảnh toà nhà Trường Việt Anh: biển vàng chữ xanh “Đào Tạo Học Sinh Giỏi Chuyên Anh”, tường xanh, quầy tiếp đón và kệ sách"
+    viTri="50% 18%"
+    viTriDt="55% 50%"
+  />
 
-    <section class="gi-hero">
-      <div class="gi-container gi-hero-inner">
-        <div class="gi-hero-left" style="flex:1">
-          <nav class="gi-breadcrumb" aria-label="Breadcrumb">
-            <a href="/">Trang chủ</a>
-            <span aria-hidden="true">›</span>
-            <a href="/gioi-thieu">Giới thiệu</a>
-            <span aria-hidden="true">›</span>
-            <span>Văn bản</span>
-          </nav>
-          <h1 class="gi-h1">Văn bản đã ban hành</h1>
-          <p class="gi-subtitle">Số hiệu, ngày ban hành và bản PDF để phụ huynh tải về, đối chiếu.</p>
-        </div>
-      </div>
-    </section>
+  <MucLucCon muc={mucLuc} />
 
-    <div class="gi-container gi-body">
-      <article class="gi-main" data-no-collapse>
-        <section class="gi-section">
-          <h2>Quyết định, chính sách có số hiệu</h2>
-          <ol class="vb-ds">
-            {vanBan.map((v) => (
-              <li class="vb-muc">
-                <p class="vb-so">
-                  {v.soHieu ? <strong>{v.soHieu}</strong> : <strong>Chính sách</strong>}
-                  <span>Ngày {v.ngay} · {v.coQuan}</span>
-                </p>
-                <p class="vb-trich">{v.trichYeu}</p>
-                <p class="vb-link">
-                  {v.pdf && <a class="vb-pdf" href={v.pdf} target="_blank" rel="noopener">Tải PDF</a>}
-                  <a href={v.web.href}>{v.web.text} →</a>
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
+  <!-- ══════════ 1. VĂN BẢN CỦA TRƯỜNG: hàng 3 thẻ hồ sơ, không ảnh (22/12/2026). Đầu thẻ nền xám: số hiệu thật to +
+       ngày ban hành, nơi ban hành; thân thẻ: tên văn bản và hai nút Tải PDF, Toàn văn. Cả trang chỉ còn ảnh nền màn đầu. ══════════ -->
+  <PhanCon id="quyet-dinh-chinh-sach" tieuDe="Quyết định, chính sách có số hiệu">
+    <ul class="tc-hang tcvb-vb" style="--tc-cot:3">
+      {vanBan.map((v) => (
+        <li class="tc-the" data-hien>
+          <div class="tcvb-dau">
+            <b class="tcvb-sohieu">{v.soHieu ?? 'Chính sách'}</b>
+            <span>Ngày {v.ngay} · {v.coQuan}</span>
+          </div>
+          <div class="tc-the__than">
+            <h3>{v.trichYeu}</h3>
+            <div class="tcvb-nut">
+              {v.pdf && (
+                <a class="tc-tep__nut" href={v.pdf} target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 11 5 5 5-5" /><path d="M5 20h14" /></svg>
+                  Tải PDF
+                </a>
+              )}
+              <a class="tcvb-toan" href={v.web.href}>{v.web.text}</a>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </PhanCon>
 
-        <section class="gi-section">
-          <h2>Văn bản của cơ quan quản lý</h2>
-          <p class="vb-mota">
-            Văn bản do Sở Giáo dục và Đào tạo Thành phố Hồ Chí Minh ban hành, nhà trường đăng lại
-            để phụ huynh và học sinh tra cứu. Đây không phải văn bản của Trường Việt Anh.
-          </p>
-          <ol class="vb-ds">
-            {vanBanCoQuan.map((v) => (
-              <li class="vb-muc vb-muc-cq">
-                <p class="vb-so">
-                  <strong>{v.nhan}</strong>
-                  <span>Sở GD&amp;ĐT TP.HCM</span>
-                </p>
-                <p class="vb-trich">{v.trichYeu}</p>
-                <p class="vb-link">
-                  <a class="vb-pdf" href={v.pdf} target="_blank" rel="noopener">Tải PDF</a>
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
+  <!-- ══════════ 2. VĂN BẢN CỦA CƠ QUAN QUẢN LÝ: 6 thẻ nhỏ ba cột, nền kem ══════════ -->
+  <PhanCon id="co-quan-quan-ly" tieuDe="Văn bản của cơ quan quản lý" nen="kem">
+    <p slot="mo">
+      Văn bản do Sở Giáo dục và Đào tạo Thành phố Hồ Chí Minh ban hành, nhà trường đăng lại
+      để phụ huynh và học sinh tra cứu. Đây không phải văn bản của Trường Việt Anh.
+    </p>
+    <ul class="tcvb-luoi">
+      {vanBanCoQuan.map((v) => (
+        <li class="tcvb-o">
+          <p class="tcvb-o__phu"><b class="tcvb-so">{v.nhan}</b> · Sở GD&amp;ĐT TP.HCM</p>
+          <p class="tcvb-o__ten">{v.trichYeu}</p>
+          <a class="tc-tep__nut" href={v.pdf} target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11" /><path d="m7 11 5 5 5-5" /><path d="M5 20h14" /></svg>
+            Tải PDF
+          </a>
+        </li>
+      ))}
+    </ul>
+  </PhanCon>
 
-        <section class="gi-section">
-          <h2>Quy định khác</h2>
-          <ul class="vb-khac">
-            {quyDinhKhac.map((q) => <li><a href={q.href}>{q.text}</a></li>)}
-          </ul>
-        </section>
-      </article>
-    </div>
+  <!-- ══════════ 3. QUY ĐỊNH KHÁC: hàng 4 thẻ liên kết ══════════ -->
+  <PhanCon id="quy-dinh-khac" tieuDe="Quy định khác" nen="xam">
+    <ul class="tc-hang tcvb-lk" style="--tc-cot:4">
+      {quyDinhKhac.map((q) => <li><a class="tc-the" href={q.href}>{q.text}</a></li>)}
+    </ul>
+  </PhanCon>
 
-    <FooterBase />
-  </div>
-</BaseLayout>
+  <XemTiep muc={xemTiep} nen="trang" />
+  <DatLichCuoi ma="van-ban" />
+</KhungTrang>
 
-<style>
-  .vb-ds { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
-  .vb-muc { border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.9rem 1.1rem; background: #fff; }
-  .vb-so { margin: 0 0 0.3rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline; }
-  .vb-so strong { color: #26275D; }
-  .vb-so span { color: #64748b; font-size: 0.9rem; }
-  .vb-trich { margin: 0 0 0.5rem; line-height: 1.6; }
-  .vb-link { margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
-  .vb-pdf { display: inline-block; background: #f9dd0e; color: #26275D; font-weight: 600; padding: 0.3rem 0.8rem; border-radius: 6px; text-decoration: none; }
-  .vb-khac { margin: 0; padding-left: 1.2rem; line-height: 1.9; }
-  .vb-mota { color: #475569; margin: -0.3rem 0 1rem; }
+<style is:global>
+  /* Riêng trang Văn bản (tiền tố tcvb-). Các dáng chính lấy từ khung chung: .tc-hang, .tc-the. */
+  .tm.tm .tcvb-so { color: var(--tm-navy); }
+  .tm.tm .tc-tep__nut svg { flex: none; width: 16px; height: 16px; }
+
+  /* 1. Thẻ văn bản của trường (thẻ hồ sơ, không ảnh): đầu thẻ nền xám mang số hiệu thật to + ngày, nơi ban hành;
+        thân thẻ là tên văn bản; hàng nút nằm sát đáy thẻ */
+  .tm.tm .tcvb-dau { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.15rem 1.25rem 1rem; background: var(--tm-xam); border-bottom: 1px solid var(--tc-ke); }
+  .tm.tm .tcvb-sohieu { font-size: clamp(1.25rem, 0.95rem + 0.95vw, 1.625rem); line-height: 1.15; letter-spacing: -0.01em; color: var(--tm-navy); font-weight: 600 !important; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .tm.tm .tcvb-dau > span { font-size: 0.875rem; line-height: 1.45; color: var(--tm-nhat); }
+  .tm.tm .tcvb-vb .tc-the__than { padding: 1.05rem 1.25rem 1.2rem; }
+  .tm.tm .tcvb-vb .tc-the__than > h3 { font-size: 1.0625rem; line-height: 1.5; font-weight: 500 !important; }
+  .tm.tm .tcvb-nut { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: auto; padding-top: 0.85rem; }
+  /* Thứ bấm được phải trông là nút: "Tải PDF" nền navy chữ trắng; "Toàn văn" viền navy, có mũi tên */
+  .tm.tm :is(.tcvb-vb, .tcvb-o) .tc-tep__nut { background: var(--tm-navy); color: #ffffff; }
+  .tm.tm :is(.tcvb-vb, .tcvb-o) .tc-tep__nut:hover { background: var(--tm-navy-dam); }
+  .tm.tm .tcvb-toan { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px; border: 1px solid var(--tm-navy); border-radius: 8px; background: #ffffff; color: var(--tm-navy); font-size: 0.9375rem; line-height: 1.2; white-space: nowrap; text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease; }
+  .tm.tm .tcvb-toan::after { content: ''; flex: none; width: 7px; height: 7px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); }
+  .tm.tm .tcvb-toan:hover { background: var(--tm-navy); color: #ffffff; }
+  .tm.tm .tcvb-toan:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
+
+  /* 2. Văn bản của cơ quan quản lý: 6 thẻ nhỏ ba cột dùng hết bề ngang */
+  .tm.tm .tcvb-luoi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tc-khe); margin: 0; padding: 0; list-style: none; }
+  .tm.tm .tcvb-o { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; margin: 0; padding: 14px 16px 16px; background: #ffffff; border: 1px solid var(--tc-ke); border-radius: var(--tm-bo); box-shadow: var(--tc-bong); }
+  .tm.tm .tcvb-o__phu { margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--tm-nhat); }
+  .tm.tm .tcvb-o__ten { margin: 4px 0 12px; font-size: 1rem; line-height: 1.45; color: var(--tm-navy); font-weight: 500 !important; }
+  .tm.tm .tcvb-o .tc-tep__nut { margin-top: auto; }
+
+  /* 3. Quy định khác: mỗi liên kết một thẻ, mũi tên ở cuối */
+  .tm.tm .tcvb-lk > li { display: flex; min-width: 0; margin: 0; }
+  .tm.tm .tcvb-lk a.tc-the { flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; min-height: 76px; padding: 14px 18px; font-size: 1.0625rem; line-height: 1.35; font-weight: 500 !important; }
+  .tm.tm .tcvb-lk a.tc-the::after { content: ''; flex: none; width: 8px; height: 8px; margin-right: 4px; border-top: 2px solid var(--tm-xanh); border-right: 2px solid var(--tm-xanh); transform: rotate(45deg); transition: transform 0.2s ease; }
+  @media (hover: hover) { .tm.tm .tcvb-lk a.tc-the:hover::after { transform: translateX(3px) rotate(45deg); } }
+  .tm.tm .tcvb-lk a.tc-the:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
+
+  @media (max-width: 1023px) {
+    .tm.tm .tcvb-luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .tm.tm .tcvb-luoi { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .tm.tm .tcvb-lk a.tc-the { min-height: 60px; }
+  }
 </style>

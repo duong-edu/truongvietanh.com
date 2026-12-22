@@ -71,7 +71,7 @@ export const CAP_HOC: CapHoc[] = [
     href: '/thcs/',
     anh: 'cap-thcs',
     alt: 'Nữ sinh trung học cơ sở mặc đồng phục xanh thuyết trình tiếng Anh trước bảng trắng',
-    y: 'Leader in Me — 7 thói quen Franklin Covey',
+    y: 'Leader in Me: 7 thói quen Franklin Covey',
     them: [
       { chu: 'Mục tiêu IELTS B1–B2 đầu ra lớp 9' },
       { chu: 'Thuyết trình, phản biện song ngữ' },
@@ -172,7 +172,7 @@ export const HOI_DAP: { hoi: string; dap: string }[] = [
   },
   {
     hoi: 'Học phí các cấp học là bao nhiêu?',
-    dap: 'Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng — là học phí chương trình chính khoá, tiền ăn và phí dịch vụ tính riêng. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Các cơ sở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. Gia đình có anh chị em ruột được giảm 50% cho con thứ hai và 25% cho con thứ ba. <a href="/hoc-phi/">Xem bảng học phí chi tiết</a>.',
+    dap: 'Học phí liên cấp lớp 1–12 tại TP.HCM (cơ sở Gò Vấp và Bình Tân) là 109,9–164,8 triệu đồng/năm, tương đương 9,2–13,7 triệu đồng/tháng khi chia đều 12 tháng, là học phí chương trình chính khoá, tiền ăn và phí dịch vụ tính riêng. Mầm non Việt Anh Gò Vấp 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Các cơ sở Tây Ninh và An Giang có biểu phí riêng, thấp hơn đáng kể. Gia đình có anh chị em ruột được giảm 50% cho con thứ hai và 25% cho con thứ ba. <a href="/hoc-phi/">Xem bảng học phí chi tiết</a>.',
   },
   {
     hoi: 'Trường nhận học sinh chuyển trường giữa chừng không?',
@@ -184,7 +184,7 @@ export const HOI_DAP: { hoi: string; dap: string }[] = [
   },
   {
     hoi: 'Làm thế nào để đăng ký tham quan trường?',
-    dap: 'Điền form trên trang này hoặc gọi <a href="tel:0916961409">0916 961 409</a>. Buổi tham quan hoàn toàn miễn phí, không ràng buộc — phụ huynh thăm cơ sở, gặp giáo viên và tìm hiểu chương trình chi tiết từng cấp trong 60–90 phút.',
+    dap: 'Điền form trên trang này hoặc gọi <a href="tel:0916961409">0916 961 409</a>. Buổi tham quan hoàn toàn miễn phí, không ràng buộc: phụ huynh thăm cơ sở, gặp giáo viên và tìm hiểu chương trình chi tiết từng cấp trong 60–90 phút.',
   },
 ];
 

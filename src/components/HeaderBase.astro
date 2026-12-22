@@ -9,6 +9,7 @@ import ThanhVang from './ThanhVang.astro';
 type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const den = (href: string) => { const h = href.replace(/\/$/, ''); return path === h || path.startsWith(h + '/'); };
+const denCon = (c: { href: string }, cha: NavItem) => { const h = c.href.replace(/\/$/, ''); return h === cha.href.replace(/\/$/, '') ? path === h : den(c.href); };
 const dangO = (item: NavItem) => den(item.href) || !!item.children?.some((c) => den(c.href));
 
 // Ngăn menu điện thoại: đánh dấu trang đang xem (link con) và nhóm chứa nó (nút xổ)
@@ -40,7 +41,7 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
            <a href={item.href} aria-current={den(item.href) ? 'page' : undefined}>{item.label}{item.children && <svg class="hb-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>}</a>
            {item.children && (
              <ul class="hb-dd">
-               {item.children.map((c) => <li><a href={c.href} aria-current={den(c.href) ? 'page' : undefined}>{c.label}</a></li>)}
+               {item.children.map((c) => <li><a href={c.href} aria-current={denCon(c, item) ? 'page' : undefined}>{c.label}</a></li>)}
                <li class="dd-anh" aria-hidden="true" style={`grid-row:1 / span ${hangMenu(item.children.length)}`}><img src={anhMenu(item.label).src} alt="" width="480" height="360" loading="lazy" decoding="async" /></li>
              </ul>
            )}
@@ -61,7 +62,7 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
            <a href={item.href} aria-current={den(item.href) ? 'page' : undefined}>{item.label}{item.children && <svg class="hb-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>}</a>
            {item.children && (
              <ul class="hb-dd">
-               {item.children.map((c) => <li><a href={c.href} aria-current={den(c.href) ? 'page' : undefined}>{c.label}</a></li>)}
+               {item.children.map((c) => <li><a href={c.href} aria-current={denCon(c, item) ? 'page' : undefined}>{c.label}</a></li>)}
                <li class="dd-anh" aria-hidden="true" style={`grid-row:1 / span ${hangMenu(item.children.length)}`}><img src={anhMenu(item.label).src} alt="" width="480" height="360" loading="lazy" decoding="async" /></li>
              </ul>
            )}
@@ -87,15 +88,7 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
       <div class="mobile-nav-group">
         <button class:list={['mobile-nav-link', 'mobile-nav-toggle', nhom('Giới thiệu')]} aria-expanded="false" aria-label="Mở menu Giới thiệu">Giới thiệu <span class="toggle-arrow">▾</span></button>
         <div class="mobile-nav-sub">
-          <a href="/gioi-thieu" class="mobile-nav-sublink" aria-current={trang('/gioi-thieu')}>Giới thiệu nhà trường</a>
-          <a href="/doi-ngu" class="mobile-nav-sublink" aria-current={trang('/doi-ngu')}>Ban lãnh đạo &amp; đội ngũ</a>
-          <a href="/tamlyhocduong" class="mobile-nav-sublink" aria-current={trang('/tamlyhocduong')}>Tâm lý học đường</a>
-          <a href="/hoc-bong" class="mobile-nav-sublink" aria-current={trang('/hoc-bong')}>Học bổng</a>
-          <a href="/hoc-phi" class="mobile-nav-sublink" aria-current={trang('/hoc-phi')}>Học phí</a>
-          <a href="/van-ban" class="mobile-nav-sublink" aria-current={trang('/van-ban')}>Văn bản</a>
-          <a href="/cong-khai" class="mobile-nav-sublink" aria-current={trang('/cong-khai')}>Công khai thông tin</a>
-          <a href="/am-nhac" class="mobile-nav-sublink" aria-current={trang('/am-nhac')}>Âm nhạc Việt Anh</a>
-          <a href="/cong-cu/" class="mobile-nav-sublink" aria-current={trang('/cong-cu')}>Trạm Tiện Ích</a>
+          {(() => { const cha = (mainNavLeft as NavItem[]).find((i) => i.label === 'Giới thiệu')!; return cha.children!.map((c) => <a href={c.href} class="mobile-nav-sublink" aria-current={denCon(c, cha) ? 'page' : undefined}>{c.label}</a>); })()}
         </div>
       </div>
       <a href="/thanh-tich-hoc-tap" class="mobile-nav-link" aria-current={trang('/thanh-tich-hoc-tap')}>Thành tích</a>
@@ -103,32 +96,13 @@ const hangMenu = (n: number) => Math.ceil(n / 2);
       <div class="mobile-nav-group">
         <button class:list={['mobile-nav-link', 'mobile-nav-toggle', nhom('Chương trình')]} aria-expanded="false" aria-label="Mở menu Chương trình">Chương trình <span class="toggle-arrow">▾</span></button>
         <div class="mobile-nav-sub">
-          <a href="/mam-non" class="mobile-nav-sublink" aria-current={trang('/mam-non')}>Mầm non</a>
-          <a href="/school-ready" class="mobile-nav-sublink" aria-current={trang('/school-ready')}>School Ready</a>
-          <a href="/tieu-hoc" class="mobile-nav-sublink" aria-current={trang('/tieu-hoc')}>Tiểu học</a>
-          <a href="/thcs" class="mobile-nav-sublink" aria-current={trang('/thcs')}>THCS</a>
-          <a href="/thpt" class="mobile-nav-sublink" aria-current={trang('/thpt')}>THPT</a>
-          <a href="/trai-he/" class="mobile-nav-sublink" aria-current={trang('/trai-he/')}>Trại hè</a>
-          <a href="/tieng-anh-tre-em" class="mobile-nav-sublink" aria-current={trang('/tieng-anh-tre-em')}>Tiếng Anh Trẻ Em</a>
-          <a href="/toan-tu-duy" class="mobile-nav-sublink" aria-current={trang('/toan-tu-duy')}>Toán Tư Duy</a>
-          <a href="/giai-ma-tiem-nang" class="mobile-nav-sublink" aria-current={trang('/giai-ma-tiem-nang')}>Giải Mã Tiềm Năng</a>
-          <a href="/du-hoc" class="mobile-nav-sublink" aria-current={trang('/du-hoc')}>Du học</a>
-          <a href="/chuong-trinh/ky-luat-tich-cuc" class="mobile-nav-sublink" aria-current={trang('/chuong-trinh/ky-luat-tich-cuc')}>Kỷ luật tích cực</a>
+          {(() => { const cha = (mainNavLeft as NavItem[]).find((i) => i.label === 'Chương trình')!; return cha.children!.map((c) => <a href={c.href} class="mobile-nav-sublink" aria-current={denCon(c, cha) ? 'page' : undefined}>{c.label}</a>); })()}
         </div>
       </div>
       <div class="mobile-nav-group">
         <button class:list={['mobile-nav-link', 'mobile-nav-toggle', nhom('Tuyển sinh')]} aria-expanded="false" aria-label="Mở menu Tuyển sinh">Tuyển sinh <span class="toggle-arrow">▾</span></button>
         <div class="mobile-nav-sub">
-          <a href="/tuyen-sinh/mam-non" class="mobile-nav-sublink" aria-current={trang('/tuyen-sinh/mam-non')}>Mầm non</a>
-          <a href="/school-ready" class="mobile-nav-sublink" aria-current={trang('/school-ready')}>School Ready</a>
-          <a href="/tuyen-sinh/tieu-hoc" class="mobile-nav-sublink" aria-current={trang('/tuyen-sinh/tieu-hoc')}>Tiểu học</a>
-          <a href="/tuyen-sinh/thcs" class="mobile-nav-sublink" aria-current={trang('/tuyen-sinh/thcs')}>THCS</a>
-          <a href="/tuyen-sinh/thpt" class="mobile-nav-sublink" aria-current={trang('/tuyen-sinh/thpt')}>THPT</a>
-          <a href="/noi-tru" class="mobile-nav-sublink" aria-current={trang('/noi-tru')}>Nội trú</a>
-          <a href="/trai-he/" class="mobile-nav-sublink" aria-current={trang('/trai-he/')}>Trại hè</a>
-          <a href="/tuyen-sinh/tieng-anh-tre-em" class="mobile-nav-sublink" aria-current={trang('/tuyen-sinh/tieng-anh-tre-em')}>Tiếng Anh Trẻ Em</a>
-          <a href="/tuyen-sinh/toan-tu-duy" class="mobile-nav-sublink" aria-current={trang('/tuyen-sinh/toan-tu-duy')}>Toán Tư Duy</a>
-          <a href="/giai-ma-tiem-nang" class="mobile-nav-sublink" aria-current={trang('/giai-ma-tiem-nang')}>Giải Mã Tiềm Năng</a>
+          {(() => { const cha = (mainNavRight as NavItem[]).find((i) => i.label === 'Tuyển sinh')!; return cha.children!.map((c) => <a href={c.href} class="mobile-nav-sublink" aria-current={denCon(c, cha) ? 'page' : undefined}>{c.label}</a>); })()}
         </div>
       </div>
       <div class="mobile-nav-group">

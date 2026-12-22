@@ -121,8 +121,6 @@ export const mainNavLeft = [
       { label: 'Giới thiệu nhà trường', href: '/gioi-thieu' },
       { label: 'Ban lãnh đạo & đội ngũ', href: '/doi-ngu' },
       { label: 'Tâm lý học đường', href: '/tamlyhocduong' },
-      { label: 'Học bổng', href: '/hoc-bong' },
-      { label: 'Học phí', href: '/hoc-phi' },
       { label: 'Văn bản', href: '/van-ban' },
       { label: 'Công khai thông tin', href: '/cong-khai' },
       { label: 'Âm nhạc Việt Anh', href: '/am-nhac' },
@@ -144,8 +142,9 @@ export const mainNavLeft = [
       { label: 'THPT', href: '/thpt' },
       { label: 'Trại hè', href: '/trai-he/' },
       { label: 'Tiếng Anh Trẻ Em', href: '/tuyen-sinh/tieng-anh-tre-em' },
+      { label: 'Tiếng Anh Evolution', href: '/tuyen-sinh/tieng-anh-evo' },
       { label: 'Toán Tư Duy', href: '/toan-tu-duy' },
-      { label: 'Giải Mã Tiềm Năng', href: '/tuyen-sinh/giai-ma-tiem-nang' },
+      { label: 'Giải Mã Tiềm Năng', href: '/giai-ma-tiem-nang' },
       { label: 'Du học', href: '/du-hoc' },
       { label: 'Kỷ luật tích cực', href: '/chuong-trinh/ky-luat-tich-cuc' },
     ]
@@ -156,17 +155,18 @@ export const mainNavRight = [
   {
     label: 'Tuyển sinh',
     href: '/tuyen-sinh',
+    // 22/12/2026: chủ trường báo hai mục Chương trình và Tuyển sinh trùng nhau (8/10 mục con của Tuyển sinh
+    // lặp lại Chương trình: 3 mục cùng một link, 5 mục mở bản thứ hai của cùng một trang). Từ nay mỗi trang chỉ
+    // nằm ở MỘT mục: Chương trình = con học gì, Tuyển sinh = vào trường thế nào. Các trang /tuyen-sinh/<cấp>
+    // (bản có form, dùng cho quảng cáo) vẫn sống và vẫn được trang /tuyen-sinh dẫn tới, chỉ không lặp trên menu.
+    // Học phí và Học bổng chuyển từ Giới thiệu sang đây (chủ trường duyệt 22/12/2026).
     children: [
-      { label: 'Mầm non', href: '/tuyen-sinh/mam-non' },
-      { label: 'Tiểu học', href: '/tuyen-sinh/tieu-hoc' },
-      { label: 'THCS', href: '/tuyen-sinh/thcs' },
-      { label: 'THPT', href: '/tuyen-sinh/thpt' },
+      { label: 'Quy trình & hồ sơ', href: '/tuyen-sinh' },
+      { label: 'Học phí', href: '/hoc-phi' },
+      { label: 'Học bổng', href: '/hoc-bong' },
+      { label: 'Đặt lịch tham quan', href: '/dat-lich-tham-quan' },
       { label: 'Nội trú', href: '/noi-tru' },
-      { label: 'Trại hè', href: '/trai-he/' },
-      { label: 'Tiếng Anh Evolution', href: '/tuyen-sinh/tieng-anh-evo' },
-      { label: 'Tiếng Anh Trẻ Em', href: '/tuyen-sinh/tieng-anh-tre-em' },
-      { label: 'Toán Tư Duy', href: '/tuyen-sinh/toan-tu-duy' },
-      { label: 'Giải Mã Tiềm Năng', href: '/tuyen-sinh/giai-ma-tiem-nang' },
+      { label: 'Cơ sở', href: '/co-so' },
     ]
   },
   {

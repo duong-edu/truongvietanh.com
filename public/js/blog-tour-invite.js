@@ -1,5 +1,7 @@
 /* Popup mời tham quan, form nằm ngay trong hộp (20/12/2026).
  * Hiện khi khách vừa kéo trang (chừng 60px kể từ chỗ đang đứng), tối đa 1 lần mỗi lượt xem.
+ * Riêng trang con đã có form ngay màn đầu (.tc-dau--form: Học phí, Học bổng): chờ khách kéo qua GIỮA trang mới hiện,
+ * vì form ở màn đầu đã làm việc đó rồi (chủ trường duyệt 22/12/2026).
  * Khách đóng (× / bấm nền / Esc): nghỉ 24 giờ trên MỌI trang (NGHI_SAU_DONG).
  * Đã hiện mà khách bỏ sang trang khác, chưa đóng: coi như đã xem, nghỉ 30 phút (NGHI_SAU_HIEN).
  * Đã gửi form (bất kỳ form nào): không hiện nữa.
@@ -20,6 +22,9 @@
   var goc = window.pageYOffset, choDen = 0, onDinh = false, khachCuon = false;
   var daHien = false, dangMo = false, daGuiOPopup = false, truoc = null;
   var doc = document.documentElement;
+  // Trang đã có form ngay màn đầu: không chen hộp mời lên form, chờ tới giữa trang.
+  var CHO_GIUA = !!document.querySelector('.tc-dau--form');
+  function quaGiua() { return window.pageYOffset >= Math.max(doc.scrollHeight - window.innerHeight, 1) * 0.5; }
 
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   function dl(action, them) {
@@ -149,7 +154,7 @@
   function khiCuon() {
     if (Date.now() < choDen) { goc = window.pageYOffset; return; }
     if (!onDinh && !khachCuon) return;
-    if (Math.abs(window.pageYOffset - goc) >= NGUONG) mo();
+    if (CHO_GIUA ? quaGiua() : Math.abs(window.pageYOffset - goc) >= NGUONG) mo();
   }
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('a[href*="#"], .back-to-top')) choDen = Date.now() + 1500;

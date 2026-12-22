@@ -1,0 +1,16 @@
+---
+/**
+ * Hàng "Trên trang này" của trang con: tối đa 5–6 ô neo tới các phần chính, chữ thường, không ô màu vàng.
+ * Nằm yên trong dòng chảy trang như ở 8 trang menu. KHÔNG cho dính khi cuộn: menu chính tự thu lại lúc cuộn,
+ * thanh dính theo chiều cao menu sẽ hở và nội dung lòi lên trên (lỗi chủ trường báo 21/12/2026).
+ * Không vừa bề ngang (điện thoại) thì kéo ngang.
+ */
+type Muc = { href: string; ten: string };
+type Props = { muc: Muc[]; nhan?: string };
+const { muc, nhan = 'Trên trang này' } = Astro.props;
+---
+<nav class="tc-ml" aria-label={nhan}>
+  <ul>
+    {muc.slice(0, 6).map((m) => <li><a class="tc-ml__lk" href={m.href}>{m.ten}</a></li>)}
+  </ul>
+</nav>
