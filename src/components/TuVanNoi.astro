@@ -3,7 +3,7 @@
 // - Nút xanh "Nhắn Zalo": sang thẳng Zalo OA.
 // - Bấm vào ảnh tư vấn viên: mở thẻ nhỏ để lại họ tên + SĐT (form chung của site, SĐT trước).
 // - Nút × trên ảnh: ẩn ảnh trong phiên này, nút Zalo vẫn còn.
-// - Màn hình hẹp hơn 1580px: không hiện ảnh tư vấn viên (lấn mép cột nội dung), chỉ còn nút Zalo.
+// - Màn hình hẹp hơn 1500px: không hiện ảnh tư vấn viên (lấn mép cột nội dung), chỉ còn nút Zalo.
 // Ảnh là ảnh minh hoạ (AI, đã tách nền): không gắn tên người.
 import LeadFormTwoStepEmailFirst from './LeadFormTwoStepEmailFirst.astro';
 const { zaloUrl } = Astro.props as { zaloUrl: string };
@@ -130,7 +130,8 @@ if('IntersectionObserver' in window){var gui=[].filter.call(document.querySelect
     .tvn__zalo-chu span{ display:none; }
     .tvn__the{ bottom:50px; }
   }
-  /* Màn hình hẹp hơn 1580px: ẩn hình chuyên viên đứng vì nó lấn mép phải của cột nội dung (cột rộng 1280px), nút Nhắn Zalo vẫn còn (chủ trường duyệt 22/12/2026) */
-  @media (max-width:1579px){ .tvn__nguoi{ display:none; } }
+  /* Từ 1500 đến 1579px (laptop phóng 125%, cỡ 1536): ảnh đứng sát mép phải, nằm trọn trong lề, không lấn cột nội dung 1280px. Hẹp hơn 1500px thì lề không đủ chỗ nên chỉ còn nút Zalo (chủ trường 23/12/2026) */
+  @media (min-width:1500px) and (max-width:1579px){ .tvn__nguoi{ align-self:flex-end; } .tvn__an{ left:0; } }
+  @media (max-width:1499px){ .tvn__nguoi{ display:none; } }
   @media (prefers-reduced-motion: reduce){ .tvn__zalo::before{ animation:none; } .tvn__nguoi-nut img{ transition:none; } }
 </style>
