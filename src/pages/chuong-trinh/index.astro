@@ -143,7 +143,7 @@ const CO_SO = coSoBanDo.filter((c) => c.ma === 'go-vap' || c.ma === 'binh-tan');
       </figure>
       <div class="ct3-tv__chu tm-the-trang">
         <h2 id="ct3-tv-tieu-de">Đăng ký tham quan trường miễn&nbsp;phí</h2>
-        <p class="ct3-tv__mo">Buổi tham quan 60–90 phút: cơ sở vật chất, gặp trực tiếp giáo viên, dự thử 1 tiết học. Hoàn toàn miễn phí và không ràng buộc.</p>
+        <p class="ct3-tv__mo">Buổi tham quan 60–90 phút: cơ sở vật chất, gặp giáo viên, dự thử 1 tiết học. Không ràng buộc.</p>
         <a class="ct3-tv__so" href="tel:0916961409" data-cta="ct3-tv-goi">0916 961 409</a>
         <p class="ct3-tv__gio">Thứ&nbsp;2&nbsp;–&nbsp;Thứ&nbsp;7, 07:00&nbsp;–&nbsp;19:00</p>
         <div class="tm-hang-nut">
@@ -206,27 +206,27 @@ const CO_SO = coSoBanDo.filter((c) => c.ma === 'go-vap' || c.ma === 'binh-tan');
     gap: clamp(1rem, 2.5vw, 2rem);
     align-items: stretch;
   }
-  .ct3-tv__anh { margin: 0; overflow: hidden; border-radius: 12px; background: #d9dcea; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14); }
+  .ct3-tv__anh { margin: 0; overflow: hidden; border-radius: 12px; background: var(--tm-vien); box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14); }
   .ct3-tv__anh img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 38% 40%; }
   .ct3-tv__chu { align-self: center; padding: clamp(1.1rem, 2.2vw, 1.75rem); box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2); }
   .ct3-tv__so { display: inline-block; margin-top: 0.75rem; font-size: clamp(2.25rem, 3.6vw, 3rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
   .ct3-tv__so:hover { text-decoration: underline; text-underline-offset: 6px; }
   .ct3-tv .ct3-tv__mo { margin: 0.5rem 0 0; font-size: 0.875rem; line-height: 1.55; }
   .ct3-tv .ct3-tv__gio { margin: 0.3rem 0 1rem; font-size: 0.875rem; font-weight: 600; }
-  .ct3-tv__chu .tm-nut--navy { color: #ffffff; }
+  .ct3-tv__chu .tm-nut--navy { color: var(--tm-trang); }
   .ct3-cs { list-style: none; margin: 1rem 0 0; padding: 0.25rem 0 0; border-top: 1px solid rgba(38, 39, 93, 0.25); }
   .ct3-tv .ct3-cs li { margin-top: 0.4rem; font-size: 0.875rem; line-height: 1.45; }
   .ct3-tv .ct3-cs a { display: block; min-height: 40px; color: var(--tm-navy); text-decoration: none; }
   .ct3-tv .ct3-cs a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
   .ct3-tv .ct3-cs :is(strong, span) { display: block; }
-  .ct3-tv__the { align-self: center; padding: 1.4rem; border-radius: 12px; background: #ffffff; color: var(--tm-chu); box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14); }
+  .ct3-tv__the { align-self: center; padding: 1.4rem; border-radius: 12px; background: var(--tm-trang); color: var(--tm-chu); box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14); }
   .ct3-tv :global(.lead-form) { max-width: none; }
   .ct3-tv :global(.form-step-content) { gap: 0; }
   .ct3-tv :global(.form-progress) { gap: 0.75rem; margin: 0 0 1rem; }
   .ct3-tv :global(.form-progress__step) { flex-direction: row; gap: 0.5rem; }
   .ct3-tv :global(.form-progress__label) { font-size: 0.9375rem; line-height: 1.2; letter-spacing: 0; text-transform: none; white-space: nowrap; }
   .ct3-tv :global(.form-progress__dot) { flex: none; width: 28px; height: 28px; line-height: 1; box-shadow: none; }
-  .ct3-tv :global(.form-progress__line) { flex: 1; width: auto; min-width: 0.75rem; height: 1px; margin: 0; background: #c9cce0; }
+  .ct3-tv :global(.form-progress__line) { flex: 1; width: auto; min-width: 0.75rem; height: 1px; margin: 0; background: var(--tm-chu-toi); }
   .ct3-tv :global(.form-step-title) { margin: 0 0 0.85rem; font-family: inherit; font-size: 1.125rem; font-weight: 600; line-height: 1.35; text-wrap: balance; }
   .ct3-tv :global(.form-step-description) { margin: -0.5rem 0 0.85rem; line-height: 1.5; }
   .ct3-tv :global(.form-group) { gap: 0; margin-bottom: 0.65rem; }

@@ -55,21 +55,21 @@ const kenh: O[] = KENH_CO_LINK.flatMap((k, i) => {
   .lh-kenh__hang { list-style: none; margin: 0; padding: 0 12px 0 0; display: flex; gap: 12px; }
   .lh-kenh__hang li { display: flex; }
   .lh-kenh__o {
-    display: flex; align-items: center; gap: 12px; width: 256px; padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 12px;
-    background: #ffffff; color: var(--tm-navy); text-decoration: none; box-shadow: var(--tm-bong); transition: transform 0.2s ease, border-color 0.2s ease;
+    display: flex; align-items: center; gap: 12px; width: 256px; padding: 12px 14px; border: 1px solid var(--tc-ke); border-radius: 12px;
+    background: var(--tm-trang); color: var(--tm-navy); text-decoration: none; box-shadow: var(--tm-bong); transition: transform 0.2s ease, border-color 0.2s ease;
   }
   .lh-kenh__o:hover { transform: translateY(-3px); border-color: var(--mau); }
   .lh-kenh__o { --mau: var(--tm-navy); }
-  .lh-kenh__o--zalo { --mau: #0068ff; }
+  .lh-kenh__o--zalo { --mau: var(--tm-zalo); }
   .lh-kenh__o--mess { --mau: #0866ff; }
   .lh-kenh__o--facebook { --mau: #1877f2; }
   .lh-kenh__o--youtube { --mau: #ff0000; }
   .lh-kenh__o--instagram { --mau: #d6249f; }
   .lh-kenh__o--tiktok { --mau: #111111; }
-  .lh-kenh__bieu { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--mau); --zl-chu: #ffffff; background: color-mix(in srgb, var(--mau) 11%, #ffffff); }
+  .lh-kenh__bieu { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--mau); --zl-chu: var(--tm-trang); background: color-mix(in srgb, var(--mau) 11%, var(--tm-trang)); }
   .lh-kenh__chu { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
   :global(.tm) .lh-kenh__chu strong { font-size: 0.9375rem; color: var(--tm-navy); }
-  :global(.tm) .lh-kenh__chu small { font-size: 0.8125rem; color: #4a4f6b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :global(.tm) .lh-kenh__chu small { font-size: 0.8125rem; color: var(--tm-phu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   @media (prefers-reduced-motion: reduce) {
     .lh-kenh__khung { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }

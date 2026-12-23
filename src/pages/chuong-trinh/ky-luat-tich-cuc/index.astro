@@ -1,13 +1,609 @@
 ---
-// Bài 01 — Quy định hỗ trợ học sinh phát triển hành vi tích cực (văn bản gốc).
-// Trang đích của menu "Chương trình → Kỷ luật tích cực". 7 bài còn lại ở [slug].astro.
-import KyLuatTichCucLayout from '../../../layouts/KyLuatTichCucLayout.astro';
-import { baiKLTC } from '../../../data/ky-luat-tich-cuc';
+// Bài 01: Quy định hỗ trợ học sinh phát triển hành vi tích cực (văn bản gốc).
+// Trang đích của menu "Chương trình → Kỷ luật tích cực". 7 bài còn lại ở [slug].astro (vẫn dùng KyLuatTichCucLayout).
+//
+// Bố cục 22/12/2026: ảnh đầu trang → tóm tắt (nửa trang ảnh) → 6 bước → dải navy "không phạt thể chất" →
+// gia đình được báo khi nào → TOÀN VĂN (gập theo nhóm, rồi theo điều; có ô tìm) + bộ 8 tài liệu → hỏi đáp.
+//
+// VĂN BẢN QUY ĐỊNH: chữ lấy nguyên từ src/data/ky-luat-tich-cuc/index.html, KHÔNG sửa, không bớt, không gộp.
+// Ở đây chỉ bọc mỗi điều vào <details> (thêm id dieu-N) và gắn thuộc tính để bảng xếp được trên điện thoại.
+// Năm kết quả, 6 bước, 5 Nội quy ở phần tóm tắt cũng cắt thẳng từ văn bản đó, nên văn bản đổi là tóm tắt đổi theo.
+import KhungTrang from '../../../components/trang/KhungTrang.astro';
+import DauCon from '../../../components/trang/trang-con/DauCon.astro';
+import MucLucCon from '../../../components/trang/trang-con/MucLucCon.astro';
+import PhanCon from '../../../components/trang/trang-con/PhanCon.astro';
+import HoiDapCon from '../../../components/trang/trang-con/HoiDapCon.astro';
+import TacGiaCon from '../../../components/trang/trang-con/TacGiaCon.astro';
+import XemTiep from '../../../components/trang/XemTiep.astro';
+import DatLichCuoi from '../../../components/trang/DatLichCuoi.astro';
+import { MUC_CON } from '../../../data/con-xem-tiep';
+import { MUC_XEM_TIEP } from '../../../data/menu-xem-tiep';
+import {
+  baiKLTC,
+  docxUrl,
+  KLTC_BASE,
+  KLTC_NGAY_BAN_HANH,
+  KLTC_NGAY_BAN_HANH_VN,
+  KLTC_QUYET_DINH,
+} from '../../../data/ky-luat-tich-cuc';
 import html from '../../../data/ky-luat-tich-cuc/index.html?raw';
 
 const bai = baiKLTC[0];
-const lead =
-  'Kỷ luật tích cực ở Trường Việt Anh là dạy hành vi mong đợi trước, khắc phục khi sai, đồng hành khi lặp lại. Từ ngày 9/9/2026, trường bỏ hoàn toàn hình phạt thể chất và mọi hình thức làm nhục học sinh, ở mọi cơ sở, mọi cấp. Trang này là văn bản gốc (Bài 01) gồm 17 điều; bảy bài còn lại là tài liệu đi kèm.';
+const sau = baiKLTC[1];
+const lead1 = 'Kỷ luật tích cực ở Trường Việt Anh là dạy hành vi mong đợi trước, khắc phục khi sai, đồng hành khi lặp lại.';
+const lead2 = 'Từ ngày 9/9/2026, trường bỏ hoàn toàn hình phạt thể chất và mọi hình thức làm nhục học sinh, ở mọi cơ sở, mọi cấp.';
+// Câu hiện trên mặt trang: phần đầu của lead2 ("ở mọi cơ sở, mọi cấp" nằm trong phần gập).
+const lead2a = lead2.replace(', ở mọi cơ sở, mọi cấp.', '.');
+
+/* ───── Tách văn bản thành: lời mở đầu, 17 điều, phần ký, Phụ lục A ───── */
+const chuThuan = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
+
+// Bảng: gắn tên cột vào từng ô (để điện thoại xếp dọc mà vẫn biết ô nào), dòng kết luận một ô thì cho trải hết bảng.
+const sapBang = (khoiChu: string) =>
+  khoiChu.replace(/<table>([\s\S]*?)<\/table>/g, (_m, than: string) => {
+    const dong = than.match(/<tr>[\s\S]*?<\/tr>/g) ?? [];
+    const cot = [...(dong[0] ?? '').matchAll(/<th>([\s\S]*?)<\/th>/g)].map((m) => chuThuan(m[1]));
+    const moi = dong.map((d, i) => {
+      if (i === 0) return d;
+      const soO = (d.match(/<td>/g) ?? []).length;
+      let k = 0;
+      return d.replace(/<td>/g, () => {
+        const nhan = cot[k++];
+        if (soO === 1 && cot.length > 1) return `<td colspan="${cot.length}">`;
+        return `<td data-nhan="${(nhan ?? '').replace(/"/g, '&quot;')}">`;
+      });
+    });
+    return `<div class="kl-bang" data-cot="${cot.length}"><table>${moi.join('')}</table></div>`;
+  });
+
+const [moDau, ...khoi] = html.split(/(?=<h2>)/);
+let kyTen = '';
+const dieu = khoi.map((k) => {
+  const [, tieuDe, than] = k.match(/^<h2>([\s\S]*?)<\/h2>([\s\S]*)$/)!;
+  const so = tieuDe.match(/^Điều (\d+)/)?.[1];
+  const id = so ? `dieu-${so}` : 'phu-luc-a';
+  // Khối chữ ký đứng sau Điều 17: để lộ, không giấu trong phần gập.
+  const thanSach = than.replace(/<div class="box">TP\.[\s\S]*?<\/div>/, (m) => { kyTen = m; return ''; });
+  return { id, so: so ? Number(so) : 0, tieuDe, than: sapBang(thanSach) };
+});
+
+const nhomDieu = [
+  { id: 'nhom-nguyen-tac', ten: 'Nguyên tắc: Điều 1–7', muc: dieu.filter((d) => d.so >= 1 && d.so <= 7) },
+  { id: 'nhom-xu-ly', ten: 'Xử lý hành vi: Điều 8–13', muc: dieu.filter((d) => d.so >= 8 && d.so <= 13) },
+  { id: 'nhom-quyen', ten: 'Quyền, hồ sơ, thực hiện: Điều 14–17', muc: dieu.filter((d) => d.so >= 14) },
+  { id: 'nhom-phu-luc', ten: 'Phụ lục A: ca mẫu', muc: dieu.filter((d) => d.so === 0) },
+];
+
+/* ───── Tóm tắt cắt từ chính văn bản ───── */
+const thanCua = (so: number) => khoi.find((k) => k.startsWith(`<h2>Điều ${so}.`)) ?? '';
+const namKetQua = [...thanCua(1).matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1]).slice(1, 6);
+const noiQuy = chuThuan(thanCua(7).match(/<div class="box">([\s\S]*?)<\/div>/)?.[1] ?? '')
+  .split(/\s+(?=\d\.\s)/)
+  .map((s) => s.replace(/^\d\.\s*/, ''));
+const sauBuoc = (thanCua(9).match(/<tr>[\s\S]*?<\/tr>/g) ?? []).slice(1).map((d) => {
+  const o = [...d.matchAll(/<td>([\s\S]*?)<\/td>/g)].map((m) => chuThuan(m[1]));
+  return { ten: o[0].replace(/^\d+\.\s*/, '').replace(/\s*\(.*\)\s*$/, ''), mucTieu: o[1] };
+});
+
+/* ───── Hỏi đáp: câu trả lời là câu có sẵn trong văn bản ───── */
+const faqs = [
+  { id: 'faq-la-gi', q: 'Kỷ luật tích cực ở Trường Việt Anh là gì?', a: `${lead1} ${lead2}` },
+  { id: 'faq-dinh-chi', q: 'Học sinh có bị đình chỉ học, đuổi khỏi lớp hay hạ điểm không?', a: 'Không có biện pháp nào khác được gọi là kỷ luật: không đình chỉ học, không đuổi khỏi lớp, không hạ điểm học tập.' },
+  { id: 'faq-bien-phap', q: 'Trường áp dụng những biện pháp kỷ luật nào?', a: 'Chỉ bốn biện pháp tại Điều 13 Thông tư 19: nhắc nhở, yêu cầu xin lỗi, phê bình, yêu cầu viết bản tự kiểm điểm.' },
+  { id: 'faq-thong-bao', q: 'Khi nào gia đình được thông báo?', a: 'Gia đình được thông báo: hành vi Mức 2 trong 24 giờ; Mức 3 và nhóm C ngay trong ngày; được mời họp ở tầng 2 và tầng 3.' },
+  { id: 'faq-phan-anh', q: 'Học sinh và gia đình phản ánh ở đâu?', a: 'Được phản ánh qua Student Officer, email cơ sở hoặc Ban Hành vi tích cực; nhà trường phản hồi trong 3 ngày làm việc; không ai bị trả đũa vì phản ánh.' },
+  { id: 'faq-ap-dung', q: 'Quy định áp dụng cho ai?', a: 'Áp dụng cho học sinh THCS, THPT và học sinh nội trú tại mọi cơ sở; toàn thể cán bộ quản lý, giáo viên, nhân viên, quản nhiệm (SS), Student Officer (SO), giáo viên bản ngữ và cộng tác viên. Mầm non áp dụng Tài liệu 02 và Phụ lục Mầm non (Tài liệu 10).' },
+];
+
+/* ───── Head và dữ liệu cấu trúc (giữ như bản trước, thêm FAQPage) ───── */
+const canonical = `https://truongvietanh.com${bai.path}`;
+// JPG chứ không WebP: Zalo không dựng được preview từ WebP. Vẽ bằng Pillow, 1200×630.
+const ogImage = 'https://truongvietanh.com/og-ky-luat-tich-cuc.jpg';
+const tieuDeDayDu = `Bài ${bai.so} — ${bai.tieuDe}`;
+const title = bai.tieuDeSeo || `${bai.tieuDe} — Kỷ luật tích cực Việt Anh (Bài ${bai.so})`;
+const CAP_NHAT = '22/12/2026';
+const CAP_NHAT_ISO = '2026-12-22';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      '@id': `${canonical}#article`,
+      headline: tieuDeDayDu,
+      name: tieuDeDayDu,
+      description: bai.moTa,
+      inLanguage: 'vi-VN',
+      url: canonical,
+      datePublished: KLTC_NGAY_BAN_HANH,
+      dateModified: CAP_NHAT_ISO,
+      isPartOf: { '@id': `https://truongvietanh.com${KLTC_BASE}#bo-tai-lieu` },
+      author: { '@id': 'https://truongvietanh.com/#organization' },
+      publisher: { '@id': 'https://truongvietanh.com/#organization' },
+      about: ['Kỷ luật tích cực', 'Thông tư 19/2025/TT-BGDĐT', 'Hành vi học sinh', 'Trường Việt Anh'],
+      breadcrumb: { '@id': `${canonical}#breadcrumb` },
+    },
+    {
+      '@type': 'Collection',
+      '@id': `https://truongvietanh.com${KLTC_BASE}#bo-tai-lieu`,
+      name: 'Bộ tài liệu Kỷ luật tích cực Việt Anh',
+      description: `8 tài liệu ban hành kèm ${KLTC_QUYET_DINH} ngày ${KLTC_NGAY_BAN_HANH_VN} của Chủ tịch Công ty CP Major Education.`,
+      url: `https://truongvietanh.com${KLTC_BASE}`,
+      hasPart: baiKLTC.map((b) => ({
+        '@type': 'Article',
+        name: `Bài ${b.so} — ${b.tieuDe}`,
+        url: `https://truongvietanh.com${b.path}`,
+      })),
+    },
+    {
+      '@type': 'EducationalOrganization',
+      '@id': 'https://truongvietanh.com/#organization',
+      name: 'Hệ thống Trường Việt Anh',
+      alternateName: ['Trường Việt Anh', 'Trường Liên Cấp Việt Anh', 'Viet Anh School System'],
+      url: 'https://truongvietanh.com',
+      logo: 'https://truongvietanh.com/logo-crest-80.webp',
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${canonical}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://truongvietanh.com' },
+        { '@type': 'ListItem', position: 2, name: 'Chương trình', item: 'https://truongvietanh.com/chuong-trinh' },
+        { '@type': 'ListItem', position: 3, name: 'Kỷ luật tích cực' },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${canonical}#faq`,
+      mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+  ],
+};
+
+const duong = [
+  { name: 'Trang chủ', href: '/' },
+  { name: 'Chương trình', href: '/chuong-trinh/' },
+  { name: 'Kỷ luật tích cực', href: '/chuong-trinh/ky-luat-tich-cuc/' },
+];
+const DAT_LICH = '/tuyen-sinh/tham-quan-truong/#form-section';
+const ANH = '/images/trang/trang-con/ky-luat-tich-cuc';
 ---
 
-<KyLuatTichCucLayout bai={bai} html={html} lead={lead} />
+<KhungTrang
+  title={title}
+  description={bai.moTaSeo || bai.moTa}
+  keywords="kỷ luật tích cực, Trường Việt Anh, Thông tư 19/2025, hành vi học sinh, không hình phạt thể chất, quy trình 6 bước, lằn ranh đỏ"
+  canonical={canonical}
+  ogImage={ogImage}
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  ogType="article"
+  structuredData={structuredData}
+>
+  <DauCon
+    duong={duong}
+    tieuDe={bai.tieuDe}
+    mo={lead1}
+    capNhat={CAP_NHAT}
+    capNhatIso={CAP_NHAT_ISO}
+    nguoi="Nguyễn Mạnh Dương"
+    so={[
+      { so: '17 điều', nhan: 'văn bản gốc (Bài 01)' },
+      { so: '6 bước', nhan: 'dạy trước, sửa sau' },
+      { so: '4', nhan: 'biện pháp, đúng Thông tư 19/2025' },
+    ]}
+    nut={{ chu: 'Đặt lịch tham quan', href: DAT_LICH, cta: 'ky-luat-dau-tham-quan' }}
+    nutPhu={{ chu: 'Tải bản Word', href: docxUrl(bai), cta: 'ky-luat-dau-tai-word' }}
+    bo={{ goc: `${ANH}-co-tro-gio-tay`, co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1536 }}
+    viTri="50% 32%"
+    alt="Giáo viên và học sinh Trường Việt Anh cùng giơ tay trong một giờ học tại lớp"
+  />
+
+  <MucLucCon
+    muc={[
+      { href: '#tom-tat', ten: 'Tóm tắt' },
+      { href: '#sau-buoc', ten: 'Quy trình 6 bước' },
+      { href: '#bien-phap', ten: 'Biện pháp kỷ luật' },
+      { href: '#gia-dinh', ten: 'Gia đình được báo' },
+      { href: '#toan-van', ten: 'Toàn văn 17 điều' },
+      { href: '#bo-tai-lieu', ten: 'Bộ 8 tài liệu' },
+    ]}
+  />
+
+  <!-- ══════════ TÓM TẮT: nửa trang ảnh họp lớp + câu trả lời thẳng ══════════ -->
+  <section class="tm-dai tc-nua kl-tom" id="tom-tat" aria-labelledby="tom-tat-td">
+    <figure class="tc-nua__anh">
+      <img
+        src={`${ANH}-hop-lop-1280.webp`}
+        srcset={`${ANH}-hop-lop-800.webp 800w, ${ANH}-hop-lop-1280.webp 1280w, ${ANH}-hop-lop-1920.webp 1920w`}
+        sizes="(max-width: 900px) 100vw, 48vw"
+        alt="Học sinh ngồi thành vòng tròn trao đổi cùng cô giáo trong một buổi sinh hoạt lớp"
+        width="1280" height="853" loading="lazy" decoding="async"
+      />
+    </figure>
+    <div class="tc-nua__than">
+      <div class="tm-dau-phan tc-td">
+        <div>
+          <h2 id="tom-tat-td">Trường Việt Anh xử lý học sinh vi phạm thế nào?</h2>
+          <p class="kl-mo">{lead2a}</p>
+        </div>
+      </div>
+      <div class="kl-gap" data-nhom="tom-tat">
+        <details>
+          <summary>Năm kết quả nhà trường hướng tới</summary>
+          <p>Mọi phản ứng của nhà trường hướng tới năm kết quả:</p>
+          <ol>{namKetQua.map((k) => <li set:html={k} />)}</ol>
+        </details>
+        <details id="noi-quy">
+          <summary>5 Nội quy Việt Anh</summary>
+          <p>Kỳ vọng hành vi của toàn hệ thống là 5 Nội quy, phát biểu ở dạng tích cực và áp dụng cho cả người lớn.</p>
+          <ol>{noiQuy.map((n) => <li>{n}</li>)}</ol>
+          <p><a href="#dieu-7">Cách dạy 5 Nội quy: xem Điều 7</a></p>
+        </details>
+        <details>
+          <summary>Số quyết định và ngày ban hành</summary>
+          <p>{KLTC_QUYET_DINH}. Tài liệu {bai.so} · Bản 1.0 · Ban hành ngày {KLTC_NGAY_BAN_HANH_VN}.</p>
+          <p>Thay thế mọi quy định, thông lệ và "luật bất thành văn" về xử lý hành vi học sinh trước đây tại các cơ sở.</p>
+        </details>
+      </div>
+      <div class="kl-nut">
+        <a class="tm-nut tm-nut--navy" href="#toan-van" data-cta="ky-luat-doc-toan-van">Đọc toàn văn</a>
+        <a class="tm-nut tm-nut--vien" href={docxUrl(bai)} download data-cta="ky-luat-tom-tat-tai-word">Tải bản Word</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 6 BƯỚC (Điều 9): số to, bấm mở mục tiêu từng bước ══════════ -->
+  <PhanCon id="sau-buoc" tieuDe="Quy trình 6 bước xử lý hành vi học sinh" nen="kem">
+    <p slot="mo">Mục tiêu cho tình huống thông thường ở tầng 1: một đến ba phút.</p>
+    <a slot="lk" class="tc-td__lk" href="#dieu-9">Xem đủ Điều 9</a>
+    <ol class="kl-buoc">
+      {sauBuoc.map((b, i) => (
+        <li>
+          <details>
+            <summary><b aria-hidden="true">{i + 1}</b><h3>{b.ten}</h3></summary>
+            <p>{b.mucTieu}</p>
+          </details>
+        </li>
+      ))}
+    </ol>
+  </PhanCon>
+
+  <!-- ══════════ DẢI NAVY duy nhất: không phạt thể chất, chỉ 4 biện pháp (Điều 4, 11, Phụ lục A) ══════════ -->
+  <section class="tm-dai tc-nua tc-nua--dao kl-khong" id="bien-phap" aria-labelledby="bien-phap-td">
+    <figure class="tc-nua__anh">
+      <img
+        src={`${ANH}-doi-ban-1280.webp`}
+        srcset={`${ANH}-doi-ban-800.webp 800w, ${ANH}-doi-ban-1280.webp 1280w, ${ANH}-doi-ban-1920.webp 1920w`}
+        sizes="(max-width: 900px) 100vw, 48vw"
+        alt="Hai học sinh Trường Việt Anh cùng làm bài và trao đổi tại bàn học"
+        width="1280" height="853" loading="lazy" decoding="async"
+      />
+    </figure>
+    <div class="tc-nua__than">
+      <div class="tm-dau-phan tc-td"><div><h2 id="bien-phap-td">Học sinh có bị phạt thể chất không?</h2></div></div>
+      <p class="kl-khong__to"><span>Không hít đất.</span> <span>Không chạy phạt.</span> <span>Không squat.</span></p>
+      <p class="kl-khong__phu">Việt Anh bỏ hoàn toàn việc dùng vận động để xử lý hành vi.</p>
+      <div class="kl-gap">
+        <details>
+          <summary>Bốn biện pháp kỷ luật được dùng</summary>
+          <p>Chỉ bốn biện pháp tại Điều 13 Thông tư 19:</p>
+          <ol>
+            <li>Nhắc nhở</li>
+            <li>Yêu cầu xin lỗi</li>
+            <li>Phê bình</li>
+            <li>Yêu cầu viết bản tự kiểm điểm</li>
+          </ol>
+          <p>Không có biện pháp nào khác được gọi là kỷ luật: không đình chỉ học, không đuổi khỏi lớp, không hạ điểm học tập.</p>
+          <p><a href="#dieu-11">Ai có thẩm quyền áp dụng: xem Điều 11</a></p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ GIA ĐÌNH ĐƯỢC BÁO KHI NÀO (Điều 14): ảnh tràn ngang rồi ba mốc + lời mời giữa trang ══════════ -->
+  <picture class="kl-dai">
+    <source type="image/avif" media="(min-width: 1200px)" srcset={`${ANH}-thay-tro-1920.avif 1920w, ${ANH}-thay-tro-2560.avif 2560w`} sizes="100vw" />
+    <img
+      src={`${ANH}-thay-tro-1280.webp`}
+      srcset={`${ANH}-thay-tro-800.webp 800w, ${ANH}-thay-tro-1280.webp 1280w, ${ANH}-thay-tro-1920.webp 1920w, ${ANH}-thay-tro-2560.webp 2560w`}
+      sizes="100vw"
+      alt="Thầy giáo và nhóm học sinh trung học Trường Việt Anh trao đổi quanh bàn học"
+      width="1920" height="935" loading="lazy" decoding="async"
+    />
+  </picture>
+  <PhanCon id="gia-dinh" tieuDe="Gia đình được thông báo khi nào?" nen="xam">
+    <a slot="lk" class="tc-td__lk" href="#dieu-14">Xem Điều 14</a>
+    <ul class="kl-moc">
+      <li><b>24 giờ</b><span>báo hành vi Mức 2</span></li>
+      <li><b>Trong ngày</b><span>báo Mức 3, nhóm C</span></li>
+      <li><b>3 ngày</b><span>làm việc để phản hồi</span></li>
+    </ul>
+    <div class="tc-moi">
+      <p class="tc-moi__td">Ba mẹ gặp giáo viên, xem lớp học thật trước khi chọn trường.</p>
+      <a class="tm-nut tm-nut--navy" href={DAT_LICH} data-cta="ky-luat-giua-tham-quan">Đặt lịch tham quan</a>
+    </div>
+  </PhanCon>
+
+  <!-- ══════════ TOÀN VĂN: chữ nguyên văn bản; gập theo nhóm, rồi theo từng điều ══════════ -->
+  <section class="tm-dai tc-dai kl-toanvan" id="toan-van" aria-labelledby="toan-van-td">
+    <div class="kl-khung">
+      <div class="tm-dau-phan tc-td"><div><h2 id="toan-van-td">Toàn văn Quy định: 17 điều và Phụ lục A</h2></div></div>
+
+      <div class="kl-cong">
+        <input type="search" id="kl-tim" autocomplete="off" aria-label="Tìm điều khoản" placeholder="Tìm điều khoản" />
+        <button type="button" class="kl-cong__mo" id="kl-mo-het" aria-pressed="false">Mở tất cả</button>
+      </div>
+
+      <article class="kl-van" data-no-collapse>
+        <details class="kl-nhom" id="nhom-mo-dau">
+          <summary>Phần mở đầu</summary>
+          <div class="kl-modau" set:html={moDau} />
+        </details>
+        <p class="kl-trong" id="kl-trong" hidden>Không có điều nào khớp.</p>
+        {nhomDieu.map((n) => (
+          <details class="kl-nhom" id={n.id}>
+            <summary>{n.ten}</summary>
+            {n.muc.map((d) => (
+              <Fragment>
+                <details class="kl-dieu" id={d.id}>
+                  <summary><h2 set:html={d.tieuDe} /></summary>
+                  <div class="kl-than" set:html={d.than} />
+                </details>
+                {d.so === 17 && <div class="kl-ky" set:html={kyTen} />}
+              </Fragment>
+            ))}
+          </details>
+        ))}
+        <p class="kl-sau"><a href={sau.path}>Bài {sau.so}: {sau.tieuDeNgan} →</a></p>
+      </article>
+
+      <!-- Bộ 8 tài liệu + người chịu trách nhiệm nội dung -->
+      <div class="kl-taive" id="bo-tai-lieu">
+        <h2>Bộ 8 tài liệu Kỷ luật tích cực</h2>
+        <a class="tm-nut tm-nut--navy" href={docxUrl(bai)} download data-cta="ky-luat-cuoi-tai-word">Tải bản Word (.docx) của Tài liệu {bai.so}</a>
+        <details class="kl-nhom">
+          <summary>Xem 8 tài liệu</summary>
+          <ul class="kl-bo">
+            {baiKLTC.map((b) => (
+              <li>
+                <a class="kl-bo__a" href={b.path} aria-current={b.slug === bai.slug ? 'page' : undefined}>
+                  <span>Bài {b.so}</span>
+                  <strong>{b.tieuDeNgan}</strong>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="kl-bo__ghi">Bản tiếng Việt là bản chính thức. Bộ đủ 8 tài liệu tại <a href={KLTC_BASE}>Bài 01</a>.</p>
+        </details>
+      </div>
+      <TacGiaCon>
+        <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: {CAP_NHAT}.</em></p>
+      </TacGiaCon>
+    </div>
+  </section>
+
+  <HoiDapCon hoi={faqs} />
+
+  <XemTiep muc={[MUC_CON.tamLy, MUC_XEM_TIEP.noiTru, MUC_XEM_TIEP.chuongTrinh, MUC_XEM_TIEP.tuyenSinh]} nen="trang" />
+  <DatLichCuoi ma="ky-luat" />
+</KhungTrang>
+
+<script>
+  // Toàn văn: vào bằng link neo thì mở đúng nhóm và đúng điều; "Mở tất cả"; ô tìm; in ra thì mở hết.
+  const dieu = Array.from(document.querySelectorAll<HTMLDetailsElement>('.kl-dieu'));
+  const nhom = Array.from(document.querySelectorAll<HTMLDetailsElement>('.kl-van .kl-nhom'));
+  const tatCa = [...nhom, ...dieu];
+  const nut = document.getElementById('kl-mo-het') as HTMLButtonElement | null;
+  const tim = document.getElementById('kl-tim') as HTMLInputElement | null;
+  const trong = document.getElementById('kl-trong');
+
+  const nhan = () => {
+    if (!nut) return;
+    const het = tatCa.every((d) => d.open);
+    nut.textContent = het ? 'Thu gọn' : 'Mở tất cả';
+    nut.setAttribute('aria-pressed', het ? 'true' : 'false');
+  };
+  nut?.addEventListener('click', () => {
+    const mo = !tatCa.every((d) => d.open);
+    tatCa.forEach((d) => (d.open = mo));
+    nhan();
+  });
+  tatCa.forEach((d) => d.addEventListener('toggle', nhan));
+
+  const moDich = (dich: HTMLElement) => {
+    for (let el: HTMLElement | null = dich; el; el = el.parentElement) {
+      if (el instanceof HTMLDetailsElement) { el.hidden = false; el.open = true; }
+    }
+  };
+  const dichCua = (hash: string) => {
+    const id = decodeURIComponent(hash.slice(1));
+    const el = id ? document.getElementById(id) : null;
+    return el && (el.matches('.kl-dieu, #noi-quy') || el.querySelector('.kl-dieu')) ? el : null;
+  };
+  const theoNeo = () => {
+    const el = dichCua(location.hash);
+    if (!el) return;
+    moDich(el);
+    if (el.matches('.kl-dieu, #noi-quy')) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+  };
+  window.addEventListener('hashchange', theoNeo);
+  // Bấm lại đúng link đang đứng thì hashchange không chạy: bắt thêm cú bấm.
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest?.('a[href^="#"]');
+    if (!a) return;
+    const el = dichCua(a.getAttribute('href')!);
+    if (!el || !el.matches('.kl-dieu, #noi-quy')) return;
+    moDich(el);
+    if (location.hash === a.getAttribute('href')) theoNeo();
+  });
+  theoNeo();
+
+  const boDau = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ');
+  let kho: string[] | null = null;
+  tim?.addEventListener('input', () => {
+    kho ??= dieu.map((d) => boDau(d.textContent || ''));
+    const q = boDau(tim.value.trim());
+    let con = 0;
+    dieu.forEach((d, i) => {
+      const khop = !q || kho![i].includes(q);
+      d.hidden = !khop;
+      d.open = q.length >= 2 && khop;
+      if (khop) con++;
+    });
+    nhom.forEach((n) => {
+      const coDieu = !!n.querySelector('.kl-dieu');
+      const conDieu = !!n.querySelector('.kl-dieu:not([hidden])');
+      n.hidden = q.length > 0 && !conDieu;
+      n.open = coDieu && q.length >= 2 && conDieu;
+    });
+    if (trong) trong.hidden = con > 0;
+    nhan();
+  });
+
+  window.addEventListener('beforeprint', () => tatCa.forEach((d) => (d.open = true)));
+</script>
+
+<style is:global>
+  /* Câu dưới tiêu đề và các hàng bấm mở dùng chung cho hai nửa trang ảnh */
+  .tm.tm .kl-mo { margin: 0.6rem 0 0; max-width: 34rem; font-size: 1.0625rem !important; line-height: 1.6; color: var(--tc-chu) !important; }
+  .tm.tm .kl-gap details { border-bottom: 1px solid var(--tc-ke); scroll-margin-top: 84px; }
+  .tm.tm .kl-gap summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; list-style: none; cursor: pointer; font-size: 1.0625rem; color: var(--tm-navy); }
+  .tm.tm .kl-gap summary::-webkit-details-marker { display: none; }
+  .tm.tm :is(.kl-gap summary, .kl-nhom > summary, .kl-dieu > summary)::after { content: ''; flex: none; width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform 0.2s ease; }
+  .tm.tm :is(.kl-gap details[open] > summary, .kl-nhom[open] > summary, .kl-dieu[open] > summary)::after { margin-top: 4px; transform: rotate(-135deg); }
+  .tm.tm .kl-gap p { margin: 0 0 0.6rem; font-size: 1rem; line-height: 1.65; color: var(--tc-chu); }
+  .tm.tm .kl-gap ol { margin: 0 0 0.7rem; padding-left: 1.3rem; }
+  .tm.tm .kl-gap li { margin: 0 0 0.35rem; font-size: 1rem; line-height: 1.6; color: var(--tc-chu); }
+  .tm.tm .kl-gap a { font-size: inherit; line-height: inherit; color: var(--tm-xanh); text-decoration: underline; text-underline-offset: 3px; }
+  .tm.tm .kl-nut { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.4rem; }
+
+  .tm.tm .kl-tom, .tm.tm .kl-khong { min-height: clamp(520px, 42vw, 640px); padding-top: 2.5rem; padding-bottom: 2.5rem; }
+
+  /* 6 bước: số to, một hàng sáu ô; bấm ô để đọc mục tiêu */
+  .tm.tm .kl-buoc { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; align-items: start; margin: 0; padding: 0; list-style: none; }
+  .tm.tm .kl-buoc li { margin: 0; border-radius: var(--tm-bo); background: var(--tm-trang); box-shadow: var(--tc-bong); }
+  .tm.tm .kl-buoc summary { display: grid; justify-items: center; gap: 0.75rem; padding: 1.4rem 0.6rem 1.1rem; list-style: none; cursor: pointer; text-align: center; }
+  .tm.tm .kl-buoc summary::-webkit-details-marker { display: none; }
+  .tm.tm .kl-buoc b { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--tm-navy); color: var(--tm-vang); font-size: 1.75rem; line-height: 1; font-weight: 600; }
+  .tm.tm .kl-buoc h3 { margin: 0; font-size: 1.125rem; line-height: 1.35; color: var(--tm-navy); }
+  .tm.tm .kl-buoc summary::after { content: ''; width: 8px; height: 8px; margin-top: -0.3rem; border-right: 2px solid var(--tm-nhat); border-bottom: 2px solid var(--tm-nhat); transform: rotate(45deg); }
+  .tm.tm .kl-buoc details[open] summary::after { margin-top: 0; transform: rotate(-135deg); }
+  .tm.tm .kl-buoc p { margin: 0; padding: 0 0.9rem 1.1rem; font-size: 1rem; line-height: 1.55; color: var(--tc-chu); text-align: center; }
+
+  /* Dải navy duy nhất: ba câu "Không…" thật to cạnh ảnh */
+  .tm.tm .kl-khong { background: var(--tm-navy); }
+  .tm.tm.tm .kl-khong h2 { color: var(--tm-trang); }
+  .tm.tm .kl-khong__to { margin: 0; font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem); line-height: 1.16; letter-spacing: -0.02em; font-weight: 600 !important; color: var(--tm-vang); }
+  .tm.tm .kl-khong__to span { display: block; font-size: inherit; line-height: inherit; }
+  .tm.tm .kl-khong__phu { margin: 0.9rem 0 1.2rem; max-width: 34ch; font-size: 1.0625rem; line-height: 1.55; color: var(--tm-trang); }
+  .tm.tm .kl-khong .kl-gap details { border-bottom-color: rgba(255, 255, 255, 0.22); }
+  .tm.tm .kl-khong .kl-gap :is(summary, p, li) { color: var(--tm-trang); }
+  .tm.tm .kl-khong .kl-gap a { color: var(--tm-vang); }
+
+  /* Ảnh tràn ngang trước phần gia đình */
+  .tm.tm .kl-dai { display: block; margin: 0; }
+  .tm.tm .kl-dai img { display: block; width: 100%; height: clamp(360px, 38vw, 640px); object-fit: cover; object-position: 50% 30%; }
+
+  /* Ba mốc thời gian: số to */
+  .tm.tm .kl-moc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tc-khe); margin: 0; padding: 0; list-style: none; text-align: center; }
+  .tm.tm .kl-moc li { margin: 0; }
+  .tm.tm .kl-moc b { display: block; font-size: clamp(2.25rem, 1.2rem + 3.4vw, 4rem); line-height: 1.1; letter-spacing: -0.03em; font-weight: 600 !important; color: var(--tm-navy); }
+  .tm.tm .kl-moc span { display: block; margin-top: 0.35rem; font-size: 1.0625rem; line-height: 1.5; color: var(--tc-chu); }
+
+  /* Toàn văn */
+  .tm.tm .kl-toanvan { scroll-margin-top: 70px; }
+  .tm.tm .kl-khung { max-width: 60rem; margin: 0 auto; }
+  .tm.tm .kl-khung > .tc-td { margin-bottom: 1.25rem; }
+  .tm.tm .kl-cong { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem; margin-bottom: 0.9rem; }
+  .tm.tm .kl-cong input { width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid #c9cde0; border-radius: 8px; background: var(--tm-trang); font: inherit; font-size: 1rem; color: var(--tm-navy); }
+  .tm.tm .kl-cong input:focus { outline: 2px solid var(--tm-xanh); outline-offset: 1px; }
+  .tm.tm .kl-cong__mo { min-height: 48px; padding: 0 1.1rem; border: 1px solid var(--tm-navy); border-radius: 8px; background: var(--tm-trang); font: inherit; font-size: 1rem; color: var(--tm-navy); cursor: pointer; }
+  .tm.tm .kl-cong__mo:hover { background: var(--tm-xam); }
+  .tm.tm .kl-nhom[hidden], .tm.tm .kl-dieu[hidden], .tm.tm .kl-trong[hidden] { display: none; }
+  .tm.tm .kl-nhom { margin: 0 0 8px; border: 1px solid var(--tc-ke); border-radius: var(--tm-bo); background: var(--tm-trang); scroll-margin-top: 84px; }
+  .tm.tm .kl-nhom > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; padding: 0.7rem 1.1rem; list-style: none; cursor: pointer; font-size: 1.125rem; color: var(--tm-navy); }
+  .tm.tm .kl-nhom > summary::-webkit-details-marker { display: none; }
+  .tm.tm .kl-nhom[open] > summary { border-bottom: 1px solid var(--tc-ke); }
+  .tm.tm .kl-nhom > :not(summary) { margin-left: 0.7rem; margin-right: 0.7rem; }
+  .tm.tm .kl-nhom > summary + * { margin-top: 0.7rem; }
+  .tm.tm .kl-nhom > :last-child { margin-bottom: 0.7rem; }
+  .tm.tm .kl-modau { padding: 1rem 1.2rem; border-radius: 8px; background: var(--tm-xam); }
+  .tm.tm .kl-modau p { margin: 0 0 0.5rem; font-size: 1rem; line-height: 1.65; color: var(--tc-chu); }
+  .tm.tm .kl-modau p:first-child { font-size: 1.125rem; font-weight: 600 !important; color: var(--tm-navy); }
+  .tm.tm .kl-modau p:last-child { margin: 0; }
+  .tm.tm .kl-dieu { margin-top: 0; margin-bottom: 6px; border: 1px solid var(--tc-ke); border-radius: 8px; background: var(--tm-trang); scroll-margin-top: 84px; }
+  .tm.tm .kl-dieu[open] { box-shadow: var(--tc-bong); }
+  .tm.tm .kl-dieu > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 52px; padding: 0.6rem 1rem; list-style: none; cursor: pointer; color: var(--tm-navy); }
+  .tm.tm .kl-dieu > summary::-webkit-details-marker { display: none; }
+  .tm.tm :is(.kl-nhom, .kl-dieu) > summary:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: -2px; }
+  .tm.tm .kl-dieu > summary h2 { margin: 0; font-size: 1.0625rem; line-height: 1.4; letter-spacing: 0; color: var(--tm-navy); }
+  .tm.tm .kl-than { padding: 0.25rem 1rem 1.1rem; font-size: 1rem; line-height: 1.7; color: #262a48; }
+  .tm.tm .kl-than p { margin: 0 0 0.8em; font-size: 1rem; line-height: 1.7; color: #262a48; }
+  .tm.tm .kl-than h3 { margin: 1.3em 0 0.5em; font-size: 1.0625rem; line-height: 1.4; color: var(--tm-navy); }
+  .tm.tm .kl-than .box, .tm.tm .kl-ky .box { margin: 1em 0; padding: 0.95em 1.15em; border-radius: 8px; background: #fff8df; font-size: 1rem; line-height: 1.7; color: #262a48; }
+  .tm.tm .kl-than > :last-child { margin-bottom: 0; }
+  .tm.tm .kl-ky .box { margin: 0 0 6px; background: var(--tm-xam); text-align: center; }
+  .tm.tm .kl-sau { margin: 0.4rem 0 0; text-align: right; }
+  .tm.tm .kl-sau a { display: inline-flex; align-items: center; min-height: 44px; color: var(--tm-xanh); }
+
+  .tm.tm .kl-bang { margin: 1em 0; overflow-x: auto; border: 1px solid #d8dbe8; border-radius: 8px; }
+  .tm.tm .kl-bang table { width: 100%; margin: 0; border-collapse: collapse; }
+  .tm.tm .kl-bang :is(th, td) { padding: 0.6em 0.75em; border: 0; border-top: 1px solid #e4e6ef; border-left: 1px solid #e4e6ef; vertical-align: top; text-align: left; font-size: 1rem; line-height: 1.55; color: #262a48; }
+  .tm.tm .kl-bang :is(th, td):first-child { border-left: 0; }
+  .tm.tm .kl-bang tr:first-child th { border-top: 0; background: var(--tm-xam); color: var(--tm-navy); font-weight: 600; }
+  .tm.tm .kl-bang tr:nth-child(odd) td { background: #f8f9fc; }
+
+  /* Bộ 8 tài liệu */
+  .tm.tm .kl-taive { display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; margin: 2.25rem 0 1.5rem; scroll-margin-top: 80px; }
+  .tm.tm .kl-taive h2 { margin: 0; color: var(--tm-navy); }
+  .tm.tm .kl-taive .kl-nhom { align-self: stretch; margin: 0; }
+  .tm.tm .kl-bo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0; list-style: none; }
+  .tm.tm .kl-bo li { margin: 0; }
+  .tm.tm .kl-bo__a { display: flex; flex-direction: column; gap: 0.3rem; height: 100%; padding: 0.8rem 1rem; border: 1px solid var(--tc-ke); border-radius: 8px; background: var(--tm-trang); text-decoration: none; }
+  .tm.tm .kl-bo__a:hover { box-shadow: var(--tc-bong); }
+  .tm.tm .kl-bo__a span { font-size: 0.875rem; line-height: 1.3; color: var(--tm-nhat); }
+  .tm.tm .kl-bo__a strong { font-size: 1rem; line-height: 1.4; font-weight: 600; color: var(--tm-navy); }
+  .tm.tm .kl-bo__a[aria-current] { background: var(--tm-xam); }
+  .tm.tm .kl-bo__ghi { font-size: 1rem; color: var(--tc-chu); }
+  .tm.tm .kl-bo__ghi a { color: var(--tm-xanh); text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (max-width: 1100px) {
+    .tm.tm .kl-buoc { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 900px) {
+    .tm.tm .kl-tom, .tm.tm .kl-khong { min-height: 0; padding-top: 0; }
+  }
+  @media (max-width: 768px) {
+    .tm.tm .kl-dai img { height: auto; aspect-ratio: 3 / 2; }
+    .tm.tm .kl-buoc { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .tm.tm .kl-moc { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  }
+  @media (max-width: 640px) {
+    .tm.tm .kl-nut .tm-nut { flex: 1 1 100%; }
+    .tm.tm .kl-cong { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .kl-than { padding-left: 0.8rem; padding-right: 0.8rem; }
+    .tm.tm .kl-nhom > :not(summary) { margin-left: 0.45rem; margin-right: 0.45rem; }
+    .tm.tm .kl-dieu > summary { padding-left: 0.8rem; padding-right: 0.8rem; }
+    .tm.tm .kl-bo { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .kl-taive > .tm-nut { width: 100%; white-space: normal; text-align: center; }
+    /* Bảng trên điện thoại: mỗi dòng một khối, ô đầu làm tên khối; bảng từ ba cột thì ghi tên cột trước từng ô */
+    .tm.tm .kl-bang { overflow: visible; }
+    .tm.tm .kl-bang :is(table, tbody, tr, td) { display: block; }
+    .tm.tm .kl-bang tr:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .tm.tm .kl-bang tr { padding: 0.7rem 0.8rem; border-top: 1px solid #d8dbe8; }
+    .tm.tm .kl-bang tr:nth-child(2) { border-top: 0; }
+    .tm.tm .kl-bang td, .tm.tm .kl-bang tr:nth-child(odd) td { padding: 0.15rem 0; border: 0; background: none; }
+    .tm.tm .kl-bang td:empty { display: none; }
+    .tm.tm .kl-bang td:first-child { font-weight: 600 !important; color: var(--tm-navy); }
+    .tm.tm .kl-bang td[colspan] { font-weight: 400 !important; }
+    .tm.tm .kl-bang:not([data-cot='2']) td[data-nhan]:not(:first-child)::before { content: attr(data-nhan); display: block; margin-top: 0.3rem; font-size: 0.875rem; line-height: 1.4; color: var(--tm-nhat); }
+  }
+
+  @media print {
+    .tm.tm .kl-cong { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tm.tm :is(.kl-gap summary, .kl-nhom > summary, .kl-dieu > summary)::after { transition: none; }
+  }
+</style>

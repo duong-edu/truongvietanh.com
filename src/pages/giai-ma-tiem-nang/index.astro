@@ -1,228 +1,354 @@
 ---
-import SalesPageLayout from '../../layouts/SalesPageLayoutGiaiMa.astro';
-import LeadFormTwoStepEmailFirst from '../../components/LeadFormTwoStepEmailFirst.astro';
----
+// Trang đích quảng cáo "Giải Mã Tiềm Năng". Khung, màn đầu và form dùng chung với các trang bán hàng khác
+// (KhungTrang + DauBan + FormCon). Giữ id sp-* cũ (neo), hai mã nguồn lead và formId cũ. Mỗi phần một tiêu đề,
+// tối đa một câu và một khối hình; chữ giải thích gập trong <details>.
+import KhungTrang from '../../components/trang/KhungTrang.astro';
+import DauBan from '../../components/trang/ban-hang/DauBan.astro';
+import TroBan from '../../components/trang/ban-hang/TroBan.astro';
+import FormCon from '../../components/trang/trang-con/FormCon.astro';
+import HoiDapCon from '../../components/trang/trang-con/HoiDapCon.astro';
+import TacGiaCon from '../../components/trang/trang-con/TacGiaCon.astro';
+import XemTiep from '../../components/trang/XemTiep.astro';
+import { MUC_XEM_TIEP } from '../../data/menu-xem-tiep';
+import { MUC_CON } from '../../data/con-xem-tiep';
 
-<SalesPageLayout
+const ANH = '/images/trang/trang-con/giai-ma-tiem-nang';
+const CAP_NHAT = '22/12/2026';
+const URL_TRANG = 'https://truongvietanh.com/giai-ma-tiem-nang/';
+const FORM_TD = 'Đăng ký đánh giá tiềm năng cho con';
+const FORM_MO = 'Chuyên viên Việt Anh sẽ liên hệ trong 24 giờ.';
+
+// Năm phần của chương trình. "them" là cam kết ở màn đầu bản cũ, chuyển vào đúng phần cùng ý.
+const NAM_PHAN = [
+  { td: 'Đánh giá tiềm năng cá nhân', mo: 'Hiểu cách con suy nghĩ, học tập và ra quyết định.', them: 'Đánh giá tiềm năng bằng phương pháp khoa học.' },
+  { td: 'Nhận diện điểm mạnh và điểm yếu', mo: 'Dựa trên bản chất của con.' },
+  { td: 'Làm rõ xu hướng phát triển', mo: 'Con hợp với môi trường và con đường nào.' },
+  { td: 'Hiểu cách con vận hành', mo: 'Vì sao con dễ chán, dễ bỏ cuộc hoặc mất động lực.' },
+  { td: 'Xây nền tảng định hướng', mo: 'Chuyên viên giúp con biết cách tự quyết định.', them: 'Tư vấn 1-1 về định hướng, riêng cho từng học sinh.' },
+];
+
+// Hỏi đáp: cùng một mảng cho chữ hiện ra và schema FAQPage.
+const faqs = [
+  { id: 'faq-phu-hop', q: 'Con tôi chưa biết mình thích gì, có phù hợp không?', a: 'Có, đây là nhóm cần nhất. Con chưa có công cụ để hiểu mình, chương trình giúp con bắt đầu từ đó.' },
+  { id: 'faq-chon-nganh', q: 'Chương trình có giúp con chọn ngành không?', a: 'Chương trình giúp con hiểu bản thân trước, từ đó chọn ngành hợp với mình.' },
+  { id: 'faq-bao-lau', q: 'Bao lâu thấy kết quả?', a: 'Thường khá sớm. Sau khi đánh giá và làm việc với chuyên viên, con đã có cách nhìn mới về bản thân.' },
+  { id: 'faq-huong-nghiep', q: 'Có thay thế tư vấn hướng nghiệp không?', a: 'Không. Đây là bước nền giúp tư vấn hướng nghiệp sau đó chính xác hơn, vì lời khuyên nào cũng cần hiểu con là ai trước.' },
+];
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Giải Mã Tiềm Năng – Giúp Con Hiểu Chính Mình Từ Gốc',
+    url: URL_TRANG,
+    inLanguage: 'vi',
+    dateModified: '2026-12-22',
+    author: { '@type': 'Person', name: 'Nguyễn Mạnh Dương' },
+    publisher: { '@type': 'EducationalOrganization', name: 'Trường Việt Anh', url: 'https://truongvietanh.com/' },
+  },
+];
+const M = MUC_XEM_TIEP;
+---
+<KhungTrang
   title="Giải Mã Tiềm Năng – Giúp Con Hiểu Chính Mình Từ Gốc"
   description="Con không thiếu tiềm năng — chỉ thiếu người giúp con nhìn thấy. Đánh giá khoa học giúp học sinh hiểu cách mình suy nghĩ, học tập và ra quyết định."
-  canonical="https://truongvietanh.com/giai-ma-tiem-nang/"
+  canonical={URL_TRANG}
   ogImage="https://media.truongvietanh.com/images/thuyet-trinh-09.webp"
-  heroImage="https://media.truongvietanh.com/images/Block%20Hero%20_%20BG%20-%20website/banner-chinh.jpg"
-  programCode="giai-ma-tiem-nang"
-  schoolLevel="thpt"
-  heroVariant="white-form"
+  structuredData={schema}
 >
-
-  <!-- BLOCK 1: HERO — nền trắng + two-step form -->
-  <Fragment slot="hero">
-    <div class="mn-hero">
-      <span class="mn-hero__eyebrow">Giải Mã Tiềm Năng · Định hướng từ gốc</span>
-      <h1>
-        Bạn có chắc mình <span class="mn-hl">hiểu con?</span>
-        <span class="mn-sub">Con học không tệ… nhưng không có động lực. Con học nhiều… nhưng không biết mình thích gì.</span>
-      </h1>
-      <p class="mn-hero__lead">
-        Có thể vấn đề không nằm ở việc con học chưa đủ, mà ở chỗ <strong>con chưa hiểu chính mình</strong>. Việt Anh dùng đánh giá khoa học để giúp con nhìn rõ bản thân trước những quyết định lớn ở tuổi&nbsp;17–18.
-      </p>
-      <ul class="mn-hero__proof">
-        <li><span class="mn-proof-check">✓</span> Đánh giá tiềm năng bằng phương pháp khoa học, không cảm tính</li>
-        <li><span class="mn-proof-check">✓</span> Hiểu cách con suy nghĩ, học tập &amp; ra quyết định</li>
-        <li><span class="mn-proof-check">✓</span> Tư vấn 1-1 về định hướng, riêng cho từng học sinh</li>
-      </ul>
-      <div class="mn-hero__badges">
-        <span>2 cơ sở chính thức · TP.HCM</span>
-        <span>15 năm K12 từ 2011</span>
-      </div>
-    </div>
-
-    <div class="mn-hero__form" id="mn-hero-form">
-      <span class="mn-hero__form-eyebrow">Khảo sát miễn phí</span>
-      <h2>Đăng ký đánh giá tiềm năng cho con</h2>
-      <p class="mn-hero__form-sub">Để lại email, chuyên viên Việt Anh sẽ liên hệ trong 24 giờ để đánh giá sơ bộ, gợi ý định hướng và tư vấn&nbsp;1-1.</p>
-      <LeadFormTwoStepEmailFirst
+  <DauBan
+    bo={{ goc: `${ANH}-lop-12`, co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1536 }}
+    alt="Học sinh lớp 12 Trường Việt Anh tươi cười chụp ảnh cùng bảng lớp 12A2 trong sân trường"
+    viTri="50% 20%"
+    viTriDt="50% 22%"
+    mo="Giải Mã Tiềm Năng dùng đánh giá khoa học để giúp con hiểu mình trước những quyết định lớn ở tuổi 17–18."
+    duong={[{ name: 'Trang chủ', href: '/' }, { name: 'Chương trình', href: '/chuong-trinh' }, { name: 'Giải Mã Tiềm Năng', href: '/giai-ma-tiem-nang' }]}
+  >
+    <Fragment slot="h1">Bạn có chắc mình <span class="bh-nhan">hiểu con?</span>{' '}<span class="bh-phu">Con học không tệ… nhưng không có động lực. Con học nhiều… nhưng không biết mình thích gì.</span></Fragment>
+      <FormCon
         formId="giai-ma-tiem-nang-hero"
         funnelCode="giai-ma-tiem-nang-hero"
         schoolLevel="thpt"
+        title={FORM_TD}
+        description={FORM_MO}
+        nextText="Nhận khảo sát miễn phí"
         submitText="Nhận khảo sát miễn phí"
       />
-    </div>
-  </Fragment>
+  </DauBan>
 
-  <!-- BLOCK 2: PAIN -->
-  <div slot="pain">
-    <p class="sp-pain__eyebrow">Thực tế ít được nói</p>
-    <h2>Học sinh nào cũng có năng lực riêng, nhưng nhiều em chưa hiểu đúng về bản thân</h2>
-    <p>Nhiều học sinh đi theo con đường người khác chọn sẵn mà không biết vì sao. Những trường hợp hay gặp:</p>
-    <ul class="sp-pain__list">
-      <li>Học theo định hướng của gia đình, không biết mình muốn gì</li>
-      <li>Chọn ngành theo số đông, không biết mình mạnh ở đâu</li>
-      <li>Làm tốt nhưng không thấy mình thuộc về nơi đó</li>
-      <li>Thành công nhưng thấy mệt mỏi và trống rỗng</li>
-      <li>Mất động lực, mất phương hướng hoặc chọn sai đường</li>
-    </ul>
-    <p>Điều đáng tiếc là nhiều em có tiềm năng nhưng không biết cách dùng nó.</p>
-  </div>
-
-  <!-- BLOCK 3: FEATURES -->
-  <div slot="features">
-    <p class="sp-features__eyebrow">Phương pháp Giải Mã Tiềm Năng</p>
-    <h2>Hiểu mình trước, chọn nghề sau</h2>
-    <p class="sp-features__sub">5 phần giúp học sinh nhìn rõ bản thân trước khi chọn hướng đi</p>
-    <div class="sp-features__grid">
-      <div class="sp-feat-card">
-        <h3>Đánh giá tiềm năng cá nhân</h3>
-        <p>Hiểu cách con suy nghĩ, học tập và ra quyết định.</p>
+  <!-- PHẦN 1: chưa hiểu mình -->
+  <section class="tm-dai tc-dai" id="sp-pain">
+    <div class="gm-hai">
+      <div>
+        <h2>Học sinh chưa hiểu đúng về bản thân</h2>
+        <p class="gm-mo">Nhiều học sinh đi theo con đường người khác chọn sẵn mà không biết vì sao.</p>
+        <details class="gm-gap">
+          <summary>5 trường hợp hay gặp</summary>
+          <ul>
+            <li>Học theo định hướng của gia đình, không biết mình muốn gì</li>
+            <li>Chọn ngành theo số đông, không biết mình mạnh ở đâu</li>
+            <li>Làm tốt nhưng không thấy mình thuộc về nơi đó</li>
+            <li>Thành công nhưng thấy mệt mỏi và trống rỗng</li>
+            <li>Mất động lực, mất phương hướng hoặc chọn sai đường</li>
+          </ul>
+          <p>Học sinh nào cũng có năng lực riêng, nhưng nhiều em không biết cách dùng tiềm năng của mình.</p>
+        </details>
+        <a class="tm-nut tm-nut--navy gm-nut" href="#mn-hero-form" data-cta="giai-ma-giua-khao-sat">Nhận khảo sát miễn phí</a>
       </div>
-      <div class="sp-feat-card">
-        <h3>Nhận diện điểm mạnh và điểm yếu</h3>
-        <p>Dựa trên bản chất của con, không dựa trên điểm số.</p>
-      </div>
-      <div class="sp-feat-card">
-        <h3>Làm rõ xu hướng phát triển</h3>
-        <p>Con hợp với môi trường và con đường nào.</p>
-      </div>
-      <div class="sp-feat-card">
-        <h3>Hiểu cách con vận hành</h3>
-        <p>Vì sao con dễ chán, dễ bỏ cuộc hoặc mất động lực.</p>
-      </div>
-      <div class="sp-feat-card">
-        <h3>Xây nền tảng định hướng</h3>
-        <p>Chuyên viên không quyết định thay con mà giúp con biết cách tự quyết định.</p>
-      </div>
+      <figure class="gm-hinh">
+        <img
+          src={`${ANH}-gio-tu-hoc-1280.webp`}
+          srcset={`${ANH}-gio-tu-hoc-800.webp 800w, ${ANH}-gio-tu-hoc-1280.webp 1280w, ${ANH}-gio-tu-hoc-1920.webp 1920w`}
+          sizes="(max-width: 960px) 100vw, 660px"
+          alt="Học sinh cấp 3 Việt Anh làm việc trên máy tính xách tay và trao đổi trong lớp học"
+          width="1280" height="749" loading="lazy" decoding="async"
+        />
+      </figure>
     </div>
-  </div>
+  </section>
 
-  <!-- BLOCK 4: TEXT WITH IMAGE -->
-  <div slot="textimg">
-    <div class="sp-textimg__text">
-      <p class="sp-textimg__eyebrow">Con không thiếu tiềm năng</p>
-      <h2>Con chỉ thiếu người giúp con nhìn thấy</h2>
-      <p>Nhiều trẻ không biết mình mạnh ở đâu, không hiểu vì sao mình thích hay không thích điều gì. Phụ huynh muốn giúp con nhưng thiếu công cụ để hiểu con sâu hơn, nên cả hai cùng đoán và mong là chọn đúng.</p>
-      <p>Ở Việt Anh, chúng tôi không đoán. Trường dùng đánh giá khoa học để học sinh nhìn rõ bản thân, hiểu cách mình học và làm việc, và nhận ra con đường phù hợp trước những quyết định lớn ở tuổi&nbsp;17–18.</p>
-    </div>
-    <div class="sp-textimg__img">
-      <img src="https://media.truongvietanh.com/images/thuyet-trinh-09.webp" alt="Học sinh Việt Anh hiểu bản thân qua đánh giá khoa học" width="600" height="340" loading="lazy" />
-    </div>
-  </div>
-
-  <!-- BLOCK 5: STATS -->
-  <div slot="stats">
-    <h2>Hậu quả của việc không hiểu bản thân</h2>
-    <div class="sp-stats__grid">
-      <div class="sp-stat">
-        <span class="sp-stat__num">50%</span>
-        <span class="sp-stat__label">Sinh viên đổi ngành sau năm 1–2 vì chọn sai</span>
-      </div>
-      <div class="sp-stat">
-        <span class="sp-stat__num">3–5 năm</span>
-        <span class="sp-stat__label">Thời gian trung bình để "thử và sai" mới hiểu mình</span>
-      </div>
-      <div class="sp-stat">
-        <span class="sp-stat__num">15 năm</span>
-        <span class="sp-stat__label">Việt Anh đồng hành cùng học sinh K12 từ 2011</span>
-      </div>
-      <div class="sp-stat">
-        <span class="sp-stat__num">1-1</span>
-        <span class="sp-stat__label">Mỗi học sinh được chuyên viên tư vấn riêng</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- BLOCK 6: QUOTE -->
-  <div slot="quote">
-    <p class="sp-quote__eyebrow">Quan điểm của Nguyễn Mạnh Dương</p>
-    <div class="sp-quote__card">
-      <p class="sp-quote__text">
-        "Tôi đã làm K12 từ 2011, và điều khiến tôi day dứt nhất không phải là điểm số của các em, mà là việc các em không biết mình là ai khi đứng trước những lựa chọn lớn. Giải Mã Tiềm Năng ra đời để con có một thứ mà thế hệ tôi không có: được hiểu chính mình trước khi quyết định tương lai của mình."
-      </p>
-      <div class="sp-quote__author">
-        <div>
-          <div class="sp-quote__name">Nguyễn Mạnh Dương</div>
-          <div class="sp-quote__meta">Sáng lập & Chủ tịch Trường Việt Anh, 15 năm K12 từ 2011</div>
+  <!-- PHẦN 2: năm phần của chương trình, ảnh + danh sách bấm mở -->
+  <section class="tm-dai tc-dai tm-dai--xam" id="sp-features">
+    <div class="gm-hai gm-hai--anh-trai">
+      <figure class="gm-hinh">
+        <img
+          src={`${ANH}-doi-ban-1280.webp`}
+          srcset={`${ANH}-doi-ban-800.webp 800w, ${ANH}-doi-ban-1280.webp 1280w, ${ANH}-doi-ban-1920.webp 1920w`}
+          sizes="(max-width: 960px) 100vw, 640px"
+          alt="Hai học sinh Việt Anh cùng xem lại bài và trao đổi tại bàn học"
+          width="1280" height="853" loading="lazy" decoding="async"
+        />
+      </figure>
+      <div>
+        <h2>Phương pháp Giải Mã Tiềm Năng</h2>
+        <p class="gm-mo">5 phần giúp học sinh nhìn rõ bản thân.</p>
+        <div class="gm-phan">
+          {NAM_PHAN.map((x, i) => (
+            <details name="gm-phan">
+              <summary><b>{i + 1}</b><h3>{x.td}</h3></summary>
+              <p>{x.mo}</p>
+              {x.them && <p>{x.them}</p>}
+            </details>
+          ))}
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- BLOCK 7: PRICING -->
-  <div slot="pricing">
-    <p class="sp-pricing__eyebrow">So sánh</p>
-    <h2>Để con tự thử và sai, hay giúp con hiểu mình trước?</h2>
-    <div class="sp-pricing__table">
-      <div class="sp-pricing-col sp-pricing-col--regular">
-        <p class="sp-pricing-col__label">Lựa chọn 1</p>
-        <div class="sp-pricing-col__price">3–5 năm</div>
-        <div class="sp-pricing-col__unit">tự thử và sai</div>
-        <ul class="sp-pricing-col__features">
-          <li>Để con tự tìm hiểu bản thân</li>
-          <li>Chọn theo số đông hoặc cảm tính</li>
-          <li>Mất nhiều năm đi sai đường</li>
-          <li>Đổi ngành / mất động lực giữa chừng</li>
-        </ul>
-      </div>
-      <div class="sp-pricing-col sp-pricing-col--promo">
-        <p class="sp-pricing-col__label">Lựa chọn 2: Giải Mã Tiềm Năng</p>
-        <div class="sp-pricing-col__price">Hiểu mình</div>
-        <div class="sp-pricing-col__unit">trước khi quyết định</div>
-        <ul class="sp-pricing-col__features">
-          <li>Đánh giá tiềm năng khoa học</li>
-          <li>Tư vấn 1-1 với chuyên viên</li>
-          <li>Hiểu rõ điểm mạnh và cách vận hành</li>
-          <li>Chọn đúng hơn, đi nhanh hơn</li>
-          <li>Nền tảng cho các quyết định lớn sau này</li>
-        </ul>
+  <!-- PHẦN 3: ảnh tràn bề ngang -->
+  <section class="tm-dai gm-tran-dai" id="sp-textimg">
+    <div class="gm-tran">
+      <picture>
+        <source type="image/avif" media="(min-width: 1200px)" srcset={`${ANH}-lop-hoc-1920.avif 1920w, ${ANH}-lop-hoc-2560.avif 2560w`} sizes="100vw" />
+        <img
+          src={`${ANH}-lop-hoc-1280.webp`}
+          srcset={`${ANH}-lop-hoc-800.webp 800w, ${ANH}-lop-hoc-1280.webp 1280w, ${ANH}-lop-hoc-1920.webp 1920w, ${ANH}-lop-hoc-2560.webp 2560w`}
+          sizes="100vw"
+          alt="Một lớp học sinh trung học Việt Anh ngồi học với máy tính, cô giáo đứng giữa lớp"
+          width="1920" height="1152" loading="lazy" decoding="async"
+        />
+      </picture>
+      <div class="gm-tran__chu">
+        <h2>Trường Việt Anh giúp con nhìn rõ bản thân</h2>
+        <p>Đánh giá khoa học giúp học sinh hiểu cách mình học và làm việc.</p>
+        <details class="gm-gap">
+          <summary>Phụ huynh thiếu công cụ hiểu con</summary>
+          <p>Nhiều trẻ không biết mình mạnh ở đâu, không hiểu vì sao mình thích hay không thích điều gì. Phụ huynh muốn giúp con nhưng thiếu công cụ để hiểu con sâu hơn, nên cả hai cùng đoán và mong là chọn đúng.</p>
+          <p>Trường dùng đánh giá khoa học để học sinh nhận ra con đường phù hợp trước những quyết định lớn ở tuổi&nbsp;17–18.</p>
+        </details>
       </div>
     </div>
-    <p class="sp-pricing__note">* So với chi phí, điều đáng cân nhắc hơn là con có phải mất 3–5 năm đi sai đường hay không.</p>
-  </div>
+  </section>
 
-  <!-- BLOCK 8: CTA -->
-  <div slot="cta">
+  <!-- PHẦN 4: bốn con số + so sánh (gập) -->
+  <section class="tm-dai tc-dai tc-dai--kem gm-sat-duoi" id="sp-stats">
+    <h2>Hậu quả khi con không hiểu bản thân</h2>
+    <ul class="gm-so">
+      <li><b>50%</b><span>Sinh viên đổi ngành sau năm 1–2 vì chọn sai</span></li>
+      <li><b>3–5 năm</b><span>Thời gian trung bình thử và sai để hiểu mình</span></li>
+      <li><b>15 năm</b><span>Việt Anh dạy học sinh K12 từ 2011</span></li>
+      <li><b>1-1</b><span>Chuyên viên tư vấn riêng</span></li>
+    </ul>
+  </section>
+  <section class="tm-dai tc-dai tc-dai--kem gm-sat-tren" id="sp-pricing">
+    <details class="gm-gap gm-gap--giua">
+      <summary><h2>So sánh tự thử và sai với đánh giá tiềm năng</h2></summary>
+      <div class="gm-ss">
+        <table>
+          <thead>
+            <tr><th scope="col">Lựa chọn 1</th><th scope="col">Lựa chọn 2: Giải Mã Tiềm Năng</th></tr>
+          </thead>
+          <tbody>
+            <tr class="gm-ss__to"><td><b>3–5 năm</b> tự thử và sai</td><td><b>Hiểu mình</b> trước khi quyết định</td></tr>
+            <tr><td>Để con tự tìm hiểu bản thân</td><td>Đánh giá tiềm năng khoa học</td></tr>
+            <tr><td>Chọn theo số đông hoặc cảm tính</td><td>Hiểu rõ điểm mạnh và cách vận hành</td></tr>
+            <tr><td>Mất nhiều năm đi sai đường</td><td>Chọn đúng hơn, đi nhanh hơn</td></tr>
+            <tr><td>Đổi ngành / mất động lực giữa chừng</td><td>Nền tảng cho các quyết định lớn sau này</td></tr>
+            <tr><td></td><td>Tư vấn 1-1 với chuyên viên</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- PHẦN 5: lời người sáng lập -->
+  <section class="tm-dai tc-dai" id="sp-quote">
+    <figure class="gm-loi">
+      <img src="/images/trang/gioi-thieu/chan-dung-sang-lap-560.webp" alt="Ông Nguyễn Mạnh Dương, sáng lập Trường Việt Anh" width="560" height="560" loading="lazy" decoding="async" />
+      <blockquote>
+        <p class="gm-loi__chinh">"Giải Mã Tiềm Năng ra đời để con có một thứ mà thế hệ tôi không có: được hiểu chính mình trước khi quyết định tương lai của mình."</p>
+        <figcaption><b>Nguyễn Mạnh Dương</b><span>Sáng lập &amp; Chủ tịch Trường Việt Anh</span></figcaption>
+        <details class="gm-gap">
+          <summary>Đọc trọn lời chia sẻ</summary>
+          <p>"Tôi đã làm K12 từ 2011, và điều khiến tôi day dứt nhất không phải là điểm số của các em, mà là việc các em không biết mình là ai khi đứng trước những lựa chọn lớn. Giải Mã Tiềm Năng ra đời để con có một thứ mà thế hệ tôi không có: được hiểu chính mình trước khi quyết định tương lai của mình."</p>
+          <p>Nguyễn Mạnh Dương, 15 năm K12 từ 2011.</p>
+        </details>
+      </blockquote>
+    </figure>
+  </section>
+
+  <!-- PHẦN 6: lời mời và form thứ hai, liền một khối -->
+  <section class="tm-dai tc-dai tm-dai--xam" id="sp-cta">
+    <div class="gm-dk">
+      <div class="gm-dk__chu">
     <h2>Tìm hiểu chương trình Giải Mã Tiềm Năng</h2>
-    <p>Ba mẹ chưa cần quyết định ngay. Có thể bắt đầu bằng buổi khảo sát miễn phí để hiểu con hơn.</p>
-    <a href="#mn-hero-form" class="sp-cta-btn">Nhận khảo sát miễn phí →</a>
-  </div>
-
-  <!-- BLOCK 9: FORM 1 -->
-  <Fragment slot="form1">
-    <div class="mn-hero__form" id="sp-form1-card" style="max-width:560px;margin:0 auto;text-align:left">
-      <span class="mn-hero__form-eyebrow">Khảo sát miễn phí</span>
-      <h2>Đăng ký đánh giá tiềm năng cho con</h2>
-      <p class="mn-hero__form-sub">Để lại email, chuyên viên Việt Anh sẽ liên hệ trong 24 giờ để đánh giá sơ bộ, gợi ý định hướng và tư vấn&nbsp;1-1.</p>
-      <LeadFormTwoStepEmailFirst
+    <p class="gm-mo">Bắt đầu bằng buổi khảo sát miễn phí để hiểu con hơn.</p>
+      </div>
+      <div class="gm-dk__form" id="sp-form1"><div id="sp-form1-card">
+      <FormCon
         formId="giai-ma-tiem-nang-form"
         funnelCode="giai-ma-tiem-nang"
         schoolLevel="thpt"
+        title={FORM_TD}
+        description={FORM_MO}
+        nextText="Nhận khảo sát miễn phí"
         submitText="Nhận khảo sát miễn phí"
       />
+      </div></div>
     </div>
-  </Fragment>
+  </section>
 
-  <!-- BLOCK 10: FAQ -->
-  <div slot="faq">
-    <p class="sp-faq__eyebrow">Câu hỏi thường gặp</p>
-    <h2>Câu hỏi phụ huynh hỏi nhiều nhất</h2>
-
-    <details class="sp-faq-item">
-      <summary>Con tôi chưa biết mình thích gì, có phù hợp không?</summary>
-      <div class="sp-faq-answer">Có, đây là nhóm cần nhất. Chưa rõ mình thích gì không có nghĩa là con có vấn đề, chỉ là con chưa có công cụ để hiểu mình. Chương trình giúp con bắt đầu từ đó.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Chương trình có giúp con chọn ngành không?</summary>
-      <div class="sp-faq-answer">Chương trình giúp con hiểu bản thân trước, từ đó chọn ngành hợp với mình thay vì chọn theo số đông hay cảm tính.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Bao lâu thấy kết quả?</summary>
-      <div class="sp-faq-answer">Thường khá sớm. Sau khi đánh giá và làm việc với chuyên viên, con đã có cách nhìn mới về bản thân.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Có thay thế tư vấn hướng nghiệp không?</summary>
-      <div class="sp-faq-answer">Không. Đây là <strong>bước nền</strong> giúp tư vấn hướng nghiệp sau đó chính xác hơn, vì lời khuyên nào cũng cần bắt đầu từ việc hiểu con là ai.</div>
-    </details>
+  <div id="sp-faq">
+    <HoiDapCon id="hoi-dap" hoi={faqs} tieuDe="Câu hỏi phụ huynh hỏi nhiều nhất" />
   </div>
+  <div class="bh-tg">
+    <TacGiaCon>
+      <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: {CAP_NHAT}.</em></p>
+    </TacGiaCon>
+  </div>
+  <XemTiep muc={[M.chuongTrinh, MUC_CON.tamLy, M.tuyenSinh, M.hocPhi]} nen="xam" />
 
-</SalesPageLayout>
+  <TroBan ma="giai-ma" nhan="Khảo sát miễn phí" />
+</KhungTrang>
+
+<style is:global>
+  .tm.tm :is(#sp-pain, #sp-features, #sp-stats, #sp-cta) h2 { margin: 0 0 12px; color: var(--tm-navy); font-size: clamp(1.375rem, 1.05rem + 1vw, 1.75rem); line-height: 1.25; letter-spacing: -0.015em; }
+  .tm.tm .gm-mo { margin: 0 0 18px; max-width: 34rem; font-size: 1.0625rem; line-height: 1.6; color: var(--tc-chu); }
+  .tm.tm .gm-sat-duoi { padding-bottom: 0; }
+  .tm.tm .gm-sat-tren { padding-top: 8px; }
+
+  .tm.tm .gm-hai { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+  .tm.tm .gm-hai--anh-trai { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  .tm.tm .gm-hinh { margin: 0; overflow: hidden; border-radius: 14px; }
+  .tm.tm .gm-hinh img { width: 100%; height: auto; min-height: 340px; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  /* Ảnh cạnh danh sách năm phần: cùng mép trên, cùng mép dưới */
+  @media (min-width: 961px) {
+    .tm.tm .gm-hai--anh-trai { align-items: stretch; }
+    .tm.tm .gm-hai--anh-trai > .gm-hinh { min-height: 430px; contain: size; }
+    .tm.tm .gm-hai--anh-trai > .gm-hinh img { height: 100%; }
+    .tm.tm .gm-hai--anh-trai > div { display: flex; flex-direction: column; }
+    .tm.tm .gm-hai--anh-trai .gm-phan { flex: 1 1 auto; display: flex; flex-direction: column; }
+    .tm.tm .gm-hai--anh-trai .gm-phan details { flex: 1 1 auto; align-content: center; }
+    .tm.tm .gm-hai--anh-trai .gm-phan details:last-child { margin-bottom: 0; }
+  }
+  @media (hover: hover) { .tm.tm .gm-hinh:hover img { transform: scale(1.04); } }
+
+  .tm.tm .gm-gap { margin: 0; }
+  .tm.tm .gm-gap > summary { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; list-style: none; cursor: pointer; font-size: 1rem; color: var(--tm-xanh); }
+  .tm.tm .gm-gap > summary::-webkit-details-marker { display: none; }
+  .tm.tm .gm-gap > summary::after { content: ''; flex: none; width: 7px; height: 7px; margin-top: -3px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+  .tm.tm .gm-gap[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
+  .tm.tm .gm-gap ul { margin: 4px 0 10px; padding-left: 1.25rem; }
+  .tm.tm .gm-gap li { margin: 0 0 6px; font-size: 1rem; line-height: 1.6; }
+  .tm.tm .gm-gap p { margin: 6px 0 10px; font-size: 1rem; line-height: 1.65; }
+  .tm.tm .gm-nut { margin-top: 14px; }
+
+  .tm.tm .gm-phan details { margin: 0 0 8px; border: 1px solid var(--tm-vien); border-radius: 12px; background: var(--tm-trang); }
+  .tm.tm .gm-phan details[open] { box-shadow: 0 8px 24px -16px rgba(20, 21, 66, 0.4); }
+  .tm.tm .gm-phan summary { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 8px 16px; list-style: none; cursor: pointer; }
+  .tm.tm .gm-phan summary::-webkit-details-marker { display: none; }
+  .tm.tm .gm-phan summary b { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--tm-navy); color: var(--tm-vang); }
+  .tm.tm .gm-phan h3 { margin: 0; font-size: 1.0625rem; line-height: 1.35; color: var(--tm-navy); }
+  .tm.tm .gm-phan p { margin: 0; padding: 0 16px 14px 66px; font-size: 1rem; line-height: 1.6; color: var(--tc-chu); }
+
+  /* Ảnh tràn bề ngang, chữ nằm trên góc dưới trái */
+  .tm.tm .gm-tran-dai { padding: 0; background: var(--tm-dem); }
+  .tm.tm .gm-tran { position: relative; display: grid; min-height: clamp(420px, 44vw, 640px); overflow: hidden; }
+  .tm.tm .gm-tran picture { display: contents; }
+  .tm.tm .gm-tran img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 45%; }
+  .tm.tm .gm-tran::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(24, 26, 74, 0.92) 0, rgba(24, 26, 74, 0.6) 28%, rgba(24, 26, 74, 0) 62%); }
+  .tm.tm .gm-tran__chu { position: relative; z-index: 1; align-self: end; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 20px 28px; }
+  .tm.tm .gm-tran__chu h2 { max-width: 30rem; margin: 0; font-size: clamp(1.375rem, 1.05rem + 1vw, 1.75rem); line-height: 1.25; color: var(--tm-trang); margin-bottom: 6px; }
+  .tm.tm .gm-tran__chu > p { margin: 0; font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); line-height: 1.4; color: var(--tm-vang); }
+  .tm.tm .gm-tran__chu .gm-gap > summary { color: var(--tm-trang); }
+  .tm.tm .gm-tran__chu .gm-gap p { max-width: 44rem; color: var(--tm-trang); }
+
+  /* Bốn con số to */
+  .tm.tm .gm-so { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .tm.tm .gm-so li { margin: 0; }
+  .tm.tm .gm-so b { display: block; margin-bottom: 8px; font-size: clamp(2.25rem, 1.2rem + 3.2vw, 4rem); line-height: 1.05; letter-spacing: -0.03em; color: var(--tm-navy); font-weight: 600 !important; }
+  .tm.tm .gm-so span { display: block; max-width: 16rem; font-size: 1rem; line-height: 1.5; color: var(--tc-chu); }
+  .tm.tm .gm-gap--giua > summary { display: flex; width: fit-content; gap: 14px; color: var(--tm-navy); }
+  .tm.tm .gm-gap--giua > summary h2 { margin: 0; font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3125rem); }
+  .tm.tm .gm-ss { max-width: 900px; margin: 14px 0 0; overflow: hidden; border: 1px solid var(--tm-vien); border-radius: 12px; background: var(--tm-trang); }
+  .tm.tm .gm-ss table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .tm.tm .gm-ss :is(th, td) { padding: 13px 18px; text-align: left; vertical-align: top; font-size: 1rem; line-height: 1.5; border-top: 1px solid var(--tm-vien); }
+  .tm.tm .gm-ss th + th, .tm.tm .gm-ss td + td { border-left: 1px solid var(--tm-vien); }
+  .tm.tm .gm-ss thead th { border-top: 0; color: var(--tm-nhat); }
+  .tm.tm .gm-ss thead th:last-child { color: var(--tm-navy); }
+  .tm.tm .gm-ss td { color: var(--tm-nhat); }
+  .tm.tm .gm-ss td:last-child { background: var(--tm-vang-mo); color: var(--tm-navy); }
+  .tm.tm .gm-ss__to b { display: block; font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem); line-height: 1.2; font-weight: 600 !important; }
+
+  /* Chân dung + một câu */
+  .tm.tm .gm-loi { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; max-width: 1000px; margin: 0 auto; }
+  .tm.tm .gm-loi > img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 14px; background: var(--tm-xam); }
+  .tm.tm .gm-loi blockquote { margin: 0; }
+  .tm.tm .gm-loi__chinh { margin: 0 0 16px; font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); line-height: 1.5; color: var(--tm-navy); text-wrap: balance; }
+  .tm.tm .gm-loi figcaption b { display: block; color: var(--tm-navy); }
+  .tm.tm .gm-loi figcaption span { display: block; font-size: 1rem; color: var(--tm-nhat); }
+  .tm.tm .gm-loi .gm-gap { margin-top: 6px; }
+
+
+  /* Lời mời bên trái, thẻ form bên phải */
+  .tm.tm .gm-dk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25.5rem); gap: clamp(1.25rem, 4vw, 4rem); align-items: center; max-width: 1000px; margin: 0 auto; }
+  .tm.tm .gm-dk__form { scroll-margin-top: 90px; }
+
+  @media (max-width: 960px) {
+    .tm.tm :is(.gm-hai, .gm-hai--anh-trai, .gm-dk) { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .gm-dk__form { width: 100%; max-width: 34rem; margin: 0 auto; }
+    .tm.tm .gm-hai > .gm-hinh { order: -1; }
+    .tm.tm .gm-hinh img { min-height: 0; }
+    .tm.tm .gm-so { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+  }
+  @media (max-width: 640px) {
+    .tm.tm .gm-loi { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .gm-loi > img { width: 8rem; }
+    .tm.tm .gm-ss :is(th, td) { padding: 11px 12px; }
+    .tm.tm .gm-nut { width: 100%; }
+    /* Điện thoại: ảnh ở trên, chữ ở dưới, không đè lên mặt các em */
+    .tm.tm .gm-tran { display: block; min-height: 0; }
+    .tm.tm .gm-tran picture { display: block; }
+    .tm.tm .gm-tran img { position: static; display: block; height: auto; aspect-ratio: 3 / 2; }
+    .tm.tm .gm-tran::after { display: none; }
+    .tm.tm .gm-tran__chu { padding: 18px 20px 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tm.tm .gm-hinh img { transition: none; }
+    .tm.tm .gm-hinh:hover img { transform: none; }
+  }
+</style>

@@ -1,257 +1,226 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeaderBase from '../components/HeaderBase.astro';
-import FooterBase from '../components/FooterBase.astro';
+/**
+ * /thpt (làm lại 22/12/2026). Giữ nguyên URL, title, description, canonical (trỏ sang /trung-hoc-pho-thong), schema và đường dẫn nội bộ.
+ * H1 viết lại theo luật lọc giọng AI. Luật gọn: màn đầu → trả lời thẳng + ba con số + form → định hướng nghề nghiệp
+ * → dải navy sáu ô ảnh môi trường → ảnh tràn ngang (học theo mục tiêu, giá trị) → bản đồ phát triển → hỏi đáp → xem tiếp → đặt lịch.
+ */
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauCon from '../components/trang/trang-con/DauCon.astro';
+import FormCon from '../components/trang/trang-con/FormCon.astro';
+import HoiDapCon from '../components/trang/trang-con/HoiDapCon.astro';
+import TacGiaCon from '../components/trang/trang-con/TacGiaCon.astro';
+import XemTiep from '../components/trang/XemTiep.astro';
+import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
+import BanDo from '../components/trang/cap-hoc/BanDo.astro';
+import '../styles/trang-cap-hoc.css';
+
+const title = 'THPT Việt Anh – Làm Rõ Bản Thân, Chọn Đúng Con Đường';
+const canonical = 'https://truongvietanh.com/trung-hoc-pho-thong';
+const trang = 'https://truongvietanh.com/thpt';
+const ANH = '/images/trang/trang-con';
+
+const faqs = [
+  { q: 'Có cần IELTS từ THPT không?', a: 'Có. IELTS mở ra cơ hội xét tuyển đại học theo phương thức quốc tế và cơ hội du học. Càng chuẩn bị sớm từ THPT, học sinh càng có nhiều lựa chọn khi tốt nghiệp.' },
+  { q: 'Nếu con chưa biết mình thích gì thì sao?', a: 'Càng cần định hướng sớm. Không nên chờ đến lớp 12 mới bắt đầu, vì khi đó gần như không còn thời gian để thử nghiệm và tìm hiểu.' },
+  { q: 'Làm sao để chọn đúng ngành?', a: 'Cần kết hợp 3 yếu tố: hiểu bản thân (sở thích, thế mạnh), trải nghiệm thực tế (thực tập, dự án), và tư vấn chuyên nghiệp từ người có kinh nghiệm.' },
+  { q: 'Trường khác gì so với nơi khác?', a: 'Chúng tôi tập trung vào định hướng và năng lực thật để học sinh tốt nghiệp với sự tự tin và một lộ trình cụ thể.' },
+];
+
 const structuredData = [
   {
-    "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
-    "name": "THPT Việt Anh",
-    "url": "https://truongvietanh.com/thpt",
-    "description": "THPT Việt Anh – làm rõ bản thân, chọn đúng con đường.",
-    "address": { "@type": "PostalAddress", "addressLocality": "Hồ Chí Minh", "addressCountry": "VN" }
+    '@context': 'https://schema.org',
+    '@type': 'EducationalOrganization',
+    name: 'THPT Việt Anh',
+    url: trang,
+    description: 'THPT Việt Anh – làm rõ bản thân, chọn đúng con đường.',
+    address: { '@type': 'PostalAddress', addressLocality: 'Hồ Chí Minh', addressCountry: 'VN' },
   },
   {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      { "@type": "Question", "name": "Có cần IELTS từ THPT không?", "acceptedAnswer": { "@type": "Answer", "text": "Có, nếu muốn mở rộng cơ hội xét tuyển và học tập quốc tế." } },
-      { "@type": "Question", "name": "Nếu con chưa biết mình thích gì thì sao?", "acceptedAnswer": { "@type": "Answer", "text": "Càng cần định hướng sớm — không nên chờ đến lớp 12 mới quyết định." } },
-      { "@type": "Question", "name": "Làm sao để chọn đúng ngành?", "acceptedAnswer": { "@type": "Answer", "text": "Cần kết hợp hiểu bản thân, trải nghiệm thực tế và tư vấn chuyên nghiệp." } },
-      { "@type": "Question", "name": "Trường khác gì so với nơi khác?", "acceptedAnswer": { "@type": "Answer", "text": "Tập trung vào định hướng và năng lực thật, không chỉ điểm số và kỳ thi." } }
-    ]
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   },
   {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://truongvietanh.com" },
-      { "@type": "ListItem", "position": 2, "name": "THPT", "item": "https://truongvietanh.com/thpt" }
-    ]
-  }
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://truongvietanh.com' },
+      { '@type': 'ListItem', position: 2, name: 'THPT', item: trang },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${canonical}#webpage`,
+    url: canonical,
+    name: title,
+    inLanguage: 'vi-VN',
+    dateModified: '2026-12-22T09:00:00+07:00',
+    author: { '@type': 'Person', '@id': 'https://nguyenmanhduong.com/#person', name: 'Nguyễn Mạnh Dương', jobTitle: 'Nhà sáng lập & Chủ tịch hệ thống giáo dục K-12 Việt Anh', url: 'https://nguyenmanhduong.com' },
+  },
+];
+
+const hai = [
+  ['Học tập có mục tiêu rõ ràng', 'Dễ chọn sai ngành, sai trường'],
+  ['Đi nhanh và tự tin hơn', 'Mất thêm nhiều năm để sửa lại'],
+  ['Sẵn sàng cho tương lai', 'Mất động lực khi vào đại học'],
+];
+const moiTruong = [
+  { anh: 'ielts', nhan: 'Lộ trình IELTS', t: 'Lộ trình IELTS 6.0+', m: 'Mở rộng cơ hội xét tuyển và học tập quốc tế', alt: 'Học sinh THPT Việt Anh chụp chung ở quầy văn phòng trường' },
+  { anh: 'hoc-thuat', nhan: 'Học thuật vững', t: 'Học thuật vững', m: 'Đáp ứng yêu cầu tốt nghiệp và xét tuyển đại học', alt: 'Lớp THPT theo dõi bạn học trình bày trước màn hình' },
+  { anh: 'tu-dan-dat', nhan: 'Tự đặt mục tiêu', t: 'PDR: hiểu mình và tự dẫn dắt', m: 'Học sinh tự đặt mục tiêu và theo dõi tiến trình', alt: 'Bạn nam cười và giơ tay trong giờ học với máy tính' },
+  { anh: 'huong-nghiep', nhan: 'Hướng nghiệp', t: 'Tư vấn hướng nghiệp', m: 'Chọn tổ hợp, chọn ngành, chọn lộ trình phù hợp', alt: 'Học sinh cầm tài liệu tại ngày hội tư vấn tuyển sinh đại học' },
+  { anh: 'dai-hoc', nhan: 'Đại học, du học', t: 'Hỗ trợ đại học và du học', m: 'Có lộ trình thực tế', alt: 'Học sinh lớp 12 mặc áo cử nhân chụp cùng thầy giáo' },
+  { anh: 'tieng-anh', nhan: 'Tiếng Anh', t: 'Tiếng Anh thật', m: 'Dùng để học và làm việc', alt: 'Bạn nam thuyết trình bằng tiếng Anh trước lớp' },
+];
+const giaTri = [
+  { nhan: 'Hiểu bản thân', m: 'Hiểu rõ bản thân: biết mình phù hợp với điều gì và muốn đi đâu.' },
+  { nhan: 'Có định hướng', m: 'Có định hướng rõ ràng: không chọn ngành theo cảm tính hay áp lực.' },
+  { nhan: 'Năng lực thật', m: 'Năng lực học tập thật: có thể cạnh tranh trong môi trường thật.' },
+  { nhan: 'Cơ hội rộng mở', m: 'Sẵn sàng cho cả lựa chọn trong nước và quốc tế.' },
+  { nhan: 'Tự tin', m: 'Tự tin bước vào tương lai: không còn mơ hồ hay phụ thuộc vào quyết định của người khác.' },
+];
+const lienQuan = [
+  { href: '/tuyen-sinh/thpt', ten: 'Tuyển sinh THPT', mo: '', anh: '/images/trang/hinh-anh/ngay-nha-giao-hoc-sinh-vo-tay-don-thay-400.webp' },
+  { href: '/tuyen-sinh/trai-he-thpt-2026', ten: 'Trại hè Lion Camp', mo: '', anh: '/images/trang/hinh-anh/clb-bong-da-hai-ban-om-nhau-400.webp' },
+  { href: 'https://truongvietanh.com/du-hoc', ten: 'Du học', mo: '', anh: '/images/trang/hinh-anh/hoi-sach-hoc-sinh-doc-sach-400.webp' },
+  { href: 'https://truongvietanh.com/tuyen-sinh/giai-ma-tiem-nang/', ten: 'Giải mã tiềm năng', mo: '', anh: '/images/trang/hinh-anh/olympic-2026-nu-sinh-ban-cung-400.webp' },
 ];
 ---
 
-<BaseLayout
-  title="THPT Việt Anh – Làm Rõ Bản Thân, Chọn Đúng Con Đường"
+<KhungTrang
+  title={title}
   description="THPT Việt Anh: 3 năm để hiểu mình, có năng lực thật và chọn đúng con đường. IELTS 6.0+, tư vấn hướng nghiệp, hỗ trợ du học."
-  canonical="https://truongvietanh.com/trung-hoc-pho-thong"
+  canonical={canonical}
   ogImage="https://media.truongvietanh.com/images/thuyet-trinh-04.webp"
   noPopup={true}
   structuredData={structuredData}
 >
-  <div class="pp-page">
-    <HeaderBase />
+  <div class="ch ch-pt">
+    <DauCon
+      tieuDe={'THPT Việt\u00a0Anh lớp\u00a010\u00a0đến\u00a012 tại Gò\u00a0Vấp và Bình\u00a0Tân'}
+      mo="Giúp học sinh làm rõ bản thân và chọn đúng con đường."
+      bo={{ goc: `${ANH}/thpt-lop-12-chup-chung`, co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1440 }}
+      alt="Lớp 12 Việt Anh chụp chung cùng giáo viên trong lớp học"
+      coHien="(max-width: 768px) 100vw, 62vw"
+      viTri="50% 35%"
+      nut={{ chu: 'Nhận học phí và lịch học', href: '#dang-ky', viTri: 'thpt-dau', cta: 'thpt-dau-tu-van' }}
+      nutPhu={{ chu: 'Chat ngay', href: 'https://zalo.me/1678310120468101523', ngoai: true, cta: 'thpt-dau-zalo' }}
+    />
 
-    <!-- BLOCK 1: HERO -->
-    <section class="pp-hero">
-      <div class="pp-hero-inner">
-        <h1 class="pp-h1">
-          THPT không phải là 3 năm để chạy theo kỳ thi
-          <span class="pp-h1-accent">mà là 3 năm để học sinh làm rõ bản thân và chọn đúng con đường</span>
-        </h1>
-        <p class="pp-subtitle">
-          Điểm số có thể giúp học sinh bước qua một cánh cửa. Nhưng chỉ khi hiểu mình và có năng lực thật, các em mới chọn đúng cánh cửa đó.
-        </p>
-        <div class="pp-cta-row">
-          <a href="#pp-form" class="pp-btn pp-btn-gold">Nhận brochure →</a>
-          <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="pp-btn pp-btn-outline">Chat ngay →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- BLOCK 2: RICH TEXT -->
-    <section class="pp-richtext">
-      <div class="pp-richtext-inner">
-        <h2>Nhiều học sinh không thiếu năng lực, chỉ chưa biết mình học vì điều gì</h2>
-        <p>Nhiều học sinh THPT học rất nhiều, làm bài rất tốt, nhưng không biết mình muốn gì.</p>
-        <div class="pp-callout">Đến cuối lớp 12, các em chọn ngành theo điểm, chọn trường theo số đông, hoặc chọn trong mơ hồ.</div>
-        <p>Điều đáng lo không phải là <em>"thi có đỗ không"</em>, mà là <strong>"sau khi đỗ, con có đi đúng đường không"</strong>.</p>
-        <p>Nguyên nhân không nằm ở năng lực, mà ở chỗ các em không hiểu bản thân, không có định hướng và không có trải nghiệm.</p>
-        <div class="pp-callout">Vì vậy, ba năm THPT cần giúp học sinh hiểu mình, có năng lực thật và có lộ trình rõ ràng.</div>
-      </div>
-    </section>
-
-    <!-- BLOCK 3: STATS -->
-    <section class="pp-stats">
-      <div class="pp-stats-inner">
-        <h2>3 năm THPT quyết định những lựa chọn quan trọng nhất</h2>
-        <div class="pp-stats-cols">
-          <div class="pp-stats-col">
-            <h3>Nếu không có định hướng…</h3>
-            <ul>
-              <li>Dễ chọn sai ngành, sai trường</li>
-              <li>Mất thêm nhiều năm để sửa lại</li>
-              <li>Mất động lực khi vào đại học</li>
-            </ul>
-          </div>
-          <div class="pp-stats-col">
-            <h3>Nếu có định hướng đúng…</h3>
-            <ul>
-              <li>Học tập có mục tiêu rõ ràng</li>
-              <li>Đi nhanh và tự tin hơn</li>
-              <li>Sẵn sàng cho tương lai thật sự</li>
-            </ul>
-          </div>
-        </div>
-        <p style="text-align:center;margin-top:1.5rem;color:#64748b;font-size:1rem;">Đây là giai đoạn chọn ngành học · Quyết định hướng đi đại học · Ảnh hưởng trực tiếp đến 5–10 năm tiếp theo</p>
-      </div>
-    </section>
-
-    <!-- BLOCK 4: FEATURES -->
-    <section class="pp-features">
-      <div class="pp-features-inner">
-        <h2>Môi trường giúp học sinh vừa đỗ vừa đi đúng hướng</h2>
-        <div class="pp-feat-grid">
-          <div class="pp-feat-card">
-            <strong>Lộ trình IELTS 6.0+</strong>
-            <p>Mở rộng cơ hội xét tuyển và học tập quốc tế</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Quy đổi 10 điểm tiếng Anh</strong>
-            <p>Giảm áp lực thi, tập trung vào năng lực thật</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Học thuật vững</strong>
-            <p>Đáp ứng yêu cầu tốt nghiệp và xét tuyển đại học</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>PDR: hiểu mình và tự dẫn dắt</strong>
-            <p>Học sinh tự đặt mục tiêu và theo dõi tiến trình</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Tư vấn hướng nghiệp</strong>
-            <p>Chọn tổ hợp, chọn ngành, chọn lộ trình phù hợp</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Hỗ trợ đại học và du học</strong>
-            <p>Có lộ trình thực tế, không dừng ở định hướng</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Tiếng Anh thật</strong>
-            <p>Dùng để học và làm việc, không chỉ để thi</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BLOCK 5: TEXT WITH IMAGE -->
-    <section class="pp-textimg">
-      <div class="pp-textimg-inner">
-        <div class="pp-textimg-text">
-          <h2>Học để chuẩn bị cho cuộc đời, không chỉ để thi</h2>
-          <p>Ở Việt Anh, học sinh không học theo quán tính hay chỉ để lấy điểm.</p>
-          <p>Các em <strong>học theo mục tiêu cá nhân và định hướng của mình, để chuẩn bị cho tương lai</strong>.</p>
-          <div class="pp-callout">Giáo viên giúp học sinh hiểu mình, xây lộ trình và đưa ra lựa chọn đúng.</div>
-          <p>Nhờ vậy các em hết mơ hồ và học vì biết mình đang đi đâu.</p>
-        </div>
-        <div class="pp-textimg-img">
-          <img src="https://media.truongvietanh.com/images/thuyet-trinh-09.webp" alt="Học sinh THPT Việt Anh" loading="lazy" width="600" height="400" />
-        </div>
-      </div>
-    </section>
-
-    <!-- BLOCK 6: VALUE CARDS -->
-    <section class="pp-valuecards">
-      <div class="pp-valuecards-inner">
-        <h2>Những giá trị học sinh nhận được</h2>
-        <div class="pp-value-grid">
-          <div class="pp-value-card">
-            <strong>Hiểu rõ bản thân</strong>
-            <p>Biết mình phù hợp với điều gì và muốn đi đâu</p>
-          </div>
-          <div class="pp-value-card">
-            <strong>Có định hướng rõ ràng</strong>
-            <p>Không chọn ngành theo cảm tính hay áp lực</p>
-          </div>
-          <div class="pp-value-card">
-            <strong>Năng lực học tập thật</strong>
-            <p>Có thể cạnh tranh trong môi trường thật</p>
-          </div>
-          <div class="pp-value-card">
-            <strong>Cơ hội rộng mở</strong>
-            <p>Sẵn sàng cho cả lựa chọn trong nước và quốc tế</p>
-          </div>
-          <div class="pp-value-card">
-            <strong>Tự tin bước vào tương lai</strong>
-            <p>Không còn mơ hồ hay phụ thuộc vào quyết định của người khác</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BLOCK 7: FAQ -->
-    <section class="pp-faq">
-      <div class="pp-faq-inner">
-        <h2>Câu hỏi phụ huynh thường gặp</h2>
-        <div class="pp-faq-item">
-          <p class="pp-faq-q">Có cần IELTS từ THPT không?</p>
-          <p class="pp-faq-a">Có. IELTS mở ra cơ hội xét tuyển đại học theo phương thức quốc tế và cơ hội du học. Càng chuẩn bị sớm từ THPT, học sinh càng có nhiều lựa chọn khi tốt nghiệp.</p>
-        </div>
-        <div class="pp-faq-item">
-          <p class="pp-faq-q">Nếu con chưa biết mình thích gì thì sao?</p>
-          <p class="pp-faq-a">Càng cần định hướng sớm. Không nên chờ đến lớp 12 mới bắt đầu, vì khi đó gần như không còn thời gian để thử nghiệm và tìm hiểu.</p>
-        </div>
-        <div class="pp-faq-item">
-          <p class="pp-faq-q">Làm sao để chọn đúng ngành?</p>
-          <p class="pp-faq-a">Cần kết hợp 3 yếu tố: hiểu bản thân (sở thích, thế mạnh), trải nghiệm thực tế (thực tập, dự án), và tư vấn chuyên nghiệp từ người có kinh nghiệm.</p>
-        </div>
-        <div class="pp-faq-item">
-          <p class="pp-faq-q">Trường khác gì so với nơi khác?</p>
-          <p class="pp-faq-a">Chúng tôi tập trung vào định hướng và năng lực thật, không chỉ điểm số và kỳ thi, để học sinh tốt nghiệp với sự tự tin và một lộ trình cụ thể.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- BLOCK 8: FORM -->
-    <section class="pp-form-block" id="pp-form">
-      <div class="pp-form-block-inner">
-        <h2>Nhận "Bản đồ phát triển" định hướng cho con</h2>
-        <p>Sau bài trắc nghiệm 2 phút, Việt Anh dựng bản đồ 5 trục (kiến thức, kỹ năng, tiếng Anh, thể chất, hướng nghiệp và đại học) và gợi ý lộ trình phù hợp cho con.</p>
-        <ul>
-          <li>8 câu hỏi ngắn theo đúng lớp của con</li>
-          <li>Kết quả 5 trục và 3 việc làm được ngay tuần này</li>
-          <li>Tư vấn cá nhân hoá 1:1 theo kết quả của con</li>
+    <section class="tm-dai tc-dai ch-vao" id="tu-van" aria-labelledby="tu-van-td">
+      <div class="ch-vao__chu">
+        <h2 id="tu-van-td">Chương trình THPT Việt Anh</h2>
+        <p class="ch-vao__dap">Trường THPT Việt Anh (lớp 10–12, Gò Vấp và Bình Tân, TP.HCM) có lộ trình IELTS 6.0+, tư vấn hướng nghiệp, hỗ trợ đại học và du học.</p>
+        <ul class="ch-so">
+          <li><b>6.0+</b><span>lộ trình IELTS</span></li>
+          <li><b>10</b><span>điểm tiếng Anh khi quy đổi</span></li>
+          <li><b>10–12</b><span>lớp trung học phổ thông</span></li>
         </ul>
-        <a href="/quiz?src=thpt-pillar" class="pp-btn pp-btn-gold pp-quiz-cta" style="font-size:1.1rem;padding:1.1rem 2.4rem;margin-top:.25rem">Làm trắc nghiệm miễn phí (2 phút) →</a>
-      </div>
-    </section>
-
-    <!-- BLOCK 9: LINKS -->
-    <section class="pp-links">
-      <div class="pp-links-inner">
-        <h2>Các chương trình liên quan</h2>
-        <div class="pp-link-grid">
-          <a href="/tuyen-sinh/thpt" class="pp-link-card">
-            <strong>Chương trình THPT Việt Anh</strong>
-            <span>Nền tảng học thuật và định hướng tương lai</span>
-          </a>
-          <a href="/tuyen-sinh/trai-he-thpt-2026" class="pp-link-card">
-            <strong>Lion Camp – trại hè THPT</strong>
-            <span>6 tuần giúp học sinh làm rõ bản thân</span>
-          </a>
-          <a href="https://truongvietanh.com/du-hoc" class="pp-link-card">
-            <strong>Du học</strong>
-            <span>Mở rộng cơ hội học tập quốc tế</span>
-          </a>
-          <a href="https://truongvietanh.com/tuyen-sinh/giai-ma-tiem-nang/" class="pp-link-card">
-            <strong>Giải mã tiềm năng</strong>
-            <span>Hiểu sâu bản thân để chọn đúng hướng</span>
-          </a>
-          <a href="https://truongvietanh.com/phu-huynh/" class="pp-link-card" style="grid-column:1/-1">
-            <strong>Thời khoá biểu mẫu các lớp</strong>
-            <span>truongvietanh.com/phu-huynh/</span>
-          </a>
+        <div class="ch-vao__lk">
+          <a class="tc-di" href="/hoc-phi">Xem bảng học phí</a>
+          <details class="tc-gap">
+            <summary>Quy đổi điểm tiếng Anh</summary>
+            <p>Quy đổi 10 điểm tiếng Anh giúp giảm áp lực thi, để học sinh tập trung vào năng lực thật.</p>
+          </details>
         </div>
       </div>
+      <div class="ch-vao__form" id="dang-ky">
+        <FormCon
+          formId="pt"
+          funnelCode="pillar-thpt-2026"
+          schoolLevel="thpt"
+          title="Nhận học phí và lịch học"
+          description=""
+          socialProof=""
+          nextText="Nhận tư vấn"
+          submitText="Gửi thông tin"
+          successMessage="Đã nhận thông tin của bạn. Nhân viên tư vấn sẽ liên hệ trong 24 giờ làm việc."
+        />
+      </div>
     </section>
 
-    <FooterBase />
-  </div>
+    <section class="tm-dai tc-dai tc-nua tc-nua--dao tc-dai--kem" id="dinh-huong" aria-labelledby="dinh-huong-td">
+      <figure class="tc-nua__anh">
+        <img src={`${ANH}/thpt-suy-nghi-1280.webp`} srcset={`${ANH}/thpt-suy-nghi-800.webp 800w, ${ANH}/thpt-suy-nghi-1280.webp 1280w`} sizes="(max-width: 900px) 100vw, 48vw" alt="Nữ sinh chống cằm suy nghĩ trước máy tính xách tay" width="1280" height="960" loading="lazy" decoding="async" />
+      </figure>
+      <div class="tc-nua__than">
+        <div class="ch-td">
+          <h2 id="dinh-huong-td">Định hướng nghề nghiệp ở THPT</h2>
+          <p>Nhiều học sinh học rất nhiều, làm bài rất tốt, nhưng không biết mình muốn gì.</p>
+        </div>
+        <div class="tc-bang ch-hai">
+          <table>
+            <thead><tr><th scope="col">Có định hướng</th><th scope="col">Thiếu định hướng</th></tr></thead>
+            <tbody>
+              {hai.map(([dung, sai]) => <tr><td>{dung}</td><td>{sai}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+        <details class="tc-gap">
+          <summary>Vì sao cần định hướng sớm</summary>
+          <p>Đến cuối lớp 12, nhiều em chọn ngành theo điểm, chọn trường theo số đông, hoặc chọn trong mơ hồ. Điều đáng lo là sau khi đỗ, con có đi đúng đường không.</p>
+          <p>Các em chưa hiểu bản thân, chưa có định hướng và chưa có trải nghiệm.</p>
+          <p>THPT là giai đoạn chọn ngành học và hướng đi đại học, ảnh hưởng trực tiếp đến 5–10 năm tiếp theo.</p>
+        </details>
+      </div>
+    </section>
 
-  <style>*, *::before, *::after{ box-sizing: border-box; }.pp-page{ font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #1a1a2e; line-height: 1.6; }.pp-hero{ background: linear-gradient(160deg, rgba(24,25,58,0.65) 0%, rgba(38,39,93,0.55) 50%, rgba(16,16,36,0.70) 100%), url('https://media.truongvietanh.com/images/Block%20Hero%20_%20BG%20-%20website/thpt-banner-chinh-1.jpg') center/cover no-repeat; color: white; padding: 4rem 1.5rem 3.5rem; text-align: center; }.pp-hero-inner{ max-width: 820px; margin: 0 auto; }.pp-h1{ font-size: 2.4rem; font-weight: 800; line-height: 1.3; margin-bottom: 1.25rem; color: #f9dd0e; }.pp-h1-accent{ color: #ffffff; display: block; margin-top: .5rem; font-size: 1rem; }.pp-subtitle{ font-size: 1.1rem; color: #ffffff; opacity: 1; margin-bottom: 2.5rem; line-height: 1.75; }.pp-hero .pp-hero-inner > p{ color: #ffffff; }.pp-cta-row{ display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }.pp-btn{ display: inline-block; padding: .9rem 2rem; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 1rem; transition: opacity .2s; }.pp-btn:hover{ opacity: .88; }.pp-btn-gold{ background: #f9dd0e; color: #26275D; }.pp-btn-outline{ background: transparent; color: white; border: 2px solid rgba(255,255,255,.7); }.pp-richtext{ background: #fff; padding: 4.5rem 1.5rem; }.pp-richtext-inner{ max-width: 820px; margin: 0 auto; }.pp-richtext h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; margin-bottom: 1.5rem; line-height: 1.4; }.pp-richtext p{ font-size: 1.05rem; color: #334155; line-height: 1.8; margin-bottom: 1rem; }.pp-callout{ color: #26275D; font-weight: 700; font-size: 1.05rem; padding: .6rem 1rem; margin: 1.25rem 0; background: #fffbeb; border-radius: 6px; }.pp-stats{ background: #f8fafc; padding: 4rem 1.5rem; border-top: 3px solid #e2e8f0; }.pp-stats-inner{ max-width: 900px; margin: 0 auto; }.pp-stats-inner > h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; text-align: center; margin-bottom: 2rem; }.pp-stats-cols{ display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }.pp-stats-col{ background: white; border-radius: 12px; padding: 1.75rem; box-shadow: 0 2px 10px rgba(0,0,0,.05); }.pp-stats-col h3{ font-size: 1.5rem; font-weight: 700; color: #26275D; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: .5rem; }.pp-stats-col ul{ list-style: none; padding: 0; margin: 0; }.pp-stats-col li{ padding: .4rem 0 .4rem 1.5rem; position: relative; color: #475569; font-size: 1rem; }.pp-stats-col li::before{ content: '✓'; position: absolute; left: 0; color: #22c55e; font-weight: 700; }.pp-stats-col:first-child li::before{ content: '•'; left: .3rem; color: #94a3b8; }.pp-features{ background: #26275D; color: white; padding: 4.5rem 1.5rem; }.pp-features-inner{ max-width: 1050px; margin: 0 auto; }.pp-features h2{ font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 2.5rem; color: #f9dd0e; }.pp-features, .pp-features .pp-feat-card p, .pp-features .pp-feat-card strong{ color: #ffffff; }.pp-feat-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }.pp-feat-card{ background: rgba(255,255,255,.08); border-radius: 12px; padding: 1.5rem; border: 1px solid rgba(255,255,255,.12); }.pp-feat-card .pp-icon{ font-size: 2rem; display: block; margin-bottom: .75rem; }.pp-feat-card strong{ display: block; font-size: 1rem; margin-bottom: .5rem; }.pp-feat-card p{ font-size: 1rem; opacity: .82; line-height: 1.65; margin: 0; }.pp-textimg{ background: white; padding: 4.5rem 1.5rem; }.pp-textimg-inner{ max-width: 1050px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: center; }.pp-textimg-text h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; margin-bottom: 1.25rem; line-height: 1.4; }.pp-textimg-text p{ color: #334155; line-height: 1.8; margin-bottom: .8rem; }.pp-textimg-img img{ width: 100%; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.12); }.pp-valuecards{ background: #f8fafc; padding: 4rem 1.5rem; }.pp-valuecards-inner{ max-width: 1050px; margin: 0 auto; }.pp-valuecards h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; text-align: center; margin-bottom: 2rem; }.pp-value-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }.pp-value-card{ background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,.07); }.pp-value-card .pp-icon{ font-size: 2rem; display: block; margin-bottom: .75rem; }.pp-value-card strong{ display: block; color: #26275D; font-size: 1rem; margin-bottom: .4rem; }.pp-value-card p{ color: #475569; font-size: 1rem; line-height: 1.6; margin: 0; }.pp-faq{ background: white; padding: 4rem 1.5rem; }.pp-faq-inner{ max-width: 820px; margin: 0 auto; }.pp-faq h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; text-align: center; margin-bottom: 2rem; }.pp-faq-item{ border-bottom: 1px solid #e2e8f0; padding: 1.25rem 0; }.pp-faq-q{ font-size: 1rem; font-weight: 700; color: #26275D; margin-bottom: .6rem; }.pp-faq-a{ color: #475569; font-size: 1rem; line-height: 1.75; margin: 0; }.pp-form-block{ background: #26275D; padding: 4.5rem 1.5rem; }.pp-form-block-inner{ max-width: 580px; margin: 0 auto; text-align: center; }.pp-form-block h2{ color: #f9dd0e; font-size: 1.5rem; font-weight: 800; margin-bottom: .75rem; }.pp-form-block p{ color: rgba(255,255,255,.82); margin-bottom: 1.5rem; line-height: 1.7; }.pp-form-block ul{ list-style: none; padding: 0; text-align: left; display: inline-block; margin-bottom: 2rem; }.pp-form-block li{ color: rgba(255,255,255,.9); padding: .3rem 0 .3rem 1.5rem; position: relative; }.pp-form-block li::before{ content: '✓'; position: absolute; left: 0; color: #f9dd0e; font-weight: 700; }.pp-links{ background: #f8fafc; padding: 4rem 1.5rem; border-top: 3px solid #e2e8f0; }.pp-links-inner{ max-width: 900px; margin: 0 auto; }.pp-links h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; text-align: center; margin-bottom: 2rem; }.pp-link-grid{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }.pp-link-card{ background: white; border-radius: 10px; padding: 1.25rem 1.5rem; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.06); display: block; transition: transform .15s; }.pp-link-card:hover{ transform: translateY(-2px); }.pp-link-card strong{ display: block; color: #26275D; font-size: 1rem; margin-bottom: .3rem; }.pp-link-card span{ color: #64748b; font-size: 1rem; }
-    @media (max-width: 900px) {.pp-feat-grid{ grid-template-columns: repeat(2, 1fr); }.pp-value-grid{ grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 768px) {.pp-h1{ font-size: 1.7rem; }.pp-textimg-inner{ grid-template-columns: 1fr; }.pp-stats-cols{ grid-template-columns: 1fr; }.pp-link-grid{ grid-template-columns: 1fr; } }
-    @media (max-width: 560px) {.pp-cta-row{ flex-direction: column; align-items: center; }.pp-feat-grid{ grid-template-columns: 1fr; }.pp-value-grid{ grid-template-columns: 1fr; } }
-  </style>
-</BaseLayout>
+    <section class="tm-dai tc-dai tc-dai--navy" id="moi-truong" aria-labelledby="moi-truong-td">
+      <div class="ch-td"><h2 id="moi-truong-td">Môi trường học THPT</h2></div>
+      <ul class="ch-o">
+        {moiTruong.map((o) => (
+          <li>
+            <figure><img src={`${ANH}/thpt-o-${o.anh}-900.webp`} srcset={`${ANH}/thpt-o-${o.anh}-480.webp 480w, ${ANH}/thpt-o-${o.anh}-900.webp 900w`} sizes="(max-width: 900px) 46vw, 31vw" alt={o.alt} width="900" height="600" loading="lazy" decoding="async" /></figure>
+            <h3>{o.nhan}</h3>
+          </li>
+        ))}
+      </ul>
+      <details class="tc-gap ch-them">
+        <summary>Nói rõ từng điểm</summary>
+        {moiTruong.map((o) => <p><strong>{o.t}.</strong> {o.m}.</p>)}
+      </details>
+    </section>
+
+    <section class="tm-dai tc-dai ch-toan" id="muc-tieu" aria-labelledby="muc-tieu-td">
+      <div class="ch-td ch-td--doi">
+        <h2 id="muc-tieu-td">Học theo mục tiêu cá nhân</h2>
+        <p>Giáo viên giúp học sinh hiểu mình, xây lộ trình và chọn đúng.</p>
+      </div>
+      <figure><img src={`${ANH}/thpt-toan-tri-an-1920.webp`} srcset={[800, 1280, 1920, 2560].map((w) => `${ANH}/thpt-toan-tri-an-${w}.webp ${w}w`).join(', ')} sizes="100vw" alt="Học sinh lớp 12 đứng trên sân khấu trong lễ trưởng thành" width="1920" height="853" loading="lazy" decoding="async" /></figure>
+      <ul class="ch-nam" id="gia-tri">
+        {giaTri.map((g) => <li>{g.nhan}</li>)}
+      </ul>
+      <details class="tc-gap ch-them">
+        <summary>Học sinh nhận được gì</summary>
+        <p>Ở Việt Anh, các em học theo mục tiêu cá nhân và định hướng của mình để chuẩn bị cho tương lai. Nhờ vậy các em hết mơ hồ và học vì biết mình đang đi đâu.</p>
+        {giaTri.map((g) => <p>{g.m}</p>)}
+      </details>
+    </section>
+
+    <BanDo
+      ma="thpt"
+      tieuDe={'Nhận "Bản đồ phát triển" cho con'}
+      mo="Trắc nghiệm 2 phút, nhận gợi ý lộ trình cho con."
+      dayDu="Sau bài trắc nghiệm 2 phút, Việt Anh dựng bản đồ 5 trục (kiến thức, kỹ năng, tiếng Anh, thể chất, hướng nghiệp và đại học) và gợi ý lộ trình phù hợp cho con."
+      y={['8 câu hỏi ngắn theo đúng lớp của con', 'Kết quả 5 trục và 3 việc làm được ngay tuần này', 'Tư vấn cá nhân hoá 1:1 theo kết quả của con']}
+      href="/quiz?src=thpt-pillar"
+      anh={{ goc: `${ANH}/thpt-ca-lop-gio-tay`, co: [800, 1280], alt: 'Cả lớp trung học giơ tay trong buổi sinh hoạt', rong: 1280, cao: 960 }}
+    />
+
+    <HoiDapCon hoi={faqs} tieuDe="Câu hỏi phụ huynh thường gặp" />
+
+    <XemTiep muc={lienQuan} tieuDe="Các chương trình liên quan" nen="trang" />
+
+    <section class="tm-dai tc-dai tm-dai--xam ch-cuoi" aria-label="Thời khoá biểu và tác giả">
+      <ul>
+        <li><a href="https://truongvietanh.com/phu-huynh/">Thời khoá biểu mẫu các lớp</a></li>
+      </ul>
+      <TacGiaCon>
+        <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: 22/12/2026.</em></p>
+      </TacGiaCon>
+    </section>
+
+    <DatLichCuoi ma="thpt" mo="Xem lớp học thật tại Gò Vấp hoặc Bình Tân." />
+  </div>
+</KhungTrang>

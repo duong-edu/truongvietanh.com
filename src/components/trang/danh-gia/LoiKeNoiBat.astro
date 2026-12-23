@@ -30,7 +30,7 @@ const xoay = [v, ...ds].flatMap((x) => {
   <div class="dg-nb__nen">
     <picture>
       <source type="image/avif" srcset="/images/trang/danh-gia/nen-thi-tieng-anh-800.avif 800w, /images/trang/danh-gia/nen-thi-tieng-anh-1280.avif 1280w, /images/trang/danh-gia/nen-thi-tieng-anh-1920.avif 1920w, /images/trang/danh-gia/nen-thi-tieng-anh-2560.avif 2560w, /images/trang/danh-gia/nen-thi-tieng-anh-3200.avif 3200w" sizes="100vw" />
-      <img src="/images/trang/danh-gia/nen-thi-tieng-anh-1280.webp" srcset="/images/trang/danh-gia/nen-thi-tieng-anh-800.webp 800w, /images/trang/danh-gia/nen-thi-tieng-anh-1280.webp 1280w, /images/trang/danh-gia/nen-thi-tieng-anh-1920.webp 1920w, /images/trang/danh-gia/nen-thi-tieng-anh-2560.webp 2560w, /images/trang/danh-gia/nen-thi-tieng-anh-3200.webp 3200w" sizes="100vw" alt="Giáo viên và học sinh Trường Việt Anh chụp chung sau phần thi nói tiếng Anh" width="3200" height="2134" loading="lazy" decoding="async" />
+      <img src="/images/trang/danh-gia/nen-thi-tieng-anh-1280.webp" srcset="/images/trang/danh-gia/nen-thi-tieng-anh-800.webp 800w, /images/trang/danh-gia/nen-thi-tieng-anh-1280.webp 1280w, /images/trang/danh-gia/nen-thi-tieng-anh-1920.webp 1920w, /images/trang/danh-gia/nen-thi-tieng-anh-2560.webp 2560w, /images/trang/danh-gia/nen-thi-tieng-anh-3200.webp 3200w" sizes="100vw" alt="Giáo viên và học sinh Trường Việt Anh chụp chung sau phần thi nói tiếng Anh" width="3200" height="2134" loading="eager" fetchpriority="high" decoding="async" />
     </picture>
     <h2 id="dg-nb-h">Phụ huynh chia sẻ</h2>
   </div>
@@ -105,7 +105,7 @@ const xoay = [v, ...ds].flatMap((x) => {
   .dg-nb__khung img, .dg-nb__chu { transition: opacity 0.35s ease; }
   .dg-nb.is-doi .dg-nb__khung img, .dg-nb.is-doi .dg-nb__chu { opacity: 0; }
   .dg-q { transition: border-color 0.3s ease, background-color 0.3s ease; }
-  :global(.tm) .dg-q.is-dang { border-color: var(--tm-navy); background: #fffbe0; }
+  :global(.tm) .dg-q.is-dang { border-color: var(--tm-navy); background: var(--tm-vang-mo); }
   .dg-nb__nen { position: relative; width: 100vw; margin: calc(-1 * clamp(1.5rem, 3vw, 2.5rem)) 0 1rem calc(50% - 50vw); height: clamp(230px, 34vw, 480px); }
   .dg-nb__nen picture { display: block; width: 100%; height: 100%; }
   .dg-nb__nen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
@@ -114,7 +114,7 @@ const xoay = [v, ...ds].flatMap((x) => {
 
   /* ---------- Video lớn ---------- */
   .dg-nb__the { position: relative; margin: 0; }
-  .dg-nb__khung { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #e6e8f0; }
+  .dg-nb__khung { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--tm-vien); }
   .dg-nb__phat { position: absolute; inset: 0; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
   .dg-nb__phat[hidden] { display: none; }
   .dg-nb__phat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -139,7 +139,7 @@ const xoay = [v, ...ds].flatMap((x) => {
   }
   .dg-nb__trich { margin: 0; }
   .dg-nb .dg-nb__trich p { margin: 0; font-size: 1.0625rem; font-weight: 600 !important; line-height: 1.35; color: var(--tm-navy); }
-  .dg-nb .dg-nb__ai { margin: 0.3rem 0 0; font-size: 0.8125rem; line-height: 1.45; color: #3a3f63; }
+  .dg-nb .dg-nb__ai { margin: 0.3rem 0 0; font-size: 0.8125rem; line-height: 1.45; color: var(--tc-chu); }
   .dg-nb .dg-nb__ai strong { color: var(--tm-navy); }
   .dg-nb .dg-nb__lk { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0; }
   .dg-nb__doc { padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }

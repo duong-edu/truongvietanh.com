@@ -58,7 +58,7 @@ const xemTiep = [
 
   /* ---------- Cấp học: 4 ô ảnh nhỏ một hàng ---------- */
   .ha-tiep__luoi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
-  .ha-tiep__o { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; color: var(--tm-navy); text-decoration: none; background: #e3e5f0; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+  .ha-tiep__o { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; color: var(--tm-navy); text-decoration: none; background: var(--tm-vien); transition: transform 0.25s ease, box-shadow 0.25s ease; }
   .ha-tiep__o img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
   /* Tên cấp học + lớp: chip kính trắng góc dưới trái (thay lớp phủ tối) */
   :global(.tm) .ha-tiep__chu {
@@ -67,7 +67,7 @@ const xemTiep = [
     background: rgba(255, 255, 255, 0.88);
   }
   .ha-tiep__chu strong { color: var(--tm-navy); font-size: 0.9375rem; line-height: 1.25; }
-  .ha-tiep__chu span { font-size: 0.8125rem; font-weight: 400; line-height: 1.35; color: #3a3f63; }
+  .ha-tiep__chu span { font-size: 0.8125rem; font-weight: 400; line-height: 1.35; color: var(--tc-chu); }
   .ha-tiep__o:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 3px; }
   @media (hover: hover) {
     .ha-tiep__o:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12); }
@@ -76,7 +76,7 @@ const xemTiep = [
 
   /* ---------- Ba mẹ thường xem tiếp: dòng gọn ---------- */
   .ha-tiep__khac ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-  .ha-tiep__lk { display: flex; align-items: center; gap: 0.6rem; height: 100%; padding: 0.45rem; border-radius: 10px; background: #ffffff; color: var(--tm-navy); text-decoration: none; }
+  .ha-tiep__lk { display: flex; align-items: center; gap: 0.6rem; height: 100%; padding: 0.45rem; border-radius: 10px; background: var(--tm-trang); color: var(--tm-navy); text-decoration: none; }
   .ha-tiep__lk img { flex: none; display: block; width: 64px; height: 52px; object-fit: cover; border-radius: 8px; transition: transform 0.3s ease; }
   .ha-tiep__lk strong { min-width: 0; font-size: 0.875rem; line-height: 1.35; color: var(--tm-navy); transition: color 0.2s ease; }
   .ha-tiep__lk:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; border-radius: 8px; }

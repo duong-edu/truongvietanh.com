@@ -1,0 +1,29 @@
+---
+/**
+ * Khối "Bản đồ phát triển" của bốn trang cấp học: ảnh một nửa, lời mời làm trắc nghiệm 2 phút một nửa.
+ * Giữ id "pp-form" (neo cũ của bốn trang) và đường dẫn /quiz?src=... riêng của từng trang.
+ * Câu ngắn hiện trên mặt trang; đoạn đầy đủ và các ý kèm theo nằm trong <details>.
+ */
+type Props = {
+  tieuDe: string; mo: string; dayDu: string; y: string[]; href: string; ma: string;
+  anh: { goc: string; co: number[]; alt: string; rong: number; cao: number };
+};
+const { tieuDe, mo, dayDu, y, href, ma, anh } = Astro.props;
+---
+<section class="tm-dai tc-dai ch-bd" id="pp-form" aria-labelledby="pp-form-td">
+  <div class="ch-bd__khoi">
+    <figure class="ch-bd__anh">
+      <img src={`${anh.goc}-${anh.co[0]}.webp`} srcset={anh.co.map((w) => `${anh.goc}-${w}.webp ${w}w`).join(', ')} sizes="(max-width: 900px) 100vw, 50vw" alt={anh.alt} width={anh.rong} height={anh.cao} loading="lazy" decoding="async" />
+    </figure>
+    <div class="ch-bd__chu">
+      <h2 id="pp-form-td">{tieuDe}</h2>
+      <p>{mo}</p>
+      <a class="tm-nut tm-nut--navy ch-bd__nut" href={href} data-cta={`${ma}-trac-nghiem`}>Làm trắc nghiệm miễn phí (2 phút)</a>
+      <details class="tc-gap">
+        <summary>Trong kết quả có gì</summary>
+        <p>{dayDu}</p>
+        <ul>{y.map((d) => <li>{d}</li>)}</ul>
+      </details>
+    </div>
+  </div>
+</section>

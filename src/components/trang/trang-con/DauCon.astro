@@ -1,10 +1,9 @@
 ---
 /**
- * Màn đầu của trang con mục Giới thiệu. Bản 2 (22/12/2026), cùng kiểu với đầu trang /tuyen-sinh/ đã duyệt:
- *   ảnh thật NÉT tràn hết bề ngang (lùi sang phải, mép trái tan vào nền navy) + tấm .tm-kinh-navy áp mép trái:
- *   H1 chữ trắng, MỘT câu, dòng cập nhật nhỏ, một hàng tối đa ba con số (số màu vàng), nút vàng.
+ * Màn đầu của trang con. Bản 3 (23/12/2026, chủ trường: mọi banner cao bằng /doi-ngu/, bỏ tấm xanh vàng, dùng kính trắng):
+ *   ảnh thật nét bên phải, bên trái là chính ảnh đó làm nhoè, trên cùng là dải kính trắng sát lề trái, mờ dần sang phải, chữ navy.
  * Khe mặc định (bên phải): thẻ form tư vấn (FormCon), đè lên ảnh. Trang không có form thì bỏ trống khe này, ảnh lộ hết.
- * Thấp hơn /tuyen-sinh/ một bậc vì là trang con. Điện thoại: ảnh trên, tấm navy dưới, form dưới cùng.
+ * Chiều cao và kiểu kính: src/styles/dau-con.css. Đừng đặt min-height riêng cho từng trang.
  *
  * Ảnh: `anh` là bản ~800px (điện thoại), `anhLon` là bản lớn nhất có (máy tính), `rongLon` là bề rộng thật của bản lớn
  * (mặc định 1200) để srcset khai đúng. `rongAnh` × `caoAnh`: kích thước bản lớn (mặc định 1200 × 800).
@@ -16,7 +15,6 @@
  *   bên trái bị tấm navy phủ, bên phải (trang có form) bị thẻ form che. `viTriDt`: object-position trên điện thoại.
  * `alt`: mô tả đúng thứ có trong ảnh (ảnh nền là ảnh thật, nhìn thấy rõ). Bỏ trống thì coi là ảnh trang trí.
  * `nutPhu`: nút thứ hai (viền trắng), chỉ dùng khi trang thật sự có hai việc ngang nhau.
- * `thap`: màn đầu thấp (khoảng 200–250px) cho trang mà khối chính cần nằm ngay trong màn đầu, ví dụ trang công cụ.
  * Chữ là của từng trang truyền vào: thành phần này không tự viết câu nào.
  *
  * `duong`: đường dẫn (breadcrumb) riêng của trang khi nó khác đường dẫn suy từ địa chỉ. Vẽ bằng thanh chung
@@ -28,6 +26,9 @@ import { veBreadcrumb } from '../../../lib/va-bc.mjs';
 import '../../../styles/trang-con.css';
 // Ba dáng ảnh dùng chung (dải ảnh điện ảnh, nửa trang ảnh, cụm ghép) và luật dùng ảnh: đọc đầu tệp này.
 import '../../../styles/trang-con-anh.css';
+// Banner của mọi trang con: một chiều cao, tấm kính trắng. Nạp sau cùng.
+import '../../../styles/dau-con.css';
+import nenMo from '../../../data/nen-mo.json';
 
 // `noi`: giữ lại cho các trang cũ (bản 2 mọi con số đều màu vàng).
 type OSo = { so: string; nhan: string; noi?: boolean };
@@ -56,12 +57,11 @@ type Props = {
   so?: OSo[];
   nut?: Nut;
   nutPhu?: Nut;
-  thap?: boolean;
   duong?: { name: string; href: string }[];
 };
 const {
   tieuDe, mo, anh, bo, coHien, anhLon, rongLon = 1200, rongAnh = 1200, caoAnh = 800, viTri, viTriDt, alt = '',
-  id = 'tc-h1', capNhat, capNhatIso, nguoi, nguoiHref = '#ve-tac-gia', so = [], nut, nutPhu, thap = false, duong,
+  id = 'tc-h1', capNhat, capNhatIso, nguoi, nguoiHref = '#ve-tac-gia', so = [], nut, nutPhu, duong,
 } = Astro.props;
 const coPhai = Astro.slots.has('default');
 // Ảnh nền chiếm khoảng 70% bề ngang trên máy tính, hết bề ngang trên điện thoại.
@@ -76,10 +76,11 @@ const anhRong = bo?.rong ?? rongAnh;
 const anhCao = bo?.cao ?? caoAnh;
 // Khoảng năm học (2026–2027) không bị ngắt đôi khi H1 xuống dòng; chữ của H1 giữ nguyên.
 const manh = tieuDe.split(/(\d{4}[–-]\d{4})/);
+const mo40 = bo ? (nenMo as Record<string, string>)[bo.goc] : undefined;
 const kieuAnh = [viTri ? `--tc-vt:${viTri}` : '', viTriDt ? `--tc-vt-dt:${viTriDt}` : ''].filter(Boolean).join(';') || undefined;
 ---
 {duong && <Fragment set:html={veBreadcrumb(duong)} />}
-<section class:list={['tm-dau', 'tc-dau', coPhai ? 'tc-dau--form' : 'tc-dau--don', { 'tc-dau--thap': thap }]} data-dau aria-labelledby={id}>
+<section class:list={['tm-dau', 'tc-dau', coPhai ? 'tc-dau--form' : 'tc-dau--don']} data-dau aria-labelledby={id} style={mo40 ? `--tc-mo:url(${mo40})` : undefined}>
   <picture class="tc-dau__nen" style={kieuAnh}>
     {/* AVIF chỉ có cỡ lớn thì chỉ dành cho máy tính, để điện thoại vẫn tải bản WebP 800 */}
     {bo?.avif?.length ? <source type="image/avif" media={Math.min(...bo.avif) > 1000 ? '(min-width: 901px)' : undefined} srcset={boSet('avif', [...bo.avif].sort((a, b) => a - b))} sizes={CO_HIEN} /> : null}
@@ -96,7 +97,7 @@ const kieuAnh = [viTri ? `--tc-vt:${viTri}` : '', viTriDt ? `--tc-vt-dt:${viTriD
       decoding="async"
     />
   </picture>
-  <div class="tc-dau__tam tm-kinh-navy">
+  <div class="tc-dau__tam">
     <h1 id={id}>{manh.map((m, i) => (i % 2 ? <span class="tc-lien">{m}</span> : m))}</h1>
     <p class="tc-dau__mo">{mo}</p>
     {(capNhat || nguoi) && (

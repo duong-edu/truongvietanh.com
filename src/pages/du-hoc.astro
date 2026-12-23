@@ -1,19 +1,23 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeaderBase from '../components/HeaderBase.astro';
-import FooterBase from '../components/FooterBase.astro';
+/**
+ * /du-hoc: chương trình du học. Bản 22/12/2026: ảnh lớn, ít chữ trên mặt trang (tối đa một câu mỗi phần),
+ * phần dài nằm trong <details>. Giữ nguyên tiêu đề, mô tả, canonical, H1, schema EducationalOrganization, neo #lo-trinh,
+ * số gọi và Zalo. Con số và cam kết giữ như trang cũ, không thêm. Trang không có form riêng: việc chính là gọi tư vấn.
+ */
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauCon from '../components/trang/trang-con/DauCon.astro';
+import MucLucCon from '../components/trang/trang-con/MucLucCon.astro';
+import PhanCon from '../components/trang/trang-con/PhanCon.astro';
+import HoiDapCon from '../components/trang/trang-con/HoiDapCon.astro';
+import TacGiaCon from '../components/trang/trang-con/TacGiaCon.astro';
+import XemTiep from '../components/trang/XemTiep.astro';
+import { MUC_XEM_TIEP } from '../data/menu-xem-tiep';
+import { MUC_CON } from '../data/con-xem-tiep';
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "EducationalOrganization",
-  "name": "Chương Trình Du Học – Trường Việt Anh",
-  "description": "Lộ trình 3 năm xây dựng hồ sơ du học từ lớp 10 tại Việt Anh: IELTS 6.0+ có bảo hành, SAT/AP, portfolio, essay, visa A-Z. 30% học sinh du học thành công mỗi năm.",
-  "url": "https://truongvietanh.com/du-hoc"
-};
-
-// Biểu tượng nét mảnh (kiểu Lucide) thay cho emoji điện thoại/tin nhắn cũ, dùng chung trong trang.
-const ICON_PHONE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
-const ICON_CHAT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>';
+const ANH = '/images/trang/trang-con';
+const GOI = 'tel:+84916961409';
+const ZALO = 'https://zalo.me/0916961409';
+const boAnh = (ten: string) => `${ANH}/${ten}-800.webp 800w, ${ANH}/${ten}-1280.webp 1280w, ${ANH}/${ten}-1920.webp 1920w`;
 
 const destinations = [
   { country: 'Mỹ', schools: 'Ivy League, UC System, George Mason' },
@@ -26,30 +30,27 @@ const destinations = [
 
 const roadmap = [
   {
-    grade: 'Lớp 10',
-    color: '#26275D',
+    grade: '10',
     title: 'Xây nền tảng',
     items: [
-      'Luyện IELTS chính khóa, mục tiêu 5.5–6.0',
+      'Luyện IELTS chính khóa, mục tiêu 5.5–6.0',
       'Tham gia 2–3 CLB: Debate, MUN, tình nguyện…',
       'Xác định nước và ngành du học mục tiêu',
       'Cùng chuyên viên lập kế hoạch 3 năm',
     ],
   },
   {
-    grade: 'Lớp 11',
-    color: '#1F2050',
+    grade: '11',
     title: 'Tăng tốc',
     items: [
-      'Thi IELTS chính thức, mục tiêu 6.5–7.5',
+      'Thi IELTS chính thức, mục tiêu 6.0+',
       'Luyện SAT / AP nếu du học Mỹ',
       'Thực hiện dự án ngoại khóa có chiều sâu',
       'Chọn 5–8 trường ĐH, phác thảo essay',
     ],
   },
   {
-    grade: 'Lớp 12',
-    color: '#363876',
+    grade: '12',
     title: 'Chốt hồ sơ',
     items: [
       'Hoàn thiện essay, sửa 3–5 lần với giáo viên',
@@ -61,7 +62,7 @@ const roadmap = [
 ];
 
 const services = [
-  { title: 'IELTS trong giờ chính khóa', desc: 'Không cần học thêm ở trung tâm. Con luyện Academic Writing và Speaking ngay trong giờ học chính, mục tiêu IELTS 7.0+ cho nhóm du học.' },
+  { title: 'IELTS trong giờ chính khóa', desc: 'Không cần học thêm ở trung tâm. Con luyện Academic Writing và Speaking ngay trong giờ học chính, mục tiêu IELTS 6.0+.' },
   { title: 'Portfolio ngoại khóa', desc: '15+ CLB: Debate, MUN, Robotics, tình nguyện quốc tế. Đại học Mỹ, Anh xét hoạt động ngoại khóa ngang với điểm số.' },
   { title: 'Essay và motivation letter', desc: 'Giáo viên cùng con viết và sửa 3–5 lần, để bài essay nói đúng cá tính và câu chuyện riêng của con. Không dùng bài mẫu, không viết hộ.' },
   { title: 'Học bổng 50–100%', desc: 'Chuyên viên tìm học bổng hợp với hồ sơ của con và hướng dẫn riêng phần essay xin học bổng. Nhiều em Việt Anh đã nhận học bổng toàn phần tại Mỹ, Úc, Canada.' },
@@ -73,12 +74,47 @@ const faqs = [
   { q: 'Con tôi lớp 10 bắt đầu xây profile có muộn không?', a: 'Lớp 10 là thời điểm hợp lý nhất. Nếu chờ đến lớp 12 mới bắt đầu, con sẽ không đủ thời gian xây portfolio ngoại khóa, thứ mà ĐH Mỹ/Anh coi trọng ngang điểm số. 3 năm THPT là vừa đủ để xây một hồ sơ có chiều sâu.' },
   { q: 'Việt Anh hỗ trợ du học những nước nào?', a: 'Mỹ, Anh, Úc, Canada, Nhật, Hàn Quốc, Singapore. Chuyên viên giúp con chọn quốc gia và trường hợp với năng lực, ngân sách và định hướng ngành nghề, không chọn trường quá sức rồi bị từ chối.' },
   { q: 'Chi phí rất cao, Việt Anh có hỗ trợ học bổng không?', a: 'Có. Nhiều em Việt Anh đã nhận học bổng 50–100% tại Mỹ, Úc, Canada nhờ hồ sơ và bài essay tốt. Ngoài ra, các trường đối tác có học bổng dành riêng cho học sinh Việt Anh với yêu cầu linh hoạt hơn.' },
-  { q: 'Nếu du học không thành công thì sao?', a: 'Luôn có phương án B. Con vừa xây hồ sơ du học, vừa chuẩn bị thi THPTQG song song. Nếu kế hoạch thay đổi, con vẫn có IELTS 6.0+, điểm THPTQG ổn định và kỹ năng mềm, không bao giờ trắng tay.' },
+  { q: 'Nếu du học không thành công thì sao?', a: 'Luôn có phương án B. Con vừa xây hồ sơ du học, vừa chuẩn bị thi THPTQG song song. Nếu kế hoạch thay đổi, con vẫn có IELTS 6.0+, điểm THPTQG ổn định và kỹ năng mềm.' },
   { q: 'Năm lớp 12 bắt đầu có kịp không?', a: 'Khó tối ưu hồ sơ trong 1 năm, nhưng vẫn có thể nộp được. Chúng tôi sẽ tập trung vào IELTS, essay và chọn trường phù hợp với profile hiện tại của con. Tốt nhất vẫn là bắt đầu từ lớp 10 hoặc 11.' },
+];
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'EducationalOrganization',
+    name: 'Chương Trình Du Học – Trường Việt Anh',
+    description: 'Lộ trình 3 năm xây dựng hồ sơ du học từ lớp 10 tại Việt Anh: IELTS 6.0+ có bảo hành, SAT/AP, portfolio, essay, visa A-Z. 30% học sinh du học thành công mỗi năm.',
+    url: 'https://truongvietanh.com/du-hoc',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://truongvietanh.com' },
+      { '@type': 'ListItem', position: 2, name: 'Du học', item: 'https://truongvietanh.com/du-hoc' },
+    ],
+  },
+];
+
+const duong = [
+  { name: 'Trang chủ', href: '/' },
+  { name: 'Du học', href: '/du-hoc' },
+];
+
+const xemTiep = [
+  { href: '/thpt', ten: 'THPT Việt Anh', mo: 'Lớp 10 đến lớp 12', anh: '/images/trang/chuong-trinh/hoc-sinh-thpt-cam-tai-lieu-dai-hoc-600.webp' },
+  MUC_CON.hocBong,
+  MUC_XEM_TIEP.hocPhi,
+  MUC_XEM_TIEP.thanhTich,
 ];
 ---
 
-<BaseLayout
+<KhungTrang
   title="Du Học – Lộ Trình 3 Năm Xây Hồ Sơ Bài Bản | Trường Việt Anh"
   description="30% học sinh Việt Anh du học thành công mỗi năm tại Mỹ, Anh, Úc, Canada, Nhật. IELTS 6.0+ có bảo hành, portfolio, essay, học bổng, visa A-Z — lộ trình 3 năm từ lớp 10."
   canonical="https://truongvietanh.com/du-hoc"
@@ -86,303 +122,211 @@ const faqs = [
   structuredData={structuredData}
   noPopup={true}
 >
-  <div class="dh-page">
-    <HeaderBase />
+  <DauCon
+    tieuDe={'Du học quốc tế\ncùng Trường Việt Anh'}
+    mo="Lộ trình 3 năm xây hồ sơ từ lớp 10: IELTS, portfolio, essay và visa."
+    bo={{ goc: `${ANH}/du-hoc-le-tot-nghiep`, co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1498 }}
+    alt="Học sinh cuối cấp Trường Việt Anh chụp ảnh tập thể trên sân khấu Lễ tri ân trưởng thành"
+    viTri="50% 45%"
+    capNhat="22/12/2026"
+    capNhatIso="2026-12-22"
+    nguoi="Nguyễn Mạnh Dương"
+    so={[
+      { so: '3', nhan: 'năm xây hồ sơ' },
+      { so: '50+', nhan: 'trường ĐH đối tác' },
+      { so: '6', nhan: 'quốc gia' },
+    ]}
+    nut={{ chu: 'Tư vấn ngay', href: GOI, cta: 'dh-dau-goi' }}
+    nutPhu={{ chu: 'Xem lộ trình', href: '#lo-trinh', cta: 'dh-dau-lo-trinh' }}
+    duong={duong}
+  />
 
-    <!-- ===== HERO ===== -->
-    <section class="dh-hero">
-      <div class="dh-container">
-        <nav class="dh-breadcrumb" aria-label="Breadcrumb">
-          <a href="/">Trang chủ</a>
-          <span>/</span>
-          <span>Du học</span>
-        </nav>
-        <div class="dh-hero__inner">
-          <div class="dh-hero__text">
-            <h1 class="dh-hero__title">
-              Du học quốc tế<br/>
-              <span class="dh-hero__accent">cùng Trường Việt Anh</span>
-            </h1>
-            <p class="dh-hero__subtitle">
-              Lộ trình 3 năm xây hồ sơ từ lớp 10: IELTS, portfolio, essay và visa.
-              <strong>30% học sinh du học thành công</strong> mỗi năm tại Mỹ, Anh, Úc, Canada, Nhật.
-            </p>
-            <div class="dh-hero__ctas">
-              <a href="tel:+84916961409" class="dh-btn dh-btn--primary"><Fragment set:html={ICON_PHONE} />Tư vấn ngay</a>
-              <a href="#lo-trinh" class="dh-btn dh-btn--outline">Xem lộ trình ↓</a>
-            </div>
-          </div>
-          <div class="dh-hero__stats">
-            <div class="dh-stat">
-              <strong>30%</strong>
-              <span>Học sinh du học thành công mỗi năm</span>
-            </div>
-            <div class="dh-stat">
-              <strong>50+</strong>
-              <span>Trường ĐH đối tác quốc tế</span>
-            </div>
-            <div class="dh-stat">
-              <strong>7.0+</strong>
-              <span>IELTS trung bình nhóm du học</span>
-            </div>
-            <div class="dh-stat">
-              <strong>6 nước</strong>
-              <span>Mỹ · Anh · Úc · Canada · Nhật · Singapore</span>
-            </div>
-          </div>
+  <MucLucCon
+    muc={[
+      { href: '#ket-qua', ten: 'Kết quả' },
+      { href: '#diem-den', ten: 'Điểm đến' },
+      { href: '#ho-tro', ten: 'Hỗ trợ' },
+      { href: '#lo-trinh', ten: 'Lộ trình' },
+      { href: '#faq', ten: 'Hỏi đáp' },
+    ]}
+  />
+
+  <PhanCon id="ket-qua" tieuDe="Học sinh Việt Anh du học">
+    <div class="tc-doi dh-kq">
+      <figure class="tc-anh">
+        <img src={`${ANH}/du-hoc-tan-cu-nhan-1280.webp`} srcset={boAnh('du-hoc-tan-cu-nhan')} sizes="(max-width: 900px) 100vw, 58vw" width="1280" height="679" loading="lazy" decoding="async" alt="Học sinh Việt Anh mặc áo cử nhân tạo dáng trong lễ tốt nghiệp" />
+      </figure>
+      <div class="dh-kq__chu">
+        <p class="dh-tra-loi">Việt Anh xây hồ sơ du học từ <strong>lớp 10</strong> cho học sinh đi Mỹ, Anh, Úc, Canada, Nhật và Singapore: IELTS, portfolio, essay, học bổng và visa.</p>
+        <div class="dh-so">
+          <div><b>30%</b><span>du học thành công mỗi năm</span></div>
+          <div><b>6.0+</b><span>IELTS khi tốt nghiệp</span></div>
+          <div><b>50–100%</b><span>học bổng học phí</span></div>
         </div>
-      </div>
-    </section>
-
-    <!-- ===== ĐIỂM ĐẾN ===== -->
-    <section class="dh-section dh-section--light">
-      <div class="dh-container">
-        <h2 class="dh-section__title">Điểm đến du học</h2>
-        <p class="dh-section__desc">6 quốc gia, 50+ trường đại học đối tác</p>
-        <div class="dh-dest-grid">
-          {destinations.map(d => (
-            <div class="dh-dest-card">
-              <strong class="dh-dest__country">{d.country}</strong>
-              <p class="dh-dest__schools">{d.schools}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== DỊCH VỤ ===== -->
-    <section class="dh-section">
-      <div class="dh-container">
-        <h2 class="dh-section__title">Việt Anh hỗ trợ gì?</h2>
-        <p class="dh-section__desc">Chuyên viên của trường làm cùng con từ lúc lập kế hoạch ở lớp 10 đến ngày con lên máy bay.</p>
-        <div class="dh-service-grid">
-          {services.map(s => (
-            <div class="dh-service-card">
-              <h3 class="dh-service__title">{s.title}</h3>
-              <p class="dh-service__desc">{s.desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== LỘ TRÌNH 3 NĂM ===== -->
-    <section class="dh-section dh-section--light" id="lo-trinh">
-      <div class="dh-container">
-        <h2 class="dh-section__title">Lộ trình 3 năm xây hồ sơ</h2>
-        <p class="dh-section__desc">Mỗi năm có một mục tiêu riêng, nên con luôn biết việc tiếp theo cần làm.</p>
-        <div class="dh-roadmap">
-          {roadmap.map((step) => (
-            <div class="dh-roadmap__step" style={`--step-color: ${step.color}`}>
-              <div class="dh-roadmap__header">
-                <div>
-                  <div class="dh-roadmap__grade">{step.grade}</div>
-                  <div class="dh-roadmap__label">{step.title}</div>
-                </div>
-              </div>
-              <ul class="dh-roadmap__list">
-                {step.items.map(item => (
-                  <li>{item}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== IMAGE PROOF ===== -->
-    <section class="dh-section">
-      <div class="dh-container dh-proof">
-        <div class="dh-proof__text">
-          <h2>Học sinh Việt Anh<br/>đã du học thành công</h2>
+        <details class="tc-gap">
+          <summary>Thêm về kết quả</summary>
           <p>Mỗi năm 30% học sinh khối THPT Việt Anh chọn con đường du học và đạt được học bổng tại các trường đại học uy tín ở Mỹ, Anh, Úc, Canada và Nhật Bản.</p>
-          <ul class="dh-proof__list">
-            <li>IELTS 7.0–8.0 khi tốt nghiệp</li>
-            <li>Học bổng 50–100% học phí</li>
+          <ul>
             <li>Nhận thư mời nhập học từ các ĐH top 100 thế giới</li>
             <li>Có sẵn phương án B nếu kế hoạch thay đổi</li>
           </ul>
-          <a href="tel:+84916961409" class="dh-btn dh-btn--primary" style="display:inline-flex;margin-top:1.5rem"><Fragment set:html={ICON_PHONE} />Đăng ký tư vấn miễn phí</a>
-        </div>
-        <div class="dh-proof__img">
-          <div class="dh-proof__img-frame">
-            <img
-              src="/bang-cap-sau-tot-nghiep.jpg"
-              alt="Học sinh Trường Việt Anh tốt nghiệp và nhận học bổng du học"
-              width="600" height="400" loading="lazy"
-              class="dh-proof__photo"
-            />
-          </div>
-        </div>
+        </details>
       </div>
-    </section>
+    </div>
+  </PhanCon>
 
-    <!-- ===== FAQ ===== -->
-    <section class="dh-section dh-section--light">
-      <div class="dh-container dh-faq-wrap">
-        <h2 class="dh-section__title">Câu hỏi thường gặp</h2>
-        <div class="dh-faq">
-          {faqs.map((f, i) => (
-            <details class="dh-faq__item" open={i === 0}>
-              <summary class="dh-faq__q">{f.q}</summary>
-              <p class="dh-faq__a">{f.a}</p>
+  <PhanCon id="diem-den" nen="xam" tieuDe="Điểm đến du học">
+    <p slot="mo">6 quốc gia, 50+ trường đại học đối tác.</p>
+    <div class="tc-doi tc-doi--dao dh-den">
+      <div class="tc-bang tc-bang--dam">
+        <table>
+          <thead>
+            <tr><th scope="col">Nước</th><th scope="col">Trường tiêu biểu</th></tr>
+          </thead>
+          <tbody>
+            {destinations.map((d) => <tr><td>{d.country}</td><td>{d.schools}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <figure class="tc-anh">
+        <img src={`${ANH}/du-hoc-giao-luu-doc-sach-1280.webp`} srcset={boAnh('du-hoc-giao-luu-doc-sach')} sizes="(max-width: 900px) 100vw, 42vw" width="1280" height="933" loading="lazy" decoding="async" alt="Học sinh trung học Việt Anh cùng xem tạp chí trong buổi giao lưu" />
+      </figure>
+    </div>
+  </PhanCon>
+
+  <section class="tm-dai tc-canh tc-canh--trai dh-ht" id="ho-tro" aria-labelledby="dh-ht-td">
+    <div class="tc-canh__nen">
+      <picture>
+        <source type="image/avif" media="(min-width: 901px)" srcset={`${ANH}/du-hoc-hoi-huong-nghiep-1920.avif 1920w, ${ANH}/du-hoc-hoi-huong-nghiep-2560.avif 2560w`} sizes="100vw" />
+        <img src={`${ANH}/du-hoc-hoi-huong-nghiep-1280.webp`} srcset={`${boAnh('du-hoc-hoi-huong-nghiep')}, ${ANH}/du-hoc-hoi-huong-nghiep-2560.webp 2560w`} sizes="100vw" width="2560" height="1469" loading="lazy" decoding="async" alt="Học sinh trung học Việt Anh cùng giơ tay trong ngày hội tư vấn hướng nghiệp tại trường" />
+      </picture>
+    </div>
+    <div class="tc-canh__tam tm-kinh">
+      <h2 id="dh-ht-td">Việt Anh hỗ trợ du học</h2>
+      <p>Chuyên viên làm cùng con từ lớp 10 đến ngày lên máy bay.</p>
+      <ol class="tc-canh__ds">
+        {services.map((s) => (
+          <li>
+            <details>
+              <summary>{s.title}</summary>
+              <p>{s.desc}</p>
             </details>
-          ))}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <PhanCon id="lo-trinh" nen="navy" tieuDe="Lộ trình du học 3 năm từ lớp 10">
+    <div class="dh-lt">
+      {roadmap.map((r) => (
+        <div class="dh-lt__nam">
+          <div class="dh-lt__lop"><span>Lớp</span><b>{r.grade}</b></div>
+          <h3>{r.title}</h3>
+          <details class="tc-gap">
+            <summary>Việc cần làm</summary>
+            <ul>{r.items.map((it) => <li>{it}</li>)}</ul>
+          </details>
         </div>
+      ))}
+    </div>
+  </PhanCon>
+
+  <section class="tm-dai tc-dai dh-cuoi" aria-labelledby="dh-dat-lich">
+    <div class="tc-moi">
+      <div>
+        <h2 class="tc-moi__td" id="dh-dat-lich">Đặt lịch tư vấn du học</h2>
+        <p>Tư vấn miễn phí: chuyên viên xem hồ sơ của con và đề xuất lộ trình.</p>
       </div>
-    </section>
-
-    <!-- ===== CTA ===== -->
-    <section class="dh-cta">
-      <div class="dh-container dh-cta__inner">
-        <div class="dh-cta__text">
-          <h2>Đặt lịch tư vấn du học</h2>
-          <p>Tư vấn miễn phí. Chuyên viên xem hồ sơ hiện tại của con và đề xuất lộ trình phù hợp.</p>
-        </div>
-        <div class="dh-cta__actions">
-          <a href="tel:+84916961409" class="dh-btn dh-btn--gold"><Fragment set:html={ICON_PHONE} />0916 961 409</a>
-          <a href="https://zalo.me/0916961409" class="dh-btn dh-btn--zalo" target="_blank" rel="noopener"><Fragment set:html={ICON_CHAT} />Zalo OA</a>
-        </div>
+      <div class="dh-cuoi__nut">
+        <a class="tm-nut tm-nut--navy" href={GOI} data-cta="dh-cuoi-goi">Gọi 0916 961 409</a>
+        <a class="tm-nut dh-nut-vien" href={ZALO} target="_blank" rel="noopener" data-cta="dh-cuoi-zalo">Zalo OA</a>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <FooterBase />
-  </div>
-</BaseLayout>
+  <HoiDapCon hoi={faqs} />
 
-<style>
-  :root {
-    --navy: #26275D;
-    --navy-dk: #1F2050;
-    --navy-lt: #363876;
-    --gold: #f9dd0e;
-    --gold-dk: #cbb30a;
-    --gold-lt: #fef7c2;
-    --bg: #f8f9fc;
-    --white: #ffffff;
-    --sub: #6b7280;
-    --border: #e5e7eb;
-    --radius: 16px;
+  <XemTiep muc={xemTiep} tieuDe="Tìm hiểu thêm" />
+
+  <section class="tm-dai tc-dai dh-tg">
+    <TacGiaCon>
+      <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: 22/12/2026.</em></p>
+    </TacGiaCon>
+  </section>
+</KhungTrang>
+
+<style is:global>
+
+  .tm.tm :is(#ket-qua, #diem-den, #ho-tro, #lo-trinh) { scroll-margin-top: 72px; }
+
+  /* Kết quả: ảnh lớn + ba số */
+  .tm.tm .dh-kq { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
+  .tm.tm .dh-kq > .tc-anh { min-height: 0; aspect-ratio: 16 / 11; }
+  .tm.tm .dh-kq__chu { min-width: 0; }
+  .tm.tm .dh-tra-loi { margin: 0; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); line-height: 1.6; color: var(--tm-navy); }
+  .tm.tm .dh-so { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.1rem 1.25rem; margin: 1.5rem 0 1rem; }
+  .tm.tm .dh-so > div { display: contents; }
+  .tm.tm .dh-so b { font-size: clamp(2.25rem, 1.6rem + 1.9vw, 3.25rem); line-height: 1.05; font-weight: 700; color: var(--tm-navy); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tm.tm .dh-so span { font-size: 1.0625rem; line-height: 1.35; color: var(--tc-chu); }
+  .tm.tm .dh-kq .tc-gap p, .tm.tm .dh-kq .tc-gap li { font-size: 1rem; line-height: 1.6; color: var(--tc-chu); }
+
+  /* Điểm đến: bảng cạnh ảnh */
+  .tm.tm .dh-den { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); align-items: stretch; }
+  .tm.tm .dh-den > .tc-anh { min-height: 320px; }
+  .tm.tm .dh-den .tc-bang td:first-child { font-weight: 700; color: var(--tm-navy); white-space: nowrap; }
+  html .tm.tm .tm-dai--xam .dh-den .tc-bang thead th { background: var(--tm-navy); color: var(--tm-trang); }
+
+  /* Hỗ trợ: tên ngắn trên tấm kính, bấm mới mở giải thích */
+  .tm.tm .dh-ht { --tc-vt: 60% 40%; min-height: clamp(540px, 44vw, 720px); }
+  .tm.tm .dh-ht .tc-canh__ds > li { display: block; padding: 0; counter-increment: none; }
+  .tm.tm .dh-ht .tc-canh__ds > li::before { content: none; }
+  .tm.tm .dh-ht summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 50px; padding: 0.5rem 0; list-style: none; cursor: pointer; font-size: 1.125rem; font-weight: 600; line-height: 1.35; color: var(--tm-navy); }
+  .tm.tm .dh-ht summary::-webkit-details-marker { display: none; }
+  .tm.tm .dh-ht summary::after { content: '+'; font-size: 1.5rem; font-weight: 400; color: var(--tm-nhat); }
+  .tm.tm .dh-ht details[open] > summary::after { content: '−'; }
+  .tm.tm .dh-ht details p { margin: 0 0 0.75rem; font-size: 1rem; line-height: 1.55; font-weight: 400; color: var(--tc-chu); }
+
+  /* Lộ trình: ba số lớp to trên dải navy */
+  .tm.tm .dh-lt { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2.5rem); align-items: start; }
+  .tm.tm .dh-lt__nam { min-width: 0; }
+  .tm.tm .dh-lt__lop { display: flex; align-items: baseline; gap: 0.6rem; color: var(--tm-vang); line-height: 1; }
+  .tm.tm .dh-lt__lop span { font-size: 1.25rem; font-weight: 600; }
+  .tm.tm .dh-lt__lop b { font-size: clamp(4rem, 2.5rem + 5vw, 7rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tm.tm .dh-lt h3 { margin: 0.5rem 0 0.6rem; font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.625rem); line-height: 1.3; color: var(--tm-trang); }
+  .tm.tm .dh-lt .tc-gap summary { color: var(--tm-trang); }
+  .tm.tm .dh-lt ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+  .tm.tm .dh-lt li { margin: 0 0 0.45rem; font-size: 1rem; line-height: 1.55; color: var(--tm-xam-re); }
+
+  /* Khối đặt lịch */
+  .tm.tm .dh-cuoi .tc-moi { margin-top: 0; padding: clamp(1.25rem, 3vw, 2.25rem); align-items: center; }
+  .tm.tm .dh-cuoi h2.tc-moi__td { font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem); line-height: 1.25; }
+  .tm.tm .dh-cuoi .tc-moi p { margin: 0.5rem 0 0; max-width: 40rem; font-size: 1.0625rem; color: var(--tm-navy); }
+  .tm.tm .dh-cuoi__nut { display: flex; flex-direction: column; gap: 0.6rem; min-width: 15rem; }
+  .tm.tm .dh-cuoi__nut .tm-nut { justify-content: center; justify-self: stretch; min-height: 52px; }
+  html .tm.tm .dh-cuoi .tm-nut.dh-nut-vien { background: transparent; color: var(--tm-navy); border: 2px solid var(--tm-navy); box-shadow: none; }
+
+  /* Xem tiếp: ô ảnh lớn, chỉ tên */
+  html .tm.tm .tm-tiep__luoi { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tc-khe); }
+  html .tm.tm a.tm-tiep__the { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+  html .tm.tm .tm-tiep__the img { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; }
+  html .tm.tm .tm-tiep__chu { padding: 0.85rem 1rem 1rem; }
+  html .tm.tm .tm-tiep__chu strong { font-size: 1.0625rem; }
+  html .tm.tm .tm-tiep__chu span { display: none; }
+
+  @media (max-width: 1023px) {
+    .tm.tm .dh-kq, .tm.tm .dh-den { grid-template-columns: minmax(0, 1fr); }
+    html .tm.tm .tm-tiep__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-
-  .dh-page { font-family: 'Inter', sans-serif; color: #1F2050; }
-  .dh-container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
-
-  /* ===== BREADCRUMB ===== */
-  .dh-breadcrumb { display: flex; gap: .5rem; align-items: center; font-size: .875rem; color: rgba(255,255,255,.7); margin-bottom: 1.5rem; }
-  .dh-breadcrumb a { color: rgba(255,255,255,.85); text-decoration: none; }
-  .dh-breadcrumb a:hover { color: var(--gold); }
-
-  /* ===== HERO ===== */
-  .dh-hero {
-    background: var(--navy);
-    padding: 4rem 0 5rem;
-    position: relative; overflow: hidden;
-  }
-  .dh-hero::before {
-    content: ''; position: absolute; inset: 0;
-    background: url('https://media.truongvietanh.com/images/olympic-08.webp') center/cover no-repeat;
-    opacity: .08;
-  }
-  .dh-hero__inner { position: relative; display: grid; grid-template-columns: 1fr 340px; gap: 3rem; align-items: center; }
-  .dh-hero__title { font-family: 'Montserrat', sans-serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; color: #fff; line-height: 1.15; margin: 0 0 1rem; }
-  .dh-hero__accent { color: var(--gold); }
-  .dh-hero__subtitle { font-size: 1.1rem; color: rgba(255,255,255,.85); line-height: 1.7; margin: 0 0 1.5rem; }
-  .dh-hero__ctas { display: flex; gap: 1rem; flex-wrap: wrap; }
-
-  /* Stats box */
-  .dh-hero__stats { background: var(--navy-dk); border: 1px solid rgba(255,255,255,.15); border-radius: var(--radius); padding: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  .dh-stat { text-align: center; }
-  .dh-stat strong { display: block; font-family: 'Montserrat', sans-serif; font-size: 1.6rem; font-weight: 900; color: var(--gold); line-height: 1; }
-  .dh-stat span { font-size: .78rem; color: rgba(255,255,255,.75); line-height: 1.4; margin-top: .25rem; display: block; }
-
-  /* ===== BUTTONS ===== */
-  .dh-btn { display: inline-flex; align-items: center; gap: .5rem; padding: .75rem 1.75rem; border-radius: 10px; font-weight: 700; font-size: 1rem; text-decoration: none; transition: all .2s; }
-  .dh-btn--primary { background: var(--gold); color: var(--navy-dk); }
-  .dh-btn--primary:hover { background: #fae34a; }
-  .dh-btn--outline { background: transparent; border: 2px solid rgba(255,255,255,.4); color: #fff; }
-  .dh-btn--outline:hover { border-color: var(--gold); color: var(--gold); }
-  .dh-btn--gold { background: var(--gold); color: var(--navy-dk); }
-  .dh-btn--gold:hover { background: #fae34a; }
-  .dh-btn--zalo { background: #0068FF; color: #fff; }
-  .dh-btn--zalo:hover { background: #0056D6; }
-
-  /* ===== SECTIONS ===== */
-  .dh-section { padding: 4rem 0; }
-  .dh-section--light { background: var(--bg); }
-  .dh-section__title { font-family: 'Montserrat', sans-serif; font-size: 1.875rem; font-weight: 800; color: var(--navy); text-align: center; margin: 0 0 .75rem; }
-  .dh-section__desc { font-size: 1rem; color: var(--sub); text-align: center; max-width: 640px; margin: 0 auto 2.5rem; line-height: 1.7; }
-
-  /* ===== DESTINATIONS ===== */
-  .dh-dest-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; }
-  .dh-dest-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1rem; text-align: center; transition: all .25s; }
-  .dh-dest-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(38,39,93,.12); border-color: var(--gold); }
-  .dh-dest__country { font-family: 'Montserrat', sans-serif; font-size: 1rem; font-weight: 800; color: var(--navy); display: block; margin-bottom: .35rem; }
-  .dh-dest__schools { font-size: .75rem; color: var(--sub); line-height: 1.4; margin: 0; }
-
-  /* ===== SERVICES ===== */
-  .dh-service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
-  .dh-service-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.75rem 1.5rem; transition: all .25s; }
-  .dh-service-card:hover { transform: translateY(-5px); box-shadow: 0 12px 32px rgba(38,39,93,.12); border-color: var(--gold); }
-  .dh-service__title { font-family: 'Montserrat', sans-serif; font-size: 1.05rem; font-weight: 800; color: var(--navy); margin: 0 0 .65rem; }
-  .dh-service__desc { font-size: .9rem; color: #555; line-height: 1.65; margin: 0; }
-
-  /* ===== ROADMAP ===== */
-  .dh-roadmap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; position: relative; }
-  .dh-roadmap__step { background: var(--white); border: 2px solid var(--border); border-radius: var(--radius); padding: 1.75rem 1.5rem; position: relative; }
-  .dh-roadmap__header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
-  .dh-roadmap__grade { font-family: 'Montserrat', sans-serif; font-size: 1rem; font-weight: 900; color: var(--step-color, var(--navy)); }
-  .dh-roadmap__label { font-size: .9rem; font-weight: 600; color: var(--sub); }
-  .dh-roadmap__list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .6rem; }
-  .dh-roadmap__list li { font-size: .9rem; color: #444; line-height: 1.5; padding-left: 1.25rem; position: relative; }
-  .dh-roadmap__list li::before { content: '✓'; position: absolute; left: 0; color: var(--step-color, var(--navy)); font-weight: 700; }
-
-  /* ===== PROOF ===== */
-  .dh-proof { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
-  .dh-proof__text h2 { font-family: 'Montserrat', sans-serif; font-size: 1.75rem; font-weight: 800; color: var(--navy); margin: 0 0 1rem; }
-  .dh-proof__text p { font-size: 1rem; color: var(--sub); line-height: 1.7; margin: 0 0 1.25rem; }
-  .dh-proof__list { list-style: disc; padding: 0 0 0 1.2rem; margin: 0; display: flex; flex-direction: column; gap: .6rem; }
-  .dh-proof__list li { font-size: 1rem; color: #333; line-height: 1.5; }
-  .dh-proof__img-frame { position: relative; border-radius: var(--radius); overflow: hidden; box-shadow: 0 16px 50px rgba(38,39,93,.2); }
-  .dh-proof__photo { width: 100%; height: 340px; object-fit: cover; object-position: center 70%; display: block; border-radius: var(--radius); }
-
-  /* ===== FAQ ===== */
-  .dh-faq-wrap { max-width: 800px; }
-  .dh-faq { display: flex; flex-direction: column; gap: .75rem; }
-  .dh-faq__item { background: var(--white); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-  .dh-faq__item[open] { border-color: var(--gold); }
-  .dh-faq__q { padding: 1.1rem 1.5rem; font-size: 1rem; font-weight: 700; color: var(--navy); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
-  .dh-faq__q::after { content: '+'; font-size: 1.25rem; font-weight: 400; color: var(--navy); flex-shrink: 0; margin-left: 1rem; }
-  .dh-faq__item[open] .dh-faq__q::after { content: '−'; }
-  .dh-faq__a { padding: 0 1.5rem 1.25rem; font-size: .95rem; color: #555; line-height: 1.7; margin: 0; }
-
-  /* ===== CTA ===== */
-  .dh-cta { background: var(--navy); padding: 3.5rem 0; }
-  .dh-cta__inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
-  .dh-cta__text h2 { font-family: 'Montserrat', sans-serif; font-size: 1.5rem; font-weight: 800; color: #fff; margin: 0 0 .5rem; }
-  .dh-cta__text p { font-size: 1rem; color: rgba(255,255,255,.8); line-height: 1.65; margin: 0; }
-  .dh-cta__actions { display: flex; gap: .75rem; flex-wrap: wrap; }
-
-  /* ===== RESPONSIVE ===== */
-  @media (max-width: 1024px) {
-    .dh-dest-grid { grid-template-columns: repeat(3, 1fr); }
-    .dh-hero__inner { grid-template-columns: 1fr; }
-    .dh-hero__stats { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 900px) {
+    .tm.tm .dh-ht { justify-items: stretch; min-height: 0; }
+    .tm.tm .dh-den > .tc-anh { min-height: 0; aspect-ratio: 4 / 3; }
   }
   @media (max-width: 768px) {
-    .dh-service-grid { grid-template-columns: 1fr 1fr; }
-    .dh-roadmap { grid-template-columns: 1fr; }
-    .dh-proof { grid-template-columns: 1fr; }
-    .dh-proof__img { order: -1; }
-    .dh-cta__inner { flex-direction: column; text-align: center; }
-    .dh-cta__actions { justify-content: center; }
-    .dh-hero__stats { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 560px) {
-    .dh-dest-grid { grid-template-columns: repeat(2, 1fr); }
-    .dh-service-grid { grid-template-columns: 1fr; }
-    .dh-hero { padding: 2.5rem 0 3rem; }
-    .dh-section { padding: 2.5rem 0; }
+    .tm.tm .dh-lt { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+    .tm.tm .dh-lt__lop b { font-size: 4rem; }
+    .tm.tm .dh-cuoi .tc-moi { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .dh-cuoi__nut { min-width: 0; }
+    html .tm.tm .tm-tiep__chu strong { font-size: 1rem; }
   }
 </style>

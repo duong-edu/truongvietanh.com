@@ -529,7 +529,7 @@ footer.site-footer{
   box-shadow: 0 8px 30px rgba(38, 39, 93,0.1);
   transform: translateY(-3px);
 }.gi-faq-item:hover{
-  border-color: #f9dd0e;
+  border-color: #c4c4e0;
 }/* Smooth focus outline for accessibility */
 a:focus-visible,
 button:focus-visible,
@@ -567,7 +567,7 @@ h1, h2, h3{
   transition: box-shadow 0.25s, transform 0.25s, border-color 0.25s;
 }.paa-card:hover{
   box-shadow: 0 6px 24px rgba(38, 39, 93,0.1);
-  transform: translateY(-2px); border-color: #f9dd0e;
+  transform: translateY(-2px); border-color: #c4c4e0;
 }.paa-card strong{ font-size: 1rem; color: #26275D; line-height: 1.4; }.paa-card span{ font-size: 1rem; color: #64748b; line-height: 1.5; }
 @media(max-width:640px){.paa-grid{ grid-template-columns: 1fr; } }/* ===================== TUITION CALCULATOR ===================== */
 .calc-box{

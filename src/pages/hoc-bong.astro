@@ -6,17 +6,11 @@
 // 22/12/2026: dựng lại THÂN trang theo KHUNG TRANG CON BẢN 2 (src/components/trang/trang-con/ +
 // src/styles/trang-con.css), cùng họ với /hoc-phi mới và /tuyen-sinh: tiêu đề phần nằm trên, khối chính dùng
 // hết bề ngang, MỖI PHẦN MỘT DÁNG KHÁC NHAU và có ảnh thật của trường.
-//   màn đầu (ảnh 2560px + tấm navy + form) → bảng tổng (hai thẻ có dải ảnh, bảng thật) → tiêu đề cạnh lời trích lớn
-//   (không ảnh) → ba thẻ con số to kèm hạn đóng (đóng theo năm, học kỳ) → bảng số to cạnh ảnh (anh chị em ruột)
-//   → dải navy DUY NHẤT với năm con số vàng (Early Bird, kèm khối mời vàng DUY NHẤT) → ba thẻ bậc thang (cộng dồn)
-//   → năm tab, mỗi tab ảnh cạnh bảng (năm học bổng; tab LOVE dùng thẻ lời hứa thay ảnh vì quỹ này không
-//   dùng hình ảnh của gia đình nào) → danh sách dấu kiểm cạnh ảnh (AI chấm) → dải mốc theo tháng (lịch)
-//   → hỏi đáp gập → chân dung cạnh lời kết.
-// Vẫn giữ tiêu chí ÍT CHỮ NHÌN THẤY: mỗi phần chỉ hiện H2 + một câu + MỘT khối chính; đoạn giải thích, ví dụ nằm
-// trong <details> (chữ vẫn có trong HTML). Hai luật thêm sau lượt "phụ huynh" đọc thử:
-//   - điều kiện ảnh hưởng tới tiền (hạn đóng, khoản không áp dụng, điều kiện kèm theo) có MỘT dòng nhìn thấy ngay
-//     cạnh con số (.tchb-han, .tchb-ghi--ro), lấy nguyên văn;
-//   - nhãn phần gập nói rõ bên trong có gì bằng chính chữ của nội dung, không còn nhãn "Xem thêm".
+//   Bản gọn (22/12, chủ trường: còn nhiều chữ), tối đa sáu phần:
+//   màn đầu → bảng tổng gọn (tên + mức) → đóng theo năm, anh chị em ruột (nửa trang ảnh + bốn số) → Early Bird
+//   (dải navy, năm số) → năm học bổng (tab: ảnh + một số to) → lịch (dải mốc) → hỏi đáp gập → dải tác giả.
+//   Mọi giải thích, ví dụ, bảng đủ cột, điều kiện nằm trong <details> (chữ vẫn có trong HTML); link neo tới thứ
+//   trong phần gập tự mở ra (đoạn script cuối trang).
 // Luật độ nét ảnh: ảnh thân trang có bản gốc từ 1,5 lần bề rộng hiển thị (kiểm bằng gt/net.cjs), không khai srcset
 // bản nhỏ hơn mức đó; ảnh nào không ăn với nội dung đứng cạnh thì bỏ, dùng dáng không ảnh.
 // Chữ lấy nguyên từ bản cũ: chỉ cắt gọt, xếp lại và gập, không viết câu mới.
@@ -131,15 +125,15 @@ const tietKiemHaiCon =
 // (năm học bổng nằm trong ô tab, TabCon tự bật đúng tab).
 const D = (s: string) => `<b class="tchb-dam">${s}</b>`;
 const chinhSach = [
-  { stt: 1, neo: 'dong-phi-theo-nam', ten: 'Đóng phí theo năm', ai: 'Mọi học sinh', muc: `${D('6%')} học phí`, loai: 'uu-dai' },
-  { stt: 2, neo: 'dong-phi-theo-nam', ten: 'Đóng phí theo học kỳ', ai: 'Mọi học sinh', muc: `${D('2%')} học phí`, loai: 'uu-dai' },
-  { stt: 3, neo: 'anh-chi-em-ruot', ten: 'Anh chị em ruột', ai: 'Gia đình có từ 2 con học trong hệ thống', muc: `Con thứ hai ${D('50%')} · con thứ ba ${D('25%')}`, loai: 'uu-dai' },
-  { stt: 4, neo: 'early-bird', ten: 'Early Bird (đóng trước nhiều năm)', ai: 'Gia đình xác định gắn bó dài hạn', muc: `${D('6% → 16% → 26% → 36% → 46%')} theo từng năm, kèm ${D('khoá giá học phí năm đầu')}`, loai: 'uu-dai' },
-  { stt: 5, neo: 'grit', ten: 'GRIT', ai: 'Mọi học sinh đang học', muc: `Mỗi ngày rèn giũa tối thiểu 1 giờ = ${D('10.000đ')}. Giữ đủ 6/7 ngày thì tuần đó tính tròn ${D('100.000đ')}, cộng dồn theo chuỗi tuần`, loai: 'hoc-bong' },
-  { stt: 6, neo: 'champions', ten: 'CHAMPIONS', ai: 'Học sinh đạt giải thi đấu', muc: `4 mức theo độ khó kỳ thi, từ ${D('2 – 20 triệu')}`, loai: 'hoc-bong' },
-  { stt: 7, neo: 'leaders', ten: 'LEADERS', ai: 'Học sinh cho đi & dẫn dắt', muc: `2 bảng, ${D('10 suất × 10 triệu')} mỗi bảng`, loai: 'hoc-bong' },
-  { stt: 8, neo: 'talents', ten: 'TALENTS', ai: 'Học sinh ngoài trường, từ lớp 6, khu vực Đà Nẵng → Cà Mau', muc: `4 hạng, ${D('25 – 100 triệu')}, mỗi tỉnh đúng 1 suất`, loai: 'hoc-bong' },
-  { stt: 9, neo: 'love', ten: 'LOVE', ai: 'Gia đình gặp biến cố. Không ai xin, trường tự kích hoạt', muc: `Miễn ${D('50 – 100%')} học phí`, loai: 'hoc-bong' },
+  { stt: 1, gon: '6%', neo: 'dong-phi-theo-nam', ten: 'Đóng phí theo năm', ai: 'Mọi học sinh', muc: `${D('6%')} học phí`, loai: 'uu-dai' },
+  { stt: 2, gon: '2%', neo: 'dong-phi-theo-nam', ten: 'Đóng phí theo học kỳ', ai: 'Mọi học sinh', muc: `${D('2%')} học phí`, loai: 'uu-dai' },
+  { stt: 3, gon: '50% · 25%', neo: 'anh-chi-em-ruot', ten: 'Anh chị em ruột', ai: 'Gia đình có từ 2 con học trong hệ thống', muc: `Con thứ hai ${D('50%')} · con thứ ba ${D('25%')}`, loai: 'uu-dai' },
+  { stt: 4, gon: '6% → 46%', neo: 'early-bird', ten: 'Early Bird (đóng trước nhiều năm)', ai: 'Gia đình xác định gắn bó dài hạn', muc: `${D('6% → 16% → 26% → 36% → 46%')} theo từng năm, kèm ${D('khoá giá học phí năm đầu')}`, loai: 'uu-dai' },
+  { stt: 5, gon: '10.000đ/ngày', neo: 'grit', ten: 'GRIT', ai: 'Mọi học sinh đang học', muc: `Mỗi ngày rèn giũa tối thiểu 1 giờ = ${D('10.000đ')}. Giữ đủ 6/7 ngày thì tuần đó tính tròn ${D('100.000đ')}, cộng dồn theo chuỗi tuần`, loai: 'hoc-bong' },
+  { stt: 6, gon: '2–20 triệu', neo: 'champions', ten: 'CHAMPIONS', ai: 'Học sinh đạt giải thi đấu', muc: `4 mức theo độ khó kỳ thi, từ ${D('2 – 20 triệu')}`, loai: 'hoc-bong' },
+  { stt: 7, gon: '10 triệu/suất', neo: 'leaders', ten: 'LEADERS', ai: 'Học sinh cho đi & dẫn dắt', muc: `2 bảng, ${D('10 suất × 10 triệu')} mỗi bảng`, loai: 'hoc-bong' },
+  { stt: 8, gon: '25–100 triệu', neo: 'talents', ten: 'TALENTS', ai: 'Học sinh ngoài trường, từ lớp 6, khu vực Đà Nẵng → Cà Mau', muc: `4 hạng, ${D('25 – 100 triệu')}, mỗi tỉnh đúng 1 suất`, loai: 'hoc-bong' },
+  { stt: 9, gon: '50–100%', neo: 'love', ten: 'LOVE', ai: 'Gia đình gặp biến cố. Không ai xin, trường tự kích hoạt', muc: `Miễn ${D('50 – 100%')} học phí`, loai: 'hoc-bong' },
 ];
 
 // ── MÀN ĐẦU, MỤC LỤC ───────────────────────────────────────────────────────
@@ -157,9 +151,10 @@ const ANH_ACE = '/images/trang/trang-con/dong-phuc-nam-hoc-sinh';
 // Hai thẻ của bảng tổng: tên nhóm (chữ của hai tab bản cũ). 22/12/2026: bỏ dải ảnh trang trí trên đầu thẻ (chủ trường:
 // "không phải cái nào cũng nhét ảnh vào"); thẻ chỉ còn tên nhóm, số thứ tự chính sách và bảng thật.
 const nhomTong = [
-  { ma: 'uu-dai', ten: 'Bốn ưu đãi cha mẹ quyết' },
-  { ma: 'hoc-bong', ten: 'Năm học bổng con giành được' },
+  { ma: 'uu-dai', ten: 'Bốn ưu đãi cha mẹ quyết', tat: 'Cha mẹ quyết' },
+  { ma: 'hoc-bong', ten: 'Năm học bổng con giành được', tat: 'Con giành được' },
 ];
+
 // Đường dẫn giữ như bản cũ và như schema BreadcrumbList.
 const duong = [
   { name: 'Trang chủ', href: '/' },
@@ -315,8 +310,8 @@ const structuredData = [
   <!-- ══════════ MÀN ĐẦU: ảnh nét + tấm navy (H1, một câu, ba con số vàng, một nút) + thẻ form ══════════ -->
   <DauCon
     duong={duong}
-    tieuDe="Ở Việt Anh có hai loại ưu đãi khác nhau. Bạn nên biết cả hai."
-    mo="Ưu đãi học phí là quyết định của cha mẹ, còn học bổng là thứ học sinh phải tự giành: tổng cộng 9 chính sách, áp dụng từ năm học 2026–2027."
+    tieuDe="Học bổng & ưu đãi học phí Trường Việt Anh 2026–2027"
+    mo="9 chính sách từ năm học 2026–2027: bốn ưu đãi học phí, năm học bổng."
     nguoi="Nguyễn Mạnh Dương"
     so={soDau}
     nut={nutDau}
@@ -330,7 +325,7 @@ const structuredData = [
       funnelCode="pillar-hoc-bong-2026"
       schoolLevel=""
       title="Để lại thông tin, nhân viên tư vấn trực tiếp"
-      description="Nhân viên tuyển sinh sẽ liên hệ lại, đối chiếu chín chính sách rồi báo mức ưu đãi cụ thể cho con."
+      description="Đối chiếu chín chính sách, báo mức ưu đãi cụ thể cho con."
       socialProof=""
       nextText="Nhận tư vấn"
       submitText="Gửi thông tin"
@@ -340,16 +335,38 @@ const structuredData = [
 
   <MucLucCon muc={mucLuc} />
 
-  <!-- ══════════ 1. BẢNG TỔNG 9 CHÍNH SÁCH: hai thẻ cạnh nhau, không ảnh: tên nhóm + khoảng số thứ tự + bảng thật ══════════ -->
-  <PhanCon id="bang-tong" tieuDe="Bảng tổng 9 chính sách hỗ trợ tài chính của Trường Việt Anh">
-    <p slot="mo">Bạn không cần đọc hết trang này. Nếu chỉ có 15 giây, hãy đọc bảng dưới đây rồi nhắn Zalo cho tôi.</p>
+  <!-- ══════════ 1. BẢNG TỔNG 9 CHÍNH SÁCH (bản gọn): tên + mức; bảng đủ cột, lý do tách hai loại, luật cộng dồn đều gập ══════════ -->
+  <PhanCon id="bang-tong" tieuDe="Bảng tổng 9 chính sách học bổng, ưu đãi">
+    <p slot="mo">Mọi mức tính trên học phí.</p>
 
     <div class="tc-hang tchb-hai" style="--tc-cot:2">
       {nhomTong.map((n) => (
         <div class="tc-the" data-hien>
-          <h3 class="tc-the__dau" id={`hb-tong-${n.ma}`}>{n.ten}</h3>
-          <div class="tc-bang tc-bang--xep tchb-xep2 tchb-tong">
+          <h3 class="tc-the__dau" id={`hb-tong-${n.ma}`}>{n.tat}</h3>
+          <div class="tc-bang tchb-gon">
             <table aria-labelledby={`hb-tong-${n.ma}`}>
+              <tbody>
+                {chinhSach.filter((c) => c.loai === n.ma).map((c) => (
+                  <tr>
+                    <td><a class="tchb-ten" href={`#${c.neo}`}>{c.stt}. {c.ten}</a></td>
+                    <td class="tc-so">{c.gon}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <details slot="gap" class="tc-gap">
+      <summary>Ai được hưởng, mức cụ thể</summary>
+    <div class="tc-hang tchb-hai tchb-day" style="--tc-cot:2">
+      {nhomTong.map((n) => (
+        <div class="tc-the">
+          <h4 class="tc-the__dau" id={`hb-day-${n.ma}`}>{n.ten}</h4>
+          <div class="tc-bang tc-bang--xep tchb-xep2 tchb-tong">
+            <table aria-labelledby={`hb-day-${n.ma}`}>
               <thead>
                 <tr>
                   <th scope="col">Tên, ai được</th>
@@ -369,43 +386,22 @@ const structuredData = [
         </div>
       ))}
     </div>
-    <p class="tchb-ghi">Toàn bộ ưu đãi và học bổng trong trang này tính trên học phí. Không áp dụng cho phí dịch vụ và các khoản thu hộ, chi hộ.</p>
-
-    <details slot="gap" class="tc-gap">
-      <summary>Ba điều đáng chú ý</summary>
-      <p>Đọc bảng này, có ba điều đáng chú ý.</p>
+      <p>Toàn bộ ưu đãi và học bổng trong trang này tính trên học phí. Không áp dụng cho phí dịch vụ và các khoản thu hộ, chi hộ.</p>
       <p>Bốn dòng đầu là ưu đãi học phí. Bạn ký hợp đồng, chọn cách đóng, là có. Nó phụ thuộc vào quyết định của người lớn.</p>
-      <p>Năm dòng sau là học bổng. Không có dòng nào bạn mua được, xin được, hay nhờ được. Con bạn phải tự giành.</p>
-      <p>Dòng cuối cùng, LOVE, là dòng duy nhất trường tự tìm đến gia đình, chứ không chờ gia đình tìm đến trường.</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>Lưu ý cho cả chín dòng</summary>
-      <p>Và một lưu ý áp dụng cho cả chín dòng: mọi con số trong bảng này tính trên học phí. Phí dịch vụ, tiền ăn, xe đưa đón, đồng phục và các khoản thu hộ, chi hộ không nằm trong phạm vi ưu đãi. Tôi ghi rõ ngay từ đầu để không ai phải phát hiện điều này lúc nhận hoá đơn. Học phí niêm yết từng khối lớp xem tại <a href="/hoc-phi">bảng giá</a>.</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>Phụ huynh hiện hữu giới thiệu: cả hai bên cùng nhận 3.000.000đ</summary>
+      <p>Năm dòng sau là học bổng. Bạn không mua hay xin được, con bạn phải tự giành.</p>
+      <p>Dòng cuối cùng, LOVE, là dòng duy nhất trường tự tìm đến gia đình.</p>
+      <p>Mọi con số trong bảng này tính trên học phí. Phí dịch vụ, tiền ăn, xe đưa đón, đồng phục và các khoản thu hộ, chi hộ không nằm trong phạm vi ưu đãi. Học phí niêm yết từng khối lớp xem tại <a href="/hoc-phi">bảng giá</a>.</p>
       <p>Ngoài chín chính sách trên còn một khoản nữa: gia đình được phụ huynh hiện hữu giới thiệu, trước khi liên hệ trường, thì cả hai bên cùng nhận 3.000.000đ.</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>Trường Việt Anh tách bạch hai thứ</summary>
+      <p>Nhắn Zalo: &ldquo;Con tôi lớp ___, tôi muốn biết mức cụ thể&rdquo;</p>
       <p>Trường Việt Anh tách bạch hai thứ mà phần lớn trường tư gộp chung: ưu đãi học phí là quyết định của cha mẹ (đóng theo năm 6%, theo học kỳ 2%, anh chị em ruột 50%, Early Bird từ 6–46% kèm khoá giá), còn học bổng là thứ học sinh phải tự giành (GRIT, CHAMPIONS, LEADERS, TALENTS), cộng thêm quỹ LOVE dành cho gia đình gặp biến cố. Tổng cộng 9 chính sách, áp dụng từ năm học 2026–2027.</p>
-      <p>Loại thứ nhất là ưu đãi học phí: bạn quyết định, ký là có ngay. Loại thứ hai là học bổng: con phải tự giành, không ai tặng.</p>
-      <p>Trang này nói thẳng cả hai: giảm bao nhiêu, điều kiện gì, hạn chót ngày nào. Không có dòng nào ghi &ldquo;liên hệ để biết thêm&rdquo;.</p>
     </details>
-    <a slot="gap" class="tchb-lk" href={ZALO_OA} target="_blank" rel="noopener" data-cta-position="bang-tong">Nhắn Zalo: &ldquo;Con tôi lớp ___, tôi muốn biết mức cụ thể&rdquo;</a>
-  </PhanCon>
-
-  <!-- ══════════ 2. VÌ SAO TÁCH LÀM HAI: tiêu đề bên trái, lời trích lớn bên phải (lời trích đặt ở khe "anh" của PhanCon;
-       không dùng ảnh vì kho ảnh không có ảnh nào ăn với ý này) ══════════ -->
-  <PhanCon id="vi-sao-tach-hai" tieuDe="Vì sao tách ưu đãi học phí và học bổng" nen="xam" anhBen="phai">
-    <blockquote slot="anh" class="tchb-trich tchb-trich--lon">
+    <details slot="gap" class="tc-gap" id="vi-sao-tach-hai">
+      <summary><h2 id="vi-sao-tach-hai-td">Vì sao tách ưu đãi học phí và học bổng</h2></summary>
+    <blockquote class="tchb-trich">
       <p>&ldquo;Không ai được tặng học bổng. Mọi học bổng đều phải tự mình đạt được.&rdquo;</p>
       <cite>Nguyên tắc nền của chính sách học bổng Việt Anh 2026–2027</cite>
     </blockquote>
-    <p slot="mo">Ưu đãi học phí là chuyện của cha mẹ. Học bổng là chuyện của con.</p>
-
-    <details slot="gap" class="tc-gap">
-      <summary>Hai chuyện khác nhau, hai cái tên khác nhau</summary>
+      <p>Ưu đãi học phí là chuyện của cha mẹ. Học bổng là chuyện của con.</p>
       <p>Tôi tách hai loại ưu đãi này ra, vì chúng khác hẳn nhau về bản chất.</p>
       <p>Suốt {schoolFacts.yearsRunning} năm làm trường, tôi thấy phần lớn trường tư gọi mọi thứ giảm giá là &ldquo;học bổng&rdquo;. Đóng sớm: học bổng. Có anh chị đang học: học bổng. Ghi danh trong tháng này: học bổng.</p>
       <p>Cách gọi ấy tiện cho phòng tuyển sinh. Nhưng nó dạy đứa trẻ một điều sai: rằng học bổng là thứ cha mẹ mua được.</p>
@@ -413,38 +409,120 @@ const structuredData = [
       <p>Nên ở Việt Anh, từ năm học&nbsp;2026–2027:</p>
       <p>Ưu đãi học phí là chuyện của cha mẹ. Nó là bài toán dòng tiền của gia đình. Nó xứng đáng được tính kỹ, và tôi sẽ đưa bạn đủ số để tính.</p>
       <p>Học bổng là chuyện của con. Nó gắn với một hành vi cụ thể mà đứa trẻ phải làm, lặp lại, và chứng minh được.</p>
-      <p>Hai chuyện khác nhau. Hai cái tên khác nhau.</p>
     </details>
+    <details slot="gap" class="tc-gap" id="luat-cong-don">
+      <summary><h2 id="luat-cong-don-td">Luật cộng dồn ưu đãi và học bổng</h2></summary>
+      <p>Ba tầng cộng dồn được với nhau, riêng quỹ LOVE tính độc lập.</p>
+    <ol class="tc-hang tchb-tang" style="--tc-cot:3">
+      <li>
+        <div class="tc-the">
+          <div class="tc-the__than">
+            <span class="tchb-tang__so">Tầng 1</span>
+            <h3>Ưu đãi đóng phí theo thời gian</h3>
+            <p>Theo năm 6%, theo học kỳ 2%, Early Bird.</p>
+            <p class="tchb-tang__luat">Cộng dồn với tất cả.</p>
+            <p>Không có trường hợp nào bị loại trừ.</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="tc-the">
+          <div class="tc-the__than">
+            <span class="tchb-tang__so">Tầng 2</span>
+            <h3>Học bổng con giành được</h3>
+            <p>GRIT, CHAMPIONS, LEADERS, TALENTS.</p>
+            <p class="tchb-tang__luat">Cộng dồn với nhau, và cộng dồn với tầng 1.</p>
+            <p>Con vừa giữ chuỗi GRIT, vừa đạt giải CHAMPIONS, vừa được đề cử LEADERS thì nhận cả ba. Không ai bắt con chọn một.</p>
+          </div>
+        </div>
+      </li>
+      <li>
+        <div class="tc-the">
+          <div class="tc-the__than">
+            <span class="tchb-tang__so">Tầng 3</span>
+            <h3>Ưu đãi theo hoàn cảnh gia đình</h3>
+            <p>Anh chị em ruột.</p>
+            <p class="tchb-tang__luat">Cộng dồn với tầng 2, rồi cộng thêm tầng 1.</p>
+            <p>Con thứ hai được giảm 50% vì có anh chị, rồi cộng tiếp toàn bộ học bổng nó tự giành được. Không bậc nào bị loại trừ.</p>
+          </div>
+        </div>
+      </li>
+    </ol>
+
+      <h4>Vì sao tầng 2 được cộng dồn hết</h4>
+      <p>Vì bốn học bổng ấy đo bốn thứ khác nhau, và một đứa trẻ làm được cả bốn thì xứng đáng nhận cả bốn.</p>
+      <p>Nếu tôi bắt con chọn một, tôi đang dạy nó rằng cố gắng thêm ở lĩnh vực thứ hai là vô ích. Đó là bài học tôi không muốn đứa trẻ nào ở trường mình học được.</p>
+      <p>Nhà trường chịu chi phí của quyết định này.</p>
+      <h4>Ví dụ cho dễ hình dung</h4>
+      <p>Con bạn không bao giờ phải chọn, và không bao giờ bị thiệt vì không biết hỏi.</p>
+      <p>Trường hợp 1: con thứ nhất trong gia đình, lớp 9. Năm nay giữ chuỗi GRIT trọn năm, đạt giải cấp tỉnh có vòng loại (CHAMPIONS mức 2), được đề cử bảng CHO ĐI của LEADERS. Gia đình đóng trọn năm. Kết quả: nhận cả ba học bổng cộng lại, rồi cộng thêm 6% đóng trọn năm.</p>
+      <p>Trường hợp 2: con thứ hai trong gia đình, lớp 9, cùng thành tích như trên. Kết quả: nhận ưu đãi anh chị em ruột 50% cộng toàn bộ ba học bổng con giành được, rồi cộng thêm 6% đóng trọn năm.</p>
+      <p>Nghĩa là con bạn không bao giờ phải chọn, và không bao giờ bị thiệt vì không biết hỏi. Phòng tài chính đối chiếu toàn bộ chính sách con đủ điều kiện rồi cộng đủ vào cho con.</p>
+      <h4>Ba lưu ý cuối</h4>
+      <ul>
+        <li>LOVE nằm ngoài mọi luật cộng dồn. Một gia đình đang gặp biến cố không bị đem ra so sánh với bất cứ thứ gì. Quỹ LOVE kích hoạt độc lập.</li>
+        <li>Mọi con số tính trên học phí. Không áp dụng cho phí dịch vụ, tiền ăn, xe đưa đón, nội trú, đồng phục và các khoản thu hộ, chi hộ. Điều này đúng với cả chín chính sách, không có ngoại lệ.</li>
+        <li>Không có mức trần tổng. Nếu con bạn giành đủ cả bốn học bổng, con nhận đủ cả bốn.</li>
+      </ul>
+    </details>
+    <a slot="gap" class="tchb-lk" href={ZALO_OA} target="_blank" rel="noopener" data-cta-position="bang-tong">Nhắn Zalo hỏi mức cụ thể</a>
   </PhanCon>
 
-  <!-- ══════════ 3. ĐÓNG THEO NĂM / HỌC KỲ: ba thẻ con số to, mỗi cách đóng một thẻ ══════════ -->
-  <PhanCon id="dong-phi-theo-nam" tieuDe="1 & 2. Đóng phí theo năm giảm 6%, theo học kỳ giảm 2%">
-    <p slot="mo">Đây là ưu đãi đơn giản nhất và cũng là ưu đãi nhiều gia đình bỏ qua nhất.</p>
-
+  <!-- ══════════ 2. ĐÓNG THEO NĂM, HỌC KỲ, ANH CHỊ EM RUỘT: nửa trang ảnh, bốn con số to; bảng tiền và điều kiện gập ══════════ -->
+  <section class="tm-dai tc-dai tc-dai--kem tc-nua" id="dong-phi-theo-nam" aria-labelledby="dong-phi-theo-nam-td">
+    <figure class="tc-nua__anh" style="--tc-vt:50% 45%;--tc-vt-dt:50% 40%">
+      <img
+        src={`${ANH_ACE}-1280.webp`}
+        srcset={`${ANH_ACE}-800.webp 800w, ${ANH_ACE}-1280.webp 1280w, ${ANH_ACE}-1920.webp 1920w`}
+        sizes="(max-width: 900px) 100vw, 70vw"
+        alt="Năm học sinh tiểu học Trường Việt Anh mặc áo đồng phục xanh, cao thấp khác nhau, đứng thành hàng ngang trên thảm xanh"
+        width="1280"
+        height="853"
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+    <div class="tc-nua__than">
+      <div class="tm-dau-phan tc-td">
+        <div>
+          <h2 id="dong-phi-theo-nam-td">Đóng phí theo năm, học kỳ và anh chị em ruột</h2>
+          <p>Anh chị em ruột được giảm khi cùng đang học trong hệ thống.</p>
+        </div>
+      </div>
+      <div class="tc-phan__khoi">
+        <ul class="hb-so4" data-hien>
+          <li><b>6%</b><span>Đóng trọn năm học</span></li>
+          <li><b>2%</b><span>Đóng hai đợt</span></li>
+          <li><b>50%</b><span>Con thứ hai</span></li>
+          <li><b>25%</b><span>Con thứ ba</span></li>
+        </ul>
+        <div class="tc-gap-hang">
+          <details class="tc-gap">
+            <summary>Số tiền thực đóng và hạn đóng</summary>
     <div class="tc-hang tchb-dong" style="--tc-cot:3">
-      <div class="tc-the" data-hien>
+      <div class="tc-the">
         <div class="tc-the__than">
           <h3>Đóng trọn năm học</h3>
           <b class="tc-the__so">6% <small>học phí</small></b>
-          <p class="tchb-han">Hạn 15/9/2026</p>
+          <p class="tchb-han">Hạn năm học 2026–2027: 15/9/2026, đã qua</p>
           <dl class="tchb-dl">
             <div><dt>Số tiền thực đóng</dt><dd>{vnd(traTronNam)}đ</dd></div>
             <div><dt>Tiết kiệm</dt><dd>{vnd(HOC_PHI_VI_DU - traTronNam)}đ</dd></div>
           </dl>
         </div>
       </div>
-      <div class="tc-the" data-hien>
+      <div class="tc-the">
         <div class="tc-the__than">
           <h3>Đóng trọn học kỳ</h3>
           <b class="tc-the__so">2% <small>học phí</small></b>
-          <p class="tchb-han">Đợt một trước 15/9/2026, đợt hai trước 14/12/2026</p>
+          <p class="tchb-han">Hạn năm học 2026–2027: 15/9/2026 và 14/12/2026, đã qua</p>
           <dl class="tchb-dl">
             <div><dt>Số tiền thực đóng</dt><dd>{vnd(traTronKy)}đ</dd></div>
             <div><dt>Tiết kiệm</dt><dd>{vnd(HOC_PHI_VI_DU - traTronKy)}đ</dd></div>
           </dl>
         </div>
       </div>
-      <div class="tc-the tchb-mo" data-hien>
+      <div class="tc-the tchb-mo">
         <div class="tc-the__than">
           <h3>Đóng theo tháng / quý</h3>
           <b class="tc-the__so">Không giảm</b>
@@ -457,45 +535,15 @@ const structuredData = [
       </div>
     </div>
     <p class="tchb-ghi">Ví dụ với học phí lớp 10 niêm yết {vnd(HOC_PHI_VI_DU)}đ/năm. Mức giảm tính trên học phí, không tính phí dịch vụ và các khoản thu hộ, chi hộ.</p>
-
-    <details slot="gap" class="tc-gap">
-      <summary>Hạn đóng năm học 2026–2027</summary>
-      <p>Hạn đóng để được ưu đãi, năm học&nbsp;2026–2027: đóng trọn năm thì hạn 15/9/2026. Đóng hai đợt thì đợt một trước 15/9/2026, đợt hai trước 14/12/2026. Gia đình cần chia nhỏ hơn (4 đến 12 đợt) thì không được giảm, nhưng giữ nguyên biểu phí niêm yết, trường không tính lãi trả góp.</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>Vì sao trường giảm?</summary>
-      <p>Bảy triệu tư. Bằng đúng tiền một khoá hè ngắn, hoặc một chiếc xe đạp tốt cho con.</p>
-      <p>Vì sao trường giảm? Tôi nói thẳng: vì dòng tiền. Một trường học nhận tiền trọn năm thì lên kế hoạch tuyển giáo viên, mua thiết bị và trả lương ổn định hơn hẳn một trường thu nhỏ giọt theo tháng. Phần lợi ấy tôi chia lại cho gia đình chịu đóng trước. Không có gì bí ẩn ở đây cả.</p>
+      <p>Hạn đóng để được ưu đãi, năm học&nbsp;2026–2027: đóng trọn năm thì hạn 15/9/2026. Đóng hai đợt thì đợt một trước 15/9/2026, đợt hai trước 14/12/2026. Các hạn này đã qua. Gia đình cần chia nhỏ hơn (4 đến 12 đợt) thì không được giảm, nhưng giữ nguyên biểu phí niêm yết, trường không tính lãi trả góp.</p>
+      <p>Trường giảm vì dòng tiền. Một trường học nhận tiền trọn năm thì lên kế hoạch tuyển giáo viên, mua thiết bị và trả lương ổn định hơn hẳn một trường thu nhỏ giọt theo tháng. Phần lợi ấy tôi chia lại cho gia đình chịu đóng trước.</p>
       <p>Ưu đãi này cộng dồn được với mọi ưu đãi và học bổng khác. Chi tiết ở <a href="#luat-cong-don">mục Luật cộng dồn</a> phía dưới.</p>
-    </details>
-  </PhanCon>
-
-  <!-- ══════════ 4. ANH CHỊ EM RUỘT: dáng "nửa trang ảnh" (trang-con-anh.css, 22/12/2026), một trong hai khoảnh khắc ảnh của trang.
-       Ảnh tràn nửa trái, thẻ số trắng mang con số chính (50%); nửa phải là tiêu đề, bảng đủ ba dòng (chữ số cỡ thường,
-       không lặp lại con số to) và điều kiện. Ảnh: năm học sinh đứng hàng ngang, bản gốc 5782px; alt chỉ tả thứ nhìn thấy. ══════════ -->
-  <section class="tm-dai tc-dai tc-dai--kem tc-nua" id="anh-chi-em-ruot" aria-labelledby="anh-chi-em-ruot-td">
-    <figure class="tc-nua__anh" style="--tc-vt:50% 45%;--tc-vt-dt:50% 40%">
-      <img
-        src={`${ANH_ACE}-1280.webp`}
-        srcset={`${ANH_ACE}-800.webp 800w, ${ANH_ACE}-1280.webp 1280w, ${ANH_ACE}-1920.webp 1920w`}
-        sizes="(max-width: 900px) 100vw, 70vw"
-        alt="Năm học sinh tiểu học Trường Việt Anh mặc áo đồng phục xanh, cao thấp khác nhau, đứng thành hàng ngang trên thảm xanh"
-        width="1280"
-        height="853"
-        loading="lazy"
-        decoding="async"
-      />
-      <figcaption class="tc-nua__the" data-hien><b>50%</b><span>Con thứ hai</span></figcaption>
-    </figure>
-    <div class="tc-nua__than">
-      <div class="tm-dau-phan tc-td">
-        <div>
-          <h2 id="anh-chi-em-ruot-td">3. Anh chị em ruột: con thứ hai giảm 50%, con thứ ba giảm 25%</h2>
-          <p>Đây là ưu đãi lớn nhất trong toàn bộ chính sách của trường.</p>
-        </div>
-      </div>
-      <div class="tc-phan__khoi">
-        <div class="tc-bang tchb-lon" data-hien>
+          </details>
+          <details class="tc-gap" id="anh-chi-em-ruot">
+            <summary><h3 id="anh-chi-em-ruot-td">3. Anh chị em ruột: điều kiện</h3></summary>
+            <p>Anh chị em ruột: con thứ hai giảm 50%, con thứ ba giảm 25%.</p>
+            <p>Đây là ưu đãi lớn nhất trong toàn bộ chính sách của trường.</p>
+        <div class="tc-bang tchb-lon">
           <table>
             <caption>Mức giảm tính trên học phí, không tính phí dịch vụ và các khoản thu hộ, chi hộ.</caption>
             <thead>
@@ -508,50 +556,37 @@ const structuredData = [
             </tbody>
           </table>
         </div>
-        <p class="tchb-ghi tchb-ghi--ro">Điều kiện: hai hoặc ba con là anh chị em ruột, và cùng đang học trong hệ thống Trường Việt Anh tại cùng một thời điểm, không bắt buộc cùng cơ sở, không bắt buộc cùng cấp học. Gia đình xuất trình giấy khai sinh của các con để đối chiếu.</p>
-        <div class="tc-gap-hang">
-    <details class="tc-gap">
-      <summary>Lưu ý về cộng dồn</summary>
+        <p>Điều kiện: hai hoặc ba con là anh chị em ruột, và cùng đang học trong hệ thống Trường Việt Anh tại cùng một thời điểm, không bắt buộc cùng cơ sở, không bắt buộc cùng cấp học. Gia đình xuất trình giấy khai sinh của các con để đối chiếu.</p>
       <p>Lưu ý quan trọng về cộng dồn: ưu đãi anh chị em ruột cộng dồn với nhóm học bổng con giành được. Con thứ hai vừa được giảm 50% vì có anh chị, vừa nhận đủ phần học bổng nó tự giành. Không phải chọn một trong hai, không cái nào nuốt mất cái nào. Và ưu đãi đóng phí theo năm / học kỳ / Early Bird vẫn được cộng thêm lên trên.</p>
-    </details>
-    <details class="tc-gap">
-      <summary>Vì sao tôi giữ mức này</summary>
       <p>Giảm một nửa học phí cho đứa thứ hai là con số mà tôi biết nhiều đồng nghiệp trong ngành cho là quá tay.</p>
-      <p>Tôi giữ nó, vì một lý do không liên quan gì đến marketing.</p>
+      <p>Tôi giữ nó.</p>
       <p>Khi hai đứa trẻ trong cùng một nhà học chung một hệ thống, chúng nói cùng một ngôn ngữ về việc học. Đứa em thấy đứa anh ghi sổ tay GRIT mỗi tối thì không cần ai giảng giải về tính bền bỉ. Nhà trường dạy một đứa; đứa còn lại dạy đứa kia. Đó là hiệu quả giáo dục mà không giáo án nào mua được, nên trường trả tiền cho nó.</p>
       <p>Hơn nữa, tôi cũng có ba đứa con, tôi hiểu trách nhiệm nặng nề của người có nhiều con, nên Trường Việt Anh muốn san sẻ, để tất cả con bạn đều được hưởng nền giáo dục tốt.</p>
-    </details>
+          </details>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ══════════ 5. EARLY BIRD: dải navy DUY NHẤT của trang, năm con số vàng thật to; ba bảng so sánh gập; khối mời vàng ══════════ -->
-  <PhanCon id="early-bird" tieuDe="4. Early Bird: đóng trước nhiều năm, khoá giá học phí năm đầu" nen="navy">
-    <p slot="mo">Đây là chính sách có giá trị lớn nhất của trường. Tôi sẽ giải thích bằng số, không bằng tính từ.</p>
+  <!-- ══════════ 3. EARLY BIRD: dải navy DUY NHẤT, năm con số vàng; cách tính, bảng so sánh, điều kiện gập ══════════ -->
+  <PhanCon id="early-bird" tieuDe="Early Bird: đóng trước nhiều năm, khoá giá học phí năm đầu" nen="navy">
+    <p slot="mo">Tính theo học phí năm thứ nhất.</p>
+    <a slot="lk" class="tm-nut tm-nut--vang" href={ZALO_OA} target="_blank" rel="noopener" data-cta-position="early-bird">Nhắn Zalo tuyển sinh</a>
 
     <ul class="tc-solon tchb-eb5" style="--tc-cot:5" aria-label="Đóng trước đến năm thứ" data-hien>
       {EB_GIAM.map((g, i) => (
         <li>
           <span class="tc-solon__tren">Năm {i + 1}</span>
           <b>{Math.round(g * 100)}%</b>
-          {i === 0 && <span class="tc-solon__duoi">(bằng mức đóng trọn năm thông thường)</span>}
         </li>
       ))}
     </ul>
-    <p class="tchb-ghi tchb-ghi--ro">Mức giảm áp cho năm đó. Toàn bộ 5 năm được tính trên học phí niêm yết của năm thứ nhất.</p>
-    <p class="tchb-ghi tchb-ghi--ro">Chỉ tính trên học phí. Early Bird không áp dụng cho phí dịch vụ, tiền ăn, xe đưa đón, nội trú và các khoản thu hộ, chi hộ.</p>
-
     <details slot="gap" class="tc-gap">
-      <summary>Nó hoạt động thế nào</summary>
-      <p>Bạn đóng trước học phí cho nhiều năm, tối đa 5 năm. Đổi lại bạn nhận hai thứ, và phần lớn phụ huynh chỉ nhìn thấy thứ nhất.</p>
-      <p>Thứ nhất: mức giảm tăng dần theo từng năm đóng trước.</p>
-      <p>Thứ hai, và đây mới là phần lớn giá trị: toàn bộ 5 năm được tính trên học phí niêm yết của năm thứ nhất.</p>
-      <p>Học phí Trường Việt Anh có quy định tăng tối đa 10% mỗi năm. Nghe thì nhỏ. Nhưng 10% cộng dồn qua 4 năm thì học phí năm thứ 5 đã cao hơn năm đầu 46%.</p>
-      <p>Hai thứ ấy cộng lại tạo ra khoảng cách mà tôi nghĩ bạn nên nhìn thành bảng.</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>So với đóng từng năm</summary>
+      <summary>Cách hoạt động, bảng so sánh</summary>
+      <p>Bạn đóng trước học phí cho nhiều năm, tối đa 5 năm. Đổi lại bạn nhận hai thứ.</p>
+      <p>Thứ nhất: mức giảm tăng dần theo từng năm đóng trước. Năm 1 giảm 6% (bằng mức đóng trọn năm thông thường).</p>
+      <p>Thứ hai, phần lớn giá trị: toàn bộ 5 năm được tính trên học phí niêm yết của năm thứ nhất.</p>
+      <p>Học phí Trường Việt Anh có quy định tăng tối đa 10% mỗi năm. 10% cộng dồn qua 4 năm thì học phí năm thứ 5 đã cao hơn năm đầu 46%.</p>
       <p>Bảng so sánh trường hợp tối đa: Early Bird 5 năm với đóng từng năm. Cột &ldquo;Đóng từng năm&rdquo; đã bao gồm ưu đãi đóng trọn năm 6%, tức là so sánh với phương án tốt thứ nhì, không phải so với giá gốc.</p>
       <div class="tc-bang tc-bang--xep tchb-eb">
         <table>
@@ -592,10 +627,8 @@ const structuredData = [
             </tbody>
           </table>
       </div>
-      <p>Hãy chú ý cột cuối. Năm thứ nhất chênh lệch bằng không: Early Bird không hơn gì phương án thường. Toàn bộ giá trị nằm ở bốn năm sau, và nó lớn dần. Đó là lý do chính sách này chỉ có ý nghĩa với gia đình thật sự xác định gắn bó, chứ không phải với gia đình đang thử.</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>So với gửi ngân hàng thì sao?</summary>
+      <p>Ở cột cuối, năm thứ nhất chênh lệch bằng không: Early Bird không hơn gì phương án thường. Toàn bộ giá trị nằm ở bốn năm sau và lớn dần. Chính sách này chỉ có ý nghĩa với gia đình thật sự xác định gắn bó.</p>
+      <h3>So với gửi ngân hàng thì sao?</h3>
       <p>Nhiều phụ huynh so khoản này với việc gửi tiết kiệm rồi đóng học phí dần. So sánh ấy đúng hướng, nên tôi làm nốt phép tính.</p>
       <p>Có một chi tiết phải tính cho đúng: tiền học phí năm thứ nhất không sinh lãi trong phép so sánh này, vì dù chọn phương án nào bạn cũng phải đóng khoản đó ngay trong năm nay. Chỉ có phần tiền của bốn năm sau mới là tiền bị khoá, và mỗi phần bị khoá một số năm khác nhau.</p>
       <div class="tc-bang tc-bang--xep">
@@ -620,11 +653,11 @@ const structuredData = [
         </table>
       </div>
       <p>Nghĩa là để việc giữ tiền trong ngân hàng có lợi hơn Early Bird, bạn phải tìm được nơi trả lãi 25% một năm, trong năm năm liền, không rủi ro.</p>
-      <p>Tôi không biết nơi nào như vậy. Nếu bạn biết, tôi thật lòng muốn nghe.</p>
     </details>
     <details slot="gap" class="tc-gap">
-      <summary>Nếu giữa chừng bạn đổi ý</summary>
-      <p>Đây là phần tôi muốn bạn đọc kỹ nhất, vì nó là lý do tôi dám bán chính sách này.</p>
+      <summary>Rút tiền và điều kiện</summary>
+      <p>Mức giảm áp cho năm đó. Toàn bộ 5 năm được tính trên học phí niêm yết của năm thứ nhất.</p>
+      <p>Chỉ tính trên học phí. Early Bird không áp dụng cho phí dịch vụ, tiền ăn, xe đưa đón, nội trú và các khoản thu hộ, chi hộ.</p>
       <p>Bạn được lấy lại tiền đã đóng trước, chỉ cần báo trước 30 ngày. Không phải xin, không cần lý do, không mất phí phạt.</p>
       <p>Và điều quan trọng hơn: phần thời gian con đã học vẫn được giữ nguyên mức ưu đãi Early Bird của những năm đó. Bạn không bị tính lùi về giá gốc, không bị &ldquo;truy thu&rdquo; phần đã giảm.</p>
       <div class="tc-bang tc-bang--xep">
@@ -650,145 +683,37 @@ const structuredData = [
       </div>
       <p>Con chuyển trường, gia đình chuyển nơi ở, con đi du học sớm: chuyện xảy ra thật, và bạn không bị phạt vì nó.</p>
       <p>Tôi thiết kế điều khoản này vì một lý do thực dụng: một chính sách khoá tiền 5 năm mà không có cửa ra sẽ chỉ hấp dẫn cho tới lúc gia đình gặp chuyện, rồi biến thành một cuộc tranh cãi. Tôi không cần loại hợp đồng đó trong trường mình.</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>Ba điều nên biết trước khi ký</summary>
+      <h3>Ba điều nên biết trước khi ký</h3>
       <p>Ba điều còn lại bạn nên biết trước khi ký:</p>
       <ul>
         <li>Chỉ tính trên học phí. Early Bird không áp dụng cho phí dịch vụ, tiền ăn, xe đưa đón, nội trú và các khoản thu hộ, chi hộ. Những khoản này thu theo năm học và theo giá của năm đó.</li>
         <li>Trần 10% là mức tối đa, không phải cam kết tăng. Nếu trường tăng ít hơn, phần lợi của bạn nhỏ hơn bảng trên. Bảng trên là kịch bản tối đa.</li>
         <li>Hãy còn một quỹ dự phòng riêng. Dù rút được sau 30 ngày, đây vẫn là một khoản tiền lớn nằm ngoài tài khoản của bạn. Gia đình chưa có quỹ dự phòng thì nên chọn gói ngắn hơn trước.</li>
       </ul>
-    </details>
-
-    <!-- Lời mời chính: khối vàng duy nhất của thân trang -->
-    <aside slot="duoi" class="tc-moi">
-      <div>
-        <p class="tc-moi__td">Nhắn Zalo: &ldquo;Tôi muốn xem bảng tính Early Bird cho lớp của con&rdquo;</p>
-        <details class="tc-gap">
-          <summary>Early Bird phù hợp với bạn nếu</summary>
-          <p>Early Bird phù hợp với bạn nếu: gia đình đã có quỹ dự phòng, đã đi thăm trường, con đã học ở đây ít nhất một học kỳ, và bạn xác định con sẽ học hết cấp tại Việt Anh.</p>
-        </details>
-      </div>
-      <a href={ZALO_OA} target="_blank" rel="noopener" class="tm-nut tm-nut--navy" data-cta-position="early-bird">Nhắn Zalo tuyển sinh</a>
-    </aside>
-  </PhanCon>
-
-  <!-- ══════════ 6. LUẬT CỘNG DỒN: ba thẻ bậc thang nối nhau bằng dấu cộng ══════════ -->
-  <PhanCon id="luat-cong-don" tieuDe="Luật cộng dồn: ba tầng, không có ngoại lệ">
-    <p slot="mo">Con bạn không bao giờ phải chọn, và không bao giờ bị thiệt vì không biết hỏi.</p>
-
-    <ol class="tc-hang tchb-tang" style="--tc-cot:3">
-      <li data-hien>
-        <div class="tc-the">
-          <div class="tc-the__than">
-            <span class="tchb-tang__so">Tầng 1</span>
-            <h3>Ưu đãi đóng phí theo thời gian</h3>
-            <p>Theo năm 6%, theo học kỳ 2%, Early Bird.</p>
-            <p class="tchb-tang__luat">Cộng dồn với tất cả.</p>
-            <p>Không có trường hợp nào bị loại trừ.</p>
-          </div>
-        </div>
-      </li>
-      <li data-hien>
-        <div class="tc-the">
-          <div class="tc-the__than">
-            <span class="tchb-tang__so">Tầng 2</span>
-            <h3>Học bổng con giành được</h3>
-            <p>GRIT, CHAMPIONS, LEADERS, TALENTS.</p>
-            <p class="tchb-tang__luat">Cộng dồn với nhau, và cộng dồn với tầng 1.</p>
-            <p>Con vừa giữ chuỗi GRIT, vừa đạt giải CHAMPIONS, vừa được đề cử LEADERS thì nhận cả ba. Không ai bắt con chọn một.</p>
-          </div>
-        </div>
-      </li>
-      <li data-hien>
-        <div class="tc-the">
-          <div class="tc-the__than">
-            <span class="tchb-tang__so">Tầng 3</span>
-            <h3>Ưu đãi theo hoàn cảnh gia đình</h3>
-            <p>Anh chị em ruột.</p>
-            <p class="tchb-tang__luat">Cộng dồn với tầng 2, rồi cộng thêm tầng 1.</p>
-            <p>Con thứ hai được giảm 50% vì có anh chị, rồi cộng tiếp toàn bộ học bổng nó tự giành được. Không bậc nào bị loại trừ.</p>
-          </div>
-        </div>
-      </li>
-    </ol>
-
-    <details slot="gap" class="tc-gap">
-      <summary>Vì sao tầng 2 được cộng dồn hết</summary>
-      <p>Vì bốn học bổng ấy đo bốn thứ khác nhau, và một đứa trẻ làm được cả bốn thì xứng đáng nhận cả bốn.</p>
-      <p>Nếu tôi bắt con chọn một, tôi đang dạy nó rằng cố gắng thêm ở lĩnh vực thứ hai là vô ích. Đó là bài học tôi không muốn đứa trẻ nào ở trường mình học được.</p>
-      <p>Chi phí của quyết định này thuộc về nhà trường, không thuộc về đứa trẻ. Tôi chấp nhận nó.</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>Ví dụ cho dễ hình dung</summary>
-      <p>Trường hợp 1: con thứ nhất trong gia đình, lớp 9. Năm nay giữ chuỗi GRIT trọn năm, đạt giải cấp tỉnh có vòng loại (CHAMPIONS mức 2), được đề cử bảng CHO ĐI của LEADERS. Gia đình đóng trọn năm. Kết quả: nhận cả ba học bổng cộng lại, rồi cộng thêm 6% đóng trọn năm.</p>
-      <p>Trường hợp 2: con thứ hai trong gia đình, lớp 9, cùng thành tích như trên. Kết quả: nhận ưu đãi anh chị em ruột 50% cộng toàn bộ ba học bổng con giành được, rồi cộng thêm 6% đóng trọn năm.</p>
-      <p>Nghĩa là con bạn không bao giờ phải chọn, và không bao giờ bị thiệt vì không biết hỏi. Phòng tài chính đối chiếu toàn bộ chính sách con đủ điều kiện rồi cộng đủ vào cho con.</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>Ba lưu ý cuối</summary>
-      <ul>
-        <li>LOVE nằm ngoài mọi luật cộng dồn. Một gia đình đang gặp biến cố không bị đem ra so sánh với bất cứ thứ gì. Quỹ LOVE kích hoạt độc lập.</li>
-        <li>Mọi con số tính trên học phí. Không áp dụng cho phí dịch vụ, tiền ăn, xe đưa đón, nội trú, đồng phục và các khoản thu hộ, chi hộ. Điều này đúng với cả chín chính sách, không có ngoại lệ.</li>
-        <li>Không có mức trần tổng. Nếu con bạn giành đủ cả bốn học bổng, con nhận đủ cả bốn.</li>
-      </ul>
+      <p>Early Bird phù hợp với bạn nếu: gia đình đã có quỹ dự phòng, đã đi thăm trường, con đã học ở đây ít nhất một học kỳ, và bạn xác định con sẽ học hết cấp tại Việt Anh.</p>
+      <p>Nhắn Zalo: &ldquo;Tôi muốn xem bảng tính Early Bird cho lớp của con&rdquo;</p>
     </details>
   </PhanCon>
 
-  <!-- ══════════ 7. NĂM HỌC BỔNG: năm tab, mỗi tab là ảnh thật cạnh bảng của học bổng đó ══════════ -->
+  <!-- ══════════ 4. NĂM HỌC BỔNG: năm tab, mỗi tab ảnh to cạnh một con số; bảng và cách xét gập ══════════ -->
   <PhanCon id="nam-hoc-bong" tieuDe="Năm học bổng Việt Anh 2026–2027" nen="xam">
-    <p slot="mo">Việt Anh không phải trường dành cho học sinh có thành tích cao nhất. Trường dành cho học sinh khát khao nhất.</p>
-
-    <div slot="trai" class="tc-gap-hang tchb-tren">
-    <details class="tc-gap">
-      <summary>Học bổng là công cụ giáo dục có gắn tiền</summary>
-      <p>Tôi thừa nhận điều đó thẳng thắn, ngay trên trang tuyển sinh của chính mình.</p>
-      <p>Trường dành cho học sinh khát khao nhất: những em chưa chắc đứng đầu lớp hôm nay, nhưng chịu ngồi vào bàn học mỗi tối, chịu chạy hết vòng sân, chịu làm lại bài dự án lần thứ ba để sửa từng chi tiết.</p>
-      <p>Chính sách học bổng cũ của chúng tôi, như phần lớn trường tư tại Việt Nam, chủ yếu xét theo kết quả đầu vào. Cách làm ấy có một điểm yếu lớn: nó thưởng cho quá khứ của đứa trẻ, thứ mà phần nhiều do gia đình và trường cũ tạo ra. Nó không tác động gì đến tương lai của em ở đây.</p>
-      <p>Năm học 2026–2027, Việt Anh định hướng học sinh phát triển đồng đều 4 lĩnh vực: kiến thức, kỹ năng lãnh đạo, phẩm chất và sức khoẻ. Năm học bổng mới bám sát đúng bốn lĩnh vực ấy, mỗi học bổng kéo một lĩnh vực đi lên.</p>
-      <p>Nói cách khác: học bổng ở Việt Anh là công cụ giáo dục có gắn tiền.</p>
-    </details>
-    <details class="tc-gap">
-      <summary>Bốn luật nền chi phối cả năm học bổng</summary>
-      <ol>
-        <li>Học bổng cho học sinh ngoài luôn mở cửa cho học sinh trong, chỉ tách chỉ tiêu. Không có cánh cửa nào chỉ mở cho người lạ.</li>
-        <li>Truyền thông bằng danh hiệu và chuỗi tuần, không bằng số tiền. Tôi muốn học sinh nói <em>&ldquo;con đang giữ chuỗi 9 tuần&rdquo;</em>, không phải <em>&ldquo;con được bao nhiêu tiền&rdquo;</em>.</li>
-        <li>Mọi chương trình có hạn chót, không hồi tố. Nộp muộn là mất lượt, kể cả khi hồ sơ rất tốt.</li>
-        <li>Không ngoại lệ theo quan hệ. Gia đình có ảnh hưởng, có đóng góp cho trường được ghi nhận qua chương trình Đại sứ thuộc ngân sách Marketing, và trường không gọi đó là học bổng.</li>
-      </ol>
-      <p>Luật thứ tư khiến một số người khó chịu. Tôi giữ nó.</p>
-      <blockquote class="tchb-trich">
-        <p>&ldquo;Mỗi lần công bố học bổng, sẽ có học sinh cũ so bì và đòi được nhận. Đó không phải sự tham lam của trẻ con. Đó là lỗi thiết kế của người lớn. Nên bản chính sách này có một luật cứng: mọi học bổng dành cho học sinh ngoài đều mở cửa cho học sinh trong, chỉ tách chỉ tiêu.&rdquo;</p>
-        <cite>Nguyễn Mạnh Dương, Chủ tịch Hội đồng Trường Việt Anh</cite>
-      </blockquote>
-    </details>
-    <details class="tc-gap">
-      <summary>Bản đồ 5 học bổng Việt Anh 2026–2027</summary>
-      <figure class="tchb-hinh">
-        <img
-          src={IMG_BAN_DO}
-          alt="Bản đồ 5 học bổng Trường Việt Anh 2026–2027 gồm GRIT, CHAMPIONS, LEADERS, TALENTS và LOVE toả ra từ hình một học sinh ở giữa"
-          width="1600"
-          height="900"
-          loading="lazy"
-          decoding="async"
-        />
-        <figcaption>Năm học bổng, bốn lĩnh vực, một đứa trẻ ở giữa. <em>Hình ảnh minh hoạ được tạo bằng AI.</em></figcaption>
-      </figure>
-    </details>
-    </div>
+    <p slot="mo">Trường dành cho học sinh khát khao nhất.</p>
 
     <TabCon id="hb-5" nhan="Năm học bổng" tab={[{ ma: 'grit', ten: 'GRIT' }, { ma: 'champions', ten: 'CHAMPIONS' }, { ma: 'leaders', ten: 'LEADERS' }, { ma: 'talents', ten: 'TALENTS' }, { ma: 'love', ten: 'LOVE' }]}>
-      <!-- 5. GRIT -->
       <div slot="grit" id="grit" class="tchb-pn">
-        <h3>5. GRIT: học bổng cho người bền bỉ, không phải người giỏi nhất</h3>
-        <p class="tchb-meta">Chuỗi rèn giũa mỗi ngày. Lĩnh vực: Phẩm chất + Sức khoẻ · Mọi học sinh đang học · Trừ vào học phí năm sau</p>
-        <div class="tc-doi">
+        <div class="tc-doi hb-pan">
           <figure class="tc-anh">
             <img src="/images/trang/blog/bia-hoc-sinh-doc-sach-thu-vien-1200.webp" alt="Ba nữ sinh Trường Việt Anh mặc áo đồng phục xanh ngồi đọc chung một cuốn sách trong thư viện" width="1200" height="675" loading="lazy" decoding="async" style="object-position:40% 60%" />
           </figure>
-          <div class="tc-bang tc-bang--dam tc-bang--xep tchb-xep2">
+          <div class="hb-tin">
+            <h3>5. GRIT: học bổng cho người bền bỉ</h3>
+            <p class="hb-tien">10.000đ</p>
+            <p class="hb-dong">Mỗi ngày rèn giũa tối thiểu 1 giờ, trừ vào học phí năm sau.</p>
+            <div class="tc-gap-hang">
+              <details class="tc-gap">
+                <summary>Bảng cổng 4 tuần</summary>
+        <p class="tchb-meta">Chuỗi rèn giũa mỗi ngày. Lĩnh vực: Phẩm chất + Sức khoẻ · Mọi học sinh đang học · Trừ vào học phí năm sau</p>
+      <div class="tc-bang tc-bang--dam tc-bang--xep tchb-xep2">
           <table>
             <caption>Cổng 4 tuần: điểm cốt lõi của thiết kế</caption>
             <thead>
@@ -802,24 +727,20 @@ const structuredData = [
             </tbody>
           </table>
           </div>
-        </div>
-        <div class="tc-gap-hang">
-          <details class="tc-gap">
-            <summary>GRIT trả công cho sự bền bỉ</summary>
-            <p>Một môi trường học tập tốt không bắt đầu từ vài em xuất sắc. Nó bắt đầu từ việc phần lớn học sinh có thói quen tự rèn mỗi ngày. GRIT trả công cho sự bền bỉ, thứ tạo ra nhân cách, không phải thứ tạo ra điểm số.</p>
+              </details>
+              <details class="tc-gap">
+                <summary>Cách xét, điều kiện</summary>
+      <h4>GRIT trả công cho sự bền bỉ</h4>
+            <p>Một môi trường học tập tốt bắt đầu từ việc phần lớn học sinh có thói quen tự rèn mỗi ngày. GRIT trả công cho sự bền bỉ, thứ tạo ra nhân cách.</p>
             <p>Dòng cuối cùng làm cái cổng có sức nặng. Nhưng tiền đã nhận thì không bao giờ bị thu lại.</p>
             <p>Học sinh giữ chuỗi trọn học kỳ (18 tuần) và trọn năm được vinh danh trước toàn trường, kèm một phần thưởng riêng mà trường không công bố trước.</p>
-          </details>
-          <details class="tc-gap">
-            <summary>Lớp 12 và học sinh chuyển trường</summary>
+      <h4>Lớp 12 và học sinh chuyển trường</h4>
             <p>Lớp 12 và học sinh chuyển trường:</p>
             <ul>
               <li>Lớp 12 nhận GRIT bằng tiền mặt, trao tại Lễ Tri ân &amp; Trưởng thành.</li>
               <li>Học sinh chuyển trường giữa chừng không quy đổi quỹ tích luỹ thành tiền, vì bản chất GRIT là ưu đãi học phí.</li>
             </ul>
-          </details>
-          <details class="tc-gap">
-            <summary>Cách tính chuỗi</summary>
+      <h4>Cách tính chuỗi</h4>
             <p>Năm hoạt động được tính chung, gọi là &ldquo;rèn giũa bản thân&rdquo;:</p>
             <ul>
               <li>Tự học</li>
@@ -835,14 +756,10 @@ const structuredData = [
               <li>Tiền chốt theo tuần, không chốt theo ngày. Nhịp nền là 10.000đ cho mỗi ngày rèn giũa; giữ đủ 6/7 ngày thì tuần đó tính tròn 100.000đ. Hụt 2 ngày thì tuần đó bằng 0, không có nửa tuần.</li>
               <li>Luật đa dạng: trong 6 ngày đạt, tối thiểu 3 ngày phải là hoạt động trí tuệ; thể thao tính tối đa 3 ngày/tuần. Học sinh đội tuyển thể thao đăng ký ngoại lệ từ đầu năm.</li>
             </ul>
-          </details>
-          <details class="tc-gap">
-            <summary>Ghi nhận bằng giấy, không cần app</summary>
+      <h4>Ghi nhận bằng giấy, không cần app</h4>
             <p>Học sinh giữ sổ tay GRIT bằng giấy, ký từng ngày, chụp nộp vào Chủ nhật. Giáo viên chủ nhiệm tick một bảng duy nhất mỗi tuần cho cả lớp, và đối chiếu ngẫu nhiên 3 em/tuần. App Viet Anh Class chỉ dùng để phụ huynh xem sao kê.</p>
             <p>Tôi cố tình chọn giấy. Một cuốn sổ có chữ ký của chính mình tạo ra cảm giác sở hữu mà cái app không tạo được.</p>
-          </details>
-          <details class="tc-gap">
-            <summary>Luật liêm chính</summary>
+      <h4>Luật liêm chính</h4>
             <p>Luật liêm chính: &ldquo;một lần bất tín, vạn sự bất tin&rdquo;</p>
             <ul>
               <li>Gian lận = mất toàn bộ quỹ GRIT đã tích luỹ trong năm.</li>
@@ -850,27 +767,32 @@ const structuredData = [
               <li>Làm sơ sài, chất lượng kém không phải gian lận, chỉ là &ldquo;tuần không đạt&rdquo;. Nhưng lặp lại sau khi đã được nhắc nhở thì là gian lận.</li>
               <li>Học sinh được giải trình một lần trước hội đồng trước khi mất quỹ. Không phải để giảm án, mà để em hiểu vì sao mình mất.</li>
             </ul>
-          </details>
-          <details class="tc-gap">
-            <summary>Vì sao là 6/7 ngày, không phải 7/7</summary>
+      <h4>Vì sao là 6/7 ngày, không phải 7/7</h4>
             <p>Nghiên cứu của Phillippa Lally (University College London, <em>European Journal of Social Psychology</em>, 2010) theo dõi người thật xây thói quen mới trong đời sống hằng ngày. Hai kết luận thay đổi cách chúng tôi thiết kế GRIT:</p>
             <p>Thứ nhất, trung bình cần khoảng 66 ngày để một hành vi trở thành thói quen tự động, xa hơn nhiều con số &ldquo;21 ngày&rdquo; mà mạng xã hội hay nhắc. 66 ngày tương đương 10 tuần, đúng bằng độ dài chuỗi chúng tôi kỳ vọng học sinh đạt tới trước khi hết học kỳ I.</p>
             <p>Thứ hai, và quan trọng hơn: bỏ lỡ một ngày không ảnh hưởng đáng kể đến quá trình hình thành thói quen, nhưng người thực hiện <em>rất không đều đặn</em> thì không bao giờ tạo được thói quen.</p>
-            <p>Đó chính xác là luật 6/7 ngày. Chúng tôi tha thứ cho một ngày lỡ. Chúng tôi không tha thứ cho sự tuỳ hứng.</p>
-          </details>
+            <p>Đó chính xác là luật 6/7 ngày.</p>
+              </details>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- 6. CHAMPIONS -->
       <div slot="champions" id="champions" class="tchb-pn">
-        <h3>6. CHAMPIONS: học bổng cho người dám thi và dám thắng</h3>
-        <p class="tchb-meta">Dám thi và dám thắng. Lĩnh vực: Kiến thức + Sức khoẻ · Học sinh đạt giải</p>
-        <div class="tc-doi">
+        <div class="tc-doi hb-pan">
           <figure class="tc-anh">
             <img src={IMG_CHAMPIONS} alt="Sáu học sinh Trường Việt Anh cầm giấy khen đứng trên sân khấu Lễ Tổng kết năm học 2025–2026" width="1200" height="675" loading="lazy" decoding="async" style="object-position:50% 82%" />
             <figcaption class="tc-anh__nhan tm-kinh">Lễ Tổng kết 2025–2026</figcaption>
           </figure>
-          <div class="tc-bang tc-bang--dam">
+          <div class="hb-tin">
+            <h3>6. CHAMPIONS: học bổng cho người dám thi</h3>
+            <p class="hb-tien">2–20 triệu</p>
+            <p class="hb-dong">Học sinh đạt giải, học lực từ Đạt trở lên.</p>
+            <div class="tc-gap-hang">
+              <details class="tc-gap">
+                <summary>Bốn mức học bổng</summary>
+        <p class="tchb-meta">Lĩnh vực: Kiến thức + Sức khoẻ · Học sinh đạt giải</p>
+      <div class="tc-bang tc-bang--dam">
           <table>
             <caption>Phân mức theo độ khó thực tế, không theo tên gọi cấp</caption>
             <thead>
@@ -884,43 +806,44 @@ const structuredData = [
             </tbody>
           </table>
           </div>
-        </div>
-        <p class="tchb-ghi tchb-ghi--ro">Điều kiện kèm theo: học lực từ Đạt trở lên, không có án kỷ luật thi đấu.</p>
-        <div class="tc-gap-hang">
-          <details class="tc-gap">
-            <summary>Tấm gương cụ thể, ở ngay lớp bên cạnh</summary>
-            <p>Học sinh cần tấm gương cụ thể, ở ngay lớp bên cạnh, để tin rằng đi thi và thắng là chuyện có thật với người như mình. Một huy chương trên báo không tạo được niềm tin đó. Một người bạn cùng khối thì có.</p>
-          </details>
-          <details class="tc-gap">
-            <summary>Danh mục kỳ thi được công nhận</summary>
+              </details>
+              <details class="tc-gap">
+                <summary>Cách xét, điều kiện</summary>
+      <p>Điều kiện kèm theo: học lực từ Đạt trở lên, không có án kỷ luật thi đấu.</p>
+      <h4>Tấm gương cụ thể, ở ngay lớp bên cạnh</h4>
+            <p>Học sinh cần tấm gương cụ thể, ở ngay lớp bên cạnh, để tin rằng đi thi và thắng là chuyện có thật với người như mình. Một người bạn cùng khối tạo được niềm tin đó.</p>
+      <h4>Danh mục kỳ thi được công nhận</h4>
             <p>Trước mỗi năm học, trường ban hành danh mục kỳ thi được công nhận. Một kỳ thi vào được danh mục phải đạt cả ba tiêu chí:</p>
             <ol>
               <li>Đơn vị tổ chức là cơ quan nhà nước hoặc hiệp hội chuyên môn uy tín;</li>
               <li>Có vòng loại thật;</li>
               <li>Tỷ lệ trao giải dưới 30% thí sinh.</li>
             </ol>
-            <p>Kỳ thi ngoài danh mục được hội đồng xét từng trường hợp, không tự động quy đổi. Tôi nói thẳng lý do: nhiều kỳ thi mang danh &ldquo;quốc tế&rdquo; nhưng thực chất dễ hơn một giải cấp quận.</p>
-          </details>
-          <details class="tc-gap">
-            <summary>Hồ sơ nhận quanh năm, xét theo 4 cửa sổ quý</summary>
+            <p>Kỳ thi ngoài danh mục được hội đồng xét từng trường hợp, không tự động quy đổi. Nhiều kỳ thi mang danh &ldquo;quốc tế&rdquo; nhưng thực chất dễ hơn một giải cấp quận.</p>
+      <h4>Hồ sơ nhận quanh năm, xét theo 4 cửa sổ quý</h4>
             <p>Hồ sơ nhận quanh năm, xét theo 4 cửa sổ quý; riêng giải quốc gia xét ngay. Vinh danh thể thao tại Olympic Day, vinh danh học thuật tại lễ tổng kết.</p>
-          </details>
-          <details class="tc-gap">
-            <summary>Ảnh Lễ Tổng kết 2025–2026</summary>
+      <h4>Ảnh Lễ Tổng kết 2025–2026</h4>
             <p>Vinh danh học thuật tại Lễ Tổng kết năm học 2025–2026. Từ 2026–2027, những phần thưởng như thế này được gọi đúng tên là học bổng CHAMPIONS, gắn với mức tiền công bố sẵn trong bảng phía trên.</p>
-          </details>
+              </details>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- 7. LEADERS -->
       <div slot="leaders" id="leaders" class="tchb-pn">
-        <h3>7. LEADERS: học bổng cho người cho đi và người dẫn dắt</h3>
-        <p class="tchb-meta">Cho đi &amp; dẫn dắt. Lĩnh vực: Kỹ năng lãnh đạo · Hai bảng, một hội đồng</p>
-        <div class="tc-doi">
+        <div class="tc-doi hb-pan">
           <figure class="tc-anh">
             <img src={IMG_LEADERS} alt="Học sinh và thầy cô Trường Việt Anh cầm bảng “Leadership Day”, “Lãnh đạo” và “5 Giá trị 7 Thói quen” tại Ngày hội Lãnh đạo 2026" width="1200" height="675" loading="lazy" decoding="async" />
             <figcaption class="tc-anh__nhan tm-kinh">Ngày hội Lãnh đạo 2026</figcaption>
           </figure>
+          <div class="hb-tin">
+            <h3>7. LEADERS: học bổng cho người cho đi và dẫn dắt</h3>
+            <p class="hb-tien">10 triệu</p>
+            <p class="hb-dong">Hai bảng, mỗi bảng 10 suất.</p>
+            <div class="tc-gap-hang">
+              <details class="tc-gap">
+                <summary>Bảng CHO ĐI, bảng DẪN DẮT</summary>
+        <p class="tchb-meta">Cho đi &amp; dẫn dắt. Lĩnh vực: Kỹ năng lãnh đạo · Hai bảng, một hội đồng</p>
         <ol class="tc-muc">
           <li>
             <details>
@@ -937,37 +860,40 @@ const structuredData = [
             </details>
           </li>
         </ol>
-        </div>
-        <div class="tc-gap-hang">
-          <details class="tc-gap">
-            <summary>Hai bảng riêng biệt, đăng ký và đề cử mở quanh năm</summary>
+              </details>
+              <details class="tc-gap">
+                <summary>Cách xét, điều kiện</summary>
+      <h4>Hai bảng riêng biệt, đăng ký và đề cử mở quanh năm</h4>
             <p>Một ngôi trường tử tế là nơi việc giúp người khác được nhìn thấy và được trả công xứng đáng như việc học giỏi.</p>
             <p>LEADERS có hai bảng riêng biệt, vì hai loại phẩm chất này không nên bị đem ra so với nhau.</p>
             <p>Đăng ký và đề cử mở quanh năm, xét theo 4 cửa sổ quý. Toàn bộ dự án được trình bày công khai tại Leadership Day.</p>
-          </details>
-          <details class="tc-gap">
-            <summary>Vì sao bảng CHO ĐI cấm tự ứng tuyển</summary>
+      <h4>Vì sao bảng CHO ĐI cấm tự ứng tuyển</h4>
             <blockquote class="tchb-trich">
               <p>&ldquo;Nếu cho tự ứng tuyển, chúng ta sẽ chọn ra những em giỏi kể chuyện về lòng tốt của mình. Đứa trẻ thật sự tử tế thường là đứa không nghĩ mình đang làm gì đặc biệt. Muốn tìm em ấy, phải hỏi người xung quanh, không phải hỏi em.&rdquo;</p>
               <cite>Nguyễn Mạnh Dương</cite>
             </blockquote>
-          </details>
-          <details class="tc-gap">
-            <summary>Ảnh Ngày hội Lãnh đạo 2026</summary>
+      <h4>Ảnh Ngày hội Lãnh đạo 2026</h4>
             <p>Ngày hội Lãnh đạo (Leadership Day) 2026, nơi các dự án của bảng DẪN DẮT được trình bày công khai trước toàn trường, và cũng là nơi những em thuộc bảng CHO ĐI được gọi tên.</p>
-          </details>
+              </details>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- 8. TALENTS -->
       <div slot="talents" id="talents" class="tchb-pn">
-        <h3>8. TALENTS: học bổng tuyển sinh, mỗi tỉnh đúng một em</h3>
-        <p class="tchb-meta">Mỗi tỉnh đúng một em. Từ lớp 6 · 16 suất · Khu vực Đà Nẵng → Cà Mau</p>
-        <div class="tc-doi">
+        <div class="tc-doi hb-pan">
           <figure class="tc-anh">
             <img src="/images/nguyen-tac/6-khai-giang-1100.webp" alt="Học sinh trung học Trường Việt Anh mặc áo đồng phục vàng và xanh đứng thành nhóm đông cùng cô giáo trong lễ khai giảng, giơ tay chào" width="1100" height="733" loading="lazy" decoding="async" style="object-position:68% 45%" />
           </figure>
-          <div class="tc-bang tc-bang--dam">
+          <div class="hb-tin">
+            <h3>8. TALENTS: mỗi tỉnh đúng một em</h3>
+            <p class="hb-tien">25–100 triệu</p>
+            <p class="hb-dong">16 suất từ lớp 6, đi kèm nội trú.</p>
+            <div class="tc-gap-hang">
+              <details class="tc-gap">
+                <summary>Bốn hạng học bổng</summary>
+        <p class="tchb-meta">Mỗi tỉnh đúng một em. Từ lớp 6 · 16 suất · Khu vực Đà Nẵng → Cà Mau</p>
+      <div class="tc-bang tc-bang--dam">
           <table>
             <caption>TALENTS trao đúng 1 suất cho mỗi tỉnh.</caption>
             <thead>
@@ -982,17 +908,15 @@ const structuredData = [
             </tbody>
           </table>
           </div>
-        </div>
-        <p class="tchb-ghi tchb-ghi--ro">TALENTS đi kèm nội trú. Học bổng gia hạn có điều kiện theo từng năm, không phải trao một lần rồi thôi.</p>
-        <div class="tc-gap-hang">
-          <details class="tc-gap">
-            <summary>Vùng tuyển sinh nội trú từ Đà Nẵng đến Cà Mau</summary>
+              </details>
+              <details class="tc-gap">
+                <summary>Cách xét, điều kiện</summary>
+      <p>TALENTS đi kèm nội trú. Học bổng gia hạn có điều kiện theo từng năm, không phải trao một lần rồi thôi.</p>
+      <h4>Vùng tuyển sinh nội trú từ Đà Nẵng đến Cà Mau</h4>
             <p>Một lớp học tốt lên khi có bạn đến từ hoàn cảnh khác, vùng đất khác, mang theo động lực khác, thứ mà không giáo trình nào dạy được.</p>
             <p>Vùng tuyển sinh nội trú của Việt Anh trải từ Đà Nẵng đến Cà Mau, khoảng 16 tỉnh thành. TALENTS trao đúng 1 suất cho mỗi tỉnh.</p>
-          </details>
-          <details class="tc-gap">
-            <summary>Chọn người bằng năng lực, chọn mức bằng lá thăm</summary>
-            <p>Học bổng chia thành 4 hạng: Đặc biệt, Vàng, Bạc, Đồng. Nhưng mức học bổng không do hội đồng quyết định, mà do lá thăm.</p>
+      <h4>Chọn người bằng năng lực, chọn mức bằng lá thăm</h4>
+            <p>Học bổng chia thành 4 hạng: Đặc biệt, Vàng, Bạc, Đồng. Mức học bổng do lá thăm quyết định.</p>
             <ol>
               <li>Nộp hồ sơ kèm thư đề cử từ thầy cô hoặc trường cũ tại tỉnh.</li>
               <li>Phỏng vấn online cả gia đình: đánh giá học lực, ý chí tự lập, và sự sẵn sàng của cha mẹ. Mỗi tỉnh chọn ra em xuất sắc nhất. <em>Đây là phần &ldquo;phải thắng&rdquo;.</em></li>
@@ -1001,28 +925,31 @@ const structuredData = [
               <li>Lễ trao tại quê em, ở chính trường cũ, có mời báo địa phương.</li>
             </ol>
             <p>Thiết kế này giải một bài toán khó: không em nào ra về tay trắng nên không tạo tổn thương, nhưng vẫn đủ kịch tính để cả 16 tỉnh cùng dõi theo.</p>
-          </details>
-          <details class="tc-gap">
-            <summary>Hai điều tôi muốn bạn cân nhắc thật</summary>
+      <h4>Hai điều cần cân nhắc</h4>
             <p>TALENTS đi kèm nội trú. Phần lớn giá trị suất học bổng nằm ở ký túc xá, nghĩa là con phải xa cha mẹ từ lớp 6. Đó là một cái giá thật, cần cân nhắc thật, và tôi không muốn gia đình nào phát hiện ra điều này sau khi đã nhận suất.</p>
             <p>Học bổng gia hạn có điều kiện theo từng năm, không phải trao một lần rồi thôi.</p>
-            <p>Và tôi cam kết một điều: trường quảng bá tài năng của em, không quảng bá hoàn cảnh của em.</p>
-          </details>
+            <p>Trường quảng bá tài năng của em, không quảng bá hoàn cảnh của em.</p>
+              </details>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- 9. LOVE -->
       <div slot="love" id="love" class="tchb-pn">
-        <h3>9. LOVE: quỹ đồng hành khi gia đình gặp biến cố</h3>
-        <p class="tchb-meta">Khi gia đình gặp biến cố. Quỹ mở · Kích hoạt trong 7 ngày · Không cần làm đơn</p>
-        <div class="tc-doi">
+        <div class="tc-doi hb-pan">
           <div class="tchb-hua">
             <span class="tchb-hua__td">Một lời hứa</span>
-            <p>Quỹ này cho phép tôi đưa ra một lời hứa mà ít trường tư dám nói thành lời:</p>
             <p class="tchb-hua__loi">&ldquo;Không đứa trẻ nào của Việt Anh phải nghỉ học vì biến cố của gia đình.&rdquo;</p>
-            <p>Lời hứa đó có sức nặng lớn hơn mọi bài quảng cáo, chính vì trường không quảng cáo nó.</p>
           </div>
-          <div class="tc-bang tc-bang--dam tc-bang--xep tchb-xep2">
+          <div class="hb-tin">
+            <h3>9. LOVE: quỹ khi gia đình gặp biến cố</h3>
+            <p class="hb-tien">50–100%</p>
+            <p class="hb-dong">Miễn học phí, không cần làm đơn.</p>
+            <div class="tc-gap-hang">
+              <details class="tc-gap">
+                <summary>Ba mức hỗ trợ</summary>
+        <p class="tchb-meta">Khi gia đình gặp biến cố. Quỹ mở · Kích hoạt trong 7 ngày · Không cần làm đơn</p>
+      <div class="tc-bang tc-bang--dam tc-bang--xep tchb-xep2">
           <table>
             <caption>Ba mức hỗ trợ</caption>
             <thead>
@@ -1035,15 +962,13 @@ const structuredData = [
             </tbody>
           </table>
           </div>
-        </div>
-        <div class="tc-gap-hang">
-          <details class="tc-gap">
-            <summary>Xét theo biến cố, không xét theo hoàn cảnh kinh tế</summary>
+              </details>
+              <details class="tc-gap">
+                <summary>Cách xét, điều kiện</summary>
+      <h4>Xét theo biến cố, không xét theo hoàn cảnh kinh tế</h4>
             <p>Không đứa trẻ nào học được sự tử tế nếu nó đang sợ ngày mai phải nghỉ học.</p>
-            <p>LOVE không xét theo hoàn cảnh kinh tế. Nó xét theo biến cố: thứ rõ ràng, xác minh được, và không bắt gia đình phải đi &ldquo;chứng minh nghèo&rdquo;.</p>
-          </details>
-          <details class="tc-gap">
-            <summary>Danh mục biến cố kích hoạt quỹ</summary>
+            <p>LOVE xét theo biến cố: thứ rõ ràng, xác minh được, và không bắt gia đình phải đi &ldquo;chứng minh nghèo&rdquo;.</p>
+      <h4>Danh mục biến cố kích hoạt quỹ</h4>
             <ul>
               <li>Cha hoặc mẹ qua đời</li>
               <li>Trụ cột mắc bệnh hiểm nghèo hoặc mất khả năng lao động</li>
@@ -1053,50 +978,56 @@ const structuredData = [
               <li>Cha hoặc mẹ vướng vòng lao lý</li>
               <li>Gia đình phải chuyển nơi ở đột ngột</li>
             </ul>
-          </details>
-          <details class="tc-gap">
-            <summary>Ba nguyên tắc vận hành</summary>
+      <h4>Ba nguyên tắc vận hành</h4>
             <ol>
               <li>Không có số suất cố định. Có bao nhiêu ca thật thì hỗ trợ bấy nhiêu.</li>
               <li>Kích hoạt trong 7 ngày kể từ khi giáo viên chủ nhiệm báo, không chờ cửa sổ quý.</li>
               <li>Tuyệt đối không truyền thông từng trường hợp. Không hình ảnh, không tên, không câu chuyện.</li>
             </ol>
-          </details>
+              </details>
+            </div>
+          </div>
         </div>
       </div>
+
     </TabCon>
-  </PhanCon>
-
-  <!-- ══════════ 8. AI CÓ CHẤM KHÔNG: không ảnh (22/12/2026). Câu dẫn + ba luật của hội đồng thành một dải ba cột ══════════ -->
-  <PhanCon id="ai-cham" tieuDe="AI có chấm học bổng không?">
-    <p slot="mo">Không. Trí tuệ nhân tạo không ra quyết định về học bổng tại Trường Việt Anh.</p>
-
-    <div class="tc-kiem tchb-luat" data-hien>
-      <p class="tchb-kiem-td">Hội đồng chấm có học sinh hoa tiêu tham gia, vận hành theo ba luật:</p>
-      <ul>
-        <li>Học sinh chấm 40%, thầy cô chấm 60%.</li>
-        <li>Hoa tiêu không chấm lớp mình.</li>
-        <li>Giáo viên có quyền phủ quyết về tính xác thực, nhưng không phủ quyết về gu thẩm mỹ.</li>
-      </ul>
-    </div>
 
     <details slot="gap" class="tc-gap">
-      <summary>AI chỉ hỗ trợ khâu nào</summary>
-      <p>Hội đồng chấm gồm thầy cô và học sinh hoa tiêu; AI chỉ hỗ trợ khâu đối chiếu dữ liệu (đếm chuỗi tuần, kiểm tra điều kiện), và người vẫn là bên quyết định cuối cùng, đúng theo <a href="/chinh-sach-ai">Chính sách sử dụng AI</a> của trường.</p>
+      <summary>Bốn luật nền của học bổng</summary>
+      <p>Trường dành cho học sinh khát khao nhất: những em chưa chắc đứng đầu lớp hôm nay, nhưng chịu ngồi vào bàn học mỗi tối, chịu chạy hết vòng sân, chịu làm lại bài dự án lần thứ ba để sửa từng chi tiết.</p>
+      <p>Chính sách học bổng cũ của chúng tôi, như phần lớn trường tư tại Việt Nam, chủ yếu xét theo kết quả đầu vào. Cách làm ấy có một điểm yếu lớn: nó thưởng cho quá khứ của đứa trẻ, thứ mà phần nhiều do gia đình và trường cũ tạo ra. Nó không tác động gì đến tương lai của em ở đây.</p>
+      <p>Năm học 2026–2027, Việt Anh định hướng học sinh phát triển đồng đều 4 lĩnh vực: kiến thức, kỹ năng lãnh đạo, phẩm chất và sức khoẻ. Năm học bổng mới bám sát đúng bốn lĩnh vực ấy, mỗi học bổng kéo một lĩnh vực đi lên.</p>
+      <p>Nói cách khác: học bổng ở Việt Anh là công cụ giáo dục có gắn tiền.</p>
+      <ol>
+        <li>Học bổng cho học sinh ngoài luôn mở cửa cho học sinh trong, chỉ tách chỉ tiêu. Không có cánh cửa nào chỉ mở cho người lạ.</li>
+        <li>Truyền thông bằng danh hiệu và chuỗi tuần, không bằng số tiền. Tôi muốn học sinh nói <em>&ldquo;con đang giữ chuỗi 9 tuần&rdquo;</em>, không phải <em>&ldquo;con được bao nhiêu tiền&rdquo;</em>.</li>
+        <li>Mọi chương trình có hạn chót, không hồi tố. Nộp muộn là mất lượt, kể cả khi hồ sơ rất tốt.</li>
+        <li>Không ngoại lệ theo quan hệ. Gia đình có ảnh hưởng, có đóng góp cho trường được ghi nhận qua chương trình Đại sứ thuộc ngân sách Marketing, và trường không gọi đó là học bổng.</li>
+      </ol>
+      <p>Luật thứ tư khiến một số người khó chịu. Tôi giữ nó.</p>
+      <blockquote class="tchb-trich">
+        <p>&ldquo;Mỗi lần công bố học bổng, sẽ có học sinh cũ so bì và đòi được nhận. Đó không phải sự tham lam của trẻ con. Đó là lỗi thiết kế của người lớn. Nên bản chính sách này có một luật cứng: mọi học bổng dành cho học sinh ngoài đều mở cửa cho học sinh trong, chỉ tách chỉ tiêu.&rdquo;</p>
+        <cite>Nguyễn Mạnh Dương, Chủ tịch Hội đồng Trường Việt Anh</cite>
+      </blockquote>
     </details>
     <details slot="gap" class="tc-gap">
-      <summary>Video là cửa vào, dữ liệu là cửa ra</summary>
-      <p>Nhiều trường để học sinh làm video tự giới thiệu rồi chấm bằng video. Tôi đã cân nhắc và cố tình không làm vậy.</p>
-      <p>Nguyên tắc: chỉ học sinh đã qua cổng dữ liệu (đủ chuỗi tuần, đủ điều kiện) mới được nộp video Before–After tự trình bày lý do mình xứng đáng. Hội đồng dùng video để chọn giữa những em đã đủ chuẩn.</p>
-      <p>Lý do rất thẳng: nếu video là tiêu chí duy nhất, em nói giỏi sẽ thắng em làm giỏi. Đó là bài học sai cho cả trường.</p>
+      <summary>Bản đồ 5 học bổng</summary>
+      <figure class="tchb-hinh">
+        <img
+          src={IMG_BAN_DO}
+          alt="Bản đồ 5 học bổng Trường Việt Anh 2026–2027 gồm GRIT, CHAMPIONS, LEADERS, TALENTS và LOVE toả ra từ hình một học sinh ở giữa"
+          width="1600"
+          height="900"
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption>Năm học bổng, bốn lĩnh vực, một đứa trẻ ở giữa. <em>Hình ảnh minh hoạ được tạo bằng AI.</em></figcaption>
+      </figure>
     </details>
-  </PhanCon>
-
-  <!-- ══════════ 9. LỊCH TRÌNH: dải mốc theo tháng, hai hàng (học kỳ I, học kỳ II) ══════════ -->
-  <PhanCon id="lich-trinh" tieuDe="Lịch học bổng năm học 2026–2027" nen="kem">
-    <p slot="mo">Mọi chương trình có hạn chót, không hồi tố.</p>
-
-    <ol class="tchb-lich" data-hien>
+    <details slot="gap" class="tc-gap" id="lich-trinh">
+      <summary><h2 id="lich-trinh-td">Lịch học bổng 2026–2027</h2></summary>
+      <p>Mọi chương trình có hạn chót, không hồi tố.</p>
+    <ol class="tchb-lich">
       <li><b>Tháng 8</b><span>Công bố &ldquo;Bản đồ học bổng&rdquo; tại họp PHHS; ban hành danh mục kỳ thi được công nhận</span></li>
       <li><b>Tháng 9</b><span>Phát sổ tay GRIT; bắt đầu đếm chuỗi sau 4 tuần Foundation</span></li>
       <li><b>T10 / T1 / T4 / T6</b><span>Bốn cửa sổ xét CHAMPIONS và LEADERS</span></li>
@@ -1108,36 +1039,49 @@ const structuredData = [
       <li><b>Tháng 6</b><span>Lễ Tri ân &amp; Trưởng thành: trao GRIT tiền mặt cho lớp 12</span></li>
     </ol>
 
-    <details slot="gap" class="tc-gap">
-      <summary>Cam kết về ngân sách</summary>
       <p>Cam kết về ngân sách: các hạng mục cố định khi chạm 80% ngân sách sẽ báo Ban Giám hiệu trước khi nhận thêm hồ sơ. GRIT và LOVE không áp trần nhưng báo cáo giải ngân hằng tháng.</p>
-      <p>Tôi tuyệt đối không để hết quỹ giữa chừng. Lý do rất giản dị: trẻ con tha thứ cho một phần thưởng nhỏ, nhưng không tha thứ cho một lời hứa sai.</p>
+      <p>Tôi tuyệt đối không để hết quỹ giữa chừng. Trẻ con tha thứ cho một phần thưởng nhỏ, nhưng không tha thứ cho một lời hứa sai.</p>
+    </details>
+    <details slot="gap" class="tc-gap" id="ai-cham">
+      <summary><h2 id="ai-cham-td">AI có chấm học bổng không?</h2></summary>
+      <p>Không. Trí tuệ nhân tạo không ra quyết định về học bổng tại Trường Việt Anh.</p>
+    <div class="tc-kiem tchb-luat">
+      <p class="tchb-kiem-td">Hội đồng chấm có học sinh hoa tiêu tham gia, vận hành theo ba luật:</p>
+      <ul>
+        <li>Học sinh chấm 40%, thầy cô chấm 60%.</li>
+        <li>Hoa tiêu không chấm lớp mình.</li>
+        <li>Giáo viên có quyền phủ quyết về tính xác thực, nhưng không phủ quyết về gu thẩm mỹ.</li>
+      </ul>
+    </div>
+
+      <h3>AI chỉ hỗ trợ khâu nào</h3>
+      <p>Hội đồng chấm gồm thầy cô và học sinh hoa tiêu; AI chỉ hỗ trợ khâu đối chiếu dữ liệu (đếm chuỗi tuần, kiểm tra điều kiện), và người vẫn là bên quyết định cuối cùng, đúng theo <a href="/chinh-sach-ai">Chính sách sử dụng AI</a> của trường.</p>
+      <h3>Cách dùng video khi chấm</h3>
+      <p>Tôi không chấm bằng video tự giới thiệu.</p>
+      <p>Nguyên tắc: chỉ học sinh đã qua cổng dữ liệu (đủ chuỗi tuần, đủ điều kiện) mới được nộp video Before–After tự trình bày lý do mình xứng đáng. Hội đồng dùng video để chọn giữa những em đã đủ chuẩn.</p>
+      <p>Lý do rất thẳng: nếu video là tiêu chí duy nhất, em nói giỏi sẽ thắng em làm giỏi. Đó là bài học sai cho cả trường.</p>
     </details>
   </PhanCon>
 
   <!-- ══════════ HỎI ĐÁP: cùng mảng với schema FAQPage ══════════ -->
   <HoiDapCon hoi={faqs} />
 
-  <!-- ══════════ KẾT + NGƯỜI CHỊU TRÁCH NHIỆM NỘI DUNG: chân dung cạnh lời kết và hai cách liên hệ ══════════ -->
-  <PhanCon id="cta-cuoi" tieuDe="Con bạn đi đường nào?" nen="xam" anhHep>
-    <Fragment slot="anh">
-      <figure class="tc-anh tc-anh--chan-dung">
-        <img src="/images/trang/gioi-thieu/chan-dung-sang-lap-840.webp" alt="Nguyễn Mạnh Dương, nhà sáng lập Trường Việt Anh" width="840" height="1092" loading="lazy" decoding="async" style="object-position:50% 16%" />
-        <figcaption class="tc-anh__nhan tm-kinh">Nguyễn Mạnh Dương</figcaption>
-      </figure>
-      <TacGiaCon>
-        <p>Nguyễn Mạnh Dương là Chủ tịch Hội đồng Trường của Hệ thống Trường Việt Anh, trường K-12 có {schoolFacts.coSoNgan}, thành lập năm {schoolFacts.foundedYear}. Ông trực tiếp phụ trách nghiên cứu và phát triển hệ thống học thuật của trường theo các khung HighScope, Responsive Classroom, Leader in Me và PDR. Toàn bộ chính sách học bổng trong trang này do ông chủ trì thiết kế và được Hội đồng Trường phê duyệt tháng 8/2026.</p>
-        <ol slot="nguon">
+  <!-- ══════════ NGƯỜI CHỊU TRÁCH NHIỆM NỘI DUNG + cách liên hệ (dải gọn) ══════════ -->
+  <div class="tm-dai hb-tg" id="cta-cuoi">
+    <TacGiaCon>
+      <p>Nguyễn Mạnh Dương chủ trì chính sách học bổng.</p>
+      <ol slot="nguon">
+        <li>Nguyễn Mạnh Dương là Chủ tịch Hội đồng Trường của Hệ thống Trường Việt Anh, trường K-12 có {schoolFacts.coSoNgan}, thành lập năm {schoolFacts.foundedYear}. Ông trực tiếp phụ trách nghiên cứu và phát triển hệ thống học thuật của trường theo các khung HighScope, Responsive Classroom, Leader in Me và PDR. Toàn bộ chính sách học bổng trong trang này do ông chủ trì thiết kế và được Hội đồng Trường phê duyệt tháng 8/2026.</li>
           <li>Lally, P., van Jaarsveld, C. H. M., Potts, H. W. W., &amp; Wardle, J. (2010). <em>How are habits formed: Modelling habit formation in the real world</em>. European Journal of Social Psychology: <a href="https://onlinelibrary.wiley.com/doi/abs/10.1002/ejsp.674" target="_blank" rel="noopener nofollow">Wiley Online Library</a></li>
           <li>University College London (2009). <em>How long does it take to form a habit?</em> <a href="https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit" target="_blank" rel="noopener nofollow">UCL News</a></li>
           <li>Duckworth, A. và cộng sự: nghiên cứu grit trên 11.258 học viên West Point qua 9 khoá học. <a href="https://penntoday.upenn.edu/news/Penn-Angela-Duckworth-looks-beyond-grit-predict-success" target="_blank" rel="noopener nofollow">Penn Today, University of Pennsylvania</a></li>
-        </ol>
-      </TacGiaCon>
-    </Fragment>
-    <p slot="mo">Ưu đãi học phí là món quà tôi gửi tới bạn. Học bổng là lời mời tôi gửi tới con bạn.</p>
-
-    <div class="tc-buoc tchb-goi" data-hien>
-      <p class="tc-buoc__td">Còn phần của bạn thì đơn giản hơn nhiều: chỉ cần biết đúng con số trước khi ký.</p>
+      </ol>
+    </TacGiaCon>
+    <div class="tc-gap-hang">
+      <details class="tc-gap">
+        <summary id="cta-cuoi-td">Cách nhận bảng tính ưu đãi</summary>
+    <div class="tc-buoc tchb-goi">
+      <p class="tc-buoc__td">Chỉ cần biết đúng con số trước khi ký.</p>
       <ol>
         <li>
           <span class="tc-buoc__chu">Nhắn đúng một câu: <em>&ldquo;Con tôi lớp ___, tôi muốn xem bảng tính ưu đãi.&rdquo;</em></span>
@@ -1149,42 +1093,46 @@ const structuredData = [
         </li>
       </ol>
     </div>
-    <div class="tc-gap-hang">
-    <details class="tc-gap">
-      <summary>Số tiền ấy đang nằm sẵn ở đó</summary>
       <p>Nếu bạn đọc đến đây, bạn đã thấy điều tôi thật sự muốn nói: Ưu đãi học phí là món quà tôi gửi tới bạn. Học bổng là lời mời tôi gửi tới con bạn.</p>
       <p>Lời mời ấy nghe như thế này: <em>Con không cần giỏi nhất. Con cần bền bỉ nhất. Và nếu con làm được, trường sẽ đứng về phía con: bằng tiền, bằng danh hiệu, và bằng cả trường vỗ tay.</em></p>
       <p>Một gia đình có hai con cùng học, đóng trọn năm, chưa tính bất kỳ học bổng nào của các con, đã tiết kiệm khoảng {Math.floor(tietKiemHaiCon / 1_000_000)} triệu đồng mỗi năm so với đóng theo tháng. Một gia đình chọn Early Bird trọn 5 năm tiết kiệm khoảng {Math.floor(tongChenh / 1_000_000)} triệu đồng so với đóng từng năm.</p>
-      <p>Số tiền ấy đang nằm sẵn ở đó. Nó chỉ đi vào tài khoản của bạn nếu bạn hỏi.</p>
-      <p>Nếu bạn không hỏi, bạn vẫn đóng đủ, và không ai gọi điện nhắc bạn rằng lẽ ra bạn được giảm.</p>
       <p>Cần bấm Quan tâm trang Zalo OA Trường Việt Anh thì mới nhắn được. Bạn nhận bảng tính riêng cho lớp của con trong ngày làm việc.</p>
-    </details>
-    <details class="tc-gap">
-      <summary>Muốn hiểu ngôi trường trước khi hiểu học bổng?</summary>
-      <p>Muốn hiểu ngôi trường trước khi hiểu học bổng? <a href="/tuyen-sinh/tham-quan-truong">Đăng ký tham quan trường</a> · <a href="/danh-gia-cua-phu-huynh">Đọc đánh giá của phụ huynh hiện hữu</a> · <a href="/hoc-phi">Xem bảng học phí từng khối lớp</a></p>
-    </details>
-    <details class="tc-gap">
-      <summary>Hiệu lực của chính sách</summary>
+      </details>
+      <details class="tc-gap">
+        <summary>Xem thêm, hiệu lực chính sách</summary>
+      <p><a href="/tuyen-sinh/tham-quan-truong">Đăng ký tham quan trường</a> · <a href="/danh-gia-cua-phu-huynh">Đọc đánh giá của phụ huynh hiện hữu</a> · <a href="/hoc-phi">Xem bảng học phí từng khối lớp</a></p>
       <p>Chính sách có hiệu lực từ năm học 2026–2027. Các mức ưu đãi và học bổng áp dụng theo quy định hiện hành của Hội đồng Trường và có thể được điều chỉnh trong các năm học tiếp theo. Các ví dụ bằng số trên trang này dùng mốc học phí {vnd(HOC_PHI_VI_DU)}đ/năm để minh hoạ cách tính; học phí niêm yết thực tế của từng khối lớp và từng cơ sở xem tại <a href="/hoc-phi">bảng giá</a>.</p>
-    </details>
+      </details>
     </div>
-
-
-  </PhanCon>
+  </div>
 
   <!-- ══════════ XEM TIẾP + ĐẶT LỊCH ══════════ -->
   <XemTiep muc={XEM_TIEP_HOC_BONG} nen="trang" />
   <DatLichCuoi ma="hoc-bong" />
 </KhungTrang>
 
+<script>
+  // Link neo trỏ vào (hoặc vào trong) một phần gập: mở nó ra rồi cuộn tới.
+  const moNeo = () => {
+    let id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const dich = id ? document.getElementById(id) : null;
+    if (!dich) return;
+    let d = dich.closest('details');
+    let moi = false;
+    while (d) { if (!d.open) { d.open = true; moi = true; } d = d.parentElement?.closest('details') ?? null; }
+    if (moi) requestAnimationFrame(() => dich.scrollIntoView({ block: 'start' }));
+  };
+  window.addEventListener('hashchange', moNeo);
+  moNeo();
+</script>
+
 <style is:global>
+  /* Màn đầu, máy tính: kéo ảnh sang trái để mặt bạn nhỏ nằm giữa tấm kính và thẻ form */
+  @media (min-width: 901px) { .tm.tm section.tc-dau { --tc-dau-anh: 14%; } }
   /* Khối riêng của trang học bổng (tiền tố tchb-), dựng trên khung trang con bản 2 (trang-con.css).
      Mọi lớp viết ".tm.tm .tchb-…" để thắng trang-menu.css bất kể tệp nào nạp trước. */
 
-  /* Màn đầu trên màn hình rộng (từ 1400px): ảnh bắt đầu sớm hơn mức 30% của khung để mặt bạn nhỏ vẫn nằm giữa
-     tấm navy và thẻ form (để nguyên 30% thì ở bề ngang 1920px thẻ form che nửa khuôn mặt). Chỉ đặt biến của khung. */
-  /* 384px (không phải 380): ở bề ngang 1920px ảnh hiện đúng 1536px, khớp bản 1920 trên màn hình phóng 125% (1536 × 1,25 = 1920). */
-  @media (min-width: 1400px) { .tm.tm .tc-dau { --tc-dau-anh: 384px; } }
 
   /* Dòng ghi chú nhỏ dưới một khối (câu chú thích của bảng cũ) */
   .tm.tm .tchb-ghi { margin: 0.85rem 0 0; max-width: 82ch; font-size: 0.875rem; line-height: 1.5; color: var(--tm-nhat); }
@@ -1195,7 +1143,7 @@ const structuredData = [
   .tm.tm .tc-dai--navy .tchb-ghi--ro { color: rgba(255, 255, 255, 0.9); }
 
   /* ── Bảng tổng: hai thẻ cạnh nhau, không ảnh. Mỗi thẻ = tên nhóm trên nền navy + bảng thật giãn hết chiều cao thẻ ── */
-  .tm.tm .tchb-hai .tc-the > .tc-the__dau { padding: 1rem 1.25rem; border-bottom: 0; background: var(--tm-navy); color: #ffffff; font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.375rem); line-height: 1.3; font-weight: 600 !important; }
+  .tm.tm .tchb-hai .tc-the > .tc-the__dau { padding: 1rem 1.25rem; border-bottom: 0; background: var(--tm-navy); color: var(--tm-trang); font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.375rem); line-height: 1.3; font-weight: 600 !important; }
   .tm.tm .tc-the > .tc-bang { display: flex; flex-direction: column; flex: 1 1 auto; border: 0; border-radius: 0; box-shadow: none; }
   .tm.tm .tc-the > .tc-bang > table { flex: 1 1 auto; height: 100%; }
   .tm.tm .tc-bang.tchb-tong th:first-child { width: 42%; }
@@ -1210,7 +1158,7 @@ const structuredData = [
   .tm.tm .tchb-lk:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 3px; border-radius: 4px; }
 
   /* ── Lời trích: thẻ trắng, chữ lớn hơn chữ thân một bậc ── */
-  .tm.tm .tchb-trich { margin: 0; padding: 24px 26px; background: #ffffff; border: 0; border-radius: var(--tm-bo); box-shadow: var(--tc-bong); }
+  .tm.tm .tchb-trich { margin: 0; padding: 24px 26px; background: var(--tm-trang); border: 0; border-radius: var(--tm-bo); box-shadow: var(--tc-bong); }
   .tm.tm .tm-dai:not(.tm-dai--xam) .tchb-trich { border: 1px solid var(--tc-ke); }
   .tm.tm .tchb-trich p { margin: 0; max-width: 30em; font-size: clamp(1.25rem, 1rem + 0.9vw, 1.625rem); line-height: 1.4; letter-spacing: -0.01em; color: var(--tm-navy); font-weight: 600 !important; text-wrap: balance; }
   .tm.tm .tchb-trich cite { display: block; margin-top: 14px; font-size: 0.9375rem; line-height: 1.5; font-style: normal; color: var(--tm-nhat); }
@@ -1276,10 +1224,10 @@ const structuredData = [
   .tm.tm ol.tchb-tang > li { position: relative; display: flex; min-width: 0; margin: 0; }
   .tm.tm .tchb-tang > li > .tc-the { flex: 1 1 auto; }
   .tm.tm .tchb-tang .tc-the__than { padding: 1.1rem 1.3rem 1.2rem; }
-  .tm.tm .tchb-tang__so { align-self: flex-start; margin-bottom: 0.7rem; padding: 0.22rem 0.65rem; border-radius: 8px; background: var(--tm-navy); color: #ffffff; font-size: 0.8125rem; line-height: 1.4; font-weight: 500 !important; }
+  .tm.tm .tchb-tang__so { align-self: flex-start; margin-bottom: 0.7rem; padding: 0.22rem 0.65rem; border-radius: 8px; background: var(--tm-navy); color: var(--tm-trang); font-size: 0.8125rem; line-height: 1.4; font-weight: 500 !important; }
   .tm.tm .tchb-tang .tc-the__than > h3 { font-size: 1.1875rem; font-weight: 600 !important; }
   .tm.tm .tchb-tang .tc-the__than > p.tchb-tang__luat { margin-top: 0.85rem; padding-top: 0.85rem; border-top: 1px solid var(--tc-ke); font-size: 1.0625rem; line-height: 1.4; color: var(--tm-navy); font-weight: 600 !important; }
-  .tm.tm .tchb-tang > li + li::before { content: '+'; position: absolute; z-index: 2; left: calc(var(--tc-khe) / -2); top: 50%; display: grid; place-items: center; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: var(--tm-navy); color: var(--tm-vang); font-size: 1.375rem; line-height: 1; font-weight: 600; box-shadow: 0 0 0 4px #ffffff; }
+  .tm.tm .tchb-tang > li + li::before { content: '+'; position: absolute; z-index: 2; left: calc(var(--tc-khe) / -2); top: 50%; display: grid; place-items: center; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: var(--tm-navy); color: var(--tm-vang); font-size: 1.375rem; line-height: 1; font-weight: 600; box-shadow: 0 0 0 4px var(--tm-trang); }
 
   /* ── Năm học bổng: hàng chữ gập ngay dưới tiêu đề; mỗi ô tab = tên + một dòng phụ + ảnh cạnh bảng + chữ gập ── */
   .tm.tm .tchb-tren { margin-top: -0.35rem; }
@@ -1297,7 +1245,7 @@ const structuredData = [
   .tm.tm .tchb-pn .tc-muc__ten { font-size: 1.0625rem; }
   .tm.tm .tchb-pn .tc-muc__so { font-size: 1.1875rem; }
   /* LOVE: thẻ lời hứa đứng ở chỗ của ảnh (quỹ này không dùng hình ảnh của bất kỳ gia đình nào) */
-  .tm.tm .tchb-hua { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 22px 26px; background: #ffffff; border-radius: var(--tm-bo); box-shadow: var(--tc-bong); }
+  .tm.tm .tchb-hua { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 22px 26px; background: var(--tm-trang); border-radius: var(--tm-bo); box-shadow: var(--tc-bong); }
   .tm.tm .tchb-hua__td { font-size: 0.875rem; line-height: 1.4; color: var(--tm-nhat); }
   .tm.tm .tchb-hua p { margin: 0.55rem 0 0; font-size: 0.9375rem; line-height: 1.55; color: var(--tc-chu); }
   .tm.tm .tchb-hua p.tchb-hua__loi { margin: 0.6rem 0 0.15rem; font-size: clamp(1.25rem, 1rem + 0.9vw, 1.625rem); line-height: 1.35; letter-spacing: -0.01em; color: var(--tm-navy); font-weight: 600 !important; text-wrap: balance; }
@@ -1326,6 +1274,61 @@ const structuredData = [
   .tm.tm #cta-cuoi .tc-phan__khoi > .tc-gap-hang { margin-top: 8px; }
   /* Khối liên hệ: hai dòng, mỗi dòng một câu + một nút, không đánh số (hai cách thay nhau, không phải hai bước) */
   .tm.tm .tc-buoc.tchb-goi li { grid-template-columns: minmax(0, 1fr) auto; }
+
+  /* ── Bản gọn ── */
+  .tm.tm .tchb-gon table { width: 100%; }
+  .tm.tm .tc-bang.tchb-gon td { padding-top: 0.95rem; padding-bottom: 0.95rem; font-size: 1.0625rem; }
+  .tm.tm .tc-bang.tchb-gon td.tc-so { white-space: nowrap; font-size: 1.1875rem; font-weight: 600 !important; }
+  .tm.tm .tc-gap > summary h2, .tm.tm .tc-gap > summary h3 { display: inline; margin: 0; font: inherit; color: inherit; }
+  .tm.tm .tc-gap > :is(h3, h4), .tm.tm .tc-gap h4 { margin: 1.1rem 0 0.35rem; font-size: 1.0625rem; line-height: 1.4; color: var(--tm-navy); font-weight: 600 !important; }
+  .tm.tm .tc-dai--navy .tc-gap h4 { color: var(--tm-trang); }
+  .tm.tm .tc-gap[id] { scroll-margin-top: 90px; }
+  .tm.tm #vi-sao-tach-hai[open], .tm.tm #luat-cong-don[open], .tm.tm #lich-trinh[open], .tm.tm #ai-cham[open], .tm.tm #anh-chi-em-ruot[open] { flex: 1 0 100%; }
+  .tm.tm .tc-gap > .tchb-hai, .tm.tm .tc-gap > .tchb-dong, .tm.tm .tc-gap > .tchb-tang { margin: 0.5rem 0 1rem; }
+  .tm.tm .tc-nua .tc-gap[open] { flex: 1 0 100%; }
+  .tm.tm .tc-nua .tc-gap > .tc-hang.tchb-dong { grid-template-columns: minmax(0, 1fr); }
+  .tm.tm .hb-so4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; margin: 0; padding: 0; list-style: none; }
+  .tm.tm .hb-so4 > li { margin: 0; padding: 0.9rem 0; border-top: 1px solid var(--tc-ke); }
+  .tm.tm .hb-so4 b { display: block; font-size: clamp(2.5rem, 1.5rem + 2.8vw, 4rem); line-height: 1.05; letter-spacing: -0.02em; color: var(--tm-navy); font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+  .tm.tm .hb-so4 span { display: block; margin-top: 0.15rem; font-size: 1rem; line-height: 1.45; color: var(--tc-chu); }
+  .tm.tm .tc-doi.hb-pan { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+  .tm.tm .hb-pan > .tc-anh, .tm.tm .hb-pan > .tchb-hua { height: clamp(300px, 30vw, 440px); min-height: 0; }
+  .tm.tm .hb-pan > .hb-tin { min-height: clamp(300px, 30vw, 440px); }
+  /* Ảnh to hơn (chủ trường: ảnh lớn, ít chữ); mở phần gập thì ảnh nửa trang không kéo dài theo (khỏi bị phóng to) */
+  @media (min-width: 901px) {
+    .tm.tm #dong-phi-theo-nam { --tc-nua-ti: 0.5; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: clamp(520px, 45vw, 660px); }
+    .tm.tm #dong-phi-theo-nam > .tc-nua__anh { bottom: auto; height: 100%; max-height: 44rem; }
+    .tm.tm .hb-pan > .tc-anh, .tm.tm .hb-pan > .tchb-hua { height: clamp(340px, 38vw, 560px); }
+    .tm.tm .hb-pan > .hb-tin { min-height: clamp(340px, 38vw, 560px); }
+  }
+  .tm.tm .hb-tin { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: clamp(1.1rem, 2.2vw, 2rem); background: var(--tm-trang); border-radius: var(--tm-bo); box-shadow: var(--tc-bong); }
+  .tm.tm .hb-tin > h3 { margin: 0; font-size: 1.1875rem; line-height: 1.4; color: var(--tm-navy); font-weight: 600 !important; text-wrap: balance; }
+  .tm.tm .hb-tin > p.hb-tien { margin: 0.6rem 0 0; font-size: clamp(2.25rem, 1.4rem + 2.6vw, 3.75rem); line-height: 1.08; letter-spacing: -0.02em; color: var(--tm-navy); font-weight: 600 !important; }
+  .tm.tm .hb-tin > p.hb-dong { margin: 0.4rem 0 0; font-size: 1.0625rem; line-height: 1.5; color: var(--tc-chu); }
+  .tm.tm .hb-tin > .tc-gap-hang { margin-top: 0.75rem; }
+  .tm.tm .hb-tin .tc-gap[open] { flex: 1 0 100%; }
+  .tm.tm .hb-tin .tc-muc { padding: 0; box-shadow: none; }
+  .tm.tm #lich-trinh > .tchb-lich { margin: 0.75rem 0 1rem; }
+  .tm.tm .hb-tg { padding-top: clamp(1.25rem, 2.5vw, 2rem); padding-bottom: clamp(1.25rem, 2.5vw, 2rem); background: var(--tm-xam); }
+  .tm.tm .hb-tg .tc-tg { margin: 0; padding-top: 0; padding-bottom: 0; border-top: 0; }
+  .tm.tm .hb-tg .tc-gap .tc-buoc { margin: 0.75rem 0; }
+  @media (max-width: 900px) {
+    .tm.tm .tc-doi.hb-pan { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .hb-pan > .tc-anh { height: auto; aspect-ratio: 16 / 10; }
+    .tm.tm .hb-pan > .tchb-hua { height: auto; }
+    .tm.tm .hb-pan > .hb-tin { min-height: 0; }
+  }
+
+  /* Xem tiếp: ô ảnh lớn, nhãn vài chữ; dòng mô tả vẫn nằm trong HTML, ẩn cho gọn */
+  .tm.tm .tm-tiep .tm-tiep__luoi { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tc-khe); }
+  .tm.tm .tm-tiep .tm-tiep__the { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+  .tm.tm .tm-tiep .tm-tiep__the img { width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 0; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .tm.tm .tm-tiep .tm-tiep__chu { padding: 0.8rem 1rem 0.95rem; }
+  .tm.tm .tm-tiep .tm-tiep__chu strong { font-size: 1rem; line-height: 1.35; }
+  .tm.tm .tm-tiep .tm-tiep__chu span { display: none; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tm.tm .tm-tiep .tm-tiep__the:hover img { transform: scale(1.04); } }
+  @media (max-width: 860px) { .tm.tm .tm-tiep .tm-tiep__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tm.tm .tm-tiep .tm-tiep__the img { aspect-ratio: 4 / 3; } }
+
 
   @media (max-width: 900px) {
     /* Hai thẻ bảng tổng và ba thẻ bậc thang xếp dọc sớm hơn khung (chữ trong thẻ dài) */

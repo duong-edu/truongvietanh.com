@@ -64,13 +64,13 @@ const IMG_CLB_NHOM = `${IMG_DIR}/clb-tam-ly-anh-nhom.webp`;
 // đang nói, các bạn ngồi quanh lắng nghe. Cắt từ ảnh gốc 5688px, đủ bốn cỡ 800/1280/1920/2560 (+ AVIF 1920, 2560).
 // Đã thử ảnh chụp từ trên xuống (tam-ly-sinh-hoat-vong-tron): cô quay lưng, vài bạn che mặt, nên chọn ảnh này.
 const BO_NEN = { goc: '/images/trang/trang-con/tam-ly-vong-tron-chia-se', co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1440 };
-// Ảnh thân trang (22/12/2026: cả trang chỉ còn ảnh nền + hai khoảnh khắc ảnh, các phần khác không ảnh):
-//   1. Phần "Ở đây, mọi cảm xúc đều được lắng nghe": MỘT ảnh hai bạn trò chuyện, bản cắt từ ảnh gốc 6000px (800/1280/1920).
-//   2. Phần CLB Tâm lý: một cụm ghép ba ảnh (trang-con-anh.css): ảnh nhóm CLB (1200x800), hai bạn và cô làm thủ công
-//      (800/1280/1920), nữ sinh cầm thẻ vàng (400, 600).
+// Ảnh thân trang (22/12/2026, bản gọn: ảnh to là khối chính của từng phần, mỗi phần ít chữ):
+//   hai bạn trò chuyện · hai cơ sở (số phòng in trên ảnh) · hai bạn và cô làm thủ công · ảnh nhóm CLB + buổi sinh hoạt
+//   vòng tròn · cô giáo với học sinh trong thư viện (phần ba mẹ).
 const IMG_TRO_CHUYEN = '/images/trang/trang-con/tam-ly-hai-ban-tro-chuyen';
 const IMG_LAM_NHOM = '/images/trang/trang-con/tam-ly-lam-viec-nhom';
-const IMG_NU_SINH = '/images/trang/chuong-trinh/nu-sinh-cuoi-trong-buoi-clb-tam-ly';
+const IMG_VONG_TRON = `${IMG_DIR}/phong-tam-ly-sinh-hoat-vong-tron.webp`;
+const IMG_GVCN = '/images/trang/trang-con/dat-lich-tham-quan-gap-giao-vien';
 
 const description =
   'Phòng Tâm lý học đường Trường Việt Anh — P.407 cơ sở An Hội Tây và A.504B cơ sở Bình Tân: tham vấn cá nhân, tham vấn nhóm, check-in cảm xúc, nhắn tin qua fanpage và chia sẻ ẩn danh cho học sinh.';
@@ -86,6 +86,8 @@ const phongTamLy = [
     diaChi: '160/72 Phan Huy Ích, Phường An Hội Tây, TP.HCM',
     loi: LOI_PHONG,
     linkCoSo: '/co-so/lien-cap-go-vap',
+    anh: 'go-vap',
+    alt: 'Lối vào và toà nhà mái vòm vàng của Trường Việt Anh Gò Vấp',
   },
   {
     ma: 'A.504B',
@@ -93,6 +95,8 @@ const phongTamLy = [
     diaChi: 'Số 7 Đường 38A, Phường Tân Tạo, TP.HCM',
     loi: LOI_PHONG,
     linkCoSo: '/co-so/lien-cap-binh-tan',
+    anh: 'binh-tan',
+    alt: 'Mặt tiền toà nhà Trường Việt Anh Bình Tân',
   },
 ];
 
@@ -155,12 +159,6 @@ const duong = [
   { name: 'Trang chủ', href: '/' },
   { name: 'Giới thiệu', href: '/gioi-thieu' },
   { name: 'Tâm lý học đường', href: '/tamlyhocduong' },
-];
-// Ba con số của màn đầu (số vàng trên tấm navy): hai số phòng và số hoạt động, đều đã có trong bản cũ.
-const soDau = [
-  { so: phongTamLy[0].ma, nhan: 'cơ sở An Hội Tây (Gò Vấp)' },
-  { so: phongTamLy[1].ma, nhan: 'cơ sở Bình Tân' },
-  { so: String(hoatDong.length), nhan: 'hoạt động thường xuyên' },
 ];
 const nutDau = { chu: 'Gửi chia sẻ ẩn danh', href: FORM_AN_DANH, viTri: 'hero', ngoai: true };
 // MucLucCon chỉ hiện tối đa 6 ô. Phần đầu (#phong-tam-ly-la-gi) nằm ngay dưới hàng này nên không cần ô riêng.
@@ -268,7 +266,6 @@ const structuredData = [
     mo="Phòng Tâm lý học đường là nơi học sinh Trường Việt Anh được lắng nghe lúc vui, lúc buồn, lúc giận hờn hay khi thất vọng."
     nguoi="Chuyên viên tâm lý Nguyễn Thị Ngọc phụ trách"
     nguoiHref=""
-    so={soDau}
     nut={nutDau}
     bo={BO_NEN}
     alt="Buổi sinh hoạt vòng tròn của CLB Tâm lý học đường Trường Việt Anh: một cô áo trắng đeo kính đang nói, các bạn học sinh áo đồng phục xanh ngồi quanh trên thảm lắng nghe"
@@ -278,17 +275,16 @@ const structuredData = [
 
   <MucLucCon muc={mucLuc} />
 
-  <!-- ══════════ 1. PHÒNG TÂM LÝ LÀ NƠI THẾ NÀO: MỘT ảnh hai bạn trò chuyện cạnh bốn việc có thể làm ở phòng.
-       22/12/2026: bỏ ảnh vòng tròn nằm trong phần gập (trùng cảnh với ảnh nền màn đầu). ══════════ -->
-  <PhanCon id="phong-tam-ly-la-gi" tieuDe="Ở đây, mọi cảm xúc đều được lắng nghe">
-    <p slot="mo">Bạn nào cũng có thể ghé Phòng Tâm lý, không riêng học sinh “có vấn đề”.</p>
+  <!-- ══════════ 1. LÀM GÌ Ở PHÒNG: ảnh to hai bạn trò chuyện + bốn việc ══════════ -->
+  <PhanCon id="phong-tam-ly-la-gi" tieuDe="Học sinh làm gì ở Phòng Tâm lý">
+    <p slot="mo">Bạn nào cũng có thể ghé Phòng Tâm lý.</p>
 
-    <div class="tc-doi" data-hien>
+    <div class="tc-doi tc-doi--dao tctl-viec" data-hien>
       <figure class="tc-anh">
         <img
           src={`${IMG_TRO_CHUYEN}-1280.webp`}
           srcset={`${IMG_TRO_CHUYEN}-800.webp 800w, ${IMG_TRO_CHUYEN}-1280.webp 1280w, ${IMG_TRO_CHUYEN}-1920.webp 1920w`}
-          sizes="(max-width: 768px) 100vw, 640px"
+          sizes="(max-width: 900px) 100vw, 740px"
           alt="Hai học sinh Trường Việt Anh ngồi trên thảm trò chuyện, bạn nam cầm tờ hướng dẫn trò “Chơi bài tâm lý”"
           width="1280"
           height="720"
@@ -304,7 +300,6 @@ const structuredData = [
           <li>chơi một trò chơi nhóm</li>
           <li>chỉ ngồi thư giãn một lát rồi đi ra</li>
         </ul>
-        <p>Lắng nghe, thấu hiểu, đồng hành</p>
       </div>
     </div>
 
@@ -312,7 +307,7 @@ const structuredData = [
       <summary>Lời nhắn từ Phòng Tâm lý</summary>
       <blockquote class="tctl-trich">
         <p>Bạn có thể ghé thăm mình lúc vui, lúc buồn, lúc giận hờn hay khi thất vọng… Bất cứ lúc nào bạn cần một nơi để được chia sẻ, được lắng nghe, được bày tỏ nỗi lòng, những điều khó nói, hãy nhớ luôn có mình: Phòng Tâm lý ở đây!</p>
-        <footer>Phòng Tâm lý học đường Trường Việt Anh</footer>
+        <footer>Phòng Tâm lý học đường Trường Việt Anh · Lắng nghe, thấu hiểu, đồng hành</footer>
       </blockquote>
     </details>
     <details slot="gap" class="tc-gap">
@@ -322,101 +317,122 @@ const structuredData = [
     </details>
   </PhanCon>
 
-  <!-- ══════════ 2. HAI PHÒNG: dải navy DUY NHẤT của trang, hai số phòng vàng thật to + cơ sở + địa chỉ ══════════ -->
-  <PhanCon id="hai-phong" tieuDe="Hai phòng tâm lý, hai cơ sở" nen="navy">
-    <p slot="mo">Mỗi cơ sở liên cấp của Trường Việt Anh tại TP.HCM có một phòng tâm lý riêng, nằm ngay trong khuôn viên học sinh học hằng ngày.</p>
+  <!-- ══════════ 2. HAI PHÒNG: hai ảnh cơ sở lớn, số phòng in to trên ảnh ══════════ -->
+  <PhanCon id="hai-phong" tieuDe="Hai phòng tâm lý, hai cơ sở" nen="xam">
+    <p slot="mo">Mỗi cơ sở có một phòng tâm lý riêng, ngay trong trường.</p>
 
-    <ul class="tc-solon tctl-phong" style="--tc-cot:2" data-hien>
+    <ul class="tc-hang tctl-phong" style="--tc-cot:2">
       {phongTamLy.map((p) => (
-        <li>
-          <span class="tc-solon__tren">{p.coSo}</span>
-          <b>{p.ma}</b>
-          <span class="tc-solon__duoi">{p.diaChi}. <a href={p.linkCoSo}>Xem cơ sở này</a></span>
+        <li class="tc-the" data-hien>
+          <a class="tc-the__anh" href={p.linkCoSo}>
+            <img src={`/images/co-so/${p.anh}-1120.webp`} alt={p.alt} width="1120" height="694" loading="lazy" decoding="async" />
+            <span class="tctl-phong__so tm-kinh"><b>{p.ma}</b><small>{p.coSo}</small></span>
+            <span class="tctl-phong__xem tm-kinh">Xem cơ sở này</span>
+          </a>
         </li>
       ))}
     </ul>
 
     <details slot="gap" class="tc-gap">
+      <summary>Địa chỉ hai phòng</summary>
+      {phongTamLy.map((p) => <p>{p.ma}, {p.coSo}: {p.diaChi}.</p>)}
+    </details>
+    <details slot="gap" class="tc-gap">
       <summary>Ở phòng có gì</summary>
       <p>{LOI_PHONG}</p>
     </details>
+    <details slot="gap" class="tc-gap">
+      <summary>Phòng nằm ở đâu trong trường</summary>
+      <p>Mỗi cơ sở liên cấp của Trường Việt Anh tại TP.HCM có một phòng tâm lý riêng, nằm ngay trong khuôn viên học sinh học hằng ngày.</p>
+    </details>
   </PhanCon>
 
-  <!-- ══════════ 3. NĂM HOẠT ĐỘNG: nền kem, hàng năm thẻ (số + tên), bấm thẻ mới mở phần mô tả ══════════ -->
-  <PhanCon id="hoat-dong" tieuDe="Năm hoạt động của Phòng Tâm lý" nen="kem">
-    <p slot="mo">Ngoài việc tiếp học sinh tại phòng, mỗi tuần và mỗi học kỳ Phòng Tâm lý tổ chức hoạt động ở lớp học, sân trường và trên sóng phát thanh của trường.</p>
+  <!-- ══════════ 3. NĂM HOẠT ĐỘNG: ảnh to + năm dòng số, bấm dòng nào mở mô tả dòng đó ══════════ -->
+  <PhanCon id="hoat-dong" tieuDe="Năm hoạt động của Phòng Tâm lý">
+    <p slot="mo">Ở lớp học, sân trường và trên sóng phát thanh của trường.</p>
 
-    <ol class="tc-hang tctl-hd">
-      {hoatDong.map((h, i) => (
-        <li class="tc-the" data-hien>
-          <details>
-            <summary><span class="tctl-hd__so">{i + 1}</span><span class="tctl-hd__ten">{h.ten}</span></summary>
-            <p>{h.mo}</p>
-          </details>
-        </li>
-      ))}
-    </ol>
-  </PhanCon>
-
-  <!-- ══════════ 4. CLB TÂM LÝ: ba ô ảnh thật, một ô lớn + hai ô nhỏ, nhãn kính đè ══════════ -->
-  <PhanCon id="clb-tam-ly" tieuDe="CLB Tâm lý do học sinh tự làm">
-    <div class="tc-ghep-hang">
-      <figure class="tctl-clb">
-        <div class="tc-ghep" data-hien>
-          <img
-            src={IMG_CLB_NHOM}
-            alt="Các bạn CLB Tâm lý Trường Việt Anh chụp ảnh chung sau buổi workshop “Me and We”, phía sau là màn hình chiếu tên workshop"
-            width="1200"
-            height="800"
-            loading="lazy"
-            decoding="async"
-            style="object-position:50% 45%"
-          />
-          <img
-            src={`${IMG_LAM_NHOM}-800.webp`}
-            srcset={`${IMG_LAM_NHOM}-800.webp 800w, ${IMG_LAM_NHOM}-1280.webp 1280w, ${IMG_LAM_NHOM}-1920.webp 1920w`}
-            sizes="(max-width: 900px) 62vw, 440px"
-            alt="Một học sinh áo đồng phục xanh cầm tờ giấy vàng và một cô áo trắng ngồi trên thảm, cùng cắt dán giấy trong buổi workshop của CLB Tâm lý"
-            width="800"
-            height="533"
-            loading="lazy"
-            decoding="async"
-            style="object-position:72% 40%"
-          />
-          <img
-            src={`${IMG_NU_SINH}-600.webp`}
-            srcset={`${IMG_NU_SINH}-400.webp 400w, ${IMG_NU_SINH}-600.webp 600w`}
-            sizes="(max-width: 900px) 38vw, 240px"
-            alt="Nữ sinh đeo kính mặc áo đồng phục xanh cười tươi, cầm một tấm thẻ vàng trong buổi sinh hoạt CLB Tâm lý"
-            width="600"
-            height="400"
-            loading="lazy"
-            decoding="async"
-            style="object-position:50% 30%"
-          />
-        </div>
-        <figcaption>Workshop “Me and We” của CLB Tâm lý. Các bạn CLB Tâm lý cùng nhau sau buổi workshop.</figcaption>
+    <div class="tc-doi tc-doi--dao tctl-hd" data-hien>
+      <figure class="tc-anh">
+        <img
+          src={`${IMG_LAM_NHOM}-1280.webp`}
+          srcset={`${IMG_LAM_NHOM}-800.webp 800w, ${IMG_LAM_NHOM}-1280.webp 1280w, ${IMG_LAM_NHOM}-1920.webp 1920w`}
+          sizes="(max-width: 900px) 100vw, 740px"
+          alt="Một học sinh áo đồng phục xanh cầm tờ giấy vàng và một cô áo trắng ngồi trên thảm, cùng cắt dán giấy trong buổi workshop của CLB Tâm lý"
+          width="1280"
+          height="853"
+          loading="lazy"
+          decoding="async"
+          style="object-position:60% 40%"
+        />
       </figure>
-      <div class="tctl-clb-chu" data-hien>
-        <p class="tctl-clb-mo">Nơi học sinh quan tâm tới sức khỏe tinh thần cùng nhau tổ chức hoạt động cho chính bạn bè mình, dưới sự đồng hành của chuyên viên tâm lý.</p>
-        <h3>Tham gia CLB Tâm lý</h3>
-        <p>Học sinh muốn tham gia CLB Tâm lý có thể nhắn cho Phòng Tâm lý qua fanpage bên dưới.</p>
-      </div>
+      <ol class="tctl-hd__ds">
+        {hoatDong.map((h, i) => (
+          <li>
+            <details name="tctl-hd">
+              <summary><b>{i + 1}</b><span>{h.ten}</span></summary>
+              <p>{h.mo}</p>
+            </details>
+          </li>
+        ))}
+      </ol>
     </div>
+
+    <details slot="gap" class="tc-gap">
+      <summary>Hoạt động theo tuần và học kỳ</summary>
+      <p>Ngoài việc tiếp học sinh tại phòng, mỗi tuần và mỗi học kỳ Phòng Tâm lý tổ chức hoạt động ở lớp học, sân trường và trên sóng phát thanh của trường.</p>
+    </details>
   </PhanCon>
 
-  <!-- ══════════ 5. KẾT NỐI: nền xám, ba thẻ, thẻ chia sẻ ẩn danh là khối vàng DUY NHẤT của trang ══════════ -->
+  <!-- ══════════ 4. CLB TÂM LÝ: hai ô ảnh lớn có nhãn vài chữ ══════════ -->
+  <PhanCon id="clb-tam-ly" tieuDe="CLB Tâm lý do học sinh tự làm" nen="kem">
+    <p slot="mo">Học sinh quan tâm tới sức khỏe tinh thần cùng tổ chức hoạt động cho bạn bè.</p>
+
+    <ul class="tc-o tctl-clb" data-hien>
+      <li>
+        <img
+          src={IMG_CLB_NHOM}
+          alt="Các bạn CLB Tâm lý Trường Việt Anh chụp ảnh chung sau buổi workshop “Me and We”, phía sau là màn hình chiếu tên workshop"
+          width="1200"
+          height="800"
+          loading="lazy"
+          decoding="async"
+          style="object-position:50% 45%"
+        />
+        <span class="tc-o__nhan tm-kinh">Me and We</span>
+      </li>
+      <li>
+        <img
+          src={IMG_VONG_TRON}
+          alt="Học sinh và cô ngồi vòng tròn trên thảm trong phòng tâm lý, cùng làm hoạt động với giấy màu"
+          width="1200"
+          height="800"
+          loading="lazy"
+          decoding="async"
+          style="object-position:55% 60%"
+        />
+        <span class="tc-o__nhan tm-kinh">Sinh hoạt nhóm</span>
+      </li>
+    </ul>
+
+    <details slot="gap" class="tc-gap">
+      <summary><h3>Tham gia CLB Tâm lý</h3></summary>
+      <p>Nơi học sinh quan tâm tới sức khỏe tinh thần cùng chuyên viên tâm lý tổ chức hoạt động cho chính bạn bè mình.</p>
+      <p>Học sinh muốn tham gia CLB Tâm lý có thể nhắn cho Phòng Tâm lý qua fanpage bên dưới.</p>
+      <p>Workshop “Me and We” của CLB Tâm lý. Các bạn CLB Tâm lý cùng nhau sau buổi workshop.</p>
+    </details>
+  </PhanCon>
+
+  <!-- ══════════ 5. KẾT NỐI: ba cách, mỗi cách một thẻ số lớn + nút; thẻ chia sẻ ẩn danh màu vàng ══════════ -->
   <PhanCon id="ket-noi" tieuDe="Kết nối với Phòng Tâm lý" nen="xam">
-    <p slot="mo">Bạn nào chưa muốn nói chuyện trực tiếp thì có hai cách khác: nhắn tin qua trang Facebook chính thức hoặc biểu mẫu chia sẻ ẩn danh (Confession).</p>
+    <p slot="mo">Chưa muốn nói chuyện trực tiếp thì nhắn tin hoặc chia sẻ ẩn danh.</p>
 
     <ol class="tc-hang tctl-kn" style="--tc-cot:3">
       {kenh.map((k, i) => (
         <li class:list={['tc-the', { 'tctl-kn__chinh': k.chinh }]} data-hien>
           <div class="tc-the__than">
-            <span class="tc-buoc__so">{i + 1}</span>
+            <span class="tctl-kn__so">{i + 1}</span>
             <h3>{k.ten}</h3>
-            <p>{k.mo}</p>
-            {k.href && (
+            {k.href ? (
               <a
                 href={k.href}
                 target={k.ngoai ? '_blank' : undefined}
@@ -424,6 +440,8 @@ const structuredData = [
                 class:list={['tm-nut', k.chinh ? 'tm-nut--navy' : 'tm-nut--vien']}
                 data-cta-position="ket-noi"
               >{k.nhan}</a>
+            ) : (
+              <p>Đến Phòng Tâm lý hoặc hỏi giáo viên chủ nhiệm.</p>
             )}
           </div>
         </li>
@@ -431,47 +449,70 @@ const structuredData = [
     </ol>
 
     <details slot="gap" class="tc-gap">
+      <summary>Cách hoạt động của từng kênh</summary>
+      <p>Bạn nào chưa muốn nói chuyện trực tiếp thì có hai cách khác: nhắn tin qua trang Facebook chính thức hoặc biểu mẫu chia sẻ ẩn danh (Confession).</p>
+      <ul>
+        {kenh.map((k) => <li><strong>{k.ten}.</strong> {k.mo}</li>)}
+      </ul>
+    </details>
+    <details slot="gap" class="tc-gap">
       <summary><h3>Phòng Tâm lý trên mạng xã hội</h3></summary>
       <p><a href={FB_TL} target="_blank" rel="noopener">Facebook</a> · <a href={IG_TL} target="_blank" rel="noopener">Instagram</a></p>
       <p>Hai kênh trên do chính Phòng Tâm lý học đường vận hành, đăng những câu chuyện và góc nhìn tâm lý dành cho học sinh.</p>
     </details>
   </PhanCon>
 
-  <!-- ══════════ 6. DÀNH CHO BA MẸ: nền kem, không ảnh (22/12/2026). Hai ý của khối kiểm xếp thành hai cột có vạch ngăn ══════════ -->
-  <PhanCon id="cha-me" tieuDe="Dành cho ba mẹ" nen="kem">
-    <p slot="mo">Phòng Tâm lý học đường là chỗ dựa thứ hai bên cạnh ba mẹ, ở ngay trong trường và gặp con mỗi ngày.</p>
-
-    <div class="tc-kiem tctl-chame" data-hien>
-      <ul>
-        <li>chuyên viên tâm lý không liên hệ trực tiếp với phụ huynh mà trao đổi thông qua giáo viên chủ nhiệm</li>
-        <li>ba mẹ muốn đặt lịch tham vấn cho con có thể liên hệ giáo viên chủ nhiệm của con để được sắp xếp</li>
-      </ul>
+  <!-- ══════════ 6. DÀNH CHO BA MẸ: nửa trang ảnh cô giáo với học sinh + một đường liên hệ + nút ══════════ -->
+  <section class="tm-dai tc-nua tc-dai--kem tctl-chame" id="cha-me" aria-labelledby="cha-me-td">
+    <figure class="tc-nua__anh">
+      <img
+        src={`${IMG_GVCN}-1280.webp`}
+        srcset={`${IMG_GVCN}-800.webp 800w, ${IMG_GVCN}-1280.webp 1280w, ${IMG_GVCN}-1920.webp 1920w`}
+        sizes="(max-width: 900px) 100vw, 720px"
+        alt="Hai cô giáo và nhóm học sinh Trường Việt Anh ngồi quanh bàn trong thư viện"
+        width="1280"
+        height="853"
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+    <div class="tc-nua__than" data-hien>
+      <div class="tm-dau-phan tc-td">
+        <div>
+          <h2 id="cha-me-td">Dành cho ba mẹ</h2>
+        </div>
+      </div>
+      <p class="tctl-chame__y">Trao đổi và đặt lịch tham vấn cho con qua giáo viên chủ nhiệm.</p>
+      <a class="tm-nut tm-nut--navy tctl-chame__nut" href="/dat-lich-tham-quan" data-cta="tamlyhocduong-chame" data-cta-position="cha-me">Đặt lịch tham quan trường</a>
+      <div class="tc-gap-hang">
+        <details class="tc-gap">
+          <summary>Những khúc mắc con không kể ở nhà</summary>
+          <p>Phòng Tâm lý học đường là chỗ dựa thứ hai bên cạnh ba mẹ, ở ngay trong trường và gặp con mỗi ngày.</p>
+          <p>Tuổi học trò có những khúc mắc mà con không kể ở nhà: một mối quan hệ trong lớp, một kỳ thi, một thay đổi trong gia đình.</p>
+          <p>Theo nguyên tắc của Phòng Tâm lý, chuyên viên tâm lý không liên hệ trực tiếp với phụ huynh mà trao đổi thông qua giáo viên chủ nhiệm.</p>
+          <p>Ba mẹ muốn đặt lịch tham vấn cho con có thể liên hệ giáo viên chủ nhiệm của con để được sắp xếp.</p>
+        </details>
+        <details class="tc-gap">
+          <summary>Bước tiếp theo</summary>
+          <p>
+            <a href="/dat-lich-tham-quan">Đặt lịch tham quan trường</a> ·
+            <a href={`tel:${HOTLINE.replace(/\s/g, '')}`}>Gọi {HOTLINE}</a> ·
+            <a href={ZALO_OA} target="_blank" rel="noopener">Nhắn Zalo OA</a>
+          </p>
+        </details>
+        <details class="tc-gap" id="doc-them">
+          <summary><h3>Đọc thêm về Trường Việt Anh</h3></summary>
+          <p>
+            <a href="/gioi-thieu">Giới thiệu nhà trường</a> ·
+            <a href="/doi-ngu">Đội ngũ giáo viên</a> ·
+            <a href="/co-so">Các cơ sở</a> ·
+            <a href="/chinh-sach-ai">Chính sách sử dụng AI</a> ·
+            <a href="/lien-he">Liên hệ nhà trường</a>
+          </p>
+        </details>
+      </div>
     </div>
-
-    <details slot="gap" class="tc-gap">
-      <summary>Những khúc mắc con không kể ở nhà</summary>
-      <p>Tuổi học trò có những khúc mắc mà con không kể ở nhà: một mối quan hệ trong lớp, một kỳ thi, một thay đổi trong gia đình.</p>
-      <p>Theo nguyên tắc của Phòng Tâm lý, chuyên viên tâm lý không liên hệ trực tiếp với phụ huynh mà trao đổi thông qua giáo viên chủ nhiệm.</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>Bước tiếp theo</summary>
-      <p>
-        <a href="/dat-lich-tham-quan">Đặt lịch tham quan trường</a> ·
-        <a href={`tel:${HOTLINE.replace(/\s/g, '')}`}>Gọi {HOTLINE}</a> ·
-        <a href={ZALO_OA} target="_blank" rel="noopener">Nhắn Zalo OA</a>
-      </p>
-    </details>
-    <details slot="gap" class="tc-gap" id="doc-them">
-      <summary><h3>Đọc thêm về Trường Việt Anh</h3></summary>
-      <p>
-        <a href="/gioi-thieu">Giới thiệu nhà trường</a> ·
-        <a href="/doi-ngu">Đội ngũ giáo viên</a> ·
-        <a href="/co-so">Các cơ sở</a> ·
-        <a href="/chinh-sach-ai">Chính sách sử dụng AI</a> ·
-        <a href="/lien-he">Liên hệ nhà trường</a>
-      </p>
-    </details>
-  </PhanCon>
+  </section>
 
   <!-- ══════════ HỎI ĐÁP: cùng mảng với schema FAQPage; KhungTrang tự thu thành một thanh nhỏ ══════════ -->
   <HoiDapCon hoi={faqs} />
@@ -484,89 +525,84 @@ const structuredData = [
 <style is:global>
   /* Khối riêng của trang Tâm lý học đường (tiền tố tctl-), chỉ bổ sung cho khung chung trang-con.css. */
 
-  /* 1. Bốn việc có thể làm ở phòng: một thẻ cao bằng ảnh, bốn ô 2 x 2, câu chốt nằm trên dải xám ở chân thẻ */
+  /* 1. Ảnh to bên trái, bốn việc bên phải */
+  .tm.tm .tctl-viec { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+  .tm.tm .tctl-viec > .tc-anh { order: 0; min-height: clamp(300px, 32vw, 460px); }
   .tm.tm .tc-kiem.tctl-nghe { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
-  .tm.tm .tctl-nghe ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1 1 auto; }
-  .tm.tm .tctl-nghe li { display: block; align-content: center; min-height: 5rem; padding: 0.9rem 1.25rem 0.9rem 3.5rem; border-top: 1px solid var(--tc-ke); border-left: 1px solid var(--tc-ke); font-size: 1.0625rem; line-height: 1.4; font-weight: 500 !important; }
-  .tm.tm .tctl-nghe li:nth-child(-n + 2) { border-top: 0; }
-  .tm.tm .tctl-nghe li:nth-child(odd) { border-left: 0; }
+  .tm.tm .tctl-nghe ul { display: flex; flex-direction: column; flex: 1 1 auto; }
+  .tm.tm .tctl-nghe li { display: block; align-content: center; flex: 1 1 auto; margin: 0; padding: 0.9rem 1.25rem 0.9rem 3.5rem; border-top: 1px solid var(--tc-ke); font-size: 1.1875rem; line-height: 1.4; font-weight: 500 !important; }
+  .tm.tm .tctl-nghe li:first-child { border-top: 0; }
   .tm.tm .tctl-nghe li::before { left: 1.4rem; top: calc(50% - 0.45rem); }
-  .tm.tm .tctl-nghe > p { padding: 1rem 1.4rem; background: var(--tm-xam); font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); line-height: 1.35; font-weight: 600 !important; }
 
-  /* 2. Hai số phòng trên dải navy: địa chỉ không dài quá nửa cột */
-  .tm.tm .tctl-phong .tc-solon__duoi { max-width: 30rem; }
-  html .tm.tm .tc-dai--navy .tctl-phong .tc-solon__duoi a { color: var(--tm-vang); white-space: nowrap; }
+  /* 2. Hai ảnh cơ sở, số phòng in to trên nhãn kính */
+  .tm.tm .tctl-phong .tc-the__anh { display: block; position: relative; aspect-ratio: 3 / 2; }
+  .tm.tm .tctl-phong__so { position: absolute; z-index: 1; left: 14px; bottom: 14px; display: block; padding: 0.7rem 1.1rem; border-radius: var(--tm-bo); color: var(--tm-navy); }
+  .tm.tm .tctl-phong__so b { display: block; font-size: clamp(2.75rem, 1.5rem + 3vw, 4.5rem); line-height: 1; letter-spacing: -0.03em; font-weight: 600 !important; }
+  .tm.tm .tctl-phong__so small { display: block; margin-top: 0.25rem; font-size: 1rem; line-height: 1.35; }
+  .tm.tm .tctl-phong__xem { position: absolute; z-index: 1; right: 14px; top: 14px; display: inline-flex; align-items: center; min-height: 40px; padding: 0 0.9rem; border-radius: 8px; font-size: 1rem; line-height: 1.3; color: var(--tm-navy); font-weight: 500 !important; }
+  .tm.tm a.tc-the__anh:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: -3px; }
 
-  /* 3. Năm hoạt động: mỗi thẻ là một <details>; thẻ nào mở thì chỉ thẻ đó cao lên */
-  .tm.tm .tc-hang.tctl-hd { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; }
-  .tm.tm .tctl-hd summary { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1.1rem; min-height: 9.75rem; padding: 1.1rem 1.15rem 1.15rem; list-style: none; cursor: pointer; }
-  .tm.tm .tctl-hd summary::-webkit-details-marker { display: none; }
-  .tm.tm .tctl-hd summary::after { content: ''; position: absolute; right: 1rem; top: 1.2rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--tm-xam) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2326275d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 1rem no-repeat; transition: transform 0.2s ease, background-color 0.2s ease; }
-  .tm.tm .tctl-hd details[open] > summary::after { transform: rotate(180deg); }
-  .tm.tm .tctl-hd summary:hover::after { background-color: #e2e5f1; }
-  .tm.tm .tctl-hd summary:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: -2px; border-radius: var(--tm-bo); }
-  .tm.tm .tctl-hd__so { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--tm-navy); color: var(--tm-vang); font-size: 1.25rem; line-height: 1; font-weight: 600 !important; }
-  .tm.tm .tctl-hd__ten { font-size: 1.0625rem; line-height: 1.35; color: var(--tm-navy); font-weight: 500 !important; text-wrap: balance; }
-  .tm.tm .tctl-hd details > p { margin: 0; padding: 0.9rem 1.15rem 1.15rem; border-top: 1px solid var(--tc-ke); font-size: 0.9375rem; line-height: 1.6; color: var(--tc-chu); }
-  @media (hover: hover) { .tm.tm .tctl-hd .tc-the { transition: box-shadow 0.3s ease; } .tm.tm .tctl-hd .tc-the:hover { box-shadow: var(--tc-bong-re); } }
+  /* 3. Ảnh to + năm dòng số */
+  .tm.tm .tc-doi.tctl-hd { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: stretch; }
+  .tm.tm .tctl-hd > .tc-anh { order: 0; align-self: stretch; min-height: clamp(320px, 30vw, 440px); }
+  .tm.tm .tctl-hd__ds { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: var(--tm-bo); box-shadow: var(--tc-bong); }
+  .tm.tm .tctl-hd__ds > li { flex: 1 1 auto; align-content: center; margin: 0; border-top: 1px solid var(--tc-ke); }
+  .tm.tm .tctl-hd__ds > li:first-child { border-top: 0; }
+  .tm.tm .tctl-hd__ds summary { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) 12px; align-items: center; gap: 0 14px; min-height: 5rem; padding: 0.7rem 1.25rem; list-style: none; cursor: pointer; font-size: 1.125rem; line-height: 1.35; color: var(--tm-navy); font-weight: 500 !important; }
+  .tm.tm .tctl-hd__ds summary::-webkit-details-marker { display: none; }
+  .tm.tm .tctl-hd__ds summary::after { content: ''; width: 9px; height: 9px; margin-top: -4px; border-right: 2px solid var(--tm-xanh); border-bottom: 2px solid var(--tm-xanh); transform: rotate(45deg); transition: transform 0.2s ease; }
+  .tm.tm .tctl-hd__ds details[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
+  .tm.tm .tctl-hd__ds summary:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: -2px; border-radius: 8px; }
+  .tm.tm .tctl-hd__ds summary b { font-size: 2rem; line-height: 1; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+  .tm.tm .tctl-hd__ds details > p { margin: 0; padding: 0 1.25rem 1rem calc(1.25rem + 2.5rem + 14px); font-size: 1rem; line-height: 1.6; color: var(--tc-chu); }
 
-  /* 4. CLB Tâm lý: cụm ghép ba ảnh (dáng chung .tc-ghep) + dòng chú thích nhỏ dưới cụm; cột chữ bên phải */
-  .tm.tm .tctl-clb { position: relative; margin: 0; min-width: 0; }
-  /* Chú thích nằm ở khoảng trống dưới ảnh lớn, bên trái ảnh dọc (ảnh lớn chiếm tới 75% chiều cao cụm, 60% bề ngang còn trống). */
-  .tm.tm .tctl-clb figcaption { position: absolute; left: 0; top: calc(75% + 1rem); width: 55%; margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--tm-nhat); }
-  .tm.tm .tctl-clb-chu { min-width: 0; }
-  .tm.tm .tctl-clb-chu .tctl-clb-mo { margin: 0; font-size: clamp(1.1875rem, 1.05rem + 0.6vw, 1.4375rem); line-height: 1.45; color: var(--tm-navy); text-wrap: pretty; }
-  .tm.tm .tctl-clb-chu h3 { margin: 1.6rem 0 0.4rem; padding-top: 1.4rem; border-top: 1px solid var(--tc-ke); font-size: 1.0625rem; line-height: 1.35; color: var(--tm-navy); font-weight: 600 !important; }
-  .tm.tm .tctl-clb-chu h3 + p { margin: 0; max-width: 44ch; font-size: 1rem; line-height: 1.6; color: var(--tc-chu); }
+  /* 4. CLB: một ô ảnh rộng + một ô ảnh hẹp */
+  .tm.tm .tc-o.tctl-clb { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-auto-rows: clamp(280px, 32vw, 460px); }
 
-  /* 6. Dành cho ba mẹ: hai ý thành hai cột có vạch ngăn (không ảnh) */
-  .tm.tm .tc-kiem.tctl-chame { padding: 0; overflow: hidden; }
-  .tm.tm .tctl-chame ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tm.tm .tctl-chame li { margin: 0; padding: 1.25rem 1.5rem 1.35rem 3.6rem; border-top: 0; border-left: 1px solid var(--tc-ke); font-size: 1.0625rem; line-height: 1.5; }
-  .tm.tm .tctl-chame li:first-child { border-left: 0; }
-  .tm.tm .tctl-chame li::before { left: 1.5rem; top: 1.6rem; }
-
-  /* 5. Ba cách kết nối: mỗi cách một thẻ; thẻ chia sẻ ẩn danh màu vàng (khối vàng duy nhất của trang) */
-  .tm.tm .tctl-kn .tc-the__than { align-items: flex-start; gap: 0; padding: 1.25rem 1.35rem 1.35rem; }
-  .tm.tm .tctl-kn .tc-buoc__so { margin-bottom: 0.9rem; }
-  .tm.tm .tctl-kn .tc-the__than > h3 { font-size: 1.125rem; }
-  .tm.tm .tctl-kn .tc-the__than > p { max-width: 34ch; font-size: 1rem; line-height: 1.55; }
-  .tm.tm .tctl-kn .tm-nut { margin-top: auto; min-height: 44px; white-space: normal; text-align: center; }
-  .tm.tm .tctl-kn .tc-the__than > p + .tm-nut { margin-top: 1.1rem; }
-  .tm.tm .tctl-kn .tc-the__than > p:last-child { margin-bottom: 0; }
+  /* 5. Ba cách kết nối: số lớn + tên + nút; thẻ chia sẻ ẩn danh màu vàng (khối vàng duy nhất của trang) */
+  .tm.tm .tctl-kn .tc-the__than { align-items: flex-start; gap: 0; padding: 1.4rem 1.5rem 1.5rem; }
+  .tm.tm .tctl-kn__so { display: block; margin-bottom: 0.9rem; font-size: clamp(2.5rem, 1.5rem + 2vw, 3.5rem); line-height: 1; font-weight: 600 !important; color: var(--tm-navy); font-variant-numeric: tabular-nums; }
+  .tm.tm .tctl-kn .tc-the__than > h3 { margin-bottom: 0.7rem; font-size: 1.25rem; line-height: 1.3; }
+  .tm.tm .tctl-kn .tc-the__than > p { margin: auto 0 0; font-size: 1rem; line-height: 1.55; }
+  .tm.tm .tctl-kn .tm-nut { margin-top: auto; min-height: 46px; white-space: normal; text-align: center; }
   .tm.tm .tctl-kn__chinh { background: var(--tm-vang); border-color: var(--tm-vang); }
-  .tm.tm .tctl-kn__chinh .tc-the__than > p { color: #2f3160; }
 
-  /* Lời trích và ảnh nằm trong phần gập */
+  /* 6. Ba mẹ: một câu nhấn + nút, cạnh nửa trang ảnh */
+  .tm.tm .tctl-chame__y { margin: 0 0 1.25rem; max-width: 24ch; font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem); line-height: 1.3; color: var(--tm-navy); font-weight: 600 !important; }
+  @media (min-width: 901px) { .tm.tm .tctl-chame > .tc-nua__anh { bottom: auto; height: 100%; max-height: 40rem; } }
+  .tm.tm .tctl-chame__nut { min-height: 46px; }
+  .tm.tm .tctl-chame .tc-gap-hang { margin-top: 1rem; }
+
+  /* Lời trích nằm trong phần gập */
   .tm.tm .tctl-trich { margin: 0 0 0.8rem; padding: 0; max-width: 68ch; border: 0; }
   .tm.tm .tctl-trich p { margin: 0 0 0.4rem; font-size: 1rem; line-height: 1.6; color: var(--tc-chu); }
-  .tm.tm .tctl-trich footer { font-size: 0.875rem; line-height: 1.5; color: var(--tm-nhat); }
+  .tm.tm .tctl-trich footer { font-size: 1rem; line-height: 1.5; color: var(--tm-nhat); }
+
+  /* Xem tiếp: ô ảnh lớn, nhãn vài chữ; dòng mô tả vẫn nằm trong HTML, ẩn cho gọn */
+  .tm.tm .tm-tiep .tm-tiep__luoi { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tc-khe); }
+  .tm.tm .tm-tiep .tm-tiep__the { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+  .tm.tm .tm-tiep .tm-tiep__the img { width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 0; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .tm.tm .tm-tiep .tm-tiep__chu { padding: 0.8rem 1rem 0.95rem; }
+  .tm.tm .tm-tiep .tm-tiep__chu strong { font-size: 1rem; line-height: 1.35; }
+  .tm.tm .tm-tiep .tm-tiep__chu span { display: none; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tm.tm .tm-tiep .tm-tiep__the:hover img { transform: scale(1.04); } }
+  @media (max-width: 860px) { .tm.tm .tm-tiep .tm-tiep__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tm.tm .tm-tiep .tm-tiep__the img { aspect-ratio: 4 / 3; } }
 
   @media (max-width: 1023px) {
-    .tm.tm .tc-hang.tctl-hd { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .tm.tm .tc-hang.tctl-kn { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  @media (max-width: 768px) {
-    /* Năm hoạt động: mỗi thẻ một dòng, số bên trái, tên ở giữa, mũi tên bên phải */
-    .tm.tm .tc-hang.tctl-hd { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    .tm.tm .tctl-hd summary { flex-direction: row; align-items: center; justify-content: flex-start; gap: 0.9rem; min-height: 0; padding: 0.8rem 3.4rem 0.8rem 1rem; }
-    .tm.tm .tctl-hd summary::after { right: 0.85rem; top: calc(50% - 1rem); }
-    .tm.tm .tctl-hd__so { width: 2.25rem; height: 2.25rem; font-size: 1.0625rem; }
-    .tm.tm .tctl-hd details > p { padding: 0.8rem 1rem 1rem; }
-    .tm.tm .tc-hang.tctl-kn { grid-template-columns: minmax(0, 1fr); }
-    .tm.tm .tctl-kn .tc-the__than > p { max-width: none; }
-    .tm.tm .tctl-kn .tm-nut { width: 100%; }
-    .tm.tm .tctl-chame ul { grid-template-columns: minmax(0, 1fr); }
-    .tm.tm .tctl-chame li { padding: 0.9rem 1rem 0.9rem 3rem; border-left: 0; border-top: 1px solid var(--tc-ke); font-size: 1rem; }
-    .tm.tm .tctl-chame li:first-child { border-top: 0; }
-    .tm.tm .tctl-chame li::before { left: 1.1rem; top: 1.2rem; }
-    .tm.tm .tctl-clb figcaption { position: static; width: auto; margin-top: 0.9rem; }
+  @media (max-width: 900px) {
+    .tm.tm .tctl-viec, .tm.tm .tc-doi.tctl-hd { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .tctl-viec > .tc-anh, .tm.tm .tctl-hd > .tc-anh { min-height: 0; aspect-ratio: 16 / 10; }
+    .tm.tm .tc-o.tctl-clb { grid-template-columns: minmax(0, 1fr); grid-auto-rows: clamp(220px, 60vw, 380px); }
   }
-  @media (max-width: 640px) {
-    .tm.tm .tctl-nghe ul { grid-template-columns: minmax(0, 1fr); }
-    .tm.tm .tctl-nghe li { min-height: 0; padding: 0.85rem 1rem 0.85rem 3rem; border-left: 0; font-size: 1rem; }
-    .tm.tm .tctl-nghe li:nth-child(2) { border-top: 1px solid var(--tc-ke); }
-    .tm.tm .tctl-nghe li::before { left: 1.1rem; }
-    .tm.tm .tctl-nghe > p { padding: 0.9rem 1rem; }
+  @media (max-width: 768px) {
+    .tm.tm .tc-hang.tctl-kn, .tm.tm .tc-hang.tctl-phong { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .tctl-kn .tm-nut { width: 100%; }
+    .tm.tm .tctl-nghe li { min-height: 3.5rem; font-size: 1.0625rem; }
+    .tm.tm .tctl-hd__ds summary { min-height: 3.75rem; grid-template-columns: 1.75rem minmax(0, 1fr) 12px; padding: 0.6rem 1rem; font-size: 1.0625rem; }
+    .tm.tm .tctl-hd__ds summary b { font-size: 1.5rem; }
+    .tm.tm .tctl-hd__ds details > p { padding: 0 1rem 1rem calc(1rem + 1.75rem + 14px); }
+    .tm.tm .tctl-chame__nut { width: 100%; justify-content: center; }
   }
 </style>

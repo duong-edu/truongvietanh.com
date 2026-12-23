@@ -153,11 +153,11 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
 
 <style>/* ===== FOOTER VARIABLES ===== */
   .site-footer{
-    --footer-bg: #26275D;
-    --footer-bg-darker: #18193a;
-    --footer-text: #cbd5e1;
-    --footer-heading-color: #ffffff;
-    --footer-link-hover: #f9dd0e;
+    --footer-bg: var(--tm-navy);
+    --footer-bg-darker: var(--tm-dem-sau);
+    --footer-text: var(--tm-vien-dam);
+    --footer-heading-color: var(--tm-trang);
+    --footer-link-hover: var(--tm-vang);
     --footer-border: rgba(255,255,255,0.08);
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     font-size: 1rem;
@@ -170,7 +170,7 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
     padding: 0 1.5rem;
   }/* ===== CTA BAR ===== */
   .footer-cta-bar{
-    background: linear-gradient(135deg, #f9dd0e 0%, #f9dd0e 100%);
+    background: linear-gradient(135deg, var(--tm-vang) 0%, var(--tm-vang) 100%);
     padding: 2rem 0;
   }.footer-cta-inner{
     display: flex;
@@ -182,7 +182,7 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
     font-family: "Montserrat", "Be Vietnam Pro", sans-serif;
     font-size: 1.5rem;
     font-weight: 700;
-    color: #26275D;
+    color: var(--tm-navy);
     margin: 0 0 0.25rem 0;
   }.footer-cta-text p{
     color: rgba(38, 39, 93, 0.75);
@@ -206,17 +206,17 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }.footer-cta-btn--phone{
-    background: #26275D;
-    color: #ffffff;
+    background: var(--tm-navy);
+    color: var(--tm-trang);
   }.footer-cta-btn--zalo{
-    background: #ffffff;
-    color: #26275D;
+    background: var(--tm-trang);
+    color: var(--tm-navy);
   }.footer-cta-btn--fb{
-    background: #ffffff;
-    color: #26275D;
+    background: var(--tm-trang);
+    color: var(--tm-navy);
   }/* ===== TRUST BADGES STRIP (nền trắng, giống dải kiểm định AAVN) ===== */
   .footer-trust-strip{
-    background: #ffffff;
+    background: var(--tm-trang);
     padding: 2.25rem 0;
   }.footer-trust-grid{
     display: flex;
@@ -234,7 +234,7 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
     font-size: 3rem;
     font-weight: 800;
     line-height: 1;
-    color: #26275D;
+    color: var(--tm-navy);
     letter-spacing: -0.02em;
   }.footer-trust-num--text{
     font-size: 1.75rem;
@@ -254,7 +254,7 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
   }.footer-trust-divider{
     width: 1px;
     height: 56px;
-    background: #e2e8f0;
+    background: var(--tm-vien);
   }/* ===== MAIN FOOTER ===== */
   .footer-main{
     padding: 3rem 0 2.5rem;
@@ -274,7 +274,7 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
     width: auto;
     object-fit: contain;
     margin-bottom: 0.5rem;
-    background:#fff;
+    background:var(--tm-trang);
     border-radius:8px;
     padding:6px 14px;
   }.footer-col--intro .footer-intro-label{
@@ -282,10 +282,10 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
     font-weight: 700;
     text-transform: none;
     letter-spacing: 0;
-    color: #f9dd0e;
+    color: var(--tm-vang);
     margin: 0 0 0.4rem 0;
   }.footer-col--intro .footer-intro-text{
-    color: #b0bec5;
+    color: var(--tm-chu-toi);
     font-size: 1rem;
     line-height: 1.65;
     margin: 0 0 1.25rem 0;
@@ -300,12 +300,12 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
     height: 36px;
     border-radius: 50%;
     background: rgba(255,255,255,0.08);
-    color: #cbd5e1;
+    color: var(--tm-vien-dam);
     text-decoration: none;
     transition: all 0.2s ease;
-  }.social-icons a{ --zl-chu:#26275D; }.footer-kenh-tat-ca{ display:inline-block; margin-top:.75rem; color:#cbd5e1; font-size:.88rem; text-decoration:underline; text-underline-offset:3px; }.footer-kenh-tat-ca:hover{ color:#f9dd0e; }.social-icons a:hover{ --zl-chu:#f9dd0e;
-    background: #f9dd0e;
-    color: #26275D;
+  }.social-icons a{ --zl-chu:var(--tm-navy); }.footer-kenh-tat-ca{ display:inline-block; margin-top:.75rem; color:var(--tm-vien-dam); font-size:.88rem; text-decoration:underline; text-underline-offset:3px; }.footer-kenh-tat-ca:hover{ color:var(--tm-vang); }.social-icons a:hover{ --zl-chu:var(--tm-vang);
+    background: var(--tm-vang);
+    color: var(--tm-navy);
     transform: translateY(-2px);
   }/* Links */
   .footer-links{
@@ -315,7 +315,7 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
   }.footer-links li{
     margin-bottom: 0.65rem;
   }.footer-links a{
-    color: #b0bec5;
+    color: var(--tm-chu-toi);
     text-decoration: none;
     font-size: 1rem;
     transition: color 0.2s, transform 0.2s;
@@ -336,14 +336,14 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
     padding: 0.45rem 0.9rem;
     border-radius: 6px;
     background: rgba(255,255,255,0.08);
-    color: #cbd5e1;
+    color: var(--tm-vien-dam);
     font-size: 1rem;
     font-weight: 600;
     text-decoration: none;
     transition: background 0.2s, color 0.2s;
   }.footer-quick-btn:hover{
-    background: #f9dd0e;
-    color: #26275D;
+    background: var(--tm-vang);
+    color: var(--tm-navy);
   }.footer-quick-btn svg{ flex-shrink: 0; }/* ===== CONTACT LIST ===== */
   .footer-col--contact{
     text-align: left;
@@ -359,14 +359,14 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
     align-items: flex-start;
     gap: 0.6rem;
     font-size: 1rem;
-    color: #b0bec5;
+    color: var(--tm-chu-toi);
     line-height: 1.5;
   }.footer-contact-list li svg{
     flex-shrink: 0;
     margin-top: 3px;
-    color: #f9dd0e;
+    color: var(--tm-vang);
   }.footer-contact-list a{
-    color: #b0bec5;
+    color: var(--tm-chu-toi);
     text-decoration: none;
     transition: color 0.2s;
   }.footer-contact-list a:hover{
@@ -389,14 +389,14 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
     gap: 0.6rem;
     font-size: 0.95rem;
   }.footer-legal-links a{
-    color: #cbd5e1;
+    color: var(--tm-vien-dam);
     text-decoration: none;
     transition: color 0.2s;
   }.footer-legal-links a:hover{
-    color: #f9dd0e;
+    color: var(--tm-vang);
     text-decoration: underline;
   }.footer-legal-links span{
-    color: #475569;
+    color: var(--tm-phu);
   }
 
   /* ===== RESPONSIVE ===== */
@@ -445,7 +445,7 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
       width: 100%;
     }
   }
-.footer-co-so{ list-style:none; margin:0 0 .75rem; padding:0; display:grid; gap:.75rem; }.footer-co-so li{ display:grid; gap:.1rem; }.footer-co-so__ten{ color:#fff; font-weight:600; text-decoration:none; width:fit-content; }.footer-co-so__ten:hover{ color:#f9dd0e; }.footer-co-so__dc{ color:#b0bec5; font-size:.95rem; line-height:1.45; }.footer-co-so__duong{ color:#f9dd0e; font-size:.95rem; font-weight:500; text-decoration:none; width:fit-content; }.footer-co-so__duong::after{ content:" \2197"; }.footer-co-so__duong:hover{ text-decoration:underline; text-underline-offset:3px; }.footer-co-so__them{ display:inline-block; margin:0 0 1rem; color:#cbd5e1; font-size:.95rem; text-decoration:underline; text-underline-offset:3px; }.footer-co-so__them:hover{ color:#f9dd0e; }
+.footer-co-so{ list-style:none; margin:0 0 .75rem; padding:0; display:grid; gap:.75rem; }.footer-co-so li{ display:grid; gap:.1rem; }.footer-co-so__ten{ color:var(--tm-trang); font-weight:600; text-decoration:none; width:fit-content; }.footer-co-so__ten:hover{ color:var(--tm-vang); }.footer-co-so__dc{ color:var(--tm-chu-toi); font-size:.95rem; line-height:1.45; }.footer-co-so__duong{ color:var(--tm-vang); font-size:.95rem; font-weight:500; text-decoration:none; width:fit-content; }.footer-co-so__duong::after{ content:" \2197"; }.footer-co-so__duong:hover{ text-decoration:underline; text-underline-offset:3px; }.footer-co-so__them{ display:inline-block; margin:0 0 1rem; color:var(--tm-vien-dam); font-size:.95rem; text-decoration:underline; text-underline-offset:3px; }.footer-co-so__them:hover{ color:var(--tm-vang); }
 </style>
 
 <style is:global>
@@ -466,11 +466,15 @@ import { KENH_CHINH, TEN_NEN_TANG } from '../data/kenh-chinh-thuc';
     .footer-trust-strip .footer-trust-divider { display: none; }
     .footer-trust-strip .footer-trust-badge { width: auto; min-width: 0; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; gap: 0.25rem; }
     .footer-trust-strip .footer-trust-num, .footer-trust-strip .footer-trust-plus { font-size: 1.15rem; line-height: 1.3; white-space: nowrap; }
-    .footer-trust-strip .footer-trust-label { font-size: 0.72rem; letter-spacing: 0; text-wrap: balance; }
+    .footer-trust-strip .footer-trust-label { font-size: 0.8125rem; letter-spacing: 0; text-wrap: balance; }
     .site-footer .footer-main { padding: 1.75rem 0 1.25rem; }
     .footer-main .footer-links { row-gap: 0; }
     .footer-main .footer-contact-list { gap: 0.25rem; }
     .footer-main .footer-heading { margin-bottom: 0.5rem; }
     .footer-copyright .footer-legal-links { column-gap: 0.6rem; row-gap: 0; justify-content: center; }
+  }
+  @media (max-width: 1140px), (pointer: coarse) {
+    .footer-cta-bar .footer-cta-btn { min-height: 44px; }
+    .site-footer.site-footer .footer-main .social-icons a { width: 44px; height: 44px; }
   }
 </style>

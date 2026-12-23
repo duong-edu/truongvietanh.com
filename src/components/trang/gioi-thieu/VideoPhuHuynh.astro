@@ -31,7 +31,7 @@ const anh = (v: Video, co: 'mq' | 'maxres') => `https://i.ytimg.com/vi/${v.yt}/$
         </span>
       </button>
       <div class={`gt-video__chu${i === 0 ? ' tm-kinh' : ''}`}>
-        <blockquote class="gt-video__loi"><p>“{v.loi}”</p></blockquote>
+        <blockquote class="gt-video__loi">“{v.loi}”</blockquote>
         <figcaption><strong>{v.ten}</strong><span>{v.vai}</span></figcaption>
       </div>
     </figure>
@@ -64,7 +64,7 @@ const anh = (v: Video, co: 'mq' | 'maxres') => `https://i.ytimg.com/vi/${v.yt}/$
   /* contain: paint cắt phần ảnh phóng ra ngoài nút, theo đúng góc bo */
   .gt-video__phat {
     position: relative; display: block; width: 100%; aspect-ratio: 16 / 9;
-    padding: 0; border: 0; border-radius: 12px; cursor: pointer; background: #dfe2ee;
+    padding: 0; border: 0; border-radius: 12px; cursor: pointer; background: var(--tm-vien);
     contain: paint;
   }
   /* Phóng 1,2 lần từ mép trên: giữ mặt người nói, bỏ dải phụ đề in sẵn ở đáy khung hình */
@@ -77,19 +77,18 @@ const anh = (v: Video, co: 'mq' | 'maxres') => `https://i.ytimg.com/vi/${v.yt}/$
   .gt-video__nut {
     position: absolute; left: 12px; bottom: 12px; width: 40px; height: 40px;
     display: grid; place-items: center; border-radius: 50%;
-    background: #f9dd0e; color: #26275d; box-shadow: 0 4px 14px rgba(16, 17, 44, 0.3);
+    background: var(--tm-vang); color: var(--tm-navy); box-shadow: 0 4px 14px rgba(16, 17, 44, 0.3);
     transition: transform 0.25s ease;
   }
   .gt-video__nut svg { width: 20px; height: 20px; margin-left: 2px; }
   .gt-video__phat:hover .gt-video__nut { transform: scale(1.08); }
-  .gt-video__phat:focus-visible { outline: 3px solid #2557d6; outline-offset: 3px; }
+  .gt-video__phat:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 3px; }
   .gt-video :global(.gt-video__khung) { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #000; }
 
-  .gt-video__loi { margin: 0; }
-  .gt-video__loi p { margin: 0; font-size: 0.9375rem; line-height: 1.5; font-weight: 500; color: #26275d; text-wrap: pretty; }
+  .gt-video__loi { margin: 0; font-size: 0.9375rem; line-height: 1.5; font-weight: 500; color: var(--tm-navy); text-wrap: pretty; }
   .gt-video figcaption { padding-top: 0.4rem; }
-  .gt-video figcaption strong { display: block; font-weight: 600; font-size: 0.875rem; line-height: 1.4; color: #26275d; }
-  .gt-video figcaption span { display: block; color: #4a4f6b; font-size: 0.8125rem; line-height: 1.45; }
+  .gt-video figcaption strong { display: block; font-weight: 600; font-size: 0.875rem; line-height: 1.4; color: var(--tm-navy); }
+  .gt-video figcaption span { display: block; color: var(--tm-phu); font-size: 0.8125rem; line-height: 1.45; }
 
   /* Video lớn: lời trích trên tấm kính trắng ở đáy ảnh (không lớp phủ tối), nút phát ở góc trên; bấm xuyên qua kính vẫn mở video */
   .gt-video--lon .gt-video__nut { left: 16px; top: 16px; bottom: auto; width: 56px; height: 56px; }
@@ -98,17 +97,17 @@ const anh = (v: Video, co: 'mq' | 'maxres') => `https://i.ytimg.com/vi/${v.yt}/$
     position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 1; pointer-events: none;
     padding: 0.75rem 1rem; background: rgba(255, 255, 255, 0.86);
   }
-  .gt-video--lon .gt-video__loi p { font-size: 1rem; color: #26275d; }
+  .gt-video--lon .gt-video__loi { font-size: 1rem; color: var(--tm-navy); }
   .gt-video--lon.dang-phat .gt-video__chu { display: none; }
 
   /* Video nhỏ: một hàng, ảnh trái (cao bằng hàng), chữ phải; viền mảnh như các thẻ khác của trang */
   .gt-video--nho {
     display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr); gap: 14px; align-items: center;
-    padding: 10px; border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff;
+    padding: 10px; border: 1px solid var(--tc-ke); border-radius: 12px; background: var(--tm-trang);
   }
   .gt-video--nho .gt-video__phat { height: 100%; aspect-ratio: auto; min-height: 120px; border-radius: 8px; }
   .gt-video--nho :global(.gt-video__khung) { height: 100%; aspect-ratio: auto; border-radius: 8px; }
-  .gt-video--nho .gt-video__loi p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .gt-video--nho .gt-video__loi { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 
   @media (max-width: 860px) {
     .gt-video__luoi { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 10px; }
@@ -119,7 +118,7 @@ const anh = (v: Video, co: 'mq' | 'maxres') => `https://i.ytimg.com/vi/${v.yt}/$
     .gt-video--nho .gt-video__phat { height: auto; aspect-ratio: 16 / 10; min-height: 0; }
     .gt-video--nho .gt-video__nut { left: 8px; bottom: 8px; width: 36px; height: 36px; }
     .gt-video--nho .gt-video__nut svg { width: 18px; height: 18px; }
-    .gt-video--nho .gt-video__loi p { -webkit-line-clamp: 3; font-size: 0.875rem; }
+    .gt-video--nho .gt-video__loi { -webkit-line-clamp: 3; font-size: 0.875rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .gt-video__phat img, .gt-video__nut { transition: none; }

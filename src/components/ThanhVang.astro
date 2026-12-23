@@ -27,6 +27,9 @@ const tin = [
         <div class="tv-tin__nhom" aria-hidden="true">{tin.map((t) => <a href={t.href} tabindex="-1">{t.chu}</a>)}</div>
       </div>
     </div>
+    <button type="button" class="tv-dung" aria-pressed="false" aria-label="Dừng chữ và ảnh tự chạy">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path class="tv-dung__tam" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="tv-dung__chay" d="M8 5v14l11-7z"/></svg>
+    </button>
     <div class="tv-phai">
       <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="tv-icon tv-icon--zalo" aria-label="Nhắn Zalo OA Trường Việt Anh" data-track="topbar-zalo">
         <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#0068ff"/><path d="M18 11h12c6.1 0 11 4.6 11 10.3s-4.9 10.3-11 10.3H21.5l-6.8 4.6c-.6.4-1.3-.1-1.1-.8l1.4-4.6C11.1 29.1 7 25.5 7 21.3 7 15.6 11.9 11 18 11Z" fill="#fff"/><text x="24" y="25.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="700" fill="#0068ff">Zalo</text></svg>
@@ -39,15 +42,33 @@ const tin = [
   </div>
 </div>
 
+<script is:inline>
+  // Một nút dừng mọi thứ tự chạy trên trang (chữ chạy, ảnh tự đổi); nhớ trong phiên xem. TuChay.astro đọc lớp tv-yen.
+  (function(){var h=document.documentElement,n=document.querySelector('.tv-dung');if(!n||n.dataset.gan)return;n.dataset.gan='1';
+  function dat(on){h.classList.toggle('tv-yen',on);n.setAttribute('aria-pressed',on?'true':'false')}
+  try{if(sessionStorage.getItem('tv_yen')==='1')dat(true)}catch(e){}
+  n.addEventListener('click',function(){var on=!h.classList.contains('tv-yen');dat(on);try{sessionStorage.setItem('tv_yen',on?'1':'0')}catch(e){}})})();
+</script>
+
+<style is:global>
+  html.tv-yen :is(.tv-tin__chay, .tv-hotline__nut svg, .tv-hotline__nut, .tt5-cuon__ray, .tt5-anh__ray, .tt4-cot__ray, .lh-kenh__day, .dg-hang__ray, .ha-hang__dai) { animation-play-state: paused !important; }
+  html.tv-yen :is(.tv-hotline__nut, .tt4-buc__the)::after, html.tv-yen .tvn__zalo::before { animation: none !important; }
+  .tv-dung .tv-dung__chay, html.tv-yen .tv-dung .tv-dung__tam { display: none; }
+  html.tv-yen .tv-dung .tv-dung__chay { display: inline; }
+</style>
+
 <style>
-  .tv-bar{ background:#f9dd0e; color:#26275D; font:500 14px/1.3 Inter,system-ui,sans-serif; padding:6px 0; }
+  .tv-dung{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; min-height:0; margin:0; padding:0; border:0; border-radius:6px; background:transparent; color:var(--tm-navy); opacity:.75; cursor:pointer; }
+  .tv-dung:hover{ opacity:1; }
+  .tv-dung:focus-visible{ opacity:1; outline:2px solid var(--tm-navy); outline-offset:-2px; }
+  .tv-bar{ background:var(--tm-vang); color:var(--tm-navy); font:500 14px/1.3 Inter,system-ui,sans-serif; padding:6px 0; }
   .tv-bar__trong{ max-width:1200px; margin:0 auto; padding:0 1rem; display:flex; align-items:center; gap:1rem; }
-  .tv-hotline{ display:inline-flex; align-items:center; gap:8px; flex:none; color:#26275D; text-decoration:none; }
-  .tv-hotline__nut{ display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:#26275D; color:#fff; }
-  .tv-hotline__so{ color:#26275D; font-size:17.5px; font-weight:700 !important; letter-spacing:.01em; white-space:nowrap; }
+  .tv-hotline{ display:inline-flex; align-items:center; gap:8px; flex:none; color:var(--tm-navy); text-decoration:none; }
+  .tv-hotline__nut{ display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:var(--tm-navy); color:var(--tm-trang); }
+  .tv-hotline__so{ color:var(--tm-navy); font-size:17.5px; font-weight:700 !important; letter-spacing:.01em; white-space:nowrap; }
   /* Gợi chú ý nhẹ: vòng sóng lan ra quanh nút gọi + chuông lắc nhẹ, nghỉ giữa các nhịp. Không nháy màu. */
   .tv-hotline__nut{ position:relative; }
-  .tv-hotline__nut::after{ content:""; position:absolute; inset:0; border-radius:50%; border:2px solid #26275D; opacity:0; animation:tv-song 2.8s ease-out infinite; }
+  .tv-hotline__nut::after{ content:""; position:absolute; inset:0; border-radius:50%; border:2px solid var(--tm-navy); opacity:0; animation:tv-song 2.8s ease-out infinite; }
   .tv-hotline__nut svg{ animation:tv-lac 2.8s ease-in-out infinite; transform-origin:50% 50%; }
   @keyframes tv-song{ 0%{ transform:scale(1); opacity:.55; } 70%,100%{ transform:scale(1.7); opacity:0; } }
   @keyframes tv-lac{ 0%,60%,100%{ transform:rotate(0); } 64%{ transform:rotate(-14deg); } 68%{ transform:rotate(12deg); } 72%{ transform:rotate(-10deg); } 76%{ transform:rotate(6deg); } 80%{ transform:rotate(0); } }
@@ -57,23 +78,26 @@ const tin = [
   .tv-tin__chay{ display:flex; width:max-content; animation:tv-chay 45s linear infinite; }
   .tv-tin:hover .tv-tin__chay, .tv-tin:focus-within .tv-tin__chay{ animation-play-state:paused; }
   .tv-tin__nhom{ display:flex; }
-  .tv-tin a{ position:relative; padding:0 18px; color:#26275D; text-decoration:none; white-space:nowrap; }
+  .tv-tin a{ position:relative; padding:0 18px; color:var(--tm-navy); text-decoration:none; white-space:nowrap; }
   .tv-tin a::after{ content:""; position:absolute; right:-2px; top:50%; width:4px; height:4px; margin-top:-2px; border-radius:50%; background:rgba(38,39,93,.45); }
   .tv-tin a:hover{ text-decoration:underline; text-underline-offset:3px; }
   @keyframes tv-chay{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
   @media (prefers-reduced-motion: reduce){ .tv-tin__chay{ animation:none; } }
   .tv-phai{ display:flex; align-items:center; gap:8px; flex:none; }
-  .tv-icon{ display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; color:#fff; text-decoration:none; transition:transform .15s; }
+  .tv-icon{ display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; color:var(--tm-trang); text-decoration:none; transition:transform .15s; }
   .tv-icon:hover{ transform:translateY(-1px); }
   .tv-icon--zalo{ background:none; padding:0; }
   .tv-icon--mess{ background:#0084ff; }
-  .tv-cta{ display:inline-block; height:32px; line-height:32px; padding:0 14px; margin-left:4px; border-radius:8px; background:#26275D; color:#fff; font-weight:600; text-decoration:none; white-space:nowrap; transition:background .15s; }
-  .tv-cta:hover{ background:#1a1b45; color:#fff; }
+  .tv-cta{ display:inline-block; height:32px; line-height:32px; padding:0 14px; margin-left:4px; border-radius:8px; background:var(--tm-navy); color:var(--tm-trang); font-weight:600; text-decoration:none; white-space:nowrap; transition:background .15s; }
+  .tv-cta:hover{ background:var(--tm-navy-dam); color:var(--tm-trang); }
   /* Điện thoại: dải vàng chỉ còn chữ chạy, thấp hơn (hotline, Zalo, đặt lịch đã có ở thanh dưới và nút tư vấn). */
   @media (max-width: 768px){
     .tv-bar{ padding:0; font-size:13px; }
-    .tv-bar__trong{ padding:0; gap:0; height:28px; }
+    .tv-bar__trong{ padding:0; gap:0; height:32px; }
+    .tv-tin a{ display:inline-flex; align-items:center; min-height:32px; }
+    .tv-tin:active .tv-tin__chay{ animation-play-state:paused; }
     .tv-hotline, .tv-phai{ display:none; }
+    .tv-dung{ width:44px; height:32px; }
     .tv-tin{ -webkit-mask-image:none; mask-image:none; }
   }
 </style>

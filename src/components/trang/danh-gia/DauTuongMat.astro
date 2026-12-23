@@ -52,7 +52,7 @@ const src = (o: O) => `${ANH}/${o.anh}-${o.co ?? (o.ngang ? 480 : 360)}.webp`;
 const rong = (o: O) => o.co ?? (o.ngang ? 480 : 360);
 const cao = (o: O) => (o.ngang ? 360 : Math.round(rong(o) * 1.25));
 ---
-<section class="tm-dau dg-dau tm-nhoe tm-nhoe--sang" aria-labelledby="dg-h1">
+<section class="tm-dau dg-dau tm-nhoe tm-nhoe--sang" aria-labelledby="dg-h1">
   <div class="dg-dau__tuong">
     {HANG.map((hang, h) => (
       <div class:list={['dg-hang', `dg-hang--${h + 1}`]}>
@@ -79,8 +79,8 @@ const cao = (o: O) => (o.ngang ? 360 : Math.round(rong(o) * 1.25));
   </div>
 
   <div class="dg-dau__the tm-kinh-navy">
-    <h1 id="dg-h1" class="dg-dau__h1">Phụ huynh &amp; học&nbsp;sinh nói&nbsp;gì?</h1>
-    <p class="dg-dau__phu">Chia sẻ của phụ huynh và học sinh, quay tại trường, không dàn dựng.</p>
+    <h1 id="dg-h1" class="dg-dau__h1">Đánh giá Trường Việt&nbsp;Anh từ phụ&nbsp;huynh và học&nbsp;sinh</h1>
+    <p class="dg-dau__phu">Quay tại trường, không dàn dựng.</p>
     <div class="dg-dau__nut">
       <a class="tm-nut tm-nut--vang" href="/tuyen-sinh/tham-quan-truong/">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M8 3v4M16 3v4M3.5 10h17" /></svg>
@@ -119,7 +119,7 @@ const cao = (o: O) => (o.ngang ? 360 : Math.round(rong(o) * 1.25));
     --cao: clamp(88px, 25vw, 104px);
     position: relative;
     padding: 0 0 1.25rem;
-    background: #eceef5;
+    background: var(--tm-vien);
     overflow: hidden;
   }
 
@@ -147,7 +147,7 @@ const cao = (o: O) => (o.ngang ? 360 : Math.round(rong(o) * 1.25));
     flex: none; position: relative;
     height: var(--cao); aspect-ratio: 4 / 5;
     border-radius: 10px; overflow: hidden;
-    background: #dfe3ee;
+    background: var(--tm-vien);
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
   }
   .dg-o--ngang { aspect-ratio: 4 / 3; }
@@ -172,7 +172,7 @@ const cao = (o: O) => (o.ngang ? 360 : Math.round(rong(o) * 1.25));
     transition: background-color 0.2s ease;
   }
   .dg-dau__dung svg { width: 18px; height: 18px; grid-area: 1 / 1; }
-  .dg-dau__dung:hover { background: #ffffff; }
+  .dg-dau__dung:hover { background: var(--tm-trang); }
   .dg-dau__dung:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
   .dg-dau__i-chay { display: none; }
   .dg-dau.is-dung .dg-dau__i-chay { display: block; }

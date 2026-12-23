@@ -1,0 +1,782 @@
+{
+ "/nguyen-manh-duong.jpg": [
+  "nguyen-manh-duong",
+  [
+   400,
+   800
+  ],
+  1181,
+  1656
+ ],
+ "/pham-thi-cam-tu.jpg": [
+  "pham-thi-cam-tu",
+  [
+   400,
+   800,
+   1200
+  ],
+  2048,
+  2560
+ ],
+ "/nguyen-thuy-anh.jpg": [
+  "nguyen-thuy-anh",
+  [
+   400
+  ],
+  800,
+  1200
+ ],
+ "/tran-thi-ngoc-tuyen.jpg": [
+  "tran-thi-ngoc-tuyen",
+  [
+   400
+  ],
+  800,
+  1200
+ ],
+ "/nguyen-thi-ai-hoa.jpg": [
+  "nguyen-thi-ai-hoa",
+  [
+   400
+  ],
+  800,
+  1200
+ ],
+ "/nguyen-thi-lan.jpg": [
+  "nguyen-thi-lan",
+  [
+   400,
+   800
+  ],
+  1046,
+  1280
+ ],
+ "/nguyen-duy-khai.jpg": [
+  "nguyen-duy-khai",
+  [
+   400
+  ],
+  800,
+  1200
+ ],
+ "/le-thi-hoai-my.jpg": [
+  "le-thi-hoai-my",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/duong-thi-thach-thao.jpg": [
+  "duong-thi-thach-thao",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/tran-thien-kim-phuong.jpg": [
+  "tran-thien-kim-phuong",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-thi-dieu.jpg": [
+  "nguyen-thi-dieu",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/hoang-kim-phuong-tu.jpg": [
+  "hoang-kim-phuong-tu",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/le-vo-nhu-tinh.jpg": [
+  "le-vo-nhu-tinh",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/han-van-duy.jpg": [
+  "han-van-duy",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/do-cao-dan-thuy.jpg": [
+  "do-cao-dan-thuy",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/vu-thi-hoang-yen.jpg": [
+  "vu-thi-hoang-yen",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/pham-thi-xuan-ngoc.jpg": [
+  "pham-thi-xuan-ngoc",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-thi-kieu-trang.jpg": [
+  "nguyen-thi-kieu-trang",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/duong-quynh-nhu.jpg": [
+  "duong-quynh-nhu",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/vo-kim-ngan.jpg": [
+  "vo-kim-ngan",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-thi-phuong-quynh.jpg": [
+  "nguyen-thi-phuong-quynh",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/tran-thi-hong-han.jpg": [
+  "tran-thi-hong-han",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/le-mai-tuong-vy.jpg": [
+  "le-mai-tuong-vy",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-dieu-hoai-trinh.jpg": [
+  "nguyen-dieu-hoai-trinh",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/pham-thi-kim-ngan.jpg": [
+  "pham-thi-kim-ngan",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/cao-van-hieu.jpg": [
+  "cao-van-hieu",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/tran-vu-hien-linh.jpg": [
+  "tran-vu-hien-linh",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/dao-thi-dang-thao.jpg": [
+  "dao-thi-dang-thao",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/ngo-thi-ha.jpg": [
+  "ngo-thi-ha",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/dang-thanh-phat.jpg": [
+  "dang-thanh-phat",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-van-vui.jpg": [
+  "nguyen-van-vui",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-dang-khoa.jpg": [
+  "nguyen-dang-khoa",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/le-tuan-kiet.jpg": [
+  "le-tuan-kiet",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/pham-thi-my-hanh.jpg": [
+  "pham-thi-my-hanh",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-thu-thao.jpg": [
+  "nguyen-thu-thao",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/le-van-chat.jpg": [
+  "le-van-chat",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/tran-thi-tho.jpg": [
+  "tran-thi-tho",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-thi-ngoc-tuyen.jpg": [
+  "nguyen-thi-ngoc-tuyen",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/huynh-thi-thu-loan.jpg": [
+  "huynh-thi-thu-loan",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/pham-nguyen-phuong-duy-2026.jpg": [
+  "pham-nguyen-phuong-duy-2026",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/pham-huu-hieu.jpg": [
+  "pham-huu-hieu",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-hoang-vu.jpg": [
+  "nguyen-hoang-vu",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/truong-anh-tuan.jpg": [
+  "truong-anh-tuan",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/tran-hoang.jpg": [
+  "tran-hoang",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/phan-thi-tuyet-nhung.jpg": [
+  "phan-thi-tuyet-nhung",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/vo-hoang-lam.jpg": [
+  "vo-hoang-lam",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/pham-thuy-ngan.jpg": [
+  "pham-thuy-ngan",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/tran-thai-tu.jpg": [
+  "tran-thai-tu",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/ngo-phuong-thao.jpg": [
+  "ngo-phuong-thao",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/ngo-hoai-trong.jpg": [
+  "ngo-hoai-trong",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/pham-ngoc-anh.jpg": [
+  "pham-ngoc-anh",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/lam-thoai-tuong.jpg": [
+  "lam-thoai-tuong",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/ha-chi-thanh.jpg": [
+  "ha-chi-thanh",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/tran-thi-khanh-phuong.jpg": [
+  "tran-thi-khanh-phuong",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-thi-y.jpg": [
+  "nguyen-thi-y",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/pham-thi-thanh-tam.jpg": [
+  "pham-thi-thanh-tam",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-vu-uyen-chi.jpg": [
+  "nguyen-vu-uyen-chi",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/tran-nguyen-thien-phuc.jpg": [
+  "tran-nguyen-thien-phuc",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/le-thi-mo.jpg": [
+  "le-thi-mo",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/do-tran-phuong-nam.jpg": [
+  "do-tran-phuong-nam",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-thi-ngoc.jpg": [
+  "nguyen-thi-ngoc",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-thanh-ngan.jpg": [
+  "nguyen-thanh-ngan",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/dinh-thi-ngoc-chau.jpg": [
+  "dinh-thi-ngoc-chau",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/pham-le-nhu-y.jpg": [
+  "pham-le-nhu-y",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/phan-thuy-linh.jpg": [
+  "phan-thuy-linh",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-vu-tram-anh.jpg": [
+  "nguyen-vu-tram-anh",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/dinh-thi-trieu-vy.jpg": [
+  "dinh-thi-trieu-vy",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-ngoc-han.jpg": [
+  "nguyen-ngoc-han",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/vo-tran-quynh-nhu.jpg": [
+  "vo-tran-quynh-nhu",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-thi-thuy-hai.jpg": [
+  "nguyen-thi-thuy-hai",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/vo-van-thi.jpg": [
+  "vo-van-thi",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/le-thanh-hoai.jpg": [
+  "le-thanh-hoai",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-trung-hieu.jpg": [
+  "nguyen-trung-hieu",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/ngo-thi-thanh-tam.jpg": [
+  "ngo-thi-thanh-tam",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/angus-mills.jpg": [
+  "angus-mills",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/austin-allbee.jpg": [
+  "austin-allbee",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/gino-paul-solomon.jpg": [
+  "gino-paul-solomon",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/jack-william-davis.jpg": [
+  "jack-william-davis",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/kevin-benson.jpg": [
+  "kevin-benson",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nathaniel-a-jordaan.jpg": [
+  "nathaniel-a-jordaan",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/tegan-turnbull.jpg": [
+  "tegan-turnbull",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/duong-thuy-loan.jpg": [
+  "duong-thuy-loan",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/le-thi-hoang-yen.jpg": [
+  "le-thi-hoang-yen",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-thuy-ngoc-thanh.jpg": [
+  "nguyen-thuy-ngoc-thanh",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-thi-be-linh.jpg": [
+  "nguyen-thi-be-linh",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-thi-kim-chi.jpg": [
+  "nguyen-thi-kim-chi",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-thi-ly.jpg": [
+  "nguyen-thi-ly",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-thi-minh-thu.jpg": [
+  "nguyen-thi-minh-thu",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/tra-thi-loc.jpg": [
+  "tra-thi-loc",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/vo-thi-xuan-yen.jpg": [
+  "vo-thi-xuan-yen",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/pham-duc-nghia.jpg": [
+  "pham-duc-nghia",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/vo-song-huong.jpg": [
+  "vo-song-huong",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/luong-van-hung.jpg": [
+  "luong-van-hung",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-hieu-thinh.jpg": [
+  "nguyen-hieu-thinh",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/le-nguyen-bao-ngan.jpg": [
+  "le-nguyen-bao-ngan",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/nguyen-phi-hung.webp": [
+  "nguyen-phi-hung",
+  [
+   400
+  ],
+  600,
+  800
+ ],
+ "/pham-ngoc-son.webp": [
+  "pham-ngoc-son",
+  [
+   400
+  ],
+  600,
+  800
+ ]
+}

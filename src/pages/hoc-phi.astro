@@ -9,12 +9,11 @@
 // Đây là trang mẫu của khung đó. Vẫn giữ luật ÍT CHỮ NHÌN THẤY: mỗi phần H2 ngắn + một câu + MỘT khối chính;
 // mọi đoạn giải thích, ghi chú, điều kiện nằm trong <details> (chữ vẫn có trong HTML). Chỗ trống lấp bằng ảnh thật,
 // con số, thẻ. Chữ lấy nguyên từ bản cũ: chỉ cắt gọt, chia tab và gập, không viết câu mới.
-// Thứ tự và dáng từng phần (mỗi phần một dáng):
-//   DauCon (ảnh nét + tấm navy + thẻ form) → MucLucCon → bảng học phí (tab, ảnh từng cấp cạnh bảng) →
-//   khoản ngoài học phí (nền kem, bảng trái, ảnh phải) → tổng chi phí (dải navy, ba số vàng to) →
-//   đã bao gồm gì (năm ô ảnh có nhãn) → so sánh (bảng thật, mỗi cột một thẻ, cột Việt Anh nổi) →
-//   ưu đãi & học bổng (hai thẻ + khối vàng duy nhất) → phát sinh, hoàn phí (ảnh cạnh ba con số) → HoiDapCon →
-//   lời kết (chân dung + hai việc cần làm + TacGiaCon) → XemTiep → DatLichCuoi.
+// Thứ tự (bản gọn 22/12, tối đa sáu phần; chủ trường: còn nhiều chữ):
+//   DauCon (ảnh + thẻ form) → MucLucCon → bảng học phí (tab, ảnh từng cấp) → tổng chi phí (dải navy, ba số vàng,
+//   thẻ trắng chứa các khoản ngoài học phí) → đã bao gồm gì (dải ảnh) → so sánh (cột Việt Anh sáng vàng) →
+//   ưu đãi & học bổng (hai tab có ảnh) → phát sinh, hoàn phí (ba con số) → HoiDapCon → dải tác giả → XemTiep → DatLichCuoi.
+//   Điều kiện, giải thích nằm trong <details>; giá và bảng giá luôn hiện.
 // Ảnh trong thân trang đều là ảnh thật của trường có sẵn trong public/images, alt tả đúng thứ có trong ảnh.
 //
 // Trang có FORM LEAD (thêm 01/09/2026): LeadFormTwoStepEmailFirst qua FormCon, funnel_code riêng
@@ -126,7 +125,7 @@ const thang = (n: number, chia: number) => trieu(n / chia);
 // "kiếm đứa nào đẹp đẹp, còn không thì lấy ảnh tập thể, lớp". Bài học giữ lại:
 //   1. Ảnh đầu trang ưu tiên ảnh cả lớp hoặc một nhóm. Ảnh cận mặt một bạn thì cả trang phụ thuộc vào gương mặt đó.
 //   2. Tệp rộng 2560 vẫn có thể nhoè nếu ảnh GỐC lệch nét. Soi chính ảnh gốc ở vùng mặt (gt/do-net.cjs rồi cắt 100% ra nhìn).
-// Khung cắt bỏ 12,5% mép trái ảnh gốc: bạn nữ tết tóc ngồi bàn đầu rơi vào khoảng trống giữa tấm navy và thẻ form,
+// Khung cắt bỏ 12,5% mép trái ảnh gốc: bạn nữ tết tóc ngồi bàn đầu rơi vào khoảng trống giữa tấm kính và thẻ form,
 // sau lưng là các bạn bàn trong (ảnh trải hết bề ngang màn đầu, xem <style> cuối tệp). Dải ảnh trên máy tính rất dẹt,
 // vừa đủ chứa từ đỉnh đầu hàng cuối tới cằm bạn bàn đầu; viTri 59% chia đều khoảng hở trên và dưới ở 1280 tới 1920.
 // Màn 1920 là chỗ chật nhất: má bạn bàn đầu chỉ cách mép form chừng 9px. Đổi ảnh hay đổi khung cắt thì phải chụp lại
@@ -142,16 +141,17 @@ const CO_ANH_DOI = '(max-width: 768px) 92vw, 530px';
 // Năm nội dung đã nằm trong học phí: chữ giữ nguyên bản cũ. Từ 22/12 phần này là MỘT dải ảnh (.tc-canh), năm mục
 // thành danh sách trong tấm kính; năm ô ảnh cũ bỏ (chủ trường: trang nào cũng nhét ảnh thì rối).
 const baoGom = [
-  'chương trình quốc gia GDPT 2018',
+  'chương trình quốc gia GDPT 2018, chương trình kỹ năng',
   'tiếng Anh tăng cường khoảng 40% thời lượng với giáo viên bản ngữ',
-  'chương trình kỹ năng',
-  'thể thao hằng ngày',
-  'chương trình AI 30 tiết/lớp/năm',
+  'thể thao hằng ngày, chương trình AI 30 tiết/lớp/năm',
 ];
 // Ảnh của dải: sáu học sinh tiểu học quanh bàn ghép (danh mục ảnh lớn). Bản 2560 xuất thêm từ ảnh gốc 5713px để
 // màn hình 1920 phóng 125% (cần 2400 điểm ảnh) không bị kéo giãn. sizes khai 105vw trên máy tính vì ảnh trôi nhẹ khi cuộn
 // được phóng 1,02 lần: khai 100vw thì màn hình 1536 phóng 125% nhận bản 1920 vừa khít, phóng thêm 2% là thiếu nét.
 const ANH_DAI = '/images/trang/trang-con/tieu-hoc-nhom-ban-quanh-ban';
+// Hai ảnh của phần ưu đãi & học bổng (mỗi tab một ảnh).
+const ANH_UD_CHA_ME = '/images/trang/trang-con/dong-phuc-nam-hoc-sinh';
+const ANH_UD_CON = '/images/trang/trang-con/trai-he-cup-tap-the';
 // Đường dẫn giữ như bản cũ và như schema BreadcrumbList: Trang chủ › Tuyển sinh › Học phí.
 const duong = [
   { name: 'Trang chủ', href: '/' },
@@ -170,8 +170,8 @@ const nutDau = { chu: 'Xem 9 chính sách học bổng & ưu đãi', href: '/hoc
 // Hàng "Trên trang này": tối đa 6 mục (hai phần "đã bao gồm gì" và "phát sinh, hoàn phí" vẫn có trên trang).
 const mucLuc = [
   { href: '#bang-hoc-phi', ten: 'Học phí từng khối' },
-  { href: '#khoan-ngoai-hoc-phi', ten: 'Các khoản ngoài học phí' },
   { href: '#tong-chi-phi', ten: 'Tổng chi phí năm đầu' },
+  { href: '#khoan-ngoai-hoc-phi', ten: 'Các khoản ngoài học phí' },
   { href: '#so-sanh', ten: 'So với trường công & quốc tế' },
   { href: '#uu-dai-hoc-bong', ten: 'Ưu đãi & học bổng' },
   { href: '#faq', ten: 'Câu hỏi thường gặp' },
@@ -289,7 +289,7 @@ const structuredData = [
   <DauCon
     duong={duong}
     tieuDe="Học phí Trường Việt Anh 2026–2027 và 2027–2028"
-    mo={`Học phí Trường Việt Anh lớp 1–12 tại TP.HCM (Gò Vấp, Bình Tân) từ ${trieu(hpMin)}–${trieu(hpMax)} triệu/năm.`}
+    mo={`Học phí Trường Việt Anh lớp 1–12 tại TP.HCM (Gò Vấp, Bình Tân) từ ${trieu(hpMin)} đến ${trieu(hpMax)} triệu/năm.`}
     capNhat="21/12/2026"
     capNhatIso="2026-12-21"
     nguoi="Nguyễn Mạnh Dương"
@@ -305,7 +305,7 @@ const structuredData = [
       funnelCode="pillar-hoc-phi-2026"
       schoolLevel=""
       title="Để lại thông tin, nhân viên tư vấn trực tiếp"
-      description="Nhân viên tuyển sinh sẽ liên hệ lại, tư vấn học phí đúng khối của con và mức ưu đãi gia đình mình được hưởng."
+      description="Tư vấn học phí đúng khối của con và mức ưu đãi gia đình được hưởng."
       socialProof=""
       nextText="Nhận tư vấn"
       submitText="Gửi thông tin"
@@ -317,7 +317,6 @@ const structuredData = [
 
   <!-- ══════════ 1. BẢNG HỌC PHÍ: tab theo cấp, mỗi tab là ảnh của cấp đó cạnh bảng ══════════ -->
   <PhanCon id="bang-hoc-phi" tieuDe="Học phí từng khối 2026–2027 và 2027–2028">
-    <p slot="mo">Năm học 2026–2027, học phí Trường Việt Anh tại TP.HCM (cơ sở Gò Vấp và Bình Tân) từ {trieu(hpMin)} đến {trieu(hpMax)} triệu đồng/năm tùy khối, lớp 1–12.</p>
 
     <TabCon id="hp-lop" nhan="Cấp học" tab={[{ ma: 'tieu-hoc', ten: 'Tiểu học' }, { ma: 'thcs', ten: 'THCS' }, { ma: 'thpt', ten: 'THPT' }, { ma: 'mam-non', ten: 'Mầm non' }]}>
       <div slot="tieu-hoc" class="tc-doi">
@@ -327,7 +326,7 @@ const structuredData = [
         </figure>
         <div class="tc-bang tc-bang--dam">
           <table>
-            <caption>Đơn vị đồng/năm</caption>
+            <caption>Đơn vị đồng/năm. Tăng cường tiếng Anh: thêm {vnd(OIC_PHU_THU)}đ/năm.</caption>
             <thead>
               <tr>
                 <th scope="col">Khối</th>
@@ -354,7 +353,7 @@ const structuredData = [
         </figure>
         <div class="tc-bang tc-bang--dam">
           <table>
-            <caption>Đơn vị đồng/năm</caption>
+            <caption>Đơn vị đồng/năm. Tăng cường tiếng Anh: thêm {vnd(OIC_PHU_THU)}đ/năm.</caption>
             <thead>
               <tr>
                 <th scope="col">Khối</th>
@@ -381,7 +380,7 @@ const structuredData = [
         </figure>
         <div class="tc-bang tc-bang--dam">
           <table>
-            <caption>Đơn vị đồng/năm</caption>
+            <caption>Đơn vị đồng/năm. Tăng cường tiếng Anh: thêm {vnd(OIC_PHU_THU)}đ/năm.</caption>
             <thead>
               <tr>
                 <th scope="col">Khối</th>
@@ -425,41 +424,48 @@ const structuredData = [
       </div>
     </TabCon>
 
-    {/* Hai dòng ảnh hưởng tới số tiền phải đóng: HIỆN SẴN ngay dưới bảng (phê bình phụ huynh 22/12: chi phí bị giấu
-        trong phần gập). Chữ lấy nguyên từ phần "Lưu ý khi đọc bảng" cũ, chỉ chuyển chỗ. Câu "Đây là học liệu bổ trợ,
-        không phải chương trình tích hợp hay chương trình nước ngoài" vẫn có ở câu hỏi #faq-oic. */}
+    {/* 22/12 (gọn): điều kiện áp dụng, lớp tăng cường, nội trú, mầm non đều nằm trong một phần gập; bảng giá vẫn hiện. */}
+    <details slot="gap" class="tc-gap" id="hp-luu-y">
+      <summary>Lưu ý khi đọc bảng</summary>
     <ul class="tc-ghi">
       <li>Bảng phí năm học <span class="tc-lien">2027–2028</span> áp dụng cho học sinh mới từ 12/11/2026 và học sinh đang học (tái ghi danh) từ 12/12/2026, theo Thông báo số 10/2026/TB-VA.</li>
       <li>Lớp Tăng cường tiếng Anh đóng thêm <b>{vnd(OIC_PHU_THU)}đ/năm</b> (Oxford license) cho học liệu quốc tế bổ trợ, mở ở lớp 1–12 tại cơ sở Phan Huy Ích.</li>
     </ul>
-
-    {/* Phần gập này ngắn: máy tính rộng từ 1366px thì mở sẵn (đoạn script ngay bên dưới), màn hẹp hơn vẫn gập. */}
-    <details slot="gap" class="tc-gap" id="hp-luu-y">
-      <summary>Lưu ý khi đọc bảng</summary>
       <div class="tc-gap__cot">
         <p>Học phí tại hai cơ sở liên cấp TP.HCM, Việt Anh Gò Vấp (Phan Huy Ích) và Việt Anh Bình Tân, cho năm học hiện tại 2026–2027 và năm học 2027–2028, đơn vị đồng/năm. Số làm tròn đến nghìn đồng.</p>
         <p>Nội trú thu khác nhau theo cơ sở: Gò Vấp {vnd(NOI_TRU_GO_VAP)}đ/tháng, Bình Tân {vnd(NOI_TRU_BINH_TAN)}đ/tháng, chưa gồm tiền ăn. Học sinh nội trú đăng ký gói ăn riêng theo bảng phí ăn bên dưới.</p>
         <p>Mầm non Việt Anh (Gò Vấp) tính theo tháng, đã gồm ăn và phí: gói Bilingual 7.996.000đ/tháng, Premium 10.178.000đ/tháng, International (giáo viên bản ngữ toàn thời gian)&nbsp;11.978.000đ/tháng.</p>
       </div>
+      <p>Năm học 2026–2027, học phí Trường Việt Anh tại TP.HCM (cơ sở Gò Vấp và Bình Tân) từ {trieu(hpMin)} đến {trieu(hpMax)} triệu đồng/năm tùy khối, lớp 1–12.</p>
     </details>
-    <script is:inline slot="gap">(function(){var d=document.getElementById('hp-luu-y');if(d&&window.matchMedia&&window.matchMedia('(min-width:1366px)').matches)d.open=true;})();</script>
     <details slot="gap" class="tc-gap">
-      <summary>Các cơ sở ngoài TP.HCM</summary>
+      <summary>Cơ sở ngoài TP.HCM</summary>
       <p>Các cơ sở ngoài TP.HCM của hệ thống, gồm Thái Sơn, Nhân Lễ (Tây Ninh) và Mekong Xanh MGIS (An Giang), có biểu phí riêng, thấp hơn đáng kể: chi phí chỉ bằng khoảng một nửa chương trình tương đương tại TP.HCM. Bạn ở các tỉnh này vui lòng liên hệ trực tiếp cơ sở để nhận bảng phí.</p>
-    </details>
+        </details>
     <details slot="gap" class="tc-gap">
-      <summary>Tính cả ăn uống, tài liệu, dã ngoại và cơ sở vật chất</summary>
+      <summary>Tổng chi phí cả ăn uống</summary>
       <p>Tính cả ăn uống, tài liệu, dã ngoại và cơ sở vật chất, tổng chi phí năm đầu khoảng {Math.round(tongMin / 1e6)} đến {Math.round(tongMax / 1e6)} triệu đồng tùy cấp học. Trường cam kết không phát sinh khoản thu bắt buộc nào giữa năm.</p>
-      <p>Tôi muốn bạn đọc được con số đầy đủ trước khi đọc bất kỳ lời giới thiệu nào. Mười lăm năm làm giáo dục, tôi gặp quá nhiều phụ huynh từng &ldquo;vỡ trận&rdquo; tài chính vì một bảng học phí đẹp, rồi các khoản phụ lộ dần ra sau khi đã ghi danh. Vì vậy trang này liệt kê mọi khoản tiền bạn sẽ chi trong một năm ở Việt Anh: khoản nào bắt buộc, khoản nào tùy chọn, khoản nào hoàn lại được. Không có khoản nào giấu dưới dấu hoa thị.</p>
-    </details>
+      <p>Tôi muốn bạn đọc được con số đầy đủ trước khi đọc bất kỳ lời giới thiệu nào. Mười lăm năm làm giáo dục, tôi gặp quá nhiều phụ huynh từng &ldquo;vỡ trận&rdquo; tài chính vì một bảng học phí đẹp, rồi các khoản phụ lộ dần ra sau khi đã ghi danh. Vì vậy trang này liệt kê mọi khoản tiền bạn sẽ chi trong một năm ở Việt Anh: khoản nào bắt buộc, khoản nào tùy chọn, khoản nào hoàn lại được.</p>
+        </details>
   </PhanCon>
 
-  <!-- ══════════ 2. KHOẢN NGOÀI HỌC PHÍ: nền kem, tab + bảng rộng hết bề ngang, KHÔNG ảnh ══════════
-       (22/12: bỏ ảnh đứng cạnh bảng phí; phần này để con số tự nói) -->
-  <PhanCon id="khoan-ngoai-hoc-phi" tieuDe="Các khoản ngoài học phí" nen="kem">
-    <p slot="mo">Ngoài học phí, một năm học có thêm bốn nhóm chi phí: cơ sở vật chất, tài liệu, hoạt động và ăn uống, tổng cộng khoảng {Math.round(ngoaiMin / 1e6)} đến {Math.round(ngoaiMax / 1e6)} triệu đồng ở năm đầu, tùy cấp học và gói ăn đăng ký.</p>
+  <!-- ══════════ 2. TỔNG CHI PHÍ (gộp "khoản ngoài học phí"): dải navy DUY NHẤT, ba số vàng to; dưới là thẻ trắng
+       chứa bảng phí theo nhóm. Ghi chú từng khoản và cách tính nằm trong phần gập. ══════════ -->
+  <PhanCon id="tong-chi-phi" tieuDe="Tổng chi phí năm đầu, giá 2026–2027" nen="navy">
+    {/* Công cụ có thật ở /cong-cu/chi-phi-nam-hoc/ (src/lib/cong-cu/ve.mjs); nhãn là tên công cụ. */}
+    <a slot="lk" class="tc-td__lk tc-di" href="/cong-cu/chi-phi-nam-hoc/">Tính chi phí một năm học của con</a>
 
-    <div data-hien>
+    {/* Ba tổng này cộng từ học phí 2026–2027 (mảng viDu ở trên). Không tính lại theo giá 2027–2028. */}
+    <ul class="tc-solon" data-hien>
+      {viDu.map((v) => (
+        <li>
+          <span class="tc-solon__tren">{v.ten}</span>
+          <b>~{trieu(v.tong)} <small>triệu</small></b>
+        </li>
+      ))}
+    </ul>
+    <div class="hp-phu" id="khoan-ngoai-hoc-phi" data-hien>
+      <h3 id="khoan-ngoai-hoc-phi-td">Các khoản ngoài học phí</h3>
       <TabCon id="hp-ngoai" nhan="Nhóm chi phí" tab={[{ ma: 'dau-nam', ten: 'Phí đầu năm' }, { ma: 'theo-nam', ten: 'Phí theo năm' }, { ma: 'an', ten: 'Phí ăn bán trú, nội trú' }]}>
         <div slot="dau-nam" class="tc-bang tc-bang--xep">
           <table>
@@ -473,17 +479,17 @@ const structuredData = [
             </thead>
             <tbody>
               <tr>
-                <td>Cơ sở vật chất<span class="tc-o-ghi">Đóng một lần cho cả cấp học, không lặp lại hằng năm</span></td>
+                <td>Cơ sở vật chất</td>
                 <td data-nhan="Tiểu học" class="tc-so">{vnd(CSVC_TIEU_HOC)}đ</td>
                 <td data-nhan="Trung học" class="tc-so">{vnd(CSVC_TRUNG_HOC)}đ</td>
               </tr>
               <tr>
-                <td>Đồng phục trọn bộ<span class="tc-o-ghi">1 bộ đi học + 3 bộ thể dục, dùng nhiều năm</span></td>
+                <td>Đồng phục trọn bộ</td>
                 <td data-nhan="Tiểu học" class="tc-so">{vnd(DONG_PHUC)}đ</td>
                 <td data-nhan="Trung học" class="tc-so">{vnd(DONG_PHUC)}đ</td>
               </tr>
               <tr>
-                <td>Balo &amp; bộ kit<span class="tc-o-ghi">Tùy bán trú hay nội trú</span></td>
+                <td>Balo &amp; bộ kit</td>
                 <td data-nhan="Tiểu học" class="tc-so">{vnd(KIT_MIN)}đ</td>
                 <td data-nhan="Trung học" class="tc-so">{vnd(KIT_MIN)} – {vnd(KIT_MAX)}đ</td>
               </tr>
@@ -507,12 +513,12 @@ const structuredData = [
                 <td data-nhan="Trung học" class="tc-so">{vnd(TAI_LIEU)}đ</td>
               </tr>
               <tr>
-                <td>Dã ngoại, sự kiện, lễ hội<span class="tc-o-ghi">Tạm ứng, quyết toán theo thực tế</span></td>
+                <td>Dã ngoại, sự kiện, lễ hội</td>
                 <td data-nhan="Tiểu học" class="tc-so">{vnd(DA_NGOAI)}đ</td>
                 <td data-nhan="Trung học" class="tc-so">{vnd(DA_NGOAI)}đ</td>
               </tr>
               <tr>
-                <td>Bảo hiểm y tế<span class="tc-o-ghi">Tạm thu theo quy định</span></td>
+                <td>Bảo hiểm y tế</td>
                 <td data-nhan="Tiểu học" class="tc-so">{vnd(BHYT)}đ</td>
                 <td data-nhan="Trung học" class="tc-so">{vnd(BHYT)}đ</td>
               </tr>
@@ -540,35 +546,7 @@ const structuredData = [
         </div>
       </TabCon>
     </div>
-
-    <details slot="gap" class="tc-gap">
-      <summary>Gói ăn đã bao gồm</summary>
-      <p>Gói ăn đã bao gồm bữa trưa, bữa xế và phần vitamin break: năm loại trái cây mỗi ngày cho từng học sinh, thiết kế theo khuyến nghị 400g rau củ quả/ngày của Tổ chức Y tế Thế giới (WHO). Con nghỉ học ngày nào không tính tiền ăn ngày đó, phần chưa dùng được hoàn lại.</p>
-    </details>
-  </PhanCon>
-
-  <!-- ══════════ 3. TỔNG CHI PHÍ: dải navy DUY NHẤT của trang, ba con số vàng thật to; bảng chi tiết gập ══════════ -->
-  <PhanCon id="tong-chi-phi" tieuDe="Tổng chi phí một năm học" nen="navy">
-    <p slot="mo">Ghép lại thành ba ví dụ cụ thể cho năm đầu tiên nhập học.</p>
-    {/* Công cụ có thật ở /cong-cu/chi-phi-nam-hoc/ (src/lib/cong-cu/ve.mjs); nhãn là tên công cụ. */}
-    <a slot="lk" class="tc-td__lk tc-di" href="/cong-cu/chi-phi-nam-hoc/">Tính chi phí một năm học của con</a>
-
-    {/* Ba tổng này cộng từ học phí 2026–2027 (mảng viDu ở trên): ghi rõ ngay cạnh con số, bằng đúng cụm chữ
-        "theo mặt bằng giá 2026–2027" mà phần hoàn phí bên dưới đang dùng. Không tính lại theo giá 2027–2028. */}
-    <ul class="tc-solon" data-hien>
-      {viDu.map((v) => (
-        <li>
-          <span class="tc-solon__tren">{v.ten}</span>
-          <b>~{trieu(v.tong)} <small>triệu</small></b>
-          <span class="tc-solon__duoi">Tổng năm đầu, theo mặt bằng giá <span class="tc-lien">2026–2027</span></span>
-        </li>
-      ))}
-    </ul>
-    {/* Hai lưu ý thủ tục ảnh hưởng tới tiền: hiện sẵn (lấy nguyên từ phần gập cũ, tách làm hai dòng). */}
-    <ul class="tc-ghi">
-      <li>Phí nộp trước ngày nhập học <b>7 ngày</b>.</li>
-      <li>Thanh toán bằng thẻ chịu thêm <b>1,7%</b> phí giao dịch của đơn vị thanh toán.</li>
-    </ul>
+    <p class="hp-ghi-navy">Nộp trước ngày nhập học <b>7 ngày</b>. Trả bằng thẻ thêm <b>1,7%</b>.</p>
 
     <details slot="gap" class="tc-gap">
       <summary>Xem cách tính</summary>
@@ -622,16 +600,27 @@ const structuredData = [
         </table>
       </div>
       <p>Muốn xem kỹ vì sao năm đầu tốn hơn các năm sau, đọc bài <a href="/blog/tong-chi-phi-mot-nam-hoc-viet-anh">Tổng chi phí một năm học tại Trường Việt Anh gồm những gì</a>.</p>
-    </details>
+        </details>
     <details slot="gap" class="tc-gap">
-      <summary>Bữa tối, năm thứ hai và các dịch vụ tùy chọn</summary>
+      <summary>Ghi chú từng khoản phí</summary>
+      <p>Phí nộp trước ngày nhập học 7 ngày. Thanh toán bằng thẻ chịu thêm 1,7% phí giao dịch của đơn vị thanh toán.</p>
+      <p>Ngoài học phí, một năm học có thêm bốn nhóm chi phí: cơ sở vật chất, tài liệu, hoạt động và ăn uống, tổng cộng khoảng {Math.round(ngoaiMin / 1e6)} đến {Math.round(ngoaiMax / 1e6)} triệu đồng ở năm đầu, tùy cấp học và gói ăn đăng ký.</p>
+      <ul>
+        <li><span class="tc-lien">Cơ sở vật chất</span>: Đóng một lần cho cả cấp học, không lặp lại hằng năm.</li>
+        <li><span class="tc-lien">Đồng phục trọn bộ</span>: 1 bộ đi học + 3 bộ thể dục, dùng nhiều năm.</li>
+        <li><span class="tc-lien">Balo &amp; bộ kit</span>: Tùy bán trú hay nội trú.</li>
+        <li><span class="tc-lien">Dã ngoại, sự kiện, lễ hội</span>: Tạm ứng, quyết toán theo thực tế.</li>
+        <li><span class="tc-lien">Bảo hiểm y tế</span>: Tạm thu theo quy định.</li>
+      </ul>
+      <p>Gói ăn đã bao gồm bữa trưa, bữa xế và phần vitamin break: năm loại trái cây mỗi ngày cho từng học sinh, thiết kế theo khuyến nghị 400g rau củ quả/ngày của Tổ chức Y tế Thế giới (WHO). Con nghỉ học ngày nào không tính tiền ăn ngày đó, phần chưa dùng được hoàn lại.</p>
+        </details>
+    <details slot="gap" class="tc-gap">
+      <summary>Bữa tối, dịch vụ, tính theo tháng</summary>
+      <p>Ghép lại thành ba ví dụ cụ thể cho năm đầu tiên nhập học.</p>
       <p>Nếu con học trung học và đăng ký thêm bữa tối, cộng thêm {vnd(CHENH_AN_TOI)}đ, lớp 6 thành khoảng {trieu(lop6CoAnToi)} triệu.</p>
       <p>Từ năm thứ hai của cùng cấp học, khoản cơ sở vật chất không lặp lại, và đồng phục thường dùng được nhiều năm. Các dịch vụ tùy chọn chỉ phát sinh khi bạn đăng ký: <a href="/noi-tru">nội trú</a> ({vnd(NOI_TRU_GO_VAP)}đ/tháng ở Gò Vấp, {vnd(NOI_TRU_BINH_TAN)}đ/tháng ở Bình Tân), khoá Foundation đầu năm (2.480.000đ tiểu học, 3.120.000–4.200.000đ trung học), tutor sau giờ học (5.000.000đ/học kỳ), luyện tiếng Anh 1-1 (350.000–450.000đ/tiết), chứng chỉ ICDL 2.600.000đ, chứng chỉ IELTS 4.664.000đ, xe đưa rước theo tuyến.</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>Nếu bạn quen tính theo tháng</summary>
-      <p>Nếu bạn quen tính theo tháng: chia đều 12 tháng, học phí là {thang(hpMin, 12)}–{thang(hpMax, 12)} triệu/tháng, trọn gói cả ăn và phí dịch vụ là {thang(tongMin, 12)}–{thang(tongMax, 12)} triệu/tháng. Nhưng năm học chỉ khoảng {THANG_NAM_HOC} tháng, nên chia theo tháng đi học thật thì cao hơn: {thang(hpMin, THANG_NAM_HOC)}–{thang(hpMax, THANG_NAM_HOC)} triệu tiền học phí, {thang(tongMin, THANG_NAM_HOC)}–{thang(tongMax, THANG_NAM_HOC)} triệu trọn gói. Tôi ghi cả hai cách chia vì con số chia 12 nhìn nhẹ hơn thực tế, và bạn đáng được biết điều đó trước khi so với trường thu theo tháng.</p>
-    </details>
+          <p>Nếu bạn quen tính theo tháng: chia đều 12 tháng, học phí là {thang(hpMin, 12)}–{thang(hpMax, 12)} triệu/tháng, trọn gói cả ăn và phí dịch vụ là {thang(tongMin, 12)}–{thang(tongMax, 12)} triệu/tháng. Năm học chỉ khoảng {THANG_NAM_HOC} tháng, nên chia theo tháng đi học thật thì cao hơn: {thang(hpMin, THANG_NAM_HOC)}–{thang(hpMax, THANG_NAM_HOC)} triệu tiền học phí, {thang(tongMin, THANG_NAM_HOC)}–{thang(tongMax, THANG_NAM_HOC)} triệu trọn gói. Con số chia 12 nhìn nhẹ hơn thực tế, bạn nên biết điều đó trước khi so với trường thu theo tháng.</p>
+        </details>
   </PhanCon>
 
   <!-- ══════════ 4. ĐÃ BAO GỒM GÌ: dải ảnh điện ảnh, năm mục nằm trong tấm kính trắng bên phải ══════════ -->
@@ -641,11 +630,9 @@ const structuredData = [
     </div>
     <div class="tc-canh__tam tm-kinh" data-hien>
       <h2 id="da-bao-gom-td">Học phí đã bao gồm gì</h2>
-      <p>Học phí đã bao gồm toàn bộ chương trình chính khóa:</p>
       <ul class="tc-canh__ds">
         {baoGom.map((b) => <li>{b}</li>)}
       </ul>
-      <p class="tc-canh__ket">Trường không thu thêm bất kỳ khoản nào cho các nội dung này.</p>
     </div>
   </section>
   <!-- Phần gập của dải ảnh nằm ở một dải hẹp nền trắng ngay dưới: đặt trong tấm kính thì lúc mở ra tấm kính cao 971px,
@@ -654,7 +641,8 @@ const structuredData = [
     <div class="tc-gap-hang">
       <details class="tc-gap">
         <summary>Về chương trình AI, thể thao và sức khỏe</summary>
-      <p>Tôi muốn dừng lại ở điểm cuối. Từ năm học 2026–2027, Bộ GD&amp;ĐT yêu cầu dạy AI trong trường phổ thông với mức sàn 12 tiết/năm (Quyết định 2422/QĐ-BGDĐT ngày 18/8/2026). Việt Anh dạy 30 tiết/lớp/năm cho toàn hệ lớp 1–12, gấp 2,5 lần mức sàn, và chúng tôi quyết định đưa toàn bộ vào học phí công bố, không mở &ldquo;câu lạc bộ AI&rdquo; thu tiền riêng. Lý do đơn giản: nếu tin một nội dung là thiết yếu cho mọi học sinh, thì không thể để nó thành đặc quyền của những em đóng thêm tiền. Chi tiết ở <a href="/chinh-sach-ai">Chính sách AI</a> của trường.</p>
+      <p>Học phí đã bao gồm toàn bộ chương trình chính khóa. Trường không thu thêm bất kỳ khoản nào cho các nội dung này.</p>
+      <p>Từ năm học 2026–2027, Bộ GD&amp;ĐT yêu cầu dạy AI trong trường phổ thông với mức sàn 12 tiết/năm (Quyết định 2422/QĐ-BGDĐT ngày 18/8/2026). Việt Anh dạy 30 tiết/lớp/năm cho toàn hệ lớp 1–12, gấp 2,5 lần mức sàn, và chúng tôi quyết định đưa toàn bộ vào học phí công bố, không mở &ldquo;câu lạc bộ AI&rdquo; thu tiền riêng. Nếu tin một nội dung là thiết yếu cho mọi học sinh, thì không thể để nó thành đặc quyền của những em đóng thêm tiền. Chi tiết ở <a href="/chinh-sach-ai">Chính sách AI</a> của trường.</p>
       <p>Tương tự với thể thao và sức khỏe: phần vitamin break trong gói ăn ở trên là năm loại trái cây mỗi ngày cho từng học sinh. Bạn thấy từng khoản nhỏ đến mức đó trong bảng phí, vì minh bạch với chúng tôi nghĩa là phụ huynh biết mình trả tiền cho cái gì.</p>
       </details>
     </div>
@@ -662,8 +650,6 @@ const structuredData = [
 
   <!-- ══════════ 5. SO SÁNH: bảng thật, mỗi cột một thẻ, cột Việt Anh nổi lên ══════════ -->
   <PhanCon id="so-sanh" tieuDe="Học phí Việt Anh so với trường công và trường quốc tế" nen="xam">
-    <p slot="mo">Việt Anh nằm ở phân khúc giữa của thị trường TP.HCM: cao hơn hẳn trường công (đã miễn học phí), và bằng khoảng một nửa đến một phần sáu mức trường quốc tế, tùy trường đem so.</p>
-
     {/* 22/12: cột của trường (.tc-noi) sáng màu vàng kim (chủ trường). Điện thoại: bốn thẻ kéo ngang không có dấu hiệu
         nên đổi thành ba thẻ xếp dọc, thẻ Việt Anh đứng đầu (tc-ss--xep; mỗi ô mang data-tc là tên tiêu chí). */}
     <div class="tc-ss tc-ss--xep" data-hien>
@@ -690,50 +676,67 @@ const structuredData = [
             <td data-nhan="Song ngữ (Việt Anh)" data-tc="Chương trình" class="tc-noi">GDPT 2018 + tiếng Anh ~40% thời lượng, giáo viên bản ngữ</td>
             <td data-nhan="Quốc tế" data-tc="Chương trình">Chương trình nước ngoài (IB, Anh, Mỹ…)</td>
           </tr>
-          <tr>
-            <td>Bằng cấp</td>
-            <td data-nhan="Công lập" data-tc="Bằng cấp">Bằng Việt Nam</td>
-            <td data-nhan="Song ngữ (Việt Anh)" data-tc="Bằng cấp" class="tc-noi">Bằng Việt Nam + mục tiêu đầu ra IELTS 6.0+</td>
-            <td data-nhan="Quốc tế" data-tc="Bằng cấp">Bằng/chứng chỉ quốc tế</td>
-          </tr>
-          <tr>
-            <td>Chi phí ngoài trường</td>
-            <td data-nhan="Công lập" data-tc="Chi phí ngoài trường">Thường phát sinh: học thêm, trung tâm tiếng Anh, bán trú</td>
-            <td data-nhan="Song ngữ (Việt Anh)" data-tc="Chi phí ngoài trường" class="tc-noi">Đã gộp trong chương trình chính khóa</td>
-            <td data-nhan="Quốc tế" data-tc="Chi phí ngoài trường">Phí ghi danh, đặt cọc, ăn, xe tính riêng</td>
-          </tr>
         </tbody>
       </table>
     </div>
 
     <details slot="gap" class="tc-gap">
-      <summary>Nếu ngân sách gia đình chưa sẵn sàng cho mức trên 100 triệu/năm</summary>
-      <p>Nói thẳng: nếu ngân sách gia đình chưa sẵn sàng cho mức trên 100 triệu/năm, trường công là lựa chọn hợp lý. Nhiều học sinh trường công vẫn phát triển tốt, nhất là khi gia đình chủ động bù phần tiếng Anh và kỹ năng bên ngoài. Ngược lại, nếu bạn đặt mục tiêu con học đại học hoàn toàn bằng tiếng Anh hoặc du học sớm và ngân sách cho phép trên 300 triệu/năm, trường quốc tế đáng cân nhắc. Việt Anh phù hợp với gia đình muốn con giữ chương trình quốc gia, tiếng Anh đạt mục tiêu đầu ra IELTS 6.0+ và kỹ năng, với chi phí thấp hơn trường quốc tế nhiều lần.</p>
+      <summary>So thêm bằng cấp, chi phí ngoài trường</summary>
+      <div class="tc-bang tc-bang--xep">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Tiêu chí</th>
+              <th scope="col">Công lập</th>
+              <th scope="col">Song ngữ (Việt Anh)</th>
+              <th scope="col">Quốc tế</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Bằng cấp</td>
+              <td data-nhan="Công lập" data-tc="Bằng cấp">Bằng Việt Nam</td>
+              <td data-nhan="Song ngữ (Việt Anh)" data-tc="Bằng cấp">Bằng Việt Nam + mục tiêu đầu ra IELTS 6.0+</td>
+              <td data-nhan="Quốc tế" data-tc="Bằng cấp">Bằng/chứng chỉ quốc tế</td>
+            </tr>
+            <tr>
+              <td>Chi phí ngoài trường</td>
+              <td data-nhan="Công lập" data-tc="Chi phí ngoài trường">Thường phát sinh: học thêm, trung tâm tiếng Anh, bán trú</td>
+              <td data-nhan="Song ngữ (Việt Anh)" data-tc="Chi phí ngoài trường">Đã gộp trong chương trình chính khóa</td>
+              <td data-nhan="Quốc tế" data-tc="Chi phí ngoài trường">Phí ghi danh, đặt cọc, ăn, xe tính riêng</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </details>
     <details slot="gap" class="tc-gap">
-      <summary>Một phép tính tôi hay mời phụ huynh làm</summary>
-      <p>Một phép tính tôi hay mời phụ huynh làm khi tham quan trường: cộng chi phí thực tế của phương án &ldquo;trường công + học thêm + trung tâm tiếng Anh + đưa đón ba nơi mỗi tuần&rdquo;, tính cả tiền lẫn số giờ cả nhà ngồi trên xe. Nhiều phụ huynh bất ngờ vì khoảng cách giữa hai phương án nhỏ hơn con số trên bảng phí rất nhiều. Tôi không nói phương án nào đúng cho mọi nhà; tôi chỉ mời bạn tính đủ cả hai vế.</p>
+      <summary>Khi nào chọn trường công, quốc tế</summary>
+      <p>Việt Anh nằm ở phân khúc giữa của thị trường TP.HCM: cao hơn hẳn trường công (đã miễn học phí), và bằng khoảng một nửa đến một phần sáu mức trường quốc tế, tùy trường đem so.</p>
+      <p>Nếu ngân sách gia đình chưa sẵn sàng cho mức trên 100 triệu/năm, trường công là lựa chọn hợp lý. Nhiều học sinh trường công vẫn phát triển tốt, nhất là khi gia đình chủ động bù phần tiếng Anh và kỹ năng bên ngoài. Ngược lại, nếu bạn đặt mục tiêu con học đại học hoàn toàn bằng tiếng Anh hoặc du học sớm và ngân sách cho phép trên 300 triệu/năm, trường quốc tế đáng cân nhắc. Việt Anh phù hợp với gia đình muốn con giữ chương trình quốc gia, tiếng Anh đạt mục tiêu đầu ra IELTS 6.0+ và kỹ năng, với chi phí thấp hơn trường quốc tế nhiều lần.</p>
+      <p>Một phép tính tôi hay mời phụ huynh làm khi tham quan trường: cộng chi phí thực tế của phương án &ldquo;trường công + học thêm + trung tâm tiếng Anh + đưa đón ba nơi mỗi tuần&rdquo;, tính cả tiền lẫn số giờ cả nhà ngồi trên xe. Nhiều phụ huynh bất ngờ vì khoảng cách giữa hai phương án nhỏ hơn con số trên bảng phí rất nhiều. Tôi mời bạn tính đủ cả hai vế.</p>
     </details>
   </PhanCon>
 
   <!-- ══════════ 6. ƯU ĐÃI & HỌC BỔNG: hai thẻ cạnh nhau, mỗi mục một dòng tên + con số; khối vàng duy nhất ══════════ -->
   <PhanCon id="uu-dai-hoc-bong" tieuDe="Ưu đãi, học bổng: đóng thế nào để tiết kiệm nhất">
-    <p slot="mo">Trường Việt Anh có chín chính sách hỗ trợ tài chính, chia hai nhóm rõ rệt: bốn ưu đãi học phí do cha mẹ quyết định, và năm học bổng do chính con giành được.</p>
-
-    <div class="tc-hang" style="--tc-cot:2">
-      <div class="tc-the" data-hien>
-        <h3 class="tc-the__dau">Bốn ưu đãi cha mẹ quyết</h3>
+    <TabCon id="hp-ud" nhan="Nhóm hỗ trợ" tab={[{ ma: 'cha-me', ten: 'Cha mẹ quyết' }, { ma: 'con', ten: 'Con giành được' }]}>
+      <div slot="cha-me" class="tc-doi">
+      <figure class="tc-anh">
+        <img src={`${ANH_UD_CHA_ME}-800.webp`} srcset={`${ANH_UD_CHA_ME}-800.webp 800w, ${ANH_UD_CHA_ME}-1280.webp 1280w`} sizes={CO_ANH_DOI} alt="Năm học sinh mặc đồng phục xanh đứng hàng ngang, cao thấp khác nhau" width="800" height="600" loading="lazy" decoding="async" />
+      </figure>
+      <div class="tc-the">
+        <h3 class="hp-an">Bốn ưu đãi cha mẹ quyết</h3>
         <ol class="tc-muc">
           <li>
             <details>
               <summary><span class="tc-muc__ten">Đóng trọn năm học</span><span class="tc-muc__so">giảm 6% học phí</span></summary>
-              <p>Đóng trọn năm học: giảm 6% học phí. Áp dụng khi đóng trước ngày 15/9/2026. Với lớp 6, khoản giảm tương đương khoảng {trieu(viDuGiam6)} triệu đồng.</p>
+              <p>Đóng trọn năm học: giảm 6% học phí. Hạn đóng của năm học 2026–2027 là 15/9/2026, đã qua. Với lớp 6, khoản giảm tương đương khoảng {trieu(viDuGiam6)} triệu đồng.</p>
             </details>
           </li>
           <li>
             <details>
               <summary><span class="tc-muc__ten">Đóng hai đợt</span><span class="tc-muc__so">giảm 2%</span></summary>
-              <p>Đóng hai đợt: giảm 2%. Đợt một trước 15/9/2026, đợt hai trước 14/12/2026. Nếu chia nhỏ hơn (4 đến 12 đợt), bạn giữ nguyên biểu phí, trường không tính lãi trả góp.</p>
+              <p>Đóng hai đợt: giảm 2%. Hai hạn của năm học 2026–2027 là 15/9/2026 và 14/12/2026, đều đã qua. Nếu chia nhỏ hơn (4 đến 12 đợt), bạn giữ nguyên biểu phí, trường không tính lãi trả góp.</p>
             </details>
           </li>
           <li>
@@ -750,8 +753,13 @@ const structuredData = [
           </li>
         </ol>
       </div>
-      <div class="tc-the" data-hien>
-        <h3 class="tc-the__dau">Năm học bổng con giành được</h3>
+      </div>
+      <div slot="con" class="tc-doi">
+      <figure class="tc-anh">
+        <img src={`${ANH_UD_CON}-800.webp`} srcset={`${ANH_UD_CON}-800.webp 800w, ${ANH_UD_CON}-1280.webp 1280w`} sizes={CO_ANH_DOI} alt="Học sinh và thầy cô đeo huy chương quây quanh chiếc cúp trong nhà thi đấu" width="800" height="600" loading="lazy" decoding="async" />
+      </figure>
+      <div class="tc-the">
+        <h3 class="hp-an">Năm học bổng con giành được</h3>
         <ol class="tc-muc" start="5" style="--tc-tu:4">
           <li>
             <details>
@@ -785,28 +793,23 @@ const structuredData = [
           </li>
         </ol>
       </div>
-    </div>
+      </div>
+    </TabCon>
 
     <details slot="gap" class="tc-gap">
-      <summary>Về cộng dồn</summary>
+      <summary>Cộng dồn và điều kiện chung</summary>
+      <p>Trường Việt Anh có chín chính sách hỗ trợ tài chính, chia hai nhóm rõ rệt: bốn ưu đãi học phí do cha mẹ quyết định, và năm học bổng do chính con giành được.</p>
       <p>Về cộng dồn: ưu đãi đóng phí theo thời gian (theo năm, theo học kỳ, Early Bird) cộng thêm lên trên mọi mức khác. Bốn học bổng con giành được cộng dồn với nhau, con giành được bao nhiêu nhận bấy nhiêu. Ưu đãi anh chị em ruột cộng dồn với nhóm học bổng con giành được. Quỹ LOVE nằm ngoài mọi luật cộng dồn.</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>Ưu đãi giới thiệu 3.000.000đ</summary>
       <p>Ngoài chín chính sách trên, trường còn ưu đãi giới thiệu 3.000.000đ cho mỗi bên khi một gia đình được phụ huynh hiện hữu giới thiệu trước khi liên hệ trường.</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>Mọi mức giảm chỉ tính trên học phí</summary>
       <p>Một lưu ý áp dụng cho tất cả: mọi mức giảm chỉ tính trên học phí, không áp cho phí dịch vụ, tiền ăn, xe đưa đón, nội trú và các khoản thu hộ, chi hộ. Những khoản này thu theo giá của năm học đó.</p>
     </details>
 
     <!-- Lời mời chính sang /hoc-bong: khối vàng duy nhất của thân trang -->
     <aside slot="duoi" class="tc-moi" data-hien>
       <div>
-        <p class="tc-moi__td">Con bạn được giảm bao nhiêu? Xem đủ điều kiện, hạn chót và cách cộng dồn.</p>
         <details class="tc-gap">
-          <summary>Bảng trên là giá niêm yết</summary>
-          <p>Bảng trên là giá niêm yết. Trang học bổng trình bày đầy đủ chín chính sách: mức giảm từng loại, ai đủ điều kiện, cái nào cộng dồn với cái nào, kèm bảng tính Early Bird năm năm. Đọc xong bạn dựng được kế hoạch tài chính cho tất cả các năm con học, không chỉ một năm.</p>
+          <summary>Điều kiện, hạn chót, cách cộng dồn</summary>
+          <p>Xem đủ điều kiện, hạn chót và cách cộng dồn. Bảng trên là giá niêm yết. Trang học bổng trình bày đầy đủ chín chính sách: mức giảm từng loại, ai đủ điều kiện, cái nào cộng dồn với cái nào, kèm bảng tính Early Bird năm năm. Đọc xong bạn dựng được kế hoạch tài chính cho tất cả các năm con học, không chỉ một năm.</p>
         </details>
       </div>
       <a href="/hoc-bong" class="tm-nut tm-nut--navy" data-cta-position="inline-uu-dai">Xem 9 chính sách học bổng &amp; ưu đãi</a>
@@ -815,7 +818,7 @@ const structuredData = [
 
   <!-- ══════════ 7. PHÁT SINH & HOÀN PHÍ: nền kem, ba con số to xếp một hàng, KHÔNG ảnh ══════════ -->
   <PhanCon id="phat-sinh-hoan-phi" tieuDe="Phát sinh giữa năm, tăng học phí hằng năm và hoàn phí" nen="kem">
-    <p slot="mo">Trường cam kết không phát sinh khoản thu bắt buộc nào trong năm học: mọi khoản bạn phải đóng đều nằm trong bảng phí công bố trước khi ghi danh.</p>
+    <p slot="mo">Không có khoản thu bắt buộc nào phát sinh trong năm học.</p>
 
     <ul class="tc-dong tc-dong--hang" data-hien>
       <li>
@@ -824,7 +827,7 @@ const structuredData = [
       </li>
       <li>
         <b>100%</b>
-        <span>Trường hoàn 100% học phí sau 4 tuần học nếu phụ huynh không hài lòng; điều kiện chi tiết (số ngày đi học tối thiểu, mốc tính 4 tuần) ghi tại trang <a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau" style="white-space:normal">Chính sách hoàn học phí 4 tuần đầu</a>.</span>
+        <span>hoàn học phí sau 4 tuần học nếu phụ huynh không hài lòng, <a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau" style="white-space:normal">xem điều kiện</a></span>
       </li>
       <li>
         <b>{(hpTong12Nam / 1e9).toFixed(2).replace('.', ',')} <small>tỷ đồng</small></b>
@@ -833,32 +836,27 @@ const structuredData = [
     </ul>
 
     <details slot="gap" class="tc-gap">
-      <summary>Về học phí năm sau</summary>
+      <summary>Học phí năm sau, hoàn phí</summary>
+      <p>Trường cam kết không phát sinh khoản thu bắt buộc nào trong năm học: mọi khoản bạn phải đóng đều nằm trong bảng phí công bố trước khi ghi danh.</p>
       <p>Về học phí năm sau, trường có quy định trần tăng tối đa 10% mỗi năm. Đây là mức trần, không phải cam kết tăng: năm nào tăng ít hơn thì bạn đóng ít hơn, và mức mới luôn công bố trước khi bạn quyết định năm kế tiếp.</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>Về hoàn phí</summary>
       <p>Về hoàn phí, trước hết: hoàn 100% học phí sau 4 tuần học nếu phụ huynh không hài lòng (<a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau">xem điều kiện áp dụng</a>). Ngoài cam kết đó, quy định chia theo hai nhóm. Tiền ăn và các phí dịch vụ tính theo thực tế sử dụng: con nghỉ ngày nào không tính tiền ăn ngày đó, phần chưa dùng được hoàn lại. Với gia đình đã đóng Early Bird nhiều năm, nếu con chuyển trường giữa chừng, bạn lấy lại toàn bộ phần tiền chưa dùng, chỉ cần báo trước 30 ngày, không cần lý do, không mất phí phạt. Phần thời gian con đã học vẫn giữ nguyên mức ưu đãi Early Bird của những năm đó; trường không tính lùi về giá gốc và không truy thu phần đã giảm.</p>
+      <p>Trường hoàn 100% học phí sau 4 tuần học nếu phụ huynh không hài lòng; điều kiện chi tiết (số ngày đi học tối thiểu, mốc tính 4 tuần) ghi tại trang <a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau">Chính sách hoàn học phí 4 tuần đầu</a>.</p>
     </details>
     <details slot="gap" class="tc-gap">
-      <summary>Tính cả 12 năm học liên tục</summary>
-      <p>Tính cả 12 năm học liên tục theo mặt bằng giá 2026–2027, tổng học phí lớp 1 đến lớp 12 khoảng {(hpTong12Nam / 1e9).toFixed(2).replace('.', ',')} tỷ đồng; cộng ăn uống và các khoản dịch vụ, khoảng {(tong12NamDuKien / 1e9).toFixed(2).replace('.', ',')} tỷ đồng, chưa tính điều chỉnh hằng năm, và chưa trừ bất kỳ ưu đãi hay học bổng nào. Tôi ghi con số này ra vì bạn xứng đáng thấy nó trước khi ký, không phải sau. Giáo dục là khoản đầu tư lớn thứ hai của một gia đình sau căn nhà, và là khoản duy nhất không mua lại được khi con đã lớn. James Heckman, giáo sư Đại học Chicago, Nobel Kinh tế 2000, tính toán rằng đầu tư giáo dục chất lượng cao càng sớm thì tỷ suất sinh lời càng lớn, có thể tới khoảng 13%/năm qua kết quả học tập, sức khỏe và thu nhập. Con số ấy không phải lời hứa của bất kỳ ngôi trường nào. Tôi nêu ra để nhắc rằng thứ bạn đang trả tiền là mặt bằng năng lực con mang theo 50 năm sau đó, chứ không phải dịch vụ trông trẻ 12 năm.</p>
+      <summary>Tổng 12 năm học</summary>
+      <p>Tính cả 12 năm học liên tục theo mặt bằng giá 2026–2027, tổng học phí lớp 1 đến lớp 12 khoảng {(hpTong12Nam / 1e9).toFixed(2).replace('.', ',')} tỷ đồng; cộng ăn uống và các khoản dịch vụ, khoảng {(tong12NamDuKien / 1e9).toFixed(2).replace('.', ',')} tỷ đồng, chưa tính điều chỉnh hằng năm, và chưa trừ bất kỳ ưu đãi hay học bổng nào. Tôi ghi con số này để bạn thấy trước khi ký. Giáo dục là khoản đầu tư lớn thứ hai của một gia đình sau căn nhà, và là khoản duy nhất không mua lại được khi con đã lớn. James Heckman, giáo sư Đại học Chicago, Nobel Kinh tế 2000, tính toán rằng đầu tư giáo dục chất lượng cao càng sớm thì tỷ suất sinh lời càng lớn, có thể tới khoảng 13%/năm qua kết quả học tập, sức khỏe và thu nhập. Con số ấy không phải lời hứa của bất kỳ ngôi trường nào. Tôi nêu ra để nhắc rằng bạn đang trả tiền cho mặt bằng năng lực con mang theo 50 năm sau đó.</p>
     </details>
   </PhanCon>
 
   <!-- ══════════ HỎI ĐÁP: cùng mảng với schema FAQPage (KhungTrang tự thu thành một thanh nhỏ) ══════════ -->
   <HoiDapCon hoi={faqs} />
 
-  <!-- ══════════ KẾT + NGƯỜI CHỊU TRÁCH NHIỆM NỘI DUNG: chân dung cạnh lời kết và hai việc cần làm ══════════ -->
-  <PhanCon id="minh-bach" tieuDe="Minh bạch là khoản học phí đầu tiên" nen="xam" anhHep>
-    <Fragment slot="anh">
-      <figure class="tc-anh tc-anh--chan-dung">
-        <img src="/images/trang/gioi-thieu/chan-dung-sang-lap-840.webp" srcset="/images/trang/gioi-thieu/chan-dung-sang-lap-560.webp 560w, /images/trang/gioi-thieu/chan-dung-sang-lap-840.webp 840w" sizes="(max-width: 768px) 92vw, 380px" alt="Nguyễn Mạnh Dương, nhà sáng lập Trường Việt Anh" width="840" height="1092" loading="lazy" decoding="async" style="object-position:50% 16%" />
-        <figcaption class="tc-anh__nhan tm-kinh">Nguyễn Mạnh Dương</figcaption>
-      </figure>
+  <!-- ══════════ NGƯỜI CHỊU TRÁCH NHIỆM NỘI DUNG: một dải gọn; hai việc trước khi quyết định nằm trong phần gập ══════════ -->
+  <div class="tm-dai hp-tg" id="minh-bach">
       <TacGiaCon>
-        <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: 21/12/2026.</em></p>
+        <p>Nhà sáng lập Trường Việt Anh.<em> Cập nhật lần cuối: 21/12/2026.</em></p>
         <ol slot="nguon">
+          <li>Người viết: Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.</li>
           <li>Chính sách Sản phẩm &amp; Dịch vụ năm học 2026–2027, Hệ thống giáo dục Việt Anh (hiệu lực 10/10/2025).</li>
           <li>Chính sách học bổng &amp; ưu đãi học phí 2026–2027, Hệ thống giáo dục Việt Anh: <a href="/hoc-bong">truongvietanh.com/hoc-bong</a></li>
           <li>Tuổi Trẻ (26/8/2026), <em>Học phí trường quốc tế TP.HCM năm 2026–2027: Có trường gần 1 tỉ đồng/năm</em>: <a href="https://tuoitre.vn/hoc-phi-truong-quoc-te-tphcm-nam-2026-2027-co-truong-gan-1-ti-dong-nam-100260825141956242.htm" target="_blank" rel="noopener nofollow">tuoitre.vn</a></li>
@@ -868,10 +866,10 @@ const structuredData = [
           <li>James Heckman, Đại học Chicago, The Heckman Equation: <a href="https://heckmanequation.org" target="_blank" rel="noopener nofollow">heckmanequation.org</a></li>
         </ol>
       </TacGiaCon>
-    </Fragment>
-    <p slot="mo">Tiền học có thể kiếm lại, còn niềm tin đặt sai chỗ và năm học của con thì không.</p>
-
-    <div class="tc-buoc" data-hien>
+    <div class="tc-gap-hang">
+      <details class="tc-gap">
+        <summary id="minh-bach-td">Hai việc nên làm trước khi quyết định</summary>
+    <div class="tc-buoc">
       <p class="tc-buoc__td">Trước khi quyết định, làm đủ hai việc này</p>
       <ol>
         <li>
@@ -887,20 +885,18 @@ const structuredData = [
       </ol>
     </div>
 
-    <details slot="gap" class="tc-gap">
-      <summary>Về hai việc này và giờ đón khách</summary>
       <p>Xem mình được giảm bao nhiêu: chín chính sách, điều kiện và hạn chót, để bạn lên kế hoạch tài chính cho tất cả các năm con học.</p>
       <p>Đến kiểm chứng tận mắt: bữa trưa, tiết tiếng Anh với giáo viên bản ngữ và lớp học AI đã nằm sẵn trong học phí. Bạn nhận bảng phí chi tiết theo khối của đúng năm con nhập học.</p>
       <p>Giờ đón khách: {openingHours.display}. {openingHours.sundayNote.replace(' — ', ', ')}</p>
-    </details>
-    <details slot="gap" class="tc-gap">
-      <summary>Nhiều năm trước, tôi nhận ra một nghịch lý</summary>
+      </details>
+      <details class="tc-gap">
+        <summary>Vì sao công bố đủ từng khoản</summary>
       <p>Nhiều năm trước, tôi nhận ra một nghịch lý: phụ huynh sẵn sàng chi hơn trăm triệu mỗi năm cho con, nhưng thứ làm họ mất ngủ không phải con số lớn, mà là những con số nhỏ xuất hiện sau. Khoản quỹ này, phí kia, lớp &ldquo;tăng cường&rdquo; nọ. Mỗi khoản vài trăm nghìn, nhưng cộng lại thành cảm giác bị dắt đi trong sương mù.</p>
       <p>Vì vậy ở Việt Anh, bảng phí được thiết kế để bạn đọc một lần, biết đủ 12 tháng. Từng khoản bảo hiểm {vnd(BHYT)}đ cũng nằm trên giấy. Chúng tôi có thể không phải mức giá thấp nhất thị trường, nhưng chúng tôi muốn là bảng giá dễ hiểu nhất.</p>
-      <p>Chi phí thực sự không phải học phí, mà là một năm con không tiến lên. Phụ huynh được thấy rõ bước tiến của con trên 4 lĩnh vực bằng minh chứng cụ thể.</p>
-    </details>
-
-  </PhanCon>
+      <p>Chi phí thực sự là một năm con không tiến lên. Phụ huynh được thấy rõ bước tiến của con trên 4 lĩnh vực bằng minh chứng cụ thể.</p>
+      </details>
+    </div>
+  </div>
 
   <!-- ══════════ XEM TIẾP + ĐẶT LỊCH ══════════ -->
   <XemTiep muc={XEM_TIEP_HOC_PHI} nen="trang" />
@@ -910,17 +906,36 @@ const structuredData = [
 <style is:global>
   /* Chỉ trang này: ảnh nền màn đầu trải gần hết bề ngang (khung mặc định lùi ảnh sang phải 30%). Bạn tóc mái ngang
      nhờ vậy rơi vào khoảng trống giữa tấm navy và thẻ form, không bị chữ hay form che mặt. */
-  .tm.tm .tc-dau { --tc-dau-anh: 5%; }
-  /* Màn hình hẹp (khoảng 1024px) khe giữa chữ và form chỉ còn chừng 140px: kéo ảnh sang trái một chút để má phải không chạm thẻ form */
-  @media (min-width: 901px) and (max-width: 1060px) { .tm.tm .tc-dau { --tc-dau-anh: 1%; } }
-  /* Ảnh trải rộng nên vùng sáng của ảnh nằm ngay sau ba con số: cho ảnh hiện dần muộn hơn (đủ đậm từ 47% bề ngang ảnh,
-     ngay trước gương mặt) và thêm bóng mờ cho chữ nhỏ, để nhãn dưới con số thứ ba vẫn đọc rõ. Chỉ áp cho máy tính. */
-  @media (min-width: 901px) {
-    .tm.tm .tc-dau .tc-dau__nen > img { -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, 0.14) 22%, rgba(0, 0, 0, 0.4) 36%, rgba(0, 0, 0, 0.78) 43%, #000 47%); mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, 0.14) 22%, rgba(0, 0, 0, 0.4) 36%, rgba(0, 0, 0, 0.78) 43%, #000 47%); }
-    html .tm.tm .tc-dau .tc-dau__so :is(b, span) { text-shadow: 0 1px 2px rgba(20, 21, 60, 0.8), 0 0 14px rgba(20, 21, 60, 0.7); }
-  }
+  .tm.tm .tc-dau.tm-dau { --tc-dau-anh: 1%; }
   /* Dải hẹp nền trắng ngay dưới dải ảnh "Học phí đã bao gồm gì": chứa phần gập của dải đó */
-  .tm.tm .hp-duoi-dai { padding: 0.6rem var(--tm-le) 0.75rem; background: #ffffff; }
+  .tm.tm .hp-duoi-dai { padding: 0.6rem var(--tm-le) 0.75rem; background: var(--tm-trang); }
   .tm.tm .hp-duoi-dai > .tc-gap-hang { margin-top: 0; }
   @media (max-width: 900px) { .tm.tm .hp-duoi-dai { padding-top: 0; } }
+  /* Trong dải navy: thẻ trắng chứa bảng các khoản ngoài học phí; hai dòng lưu ý chữ trắng */
+  .tm.tm .hp-phu { scroll-margin-top: 90px; margin-top: clamp(1.25rem, 2.5vw, 2rem); padding: clamp(1rem, 2vw, 1.5rem); border-radius: var(--tm-bo); background: var(--tm-trang); color: var(--tm-navy); }
+  .tm.tm .hp-phu > h3 { margin: 0 0 0.75rem; font-size: 1.1875rem; line-height: 1.35; color: var(--tm-navy); font-weight: 600 !important; }
+  .tm.tm .tc-dai--navy .hp-ghi-navy { margin: 1rem 0 0; font-size: 1rem; line-height: 1.5; color: rgba(255, 255, 255, 0.92); }
+  .tm.tm .tc-dai--navy .hp-ghi-navy b { color: var(--tm-trang); }
+  .tm.tm .hp-an { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tm.tm #hp-ud-p-cha-me .tc-anh img, .tm.tm #hp-ud-p-con .tc-anh img { object-position: 50% 40%; }
+  .tm.tm #hp-luu-y .tc-gap__cot { margin-top: 0.75rem; }
+  /* Dải ảnh "đã bao gồm gì" cao hơn: ảnh là khối chính của phần */
+  @media (min-width: 901px) { .tm.tm #da-bao-gom.tc-canh { min-height: clamp(560px, 50vw, 720px); } }
+  /* Dải tác giả */
+  .tm.tm .hp-tg { padding-top: clamp(1.25rem, 2.5vw, 2rem); padding-bottom: clamp(1.25rem, 2.5vw, 2rem); background: var(--tm-xam); }
+  .tm.tm .hp-tg .tc-tg { margin: 0; padding-top: 0; padding-bottom: 0; border-top: 0; }
+  .tm.tm .hp-tg .tc-gap .tc-buoc { margin: 0.75rem 0; }
+
+  /* Xem tiếp: ô ảnh lớn, nhãn vài chữ; dòng mô tả vẫn nằm trong HTML, ẩn cho gọn */
+  .tm.tm .tm-tiep .tm-tiep__luoi { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tc-khe); }
+  .tm.tm .tm-tiep .tm-tiep__the { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+  .tm.tm .tm-tiep .tm-tiep__the img { width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 0; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .tm.tm .tm-tiep .tm-tiep__chu { padding: 0.8rem 1rem 0.95rem; }
+  .tm.tm .tm-tiep .tm-tiep__chu strong { font-size: 1rem; line-height: 1.35; }
+  .tm.tm .tm-tiep .tm-tiep__chu span { display: none; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tm.tm .tm-tiep .tm-tiep__the:hover img { transform: scale(1.04); } }
+  @media (max-width: 860px) { .tm.tm .tm-tiep .tm-tiep__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tm.tm .tm-tiep .tm-tiep__the img { aspect-ratio: 4 / 3; } }
+
+  /* Bảng nằm sẵn trong khung trắng .hp-phu: bỏ khung riêng, khỏi khung lồng khung */
+  .tm.tm .hp-phu .tc-bang { border: 0; border-radius: 0; box-shadow: none; }
 </style>

@@ -14,7 +14,7 @@ const DOI_TAC = ['Franklin Covey: Leader in Me', 'Oxford University Press', 'Bri
 
 <section class="tm-dai tm-dai--xam ct3-dai ct3-ct" id="chuong-trinh-rieng" aria-labelledby="ct3-ct-tieu-de">
   <div class="ct3-hang">
-    <h2 id="ct3-ct-tieu-de">Khám phá từng chương trình chi&nbsp;tiết</h2>
+    <h2 id="ct3-ct-tieu-de">Chương trình chi&nbsp;tiết</h2>
   </div>
   <div class="ct3-ray" data-hien>
     <ul class="ct3-ray__ds">
@@ -24,7 +24,7 @@ const DOI_TAC = ['Franklin Covey: Leader in Me', 'Oxford University Press', 'Bri
             <img
               src={`${ANH}/${c.anh}-400.webp`}
               srcset={`${ANH}/${c.anh}-400.webp 400w, ${ANH}/${c.anh}-600.webp 600w`}
-              sizes="(max-width: 640px) 62vw, 250px"
+              sizes="(max-width: 640px) 62vw, 310px"
               alt={c.alt}
               width="600"
               height="400"
@@ -35,7 +35,6 @@ const DOI_TAC = ['Franklin Covey: Leader in Me', 'Oxford University Press', 'Bri
           </div>
           <div class="ct3-o__than">
             <h3><a href={c.href} data-cta={`ct3-ct-${c.o}`}>{c.ten}</a></h3>
-            <p class="ct3-o__mo">{c.mo}</p>
           </div>
         </li>
       ))}
@@ -47,20 +46,28 @@ const DOI_TAC = ['Franklin Covey: Leader in Me', 'Oxford University Press', 'Bri
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
     </button>
   </div>
-  <div class="ct3-dt">
+  <details class="ct3-mota">
+    <summary>Mô tả {CHUONG_TRINH.length} chương trình và đối tác</summary>
+    <dl>{CHUONG_TRINH.map((c) => <div><dt>{c.ten}</dt><dd>{c.mo}</dd></div>)}</dl>
     <p>Chương trình triển khai cùng</p>
     <ul>{DOI_TAC.map((d) => <li>{d}</li>)}</ul>
-  </div>
+  </details>
 </section>
 
 <style>
-  .ct3-dt { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 1rem; }
-  .ct3-ct .ct3-dt p { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--tm-navy); }
-  .ct3-dt ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .ct3-ct .ct3-dt li { padding: 0.35rem 0.85rem; border-radius: 999px; border: 1px solid #e5e7eb; background: #ffffff; font-size: 0.8125rem; line-height: 1.4; color: var(--tm-chu); }
+  .ct3-mota { margin-top: 1.25rem; }
+  .ct3-mota summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; font-size: 0.9375rem; font-weight: 600; color: var(--tm-navy); }
+  .ct3-mota summary::-webkit-details-marker { display: none; }
+  .ct3-mota summary::after { content: '+'; font-size: 1.2rem; line-height: 1; }
+  .ct3-mota[open] summary::after { content: '−'; }
+  .ct3-mota dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem 1.5rem; margin: 0.5rem 0 1rem; }
+  .ct3-mota dt { font-weight: 600; color: var(--tm-navy); }
+  .ct3-mota dd { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--tm-phu); }
+  .ct3-ct .ct3-mota p { margin: 0 0 0.25rem; font-weight: 600; color: var(--tm-navy); }
+  .ct3-mota ul { margin: 0; padding: 0 0 0 1.1rem; color: var(--tm-chu); line-height: 1.7; }
   /* Dải thẻ: số thẻ thấy được (--n) đổi theo bề ngang; nút ‹ › nằm ngang giữa ảnh nhờ đơn vị cqw của khung dải */
   .ct3-ray {
-    --n: 5;
+    --n: 4;
     --khe: 14px;
     position: relative;
     container-type: inline-size;
@@ -83,21 +90,22 @@ const DOI_TAC = ['Franklin Covey: Leader in Me', 'Oxford University Press', 'Bri
 
   .ct3-o {
     position: relative;
-    display: flex;
-    flex-direction: column;
+    display: grid;
     min-width: 0;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
+    background: var(--tm-trang);
+    border: 1px solid var(--tc-ke);
     border-radius: 12px;
     scroll-snap-align: start;
     transition: transform 0.3s cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 0.3s ease;
   }
+  /* Ảnh to, tên đè lên đáy ảnh; mô tả gập chung dưới dải */
   .ct3-o__anh {
+    grid-area: 1 / 1;
     position: relative;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
-    border-radius: 11px 11px 0 0;
-    background: #dfe2ee;
+    border-radius: 11px;
+    background: var(--tm-vien);
   }
   .ct3-o__anh img {
     display: block;
@@ -108,6 +116,7 @@ const DOI_TAC = ['Franklin Covey: Leader in Me', 'Oxford University Press', 'Bri
   }
   .ct3-ct .ct3-o__tuoi {
     position: absolute;
+    z-index: 2;
     left: 0.5rem;
     top: 0.5rem;
     padding: 0.15rem 0.55rem;
@@ -118,19 +127,22 @@ const DOI_TAC = ['Franklin Covey: Leader in Me', 'Oxford University Press', 'Bri
     font-weight: 600;
     line-height: 1.35;
   }
-  .ct3-o__than { padding: 0.7rem 0.85rem 0.85rem; }
-  .ct3-o h3 {
+  /* z-index trên ô lưới (không đặt position) để link phủ cả thẻ vẫn bám theo thẻ */
+  .ct3-o__than { grid-area: 1 / 1; z-index: 2; align-self: end; padding: 2.5rem 0.85rem 0.75rem; border-radius: 0 0 11px 11px; background: linear-gradient(to bottom, rgba(14, 14, 40, 0), rgba(14, 14, 40, 0.86)); }
+  .ct3-ct .ct3-o h3 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    color: var(--tm-navy);
+    margin: 0;
+    color: var(--tm-trang);
+    font-size: 1.125rem;
+    line-height: 1.3;
   }
   .ct3-o h3 a { color: inherit; text-decoration: none; }
   .ct3-o h3 a::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 12px; }
   .ct3-o h3 a:focus-visible { outline: none; }
   .ct3-o h3 a:focus-visible::after { outline: 3px solid var(--tm-xanh); outline-offset: -3px; }
-  .ct3-ct .ct3-o__mo { margin: 0.3rem 0 0; font-size: 0.875rem; line-height: 1.45; color: var(--tm-phu); }
   @media (hover: hover) {
     .ct3-o:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1); }
     .ct3-o:hover .ct3-o__anh img { transform: scale(1.04); }
@@ -141,15 +153,15 @@ const DOI_TAC = ['Franklin Covey: Leader in Me', 'Oxford University Press', 'Bri
   .ct3-ray__nut {
     position: absolute;
     z-index: 3;
-    top: calc((100cqw - (var(--n) - 1) * var(--khe)) / var(--n) / 3 - 20px);
+    top: calc((100cqw - (var(--n) - 1) * var(--khe)) / var(--n) * 3 / 8 - 20px);
     display: grid;
     place-items: center;
     width: 40px;
     height: 40px;
     padding: 0;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--tm-vien);
     border-radius: 50%;
-    background: #ffffff;
+    background: var(--tm-trang);
     color: var(--tm-navy);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
     cursor: pointer;
@@ -159,7 +171,7 @@ const DOI_TAC = ['Franklin Covey: Leader in Me', 'Oxford University Press', 'Bri
   .ct3-ray__nut svg { width: 20px; height: 20px; }
   .ct3-ray__nut--truoc { left: max(-20px, calc(4px - var(--tm-le))); }
   .ct3-ray__nut--sau { right: max(-20px, calc(4px - var(--tm-le))); }
-  .ct3-ray__nut:hover:not(:disabled) { background: #f1f5f9; }
+  .ct3-ray__nut:hover:not(:disabled) { background: var(--tm-xam); }
   /* Tới đầu hoặc cuối dải: ẩn hẳn nút ở phía đó (soát 20/12) */
   .ct3-ray__nut:disabled { opacity: 0; pointer-events: none; }
   .ct3-ray__nut:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
@@ -167,7 +179,6 @@ const DOI_TAC = ['Franklin Covey: Leader in Me', 'Oxford University Press', 'Bri
     .ct3-ray__nut { display: none; }
   }
 
-  @media (max-width: 1199px) { .ct3-ray { --n: 4; } }
   @media (max-width: 1023px) { .ct3-ray { --n: 3; --khe: 12px; } }
   /* Điện thoại: khoảng 1,5 thẻ, thẻ sau ló ra; dải chạy sát hai mép màn hình */
   @media (max-width: 640px) {
@@ -180,7 +191,7 @@ const DOI_TAC = ['Franklin Covey: Leader in Me', 'Oxford University Press', 'Bri
       padding-right: var(--tm-le);
       scroll-padding-inline: var(--tm-le);
     }
-    .ct3-o__than { padding: 0.6rem 0.7rem 0.75rem; }
+    .ct3-o__than { padding: 2rem 0.7rem 0.6rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .ct3-o, .ct3-o__anh img { transition: none; }

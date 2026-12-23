@@ -8,11 +8,11 @@
  * Giữ id "ve-tac-gia" vì dòng cập nhật ở màn đầu và nơi khác link tới.
  */
 type Props = { id?: string; tieuDe?: string; anh?: string; ten?: string; tenNguon?: string };
-const { id = 've-tac-gia', tieuDe = 'Về tác giả', anh, ten = '', tenNguon = 'Nguồn tham khảo' } = Astro.props;
+const { id = 've-tac-gia', tieuDe = 'Về tác giả', anh = '/images/nho/tac-gia-nguyen-manh-duong-192.webp', ten = 'Nguyễn Mạnh Dương', tenNguon = 'Nguồn tham khảo' } = Astro.props;
 const coNguon = Astro.slots.has('nguon');
 ---
-<section class:list={['tc-tg', { 'tc-tg--khong-anh': !anh }]} id={id} aria-labelledby={`${id}-td`}>
-  {anh && <img class="tc-tg__anh" src={anh} alt={ten} width="48" height="48" loading="lazy" decoding="async" />}
+<section class="tc-tg" id={id} aria-labelledby={`${id}-td`}>
+  <img class="tc-tg__anh" src={anh} alt={ten} width="64" height="64" loading="lazy" decoding="async" />
   <div class="tc-tg__chu">
     <h2 id={`${id}-td`}>{tieuDe}</h2>
     <slot />

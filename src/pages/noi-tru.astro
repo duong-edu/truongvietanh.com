@@ -1,17 +1,25 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeaderBase from '../components/HeaderBase.astro';
-import FooterBase from '../components/FooterBase.astro';
-import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
-import { schoolFacts } from '../data/school-facts';
-import { AN_NOI_TRU_12, AN_TRUNG_HOC_TOI, KIT_MAX, KIT_MIN } from '../data/hoc-phi';
-
-// Trang trụ NỘI TRÚ — tạo 31/08/2026. Nội dung theo bản duyệt của anh Dương.
+// Trang trụ NỘI TRÚ. Tạo 31/08/2026, nội dung theo bản duyệt của anh Dương.
 // Câu hỏi chính: "Có nên cho con học trường nội trú ở TP.HCM không?"
-// KHÔNG thêm aggregateRating/review (self-serving review — rủi ro manual action).
+// KHÔNG thêm aggregateRating/review (self-serving review, rủi ro manual action).
 // 17/12/2026: phần quản nhiệm, cuối tuần, ban đêm lấy từ Phụ lục Nội trú (QĐ 0909.CEO/2026/QĐ-MAJOR,
 // src/data/ky-luat-tich-cuc/08-phu-luc-noi-tru.html, đang công khai trên web).
-// CÒN NỢ: tỷ lệ quản nhiệm/học sinh, số giường mỗi phòng, tiện nghi và ảnh phòng ở — chờ nhà trường cấp.
+// CÒN NỢ: tỷ lệ quản nhiệm/học sinh, số giường mỗi phòng, tiện nghi và ảnh phòng ở, chờ nhà trường cấp.
+//
+// 22/12/2026: bản gọn theo trang trường lớn (ảnh lớn, ít chữ). Phần giải thích nằm trong <details>, chữ vẫn có sẵn trong HTML.
+// Lọc giọng AI trong chữ hiển thị và câu trả lời hỏi đáp (cùng một mảng với schema). H1 đổi thành câu thẳng, title giữ nguyên.
+// Thứ tự: DauCon + form → nội trú là gì + cấp 2, 3 (ô ảnh) → một ngày (ô ảnh, tab) → chăm sóc (tab) → chi phí
+// (hai cơ sở + bảng phí) → đặt lịch (3 bước + form + người viết) → hỏi đáp → xem tiếp (ô ảnh).
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauCon from '../components/trang/trang-con/DauCon.astro';
+import FormCon from '../components/trang/trang-con/FormCon.astro';
+import PhanCon from '../components/trang/trang-con/PhanCon.astro';
+import TabCon from '../components/trang/trang-con/TabCon.astro';
+import HoiDapCon from '../components/trang/trang-con/HoiDapCon.astro';
+import TacGiaCon from '../components/trang/trang-con/TacGiaCon.astro';
+import { MUC_CON } from '../data/con-xem-tiep';
+import { schoolFacts } from '../data/school-facts';
+import { AN_NOI_TRU_12, AN_TRUNG_HOC_TOI, KIT_MAX, KIT_MIN, NOI_TRU_BINH_TAN, NOI_TRU_GO_VAP } from '../data/hoc-phi';
 
 const vnd = (n: number) => n.toLocaleString('vi-VN');
 
@@ -21,36 +29,46 @@ const PAGE_DESC =
 const PAGE_URL = 'https://truongvietanh.com/noi-tru/';
 const PAGE_IMAGE = 'https://media.truongvietanh.com/images/thuyet-trinh-08.webp';
 
+const ZALO_OA = 'https://zalo.me/1678310120468101523';
+
 const faqs = [
   {
+    id: 'faq-tu-lap',
     q: 'Con tôi đi học nội trú có thực sự trở nên tự lập không?',
-    a: 'Chỉ khi môi trường được thiết kế để con tự làm, tự quyết, tự chịu trách nhiệm, thay vì bị quản chặt và làm thay. Tại Việt Anh, học sinh nội trú tự quản việc học bằng nhịp PDR hằng tuần, có giáo viên kèm homework để đỡ đúng lúc chứ không làm thay. Tự lập không phải là ở xa nhà; tự lập là rời tay bố mẹ mà vẫn đứng vững bằng đôi chân mình.',
+    a: 'Có, khi môi trường được thiết kế để con tự làm, tự quyết, tự chịu trách nhiệm. Tại Việt Anh, học sinh nội trú tự quản việc học bằng nhịp PDR hằng tuần, có giáo viên kèm homework để đỡ đúng lúc. Tự lập là rời tay bố mẹ mà vẫn đứng vững bằng đôi chân mình.',
   },
   {
+    id: 'faq-nho-nha',
     q: 'Con nhớ nhà quá thì sao?',
-    a: 'Nhớ nhà là phản ứng tự nhiên và thường mạnh nhất trong những tuần đầu; nghiên cứu về hình thành thói quen (Lally, University College London, 2009) cho thấy một nếp sống mới cần khoảng hai tháng để ổn định. Trường đón nhận nỗi nhớ nhà thay vì bắt con "nín đi": có đội Hoa Tiêu đón bạn mới, quản sinh được huấn luyện quan sát, gia đình được thông tin trong tuần và con về nhà cuối tuần.',
+    a: 'Nhớ nhà là phản ứng tự nhiên và thường mạnh nhất trong những tuần đầu; nghiên cứu về hình thành thói quen (Lally, University College London, 2009) cho thấy một nếp sống mới cần khoảng hai tháng để ổn định. Trường đón nhận nỗi nhớ nhà của con: có đội Hoa Tiêu đón bạn mới, quản sinh được huấn luyện quan sát, gia đình được thông tin trong tuần và con về nhà cuối tuần.',
   },
   {
+    id: 'faq-an-toan',
     q: 'Nội trú Việt Anh có an toàn 24/7 không?',
     a: 'Khu nội trú nằm trong khuôn viên trường, mỗi khung giờ có người phụ trách được phân công, học sinh sinh hoạt theo thời khóa biểu có giám sát từ giờ học đến giờ ngủ. Khi tham quan, anh chị sẽ được xem trực tiếp khu ở và hỏi thẳng quy trình trực từng khung giờ.',
   },
   {
+    id: 'faq-hoc-tot-hon',
     q: 'Nội trú có giúp con học tốt hơn không?',
-    a: 'Khảo sát School Life in Focus do TABS và CAIS công bố năm 2024 trên hơn 11.000 học sinh và cựu học sinh Bắc Mỹ cho thấy học sinh nội trú có khả năng dành từ 10 giờ mỗi tuần trở lên cho việc học ngoài giờ lên lớp cao hơn gần 80% so với học sinh không nội trú. Tại Việt Anh, mỗi tối con học trong giờ tự học có giáo viên kèm homework, người gỡ chỗ vướng ngay trong tuần, không đợi đến bài kiểm tra.',
+    a: 'Khảo sát School Life in Focus do TABS và CAIS công bố năm 2024 trên hơn 11.000 học sinh và cựu học sinh Bắc Mỹ cho thấy học sinh nội trú có khả năng dành từ 10 giờ mỗi tuần trở lên cho việc học ngoài giờ lên lớp cao hơn gần 80% so với học sinh không nội trú. Tại Việt Anh, mỗi tối con học trong giờ tự học có giáo viên kèm homework, người gỡ chỗ vướng ngay trong tuần.',
   },
   {
+    id: 'faq-dien-thoai',
     q: 'Điện thoại của con được quản thế nào ở nội trú?',
-    a: 'Trong giờ tự học và giờ ngủ, thiết bị cá nhân được quản lý tập trung; internet cho việc học được dùng có giám sát. Quan trọng hơn, học sinh được học chương trình trí tuệ số DQ và chương trình AI của trường để hiểu vì sao cần giữ khoảng cách với màn hình: mục tiêu là con tự chủ, không phải chỉ bị cấm.',
+    a: 'Trong giờ tự học và giờ ngủ, thiết bị cá nhân được quản lý tập trung; internet cho việc học được dùng có giám sát. Học sinh còn học chương trình trí tuệ số DQ và chương trình AI của trường để hiểu vì sao cần giữ khoảng cách với màn hình. Mục tiêu là con tự chủ.',
   },
   {
+    id: 'faq-chi-phi',
     q: 'Chi phí nội trú có xứng đáng không?',
-    a: 'Tiền ở 2.500.000 đồng một tháng tại cơ sở Gò Vấp và 3.200.000 đồng một tháng tại cơ sở Bình Tân, đã gồm giờ tự học có giáo viên kèm homework hằng ngày; ăn tối khoảng 50.000 đồng một bữa. Thước đo xứng đáng không nằm ở con số, mà ở sự thay đổi của con sau từng học kỳ: vững hơn, tự lo hơn, sống có nếp hơn. Trường mời anh chị và con trải nghiệm thực tế trước khi quyết định.',
+    a: 'Tiền ở 2.500.000 đồng một tháng tại cơ sở Gò Vấp và 3.200.000 đồng một tháng tại cơ sở Bình Tân, đã gồm giờ tự học có giáo viên kèm homework hằng ngày; ăn tối khoảng 50.000 đồng một bữa. Thước đo xứng đáng là thay đổi của con sau từng học kỳ: vững hơn, tự lo hơn, sống có nếp hơn. Trường mời anh chị và con trải nghiệm thực tế trước khi quyết định.',
   },
   {
+    id: 'faq-khac-ban-tru',
     q: 'Trường nội trú khác gì bán trú và ký túc xá?',
     a: 'Nội trú là học sinh ăn, ở, học và sinh hoạt ngay trong khuôn viên trường, có đội ngũ quản sinh và giáo viên phụ trách ngoài giờ học, về nhà cuối tuần. Bán trú là con chỉ ở trường ban ngày. Ký túc xá đại học thì sinh viên tự quản là chính. Ở nội trú phổ thông, người lớn vẫn hiện diện trong từng khung giờ, đó là điểm phân biệt quan trọng nhất.',
   },
   {
+    id: 'faq-tu-lop-may',
     q: 'Việt Anh nhận nội trú từ lớp mấy và ở cơ sở nào?',
     a: 'Trường Việt Anh nhận học sinh nội trú từ lớp 6, tại hai cơ sở Gò Vấp và Bình Tân, TP.HCM. Học sinh đầu cấp (lớp 6 và lớp 10) có Học kỳ Foundation bốn tuần đầu để xây nếp sống, phương pháp học và định hướng cá nhân trước khi vào học nặng môn.',
   },
@@ -61,11 +79,11 @@ const structuredData = [
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     '@id': `${PAGE_URL}#article`,
-    headline: 'Trường nội trú tại TP.HCM: con anh chị sẽ sống và học như thế nào ở Việt Anh?',
+    headline: 'Trường nội trú Việt Anh cho lớp 6–12 tại TP.HCM',
     description: PAGE_DESC,
     inLanguage: 'vi-VN',
     datePublished: '2026-08-31T09:00:00+07:00',
-    dateModified: '2026-12-17T09:00:00+07:00',
+    dateModified: '2026-12-22T09:00:00+07:00',
     mainEntityOfPage: { '@type': 'WebPage', '@id': PAGE_URL },
     image: [PAGE_IMAGE],
     author: {
@@ -122,533 +140,805 @@ const structuredData = [
     ],
   },
 ];
+
+const duong = [
+  { name: 'Trang chủ', href: '/' },
+  { name: 'Tuyển sinh', href: '/tuyen-sinh' },
+  { name: 'Nội trú', href: '/noi-tru/' },
+];
+
+// Ảnh màn đầu: giờ học của học sinh trung học, một bạn thuyết trình trước lớp (album FotoOwl "Hoạt động hằng ngày",
+// ảnh 252184-144). Chọn ảnh này vì người chính đứng ở khoảng hở giữa tấm navy và form, phần sau form chủ yếu là lưng.
+const NEN_DAU = { goc: '/images/trang/trang-con/noi-tru-lop-thuyet-trinh', co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1440 };
+const ANH_BAN_MOI = '/images/trang/trang-con/noi-tru-ban-moi-cung-choi';
+const ANH_ME_CON = '/images/trang/phu-huynh-om-con-trong-lop';
+const TC = '/images/trang/trang-con';
+// Ảnh ô của trang: một cỡ 800 cho ô nhỏ, 1280 cho màn nét
+const bo = (ten: string) => ({ src: `${TC}/${ten}-800.webp`, srcset: `${TC}/${ten}-800.webp 800w, ${TC}/${ten}-1280.webp 1280w` });
+
+const soDau = [
+  { so: 'Lớp 6–12', nhan: 'nội trú' },
+  { so: '2,5–3,2', nhan: 'triệu/tháng tiền ở' },
+  { so: '19:30–21:30', nhan: 'tự học' },
+];
+
+// Lịch một ngày theo QĐ 0909.CEO/2026/QĐ-MAJOR ngày 9/9/2026. `noi`: ba mốc ba mẹ hay hỏi.
+const lich = [
+  { gio: '06:30 – 06:50', viec: 'Thức dậy, vệ sinh cá nhân, tập thể dục, rời ký túc xá' },
+  { gio: '06:50 – 07:25', viec: 'Ăn sáng', ghi: '(bắt buộc với nội trú)' },
+  { gio: '07:30', viec: 'Có mặt ở phòng học' },
+  { gio: '11:50 – 12:20', viec: 'Ăn trưa' },
+  { gio: '12:30 – 13:10', viec: 'Nghỉ trưa tại phòng' },
+  { gio: '13:20', viec: 'Có mặt ở phòng học' },
+  { gio: '16:30', viec: 'Nhận lại điện thoại; sinh hoạt tự do; thể thao, câu lạc bộ theo lịch; phụ đạo nếu có; tắm rửa; ăn tối', noi: true },
+  { gio: '19:30 – 21:30', viec: 'Tự học, ôn bài, chuẩn bị bài, có quản nhiệm giám sát và hướng dẫn', noi: true },
+  { gio: '21:30', viec: 'Cất điện thoại vào tủ khoá; vệ sinh cá nhân', noi: true },
+  { gio: '21:45', viec: 'Tắt đèn, đi ngủ' },
+];
+
+const coSo = [
+  {
+    ten: 'Cơ sở Gò Vấp',
+    href: '/co-so/lien-cap-go-vap',
+    anh: '/images/co-so/go-vap',
+    alt: 'Lối vào cơ sở Gò Vấp của Trường Việt Anh, hai bên tường gạch vàng, biển tên trường phía trên cửa',
+    gia: NOI_TRU_GO_VAP,
+    nam: '25',
+    diaChi: '160/72 Phan Huy Ích, Phường An Hội Tây, TP.HCM',
+    chiDuong: 'https://www.google.com/maps/dir/?api=1&destination=160%2F72+Phan+Huy+%C3%8Dch%2C+G%C3%B2+V%E1%BA%A5p%2C+TP.HCM',
+    ma: 'go-vap',
+  },
+  {
+    ten: 'Cơ sở Bình Tân',
+    href: '/co-so/lien-cap-binh-tan',
+    anh: '/images/co-so/binh-tan',
+    alt: 'Mặt tiền cơ sở Bình Tân, tòa nhà nhiều tầng có biển Trường Việt Anh trên cao',
+    gia: NOI_TRU_BINH_TAN,
+    nam: '32',
+    diaChi: 'Số 7, Đường 38A, Q. Bình Tân, TP.HCM',
+    chiDuong: 'https://www.google.com/maps/dir/?api=1&destination=S%E1%BB%91+7+%C4%91%C6%B0%E1%BB%9Dng+38A%2C+B%C3%ACnh+T%C3%A2n%2C+TP.HCM',
+    ma: 'binh-tan',
+  },
+];
+
+const xemTiep = [
+  { href: '/hoc-phi', nhan: 'Học phí', ten: 'Học phí & chi phí trọn gói', mo: 'Học phí từng khối lớp, phí dịch vụ, tiền ăn và tiền ở nội trú.', anh: '/images/cap-hoc/thpt-480.webp' },
+  { href: '/trung-hoc-co-so', nhan: 'Chương trình THCS', ten: 'Chương trình THCS Việt Anh', mo: 'Chương trình lớp 6 đến lớp 9, cấp học mà phần lớn học sinh nội trú bắt đầu ở xa nhà.', anh: '/images/cap-hoc/thcs-480.webp' },
+  { href: '/he-thong-pdr', nhan: 'Hệ thống PDR', ten: 'Hệ thống PDR', mo: 'Plan – Do – Review: nhịp tự quản việc học mà học sinh nội trú chạy mỗi tuần.', anh: '/images/trang/hinh-anh/hoi-sach-hoc-sinh-doc-sach-400.webp' },
+  { href: MUC_CON.tamLy.href, nhan: 'Tâm lý', ten: MUC_CON.tamLy.ten, mo: MUC_CON.tamLy.mo, anh: MUC_CON.tamLy.anh },
+];
 ---
 
-<BaseLayout
+<KhungTrang
   title={PAGE_TITLE}
   description={PAGE_DESC}
   canonical="https://truongvietanh.com/noi-tru"
   ogImage={PAGE_IMAGE}
   structuredData={structuredData}
 >
-  <div class="gi-page">
-    <HeaderBase />
+  <DauCon
+    duong={duong}
+    tieuDe="Trường nội trú Việt Anh cho lớp 6–12 tại TP.HCM"
+    mo="Trường Việt Anh nhận nội trú từ lớp 6 đến lớp 12 tại Gò Vấp và Bình Tân, tiền ở 2,5–3,2 triệu đồng/tháng."
+    capNhat="22/12/2026"
+    capNhatIso="2026-12-22"
+    nguoi="Nguyễn Mạnh Dương"
+    so={soDau}
+    nut={{ chu: 'Xem chi phí nội trú', href: '#chi-phi', viTri: 'hero', cta: 'noi-tru-dau-chi-phi' }}
+    bo={NEN_DAU}
+    alt="Học sinh trung học Việt Anh thuyết trình bên màn hình, các bạn mặc đồng phục xanh ngồi quanh bàn lắng nghe"
+    viTri="50% 40%"
+  >
+    <FormCon
+      formId="noitru-form"
+      funnelCode="noi-tru-pillar"
+      submitText="Đặt lịch trải nghiệm nội trú"
+      nextText="Tiếp tục"
+      phoneFirst={true}
+      levelChoice={true}
+      title="Đặt lịch trải nghiệm nội trú"
+      description=""
+    />
+  </DauCon>
 
-    <!-- ====== HERO WITH FORM ====== -->
-    <section class="gi-hero">
-      <div class="gi-container gi-hero-inner">
-        <div class="gi-hero-left">
-          <nav class="gi-breadcrumb" aria-label="Breadcrumb">
-            <a href="/">Trang chủ</a>
-            <span aria-hidden="true">/</span>
-            <a href="/tuyen-sinh">Tuyển sinh</a>
-            <span aria-hidden="true">/</span>
-            <span>Nội trú</span>
-          </nav>
+  <!-- ══════ 1. Nội trú là gì + hai cấp học: hai ô ảnh lớn ══════ -->
+  <PhanCon id="noi-tru-la-gi" tieuDe="Trường nội trú là gì? Khác gì bán trú và ký túc xá?">
+    <p slot="mo">Trường nội trú là nơi học sinh ăn, ở, học và sinh hoạt ngay trong khuôn viên trường.</p>
 
-          <h1 class="gi-h1">Trường nội trú tại TP.HCM: con anh chị sẽ sống và học như thế nào ở Việt Anh?</h1>
-          <p class="gi-subtitle">Trường Việt Anh nhận nội trú từ lớp 6 đến lớp 12 tại Gò Vấp và Bình Tân, tiền ở 2,5–3,2 triệu đồng/tháng. Con ăn, ở và học trong khuôn viên trường; mỗi tối có giáo viên kèm homework, mỗi tuần con tự nhìn lại việc học bằng nhịp PDR.</p>
-          <p class="gi-last-updated">Cập nhật lần cuối: 17/12/2026</p>
-
-          <div class="gi-trust-badges">
-            <div class="gi-badge"><strong>Từ lớp 6</strong> nhận nội trú</div>
-            <div class="gi-badge"><strong>2 cơ sở</strong> Gò Vấp &amp; Bình Tân</div>
-            <div class="gi-badge"><strong>2,5–3,2 triệu/tháng</strong> tiền ở</div>
-            <div class="gi-badge"><strong>Từ {schoolFacts.foundedYear}</strong> hệ thống K-12</div>
-          </div>
-        </div>
-
-        <div class="gi-hero-right">
-          <div class="gi-form-card">
-            <p class="gi-form-heading">Đặt lịch trải nghiệm nội trú</p>
-            <LeadFormTwoStepEmailFirst
-              formId="noitru-form"
-              funnelCode="noi-tru-pillar"
-              submitText="Đặt lịch trải nghiệm nội trú"
-              nextText="Tiếp tục"
-              phoneFirst={true}
-              levelChoice={true}
-              title=""
-              description=""
-            />
-          </div>
-        </div>
+    <div id="cap-2-cap-3">
+      <h3 class="nt-h3">Trường nội trú cấp 2, cấp 3 tại TP.HCM</h3>
+      <div class="nt-o nt-o--2" data-hien>
+        <a href="/trung-hoc-co-so">
+          <img {...bo('thcs-ve-so-do')} sizes="(max-width: 640px) 92vw, 640px" alt="Nữ sinh Việt Anh vẽ sơ đồ trên tờ giấy lớn trong giờ học nhóm" width="800" height="953" loading="lazy" decoding="async" style="object-position:50% 25%" />
+          <span class="nt-o__nhan"><b>Cấp 2</b> lớp 6–9</span>
+        </a>
+        <a href="/trung-hoc-pho-thong">
+          <img {...bo('thpt-gio-tay')} sizes="(max-width: 640px) 92vw, 640px" alt="Học sinh Việt Anh cùng giơ tay trong một buổi sinh hoạt" width="800" height="771" loading="lazy" decoding="async" style="object-position:50% 40%" />
+          <span class="nt-o__nhan"><b>Cấp 3</b> lớp 10–12</span>
+        </a>
       </div>
-    </section>
-
-    <!-- ====== TOC SIDEBAR + CONTENT ====== -->
-    <div class="gi-container gi-body">
-      <nav class="gi-toc" aria-label="Mục lục">
-        <p class="gi-toc-title">Mục lục</p>
-        <ol class="gi-toc-list">
-          <li><a href="#cap-2-cap-3">Nội trú cấp 2, cấp 3 tại TP.HCM</a></li>
-          <li><a href="#noi-tru-la-gi">Nội trú là gì, khác gì bán trú?</a></li>
-          <li><a href="#lop-6">Lớp 6 có quá nhỏ không?</a></li>
-          <li><a href="#mot-ngay">Một ngày nội trú diễn ra thế nào?</a></li>
-          <li><a href="#cuoi-tuan">Cuối tuần ở lại trường</a></li>
-          <li><a href="#quan-nhiem">Ai ở cạnh con buổi tối?</a></li>
-          <li><a href="#hoc-tot-hon">Nội trú có giúp con học tốt hơn?</a></li>
-          <li><a href="#an-toan">An toàn và tâm lý của con</a></li>
-          <li><a href="#dien-thoai">Điện thoại &amp; internet quản thế nào?</a></li>
-          <li><a href="#chi-phi">Chi phí nội trú bao nhiêu?</a></li>
-          <li><a href="#ket-noi">Bố mẹ giữ kết nối với con ra sao?</a></li>
-          <li><a href="#quy-trinh">Quy trình tham quan &amp; đăng ký nội trú</a></li>
-          <li><a href="#faq">Câu hỏi thường gặp</a></li>
-        </ol>
-        <a href="#noitru-form-noi-tru-pillar" class="gi-toc-cta">Đặt lịch trải nghiệm nội trú</a>
-      </nav>
-
-      <article class="gi-main">
-
-        <!-- Direct answer block -->
-        <p class="nt-answer">
-          Trường Việt Anh nhận học sinh nội trú <strong>từ lớp 6</strong> tại hai cơ sở <strong>Gò Vấp</strong> và
-          <strong>Bình Tân</strong>, TP.HCM. Con sống theo nề nếp <strong>5 nguyên tắc sống khỏe</strong>, mỗi tối có
-          <strong>giáo viên kèm homework</strong>, mỗi tuần tự nhìn lại việc học bằng <strong>nhịp PDR</strong>.
-          Tiền ở <strong>2.500.000 đồng/tháng</strong> tại Gò Vấp và <strong>3.200.000 đồng/tháng</strong> tại Bình Tân,
-          ăn tối khoảng <strong>50.000 đồng/bữa</strong>.
-        </p>
-
-        <section class="gi-section">
-          <p>Tôi gặp nhiều anh chị đến hỏi về nội trú với hai cảm xúc trái ngược trong cùng một câu nói: <em>"Tôi muốn con tự lập, nhưng tôi sợ xa con."</em></p>
-          <p>Không có gì phải xấu hổ về nỗi sợ đó. Nó là dấu hiệu của một người cha, người mẹ đang cân nhắc nghiêm túc.</p>
-          <p>Trang này tôi viết để anh chị không phải quyết định bằng cảm tính, mà bằng việc nhìn rõ con sẽ <strong>sống</strong> thế nào, <strong>học</strong> thế nào, được <strong>bảo vệ</strong> thế nào, và <strong>tốn bao nhiêu tiền</strong>. Đọc xong, anh chị hãy đến ở cùng con một buổi. Nội trú không phải thứ để tin qua lời quảng cáo.</p>
-        </section>
-
-        <!-- Section 0: từ khoá "cấp 2", "cấp 3" — cách phụ huynh thường gõ tìm kiếm -->
-        <section id="cap-2-cap-3" class="gi-section">
-          <h2>Trường nội trú cấp 2, cấp 3 tại TP.HCM</h2>
-          <p><strong>Việt Anh nhận nội trú ở cả cấp 2 (THCS, lớp 6 – lớp 9) và cấp 3 (THPT, lớp 10 – lớp 12), tại hai cơ sở Gò Vấp và Bình Tân, TP.HCM.</strong> Con ăn, ở và học ngay trong khuôn viên trường, về nhà cuối tuần.</p>
-
-          <div class="gi-table-responsive">
-            <table class="gi-table">
-              <thead>
-                <tr>
-                  <th>Tiêu chí</th>
-                  <th>Nội trú cấp 2 (lớp 6 – 9)</th>
-                  <th>Nội trú cấp 3 (lớp 10 – 12)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Cơ sở</strong></td>
-                  <td colspan="2">Gò Vấp và Bình Tân, TP.HCM</td>
-                </tr>
-                <tr>
-                  <td><strong>Điểm vào</strong></td>
-                  <td>Từ lớp 6, có Học kỳ Foundation bốn tuần đầu để con quen nếp sống và phương pháp học</td>
-                  <td>Từ lớp 10, cũng có Học kỳ Foundation bốn tuần đầu cho học sinh đầu cấp</td>
-                </tr>
-                <tr>
-                  <td><strong>Buổi tối</strong></td>
-                  <td colspan="2">Ăn tối tại trường, tự học 19:30 – 21:30 có giáo viên kèm homework, nhịp PDR hằng tuần</td>
-                </tr>
-                <tr>
-                  <td><strong>Tiền ở</strong></td>
-                  <td colspan="2">2.500.000đ/tháng (Gò Vấp) · 3.200.000đ/tháng (Bình Tân)</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p>Cấp 2 là lúc con tập tự quản việc học và nếp sống; cấp 3 là lúc con cần phương pháp và định hướng cá nhân cho kỳ thi lớn phía trước. Xem chương trình từng cấp tại <a href="/trung-hoc-co-so">THCS Việt Anh</a> và <a href="/trung-hoc-pho-thong">THPT Việt Anh</a>.</p>
-          <p>Trang này chỉ nói về nội trú ở Trường Việt Anh. Nếu gia đình còn đang so nhiều trường, xem bài <a href="/blog/top-truong-noi-tru-tphcm">so sánh các trường nội trú ở TP.HCM</a>.</p>
-        </section>
-
-        <!-- Section 1 -->
-        <section id="noi-tru-la-gi" class="gi-section">
-          <h2>Trường nội trú là gì? Khác gì bán trú và ký túc xá?</h2>
-          <p><strong>Trường nội trú là trường mà học sinh ăn, ở, học và sinh hoạt ngay trong khuôn viên trường, có đội ngũ quản sinh và giáo viên phụ trách ngoài giờ học.</strong></p>
-          <p>Nó khác <strong>bán trú</strong> (con chỉ ở trường ban ngày) và khác <strong>ký túc xá đại học</strong>, nơi sinh viên tự quản là chính. Ở nội trú phổ thông, người lớn vẫn hiện diện trong từng khung giờ; đó là điểm phân biệt quan trọng nhất.</p>
-
-          <div class="gi-table-responsive">
-            <table class="gi-table">
-              <thead>
-                <tr>
-                  <th>Tiêu chí</th>
-                  <th>Nội trú</th>
-                  <th>Bán trú</th>
-                  <th>Ở nhà, đưa đón</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Thời gian ở trường</strong></td>
-                  <td>24/7 trong tuần, về nhà cuối tuần</td>
-                  <td>Sáng đến chiều</td>
-                  <td>Chỉ giờ học</td>
-                </tr>
-                <tr>
-                  <td><strong>Ai kèm việc học buổi tối</strong></td>
-                  <td>Giáo viên kèm homework hằng ngày</td>
-                  <td>Gia đình</td>
-                  <td>Gia đình / gia sư</td>
-                </tr>
-                <tr>
-                  <td><strong>Rèn nếp sống (ngủ, ăn, thể thao)</strong></td>
-                  <td>Trường thiết kế và giữ nhịp</td>
-                  <td>Một nửa trường, một nửa nhà</td>
-                  <td>Tùy gia đình</td>
-                </tr>
-                <tr>
-                  <td><strong>Phù hợp với</strong></td>
-                  <td>Gia đình muốn con rèn tự lập, nhà xa, bố mẹ bận công tác</td>
-                  <td>Gia đình có người đón và kèm buổi tối</td>
-                  <td>Gia đình có thời gian đồng hành sát mỗi ngày</td>
-                </tr>
-                <tr>
-                  <td><strong>Điều phải cân nhắc</strong></td>
-                  <td>Con xa vòng tay gia đình, cần môi trường đủ ấm</td>
-                  <td>Tối về ai kèm con học</td>
-                  <td>Thời gian di chuyển, bố mẹ đủ sức kèm không</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p>Tôi ghi nhận trung thực: <strong>nội trú không phải lựa chọn tốt nhất cho mọi đứa trẻ.</strong> Nếu gia đình anh chị có thời gian đồng hành mỗi tối và con đang ổn, ở nhà là một lựa chọn tốt. Nội trú phát huy giá trị nhất khi gia đình muốn con rèn tự lập có hệ thống, hoặc hoàn cảnh khiến buổi tối của con đang bị bỏ trống.</p>
-        </section>
-
-        <!-- Section 2 -->
-        <section id="lop-6" class="gi-section">
-          <h2>Con lớp 6 có quá nhỏ để ở nội trú không?</h2>
-          <p><strong>Lớp 6 không quá nhỏ, nếu môi trường được thiết kế cho đúng lứa tuổi đó và quá trình chuyển đổi được làm từ từ.</strong></p>
-          <p>Nghiên cứu của Phillippa Lally và cộng sự (University College London, <em>European Journal of Social Psychology</em>, 2009, n=96) cho thấy một thói quen mới cần trung bình <strong>66 ngày</strong> lặp lại để thành nếp, dao động 18–254 ngày tùy người. Vì vậy đừng kỳ vọng con "quen ngay trong tuần đầu", và cũng đừng hoảng khi tuần đầu con gọi điện đòi về.</p>
-          <p>Tại Việt Anh, học sinh đầu cấp (lớp 6, lớp 10) có <strong>Học kỳ Foundation</strong> bốn tuần đầu: xây nếp sống, phương pháp học và định hướng cá nhân trước khi vào học nặng môn. Đội <strong>Hoa Tiêu Junior</strong> (học sinh trong hội đồng lãnh đạo học sinh) được phân công đón và kèm bạn mới, để đứa trẻ mới xa nhà có một người bạn <em>biết đường</em> trước khi có một người bạn <em>thân</em>.</p>
-          <p>Nhớ nhà là phản ứng tự nhiên, không phải yếu đuối. <strong>Điều đáng lo là con nhớ nhà mà không nói được với ai.</strong> Việc của trường là để con không phải im lặng.</p>
-        </section>
-
-        <!-- Section 3 -->
-        <section id="mot-ngay" class="gi-section">
-          <h2>Một ngày của học sinh nội trú Việt Anh diễn ra thế nào?</h2>
-          <p>Ban ngày, con học như mọi học sinh Việt Anh: chương trình GDPT 2018, tiếng Anh tăng cường với giáo viên bản ngữ, Morning Meeting đầu ngày. <strong>Khác biệt của nội trú nằm ở buổi tối</strong>, khoảng thời gian ở nhiều nơi bị bỏ trống, còn ở đây được sắp xếp cụ thể:</p>
-
-          <ul class="nt-day-list">
-            <li><strong>Ăn tối tại trường:</strong> bữa ăn theo <strong>5 nguyên tắc sống khỏe</strong> của trường: ăn tốt, uống tốt, nghỉ ngơi tốt, thể thao, niềm vui mỗi ngày. Trong trường không có snack, nước ngọt và trà sữa.</li>
-            <li><strong>Giờ tự học có giáo viên kèm homework hằng ngày:</strong> con làm bài với người có thể gỡ ngay chỗ vướng, thay vì ngồi một mình với chỗ không hiểu.</li>
-            <li><strong>Nhịp <a href="/he-thong-pdr">PDR</a> hằng tuần</strong> (Plan – Do – Review: Lên kế hoạch – Thực hiện – Nhìn lại): con tự đối chiếu việc đã làm với kế hoạch đã đặt, gọi tên chỗ chênh, chọn một điều làm khác đi. Ngoài nội dung bài học, trường dạy con cách tự điều khiển việc học của mình.</li>
-            <li><strong>Thể thao và sinh hoạt:</strong> mỗi học sinh Việt Anh chơi ít nhất một môn thể thao thường xuyên, suốt năm.</li>
-            <li><strong>Ngủ đúng giờ:</strong> National Sleep Foundation (Hirshkowitz và cộng sự, 2015) khuyến nghị tuổi 14–17 cần <strong>8–10 giờ ngủ mỗi đêm</strong>; nội trú là nơi hiếm hoi giữ được kỷ luật giấc ngủ mà không phải cãi nhau với con mỗi tối.</li>
-          </ul>
-
-          <h3>Lịch một ngày, theo giờ</h3>
-          <p>Dưới đây là lịch sinh hoạt nội trú ngày thường, ban hành kèm <strong>Quyết định số 0909.CEO/2026/QĐ-MAJOR ngày 9/9/2026</strong>. Chúng tôi để nguyên bảng giờ thay vì mô tả, vì đây là thứ phụ huynh cần biết chính xác:</p>
-
-          <div class="gi-table-responsive">
-            <table class="gi-table">
-              <thead>
-                <tr>
-                  <th>Giờ</th>
-                  <th>Hoạt động</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td>06:30 – 06:50</td><td>Thức dậy, vệ sinh cá nhân, tập thể dục, rời ký túc xá</td></tr>
-                <tr><td>06:50 – 07:25</td><td>Ăn sáng <span class="nt-note">(bắt buộc với nội trú)</span></td></tr>
-                <tr><td>07:30</td><td>Có mặt ở phòng học</td></tr>
-                <tr><td>11:50 – 12:20</td><td>Ăn trưa</td></tr>
-                <tr><td>12:30 – 13:10</td><td>Nghỉ trưa tại phòng</td></tr>
-                <tr><td>13:20</td><td>Có mặt ở phòng học</td></tr>
-                <tr><td><strong>16:30</strong></td><td><strong>Nhận lại điện thoại</strong>; sinh hoạt tự do; thể thao, câu lạc bộ theo lịch; phụ đạo nếu có; tắm rửa; ăn tối</td></tr>
-                <tr><td>19:30 – 21:30</td><td>Tự học, ôn bài, chuẩn bị bài, <strong>có quản nhiệm giám sát và hướng dẫn</strong></td></tr>
-                <tr><td><strong>21:30</strong></td><td><strong>Cất điện thoại vào tủ khoá</strong>; vệ sinh cá nhân</td></tr>
-                <tr><td>21:45</td><td>Tắt đèn, đi ngủ</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p>Cuối tuần dậy muộn hơn mười lăm phút (06:45) nhưng <strong>vẫn tắt đèn 21:45</strong>, cùng giờ ngày thường để giữ nhịp sinh học và để sáng thứ Hai con không phải khởi động lại từ đầu.</p>
-          <p>Khung 21:45–06:30 cho đúng <strong>8 giờ 45 phút ngủ</strong>, nằm trong mức 8–10 giờ mà Học viện Y học Giấc ngủ Hoa Kỳ (Paruthi và cộng sự, 2016) khuyến nghị cho tuổi 13–18.</p>
-
-          <h3 id="cuoi-tuan">Cuối tuần, nếu con ở lại trường</h3>
-          <p>Phần lớn thời gian cuối tuần là tự do, vẫn có khung giờ để con không lệch nhịp:</p>
-          <ul>
-            <li><strong>Buổi sáng (08:00 – 11:30):</strong> sinh hoạt tự do, Anh văn quốc tế, câu lạc bộ tiếng Anh, tự ôn, hoặc ra ngoài trường theo kế hoạch của ký túc xá.</li>
-            <li><strong>Buổi chiều (14:00 – 17:30):</strong> thể thao, hoạt động chung của ký túc xá, hoạt động riêng từng phòng như xem phim, trò chơi.</li>
-            <li><strong>Buổi tối (19:30 – 21:30):</strong> sinh hoạt tự do hoặc tự học; tối Chủ nhật chuẩn bị bài cho tuần mới, có quản nhiệm hướng dẫn.</li>
-          </ul>
-
-          <img src="https://media.truongvietanh.com/images/thuyet-trinh-08.webp" alt="Học sinh Trường Việt Anh trong giờ học buổi tối có giáo viên đồng hành" loading="lazy" width="1200" height="675" style="border-radius:12px;width:100%;height:auto;margin:1.5rem 0" />
-        </section>
-
-        <!-- Section 3b: quản nhiệm — nguồn: Phụ lục Nội trú, QĐ 0909.CEO/2026/QĐ-MAJOR -->
-        <section id="quan-nhiem" class="gi-section">
-          <h2>Ai ở cạnh con buổi tối và ban đêm?</h2>
-          <p><strong>Mỗi học sinh nội trú có một quản nhiệm cố định: biết tên, quê, hoàn cảnh của con và hỏi thăm con ít nhất một câu riêng mỗi ngày.</strong> Những việc dưới đây là quy định đã ban hành, đọc nguyên văn ở <a href="/chuong-trinh/ky-luat-tich-cuc/08-phu-luc-noi-tru">Phụ lục Nội trú</a>:</p>
-          <ul>
-            <li><strong>Ba tuần đầu:</strong> quản nhiệm hỏi thăm mỗi tối, con có lịch gọi gia đình và được ghép một bạn đồng hành. Nhớ nhà kéo dài quá ba tuần, hoặc con bỏ ăn, bỏ ngủ, trường báo gia đình và bộ phận hỗ trợ học sinh.</li>
-            <li><strong>Con ốm trong đêm:</strong> đưa đến y tế cơ sở hoặc bệnh viện gần nhất, gọi gia đình và ghi sổ.</li>
-            <li><strong>Việc phải báo ngay cho lãnh đạo cơ sở, bất kể giờ nào:</strong> học sinh ra khỏi ký túc xá không phép, ốm nặng, tai nạn, người lạ trong khu ở, cháy, mất điện kéo dài.</li>
-            <li><strong>Mỗi tối thứ Năm:</strong> cả phòng họp 10 phút để gỡ một vấn đề chung.</li>
-            <li><strong>Mỗi thứ Sáu:</strong> gia đình nhận ba dòng về tuần của con, gồm một điều tốt, một điều đang tập và một việc cần gia đình.</li>
-          </ul>
-        </section>
-
-        <!-- Section 4 -->
-        <section id="hoc-tot-hon" class="gi-section">
-          <h2>Nội trú có giúp con học tốt hơn không?</h2>
-          <p><strong>Có thể, nhưng không phải vì con ngồi vào bàn nhiều giờ hơn, mà vì buổi tối của con có cấu trúc và có người đỡ đúng lúc.</strong></p>
-          <p>Khảo sát <em>School Life in Focus</em> do Hiệp hội các trường nội trú Bắc Mỹ (TABS) và CAIS công bố năm 2024, trên hơn <strong>11.000 học sinh và cựu học sinh</strong> của hơn 100 trường, cho thấy học sinh nội trú có khả năng dành từ <strong>10 giờ mỗi tuần trở lên</strong> cho việc học ngoài giờ lên lớp <strong>cao hơn gần 80%</strong> so với học sinh không nội trú, và khả năng được học kèm 1:1 với giáo viên <strong>cao hơn 50%</strong>.</p>
-          <p>Tại Việt Anh, cơ chế đó nằm ở hai chỗ: <strong>giờ kèm homework hằng ngày</strong>, để giáo viên thấy con chững lại ngay trong tuần thay vì đợi đến bài kiểm tra, và <strong>nhịp PDR hằng tuần</strong> để chính con nhìn thấy mình.</p>
-
-          <blockquote class="nt-quote">
-            <p>"Grit là đam mê và sự bền bỉ dành cho những mục tiêu rất dài hạn."</p>
-            <cite><strong>Angela Duckworth</strong>, Giáo sư tâm lý học, Đại học Pennsylvania (TED, 2013)</cite>
-          </blockquote>
-
-          <p>Trường Việt Anh chọn <em>grit</em> (sự bền bỉ) làm chìa khóa của thành công. Bền bỉ không rèn được bằng vài buổi truyền cảm hứng mà bằng nhịp sống lặp lại mỗi ngày.</p>
-          <p>Tôi nói thẳng điều ngược lại để anh chị cân nhắc đủ hai chiều: <strong>nếu một đứa trẻ đang học tốt và có gia đình kèm sát, nội trú chưa chắc làm điểm số tăng thêm.</strong> Giá trị lớn nhất của nội trú nằm ở việc con học được cách tự lo cho việc học và đời sống của mình, không nằm ở điểm số.</p>
-        </section>
-
-        <!-- Section 5 -->
-        <section id="an-toan" class="gi-section">
-          <h2>Trường giữ an toàn và chăm sóc tâm lý của con thế nào?</h2>
-          <p><strong>An toàn nội trú không nằm ở cổng khóa, mà nằm ở việc mỗi khung giờ đều có người chịu trách nhiệm được nêu tên.</strong></p>
-          <p>Khi tham quan bất kỳ trường nào, kể cả Việt Anh, anh chị hãy hỏi thẳng câu đó: <em>"Từ 21 giờ đến 6 giờ sáng, ai chịu trách nhiệm cho con tôi?"</em> Một trường nội trú nghiêm túc sẽ trả lời được ngay, không vòng vo. Ở Việt Anh, anh chị sẽ được xem trực tiếp khu ở và nghe quản sinh trình bày quy trình trực từng khung giờ.</p>
-
-          <h3>Về bắt nạt</h3>
-          <p>Bắt nạt ở môi trường sống chung có thể là đánh, chửi, nhưng cũng có thể là trêu dai, cô lập, ép im lặng. Việt Anh xử lý bằng <strong>phòng ngừa</strong> thay vì chờ sự việc bùng lên:</p>
-          <ul>
-            <li>5 giá trị cốt lõi của trường bắt đầu bằng <strong>Tôn trọng</strong> và <strong>Tự trọng</strong>;</li>
-            <li>trường có <strong>Kế hoạch Chống Bạo lực Học đường</strong>, trong đó có CLB Brazilian Jiu-Jitsu ưu tiên nữ sinh;</li>
-            <li>hệ thống <strong>Hoa Tiêu</strong> để mỗi học sinh mới có người quan sát và lên tiếng thay khi con chưa dám nói.</li>
-          </ul>
-
-          <h3>Về tâm lý</h3>
-          <p>Khi một đứa trẻ gặp chuyện, dấu hiệu thường đến âm thầm chứ hiếm khi ồn ào. Vì vậy người lớn ở nội trú phải đủ gần để nhìn thấy thay đổi trong <strong>giọng nói, nếp ăn, cách giao tiếp</strong> của con trước khi con nói ra. Đó là tiêu chuẩn chúng tôi huấn luyện cho quản nhiệm và giáo viên chủ nhiệm.</p>
-          <p>Nếu con có dấu hiệu cần hỗ trợ chuyên sâu, trường trao đổi với gia đình để con gặp chuyên gia. <strong>Trường học không thay thế chuyên gia tâm lý, và không nên giả vờ làm được điều đó.</strong></p>
-        </section>
-
-        <!-- Section 6 -->
-        <section id="dien-thoai" class="gi-section">
-          <h2>Điện thoại và internet được quản như thế nào?</h2>
-          <p><strong>Nguyên tắc của Việt Anh: quản thiết bị là bước một, dạy con tự chủ trước màn hình mới là đích đến.</strong> Cấm mà không dạy thì con chỉ chờ hết giờ cấm.</p>
-          <p><strong>Ngày thường, khung điện thoại duy nhất là 16:30 – 21:30.</strong> Con nhận lại máy lúc 16:30 và cất vào tủ khoá có sổ ký nhận lúc 21:30. Trong giờ tự học 19:30 – 21:30, máy được dùng cho việc học khi quản nhiệm đồng ý, không dùng để giải trí. Cuối tuần thiết bị được thu hai khung: <strong>08:30 – 10:30</strong> và <strong>12:30 – 15:30</strong>.</p>
-          <p>Nếu anh chị muốn biết giờ nào gọi cho con là hợp lý nhất, mỗi tuần trường báo gì cho gia đình, và chuyện gì thì trường gọi ngay trong đêm, bài <a href="/blog/cha-me-giu-ket-noi-voi-con-o-noi-tru">Con ở nội trú xa nhà: cha mẹ giữ kết nối với con thế nào?</a> nói kỹ từng mục.</p>
-          <p>Song song, học sinh học chương trình <strong>DQ (thông minh kỹ thuật số)</strong> và chương trình <strong>AI Education 30 tiết/năm</strong> của trường, trong đó có nội dung dùng công nghệ có trách nhiệm.</p>
-          <p>Điều đáng lo là <strong>con dần bị chiếc điện thoại dẫn dắt</strong>. Cách chống lại là dạy con nhận ra cơ chế ấy, không chỉ tịch thu cái máy.</p>
-        </section>
-
-        <!-- Section 7 -->
-        <section id="chi-phi" class="gi-section">
-          <h2>Chi phí nội trú Việt Anh là bao nhiêu?</h2>
-          <p><strong>Chi phí nội trú thấp hơn hình dung của phần lớn phụ huynh: tiền ở 2.500.000 đồng/tháng tại Gò Vấp và 3.200.000 đồng/tháng tại Bình Tân, đã bao gồm giờ kèm homework hằng ngày.</strong></p>
-
-          <div class="gi-table-responsive">
-            <table class="gi-table">
-              <thead>
-                <tr>
-                  <th>Khoản</th>
-                  <th>Mức phí</th>
-                  <th>Ghi chú</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Tiền ở nội trú (Gò Vấp)</strong></td>
-                  <td><strong>2.500.000đ/tháng</strong><br /><span class="nt-note">≈ 25 triệu/năm học 10 tháng</span></td>
-                  <td>Đã gồm giờ tự học có giáo viên kèm homework hằng ngày</td>
-                </tr>
-                <tr>
-                  <td><strong>Tiền ở nội trú (Bình Tân)</strong></td>
-                  <td><strong>3.200.000đ/tháng</strong><br /><span class="nt-note">≈ 32 triệu/năm học 10 tháng</span></td>
-                  <td>Đã gồm giờ tự học có giáo viên kèm homework hằng ngày</td>
-                </tr>
-                <tr>
-                  <td><strong>Ăn tối tại trường</strong></td>
-                  <td>~50.000đ/bữa</td>
-                  <td>Bữa ăn theo 5 nguyên tắc sống khỏe</td>
-                </tr>
-                <tr>
-                  <td><strong>Gói ăn cả năm</strong></td>
-                  <td>{vnd(AN_TRUNG_HOC_TOI)}đ/năm (khối 6–11, có ăn tối)<br />{vnd(AN_NOI_TRU_12)}đ/năm (lớp 12, nội trú toàn phần)</td>
-                  <td>Tính riêng, không nằm trong tiền ở. Ngày con nghỉ không tính tiền ăn</td>
-                </tr>
-                <tr>
-                  <td><strong>Balo &amp; bộ kit</strong></td>
-                  <td>{vnd(KIT_MIN)}đ – {vnd(KIT_MAX)}đ</td>
-                  <td>Đóng một lần đầu năm, mức cụ thể tùy bán trú hay nội trú</td>
-                </tr>
-                <tr>
-                  <td><strong>Học phí văn hóa</strong></td>
-                  <td>Theo khối lớp, xem <a href="/hoc-phi">bảng học phí</a></td>
-                  <td>Bằng học sinh bán trú cùng khối</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p>Để anh chị đặt phép so sánh cho đúng: <strong>2,5–3,2 triệu/tháng tiền ở kèm người hướng dẫn học mỗi tối</strong>. Hãy so với chi phí một gia sư kèm riêng mỗi tối tại nhà, cộng thời gian đưa đón, rồi tự trả lời câu hỏi "đắt hay rẻ".</p>
-          <p>Câu hỏi đúng khi cân nhắc chi phí nội trú không phải "bao nhiêu tiền một tháng", mà là <strong>"sau từng học kỳ, con có vững hơn, tự lo hơn, sống ra dáng hơn không"</strong>. Nội trú chỉ xứng đáng khi mỗi ngày xa nhà của con đều có giá trị.</p>
-        </section>
-
-        <!-- Section 8 -->
-        <section id="ket-noi" class="gi-section">
-          <h2>Xa nhà rồi, bố mẹ còn gần con không?</h2>
-          <p><strong>Nội trú tốt không tách con khỏi gia đình. Con vẫn giữ kết nối với bố mẹ, theo cách lành mạnh hơn.</strong></p>
-          <p>Con ở trường trong tuần và về nhà cuối tuần; trong tuần, gia đình nhận thông tin về việc học và sinh hoạt của con qua kênh liên lạc của trường. Mỗi kỳ, con tự trình bày việc học của mình với bố mẹ trong <strong>Student-led Conference</strong>, buổi họp phụ huynh mà người báo cáo là chính đứa trẻ.</p>
-          <p>Một chỉ dấu tôi mời anh chị dùng để đánh giá bất kỳ trường nội trú nào sau vài tháng: <strong>gọi điện cho con và nghe.</strong> Con kể chuyện, hay con trả lời cho xong? Liên lạc được chưa chắc là còn kết nối. Trường tốt phải làm cho những cuộc gọi ấy <em>dài ra</em>, không ngắn đi.</p>
-
-          <img src="https://media.truongvietanh.com/images/the-thao-04.webp" alt="Học sinh Trường Việt Anh trong hoạt động thể thao thường xuyên" loading="lazy" width="1200" height="675" style="border-radius:12px;width:100%;height:auto;margin:1.5rem 0" />
-        </section>
-
-        <!-- Section 8b: Quy trình tham quan & đăng ký nội trú -->
-        <section id="quy-trinh" class="gi-section">
-          <h2>Quy trình tham quan &amp; đăng ký nội trú tại Trường Việt Anh</h2>
-          <p><strong>Phụ huynh và học sinh lớp 6–12 đăng ký nội trú qua 3 bước rõ ràng tại hai cơ sở Gò Vấp (160/72 Phan Huy Ích) và Bình Tân, TP.HCM:</strong></p>
-          <ol>
-            <li><strong>Bước 1. Đặt lịch tham quan khu nội trú:</strong> Để lại thông tin tại biểu mẫu đầu trang hoặc gọi hotline <a href="tel:0916961409">0916 961 409</a> (Thứ 2 – Thứ 7, 07:00–19:00; Chủ Nhật hẹn trước) để xem trực tiếp phòng ở, bếp ăn và khu tự học.</li>
-            <li><strong>Bước 2. Trải nghiệm thực tế cùng con:</strong> Gia đình có thể ở cùng con một buổi, quan sát giờ tự học 19:30–21:30 có giáo viên kèm homework, ăn thử bữa tối và trao đổi trực tiếp với quản sinh.</li>
-            <li><strong>Bước 3. Kiểm tra đầu vào &amp; làm thủ tục nhập học:</strong> Hoàn tất hồ sơ học bạ, chọn hình thức ở nội trú theo cơ sở Gò Vấp hoặc Bình Tân. Học sinh đầu cấp (lớp 6 và lớp 10) bắt đầu với Học kỳ Foundation bốn tuần đầu để xây nếp sống và phương pháp học.</li>
-          </ol>
-          <p>Xem thêm <a href="/hoc-phi">bảng học phí chi tiết các cấp học</a>, <a href="/trung-hoc-co-so">chương trình THCS (lớp 6–9)</a> và <a href="/trung-hoc-pho-thong">chương trình THPT (lớp 10–12)</a> trước khi <a href="/dat-lich-tham-quan">đặt lịch tham quan</a>.</p>
-        </section>
-
-        <!-- Section 9: FAQ -->
-        <section id="faq" class="gi-section">
-          <h2>Câu hỏi thường gặp</h2>
-          <div class="gi-faq-list">
-            {faqs.map((faq, i) => (
-              <details class="gi-faq-item" open={i === 0}>
-                <summary>{faq.q}</summary>
-                <div class="gi-faq-answer">
-                  <p>{faq.a}</p>
-                </div>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <!-- Closing -->
-        <section class="gi-section">
-          <h2>Tự lập không phải là ở xa nhà</h2>
-          <p>Tôi từng viết cho đội ngũ của mình một câu và giữ nó đến giờ: <strong>nếu đi nội trú mà không tự lập hơn, con chỉ đổi chỗ ngủ.</strong> Chúng tôi không muốn nhận một đứa trẻ chỉ để đổi chỗ ngủ của nó.</p>
-          <p>Một môi trường được thiết kế đúng không nuôi trẻ bằng mệnh lệnh. Nó cho trẻ một <strong>nhịp sống đủ rõ</strong> để bám vào, những <strong>người lớn đủ gần</strong> để đỡ đúng lúc, và <strong>khoảng trống đủ an toàn</strong> để trẻ tập tự quyết: sai, sửa, rồi vững lên.</p>
-          <p>Anh chị không cần tin trang này. <strong>Hãy đến ở cùng con một buổi tại khu nội trú Việt Anh</strong>: xem giờ kèm homework, ăn thử bữa tối, hỏi thẳng quản sinh câu khó nhất anh chị có, rồi quyết định dựa trên những gì tận mắt thấy.</p>
-          <p><strong>Đặt lịch trải nghiệm nội trú: hotline <a href="tel:0916961409">0916 961 409</a> · <a href="mailto:hoc@truongvietanh.com">hoc@truongvietanh.com</a></strong>. Trường đón anh chị Thứ 2 – Thứ 7, 07:00–19:00; Chủ Nhật ngoài giờ nhưng hẹn trước vẫn tham quan được.</p>
-        </section>
-
-        <!-- Author box -->
-        <aside class="nt-author">
-          <p><strong>Nguyễn Mạnh Dương</strong>, Nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18&nbsp;tuổi.</p>
-          <p class="gi-last-updated">Cập nhật lần cuối: 17/12/2026</p>
-        </aside>
-
-        <!-- References -->
-        <section class="gi-section nt-refs">
-          <h2>Nguồn tham khảo</h2>
-          <ul>
-            <li>Lally, P. và cộng sự (2009). <em>How are habits formed: Modelling habit formation in the real world.</em> European Journal of Social Psychology, University College London. <a href="https://onlinelibrary.wiley.com/doi/10.1002/ejsp.674" target="_blank" rel="noopener">Xem nghiên cứu</a></li>
-            <li>TABS &amp; CAIS (2024). Khảo sát <em>School Life in Focus</em>, hơn 11.000 học sinh và cựu học sinh, hơn 100 trường Bắc Mỹ. <a href="https://boardingschools.com/school-life-in-focus/" target="_blank" rel="noopener">boardingschools.com</a></li>
-            <li>Hirshkowitz, M. và cộng sự (2015). <em>National Sleep Foundation's sleep time duration recommendations.</em> Sleep Health. <a href="https://www.sleephealthjournal.org/article/S2352-7218(15)00015-7/fulltext" target="_blank" rel="noopener">Xem khuyến nghị</a></li>
-            <li>Duckworth, A. (2013). <em>Grit: The power of passion and perseverance.</em> TED. <a href="https://www.ted.com/talks/angela_lee_duckworth_grit_the_power_of_passion_and_perseverance" target="_blank" rel="noopener">ted.com</a></li>
-          </ul>
-        </section>
-      </article>
     </div>
 
-    <!-- ====== BOTTOM CTA ====== -->
-    <section class="gi-bottom-cta">
-      <div class="gi-container gi-bottom-cta-inner">
-        <div class="gi-bottom-cta-text">
-          <h2>Đặt lịch trải nghiệm nội trú tại Trường Việt Anh</h2>
-          <p>Đến xem giờ kèm homework, ăn thử bữa tối cùng con và hỏi thẳng quản sinh. Trường đón anh chị Thứ 2 – Thứ 7, 07:00–19:00. Chủ Nhật ngoài giờ nhưng hẹn trước vẫn tham quan được.</p>
+    <details slot="gap" class="tc-gap">
+      <summary>So với bán trú và ở nhà</summary>
+      <p>Trường nội trú là trường mà học sinh ăn, ở, học và sinh hoạt ngay trong khuôn viên trường, có đội ngũ quản sinh và giáo viên phụ trách ngoài giờ học.</p>
+      <p>Nội trú khác <b>bán trú</b> (con chỉ ở trường ban ngày) và <b>ký túc xá đại học</b> (sinh viên tự quản là chính). Ở nội trú phổ thông, người lớn vẫn hiện diện trong từng khung giờ.</p>
+      <div class="tc-ss">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Tiêu chí</th>
+            <th scope="col" class="tc-noi">Nội trú</th>
+            <th scope="col">Bán trú</th>
+            <th scope="col">Ở nhà, đưa đón</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Thời gian ở trường</td>
+            <td data-nhan="Nội trú" data-tc="Thời gian ở trường" class="tc-noi">24/7 trong tuần, về nhà cuối tuần</td>
+            <td data-nhan="Bán trú" data-tc="Thời gian ở trường">Sáng đến chiều</td>
+            <td data-nhan="Ở nhà" data-tc="Thời gian ở trường">Chỉ giờ học</td>
+          </tr>
+          <tr>
+            <td>Ai kèm việc học buổi tối</td>
+            <td data-nhan="Nội trú" data-tc="Ai kèm việc học buổi tối" class="tc-noi">Giáo viên kèm homework hằng ngày</td>
+            <td data-nhan="Bán trú" data-tc="Ai kèm việc học buổi tối">Gia đình</td>
+            <td data-nhan="Ở nhà" data-tc="Ai kèm việc học buổi tối">Gia đình / gia sư</td>
+          </tr>
+          <tr>
+            <td>Rèn nếp sống (ngủ, ăn, thể thao)</td>
+            <td data-nhan="Nội trú" data-tc="Rèn nếp sống (ngủ, ăn, thể thao)" class="tc-noi">Trường thiết kế và giữ nhịp</td>
+            <td data-nhan="Bán trú" data-tc="Rèn nếp sống (ngủ, ăn, thể thao)">Một nửa trường, một nửa nhà</td>
+            <td data-nhan="Ở nhà" data-tc="Rèn nếp sống (ngủ, ăn, thể thao)">Tùy gia đình</td>
+          </tr>
+          <tr>
+            <td>Phù hợp với</td>
+            <td data-nhan="Nội trú" data-tc="Phù hợp với" class="tc-noi">Gia đình muốn con rèn tự lập, nhà xa, bố mẹ bận công tác</td>
+            <td data-nhan="Bán trú" data-tc="Phù hợp với">Gia đình có người đón và kèm buổi tối</td>
+            <td data-nhan="Ở nhà" data-tc="Phù hợp với">Gia đình có thời gian kèm con mỗi ngày</td>
+          </tr>
+          <tr>
+            <td>Điều phải cân nhắc</td>
+            <td data-nhan="Nội trú" data-tc="Điều phải cân nhắc" class="tc-noi">Con xa vòng tay gia đình, cần môi trường đủ ấm</td>
+            <td data-nhan="Bán trú" data-tc="Điều phải cân nhắc">Tối về ai kèm con học</td>
+            <td data-nhan="Ở nhà" data-tc="Điều phải cân nhắc">Thời gian di chuyển, bố mẹ đủ sức kèm không</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+      <p><b class="nt-dam">Nội trú không phải lựa chọn tốt nhất cho mọi đứa trẻ.</b> Nếu gia đình có thời gian kèm con mỗi tối và con đang ổn, ở nhà là một lựa chọn tốt. Nội trú phát huy giá trị nhất khi gia đình muốn con rèn tự lập có hệ thống, hoặc buổi tối của con đang bị bỏ trống.</p>
+    </details>
+    <details slot="gap" class="tc-gap">
+      <summary>Bảng nội trú cấp 2 và cấp 3</summary>
+      <p>Việt Anh nhận nội trú ở cả cấp 2 (THCS, lớp 6 – lớp 9) và cấp 3 (THPT, lớp 10 – lớp 12), tại hai cơ sở Gò Vấp và Bình Tân, TP.HCM. Con về nhà cuối tuần.</p>
+      <div class="tc-bang tc-bang--xep nt-cap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Tiêu chí</th>
+            <th scope="col">Nội trú cấp 2 (lớp 6 – 9)</th>
+            <th scope="col">Nội trú cấp 3 (lớp 10 – 12)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Cơ sở</td>
+            <td colspan="2">Gò Vấp và Bình Tân, TP.HCM</td>
+          </tr>
+          <tr>
+            <td>Điểm vào</td>
+            <td data-nhan="Cấp 2">Từ lớp 6, có Học kỳ Foundation bốn tuần đầu để con quen nếp sống và phương pháp học</td>
+            <td data-nhan="Cấp 3">Từ lớp 10, cũng có Học kỳ Foundation bốn tuần đầu cho học sinh đầu cấp</td>
+          </tr>
+          <tr>
+            <td>Buổi tối</td>
+            <td colspan="2">Ăn tối tại trường, tự học 19:30 – 21:30 có giáo viên kèm homework, nhịp PDR hằng tuần</td>
+          </tr>
+          <tr>
+            <td>Tiền ở</td>
+            <td colspan="2">2.500.000đ/tháng (Gò Vấp) · 3.200.000đ/tháng (Bình Tân)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+      <p>Cấp 2 là lúc con tập tự quản việc học và nếp sống; cấp 3 là lúc con cần phương pháp và định hướng cá nhân cho kỳ thi lớn. Xem chương trình từng cấp tại <a href="/trung-hoc-co-so">THCS Việt Anh</a> và <a href="/trung-hoc-pho-thong">THPT Việt Anh</a>.</p>
+    </details>
+    <details slot="gap" class="tc-gap">
+      <summary>Nội trú Việt Anh trong vài dòng</summary>
+      <p>Trường Việt Anh nhận học sinh nội trú <b>từ lớp 6</b> tại hai cơ sở <b>Gò Vấp</b> và <b>Bình Tân</b>, TP.HCM. Con sống theo nề nếp <b>5 nguyên tắc sống khỏe</b>, mỗi tối có <b>giáo viên kèm homework</b>, mỗi tuần tự nhìn lại việc học bằng <b>nhịp PDR</b>. Tiền ở <b>2.500.000 đồng/tháng</b> tại Gò Vấp và <b>3.200.000 đồng/tháng</b> tại Bình Tân, ăn tối khoảng <b>50.000 đồng/bữa</b>.</p>
+    </details>
+    <details slot="gap" class="tc-gap">
+      <summary>So các trường nội trú</summary>
+      <p>Gia đình đang so nhiều trường, xem bài <a href="/blog/top-truong-noi-tru-tphcm">so sánh các trường nội trú ở TP.HCM</a>.</p>
+    </details>
+  </PhanCon>
+
+  <!-- ══════ 2. Một ngày: ba ô ảnh theo giờ; lịch đầy đủ, cuối tuần, điện thoại nằm trong tab ══════ -->
+  <PhanCon id="mot-ngay" tieuDe="Lịch một ngày của học sinh nội trú Việt Anh" nen="xam">
+    <p slot="mo">Tự học có quản nhiệm từ 19:30 đến 21:30, tắt đèn lúc 21:45.</p>
+
+    <TabCon id="nt-ngay" nhan="Loại ngày" tab={[{ ma: 'thuong', ten: 'Ngày thường' }, { ma: 'cuoi-tuan-tab', ten: 'Cuối tuần' }, { ma: 'dien-thoai-tab', ten: 'Điện thoại' }]}>
+      <div slot="thuong">
+        <div class="nt-o nt-vuot" data-hien>
+          <figure>
+            <img {...bo('noi-tru-vao-lop')} sizes="(max-width: 640px) 84vw, 420px" alt="Nam sinh Việt Anh giơ tay phát biểu, trước mặt là máy tính xách tay" width="800" height="833" loading="lazy" decoding="async" />
+            <figcaption class="nt-o__nhan"><b>07:30</b> Vào lớp</figcaption>
+          </figure>
+          <figure>
+            <img {...bo('noi-tru-da-bong')} sizes="(max-width: 640px) 84vw, 420px" alt="Học sinh Việt Anh đá bóng trên sân cỏ của trường, một bạn giơ tay ăn mừng" width="800" height="914" loading="lazy" decoding="async" style="object-position:40% 30%" />
+            <figcaption class="nt-o__nhan"><b>16:30</b> Thể thao</figcaption>
+          </figure>
+          <figure>
+            <img {...bo('giai-ma-tiem-nang-gio-tu-hoc')} sizes="(max-width: 640px) 84vw, 760px" alt="Nhóm học sinh trung học làm bài trên máy tính xách tay trong lớp" width="800" height="468" loading="lazy" decoding="async" style="object-position:38% 50%" />
+            <figcaption class="nt-o__nhan"><b>19:30</b> Tự học</figcaption>
+          </figure>
         </div>
-        <div class="gi-next-step">
-          <p class="gi-next-step-title">Bước tiếp theo</p>
-          <div class="gi-next-step-links">
-            <a href="#noitru-bottom-form-noi-tru-bottom" class="ns-tour">Đặt lịch trải nghiệm</a>
-            <a href="tel:0916961409" class="ns-phone">0916 961 409</a>
-            <a href="https://zalo.me/1678310120468101523" class="ns-zalo">Nhắn Zalo</a>
+        <div class="tc-gap-hang">
+          <details class="tc-gap">
+            <summary>Lịch đầy đủ theo giờ</summary>
+            <div class="nt-lich">
+          <table>
+            <caption>Lịch sinh hoạt nội trú ngày thường, ban hành kèm Quyết định số 0909.CEO/2026/QĐ-MAJOR ngày 9/9/2026</caption>
+            <thead>
+              <tr><th scope="col">Giờ</th><th scope="col">Hoạt động</th></tr>
+            </thead>
+            <tbody>
+              {lich.map((l) => (
+                <tr class={l.noi ? 'is-noi' : undefined}>
+                  <td>{l.gio}</td>
+                  <td>{l.viec}{l.ghi && <span class="nt-nho"> {l.ghi}</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+            <p>Khung 21:45–06:30 cho đúng <b>8 giờ 45 phút ngủ</b>, nằm trong mức 8–10 giờ mà Học viện Y học Giấc ngủ Hoa Kỳ (Paruthi và cộng sự, 2016) khuyến nghị cho tuổi 13–18.</p>
+          </details>
+          <details class="tc-gap">
+            <summary>Sinh hoạt buổi tối</summary>
+            <ul>
+              <li><b>Ăn tối tại trường</b> theo <b>5 nguyên tắc sống khỏe</b>: ăn tốt, uống tốt, nghỉ ngơi tốt, thể thao, niềm vui mỗi ngày. Trong trường không có snack, nước ngọt và trà sữa.</li>
+              <li><b>Giờ tự học có giáo viên kèm homework hằng ngày.</b> Con làm bài với người gỡ được ngay chỗ vướng.</li>
+              <li><b>Nhịp <a href="/he-thong-pdr">PDR</a> hằng tuần</b> (Plan – Do – Review: Lên kế hoạch – Thực hiện – Nhìn lại): con tự đối chiếu bài đã làm với kế hoạch đã đặt, gọi tên chỗ chênh, chọn một điều làm khác đi.</li>
+              <li><b>Thể thao:</b> mỗi học sinh Việt Anh chơi ít nhất một môn thường xuyên, suốt năm.</li>
+              <li><b>Ngủ đúng giờ:</b> National Sleep Foundation (Hirshkowitz và cộng sự, 2015) khuyến nghị tuổi 14–17 ngủ <b>8–10 giờ mỗi đêm</b>.</li>
+            </ul>
+          </details>
+          <details class="tc-gap">
+            <summary>Ban ngày con học gì</summary>
+            <p>Ban ngày, con học như mọi học sinh Việt Anh: chương trình GDPT 2018, tiếng Anh tăng cường với giáo viên bản ngữ, Morning Meeting đầu ngày.</p>
+          </details>
+        </div>
+      </div>
+      <div slot="cuoi-tuan-tab">
+        <div id="cuoi-tuan">
+          <h3 class="nt-h3">Cuối tuần ở lại trường</h3>
+          <ul class="nt-lon nt-lon--o">
+            <li><b>08:00</b><span>sinh hoạt tự do</span></li>
+            <li><b>14:00</b><span>thể thao</span></li>
+            <li><b>19:30</b><span>tự học tối</span></li>
+          </ul>
+          <details class="tc-gap">
+            <summary>Con làm gì cuối tuần</summary>
+            <ul>
+              <li><b>08:00 – 11:30:</b> sinh hoạt tự do, Anh văn quốc tế, câu lạc bộ tiếng Anh, tự ôn, hoặc ra ngoài trường theo kế hoạch của ký túc xá.</li>
+              <li><b>14:00 – 17:30:</b> thể thao, hoạt động chung của ký túc xá, hoạt động riêng từng phòng như xem phim, trò chơi.</li>
+              <li><b>19:30 – 21:30:</b> sinh hoạt tự do hoặc tự học; tối Chủ nhật chuẩn bị bài cho tuần mới, có quản nhiệm hướng dẫn.</li>
+            </ul>
+            <p>Phần lớn thời gian cuối tuần là tự do, vẫn có khung giờ để con không lệch nhịp. Con dậy lúc 06:45, muộn hơn ngày thường mười lăm phút, và <b>vẫn tắt đèn 21:45</b> để giữ nhịp sinh học.</p>
+          </details>
+        </div>
+      </div>
+      <div slot="dien-thoai-tab">
+        <div id="dien-thoai">
+          <h3 class="nt-h3">Quản lý điện thoại và internet ở nội trú</h3>
+          <div class="nt-may">
+            <div class="nt-may__hang">
+              <p class="nt-may__ten">Ngày thường</p>
+              <div class="nt-may__thanh" aria-hidden="true"><span class="nt-may__giu" style="--tu:16.5;--den:21.5"></span></div>
+              <p class="nt-may__chu"><i class="nt-cham nt-cham--giu" aria-hidden="true"></i>Dùng máy <b>16:30 – 21:30</b></p>
+            </div>
+            <div class="nt-may__hang">
+              <p class="nt-may__ten">Cuối tuần</p>
+              <div class="nt-may__thanh" aria-hidden="true"><span class="nt-may__thu" style="--tu:8.5;--den:10.5"></span><span class="nt-may__thu" style="--tu:12.5;--den:15.5"></span></div>
+              <p class="nt-may__chu"><i class="nt-cham nt-cham--thu" aria-hidden="true"></i>Thu máy <b>08:30 – 10:30</b> và <b>12:30 – 15:30</b></p>
+            </div>
+            <div class="nt-may__truc" aria-hidden="true"><span style="--o:6">06:00</span><span style="--o:12">12:00</span><span style="--o:18">18:00</span><span style="--o:22">22:00</span></div>
+          </div>
+          <div class="tc-gap-hang">
+            <details class="tc-gap">
+              <summary>Quy định dùng máy</summary>
+              <p>Ngày thường, khung điện thoại duy nhất là <b>16:30 – 21:30</b>: con nhận lại máy lúc 16:30 và cất vào tủ khoá có sổ ký nhận lúc 21:30. Trong giờ tự học 19:30 – 21:30, máy được dùng để học khi quản nhiệm đồng ý. Cuối tuần thiết bị được thu hai khung: <b>08:30 – 10:30</b> và <b>12:30 – 15:30</b>.</p>
+              <p>Học sinh học chương trình <b>DQ (thông minh kỹ thuật số)</b> và chương trình <b>AI Education 30 tiết/năm</b> của trường, có nội dung dùng công nghệ có trách nhiệm. Trường dạy con nhận ra cách chiếc điện thoại dẫn dắt mình.</p>
+            </details>
+            <details class="tc-gap">
+              <summary>Giờ nào gọi cho con</summary>
+              <p>Giờ gọi hợp lý, tin trường báo mỗi tuần và chuyện trường gọi ngay trong đêm: xem bài <a href="/blog/cha-me-giu-ket-noi-voi-con-o-noi-tru">Con ở nội trú xa nhà: cha mẹ giữ kết nối với con thế nào?</a></p>
+            </details>
           </div>
         </div>
-        <div class="gi-bottom-cta-form" data-form-bg="light">
-          <LeadFormTwoStepEmailFirst
-            formId="noitru-bottom-form"
-            funnelCode="noi-tru-bottom"
-            submitText="Đặt lịch trải nghiệm nội trú"
-            nextText="Tiếp tục"
-            phoneFirst={true}
-            levelChoice={true}
-          />
+      </div>
+    </TabCon>
+  </PhanCon>
+
+  <!-- ══════ 3. Chăm sóc: một tab một ý, ảnh lớn cạnh con số to ══════ -->
+  <PhanCon id="cham-soc" tieuDe="Chăm sóc học sinh ở nội trú">
+    <TabCon id="nt-cham" nhan="Chọn nội dung" tab={[{ ma: 'quan-nhiem-tab', ten: 'Buổi tối, ban đêm' }, { ma: 'an-toan-tab', ten: 'An toàn' }, { ma: 'lop-6-tab', ten: 'Lớp 6' }, { ma: 'hoc-luc-tab', ten: 'Học lực' }, { ma: 'gia-dinh-tab', ten: 'Gia đình' }, { ma: 'tu-lap-tab', ten: 'Tự lập' }]}>
+      <div slot="quan-nhiem-tab">
+        <div class="nt-pn" id="quan-nhiem">
+          <figure class="nt-pn__anh"><img {...bo('thcs-thay-va-tro')} sizes="(max-width: 900px) 92vw, 620px" alt="Thầy giáo ngồi trao đổi với ba học sinh quanh bàn trong lớp" width="800" height="533" loading="lazy" decoding="async" style="object-position:55% 50%" /></figure>
+          <div class="nt-pn__chu">
+            <h3>Quản nhiệm nội trú buổi tối và ban đêm</h3>
+            <p class="nt-cau-ngan">Mỗi học sinh nội trú có một quản nhiệm cố định, hỏi thăm con mỗi ngày.</p>
+            <ul class="nt-lon">
+              <li><b>3 <small>tuần đầu</small></b><span>hỏi thăm mỗi tối</span></li>
+              <li><b>10 <small>phút</small></b><span>họp phòng mỗi thứ Năm</span></li>
+              <li><b>3 <small>dòng</small></b><span>gửi gia đình thứ Sáu</span></li>
+            </ul>
+            <div class="tc-gap-hang">
+              <details class="tc-gap">
+                <summary>Quản nhiệm làm gì</summary>
+                <ul>
+                  <li>Biết tên, quê, hoàn cảnh của con và hỏi thăm con ít nhất một câu riêng mỗi ngày.</li>
+                  <li><b>Ba tuần đầu:</b> hỏi thăm mỗi tối, con có lịch gọi gia đình và được ghép một bạn đồng hành.</li>
+                  <li><b>Mỗi tối thứ Năm:</b> cả phòng họp 10 phút để gỡ một vấn đề chung.</li>
+                  <li><b>Mỗi thứ Sáu:</b> gia đình nhận ba dòng về tuần của con, gồm một điều tốt, một điều đang tập và một việc cần gia đình.</li>
+                  <li><b>Con ốm trong đêm:</b> đưa đến y tế cơ sở hoặc bệnh viện gần nhất, gọi gia đình và ghi sổ.</li>
+                  <li>Nhớ nhà kéo dài quá ba tuần, hoặc con bỏ ăn, bỏ ngủ, trường báo gia đình và bộ phận hỗ trợ học sinh.</li>
+                </ul>
+              </details>
+              <details class="tc-gap">
+                <summary>Chuyện phải báo ngay</summary>
+                <p>Học sinh ra khỏi ký túc xá không phép, ốm nặng, tai nạn, người lạ trong khu ở, cháy, mất điện kéo dài: báo ngay lãnh đạo cơ sở, bất kể giờ nào. Đọc nguyên văn ở <a href="/chuong-trinh/ky-luat-tich-cuc/08-phu-luc-noi-tru">Phụ lục Nội trú</a>.</p>
+              </details>
+            </div>
+          </div>
         </div>
       </div>
-    </section>
-
-    <!-- ====== RELATED CONTENT ====== -->
-    <section class="gi-related">
-      <div class="gi-container">
-        <h2 class="gi-related-title">Tìm hiểu thêm</h2>
-        <div class="gi-related-grid">
-          <a href="/trung-hoc-co-so" class="gi-related-card">
-            <h3>Chương trình THCS Việt Anh</h3>
-            <p>Chương trình lớp 6 đến lớp 9, cấp học mà phần lớn học sinh nội trú bắt đầu ở xa nhà.</p>
-          </a>
-          <a href="/he-thong-pdr" class="gi-related-card">
-            <h3>Hệ thống PDR</h3>
-            <p>Plan – Do – Review: nhịp tự quản việc học mà học sinh nội trú chạy mỗi tuần.</p>
-          </a>
-          <a href="/hoc-phi" class="gi-related-card">
-            <h3>Học phí &amp; chi phí trọn gói</h3>
-            <p>Học phí từng khối lớp, phí dịch vụ, tiền ăn và tiền ở nội trú.</p>
-          </a>
+      <div slot="an-toan-tab">
+        <div class="nt-pn" id="an-toan">
+          <figure class="nt-pn__anh"><img {...bo('tam-ly-vong-tron-chia-se')} sizes="(max-width: 900px) 92vw, 760px" alt="Cô giáo và nhóm học sinh ngồi thành vòng tròn trò chuyện" width="800" height="450" loading="lazy" decoding="async" style="object-position:40% 50%" /></figure>
+          <div class="nt-pn__chu">
+            <h3>An toàn và tâm lý của học sinh nội trú</h3>
+            <p class="nt-cau-ngan">Mỗi khung giờ đều có người chịu trách nhiệm được nêu tên.</p>
+            <p class="nt-cau">&ldquo;Từ 21 giờ đến 6 giờ sáng, ai chịu trách nhiệm cho con tôi?&rdquo;</p>
+            <p class="nt-chu-thich">Câu nên hỏi ở mọi trường nội trú</p>
+            <div class="tc-gap-hang">
+              <details class="tc-gap">
+                <summary>Trực đêm thế nào</summary>
+                <p>Ở Việt Anh, anh chị được xem trực tiếp khu ở và nghe quản sinh trình bày quy trình trực từng khung giờ.</p>
+              </details>
+              <details class="tc-gap">
+                <summary>Phòng chống bắt nạt</summary>
+                <ul>
+                  <li>5 giá trị cốt lõi của trường bắt đầu bằng <b>Tôn trọng</b> và <b>Tự trọng</b></li>
+                  <li><b>Kế hoạch Chống Bạo lực Học đường</b>, có CLB Brazilian Jiu-Jitsu ưu tiên nữ sinh</li>
+                  <li>Hệ thống <b>Hoa Tiêu</b>: mỗi học sinh mới có người quan sát và lên tiếng thay khi con chưa dám nói</li>
+                </ul>
+                <p>Bắt nạt ở nơi sống chung có thể là đánh, chửi, trêu dai, cô lập, ép im lặng. Việt Anh xử lý bằng <b>phòng ngừa</b>.</p>
+              </details>
+              <details class="tc-gap">
+                <summary>Chăm sóc tâm lý</summary>
+                <p>Dấu hiệu con gặp chuyện thường âm thầm. Người lớn ở nội trú phải đủ gần để nhìn thấy thay đổi trong <b>giọng nói, nếp ăn, cách giao tiếp</b> trước khi con nói ra. Trường huấn luyện quản nhiệm và giáo viên chủ nhiệm theo tiêu chuẩn đó.</p>
+                <p>Khi con cần hỗ trợ chuyên sâu, trường trao đổi với gia đình để con gặp chuyên gia. <b>Trường học không thay thế chuyên gia tâm lý.</b></p>
+                <p><a href="/tamlyhocduong">Phòng Tâm lý học đường</a></p>
+              </details>
+            </div>
+          </div>
         </div>
       </div>
-    </section>
+      <div slot="lop-6-tab">
+        <div class="nt-pn" id="lop-6">
+          <figure class="nt-pn__anh"><img src={`${ANH_BAN_MOI}-1280.webp`} srcset={`${ANH_BAN_MOI}-800.webp 800w, ${ANH_BAN_MOI}-1280.webp 1280w, ${ANH_BAN_MOI}-1920.webp 1920w`} sizes="(max-width: 900px) 92vw, 700px" alt="Cô giáo cùng nhóm học sinh trung học ngồi trên sàn chơi trò chơi, các bạn cười vui" width="1920" height="1332" loading="lazy" decoding="async" style="object-position:60% 40%" /></figure>
+          <div class="nt-pn__chu">
+            <h3>Nội trú cho học sinh lớp 6</h3>
+            <p class="nt-cau-ngan">Lớp 6 không quá nhỏ, nếu môi trường đúng lứa tuổi và chuyển đổi từ từ.</p>
+            <ul class="nt-lon">
+              <li><b>66 <small>ngày</small></b><span>để thành thói quen</span></li>
+              <li><b>4 <small>tuần</small></b><span>Học kỳ Foundation</span></li>
+            </ul>
+            <div class="tc-gap-hang">
+              <details class="tc-gap">
+                <summary>Nghiên cứu về thói quen</summary>
+                <p>Nghiên cứu của Phillippa Lally và cộng sự (University College London, <em>European Journal of Social Psychology</em>, 2009, n=96) cho thấy một thói quen mới cần trung bình <b>66 ngày</b> lặp lại để thành nếp, dao động 18–254 ngày tùy người. Vì vậy đừng kỳ vọng con &ldquo;quen ngay trong tuần đầu&rdquo;, và cũng đừng hoảng khi tuần đầu con gọi điện đòi về.</p>
+              </details>
+              <details class="tc-gap">
+                <summary>Đội Hoa Tiêu đón bạn mới</summary>
+                <p>Học sinh đầu cấp (lớp 6, lớp 10) có <b>Học kỳ Foundation</b> bốn tuần đầu: xây nếp sống, phương pháp học và định hướng cá nhân trước khi vào học nặng môn. Đội <b>Hoa Tiêu Junior</b> (học sinh trong hội đồng lãnh đạo học sinh) được phân công đón và kèm bạn mới.</p>
+                <p>Nhớ nhà là phản ứng tự nhiên. Điều đáng lo là con nhớ nhà mà không nói được với ai.</p>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div slot="hoc-luc-tab">
+        <div class="nt-pn" id="hoc-tot-hon">
+          <figure class="nt-pn__anh"><img {...bo('noi-tru-doi-ban-cung-hoc')} sizes="(max-width: 900px) 92vw, 640px" alt="Hai nữ sinh Việt Anh cùng làm bài bên một bàn học" width="800" height="544" loading="lazy" decoding="async" /></figure>
+          <div class="nt-pn__chu">
+            <h3>Nội trú có giúp con học tốt hơn không?</h3>
+            <p class="nt-cau-ngan">Buổi tối có giờ giấc rõ và có người đỡ đúng lúc.</p>
+            <ul class="nt-lon">
+              <li><b><small>gần </small>+80%</b><span>khả năng học ngoài giờ từ 10 giờ/tuần</span></li>
+              <li><b>+50%</b><span>khả năng được kèm 1:1</span></li>
+            </ul>
+            <p class="nt-chu-thich">So với học sinh không nội trú (TABS và CAIS 2024, Bắc Mỹ)</p>
+            <div class="tc-gap-hang">
+              <details class="tc-gap">
+                <summary>Về khảo sát này</summary>
+                <p>Khảo sát <em>School Life in Focus</em> do Hiệp hội các trường nội trú Bắc Mỹ (TABS) và CAIS công bố năm 2024, trên hơn <b>11.000 học sinh và cựu học sinh</b> của hơn 100 trường, cho thấy học sinh nội trú có khả năng dành từ <b>10 giờ mỗi tuần trở lên</b> cho giờ học ngoài lớp <b>cao hơn gần 80%</b> so với học sinh không nội trú, và khả năng được học kèm 1:1 với giáo viên <b>cao hơn 50%</b>.</p>
+                <p>Nếu con đang học tốt và có gia đình kèm sát, nội trú chưa chắc làm điểm số tăng thêm. Con học được cách tự lo cho chuyện học và đời sống của mình.</p>
+              </details>
+              <details class="tc-gap">
+                <summary>Ở Việt Anh làm thế nào</summary>
+                <p><b>Giờ kèm homework hằng ngày</b> giúp giáo viên thấy con chững lại ngay trong tuần. <b>Nhịp PDR hằng tuần</b> giúp chính con nhìn thấy mình.</p>
+                <p>Trường Việt Anh chọn <em>grit</em> (sự bền bỉ) làm chìa khóa của thành công, rèn bằng nhịp sống lặp lại mỗi ngày.</p>
+                <blockquote class="nt-trich"><p>&ldquo;Grit là đam mê và sự bền bỉ dành cho những mục tiêu rất dài hạn.&rdquo;</p><cite>Angela Duckworth, Giáo sư tâm lý học, Đại học Pennsylvania (TED, 2013)</cite></blockquote>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div slot="gia-dinh-tab">
+        <div class="nt-pn" id="ket-noi">
+          <figure class="nt-pn__anh"><img src={`${ANH_ME_CON}-800.webp`} srcset={`${ANH_ME_CON}-800.webp 800w, ${ANH_ME_CON}-1200.webp 1200w`} sizes="(max-width: 900px) 92vw, 640px" alt="Mẹ cười ôm con trai mặc đồng phục vàng Việt Anh trong lớp học" width="1200" height="800" loading="lazy" decoding="async" style="object-position:45% 30%" /></figure>
+          <div class="nt-pn__chu">
+            <h3>Liên lạc giữa gia đình và con ở nội trú</h3>
+            <p class="nt-cau">&ldquo;Tôi muốn con tự lập, nhưng tôi sợ xa con.&rdquo;</p>
+            <p class="nt-chu-thich">Câu nhiều anh chị nói khi hỏi về nội trú</p>
+            <ul class="nt-nhan">
+              <li>Về nhà cuối tuần</li>
+              <li>Tin trong tuần</li>
+              <li>Student-led Conference</li>
+            </ul>
+            <div class="tc-gap-hang">
+              <details class="tc-gap">
+                <summary>Giữ liên lạc thế nào</summary>
+                <p>Con ở trường trong tuần và về nhà cuối tuần; trong tuần, gia đình nhận thông tin về học tập và sinh hoạt của con qua kênh liên lạc của trường. Mỗi kỳ, con tự trình bày bài học của mình với bố mẹ trong <b>Student-led Conference</b>, buổi họp phụ huynh mà người báo cáo là chính đứa trẻ.</p>
+              </details>
+              <details class="tc-gap">
+                <summary>Gọi điện cho con và nghe</summary>
+                <p>Một chỉ dấu tôi mời anh chị dùng để đánh giá bất kỳ trường nội trú nào sau vài tháng: <b>gọi điện cho con và nghe.</b> Con kể chuyện, hay con trả lời cho xong? Liên lạc được chưa chắc là còn kết nối. Trường tốt phải làm cho những cuộc gọi ấy <em>dài ra</em>, không ngắn đi.</p>
+              </details>
+              <details class="tc-gap">
+                <summary>Nỗi lo của cha mẹ</summary>
+                <p>Tôi gặp nhiều anh chị đến hỏi về nội trú với hai cảm xúc trái ngược trong cùng một câu nói: <em>&ldquo;Tôi muốn con tự lập, nhưng tôi sợ xa con.&rdquo;</em></p>
+                <p>Không có gì phải xấu hổ về nỗi sợ đó. Nó là dấu hiệu của một người cha, người mẹ đang cân nhắc nghiêm túc.</p>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div slot="tu-lap-tab">
+        <div class="nt-pn nt-pn--dung" id="tu-lap">
+          <figure class="nt-pn__anh"><img src="/images/trang/gioi-thieu/chan-dung-sang-lap-560.webp" alt="Nguyễn Mạnh Dương, nhà sáng lập Trường Việt Anh" width="560" height="728" loading="lazy" decoding="async" style="object-position:50% 16%" /></figure>
+          <div class="nt-pn__chu">
+            <h3>Rèn tính tự lập khi ở nội trú</h3>
+            <p class="nt-cau">&ldquo;Nếu đi nội trú mà không tự lập hơn, con chỉ đổi chỗ ngủ.&rdquo;</p>
+            <ul class="nt-nhan">
+              <li>Nhịp sống đủ rõ</li>
+              <li>Người lớn đủ gần</li>
+              <li>Khoảng trống đủ an toàn</li>
+            </ul>
+            <div class="tc-gap-hang">
+              <details class="tc-gap">
+                <summary>Lời gửi trước khi quyết định</summary>
+                <p>Tôi từng viết cho đội ngũ của mình một câu và giữ nó đến giờ: <b>nếu đi nội trú mà không tự lập hơn, con chỉ đổi chỗ ngủ.</b> Chúng tôi không muốn nhận một đứa trẻ chỉ để đổi chỗ ngủ của nó.</p>
+                <p>Một môi trường được thiết kế đúng cho trẻ một <b>nhịp sống đủ rõ</b> để bám vào, những <b>người lớn đủ gần</b> để đỡ đúng lúc, và <b>khoảng trống đủ an toàn</b> để trẻ tập tự quyết: sai, sửa, rồi vững lên.</p>
+                <p><b>Hãy đến ở cùng con một buổi tại khu nội trú Việt Anh</b>: xem giờ kèm homework, ăn thử bữa tối, hỏi thẳng quản sinh câu khó nhất anh chị có, rồi quyết định dựa trên những gì tận mắt thấy.</p>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+    </TabCon>
 
-    <FooterBase />
-  </div>
-</BaseLayout>
+    <p class="nt-giua" slot="duoi"><a class="tm-nut tm-nut--vang" href="#noitru-bottom-form-noi-tru-bottom" data-cta="noi-tru-giua-dat-lich" data-cta-position="giua-trang">Đặt lịch trải nghiệm nội trú</a></p>
+  </PhanCon>
 
-<style is:global>/* ===== NỘI TRÚ PILLAR — reuses gi-* from global.css ===== */
-.nt-answer{
-  font-size: 1.15rem; line-height: 1.65; color: #0f172a;
-  background: #fef9ef;
-  border-radius: 10px; padding: 1.25rem 1.4rem; margin: 0 0 2rem;
-}
-.nt-day-list{ margin: 1rem 0 0; padding-left: 1.2rem; }
-.nt-day-list li{ margin-bottom: 0.9rem; line-height: 1.65; }
-.nt-quote{
-  margin: 2rem 0; padding: 1.4rem 1.6rem;
-  background: #eef4fb; border-radius: 12px;
-}
-.nt-quote p{ font-style: italic; color: #3b4963; line-height: 1.7; margin: 0 0 0.75rem; }
-.nt-quote cite{ font-style: normal; font-size: 0.95rem; color: #475569; display: block; }
-.nt-note{ font-size: 0.9rem; color: #5c6e80; }
-.nt-author{
-  border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem 1.4rem;
-  background: #f8fafc; margin: 2.5rem 0 1.5rem;
-}
-.nt-author p{ margin: 0 0 0.4rem; line-height: 1.6; }
-.nt-author .gi-last-updated{ margin: 0; }
-.nt-refs ul{ padding-left: 1.2rem; }
-.nt-refs li{ margin-bottom: 0.6rem; line-height: 1.6; font-size: 0.95rem; }
+  <!-- ══════ 4. Chi phí: hai cơ sở chính thức (ảnh lớn, giá to, chỉ đường) + bảng phí gọn ══════ -->
+  <PhanCon id="chi-phi" tieuDe="Chi phí nội trú Việt Anh là bao nhiêu?" nen="xam">
+    <p slot="mo">Tiền ở đã gồm giờ kèm homework hằng ngày; ăn tối tính riêng.</p>
+
+    <div class="nt-cs" data-hien>
+      {coSo.map((c) => (
+        <article class="tc-the">
+          <span class="tc-the__anh">
+            <img src={`${c.anh}-1120.webp`} srcset={`${c.anh}-640.webp 640w, ${c.anh}-1120.webp 1120w`} sizes="(max-width: 768px) 92vw, 640px" alt={c.alt} width="1120" height="694" loading="lazy" decoding="async" />
+          </span>
+          <div class="tc-the__than">
+            <h3><a href={c.href}>{c.ten}</a></h3>
+            <p class="nt-gia"><b>{vnd(c.gia)}đ</b> /tháng</p>
+            <p class="nt-dc">{c.diaChi}</p>
+            <p class="nt-nut">
+              <a class="tm-nut tm-nut--navy" href={c.chiDuong} target="_blank" rel="noopener" data-cta={`noi-tru-chi-duong-${c.ma}`} data-cta-position="chi-phi">Chỉ đường</a>
+              <a class="tm-nut tm-nut--vien" href={c.href} data-cta={`noi-tru-xem-co-so-${c.ma}`}>Xem cơ sở</a>
+            </p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="tc-bang tc-bang--xep nt-phi">
+      <table>
+        <caption>Bảng phí nội trú Việt Anh</caption>
+        <thead>
+          <tr>
+            <th scope="col">Khoản</th>
+            <th scope="col">Mức phí</th>
+            <th scope="col">Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Tiền ở nội trú (Gò Vấp)</td>
+            <td data-nhan="Mức phí"><b>2.500.000đ/tháng</b><span class="tc-o-ghi">≈ 25 triệu/năm học 10 tháng</span></td>
+            <td data-nhan="Ghi chú">Gồm giờ kèm homework hằng ngày</td>
+          </tr>
+          <tr>
+            <td>Tiền ở nội trú (Bình Tân)</td>
+            <td data-nhan="Mức phí"><b>3.200.000đ/tháng</b><span class="tc-o-ghi">≈ 32 triệu/năm học 10 tháng</span></td>
+            <td data-nhan="Ghi chú">Gồm giờ kèm homework hằng ngày</td>
+          </tr>
+          <tr>
+            <td>Ăn tối tại trường</td>
+            <td data-nhan="Mức phí">~50.000đ/bữa</td>
+            <td data-nhan="Ghi chú">Theo 5 nguyên tắc sống khỏe</td>
+          </tr>
+          <tr>
+            <td>Gói ăn cả năm</td>
+            <td data-nhan="Mức phí">{vnd(AN_TRUNG_HOC_TOI)}đ/năm (khối 6–11, có ăn tối)<br />{vnd(AN_NOI_TRU_12)}đ/năm (lớp 12, nội trú toàn phần)</td>
+            <td data-nhan="Ghi chú">Tính riêng. Ngày con nghỉ không tính</td>
+          </tr>
+          <tr>
+            <td>Balo &amp; bộ kit</td>
+            <td data-nhan="Mức phí">{vnd(KIT_MIN)}đ – {vnd(KIT_MAX)}đ</td>
+            <td data-nhan="Ghi chú">Đóng đầu năm, tùy bán trú hay nội trú</td>
+          </tr>
+          <tr>
+            <td>Học phí văn hóa</td>
+            <td data-nhan="Mức phí">Theo khối lớp, xem <a href="/hoc-phi">bảng học phí</a></td>
+            <td data-nhan="Ghi chú">Bằng bán trú cùng khối</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details slot="gap" class="tc-gap">
+      <summary>Cách so sánh chi phí</summary>
+      <p><b>2,5–3,2 triệu/tháng tiền ở đã gồm người hướng dẫn học mỗi tối.</b> Anh chị có thể so với chi phí gia sư kèm mỗi tối và thời gian đưa đón.</p>
+      <p>Sau từng học kỳ, anh chị nhìn xem con có vững hơn, tự lo hơn, sống ra dáng hơn không.</p>
+    </details>
+  </PhanCon>
+
+  <!-- ══════ 5. Đặt lịch: ba bước số to + form thứ hai, người viết ══════ -->
+  <section class="tm-dai nt-chot" aria-labelledby="nt-chot-td">
+    <div class="nt-chot__chu">
+      <h2 id="nt-chot-td">Đặt lịch trải nghiệm nội trú tại Trường Việt Anh</h2>
+      <p>Đến xem giờ kèm homework, ăn thử bữa tối cùng con, hỏi thẳng quản sinh.</p>
+      <div id="quy-trinh">
+        <h3>Quy trình tham quan &amp; đăng ký nội trú tại Trường Việt Anh</h3>
+        <ol class="nt-buoc">
+          <li><b>1</b><span>Đặt lịch</span></li>
+          <li><b>2</b><span>Trải nghiệm</span></li>
+          <li><b>3</b><span>Nhập học</span></li>
+        </ol>
+        <details class="tc-gap">
+          <summary>Từng bước và giờ đón khách</summary>
+          <p><b>Bước 1. Đặt lịch tham quan khu nội trú.</b> Để lại thông tin tại biểu mẫu đầu trang hoặc gọi hotline <a href="tel:0916961409" data-cta="noi-tru-buoc-goi">0916 961 409</a> để xem trực tiếp phòng ở, bếp ăn và khu tự học. Trường đón anh chị Thứ 2 – Thứ 7, 07:00–19:00; Chủ Nhật hẹn trước vẫn tham quan được.</p>
+          <p><b>Bước 2. Trải nghiệm thực tế cùng con.</b> Gia đình có thể ở cùng con một buổi, quan sát giờ tự học 19:30–21:30 có giáo viên kèm homework, ăn thử bữa tối và trao đổi trực tiếp với quản sinh.</p>
+          <p><b>Bước 3. Kiểm tra đầu vào &amp; làm thủ tục nhập học.</b> Hoàn tất hồ sơ học bạ, chọn hình thức ở nội trú theo cơ sở Gò Vấp hoặc Bình Tân. Học sinh đầu cấp (lớp 6 và lớp 10) bắt đầu với Học kỳ Foundation bốn tuần đầu.</p>
+          <p>Xem thêm <a href="/hoc-phi">bảng học phí chi tiết các cấp học</a>, <a href="/trung-hoc-co-so">chương trình THCS (lớp 6–9)</a> và <a href="/trung-hoc-pho-thong">chương trình THPT (lớp 10–12)</a> trước khi <a href="/dat-lich-tham-quan">đặt lịch tham quan</a>.</p>
+          <p>Email: <a href="mailto:hoc@truongvietanh.com">hoc@truongvietanh.com</a></p>
+        </details>
+      </div>
+      <p class="nt-nut">
+        <a class="tm-nut tm-nut--navy" href="tel:0916961409" data-cta="noi-tru-cuoi-goi" data-cta-position="cuoi-trang">Gọi 0916 961 409</a>
+        <a class="tm-nut tm-nut--vien" href={ZALO_OA} target="_blank" rel="noopener" data-cta="noi-tru-cuoi-zalo" data-cta-position="cuoi-trang">Nhắn Zalo</a>
+      </p>
+    </div>
+    <div class="nt-chot__form">
+      <FormCon
+        formId="noitru-bottom-form"
+        funnelCode="noi-tru-bottom"
+        submitText="Đặt lịch trải nghiệm nội trú"
+        nextText="Tiếp tục"
+        phoneFirst={true}
+        levelChoice={true}
+      />
+    </div>
+    <div class="nt-tg">
+      <TacGiaCon>
+        <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ {schoolFacts.foundedYear}). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: 22/12/2026.</em></p>
+        <ul slot="nguon">
+          <li>Lally, P. và cộng sự (2009). <em>How are habits formed: Modelling habit formation in the real world.</em> European Journal of Social Psychology, University College London. <a href="https://onlinelibrary.wiley.com/doi/10.1002/ejsp.674" target="_blank" rel="noopener">Xem nghiên cứu</a></li>
+          <li>TABS &amp; CAIS (2024). Khảo sát <em>School Life in Focus</em>, hơn 11.000 học sinh và cựu học sinh, hơn 100 trường Bắc Mỹ. <a href="https://boardingschools.com/school-life-in-focus/" target="_blank" rel="noopener">boardingschools.com</a></li>
+          <li>Hirshkowitz, M. và cộng sự (2015). <em>National Sleep Foundation's sleep time duration recommendations.</em> Sleep Health. <a href="https://www.sleephealthjournal.org/article/S2352-7218(15)00015-7/fulltext" target="_blank" rel="noopener">Xem khuyến nghị</a></li>
+          <li>Duckworth, A. (2013). <em>Grit: The power of passion and perseverance.</em> TED. <a href="https://www.ted.com/talks/angela_lee_duckworth_grit_the_power_of_passion_and_perseverance" target="_blank" rel="noopener">ted.com</a></li>
+        </ul>
+      </TacGiaCon>
+    </div>
+  </section>
+
+  <!-- ══════ Hỏi đáp: cùng mảng với schema FAQPage ══════ -->
+  <HoiDapCon hoi={faqs} />
+
+  <!-- ══════ 6. Xem tiếp: bốn ô ảnh ══════ -->
+  <section class="tm-dai tc-dai tm-dai--xam" aria-labelledby="nt-tiep-td">
+    <div class="tm-dau-phan tc-td"><div><h2 id="nt-tiep-td">Tìm hiểu thêm</h2></div></div>
+    <div class="nt-tiep">
+      {xemTiep.map((m) => (
+        <a href={m.href}>
+          <img src={m.anh} alt="" width="480" height="360" loading="lazy" decoding="async" />
+          <span class="nt-o__nhan">{m.nhan}</span>
+        </a>
+      ))}
+    </div>
+    <details class="tc-gap">
+      <summary>Trong các trang này có gì</summary>
+      <ul>
+        {xemTiep.map((m) => (
+          <li><a href={m.href}>{m.ten}</a>: {m.mo}</li>
+        ))}
+      </ul>
+    </details>
+  </section>
+</KhungTrang>
+
+<style is:global>
+  /* 22/12/2026, chủ trường cấm viền/vạch màu ở mép thẻ: bỏ vạch navy 5px trên đầu form và viền vàng của câu hỏi đang mở.
+     Thẻ chỉ còn viền xám mảnh đều bốn cạnh hoặc bóng. */
+  .tm.tm .tc-form > form.lf.lf.lf.lf.lf { border-top: 1px solid var(--tm-vien); }
+  .tm.tm .tc-hoi details.gi-faq-item[open] { border-color: var(--tm-vien); }
+  /* Bảng so sánh: cột Nội trú nổi lên bằng nền trắng và bóng, không viền vàng, không đầu cột chuyển sắc, không vệt sáng. */
+  @media (min-width: 769px) {
+    .tm.tm #noi-tru-la-gi .tc-ss :is(th, td).tc-noi { border-left: 1px solid var(--tc-ke); border-right: 1px solid var(--tc-ke); border-top: 1px solid var(--tc-ke); background: var(--tm-trang); box-shadow: 0 0 28px rgba(18, 19, 58, 0.16); clip-path: inset(0 -34px); }
+    .tm.tm #noi-tru-la-gi .tc-ss thead th.tc-noi { border-radius: var(--tm-bo) var(--tm-bo) 0 0; clip-path: inset(-34px -34px 0 -34px); }
+    .tm.tm #noi-tru-la-gi .tc-ss tbody tr:last-child td.tc-noi { border-bottom: 1px solid var(--tc-ke); border-radius: 0 0 var(--tm-bo) var(--tm-bo); clip-path: inset(0 -34px -34px -34px); }
+    .tm.tm #noi-tru-la-gi .tc-ss tbody tr:last-child td.tc-noi::after { content: none; }
+  }
+  .tm.tm #noi-tru-la-gi .tc-ss thead th.tc-noi::before, .tm.tm #noi-tru-la-gi .tc-ss thead th.tc-noi::after { content: none; }
+  .tm.tm #noi-tru-la-gi .tc-ss thead th.tc-noi { border-color: var(--tc-ke); background: var(--tm-trang); color: var(--tm-navy); box-shadow: none; }
+  @media (min-width: 769px) { .tm.tm #noi-tru-la-gi .tc-ss thead th.tc-noi { box-shadow: 0 0 28px rgba(18, 19, 58, 0.16); } }
+  /* Chỉ dùng ở trang này (tiền tố .nt-). Khung và dáng chung nằm ở trang-menu.css, trang-con.css, trang-con-anh.css. */
+  .tm.tm .nt-dam { white-space: normal !important; }
+  .tm.tm .nt-nho { color: var(--tm-nhat); font-size: 0.875rem; }
+  .tm.tm .nt-h3 { margin: 0 0 0.75rem; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); color: var(--tm-navy); }
+  .tm.tm #cap-2-cap-3, .tm.tm #cuoi-tuan, .tm.tm #dien-thoai, .tm.tm .nt-pn, .tm.tm #quy-trinh { scroll-margin-top: 96px; }
+
+  /* Ô ảnh lớn có nhãn vài chữ */
+  .tm.tm .nt-o { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .tm.tm .nt-o--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tm.tm :is(.nt-o, .nt-tiep) > * { position: relative; display: block; margin: 0; overflow: hidden; border-radius: var(--tm-bo); background: var(--tm-xam); isolation: isolate; text-decoration: none; }
+  .tm.tm .nt-o > * { aspect-ratio: 4 / 5; }
+  .tm.tm .nt-o--2 > * { aspect-ratio: 4 / 3; }
+  .tm.tm :is(.nt-o, .nt-tiep) > * > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: 0; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  @media (hover: hover) { .tm.tm :is(.nt-o, .nt-tiep) > *:hover > img { transform: scale(1.05); } }
+  .tm.tm .nt-o__nhan { position: absolute; z-index: 1; left: 12px; bottom: 12px; max-width: calc(100% - 24px); margin: 0; padding: 10px 16px; border-radius: 10px; background: var(--tm-trang); color: var(--tm-navy); font-size: 1.0625rem; line-height: 1.3; font-weight: 500 !important; box-shadow: 0 6px 20px rgba(18, 19, 58, 0.18); }
+  .tm.tm .nt-o__nhan b { display: block; font-size: clamp(1.375rem, 1rem + 1.2vw, 2rem); line-height: 1.15; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+
+  /* Một tab một ý: ảnh lớn một bên, con số hoặc câu lớn một bên */
+  .tm.tm .nt-pn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 3rem); align-items: stretch; }
+  .tm.tm .nt-pn__anh { position: relative; min-height: 460px; margin: 0; overflow: hidden; border-radius: var(--tm-bo); background: var(--tm-xam); }
+  .tm.tm .nt-pn__anh > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+  .tm.tm .nt-pn__chu { display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; min-width: 0; }
+  .tm.tm .nt-pn__chu h3 { margin: 0; font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem); line-height: 1.25; color: var(--tm-navy); text-wrap: balance; }
+  .tm.tm .nt-pn__chu p { margin: 0; }
+  .tm.tm .nt-cau-ngan { font-size: 1.0625rem; color: var(--tc-chu); }
+  .tm.tm .nt-pn__chu p.nt-cau { font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem); line-height: 1.35; color: var(--tm-navy); font-weight: 600 !important; text-wrap: balance; }
+  .tm.tm .nt-pn__chu p.nt-chu-thich { margin-top: -0.6rem; font-size: 1rem; color: var(--tm-nhat); }
+  .tm.tm .nt-pn__chu .tc-gap-hang { margin: 0; }
+  .tm.tm .nt-lon { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 1rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+  .tm.tm .nt-lon li { margin: 0; }
+  .tm.tm .nt-lon b { display: block; font-size: clamp(2.25rem, 1.4rem + 2.4vw, 3.5rem); line-height: 1.05; letter-spacing: -0.02em; color: var(--tm-navy); font-weight: 600 !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tm.tm .nt-lon b small { font-size: 0.42em; font-weight: 600; letter-spacing: 0; }
+  .tm.tm .nt-lon span { display: block; margin-top: 0.25rem; font-size: 1.0625rem; line-height: 1.4; color: var(--tc-chu); }
+  .tm.tm .nt-lon--o { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .tm.tm .nt-lon--o li { padding: clamp(1.25rem, 3vw, 2.5rem) 1rem; background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: var(--tm-bo); text-align: center; }
+  .tm.tm .nt-nhan { margin: 0; padding: 0; list-style: none; }
+  .tm.tm .nt-nhan li { margin: 0; padding: 0.8rem 0; border-bottom: 1px solid var(--tc-ke); font-size: 1.25rem; line-height: 1.35; color: var(--tm-navy); font-weight: 500; }
+  .tm.tm .nt-pn--dung { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); align-items: center; }
+  .tm.tm .nt-pn--dung .nt-pn__anh { min-height: 0; aspect-ratio: 560 / 728; }
+  .tm.tm .nt-trich { margin: 0 0 0.8rem; padding: 0; border: 0; background: none; }
+  .tm.tm .nt-trich p { margin: 0; font-size: 1.125rem; line-height: 1.5; color: var(--tm-navy); font-weight: 600 !important; font-style: normal; }
+  .tm.tm .nt-trich cite { display: block; margin-top: 0.4rem; font-size: 0.9375rem; color: var(--tm-nhat); font-style: normal; }
+  .tm.tm .nt-giua { display: flex; justify-content: center; margin: clamp(1.25rem, 2.4vw, 2rem) 0 0; }
+
+  /* Lịch một ngày: bảng giờ thật, máy tính chia hai cột */
+  .tm.tm .nt-lich { margin: 4px 0 14px; background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: var(--tm-bo); overflow: hidden; }
+  .tm.tm .nt-lich table { display: block; width: 100%; margin: 0; border: 0; }
+  .tm.tm .nt-lich caption { display: block; padding: 10px 18px; border-bottom: 1px solid var(--tc-ke); text-align: left; font-size: 0.875rem; line-height: 1.5; color: var(--tm-nhat); }
+  .tm.tm .nt-lich thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tm.tm .nt-lich tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); grid-auto-flow: column; column-gap: 1px; background: var(--tc-ke); }
+  .tm.tm .nt-lich tr { display: grid; grid-template-columns: 8.25rem minmax(0, 1fr); align-items: center; gap: 0 0.9rem; margin: 0 0 1px; padding: 10px 18px; background: var(--tm-trang); }
+  .tm.tm .nt-lich tr.is-noi { background: var(--tm-xam); }
+  .tm.tm .nt-lich td { display: block; padding: 0; border: 0; background: none; font-size: 1rem; line-height: 1.45; color: var(--tc-chu); }
+  .tm.tm .nt-lich td:first-child { font-size: 1.0625rem; color: var(--tm-navy); font-weight: 600 !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Điện thoại: thanh giờ 06:00 – 22:00 */
+  .tm.tm .nt-may { display: grid; gap: 1.25rem; padding: clamp(1.25rem, 3vw, 2.25rem); background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: var(--tm-bo); }
+  .tm.tm .nt-may__hang { display: grid; grid-template-columns: 8rem minmax(0, 1fr); align-items: center; gap: 0.5rem 1rem; }
+  .tm.tm .nt-may__ten { margin: 0; font-size: 1.0625rem; color: var(--tm-navy); font-weight: 600 !important; }
+  .tm.tm .nt-may__thanh { position: relative; height: 28px; border-radius: 14px; background: var(--tm-xam); overflow: hidden; }
+  .tm.tm .nt-may__thanh > span { position: absolute; top: 0; bottom: 0; left: calc((var(--tu) - 6) / 16 * 100%); width: calc((var(--den) - var(--tu)) / 16 * 100%); }
+  .tm.tm .nt-may__giu { background: var(--tm-navy); }
+  .tm.tm .nt-may__thu { background: var(--tm-vang-dam); }
+  .tm.tm .nt-may__chu { grid-column: 2; margin: 0; font-size: 1.0625rem; line-height: 1.5; color: var(--tc-chu); }
+  .tm.tm .nt-may__chu b { font-weight: 600 !important; color: var(--tm-navy); white-space: nowrap; }
+  .tm.tm .nt-cham { display: inline-block; width: 10px; height: 10px; margin-right: 0.45rem; border-radius: 3px; }
+  .tm.tm .nt-cham--giu { background: var(--tm-navy); }
+  .tm.tm .nt-cham--thu { background: var(--tm-vang-dam); }
+  .tm.tm .nt-may__truc { position: relative; height: 1rem; margin: -0.5rem 0 0 9rem; font-size: 0.875rem; color: var(--tm-nhat); font-variant-numeric: tabular-nums; }
+  .tm.tm .nt-may__truc span { position: absolute; left: calc((var(--o) - 6) / 16 * 100%); translate: -50% 0; font-size: inherit; line-height: 1; }
+  .tm.tm .nt-may__truc span:first-child { translate: 0 0; }
+  .tm.tm .nt-may__truc span:last-child { translate: -100% 0; }
+
+  /* Chi phí: hai cơ sở chính thức, ảnh lớn, giá to */
+  .tm.tm .nt-cs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tc-khe); margin: 0 0 var(--tc-khe); }
+  .tm.tm .nt-cs .tc-the__anh { aspect-ratio: 16 / 9; }
+  .tm.tm .nt-cs h3 { margin: 0; font-size: 1.25rem; color: var(--tm-navy); }
+  .tm.tm .nt-cs h3 a { text-decoration: none; }
+  .tm.tm .nt-cs h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tm.tm .nt-cs p { margin: 0; }
+  .tm.tm .nt-gia { font-size: 1.0625rem !important; }
+  .tm.tm .nt-gia b { font-size: clamp(2.25rem, 1.5rem + 2.2vw, 3.25rem); line-height: 1.1; letter-spacing: -0.02em; color: var(--tm-navy); font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+  .tm.tm .nt-dc { font-size: 1rem; color: var(--tc-chu); }
+  .tm.tm .nt-nut { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.9rem 0 0; }
+  .tm.tm .nt-cs p.nt-nut { margin-top: 0.9rem; }
+  .tm.tm .nt-phi td b { font-weight: 600 !important; color: var(--tm-navy); }
+  .tm.tm .nt-phi.tc-bang td { font-size: 1rem; }
+
+  /* Đặt lịch cuối trang: chữ một bên, form một bên, người viết ở dưới */
+  .tm.tm .nt-chot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: clamp(1.25rem, 4vw, 4rem); align-items: center; background: var(--tm-giay); padding-top: clamp(2.25rem, 4.5vw, 4rem); padding-bottom: clamp(2.25rem, 4.5vw, 4rem); }
+  .tm.tm .nt-chot__chu h2 { font-size: clamp(1.625rem, 1.1rem + 1.6vw, 2.375rem); line-height: 1.2; color: var(--tm-navy); text-wrap: balance; }
+  .tm.tm .nt-chot__chu > p { max-width: 54ch; margin: 0.75rem 0 0; font-size: 1.0625rem; color: var(--tc-chu); }
+  .tm.tm .nt-chot__chu > p.nt-nut { margin-top: 1.25rem; }
+  .tm.tm #quy-trinh h3 { margin: 1.5rem 0 0; font-size: 1.0625rem; color: var(--tm-navy); }
+  .tm.tm .nt-buoc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 0.75rem 0 0.25rem; padding: 0; list-style: none; }
+  .tm.tm .nt-buoc li { margin: 0; }
+  .tm.tm .nt-buoc b { display: block; font-size: clamp(2.5rem, 1.8rem + 2vw, 3.5rem); line-height: 1; color: var(--tm-navy); font-weight: 600 !important; }
+  .tm.tm .nt-buoc span { display: block; margin-top: 0.35rem; font-size: 1.125rem; color: var(--tm-navy); }
+  .tm.tm .nt-chot__form { min-width: 0; }
+  .tm.tm .nt-tg { grid-column: 1 / -1; min-width: 0; }
+
+  /* Xem tiếp: bốn ô ảnh */
+  .tm.tm .nt-tiep { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 1.1rem; }
+  .tm.tm .nt-tiep > * { aspect-ratio: 4 / 3; }
+
+  @media (max-width: 900px) {
+    .tm.tm .nt-chot, .tm.tm .nt-pn, .tm.tm .nt-pn--dung { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .nt-pn__anh { min-height: 0; aspect-ratio: 4 / 3; }
+    .tm.tm .nt-pn--dung .nt-pn__anh { width: 100%; max-width: 15rem; aspect-ratio: 560 / 728; justify-self: center; }
+    .tm.tm .nt-lich tbody { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
+    .tm.tm .nt-tiep { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 768px) {
+    .tm.tm .nt-cs { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    /* Hàng ô ảnh kéo ngang, ô sau ló ra để biết còn */
+    .tm.tm .tc-phan .nt-vuot { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; gap: 10px; margin: 0 calc(-1 * var(--tm-le)); padding: 2px var(--tm-le) 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-left: var(--tm-le); scrollbar-width: none; }
+    .tm.tm .nt-vuot::-webkit-scrollbar { display: none; }
+    .tm.tm .nt-vuot > * { scroll-snap-align: start; min-width: 0; }
+    .tm.tm .nt-o--2 { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .tm.tm .nt-o--2 > * { aspect-ratio: 16 / 10; }
+    .tm.tm .nt-pn .nt-lon { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+    .tm.tm .nt-pn .nt-lon li { display: grid; grid-template-columns: 8.75rem minmax(0, 1fr); align-items: baseline; gap: 0 0.75rem; }
+    .tm.tm .nt-tiep .nt-o__nhan { left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 7px 10px; font-size: 1rem; }
+    .tm.tm .nt-lon--o { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .tm.tm .nt-lon--o li { padding: 0.9rem; }
+    .tm.tm .nt-cap td[colspan] { grid-column: 1 / -1; }
+    .tm.tm .nt-phi.tc-bang--xep tr { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 3px 12px; }
+    .tm.tm .nt-phi.tc-bang td:first-child { grid-column: 1; }
+    .tm.tm .nt-phi.tc-bang td:nth-child(2) { grid-column: 2; text-align: right; }
+    .tm.tm .nt-phi.tc-bang td:nth-child(3) { grid-column: 1 / -1; font-size: 0.875rem; color: var(--tm-nhat); }
+    .tm.tm .nt-phi.tc-bang td[data-nhan]::before { content: none; }
+    .tm.tm .nt-lich tr { grid-template-columns: 6.75rem minmax(0, 1fr); padding: 10px 12px; }
+    .tm.tm .nt-lich td:first-child { font-size: 0.875rem; }
+    .tm.tm .nt-may__hang { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .nt-may__chu { grid-column: 1; }
+    .tm.tm .nt-may__truc { margin-left: 0; }
+    .tm.tm .nt-nut .tm-nut { flex: 1 1 auto; }
+    .tm.tm .nt-giua .tm-nut { width: 100%; white-space: normal; text-align: center; }
+  }
 </style>
-
-<script>
-// @ts-nocheck
-
-  document.querySelectorAll('.gi-toc-list a').forEach(link => {
-    link.addEventListener('click', (e) => {
-      const href = link.getAttribute('href');
-      if (href && href.startsWith('#')) {
-        e.preventDefault();
-        const target = document.querySelector(href);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          history.pushState(null, '', href);
-        }
-      }
-    });
-  });
-
-  document.querySelectorAll('.gi-faq-item').forEach(item => {
-    item.addEventListener('toggle', () => {
-      if (item.open) {
-        document.querySelectorAll('.gi-faq-item').forEach(other => {
-          if (other !== item) other.removeAttribute('open');
-        });
-      }
-    });
-  });
-</script>

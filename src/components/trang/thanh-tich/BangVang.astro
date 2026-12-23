@@ -30,6 +30,8 @@ const conLai = GUONG_MAT.filter((g) => !GIAI_QUOC_GIA.some((q) => q.ten === g.te
     ))}
   </ul>
 
+  <details class="tt4-them">
+    <summary>Xem thêm {conLai.length} gương mặt được vinh danh</summary>
   <ul class="tt4-ds" aria-label="Các học sinh được vinh danh khác">
     {conLai.map((g) => (
       <li>
@@ -42,27 +44,27 @@ const conLai = GUONG_MAT.filter((g) => !GIAI_QUOC_GIA.some((q) => q.ten === g.te
       </li>
     ))}
   </ul>
+  </details>
 </section>
 
 <style>
   :global(html .tm) .tt4-bv {
     background:
-      radial-gradient(40% 36% at 50% 22%, rgba(255, 221, 0, 0.14), transparent 70%),
-      linear-gradient(180deg, #12133a, #1c1e52);
-    color: #ffffff; scroll-margin-top: 90px;
+      linear-gradient(180deg, var(--tm-dem-sau), var(--tm-dem));
+    color: var(--tm-trang); scroll-margin-top: 90px;
   }
   .tt4-bv__dau { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.5rem; margin-bottom: 1.25rem; }
-  :global(html .tm) .tt4-bv h2 { margin: 0; color: #ffffff; }
+  :global(html .tm) .tt4-bv h2 { margin: 0; color: var(--tm-trang); }
   .tt4-bv__doc summary { display: inline-flex; align-items: center; min-height: 36px; cursor: pointer; font-size: 0.875rem; color: rgba(255, 255, 255, 0.82); text-decoration: underline; text-underline-offset: 3px; }
   :global(html .tm) .tt4-bv .tt4-bv__doc p { margin: 0 0 0.25rem; max-width: 60ch; font-size: 0.875rem; line-height: 1.55; color: rgba(255, 255, 255, 0.82); }
-  :global(html .tm) .tt4-bv .tt4-bv__doc strong { color: #ffffff; }
+  :global(html .tm) .tt4-bv .tt4-bv__doc strong { color: var(--tm-trang); }
 
-  /* ---------- Bục Quốc gia: khung vàng, vệt sáng quét qua lần lượt ---------- */
+  /* ---------- Bục Quốc gia: thẻ kính mờ không viền, vệt sáng quét qua lần lượt ---------- */
   :global(html .tm) .tt4-buc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
   :global(html .tm) .tt4-bv .tt4-buc__the {
     position: relative; overflow: hidden; margin: 0; padding: 1.1rem 0 1rem; text-align: center; border-radius: 12px;
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
-    box-shadow: inset 0 0 0 1px rgba(255, 221, 0, 0.55), 0 24px 40px -24px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.7);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
   }
   .tt4-buc__the::after {
@@ -75,17 +77,25 @@ const conLai = GUONG_MAT.filter((g) => !GIAI_QUOC_GIA.some((q) => q.ten === g.te
   .tt4-buc__the:nth-child(4)::after { animation-delay: 1.5s; }
   @keyframes tt4-quet { 0% { transform: translateX(0) skewX(-12deg); } 30%, 100% { transform: translateX(420%) skewX(-12deg); } }
   @media (hover: hover) {
-    :global(html .tm) .tt4-bv .tt4-buc__the:hover { transform: translateY(-6px); box-shadow: inset 0 0 0 2px var(--tm-vang), 0 0 40px rgba(255, 221, 0, 0.28); }
+    :global(html .tm) .tt4-bv .tt4-buc__the:hover { transform: translateY(-6px); box-shadow: 0 30px 44px -22px rgba(0, 0, 0, 0.8); }
   }
-  .tt4-buc__anh { width: 88px; height: 88px; margin: 0 auto; overflow: hidden; border-radius: 50%; display: grid; place-items: center; background: #eceef1; box-shadow: 0 0 0 3px var(--tm-vang); }
+  .tt4-buc__anh { width: 132px; height: 132px; margin: 0 auto; overflow: hidden; border-radius: 50%; display: grid; place-items: center; background: var(--tm-vien); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16); }
   .tt4-buc__anh img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .tt4-buc__anh span { display: grid; place-items: center; width: 100%; height: 100%; font-size: 1.75rem; font-weight: 800; line-height: 1; color: var(--tm-vang); background: #2b2e74; }
   :global(html .tm) .tt4-bv .tt4-buc__hang { margin: 0.9rem 0.75rem 0; font-size: clamp(1.0625rem, 0.9rem + 0.6vw, 1.375rem); font-weight: 700; line-height: 1.25; color: var(--tm-vang); }
-  :global(html .tm) .tt4-bv .tt4-buc__the h3 { margin: 0.35rem 0.75rem 0; font-size: 1.0625rem; line-height: 1.3; color: #ffffff; }
+  :global(html .tm) .tt4-bv .tt4-buc__the h3 { margin: 0.35rem 0.75rem 0; font-size: 1.0625rem; line-height: 1.3; color: var(--tm-trang); }
   :global(html .tm) .tt4-bv .tt4-buc__mon,
   :global(html .tm) .tt4-bv .tt4-buc__them { margin: 0.25rem 0.75rem 0; font-size: 0.8125rem; line-height: 1.45; color: rgba(255, 255, 255, 0.76); }
 
-  /* ---------- Các gương mặt còn lại ---------- */
+  /* ---------- Các gương mặt còn lại (gập: bức tường ở màn đầu đã cho thấy mặt từng em) ---------- */
+  .tt4-them { margin-top: 16px; text-align: center; }
+  .tt4-them > summary { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; padding: 0 1.25rem; border-radius: 10px; cursor: pointer; list-style: none; font-size: 0.9375rem; font-weight: 600; color: var(--tm-trang); background: rgba(255, 255, 255, 0.1); }
+  .tt4-them > summary::-webkit-details-marker { display: none; }
+  .tt4-them > summary::after { content: '+'; font-size: 1.25rem; line-height: 1; }
+  .tt4-them[open] > summary::after { content: '−'; }
+  .tt4-them > summary:hover { background: rgba(255, 255, 255, 0.18); }
+  .tt4-them > summary:focus-visible { outline: 2px solid var(--tm-vang); outline-offset: 2px; }
+  .tt4-them .tt4-ds { text-align: left; }
   :global(html .tm) .tt4-ds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
   :global(html .tm) .tt4-bv .tt4-ds li {
     display: flex; gap: 0.75rem; align-items: center; margin: 0; padding: 0.65rem 0.75rem; border-radius: 12px;
@@ -93,18 +103,18 @@ const conLai = GUONG_MAT.filter((g) => !GIAI_QUOC_GIA.some((q) => q.ten === g.te
     transition: background-color 0.2s ease;
   }
   @media (hover: hover) { :global(html .tm) .tt4-bv .tt4-ds li:hover { background: rgba(255, 255, 255, 0.14); } }
-  .tt4-ds img { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #eceef1; }
+  .tt4-ds img { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--tm-vien); }
   .tt4-ds div { min-width: 0; }
-  :global(html .tm) .tt4-bv .tt4-ds h3 { margin: 0; font-size: 0.9375rem; line-height: 1.3; color: #ffffff; }
+  :global(html .tm) .tt4-bv .tt4-ds h3 { margin: 0; font-size: 0.9375rem; line-height: 1.3; color: var(--tm-trang); }
   :global(html .tm) .tt4-bv .tt4-ds__giai { margin: 0.15rem 0 0; font-size: 0.8125rem; line-height: 1.35; color: var(--tm-vang); }
-  :global(html .tm) .tt4-bv .tt4-ds__lop { margin: 0.1rem 0 0; font-size: 0.75rem; line-height: 1.4; color: rgba(255, 255, 255, 0.66); }
+  :global(html .tm) .tt4-bv .tt4-ds__lop { margin: 0.1rem 0 0; font-size: 0.8125rem; line-height: 1.4; color: rgba(255, 255, 255, 0.78); }
 
   @media (max-width: 1023px) {
     :global(html .tm) .tt4-ds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 768px) {
     :global(html .tm) .tt4-buc { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .tt4-buc__anh { width: 68px; height: 68px; }
+    .tt4-buc__anh { width: 88px; height: 88px; }
     .tt4-buc__anh span { font-size: 1.375rem; }
     /* Điện thoại: hàng vuốt ngang 3 tầng, khỏi kéo dài trang */
     :global(html .tm) .tt4-ds {

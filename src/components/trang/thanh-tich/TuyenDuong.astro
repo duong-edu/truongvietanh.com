@@ -19,13 +19,17 @@ import { TUYEN_DUONG, HOA_TIEU } from './du-lieu';
         <li class="tt3-the">
           <strong class="tt3-so__so">{t.so}</strong>
           <h3>{t.ten.charAt(0).toUpperCase() + t.ten.slice(1)}</h3>
-          <p>{t.mo}</p>
         </li>
       ))}
     </ul>
 
     <details class="tt3-mo">
-      <summary class="tm-nut-them"><span class="tt3-mo__mo">{HOA_TIEU.length} Hoa tiêu xuất sắc</span><span class="tt3-mo__dong">Thu gọn</span></summary>
+      <summary class="tm-nut-them"><span class="tt3-mo__mo">Tiêu chí và danh sách {HOA_TIEU.length} Hoa tiêu xuất sắc</span><span class="tt3-mo__dong">Thu gọn</span></summary>
+      <dl class="tt3-tc">
+        {TUYEN_DUONG.map((t) => (
+          <div><dt>{t.ten.charAt(0).toUpperCase() + t.ten.slice(1)}</dt><dd>{t.mo}</dd></div>
+        ))}
+      </dl>
       <ul class="tt3-ht">
         {HOA_TIEU.map(([ten, lop]) => (
           <li><span class="tt3-ht__ten">{ten}</span> <span class="tt3-ht__lop">Lớp {lop}</span></li>
@@ -36,7 +40,7 @@ import { TUYEN_DUONG, HOA_TIEU } from './du-lieu';
 </section>
 
 <style>
-  :global(.tm) .tt3-td { background: #f2f3f9; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1rem clamp(1.25rem, 3vw, 2.5rem); align-items: center; }
+  :global(.tm) .tt3-td { background: var(--tm-xam); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1rem clamp(1.25rem, 3vw, 2.5rem); align-items: center; }
 
   /* Bốn thẻ nhỏ một hàng */
   .tt3-so { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -46,9 +50,9 @@ import { TUYEN_DUONG, HOA_TIEU } from './du-lieu';
 
   /* Tên Hoa tiêu khi mở: bốn cột */
   .tt3-ht { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 1rem; }
-  :global(.tm) .tt3-td .tt3-ht li { margin: 0; padding: 0.35rem 0; border-bottom: 1px solid #eceef3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.45rem; }
+  :global(.tm) .tt3-td .tt3-ht li { margin: 0; padding: 0.35rem 0; border-bottom: 1px solid var(--tm-vien); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.45rem; }
   :global(.tm) .tt3-td .tt3-ht__ten { font-size: 0.9375rem; line-height: 1.35; color: var(--tm-navy); }
-  :global(.tm) .tt3-td .tt3-ht__lop { font-size: 0.8125rem; line-height: 1.35; color: #5c6080; white-space: nowrap; }
+  :global(.tm) .tt3-td .tt3-ht__lop { font-size: 0.8125rem; line-height: 1.35; color: var(--tm-nhat); white-space: nowrap; }
 
   @media (max-width: 1023px) {
     :global(.tm) .tt3-td { grid-template-columns: minmax(0, 1fr); }
@@ -67,16 +71,18 @@ import { TUYEN_DUONG, HOA_TIEU } from './du-lieu';
   /* Bốn ô navy, số vàng thật lớn */
   :global(html .tm) .tt3-td.tm-dai { display: block; }
   :global(html .tm) .tt3-td .tt3-so { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 1rem 0 0; padding: 0; list-style: none; }
-  :global(html .tm) .tt3-td .tt3-so li.tt3-the { margin: 0; padding: 1.25rem 1.25rem 1.35rem; border: 0; background: radial-gradient(70% 90% at 0% 100%, rgba(255, 221, 0, 0.3), transparent 70%), #1c1e52; transition: transform 0.25s ease; }
+  :global(html .tm) .tt3-td .tt3-so li.tt3-the { margin: 0; padding: 1.25rem 1.25rem 1.35rem; border: 0; background: var(--tm-dem); transition: transform 0.25s ease; }
   @media (hover: hover) { :global(html .tm) .tt3-td .tt3-so li.tt3-the:hover { transform: translateY(-4px); } }
   :global(html .tm) .tt3-td .tt3-so__so { display: block; font-size: clamp(3rem, 2rem + 3vw, 4.75rem); line-height: 1; letter-spacing: -0.03em; color: var(--tm-vang); font-variant-numeric: lining-nums tabular-nums; }
-  :global(html .tm) .tt3-td .tt3-so h3 { margin: 0.5rem 0 0; font-size: 1.0625rem; color: #ffffff; }
-  :global(html .tm) .tt3-td .tt3-so p { margin: 0.35rem 0 0; font-size: 0.875rem; line-height: 1.5; color: rgba(255, 255, 255, 0.78); }
+  :global(html .tm) .tt3-td .tt3-so h3 { margin: 0.5rem 0 0; font-size: 1.125rem; color: var(--tm-trang); }
+  .tt3-tc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1.5rem; margin: 0.9rem 0 0.4rem; }
+  :global(html .tm) .tt3-tc dt { font-size: 0.9375rem; font-weight: 600; color: var(--tm-navy); }
+  :global(html .tm) .tt3-tc dd { margin: 0.15rem 0 0; font-size: 1rem; line-height: 1.55; color: var(--tm-phu); }
+  @media (max-width: 640px) { .tt3-tc { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 1023px) { :global(html .tm) .tt3-td .tt3-so { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 640px) {
     :global(html .tm) .tt3-td .tt3-so { gap: 8px; }
     :global(html .tm) .tt3-td .tt3-so li.tt3-the { padding: 0.9rem; }
-    :global(html .tm) .tt3-td .tt3-so p { font-size: 0.8125rem; }
   }
 </style>
 

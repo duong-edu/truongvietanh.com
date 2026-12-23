@@ -62,13 +62,13 @@ const The = so ? 'ol' : 'ul';
     margin: -6px; padding: 6px; scroll-padding: 0 6px;
   }
   .gt-ray__khung::-webkit-scrollbar { display: none; }
-  .gt-ray__khung:focus-visible { outline: 2px solid #2557d6; outline-offset: -2px; border-radius: 14px; }
+  .gt-ray__khung:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: -2px; border-radius: 14px; }
   .gt-ray__ds { display: flex; gap: var(--gt-ray-khe, 12px); margin: 0; padding: 0; list-style: none; }
   .gt-ray__ds > :global(li) { flex: 0 0 var(--gt-ray-the, 200px); min-width: 0; scroll-snap-align: start; }
   .gt-ray__nut {
     position: absolute; z-index: 2; top: calc(var(--gt-ray-giua, 50%) - 20px);
     display: none; place-items: center; width: 40px; height: 40px; padding: 0;
-    border: 1px solid #e2e8f0; border-radius: 50%; background: #ffffff; color: #26275d;
+    border: 1px solid var(--tm-vien); border-radius: 50%; background: var(--tm-trang); color: var(--tm-navy);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12); cursor: pointer; transition: opacity 0.2s ease, transform 0.2s ease;
   }
   .gt-ray__nut svg { width: 20px; height: 20px; }
@@ -77,7 +77,7 @@ const The = so ? 'ol' : 'ul';
   .gt-ray[data-tran] .gt-ray__nut { display: grid; }
   .gt-ray__nut:hover:not(:disabled) { transform: scale(1.06); }
   .gt-ray__nut:disabled { opacity: 0; pointer-events: none; }
-  .gt-ray__nut:focus-visible { outline: 2px solid #2557d6; outline-offset: 2px; }
+  .gt-ray__nut:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
   @media (max-width: 1360px) { .gt-ray__nut--truoc { left: 6px; } .gt-ray__nut--sau { right: 6px; } }
   /* Hàng chỉ có chữ (nutTren): hai nút xếp ở góc phải phía trên hàng, chừa một dòng riêng */
   @media (hover: hover) {

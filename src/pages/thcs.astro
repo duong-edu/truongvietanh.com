@@ -1,256 +1,222 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeaderBase from '../components/HeaderBase.astro';
-import FooterBase from '../components/FooterBase.astro';
+/**
+ * /thcs (làm lại 22/12/2026). Giữ nguyên URL, title, description, canonical (trỏ sang /trung-hoc-co-so), schema và đường dẫn nội bộ.
+ * H1 viết lại theo luật lọc giọng AI. Luật gọn: màn đầu → trả lời thẳng + hai con số + form → tâm lý tuổi dậy thì
+ * → dải navy bảy ô ảnh môi trường → ảnh tràn ngang (cách dẫn dắt, giá trị) → bản đồ phát triển → hỏi đáp → xem tiếp → đặt lịch.
+ */
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauCon from '../components/trang/trang-con/DauCon.astro';
+import FormCon from '../components/trang/trang-con/FormCon.astro';
+import HoiDapCon from '../components/trang/trang-con/HoiDapCon.astro';
+import TacGiaCon from '../components/trang/trang-con/TacGiaCon.astro';
+import XemTiep from '../components/trang/XemTiep.astro';
+import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
+import BanDo from '../components/trang/cap-hoc/BanDo.astro';
+import '../styles/trang-cap-hoc.css';
+
+const title = 'THCS Việt Anh – Bứt Phá Không Lệch Hướng';
+const canonical = 'https://truongvietanh.com/trung-hoc-co-so';
+const trang = 'https://truongvietanh.com/thcs';
+const ANH = '/images/trang/trang-con';
+
+const faqs = [
+  { q: 'Tuổi dậy thì có nên quản chặt không?', a: 'Không. Kiểm soát chặt thường dẫn đến phản ứng ngược: con càng không chia sẻ. Cần dẫn dắt để con hợp tác và tự nguyện trưởng thành.' },
+  { q: 'Con đang nghiện điện thoại thì sao?', a: 'Cần dạy con dùng công nghệ đúng cách, với kỹ năng công dân số và Digital Quotient. Cấm không giải quyết được gốc rễ vấn đề.' },
+  { q: 'Làm sao để con nghe lời hơn?', a: 'Khi con được lắng nghe, được hiểu và được trao trách nhiệm, con sẽ hợp tác tự nhiên hơn.' },
+  { q: 'Trường khác gì so với nơi khác?', a: 'Chúng tôi chăm lo học lực cùng với bản lĩnh, cảm xúc, sự tự chủ và định hướng của học sinh.' },
+];
+
 const structuredData = [
   {
-    "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
-    "name": "THCS Việt Anh",
-    "url": "https://truongvietanh.com/thcs",
-    "description": "THCS Việt Anh – bứt phá không lệch hướng, dẫn dắt tuổi dậy thì đúng cách.",
-    "address": { "@type": "PostalAddress", "addressLocality": "Hồ Chí Minh", "addressCountry": "VN" }
+    '@context': 'https://schema.org',
+    '@type': 'EducationalOrganization',
+    name: 'THCS Việt Anh',
+    url: trang,
+    description: 'THCS Việt Anh – bứt phá không lệch hướng, dẫn dắt tuổi dậy thì đúng cách.',
+    address: { '@type': 'PostalAddress', addressLocality: 'Hồ Chí Minh', addressCountry: 'VN' },
   },
   {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      { "@type": "Question", "name": "Tuổi dậy thì có nên quản chặt không?", "acceptedAnswer": { "@type": "Answer", "text": "Không. Cần dẫn dắt thay vì kiểm soát để học sinh hợp tác và trưởng thành." } },
-      { "@type": "Question", "name": "Con đang nghiện điện thoại thì sao?", "acceptedAnswer": { "@type": "Answer", "text": "Cần dạy cách sử dụng công nghệ đúng, không chỉ cấm đoán." } },
-      { "@type": "Question", "name": "Làm sao để con nghe lời hơn?", "acceptedAnswer": { "@type": "Answer", "text": "Khi con được hiểu và được tôn trọng, con sẽ hợp tác hơn tự nhiên." } },
-      { "@type": "Question", "name": "Trường khác gì so với nơi khác?", "acceptedAnswer": { "@type": "Answer", "text": "Tập trung vào phát triển con người toàn diện, không chỉ học lực và điểm số." } }
-    ]
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   },
   {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://truongvietanh.com" },
-      { "@type": "ListItem", "position": 2, "name": "THCS", "item": "https://truongvietanh.com/thcs" }
-    ]
-  }
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://truongvietanh.com' },
+      { '@type': 'ListItem', position: 2, name: 'THCS', item: trang },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${canonical}#webpage`,
+    url: canonical,
+    name: title,
+    inLanguage: 'vi-VN',
+    dateModified: '2026-12-22T09:00:00+07:00',
+    author: { '@type': 'Person', '@id': 'https://nguyenmanhduong.com/#person', name: 'Nguyễn Mạnh Dương', jobTitle: 'Nhà sáng lập & Chủ tịch hệ thống giáo dục K-12 Việt Anh', url: 'https://nguyenmanhduong.com' },
+  },
+];
+
+const hai = [
+  ['Phát triển bản lĩnh từ bên trong', 'Dễ lệch hành vi và mất kiểm soát'],
+  ['Tự chủ và trưởng thành sớm hơn', 'Phụ thuộc và không có mục tiêu'],
+  ['Bắt đầu có định hướng rõ ràng', 'Khó quay lại quỹ đạo sau này'],
+];
+const moiTruong = [
+  { anh: 'hoc-thuat', nhan: 'Học thuật', t: 'Học thuật tích hợp tiếp nối', m: 'Giữ nền tảng học tập ổn định', alt: 'Bạn nam trung học học bài trên máy tính xách tay trong lớp' },
+  { anh: 'cam-xuc', nhan: 'Cảm xúc, xã hội', t: 'Phát triển cảm xúc và xã hội', m: 'Hiểu mình, hiểu người, xây dựng quan hệ lành mạnh', alt: 'Học sinh ngồi vòng tròn trên thảm trò chuyện cùng cô giáo' },
+  { anh: 'tu-chu', nhan: 'Tự chủ với PDR', t: 'PDR: tự chủ và tự dẫn dắt', m: 'Học sinh học cách đặt mục tiêu và tự chịu trách nhiệm', alt: 'Hai bạn nam cùng xem tập giấy vàng tại bàn học' },
+  { anh: 'dong-hanh', nhan: 'GVCN và Buddy', t: 'Hai lớp hỗ trợ là GVCN và Buddy', m: 'Luôn có người hiểu và theo sát học sinh', alt: 'Cô giáo ngồi trên sàn lớp làm dự án cùng học sinh' },
+  { anh: 'leader', nhan: 'Leader in Me', t: 'Leader in Me', m: 'Xây dựng thói quen, giá trị và tư duy lãnh đạo', alt: 'Bốn học sinh đứng cùng đọc sách trước bảng nội quy thư viện' },
+  { anh: 'cong-nghe', nhan: 'Công dân số, AI', t: 'Công dân số và AI', m: 'Biết dùng và làm chủ công nghệ', alt: 'Học sinh làm bài trên máy tính trong lớp' },
+  { anh: 'trai-nghiem', nhan: 'Trải nghiệm', t: 'Trải nghiệm và định hướng', m: 'Hiểu bản thân thông qua va chạm thực tế', alt: 'Học sinh phỏng vấn một người nước ngoài trong công viên' },
+];
+const giaTri = [
+  { nhan: 'Bản lĩnh', m: 'Bản lĩnh hơn: biết kiểm soát cảm xúc và hành vi của mình.' },
+  { nhan: 'Tự chủ', m: 'Tự chủ hơn: biết mình cần làm gì và chịu trách nhiệm.' },
+  { nhan: 'Giao tiếp tốt', m: 'Giao tiếp tốt hơn: xây dựng mối quan hệ lành mạnh với mọi người.' },
+  { nhan: 'Làm chủ công nghệ', m: 'Không bị cuốn vào mạng xã hội và điện thoại.' },
+  { nhan: 'Có định hướng', m: 'Bắt đầu hiểu mình và tương lai muốn đi đâu.' },
+];
+const lienQuan = [
+  { href: '/tuyen-sinh/thcs', ten: 'Tuyển sinh THCS', mo: '', anh: '/images/trang/hinh-anh/khai-giang-2025-hat-cung-co-400.webp' },
+  { href: '/tuyen-sinh/trai-he-thcs-2026', ten: 'Trại hè Lion Camp', mo: '', anh: '/images/trang/hinh-anh/clb-bong-da-hai-ban-om-nhau-400.webp' },
+  { href: '/thpt', ten: 'THPT Việt Anh', mo: '', anh: '/images/trang/hinh-anh/olympic-2026-nu-sinh-ban-cung-400.webp' },
+  { href: 'https://truongvietanh.com/du-hoc', ten: 'Du học', mo: '', anh: '/images/trang/hinh-anh/hoi-sach-hoc-sinh-doc-sach-400.webp' },
 ];
 ---
 
-<BaseLayout
-  title="THCS Việt Anh – Bứt Phá Không Lệch Hướng"
+<KhungTrang
+  title={title}
   description="THCS Việt Anh: dẫn dắt tuổi dậy thì đúng cách — phát triển bản lĩnh, tự chủ và định hướng. Không kiểm soát, không bỏ lỏng."
-  canonical="https://truongvietanh.com/trung-hoc-co-so"
+  canonical={canonical}
   ogImage="https://media.truongvietanh.com/images/thuyet-trinh-09.webp"
   noPopup={true}
   structuredData={structuredData}
 >
-  <div class="pp-page">
-    <HeaderBase />
+  <div class="ch ch-cs">
+    <DauCon
+      tieuDe={'THCS Việt\u00a0Anh lớp\u00a06\u00a0đến\u00a09 tại Gò\u00a0Vấp và Bình\u00a0Tân'}
+      mo="THCS là lúc học sinh thay đổi mạnh nhất về cảm xúc, hành vi và suy nghĩ."
+      bo={{ goc: `${ANH}/thcs-lop-9-khai-giang`, co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1440 }}
+      alt="Học sinh lớp 9 Việt Anh cùng cầm biển lớp trong lễ khai giảng"
+      coHien="(max-width: 768px) 100vw, 62vw"
+      viTri="50% 40%"
+      nut={{ chu: 'Nhận học phí và lịch học', href: '#dang-ky', viTri: 'thcs-dau', cta: 'thcs-dau-tu-van' }}
+      nutPhu={{ chu: 'Chat ngay', href: 'https://zalo.me/1678310120468101523', ngoai: true, cta: 'thcs-dau-zalo' }}
+    />
 
-    <!-- BLOCK 1: HERO -->
-    <section class="pp-hero">
-      <div class="pp-hero-inner">
-        <h1 class="pp-h1">
-          Tuổi dậy thì không phải là giai đoạn<br />"khó bảo"
-          <span class="pp-h1-accent">mà là giai đoạn quyết định con bạn sẽ<br />đi theo hướng nào</span>
-        </h1>
-        <p class="pp-subtitle">
-          THCS là lúc học sinh thay đổi mạnh nhất về cảm xúc, hành vi và suy nghĩ. Nếu không được dẫn dắt đúng, đây có thể là giai đoạn lệch hướng. Nếu được đồng hành đúng cách, đây lại là bước đệm để con tiến xa hơn.
-        </p>
-        <div class="pp-cta-row">
-          <a href="#pp-form" class="pp-btn pp-btn-gold">Nhận brochure →</a>
-          <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="pp-btn pp-btn-outline">Chat ngay →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- BLOCK 2: RICH TEXT -->
-    <section class="pp-richtext">
-      <div class="pp-richtext-inner">
-        <h2>Điều đáng lo không phải tuổi dậy thì, mà là thiếu người dẫn dắt đúng</h2>
-        <p>Nhiều phụ huynh bắt đầu lo khi con vào THCS: con thay đổi tính cách, ít chia sẻ hơn, dễ bị bạn bè ảnh hưởng, dành nhiều thời gian cho điện thoại.</p>
-        <div class="pp-callout">Phản ứng thường gặp là siết chặt hơn, ép học nhiều hơn hoặc buông lỏng. Cả ba cách đều không hiệu quả.</div>
-        <p>Thực ra <strong>đây không phải "vấn đề cần xử lý"</strong>, mà là giai đoạn con phát triển mạnh nhất. Các em muốn khẳng định bản thân, muốn được công nhận và bắt đầu tự hỏi "mình là ai".</p>
-        <div class="pp-callout">Được dẫn dắt đúng, con sẽ trưởng thành nhanh hơn, bản lĩnh hơn và bắt đầu có định hướng.</div>
-      </div>
-    </section>
-
-    <!-- BLOCK 3: STATS -->
-    <section class="pp-stats">
-      <div class="pp-stats-inner">
-        <h2>THCS là giai đoạn biến đổi mạnh nhất</h2>
-        <div class="pp-stats-cols">
-          <div class="pp-stats-col">
-            <h3>Nếu không được định hướng…</h3>
-            <ul>
-              <li>Dễ lệch hành vi và mất kiểm soát</li>
-              <li>Khó quay lại quỹ đạo sau này</li>
-              <li>Phụ thuộc và không có mục tiêu</li>
-            </ul>
-          </div>
-          <div class="pp-stats-col">
-            <h3>Nếu được dẫn dắt đúng…</h3>
-            <ul>
-              <li>Phát triển bản lĩnh từ bên trong</li>
-              <li>Tự chủ và trưởng thành sớm hơn</li>
-              <li>Bắt đầu có định hướng rõ ràng</li>
-            </ul>
-          </div>
-        </div>
-        <p style="text-align:center;margin-top:1.5rem;color:#64748b;font-size:1rem;">Cảm xúc thay đổi nhanh và mạnh · Ảnh hưởng từ bạn bè tăng cao · Thời gian dùng thiết bị số tăng đột biến · Đây cũng là lúc hình thành nhân cách lâu dài</p>
-      </div>
-    </section>
-
-    <!-- BLOCK 4: FEATURES -->
-    <section class="pp-features">
-      <div class="pp-features-inner">
-        <h2>Môi trường giúp học sinh làm chủ tuổi dậy thì</h2>
-        <div class="pp-feat-grid">
-          <div class="pp-feat-card">
-            <strong>Học thuật tích hợp tiếp nối</strong>
-            <p>Giữ nền tảng học tập ổn định, không bị "tụt nhịp"</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Phát triển cảm xúc và xã hội</strong>
-            <p>Hiểu mình, hiểu người, xây dựng quan hệ lành mạnh</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>PDR: tự chủ và tự dẫn dắt</strong>
-            <p>Học sinh học cách đặt mục tiêu và tự chịu trách nhiệm</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Đồng hành 2 lớp (GVCN + Buddy)</strong>
-            <p>Luôn có người hiểu và theo sát học sinh</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Leader in Me</strong>
-            <p>Xây dựng thói quen, giá trị và tư duy lãnh đạo</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Công dân số và AI</strong>
-            <p>Biết dùng công nghệ, không bị công nghệ kiểm soát</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Trải nghiệm và định hướng</strong>
-            <p>Hiểu bản thân thông qua va chạm thực tế</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BLOCK 5: TEXT WITH IMAGE -->
-    <section class="pp-textimg">
-      <div class="pp-textimg-inner">
-        <div class="pp-textimg-text">
-          <h2>Tuổi dậy thì cần được dẫn dắt hơn là kiểm soát</h2>
-          <p>Ở Việt Anh, học sinh không bị ép buộc hay "quản lý cứng".</p>
-          <p>Các em được <strong>lắng nghe, thấu hiểu và dẫn dắt</strong>.</p>
-          <div class="pp-callout">Giáo viên giúp học sinh hiểu cảm xúc, kiểm soát hành vi và suy nghĩ rõ ràng hơn.</div>
-          <p>Nhờ vậy học sinh trưởng thành từ bên trong, không cần ai kiểm soát từ bên ngoài.</p>
-        </div>
-        <div class="pp-textimg-img">
-          <img src="https://media.truongvietanh.com/images/thuyet-trinh-09.webp" alt="Học sinh THCS Việt Anh" loading="lazy" width="600" height="400" />
-        </div>
-      </div>
-    </section>
-
-    <!-- BLOCK 6: VALUE CARDS -->
-    <section class="pp-valuecards">
-      <div class="pp-valuecards-inner">
-        <h2>Những giá trị học sinh nhận được</h2>
-        <div class="pp-value-grid">
-          <div class="pp-value-card">
-            <strong>Bản lĩnh hơn</strong>
-            <p>Biết kiểm soát cảm xúc và hành vi của mình</p>
-          </div>
-          <div class="pp-value-card">
-            <strong>Tự chủ hơn</strong>
-            <p>Biết mình cần làm gì và chịu trách nhiệm</p>
-          </div>
-          <div class="pp-value-card">
-            <strong>Giao tiếp tốt hơn</strong>
-            <p>Xây dựng mối quan hệ lành mạnh với mọi người</p>
-          </div>
-          <div class="pp-value-card">
-            <strong>Làm chủ công nghệ</strong>
-            <p>Không bị cuốn vào mạng xã hội và điện thoại</p>
-          </div>
-          <div class="pp-value-card">
-            <strong>Có định hướng</strong>
-            <p>Bắt đầu hiểu mình và tương lai muốn đi đâu</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BLOCK 7: FAQ -->
-    <section class="pp-faq">
-      <div class="pp-faq-inner">
-        <h2>Câu hỏi phụ huynh thường gặp</h2>
-        <div class="pp-faq-item">
-          <p class="pp-faq-q">Tuổi dậy thì có nên quản chặt không?</p>
-          <p class="pp-faq-a">Không. Kiểm soát chặt thường dẫn đến phản ứng ngược: con càng không chia sẻ. Cần dẫn dắt thay vì kiểm soát để con hợp tác và tự nguyện trưởng thành.</p>
-        </div>
-        <div class="pp-faq-item">
-          <p class="pp-faq-q">Con đang nghiện điện thoại thì sao?</p>
-          <p class="pp-faq-a">Cần dạy con cách sử dụng công nghệ đúng (kỹ năng công dân số và Digital Quotient) thay vì chỉ cấm, vì cấm không giải quyết được gốc rễ vấn đề.</p>
-        </div>
-        <div class="pp-faq-item">
-          <p class="pp-faq-q">Làm sao để con nghe lời hơn?</p>
-          <p class="pp-faq-a">Khi con được lắng nghe, được hiểu và được trao trách nhiệm, con sẽ hợp tác tự nhiên hơn thay vì phải bị ép buộc.</p>
-        </div>
-        <div class="pp-faq-item">
-          <p class="pp-faq-q">Trường khác gì so với nơi khác?</p>
-          <p class="pp-faq-a">Chúng tôi chăm lo cả bản lĩnh, cảm xúc, sự tự chủ và định hướng của học sinh, không chỉ học lực và điểm số.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- BLOCK 8: FORM -->
-    <section class="pp-form-block" id="pp-form">
-      <div class="pp-form-block-inner">
-        <h2>Nhận "Bản đồ phát triển" riêng cho con</h2>
-        <p>Sau bài trắc nghiệm 2 phút, Việt Anh dựng bản đồ 5 trục (kiến thức, kỹ năng, tiếng Anh, thể chất, hướng nghiệp) và gợi ý lộ trình phù hợp cho con.</p>
-        <ul>
-          <li>8 câu hỏi ngắn theo đúng lớp của con</li>
-          <li>Kết quả 5 trục và 3 việc làm được ngay tuần này</li>
-          <li>Tư vấn cá nhân hoá 1:1 theo kết quả của con</li>
+    <section class="tm-dai tc-dai ch-vao" id="tu-van" aria-labelledby="tu-van-td">
+      <div class="ch-vao__chu">
+        <h2 id="tu-van-td">Chương trình THCS Việt Anh</h2>
+        <p class="ch-vao__dap">Trường THCS Việt Anh (lớp 6–9, Gò Vấp và Bình Tân, TP.HCM) giữ nền tảng học thuật, rèn tự chủ qua PDR, dạy công dân số và AI.</p>
+        <ul class="ch-so" style="--ch-cot: 2">
+          <li><b>6–9</b><span>lớp trung học cơ sở</span></li>
+          <li><b>2</b><span>lớp hỗ trợ: GVCN và Buddy</span></li>
         </ul>
-        <a href="/quiz?src=thcs-pillar" class="pp-btn pp-btn-gold pp-quiz-cta" style="font-size:1.1rem;padding:1.1rem 2.4rem;margin-top:.25rem">Làm trắc nghiệm miễn phí (2 phút) →</a>
-      </div>
-    </section>
-
-    <!-- BLOCK 9: LINKS -->
-    <section class="pp-links">
-      <div class="pp-links-inner">
-        <h2>Các chương trình liên quan</h2>
-        <div class="pp-link-grid">
-          <a href="/tuyen-sinh/thcs" class="pp-link-card">
-            <strong>Chương trình THCS Việt Anh</strong>
-            <span>Môi trường dẫn dắt tuổi dậy thì đúng cách</span>
-          </a>
-          <a href="/tuyen-sinh/trai-he-thcs-2026" class="pp-link-card">
-            <strong>Lion Camp – trại hè THCS</strong>
-            <span>Giúp con trưởng thành nhanh trong 6 tuần</span>
-          </a>
-          <a href="/thpt" class="pp-link-card">
-            <strong>Chương trình THPT Việt Anh</strong>
-            <span>Bước tiếp theo: định hướng tương lai</span>
-          </a>
-          <a href="https://truongvietanh.com/du-hoc" class="pp-link-card">
-            <strong>Du học</strong>
-            <span>Mở rộng cơ hội học tập quốc tế</span>
-          </a>
-          <a href="https://truongvietanh.com/phu-huynh/" class="pp-link-card" style="grid-column:1/-1">
-            <strong>Thời khoá biểu mẫu các lớp</strong>
-            <span>truongvietanh.com/phu-huynh/</span>
-          </a>
+        <div class="ch-vao__lk">
+          <a class="tc-di" href="/hoc-phi">Xem bảng học phí</a>
         </div>
       </div>
+      <div class="ch-vao__form" id="dang-ky">
+        <FormCon
+          formId="cs"
+          funnelCode="pillar-thcs-2026"
+          schoolLevel="thcs"
+          title="Nhận học phí và lịch học"
+          description=""
+          socialProof=""
+          nextText="Nhận tư vấn"
+          submitText="Gửi thông tin"
+          successMessage="Đã nhận thông tin của bạn. Nhân viên tư vấn sẽ liên hệ trong 24 giờ làm việc."
+        />
+      </div>
     </section>
 
-    <FooterBase />
-  </div>
+    <section class="tm-dai tc-dai tc-nua tc-dai--kem" id="dan-dat" aria-labelledby="dan-dat-td">
+      <figure class="tc-nua__anh">
+        <img src={`${ANH}/thcs-thuyet-trinh-tieng-anh-1280.webp`} srcset={`${ANH}/thcs-thuyet-trinh-tieng-anh-800.webp 800w, ${ANH}/thcs-thuyet-trinh-tieng-anh-1280.webp 1280w, ${ANH}/thcs-thuyet-trinh-tieng-anh-1920.webp 1920w`} sizes="(max-width: 900px) 100vw, 48vw" alt="Học sinh Việt Anh đứng thuyết trình bằng tiếng Anh" width="1280" height="853" loading="lazy" decoding="async" />
+      </figure>
+      <div class="tc-nua__than">
+        <div class="ch-td">
+          <h2 id="dan-dat-td">Tâm lý tuổi dậy thì</h2>
+          <p>Nhiều phụ huynh lo khi con vào THCS: thay đổi tính cách, ít chia sẻ hơn.</p>
+        </div>
+        <div class="tc-bang ch-hai" id="bien-doi">
+          <table>
+            <thead><tr><th scope="col">Được dẫn dắt đúng</th><th scope="col">Thiếu định hướng</th></tr></thead>
+            <tbody>
+              {hai.map(([dung, sai]) => <tr><td>{dung}</td><td>{sai}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+        <details class="tc-gap">
+          <summary>Con thay đổi thế nào</summary>
+          <p>Cảm xúc thay đổi nhanh và mạnh, ảnh hưởng từ bạn bè tăng cao, thời gian dùng thiết bị số tăng đột biến. Đây cũng là lúc hình thành nhân cách lâu dài.</p>
+          <p>Các em muốn khẳng định bản thân, muốn được công nhận và bắt đầu tự hỏi "mình là ai". Đây là giai đoạn con phát triển mạnh nhất.</p>
+          <p>Phản ứng thường gặp là siết chặt hơn, ép học nhiều hơn hoặc buông lỏng. Cả ba cách đều không hiệu quả.</p>
+        </details>
+      </div>
+    </section>
 
-  <style>*, *::before, *::after{ box-sizing: border-box; }.pp-page{ font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #1a1a2e; line-height: 1.6; }.pp-hero{ background: linear-gradient(160deg, rgba(24,25,58,0.65) 0%, rgba(38,39,93,0.55) 50%, rgba(16,16,36,0.70) 100%), url('https://media.truongvietanh.com/images/Block%20Hero%20_%20BG%20-%20website/thcs-banner-chinh-1.jpg') center/cover no-repeat; color: white; padding: 4rem 1.5rem 3.5rem; text-align: center; }.pp-hero-inner{ max-width: 820px; margin: 0 auto; }.pp-h1{ font-size: 2.4rem; font-weight: 800; line-height: 1.3; margin-bottom: 1.25rem; color: #f9dd0e; }.pp-h1-accent{ color: #ffffff; display: block; margin-top: .5rem; font-size: 1rem; }.pp-subtitle{ font-size: 1.1rem; color: #ffffff; opacity: 1; margin-bottom: 2.5rem; line-height: 1.75; }.pp-hero .pp-hero-inner > p{ color: #ffffff; }.pp-cta-row{ display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }.pp-btn{ display: inline-block; padding: .9rem 2rem; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 1rem; transition: opacity .2s; }.pp-btn:hover{ opacity: .88; }.pp-btn-gold{ background: #f9dd0e; color: #26275D; }.pp-btn-outline{ background: transparent; color: white; border: 2px solid rgba(255,255,255,.7); }.pp-richtext{ background: #fff; padding: 4.5rem 1.5rem; }.pp-richtext-inner{ max-width: 820px; margin: 0 auto; }.pp-richtext h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; margin-bottom: 1.5rem; line-height: 1.4; }.pp-richtext p{ font-size: 1.05rem; color: #334155; line-height: 1.8; margin-bottom: 1rem; }.pp-callout{ color: #26275D; font-weight: 700; font-size: 1.05rem; padding: .6rem 1rem; margin: 1.25rem 0; background: #fffbeb; border-radius: 6px; }.pp-stats{ background: #f8fafc; padding: 4rem 1.5rem; border-top: 3px solid #e2e8f0; }.pp-stats-inner{ max-width: 900px; margin: 0 auto; }.pp-stats-inner > h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; text-align: center; margin-bottom: 2rem; }.pp-stats-cols{ display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }.pp-stats-col{ background: white; border-radius: 12px; padding: 1.75rem; box-shadow: 0 2px 10px rgba(0,0,0,.05); }.pp-stats-col h3{ font-size: 1.5rem; font-weight: 700; color: #26275D; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: .5rem; }.pp-stats-col ul{ list-style: none; padding: 0; margin: 0; }.pp-stats-col li{ padding: .4rem 0 .4rem 1.5rem; position: relative; color: #475569; font-size: 1rem; }.pp-stats-col li::before{ content: '✓'; position: absolute; left: 0; color: #22c55e; font-weight: 700; }.pp-stats-col:first-child li::before{ content: '•'; left: .3rem; color: #94a3b8; }.pp-features{ background: #26275D; color: white; padding: 4.5rem 1.5rem; }.pp-features-inner{ max-width: 1050px; margin: 0 auto; }.pp-features h2{ font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 2.5rem; color: #f9dd0e; }.pp-features, .pp-features .pp-feat-card p, .pp-features .pp-feat-card strong{ color: #ffffff; }.pp-feat-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }.pp-feat-card{ background: rgba(255,255,255,.08); border-radius: 12px; padding: 1.5rem; border: 1px solid rgba(255,255,255,.12); }.pp-feat-card .pp-icon{ font-size: 2rem; display: block; margin-bottom: .75rem; }.pp-feat-card strong{ display: block; font-size: 1rem; margin-bottom: .5rem; }.pp-feat-card p{ font-size: 1rem; opacity: .82; line-height: 1.65; margin: 0; }.pp-textimg{ background: white; padding: 4.5rem 1.5rem; }.pp-textimg-inner{ max-width: 1050px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: center; }.pp-textimg-text h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; margin-bottom: 1.25rem; line-height: 1.4; }.pp-textimg-text p{ color: #334155; line-height: 1.8; margin-bottom: .8rem; }.pp-textimg-img img{ width: 100%; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.12); }.pp-valuecards{ background: #f8fafc; padding: 4rem 1.5rem; }.pp-valuecards-inner{ max-width: 1050px; margin: 0 auto; }.pp-valuecards h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; text-align: center; margin-bottom: 2rem; }.pp-value-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }.pp-value-card{ background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,.07); }.pp-value-card .pp-icon{ font-size: 2rem; display: block; margin-bottom: .75rem; }.pp-value-card strong{ display: block; color: #26275D; font-size: 1rem; margin-bottom: .4rem; }.pp-value-card p{ color: #475569; font-size: 1rem; line-height: 1.6; margin: 0; }.pp-faq{ background: white; padding: 4rem 1.5rem; }.pp-faq-inner{ max-width: 820px; margin: 0 auto; }.pp-faq h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; text-align: center; margin-bottom: 2rem; }.pp-faq-item{ border-bottom: 1px solid #e2e8f0; padding: 1.25rem 0; }.pp-faq-q{ font-size: 1rem; font-weight: 700; color: #26275D; margin-bottom: .6rem; }.pp-faq-a{ color: #475569; font-size: 1rem; line-height: 1.75; margin: 0; }.pp-form-block{ background: #26275D; padding: 4.5rem 1.5rem; }.pp-form-block-inner{ max-width: 580px; margin: 0 auto; text-align: center; }.pp-form-block h2{ color: #f9dd0e; font-size: 1.5rem; font-weight: 800; margin-bottom: .75rem; }.pp-form-block p{ color: rgba(255,255,255,.82); margin-bottom: 1.5rem; line-height: 1.7; }.pp-form-block ul{ list-style: none; padding: 0; text-align: left; display: inline-block; margin-bottom: 2rem; }.pp-form-block li{ color: rgba(255,255,255,.9); padding: .3rem 0 .3rem 1.5rem; position: relative; }.pp-form-block li::before{ content: '✓'; position: absolute; left: 0; color: #f9dd0e; font-weight: 700; }.pp-links{ background: #f8fafc; padding: 4rem 1.5rem; border-top: 3px solid #e2e8f0; }.pp-links-inner{ max-width: 900px; margin: 0 auto; }.pp-links h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; text-align: center; margin-bottom: 2rem; }.pp-link-grid{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }.pp-link-card{ background: white; border-radius: 10px; padding: 1.25rem 1.5rem; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.06); display: block; transition: transform .15s; }.pp-link-card:hover{ transform: translateY(-2px); }.pp-link-card strong{ display: block; color: #26275D; font-size: 1rem; margin-bottom: .3rem; }.pp-link-card span{ color: #64748b; font-size: 1rem; }
-    @media (max-width: 900px) {.pp-feat-grid{ grid-template-columns: repeat(2, 1fr); }.pp-value-grid{ grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 768px) {.pp-h1{ font-size: 1.7rem; }.pp-textimg-inner{ grid-template-columns: 1fr; }.pp-stats-cols{ grid-template-columns: 1fr; }.pp-link-grid{ grid-template-columns: 1fr; } }
-    @media (max-width: 560px) {.pp-cta-row{ flex-direction: column; align-items: center; }.pp-feat-grid{ grid-template-columns: 1fr; }.pp-value-grid{ grid-template-columns: 1fr; } }
-  </style>
-</BaseLayout>
+    <section class="tm-dai tc-dai tc-dai--navy" id="moi-truong" aria-labelledby="moi-truong-td">
+      <div class="ch-td"><h2 id="moi-truong-td">Môi trường học THCS</h2></div>
+      <ul class="ch-o ch-o--7">
+        {moiTruong.map((o) => (
+          <li>
+            <figure><img src={`${ANH}/thcs-o-${o.anh}-900.webp`} srcset={`${ANH}/thcs-o-${o.anh}-480.webp 480w, ${ANH}/thcs-o-${o.anh}-900.webp 900w`} sizes="(max-width: 900px) 46vw, 31vw" alt={o.alt} width="900" height="600" loading="lazy" decoding="async" /></figure>
+            <h3>{o.nhan}</h3>
+          </li>
+        ))}
+      </ul>
+      <details class="tc-gap ch-them">
+        <summary>Nói rõ từng điểm</summary>
+        {moiTruong.map((o) => <p><strong>{o.t}.</strong> {o.m}.</p>)}
+      </details>
+    </section>
+
+    <section class="tm-dai tc-dai ch-toan" id="dong-hanh" aria-labelledby="dong-hanh-td">
+      <div class="ch-td ch-td--doi">
+        <h2 id="dong-hanh-td">Cách thầy cô dẫn dắt học sinh</h2>
+        <p>Giáo viên giúp học sinh hiểu cảm xúc, kiểm soát hành vi và suy nghĩ rõ ràng.</p>
+      </div>
+      <figure><img src={`${ANH}/thcs-toan-vong-tron-1920.webp`} srcset={[800, 1280, 1920, 2560].map((w) => `${ANH}/thcs-toan-vong-tron-${w}.webp ${w}w`).join(', ')} sizes="100vw" alt="Học sinh trung học ngồi vòng tròn trên thảm trong buổi sinh hoạt lớp" width="1920" height="853" loading="lazy" decoding="async" /></figure>
+      <ul class="ch-nam" id="gia-tri">
+        {giaTri.map((g) => <li>{g.nhan}</li>)}
+      </ul>
+      <details class="tc-gap ch-them">
+        <summary>Học sinh nhận được gì</summary>
+        <p>Ở Việt Anh, các em được lắng nghe, thấu hiểu và dẫn dắt, nhờ vậy trưởng thành từ bên trong.</p>
+        {giaTri.map((g) => <p>{g.m}</p>)}
+      </details>
+    </section>
+
+    <BanDo
+      ma="thcs"
+      tieuDe={'Nhận "Bản đồ phát triển" cho con'}
+      mo="Trắc nghiệm 2 phút, nhận gợi ý lộ trình cho con."
+      dayDu="Sau bài trắc nghiệm 2 phút, Việt Anh dựng bản đồ 5 trục (kiến thức, kỹ năng, tiếng Anh, thể chất, hướng nghiệp) và gợi ý lộ trình phù hợp cho con."
+      y={['8 câu hỏi ngắn theo đúng lớp của con', 'Kết quả 5 trục và 3 việc làm được ngay tuần này', 'Tư vấn cá nhân hoá 1:1 theo kết quả của con']}
+      href="/quiz?src=thcs-pillar"
+      anh={{ goc: `${ANH}/thcs-nhom-ve`, co: [800, 1280], alt: 'Ba bạn nữ cùng vẽ sơ đồ tại bàn nhóm', rong: 1280, cao: 960 }}
+    />
+
+    <HoiDapCon hoi={faqs} tieuDe="Câu hỏi phụ huynh thường gặp" />
+
+    <XemTiep muc={lienQuan} tieuDe="Các chương trình liên quan" nen="trang" />
+
+    <section class="tm-dai tc-dai tm-dai--xam ch-cuoi" aria-label="Thời khoá biểu và tác giả">
+      <ul>
+        <li><a href="https://truongvietanh.com/phu-huynh/">Thời khoá biểu mẫu các lớp</a></li>
+      </ul>
+      <TacGiaCon>
+        <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: 22/12/2026.</em></p>
+      </TacGiaCon>
+    </section>
+
+    <DatLichCuoi ma="thcs" mo="Xem lớp học thật tại Gò Vấp hoặc Bình Tân." />
+  </div>
+</KhungTrang>

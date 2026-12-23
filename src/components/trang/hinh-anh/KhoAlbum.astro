@@ -316,7 +316,7 @@ const muiTen = (lui: boolean) => (lui ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6');
     border: 0;
     border-radius: 12px;
     overflow: hidden;
-    background: #e8eaf3;
+    background: var(--tm-vien);
     color: var(--tm-navy);
     font: inherit;
     text-align: left;
@@ -331,13 +331,13 @@ const muiTen = (lui: boolean) => (lui ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6');
     background: rgba(255, 255, 255, 0.88);
   }
   .tm .ha-kho .ha-cdr__ten { min-width: 0; font-size: 0.8125rem; line-height: 1.3; color: var(--tm-navy); }
-  .tm .ha-kho .ha-cdr__o[aria-pressed='true'] { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--tm-navy); }
+  .tm .ha-kho .ha-cdr__o[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--tm-trang), 0 0 0 4px var(--tm-navy); }
   .tm .ha-kho .ha-cdr__o[aria-pressed='true'] .ha-cdr__chu { background: var(--tm-navy); }
-  .tm .ha-kho .ha-cdr__o[aria-pressed='true'] .ha-cdr__ten { color: #ffffff; }
+  .tm .ha-kho .ha-cdr__o[aria-pressed='true'] .ha-cdr__ten { color: var(--tm-trang); }
   .tm .ha-kho .ha-cdr__o:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 3px; }
   @media (hover: hover) {
     .tm .ha-kho .ha-cdr__o:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12); }
-    .tm .ha-kho .ha-cdr__o[aria-pressed='true']:hover { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--tm-navy), 0 8px 20px rgba(15, 23, 42, 0.12); }
+    .tm .ha-kho .ha-cdr__o[aria-pressed='true']:hover { box-shadow: 0 0 0 2px var(--tm-trang), 0 0 0 4px var(--tm-navy), 0 8px 20px rgba(15, 23, 42, 0.12); }
     .tm .ha-kho .ha-cdr__o:hover img { transform: scale(1.04); }
   }
 
@@ -351,9 +351,9 @@ const muiTen = (lui: boolean) => (lui ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6');
     width: 40px;
     height: 40px;
     padding: 0;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--tm-vien);
     border-radius: 50%;
-    background: #ffffff;
+    background: var(--tm-trang);
     color: var(--tm-navy);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
     cursor: pointer;
@@ -371,18 +371,18 @@ const muiTen = (lui: boolean) => (lui ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6');
   .tm .ha-kho .ha-nam { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .tm .ha-kho .ha-nam button {
     display: inline-flex; align-items: center; gap: 0.35rem;
-    height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #f1f5f9;
+    height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--tm-xam);
     color: var(--tm-navy); font: inherit; font-size: 0.875rem; font-weight: 600 !important; line-height: 1; white-space: nowrap; cursor: pointer;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
-  .tm .ha-kho .ha-nam button:hover { background: #e2e8f0; }
-  .tm .ha-kho .ha-nam button[aria-pressed='true'] { background: var(--tm-navy); color: #ffffff; }
+  .tm .ha-kho .ha-nam button:hover { background: var(--tm-vien); }
+  .tm .ha-kho .ha-nam button[aria-pressed='true'] { background: var(--tm-navy); color: var(--tm-trang); }
   .tm .ha-kho .ha-nam button:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
   .tm .ha-kho .ha-tim { position: relative; flex: 0 1 300px; }
   .tm .ha-kho .ha-tim > svg { position: absolute; left: 0.8rem; top: 50%; width: 18px; height: 18px; translate: 0 -50%; color: var(--tm-nhat); pointer-events: none; }
   .tm .ha-kho .ha-tim input {
-    width: 100%; height: 40px; padding: 0 0.9rem 0 2.4rem; border: 1px solid #e5e7eb; border-radius: 999px;
-    background: #ffffff; color: var(--tm-chu); font: inherit; font-size: 0.9375rem; -webkit-appearance: none; appearance: none;
+    width: 100%; height: 40px; padding: 0 0.9rem 0 2.4rem; border: 1px solid var(--tc-ke); border-radius: 999px;
+    background: var(--tm-trang); color: var(--tm-chu); font: inherit; font-size: 0.9375rem; -webkit-appearance: none; appearance: none;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .tm .ha-kho .ha-tim input::placeholder { color: var(--tm-nhat); }
@@ -399,14 +399,14 @@ const muiTen = (lui: boolean) => (lui ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6');
   .tm .ha-kho .ha-ab { min-width: 0; }
   .tm .ha-kho .album-card {
     display: flex; flex-direction: column; height: 100%;
-    border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; background: #ffffff;
+    border: 1px solid var(--tc-ke); border-radius: 12px; overflow: hidden; background: var(--tm-trang);
     color: inherit; text-decoration: none;
     transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
   .tm .ha-kho .album-card:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
   .tm .ha-kho .ha-ab__anh { position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 2; background: #e6e1d3; }
   .tm .ha-kho .ha-ab__anh img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
-  .tm .ha-kho .ha-ab__trong { position: absolute; inset: 0; display: grid; place-items: center; background: #e8eaf3; color: #8a8fb3; }
+  .tm .ha-kho .ha-ab__trong { position: absolute; inset: 0; display: grid; place-items: center; background: var(--tm-vien); color: #8a8fb3; }
   .tm .ha-kho .ha-ab__trong svg { width: 32px; height: 32px; }
   .tm .ha-kho .ha-ab__chu { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.55rem 0.7rem 0.65rem; }
   .tm .ha-kho .ha-ab__ten {

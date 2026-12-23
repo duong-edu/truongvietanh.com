@@ -29,6 +29,11 @@ const props = Astro.props as Record<string, any>;
   <StickyMobileBar />
 </BaseLayout>
 
+<script is:inline>
+  // Bấm link tới một chỗ trong trang (hay mở trang bằng link có #): dàn trang đủ ngay để dừng đúng chỗ (xem content-visibility trong trang-menu.css)
+  (function(){var h=document.documentElement,f=function(){h.classList.add('tm-du')};if(location.hash)f();
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="#"]');if(a)f()},true)})();
+</script>
 <script>
   // Hỏi đáp là phần phụ (chủ trường 20/12: "không thuộc về trang, không gây khó chịu"): thu gọn thành một thanh chữ nhỏ,
   // bấm mới mở. Chữ vẫn nằm sẵn trong HTML và schema; không có JavaScript thì hiện đầy đủ.

@@ -1,1335 +1,361 @@
 ---
-import SalesPageLayout from '../../../layouts/SalesPageLayout.astro';
-import LeadFormTwoStepEmailFirst from '../../../components/LeadFormTwoStepEmailFirst.astro';
-import FooterBase from '../../../components/FooterBase.astro';
----
+/**
+ * /tuyen-sinh/tieng-anh-evo: trang bán hàng khóa hè Evolution English, chuyển sang khung và dáng chung của
+ * trang chủ (22/12/2026). Ảnh lớn là khối chính, phần giải thích gập trong <details>. Chữ và con số lấy từ bản cũ.
+ * Title, description, H1, canonical, mã form giữ nguyên. Pixel, GTM, UTM do BaseLayout nạp; scroll_depth ở TroBan.
+ * Video (tệp Google Drive chưa mở quyền xem, đang hiện hộp đăng nhập): chỉ nạp khung khi khách bấm vào ảnh bìa.
+ */
+import KhungTrang from '../../../components/trang/KhungTrang.astro';
+import DauBan from '../../../components/trang/ban-hang/DauBan.astro';
+import TroBan from '../../../components/trang/ban-hang/TroBan.astro';
+import FormCon from '../../../components/trang/trang-con/FormCon.astro';
+import PhanCon from '../../../components/trang/trang-con/PhanCon.astro';
+import MucLucCon from '../../../components/trang/trang-con/MucLucCon.astro';
+import HoiDapCon from '../../../components/trang/trang-con/HoiDapCon.astro';
+import TacGiaCon from '../../../components/trang/trang-con/TacGiaCon.astro';
+import XemTiep from '../../../components/trang/XemTiep.astro';
+import DatLichCuoi from '../../../components/trang/DatLichCuoi.astro';
+import { MUC_XEM_TIEP as M } from '../../../data/menu-xem-tiep';
 
-<script is:inline>
-  // Tag body for page-scoped styling + clear stale form-submitted flag
-  // (so returning visitors can still fill the test-registration form on this page)
-  (function(){
-    if (typeof document !== 'undefined') {
+const canonical = 'https://truongvietanh.com/tuyen-sinh/tieng-anh-evo';
+const tieuDe = 'Evolution English 2026: Một Nửa Thời Gian, Một Nửa Chi Phí | Trường Việt Anh';
+const moTa = 'Evolution English mùa hè 2026: 6 triệu/khóa 10 tuần · 5 ngày/tuần · ~15 bé/lớp · cam kết tăng 1 cấp Cambridge bằng văn bản, nếu không hoàn 100% học phí.';
+const ANH = '/images/trang/trang-con/';
+const boSet = (goc: string) => [400, 800, 1280, 1920].map((w) => `${ANH}${goc}-${w}.webp ${w}w`).join(', ');
+const VIDEO = 'https://drive.google.com/file/d/1wJ_or0frB-GFt8Wy1CRGc5avUOty6099/preview';
+
+const conDuong = [
+  { muc: 'Chi phí', evo: '6 triệu', d1: '24 triệu', d2: '40 triệu' },
+  { muc: 'Thời gian', evo: '10 tuần', d1: '2 năm', d2: '1 năm' },
+  { muc: 'Kết quả', evo: 'Có cam kết bằng văn bản', d1: 'Không chắc chắn', d2: 'Không chắc chắn' },
+];
+
+const lyDo = [
+  { anh: 'tieng-anh-evo-o-truong', nhan: 'Trường liên cấp', alt: 'Cả lớp học sinh Trường Việt Anh giơ tay trong giờ học', ten: 'Học tại trường liên cấp', mo: 'Con học trong khuôn viên trường liên cấp, với phòng học và thiết bị học tập hiện đại.' },
+  { anh: 'tieng-anh-tre-em-o-bao-cao', nhan: 'YLE từ 2011', alt: 'Cô giáo cúi xuống chỉnh bài cho học sinh', ten: 'Giáo viên Cambridge YLE 14 năm', mo: 'Giáo viên đã dạy Cambridge từ 2011 và hiểu cách trẻ em Việt Nam học tiếng Anh.' },
+  { anh: 'tieng-anh-evo-o-giao-trinh', nhan: 'Giáo trình riêng', alt: 'Hai học sinh cùng đọc bài trên giấy trong giờ học', ten: 'Giáo trình thử sai & nâng cấp liên tục', mo: 'Giáo trình Cambridge YLE được Việt Anh điều chỉnh qua nhiều năm từ 2011, dạy đều 4 kỹ năng nghe, nói, đọc, viết.' },
+  { anh: 'tieng-anh-evo-o-moi-ngay', nhan: '2 giờ/sáng', alt: 'Nhóm học sinh Việt Anh ngồi quanh bàn làm bài và cười với máy ảnh', ten: 'Cường độ cao 2h/ngày × 5 ngày', mo: '100 giờ trong 10 tuần, đủ để lên một cấp. Học đều mỗi ngày nên con ít quên hơn so với 2 buổi/tuần ở trung tâm.' },
+  { anh: 'tieng-anh-evo-o-cam-ket', nhan: 'Thi chính thức', alt: 'Học sinh nhận giải tại một cuộc thi nói tiếng Anh của trường', ten: 'Thi Cambridge YLE chính thức', mo: 'Cuối khóa con thi YLE chính thức, kết quả do Cambridge Assessment chấm.' },
+  { anh: 'tieng-anh-evo-o-thi', nhan: 'Cam kết văn bản', alt: 'Ba học sinh trong một buổi nói tiếng Anh chủ đề môi trường', ten: 'Cam kết bằng văn bản 1 trang', mo: 'Khóa tiếng Anh hè đầu tiên tại TP.HCM viết cam kết kết quả ra giấy, có chữ ký hai bên.' },
+];
+
+const dichVu = [
+  { ten: 'Ăn trưa', mo: 'Thực đơn cân bằng dinh dưỡng' },
+  { ten: 'Nghỉ trưa', mo: 'Phòng nghỉ máy lạnh' },
+  { ten: 'Kèm cặp luyện tập', mo: 'Tự học có giáo viên hỗ trợ' },
+  { ten: 'Thể thao', mo: 'Bơi, bóng đá, cầu lông, võ thuật' },
+  { ten: 'Xe đưa đón', mo: 'Theo cơ sở, tuyến phù hợp' },
+];
+
+const faqs = [
+  { id: 'faq-hoc-phi-re', q: 'Tại sao Evolution rẻ hơn nhiều so với trung tâm? Có giấu chi phí gì không?', a: 'Việt Anh là trường tư K12 vận hành từ 2011. Mùa hè lớp học để trống nên trường mở cho học sinh bên ngoài đến học. Trường không phải thuê mặt bằng đắt như các trung tâm ở quận 1, quận 3, không tốn nhiều chi phí quảng cáo và không phải vận hành 365 ngày/năm cho khóa này. Phần tiết kiệm được, phụ huynh không phải trả. Học phí 6 triệu đã trọn gói, gồm cả lệ phí thi Cambridge YLE.' },
+  { id: 'faq-cam-ket', q: 'Cam kết tăng 1 cấp/khóa cụ thể thế nào? Có giấy tờ không?', a: 'Có. Cam kết bằng văn bản 1 trang, có chữ ký hai bên. Sau 10 tuần, con thi Cambridge YLE chính thức do Cambridge Assessment chấm. Nếu con không tăng 1 cấp, phụ huynh chọn một trong hai: (1) hoàn 100% học phí, hoặc (2) cho con học miễn phí 1 khóa Evolution khác.' },
+  { id: 'faq-theo-kip', q: 'Con đang ở Starters yếu, học Evolution có theo kịp không?', a: 'Trước khi học, con làm bài kiểm tra trình độ miễn phí: cô giáo trao đổi với con 15 phút để biết con đang ở cấp nào của Cambridge, rồi xếp con vào lớp đúng trình độ (Starters / Movers / Flyers). Mỗi lớp trung bình ~15 bé cùng trình độ, nên bài học không quá dễ cũng không quá khó.' },
+  { id: 'faq-ca-ngay', q: 'Học sáng 8h–10h thôi sao? Phụ huynh đi làm cả ngày có ổn không?', a: 'Chương trình chính là 2 tiếng tiếng Anh buổi sáng, 8h–10h. Phụ huynh đi làm có thể đăng ký thêm: (1) Combo Toán SAM Singapore 10h–11h30 · (2) Ăn trưa + nghỉ trưa · (3) Tự học có hướng dẫn buổi chiều · (4) CLB thể thao đến 18h · (5) Xe đưa đón. Các dịch vụ này không bắt buộc.' },
+  { id: 'faq-thi-that', q: 'Con thi Cambridge YLE chính thức, đúng không?', a: 'Đúng. Cuối khóa con thi Cambridge YLE chính thức tại trung tâm khảo thí được Cambridge Assessment ủy quyền. Việt Anh chịu lệ phí thi (đã bao gồm trong 6 triệu). Kết quả do Cambridge Assessment chấm và cấp chứng chỉ, có giá trị quốc tế suốt đời, được 130+ quốc gia công nhận.' },
+  { id: 'faq-combo-toan', q: 'Combo English + Math 6,5 triệu là sao? Toán dạy gì?', a: 'Combo gồm: (1) 100h tiếng Anh Cambridge YLE (8h–10h) · (2) Toán SAM Singapore (10h–11h30) · (3) Đồng phục Evolution chính hãng. Toán SAM (Singapore Math) dạy theo trình tự Concrete–Pictorial–Abstract để con hiểu bản chất. Tổng combo 6,5 triệu cho 10 tuần, rẻ hơn học riêng từng môn.' },
+  { id: 'faq-co-so', q: 'Học ở cơ sở nào? Đưa đón thế nào?', a: 'Có 3 điểm học: TP.HCM (Gò Vấp · Bình Tân) · Cần Giuộc (Tây Ninh) · Rạch Giá (An Giang). Bảng giá thống nhất ở cả 3 điểm học. Xe đưa đón đăng ký theo nhu cầu ở từng điểm học. Gọi 0916 961 409 để hỏi lịch và tuyến phù hợp.' },
+  { id: 'faq-test-mien-phi', q: 'Đăng ký kiểm tra trình độ miễn phí có bắt buộc phải học Evolution không?', a: 'Không. Bài test miễn phí gồm 3 bước: (1) Cô giáo trao đổi với con 15 phút (online hoặc tại cơ sở) · (2) Việt Anh gửi báo cáo PDF qua email · (3) Phụ huynh tự quyết định có học Evolution hay không.' },
+];
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://truongvietanh.com' },
+      { '@type': 'ListItem', position: 2, name: 'Tuyển sinh', item: 'https://truongvietanh.com/tuyen-sinh' },
+      { '@type': 'ListItem', position: 3, name: 'Khóa tiếng Anh mùa hè Evolution', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${canonical}#webpage`,
+    url: canonical,
+    name: tieuDe,
+    description: moTa,
+    inLanguage: 'vi-VN',
+    dateModified: '2026-12-22',
+    author: { '@type': 'Person', '@id': 'https://nguyenmanhduong.com/#person', name: 'Nguyễn Mạnh Dương', url: 'https://nguyenmanhduong.com' },
+    publisher: { '@type': 'EducationalOrganization', '@id': 'https://truongvietanh.com/#organization', name: 'Hệ thống giáo dục Việt Anh' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${canonical}#faq`,
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<KhungTrang
+  title={tieuDe}
+  description={moTa}
+  canonical={canonical}
+  ogImage="https://media.truongvietanh.com/images/vui-ve-07.webp"
+  structuredData={structuredData}
+>
+  <script is:inline>
+    // Giữ như bản cũ: đánh dấu trang và xoá cờ "đã gửi form" để khách quay lại vẫn điền được đơn test.
+    (function(){
       document.documentElement.classList.add('ev-evolution-page');
       try { localStorage.removeItem('va_form_submitted'); } catch(_){}
-    }
-  })();
-</script>
+    })();
+  </script>
 
-<SalesPageLayout
-  title="Evolution English 2026: Một Nửa Thời Gian, Một Nửa Chi Phí | Trường Việt Anh"
-  description="Evolution English mùa hè 2026: 6 triệu/khóa 10 tuần · 5 ngày/tuần · ~15 bé/lớp · cam kết tăng 1 cấp Cambridge bằng văn bản, nếu không hoàn 100% học phí."
-  canonical="https://truongvietanh.com/tuyen-sinh/tieng-anh-evo"
-  ogImage="https://media.truongvietanh.com/images/vui-ve-07.webp"
-  heroImage="https://media.truongvietanh.com/images/Block%20Hero%20_%20BG%20-%20website/banner-chinh.jpg"
-  programCode="tieng-anh-evo"
-  schoolLevel="tieu-hoc"
-  heroVariant="white-form"
-  logoSrc="/logo-vietanh.webp"
-  logoAlt="Trường TH-THCS-THPT Việt Anh — Đào tạo học sinh giỏi chuyên Anh"
->
+  <DauBan
+    bo={{ goc: `${ANH}tieng-anh-evo-noi-truoc-lop`, co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1434 }}
+    alt="Học sinh Trường Việt Anh đứng nói tiếng Anh trước lớp, cô giáo và các bạn vỗ tay"
+    viTri="45% 30%"
+    viTriDt="45% 30%"
+    mo="100 giờ Cambridge YLE, cam kết lên 1 cấp bằng văn bản."
+    so={[{ so: '6 triệu', nhan: 'trọn khóa' }, { so: '10 tuần', nhan: 'sáng 8h–10h' }, { so: '100%', nhan: 'hoàn phí nếu không đạt' }]}
+    lk={{ chu: 'So với 2 cách học khác', href: '#sp-pain', cta: 'tieng-anh-evo-man-dau-so-sanh' }}
+    duong={[{ name: 'Trang chủ', href: '/' }, { name: 'Tuyển sinh', href: '/tuyen-sinh' }, { name: 'Khóa tiếng Anh mùa hè Evolution', href: '/tuyen-sinh/tieng-anh-evo' }]}
+  >
+    <p slot="tren" class="bh-dau__tt">Khóa hè 2026 đã kết thúc</p>
+    <Fragment slot="h1">Một nửa thời gian,<br />{' '}<span class="bh-nhan">một nửa chi phí</span></Fragment>
+    <FormCon
+      formId="evolution-hero"
+      funnelCode="sales-tieng-anh-evo-hero"
+      schoolLevel="tieu-hoc"
+      submitText="Nhận lịch khóa mới"
+      redirectUrl="/cam-on/?source=tieng-anh-evo-hero"
+      title="Nhận lịch khóa Evolution mới"
+      description="Khóa hè 2026 đã kết thúc. Ba mẹ để lại số, trường báo khi mở khóa mới."
+    />
+  </DauBan>
 
-  <!-- ═══ HERO — Text trái · VSL phải ═══ -->
-  <Fragment slot="hero">
-    <div class="mn-hero ev-hero-text">
-      <h1>
-        Một nửa thời gian,<br>
-        <span class="mn-hl">một nửa chi phí</span>
-      </h1>
+  <div class="bh-tl">
+    <p><strong>Evolution English</strong> là khóa tiếng Anh hè Cambridge YLE của Trường Việt Anh: 100 giờ trong 10 tuần, sáng 8h–10h, khoảng 15 bé mỗi lớp, cuối khóa thi chính thức.</p>
+  </div>
 
-      <p class="mn-hero__lead">
-        Khóa hè 10 tuần, 100 giờ tiếng Anh Cambridge YLE, học phí 6 triệu. Trường cam kết bằng văn bản con <strong>lên 1 cấp Cambridge</strong>, không đạt thì hoàn 100% học phí.
-      </p>
+  <MucLucCon muc={[
+    { href: '#sp-pain', ten: '3 cách học' },
+    { href: '#sp-textimg', ten: 'Lịch học, video' },
+    { href: '#sp-features', ten: 'Trường dạy thế nào' },
+    { href: '#sp-pricing', ten: 'Học phí' },
+    { href: '#sp-form1', ten: 'Nhận lịch khóa mới' },
+    { href: '#sp-faq', ten: 'Câu hỏi' },
+  ]} />
 
-      <!-- Form ngay trong hero — phụ huynh điền được liền, không phải cuộn xuống cuối -->
-      <div class="mn-hero__form ev-form-card" id="mn-hero-form" style="margin-top:1.1rem;text-align:left">
-        <span class="mn-hero__form-eyebrow">Bước đầu tiên · không cam kết</span>
-        <h2>Đăng ký test Cambridge YLE miễn phí</h2>
-        <p class="mn-hero__form-sub">Cô giáo trao đổi với con 15 phút, gửi báo cáo PDF qua email, sau đó ba mẹ tự quyết định.</p>
-        <LeadFormTwoStepEmailFirst
-          formId="evolution-hero"
-          funnelCode="sales-tieng-anh-evo-hero"
+  <PhanCon id="sp-pain" tieuDe="Chi phí và thời gian của 3 cách học tiếng Anh">
+    <Fragment slot="mo"><p>Evolution tiết kiệm 18–34 triệu và 9–21 tháng.</p></Fragment>
+    <div class="tc-ss bh-ss">
+      <table>
+        <caption>Tính cho mỗi lần tăng 1 cấp Cambridge</caption>
+        <thead>
+          <tr>
+            <th scope="col">Cách học</th>
+            <th scope="col" class="tc-noi">Evolution English</th>
+            <th scope="col">Trường công TATC + học thêm</th>
+            <th scope="col">Trung tâm hàng đầu</th>
+          </tr>
+        </thead>
+        <tbody>
+          {conDuong.map((h) => (
+            <tr>
+              <td>{h.muc}</td>
+              <td data-nhan="Evolution English" class="tc-noi">{h.evo}</td>
+              <td data-nhan="Trường công + học thêm">{h.d1}</td>
+              <td data-nhan="Trung tâm hàng đầu">{h.d2}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="bh-cta bh-cta--giua"><a class="tm-nut tm-nut--vang" href="#sp-form1" data-cta="tieng-anh-evo-so-sanh">Nhận lịch khóa mới</a></p>
+    <details slot="gap" class="tc-gap">
+      <summary>Flyers ở lớp 5 và mức tiết kiệm</summary>
+      <p>Cambridge YLE có 3 cấp theo chuẩn của Cambridge Assessment: Starters (100 giờ), Movers (175 giờ), Flyers (250 giờ). Mục tiêu là Flyers ở lớp 5.</p>
+      <p>So với trường công học thêm, Evolution tiết kiệm 18 triệu (75% chi phí) và rút ngắn ~21 tháng (90% thời gian). So với trung tâm hàng đầu, tiết kiệm 34 triệu (85% chi phí) và rút ngắn ~9 tháng (80% thời gian).</p>
+    </details>
+  </PhanCon>
+
+  <PhanCon id="sp-textimg" nen="kem" tieuDe="Khóa hè 2026: 10 tuần để con lên 1 cấp Cambridge">
+    <Fragment slot="mo"><p>Sáng 8h–10h, 5 ngày/tuần, dạy đều nghe, nói, đọc, viết.</p></Fragment>
+    <figure class="bh-video bh-video--rong" data-video={VIDEO}>
+      <img src={`${ANH}tieng-anh-evo-english-club-1280.webp`} srcset={boSet('tieng-anh-evo-english-club')} sizes="(max-width: 1200px) 100vw, 1168px" alt="Giờ English Club của học sinh Trường Việt Anh, bảng ghi English 80%, Vietnamese 20%" width="1920" height="1127" loading="lazy" decoding="async" />
+      <button type="button" class="bh-video__nut" data-cta="tieng-anh-evo-xem-video">
+        <span class="bh-video__tron" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+        <span class="bh-video__chu">Video: Ms Thanh Vân giới thiệu khóa hè</span>
+      </button>
+      <noscript><a class="bh-video__nut" href="https://drive.google.com/file/d/1wJ_or0frB-GFt8Wy1CRGc5avUOty6099/view">Xem video Evolution English</a></noscript>
+    </figure>
+    <details slot="gap" class="tc-gap">
+      <summary>Dịch vụ thêm cho ba mẹ đi làm</summary>
+      <p>Trường có các dịch vụ tùy chọn, đăng ký theo nhu cầu:</p>
+      <ul class="bh-ds">
+        {dichVu.map((d) => <li><b>{d.ten}</b> · {d.mo}</li>)}
+      </ul>
+    </details>
+    <details slot="gap" class="tc-gap">
+      <summary>Vì sao nên học trong hè</summary>
+      <p>Ba tháng hè ở nhà, con dễ dậy muộn, xem điện thoại nhiều và quên bớt từ vựng trước khi vào năm học. 10 tuần Evolution giúp con giữ nếp học và lên 1 cấp Cambridge.</p>
+    </details>
+  </PhanCon>
+
+  <PhanCon id="sp-features" tieuDe="Trường Việt Anh dạy Cambridge YLE từ 2011">
+    <ul class="tc-o bh-o" style="--tc-cot:3">
+      {lyDo.map((l) => (
+        <li>
+          <img src={`${ANH}${l.anh}-1280.webp`} srcset={boSet(l.anh)} sizes="(max-width: 900px) 50vw, 33vw" alt={l.alt} width="1920" height="1280" loading="lazy" decoding="async" />
+          <span class="tc-o__nhan tm-kinh">{l.nhan}</span>
+        </li>
+      ))}
+    </ul>
+    <details slot="gap" class="tc-gap">
+      <summary>Chi tiết 6 điểm và học phí thấp</summary>
+      <p>Mùa hè lớp học để trống, nên trường mở cho học sinh bên ngoài đến học. Phần chi phí tiết kiệm được, phụ huynh không phải trả.</p>
+      <dl class="bh-dl">
+        {lyDo.map((l) => (<div><dt>{l.ten}</dt><dd>{l.mo}</dd></div>))}
+      </dl>
+    </details>
+  </PhanCon>
+
+  <PhanCon id="sp-stats" nen="navy" tieuDe="Evolution English qua các con số">
+    <div class="tc-solon bh-solon" style="--tc-cot:4">
+      <div><strong>100h</strong><span>mỗi khóa, chuẩn 1 cấp YLE</span></div>
+      <div><strong>~15</strong><span>bé/lớp, bé nào cũng được nói</span></div>
+      <div><strong>100%</strong><span>hoàn phí nếu không lên cấp</span></div>
+      <div><strong>14 năm</strong><span>dạy Cambridge YLE</span></div>
+    </div>
+  </PhanCon>
+
+  <PhanCon id="sp-pricing" nen="kem" tieuDe="Học phí khóa Evolution hè 2026">
+    <Fragment slot="mo"><p>Khóa hè 2026 đã kết thúc. Học phí khóa mới, trường báo khi mở đăng ký.</p></Fragment>
+    <ul class="tc-hang bh-gia" style="--tc-cot:2">
+      <li class="tc-the">
+        <div class="tc-the__than">
+          <h3 class="bh-the-ten">Học phí khóa hè 2026</h3>
+          <p class="bh-gia__so">6.000.000 ₫</p>
+          <p class="bh-gia__nut"><a class="tm-nut tm-nut--vang" href="#sp-form1" data-cta="tieng-anh-evo-gia-goc">Nhận lịch khóa mới</a></p>
+        </div>
+      </li>
+      <li class="tc-the">
+        <div class="tc-the__than">
+          <h3 class="bh-the-ten">Đăng ký sớm trong tháng 5/2026 (đã hết hạn)</h3>
+          <p class="bh-gia__so bh-gia__so--cu">4.500.000 ₫</p>
+          <p class="bh-gia__nut"><a class="tm-nut tm-nut--vien" href="tel:0916961409" data-cta="tieng-anh-evo-gia-uu-dai">Gọi 0916 961 409</a></p>
+        </div>
+      </li>
+    </ul>
+    <details slot="gap" class="tc-gap">
+      <summary>Học phí hè 2026 gồm gì</summary>
+      <dl class="bh-dl">
+        <div>
+          <dt>Gói gốc</dt>
+          <dd>
+            <ul class="bh-ds">
+              <li>Khóa Evolution English 10 tuần (100h)</li>
+              <li>Sĩ số trung bình ~15 bé/lớp · 5 ngày/tuần · sáng 8h–10h</li>
+              <li>Lệ phí thi Cambridge YLE chính thức</li>
+              <li>Báo cáo tiến độ hàng tuần</li>
+              <li>Cam kết tăng 1 cấp Cambridge bằng văn bản</li>
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt>Đăng ký sớm trong tháng 5/2026 (đã hết hạn)</dt>
+          <dd>
+            <ul class="bh-ds">
+              <li>Mọi quyền lợi của gói gốc</li>
+              <li><b>Combo English + Math 6,5 triệu</b>, tặng đồng phục Evolution chính hãng</li>
+              <li><b>Cam kết tăng 1 cấp/khóa</b>, hoàn 100% nếu không đạt</li>
+              <li>Tự chọn ăn trưa, tự học chiều, CLB thể thao, xe đưa đón</li>
+              <li>Bảng giá <b>thống nhất ở cả 3 điểm học</b>: TP.HCM, Cần Giuộc, Rạch Giá</li>
+            </ul>
+          </dd>
+        </div>
+      </dl>
+      <p>Muốn hỏi khóa mới, ba mẹ gọi <a class="tm-lien-ket" href="tel:0916961409" data-cta="tieng-anh-evo-gia-goi">0916 961 409</a>.</p>
+    </details>
+  </PhanCon>
+
+  <section class="tm-dai tc-dai" id="sp-form1" aria-labelledby="sp-quote-td">
+    <div class="bh-dk">
+      <div class="bh-dk__chu" id="sp-quote">
+        <h2 id="sp-quote-td">Nhận xét của phụ huynh Việt Anh</h2>
+        <figure class="bh-nguoi">
+          <img src={`${ANH}tieng-anh-evo-thuyet-trinh-1280.webp`} srcset={boSet('tieng-anh-evo-thuyet-trinh')} sizes="(max-width: 900px) 100vw, 58vw" alt="Hai học sinh Trường Việt Anh cùng thuyết trình bằng tiếng Anh" width="1920" height="1280" loading="lazy" decoding="async" />
+          <figcaption class="tm-kinh">
+            <blockquote><p>“Con đã thay đổi rõ rệt, có thể tự tin nói chuyện bằng tiếng Anh.”</p></blockquote>
+            <span>Anh Lê Thành Nhân, phụ huynh em Lê Minh Quân</span>
+          </figcaption>
+        </figure>
+        <details class="tc-gap">
+          <summary>Đọc trọn lời phụ huynh</summary>
+          <p>“Trước đây con nghe hiểu tiếng Anh nhưng rất nhút nhát, không dám nói và thường né tránh khi được yêu cầu giao tiếp. Tuy nhiên, chỉ sau học kỳ đầu tiên tại trường, con đã thay đổi rõ rệt, có thể tự tin nói chuyện bằng tiếng Anh và phản xạ tự nhiên hơn. Gia đình thực sự rất bất ngờ với sự tiến bộ này.” Anh Lê Thành Nhân, phụ huynh em Lê Minh Quân, lớp 3A3 · Cơ sở Bình Tân.</p>
+          <p>“Trước đây tôi rất lo vì con hơn 4 tuổi nhưng vẫn chậm nói, lại sợ cho con học tiếng Anh sớm sẽ bị loạn ngôn ngữ. Nhưng chỉ sau 6 tháng học tại trường, con đã nói tiếng mẹ đẻ rõ ràng hơn và còn rất thích giao tiếp bằng tiếng Anh. Sự thay đổi này khiến tôi thật sự bất ngờ và yên tâm.” Chị Mỹ Quyên, phụ huynh có hai con học tại trường (tiểu học và mầm non).</p>
+          <p><a class="tm-lien-ket" href="/danh-gia-cua-phu-huynh">Đánh giá của phụ huynh, có video</a></p>
+        </details>
+      </div>
+      <div class="bh-dk__form" id="sp-form1-card">
+        <FormCon
+          formId="evolution-form1"
+          funnelCode="sales-tieng-anh-evo-mid"
           schoolLevel="tieu-hoc"
-          submitText="Đăng ký kiểm tra trình độ miễn phí →"
-          redirectUrl="/cam-on/?source=tieng-anh-evo-hero"
+          submitText="Nhận lịch khóa mới"
+          redirectUrl="/cam-on/?source=tieng-anh-evo-mid"
+          title="Nhận lịch khóa Evolution mới"
+          description="Khóa hè 2026 đã kết thúc. Ba mẹ để lại số, trường báo khi mở khóa mới."
         />
       </div>
     </div>
+  </section>
 
-    <div class="ev-hero-video-wrap">
-      <div class="ev-hero-video">
-        <iframe
-          src="https://drive.google.com/file/d/1wJ_or0frB-GFt8Wy1CRGc5avUOty6099/preview"
-          title="VSL Evolution English, Ms Thanh Vân"
-          allow="autoplay; encrypted-media; fullscreen"
-          allowfullscreen
-          loading="lazy"
-        ></iframe>
-      </div>
-    </div>
-  </Fragment>
-
-  <!-- ═══ PAIN — Ba con đường ═══ -->
-  <div slot="pain">
-    <p class="sp-pain__eyebrow">1 đích đến · 3 con đường · 3 mức giá</p>
-    <h2>Vì sao học tiếng Anh 5 năm mà con vẫn chưa đạt Flyers ở lớp 5?</h2>
-    <p>Cambridge YLE có 3 cấp theo chuẩn của Cambridge Assessment: <strong>Starters (100 giờ) → Movers (175 giờ) → Flyers (250 giờ)</strong>. Mục tiêu là <strong>Flyers ở lớp 5</strong>. Điều cần cân nhắc là con đường nào đưa con đến đó với chi phí và thời gian hợp lý nhất.</p>
-
-    <p class="ev-paths-note"><em>Chi phí và thời gian để con tăng 1 cấp Cambridge theo từng cách học:</em></p>
-
-    <div class="ev-paths-grid">
-      <div class="ev-path-card ev-path-card--blue">
-        <div class="ev-path-head">
-          <span class="ev-path-num">Đường 1</span>
-          <strong>Trường công TATC + học thêm</strong>
-        </div>
-        <div class="ev-path-total ev-path-total--blue">
-          <span>Chi phí · Thời gian:</span>
-          <strong>24 triệu / 2 năm</strong>
-          <em>Không chắc chắn</em>
-        </div>
-      </div>
-
-      <div class="ev-path-card ev-path-card--blue">
-        <div class="ev-path-head">
-          <span class="ev-path-num">Đường 2</span>
-          <strong>Trung tâm hàng đầu</strong>
-        </div>
-        <div class="ev-path-total ev-path-total--blue">
-          <span>Chi phí · Thời gian:</span>
-          <strong>40 triệu / 1 năm</strong>
-          <em>Không chắc chắn</em>
-        </div>
-      </div>
-
-      <div class="ev-path-card ev-path-card--red">
-        <div class="ev-path-head">
-          <span class="ev-path-num ev-path-num--red">Đường 3</span>
-          <strong>Evolution English</strong>
-        </div>
-        <div class="ev-path-total ev-path-total--red">
-          <span>Chi phí · Thời gian:</span>
-          <strong>6 triệu / 10 tuần</strong>
-          <em>Có cam kết bằng văn bản</em>
-        </div>
-      </div>
-    </div>
-
-    <div class="ev-pain-conclusion">
-      <p class="ev-conclusion-title">Để con tăng 1 cấp Cambridge:</p>
-      <ul class="ev-conclusion-list">
-        <li>So với <strong>Đường 1</strong>: Evolution tiết kiệm <b>18 triệu (75% chi phí)</b> và rút ngắn <b>~21 tháng (90% thời gian)</b>.</li>
-        <li>So với <strong>Đường 2</strong>: Evolution tiết kiệm <b>34 triệu (85% chi phí)</b> và rút ngắn <b>~9 tháng (80% thời gian)</b>.</li>
-      </ul>
-      <p class="ev-conclusion-tag">Vì vậy chúng tôi gọi Evolution English là <strong>"một nửa thời gian, một nửa chi phí"</strong>.</p>
-    </div>
+  <div id="sp-faq">
+    <HoiDapCon tieuDe="Phụ huynh hỏi nhiều nhất về Evolution English" hoi={faqs} />
   </div>
 
-  <!-- ═══ FEATURES — 6 USP ═══ -->
-  <div slot="features">
-    <p class="sp-features__eyebrow">Vì sao Evolution English làm được</p>
-    <h2>Một trường tư chuyên Anh, có sẵn giáo viên, giáo trình và kinh nghiệm từ 2011</h2>
-    <p class="sp-features__sub">Việt Anh vận hành <strong>K12 từ 2011</strong>. Mùa hè lớp học để trống, nên trường mở cho học sinh bên ngoài đến học. Phần chi phí tiết kiệm được, phụ huynh không phải trả.</p>
-    <div class="sp-features__grid">
-      <div class="sp-feat-card">
-        <h3>Học tại trường liên cấp</h3>
-        <p>Con học trong khuôn viên trường liên cấp, với phòng học và thiết bị học tập hiện đại.</p>
-      </div>
-      <div class="sp-feat-card">
-        <h3>Giáo viên Cambridge YLE 14 năm</h3>
-        <p>Giáo viên đã dạy Cambridge từ 2011 và hiểu cách trẻ em Việt Nam học tiếng Anh.</p>
-      </div>
-      <div class="sp-feat-card">
-        <h3>Giáo trình thử sai &amp; nâng cấp liên tục</h3>
-        <p>Giáo trình Cambridge YLE được Việt Anh điều chỉnh qua nhiều năm từ 2011, dạy đều 4 kỹ năng nghe, nói, đọc, viết chứ không chỉ luyện đề.</p>
-      </div>
-      <div class="sp-feat-card">
-        <h3>Cường độ cao 2h/ngày × 5 ngày</h3>
-        <p>100 giờ trong 10 tuần, đủ để lên một cấp. Học đều mỗi ngày nên con ít quên hơn so với 2 buổi/tuần ở trung tâm.</p>
-      </div>
-      <div class="sp-feat-card">
-        <h3>Thi Cambridge YLE chính thức</h3>
-        <p>Cuối khóa con thi YLE chính thức, kết quả do <strong>Cambridge Assessment chấm</strong>.</p>
-      </div>
-      <div class="sp-feat-card">
-        <h3>Cam kết bằng văn bản 1 trang</h3>
-        <p>Khóa tiếng Anh hè đầu tiên tại TP.HCM viết cam kết kết quả ra giấy, có chữ ký hai bên.</p>
-      </div>
-    </div>
+  <div class="bh-tg">
+    <TacGiaCon>
+      <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: 22/12/2026.</em></p>
+    </TacGiaCon>
   </div>
 
-  <!-- ═══ CÁCH HỌC — full-width centered ═══ -->
-  <div slot="textimg">
-    <div class="ev-howlearn">
-      <p class="sp-textimg__eyebrow ev-howlearn__eyebrow">Cách học Evolution English</p>
-      <h2 class="ev-howlearn__title">Sáng 8h–10h học tiếng Anh, trung bình ~15 bé/lớp</h2>
-      <p class="ev-howlearn__lead">Chương trình chính là <strong>2 tiếng tiếng Anh Cambridge YLE mỗi sáng</strong>, 5 ngày/tuần trong 10 tuần, dạy đều 4 kỹ năng nghe, nói, đọc, viết. Cuối khóa con thi YLE chính thức do Cambridge Assessment chấm.</p>
-      <p class="ev-howlearn__lead">Với phụ huynh đi làm cả ngày, trường có thêm <strong>các dịch vụ tùy chọn</strong>, đăng ký theo nhu cầu:</p>
-      <ul class="ev-addons">
-        <li><b>Ăn trưa</b> Thực đơn cân bằng dinh dưỡng</li>
-        <li><b>Nghỉ trưa</b> Phòng nghỉ máy lạnh</li>
-        <li><b>Kèm cặp luyện tập</b> Tự học có giáo viên hỗ trợ</li>
-        <li><b>Thể thao</b> Bơi, bóng đá, cầu lông, võ thuật</li>
-        <li><b>Xe đưa đón</b> Theo cơ sở, tuyến phù hợp</li>
-      </ul>
-    </div>
+  <div class="bh-tiep">
+    <XemTiep muc={[
+      { href: '/tuyen-sinh/tieng-anh-tre-em', ten: 'Tiếng Anh trẻ em', mo: '4–12 tuổi', anh: `${ANH}tieng-anh-tre-em-giao-vien-ban-ngu-800.webp` },
+      { ...M.danhGia, mo: 'Lời kể và video' },
+      { ...M.hocPhi, mo: 'Theo từng khối lớp' },
+      { href: '/trai-he', ten: 'Trại hè AI Lion Camp', mo: '6 tuần, lớp 1–12', anh: `${ANH}trai-he-cup-tap-the-800.webp` },
+    ]} />
   </div>
 
-  <!-- ═══ STATS ═══ -->
-  <div slot="stats">
-    <h2>Evolution English qua các con số</h2>
-    <div class="sp-stats__grid">
-      <div class="sp-stat">
-        <span class="sp-stat__num">100h</span>
-        <span class="sp-stat__label">mỗi khóa (10 tuần × 5 ngày × 2h), đúng chuẩn 1 cấp Cambridge YLE</span>
-      </div>
-      <div class="sp-stat">
-        <span class="sp-stat__num">~15</span>
-        <span class="sp-stat__label">bé/lớp trung bình, cô biết tên từng bé, bé nào cũng có thời gian nói riêng ("speaking time")</span>
-      </div>
-      <div class="sp-stat">
-        <span class="sp-stat__num">100%</span>
-        <span class="sp-stat__label">Hoàn học phí nếu con không lên 1 cấp Cambridge, cam kết bằng văn bản</span>
-      </div>
-      <div class="sp-stat">
-        <span class="sp-stat__num">14 năm</span>
-        <span class="sp-stat__label">Trường Việt Anh dạy Cambridge YLE từ 2011</span>
-      </div>
-    </div>
+  <div id="sp-cta">
+    <DatLichCuoi
+      tieuDe="Nhận lịch khóa Evolution mới"
+      mo="Khóa hè 2026 đã kết thúc."
+      nut="Để lại số điện thoại"
+      href="#sp-form1"
+      ma="tieng-anh-evo"
+    />
   </div>
 
-  <!-- ═══ QUOTE — Testimonials thật từ phụ huynh nội bộ ═══ -->
-  <div slot="quote">
-    <p class="sp-quote__eyebrow">Phụ huynh Việt Anh nói về tiếng Anh của con</p>
-    <div class="ev-quote-grid ev-quote-grid--two">
-      <div class="ev-quote-card">
-        <p class="ev-quote-text">Trước đây con nghe hiểu tiếng Anh nhưng rất nhút nhát, không dám nói và thường né tránh khi được yêu cầu giao tiếp. Tuy nhiên, chỉ sau học kỳ đầu tiên tại trường, con đã thay đổi rõ rệt, có thể tự tin nói chuyện bằng tiếng Anh và phản xạ tự nhiên hơn. Gia đình thực sự rất bất ngờ với sự tiến bộ này.</p>
-        <div class="ev-quote-author">
-          <strong>Anh Lê Thành Nhân</strong>
-          <span>Phụ huynh em Lê Minh Quân, lớp 3A3 · Cơ sở Bình Tân</span>
-        </div>
-      </div>
-      <div class="ev-quote-card">
-        <p class="ev-quote-text">Trước đây tôi rất lo vì con hơn 4 tuổi nhưng vẫn chậm nói, lại sợ cho con học tiếng Anh sớm sẽ bị loạn ngôn ngữ. Nhưng chỉ sau 6 tháng học tại trường, con đã nói tiếng mẹ đẻ rõ ràng hơn và còn rất thích giao tiếp bằng tiếng Anh. Sự thay đổi này khiến tôi thật sự bất ngờ và yên tâm.</p>
-        <div class="ev-quote-author">
-          <strong>Chị Mỹ Quyên</strong>
-          <span>Phụ huynh có hai con học tại trường (tiểu học và mầm non)</span>
-        </div>
-      </div>
-    </div>
-    <p class="ev-quote-note">Xem thêm video phụ huynh chia sẻ tại trang <a href="/danh-gia-cua-phu-huynh">Đánh giá của phụ huynh</a></p>
-  </div>
+  <script is:inline>
+    // Ảnh bìa video: bấm mới tạo khung Google Drive, để trang không tự nạp (và không lộ hộp đăng nhập).
+    document.querySelectorAll('[data-video]').forEach(function (h) {
+      var nut = h.querySelector('button');
+      if (!nut) return;
+      nut.addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = h.getAttribute('data-video');
+        f.title = 'VSL Evolution English, Ms Thanh Vân';
+        f.allow = 'autoplay; encrypted-media; fullscreen';
+        f.allowFullscreen = true;
+        h.classList.add('bh-video--mo');
+        h.appendChild(f);
+        nut.remove();
+        f.focus();
+      });
+    });
+  </script>
 
-  <!-- ═══ PRICING ═══ -->
-  <div slot="pricing">
-    <p class="sp-pricing__eyebrow">Học phí &amp; ưu đãi tháng 5</p>
-    <h2>6 triệu/khóa, ghi danh sớm tiết kiệm thêm 25%</h2>
-    <div class="sp-pricing__table">
-      <div class="sp-pricing-col sp-pricing-col--regular">
-        <p class="sp-pricing-col__label">Học phí gốc (sau tháng 5)</p>
-        <p style="font-size:1.6rem;font-weight:800;color:#94a3b8;text-decoration:line-through;margin:0.5rem 0;">6.000.000 ₫</p>
-        <ul class="sp-pricing-col__features">
-          <li>Khóa Evolution English 10 tuần (100h)</li>
-          <li>Sĩ số trung bình ~15 bé/lớp · 5 ngày/tuần · sáng 8h–10h</li>
-          <li>Lệ phí thi Cambridge YLE chính thức</li>
-          <li>Báo cáo tiến độ hàng tuần</li>
-          <li>Cam kết tăng 1 cấp Cambridge bằng văn bản</li>
-        </ul>
-        <a href="#sp-form1" class="ev-pricing-cta ev-pricing-cta--outline">Tìm hiểu thêm →</a>
-      </div>
-      <div class="sp-pricing-col sp-pricing-col--promo">
-        <p class="sp-pricing-col__label">Early Bird: đăng ký trong tháng 5, tiết kiệm 25%</p>
-        <p style="font-size:2rem;font-weight:900;color:#26275D;margin:0.5rem 0;">4.500.000 ₫</p>
-        <ul class="sp-pricing-col__features">
-          <li>Mọi quyền lợi của gói gốc</li>
-          <li><strong>Combo English + Math 6,5 triệu</strong>, tặng đồng phục Evolution chính hãng</li>
-          <li><strong>Cam kết tăng 1 cấp/khóa</strong>, hoàn 100% nếu không đạt</li>
-          <li>Tự chọn ăn trưa, tự học chiều, CLB thể thao, xe đưa đón</li>
-          <li>Bảng giá <strong>thống nhất ở cả 3 điểm học</strong>: TP.HCM, Cần Giuộc, Rạch Giá</li>
-        </ul>
-        <a href="#sp-form1" class="ev-pricing-cta ev-pricing-cta--primary">Giữ suất Evolution ngay →</a>
-      </div>
-    </div>
-    <p class="sp-pricing__note">Hết tháng 5, học phí trở lại 6 triệu. Lớp đủ sĩ số thì dừng nhận. Liên hệ <strong>0916 961 409</strong> để chọn cơ sở.</p>
-  </div>
-
-  <!-- ═══ CTA ═══ -->
-  <div slot="cta">
-    <h2>Mùa hè 2026: 10 tuần để con lên 1 cấp Cambridge</h2>
-    <p>Ba tháng hè ở nhà, con dễ dậy muộn, xem điện thoại nhiều và quên bớt từ vựng trước khi vào năm học. 10 tuần Evolution giúp con giữ nếp học và lên 1 cấp Cambridge.</p>
-    <div class="ev-cta-actions">
-      <a href="#sp-form1" class="sp-cta-btn">Đăng ký test miễn phí ngay →</a>
-      <a href="tel:0916961409" class="ev-cta-phone">Gọi 0916 961 409</a>
-    </div>
-  </div>
-
-  <!-- ═══ FORM 1 (mid-page) ═══ -->
-  <Fragment slot="form1">
-    <div class="mn-hero__form ev-form-card" id="sp-form1-card" style="max-width:560px;margin:0 auto;text-align:left">
-      <span class="mn-hero__form-eyebrow">Bước đầu tiên · không cam kết</span>
-      <h2>Đăng ký test Cambridge YLE miễn phí</h2>
-      <p class="mn-hero__form-sub">Cô giáo trao đổi với con 15 phút (online hoặc tại cơ sở), gửi báo cáo PDF qua email, sau đó phụ huynh tự quyết định có học Evolution hay không.</p>
-      <LeadFormTwoStepEmailFirst
-        formId="evolution-form1"
-        funnelCode="sales-tieng-anh-evo-mid"
-        schoolLevel="tieu-hoc"
-        submitText="Đăng ký kiểm tra trình độ miễn phí →"
-        redirectUrl="/cam-on/?source=tieng-anh-evo-mid"
-      />
-    </div>
-  </Fragment>
-
-  <!-- ═══ FAQ ═══ -->
-  <div slot="faq">
-    <p class="sp-faq__eyebrow">Câu hỏi thường gặp</p>
-    <h2>Phụ huynh hỏi nhiều nhất về Evolution English</h2>
-
-    <details class="sp-faq-item" open>
-      <summary>Tại sao Evolution rẻ hơn nhiều so với trung tâm? Có giấu chi phí gì không?</summary>
-      <div class="sp-faq-answer">Việt Anh là <strong>trường tư K12 vận hành từ 2011</strong>, không phải trung tâm. Mùa hè lớp học để trống nên trường mở cho học sinh bên ngoài đến học. Trường không phải thuê mặt bằng đắt như các trung tâm ở quận 1, quận 3, không tốn nhiều chi phí quảng cáo và không phải vận hành 365 ngày/năm cho khóa này. <strong>Phần tiết kiệm được, phụ huynh không phải trả.</strong> Học phí 6 triệu đã trọn gói, gồm cả lệ phí thi Cambridge YLE.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Cam kết tăng 1 cấp/khóa cụ thể thế nào? Có giấy tờ không?</summary>
-      <div class="sp-faq-answer">Có. <strong>Cam kết bằng văn bản 1 trang, có chữ ký hai bên</strong>. Sau 10 tuần, con thi Cambridge YLE chính thức do Cambridge Assessment chấm. Nếu con không tăng 1 cấp, phụ huynh chọn một trong hai: <strong>(1)</strong> hoàn 100% học phí, hoặc <strong>(2)</strong> cho con học miễn phí 1 khóa Evolution khác.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Con đang ở Starters yếu, học Evolution có theo kịp không?</summary>
-      <div class="sp-faq-answer">Trước khi học, con làm <strong>bài kiểm tra trình độ miễn phí</strong>: cô giáo trao đổi với con 15 phút để biết con đang ở cấp nào của Cambridge, rồi xếp con vào lớp đúng trình độ (Starters / Movers / Flyers). Mỗi lớp trung bình ~15 bé cùng trình độ, nên bài học không quá dễ cũng không quá khó.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Học sáng 8h–10h thôi sao? Phụ huynh đi làm cả ngày có ổn không?</summary>
-      <div class="sp-faq-answer"><strong>Chương trình chính là 2 tiếng tiếng Anh buổi sáng, 8h–10h</strong>. Phụ huynh đi làm có thể đăng ký thêm: <strong>(1)</strong> Combo Toán SAM Singapore 10h–11h30 · <strong>(2)</strong> Ăn trưa + nghỉ trưa · <strong>(3)</strong> Tự học có hướng dẫn buổi chiều · <strong>(4)</strong> CLB thể thao đến 18h · <strong>(5)</strong> Xe đưa đón. Các dịch vụ này không bắt buộc.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Con thi Cambridge YLE thật, không phải "thi nội bộ", đúng không?</summary>
-      <div class="sp-faq-answer">Đúng. Cuối khóa con thi <strong>Cambridge YLE chính thức</strong> tại trung tâm khảo thí được Cambridge Assessment ủy quyền. Việt Anh chịu lệ phí thi (đã bao gồm trong 6 triệu). Kết quả do Cambridge Assessment chấm và cấp chứng chỉ, có giá trị quốc tế suốt đời, được 130+ quốc gia công nhận.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Combo English + Math 6,5 triệu là sao? Toán dạy gì?</summary>
-      <div class="sp-faq-answer">Combo gồm: <strong>(1)</strong> 100h tiếng Anh Cambridge YLE (8h–10h) · <strong>(2)</strong> Toán SAM Singapore (10h–11h30) · <strong>(3)</strong> Đồng phục Evolution chính hãng. Toán SAM (Singapore Math) dạy theo trình tự Concrete–Pictorial–Abstract để con hiểu bản chất thay vì học vẹt. Tổng combo 6,5 triệu cho 10 tuần, rẻ hơn học riêng từng môn.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Học ở cơ sở nào? Đưa đón thế nào?</summary>
-      <div class="sp-faq-answer">Có 3 điểm học: <strong>TP.HCM</strong> (Gò Vấp · Bình Tân) · <strong>Cần Giuộc</strong> (Tây Ninh) · <strong>Rạch Giá</strong> (An Giang). Bảng giá thống nhất ở cả 3 điểm học. Xe đưa đón đăng ký theo nhu cầu ở từng điểm học. Gọi <strong>0916 961 409</strong> để được tư vấn lịch và tuyến phù hợp.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Đăng ký kiểm tra trình độ miễn phí có bắt buộc phải học Evolution không?</summary>
-      <div class="sp-faq-answer">Không. Bài test miễn phí gồm 3 bước: <strong>(1)</strong> Cô giáo trao đổi với con 15 phút (online hoặc tại cơ sở) · <strong>(2)</strong> Việt Anh gửi báo cáo PDF qua email · <strong>(3)</strong> Phụ huynh tự quyết định có học Evolution hay không.</div>
-    </details>
-  </div>
-
-  <!-- ═══ FOOTER đầy đủ (chat banner vàng + main footer navy) ═══ -->
-  <Fragment slot="footer">
-    <FooterBase />
-  </Fragment>
-
-</SalesPageLayout>
+  <TroBan ma="tieng-anh-evo" nhan="Nhận lịch khóa mới" />
+</KhungTrang>
 
 <style is:global>
-/* ════════════════════════════════════════════════════════════════
-   Evolution English — Brand: Navy #26275D + Gold #f9dd0e
-   Red #dc2626 ONLY for cam-kết / urgency emphasis
-   Scoped to .ev-evolution-page
-   ════════════════════════════════════════════════════════════════ */
-
-.ev-evolution-page {
-  --ev-navy: #26275D;
-  --ev-navy-deep: #1d1e48;
-  --ev-navy-soft: #1a1a6e;
-  --ev-gold: #f9dd0e;
-  --ev-gold-warm: #ffd400;
-  --ev-gold-soft: #fffbeb;
-  --ev-red: #dc2626;
-  --ev-ink: #0f172a;
-  --ev-text: #1e293b;
-  --ev-muted: #64748b;
-  --ev-line: #e5e7eb;
-  --ev-cream: #fafaf6;
-}
-
-/* ───── TYPOGRAPHY: navy titles + body ≥16px ───── */
-.ev-evolution-page :is(.sp-pain, .sp-features, .sp-textimg, .sp-stats, .sp-quote, .sp-pricing, .sp-cta-block, .sp-faq, .sp-form-block) h2 {
-  color: var(--ev-navy) !important;
-  font-family: 'Montserrat', sans-serif !important;
-  font-size: clamp(1.55rem, 2.9vw, 2.1rem) !important;
-  font-weight: 800 !important;
-  letter-spacing: -0.01em !important;
-  line-height: 1.25 !important;
-}
-.ev-evolution-page :is(.sp-feat-card, .ev-howlearn) h3,
-.ev-evolution-page .sp-feat-card h3 {
-  color: var(--ev-navy) !important;
-  font-size: 1.25rem !important;
-  font-weight: 800 !important;
-  line-height: 1.35 !important;
-}
-.ev-evolution-page .sp-faq-item summary {
-  color: var(--ev-navy) !important;
-  font-size: 1.05rem !important;
-  font-weight: 700 !important;
-}
-.ev-evolution-page .sp-faq-item[open] summary { color: var(--ev-navy-deep) !important; }
-
-.ev-evolution-page .sp-pain__eyebrow,
-.ev-evolution-page .sp-features__eyebrow,
-.ev-evolution-page .sp-textimg__eyebrow,
-.ev-evolution-page .sp-stats__eyebrow,
-.ev-evolution-page .sp-quote__eyebrow,
-.ev-evolution-page .sp-pricing__eyebrow,
-.ev-evolution-page .sp-faq__eyebrow {
-  display: inline-block;
-  color: var(--ev-navy) !important;
-  background: var(--ev-gold);
-  padding: 0.3rem 0.85rem !important;
-  border-radius: 50px;
-  font-size: 0.85rem !important;
-  font-weight: 700 !important;
-  margin-bottom: 0.85rem !important;
-}
-
-/* BODY min 16px */
-.ev-evolution-page p,
-.ev-evolution-page li,
-.ev-evolution-page .sp-pain p,
-.ev-evolution-page .sp-features__sub,
-.ev-evolution-page .sp-feat-card p,
-.ev-evolution-page .sp-textimg p,
-.ev-evolution-page .sp-stat__label,
-.ev-evolution-page .sp-quote__text,
-.ev-evolution-page .ev-quote-text,
-.ev-evolution-page .ev-quote-author span,
-.ev-evolution-page .sp-pricing-col__features li,
-.ev-evolution-page .sp-faq-answer,
-.ev-evolution-page .ev-addons li,
-.ev-evolution-page .ev-conclusion-list li,
-.ev-evolution-page .mn-hero__lead,
-.ev-evolution-page .ev-paths-note {
-  font-size: 1rem !important;
-  line-height: 1.7 !important;
-  color: var(--ev-text);
-}
-.ev-evolution-page .sp-faq-answer { font-size: 1.0625rem !important; }
-.ev-evolution-page .ev-quote-text { font-size: 1.0625rem !important; }
-
-/* Section padding rhythm */
-.ev-evolution-page :is(.sp-pain, .sp-features, .sp-textimg, .sp-stats, .sp-quote, .sp-pricing, .sp-cta-block, .sp-faq, .sp-form-block) {
-  padding-top: 4rem !important;
-  padding-bottom: 4rem !important;
-}
-.ev-evolution-page .sp-pain { background: var(--ev-cream) !important; }
-.ev-evolution-page .sp-stats { background: var(--ev-gold-soft) !important; }
-.ev-evolution-page .sp-quote { background: var(--ev-cream) !important; }
-.ev-evolution-page .sp-pricing { background: #fff !important; }
-.ev-evolution-page .sp-faq { background: var(--ev-cream) !important; }
-
-/* ───── HERO: nền navy phẳng · text trái · VSL phải ───── */
-.ev-evolution-page .sp-hero--white {
-  padding: 4rem 1.5rem !important;
-  background: #26275D !important;
-  position: relative;
-  overflow: hidden;
-}
-.ev-evolution-page .sp-hero--white .sp-hero__bg { display: none !important; }
-.ev-evolution-page .sp-hero--white .sp-hero__overlay { display: none !important; }
-.ev-evolution-page .sp-hero--white .sp-hero__inner {
-  max-width: 1240px !important;
-  gap: 3rem !important;
-  grid-template-columns: 0.95fr 1.1fr !important;
-  position: relative;
-  z-index: 2;
-}
-.ev-evolution-page .ev-hero-text h1 {
-  font-family: 'Montserrat', sans-serif !important;
-  font-size: clamp(2rem, 3.8vw, 2.75rem) !important;
-  font-weight: 900 !important;
-  line-height: 1.15 !important;
-  letter-spacing: -0.015em !important;
-  margin-bottom: 1.25rem !important;
-  color: #fff !important;
-}
-.ev-evolution-page .ev-hero-text h1 .mn-hl {
-  color: var(--ev-gold) !important;
-}
-.ev-evolution-page .ev-hero-text .mn-hero__lead {
-  font-size: 1.0625rem !important;
-  line-height: 1.7 !important;
-  margin-bottom: 1.75rem !important;
-  color: rgba(255,255,255,0.94) !important;
-}
-.ev-evolution-page .ev-hero-text .mn-hero__lead strong { color: var(--ev-gold) !important; font-weight: 800; }
-
-/* Hero CTA — gold pill, navy text */
-.ev-evolution-page .ev-hero-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: var(--ev-gold);
-  color: var(--ev-navy);
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 800;
-  font-size: 1.0625rem;
-  padding: 1.05rem 1.85rem;
-  border-radius: 999px;
-  text-decoration: none;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  transition: transform 0.18s, box-shadow 0.18s;
-}
-.ev-evolution-page .ev-hero-cta:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0,0,0,0.2);
-}
-
-/* VSL — bigger, framed */
-.ev-evolution-page .ev-hero-video-wrap { display: flex; align-items: center; }
-.ev-evolution-page .ev-hero-video {
-  position: relative;
-  width: 100%;
-  padding-top: 56.25%;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #000;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.3);
-}
-.ev-evolution-page .ev-hero-video iframe {
-  position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
-}
-
-/* Form trong hero — nén lại để ô nhập nằm trong màn hình đầu (hero còn có VSL bên phải) */
-.ev-evolution-page #mn-hero-form { padding: 1.35rem 1.35rem !important; margin-top: 0.85rem !important; }
-.ev-evolution-page #mn-hero-form h2 { font-size: 1.18rem !important; margin-bottom: 0.4rem !important; }
-.ev-evolution-page #mn-hero-form .mn-hero__form-eyebrow { margin-bottom: 0.6rem !important; }
-.ev-evolution-page #mn-hero-form .mn-hero__form-sub { font-size: 0.88rem !important; margin-bottom: 0.8rem !important; }
-.ev-evolution-page #mn-hero-form .form-progress { margin: 0.1rem 0 0.6rem !important; }
-
-/* ───── PAIN — 3 con đường ───── */
-.ev-evolution-page .ev-paths-note {
-  background: #fff;
-  padding: 0.85rem 1.1rem;
-  border-radius: 8px;
-  margin: 1.25rem 0 0;
-  color: var(--ev-text);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-}
-.ev-evolution-page .ev-paths-note em { font-style: normal; color: var(--ev-ink); font-weight: 600; }
-
-.ev-evolution-page .ev-paths-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
-  margin: 1.75rem 0;
-}
-.ev-evolution-page .ev-path-card {
-  background: #fff;
-  border: 1.5px solid var(--ev-line);
-  border-radius: 16px;
-  padding: 1.75rem 1.4rem;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.ev-evolution-page .ev-path-card:hover { transform: translateY(-3px); }
-
-/* Đường 1, 2 — gray subdued (other people's path) */
-.ev-evolution-page .ev-path-card--blue {
-  background: #f8fafc;
-  border-color: #e2e8f0;
-}
-.ev-evolution-page .ev-path-card--blue .ev-path-num {
-  background: #e2e8f0;
-  color: var(--ev-muted);
-}
-.ev-evolution-page .ev-path-card--blue .ev-path-head strong { color: var(--ev-text); }
-.ev-evolution-page .ev-path-total--blue {
-  background: #fff;
-  border: 1.5px dashed #cbd5e1;
-  margin-top: auto;
-  padding: 1rem;
-  border-radius: 10px;
-  text-align: center;
-}
-.ev-evolution-page .ev-path-total--blue strong {
-  display: block;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 1.45rem;
-  font-weight: 900;
-  color: var(--ev-muted);
-  line-height: 1.15;
-  margin: 0.3rem 0 0.4rem;
-}
-.ev-evolution-page .ev-path-total--blue em {
-  display: block;
-  font-style: normal;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--ev-muted);
-}
-.ev-evolution-page .ev-path-total--blue span { font-size: 0.95rem; color: var(--ev-muted); }
-
-/* Đường 3 — NAVY+GOLD brand card (the answer) */
-.ev-evolution-page .ev-path-card--red {
-  background: #fffde7;
-  border: 2px solid var(--ev-navy);
-  box-shadow: 0 8px 24px rgba(38,39,93,0.12);
-  position: relative;
-}
-.ev-evolution-page .ev-path-num--red {
-  background: var(--ev-navy) !important;
-  color: var(--ev-gold) !important;
-}
-.ev-evolution-page .ev-path-card--red .ev-path-head strong { color: var(--ev-navy); }
-.ev-evolution-page .ev-path-total--red {
-  background: var(--ev-navy);
-  border: 2px solid var(--ev-navy);
-  margin-top: auto;
-  padding: 1.1rem 1rem;
-  border-radius: 10px;
-  text-align: center;
-}
-.ev-evolution-page .ev-path-total--red strong {
-  display: block;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 1.7rem;
-  font-weight: 900;
-  color: var(--ev-gold);
-  line-height: 1.15;
-  margin: 0.3rem 0 0.4rem;
-}
-.ev-evolution-page .ev-path-total--red em {
-  display: block;
-  font-style: normal;
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: #fff;
-}
-.ev-evolution-page .ev-path-total--red span { font-size: 0.9rem; color: rgba(255,255,255,0.85); }
-
-.ev-evolution-page .ev-path-head { margin-bottom: 1rem; }
-.ev-evolution-page .ev-path-num {
-  display: inline-block;
-  font-size: 0.78rem;
-  font-weight: 800;
-  padding: 0.3rem 0.75rem;
-  border-radius: 50px;
-  margin-bottom: 0.7rem;
-}
-.ev-evolution-page .ev-path-head strong {
-  display: block;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 1.2rem;
-  font-weight: 800;
-  line-height: 1.3;
-}
-
-/* Conclusion under paths — navy box */
-.ev-evolution-page .ev-pain-conclusion {
-  background: #fff;
-  border: 2px solid var(--ev-navy);
-  border-radius: 14px;
-  padding: 1.5rem 1.75rem;
-  margin-top: 1.75rem;
-  box-shadow: 0 8px 28px rgba(38,39,93,0.1);
-}
-.ev-evolution-page .ev-conclusion-title {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 800;
-  color: var(--ev-navy) !important;
-  font-size: 1.125rem !important;
-  margin: 0 0 1rem;
-}
-.ev-evolution-page .ev-conclusion-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-.ev-evolution-page .ev-conclusion-list li {
-  padding: 0.75rem 1rem;
-  background: var(--ev-gold-soft);
-  border-radius: 8px;
-  color: var(--ev-ink);
-}
-.ev-evolution-page .ev-conclusion-list b { color: var(--ev-navy); font-weight: 800; }
-.ev-evolution-page .ev-conclusion-tag {
-  text-align: center;
-  font-size: 1.075rem !important;
-  margin: 0.5rem 0 0;
-  color: var(--ev-ink) !important;
-}
-.ev-evolution-page .ev-conclusion-tag strong { color: var(--ev-navy); }
-
-/* ───── FEATURES grid ───── */
-.ev-evolution-page .sp-features__sub {
-  text-align: center;
-  max-width: 720px;
-  margin: 0 auto 2rem !important;
-  color: var(--ev-text);
-}
-.ev-evolution-page .sp-features__sub strong { color: var(--ev-navy); }
-.ev-evolution-page .sp-features__grid {
-  display: grid !important;
-  grid-template-columns: repeat(3, 1fr) !important;
-  gap: 1.25rem !important;
-}
-.ev-evolution-page .sp-feat-card {
-  background: #fff !important;
-  border: 1.5px solid var(--ev-line) !important;
-  border-radius: 14px !important;
-  padding: 1.75rem 1.5rem !important;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-}
-.ev-evolution-page .sp-feat-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 32px rgba(38,39,93,0.1);
-}
-.ev-evolution-page .sp-feat-card p strong { color: var(--ev-navy); }
-
-/* ───── CÁCH HỌC ───── */
-.ev-evolution-page .sp-textimg__inner { grid-template-columns: 1fr !important; }
-.ev-evolution-page .ev-howlearn {
-  max-width: 960px;
-  margin: 0 auto;
-  text-align: center;
-}
-.ev-evolution-page .ev-howlearn__eyebrow { text-align: center; }
-.ev-evolution-page .ev-howlearn__title {
-  text-align: center !important;
-  margin: 0 0 1.5rem;
-}
-.ev-evolution-page .ev-howlearn__lead {
-  font-size: 1.0625rem !important;
-  text-align: center;
-  margin: 0 auto 1rem;
-  max-width: 780px;
-  color: var(--ev-text);
-}
-.ev-evolution-page .ev-howlearn__lead strong { color: var(--ev-navy); }
-.ev-evolution-page .ev-addons {
-  list-style: none;
-  padding: 0;
-  margin: 1.5rem auto 0;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.75rem;
-  max-width: 960px;
-}
-.ev-evolution-page .ev-addons li {
-  background: #fff;
-  border: 1.5px solid var(--ev-line);
-  padding: 1rem 0.75rem;
-  border-radius: 10px;
-  text-align: center;
-  color: var(--ev-ink);
-  transition: transform 0.18s, box-shadow 0.18s;
-}
-.ev-evolution-page .ev-addons li:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(38,39,93,0.08);
-}
-.ev-evolution-page .ev-addons b { color: var(--ev-navy); display: block; margin-bottom: 0.2rem; font-size: 1.05rem; }
-
-/* ───── STATS ───── */
-.ev-evolution-page .sp-stats__grid {
-  display: grid !important;
-  grid-template-columns: repeat(4, 1fr) !important;
-  gap: 1.25rem !important;
-  max-width: 1100px;
-  margin: 0 auto;
-}
-.ev-evolution-page .sp-stat {
-  background: #fff;
-  border: 1.5px solid var(--ev-line);
-  border-radius: 14px;
-  padding: 1.5rem 1.25rem;
-  text-align: center;
-  transition: transform 0.2s;
-}
-.ev-evolution-page .sp-stat:hover { transform: translateY(-3px); }
-.ev-evolution-page .sp-stat__num {
-  display: block;
-  font-family: 'Montserrat', sans-serif;
-  font-size: clamp(1.85rem, 3.4vw, 2.4rem) !important;
-  font-weight: 900 !important;
-  color: var(--ev-navy) !important;
-  line-height: 1.1;
-  margin-bottom: 0.5rem;
-}
-.ev-evolution-page .sp-stat__label { color: var(--ev-text); font-size: 0.95rem !important; }
-
-/* ───── QUOTE ───── */
-.ev-evolution-page .ev-quote-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
-  margin-top: 1.5rem;
-}
-.ev-evolution-page .ev-quote-grid--two {
-  grid-template-columns: repeat(2, 1fr);
-  max-width: 960px;
-  margin-left: auto;
-  margin-right: auto;
-}
-.ev-evolution-page .ev-quote-note {
-  text-align: center;
-  margin-top: 1.75rem;
-  color: var(--ev-muted);
-}
-.ev-evolution-page .ev-quote-note a { color: var(--ev-navy); font-weight: 700; text-decoration: underline; }
-.ev-evolution-page .ev-quote-card {
-  background: #fff;
-  border-radius: 16px;
-  padding: 3rem 1.5rem 1.75rem;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.06);
-  border: 1px solid var(--ev-line);
-  position: relative;
-}
-.ev-evolution-page .ev-quote-card::before {
-  content: '“';
-  position: absolute;
-  top: 12px; right: 20px;
-  font-family: 'Georgia', serif;
-  font-size: 4rem;
-  line-height: 1;
-  color: var(--ev-gold-warm);
-  opacity: 0.5;
-}
-.ev-evolution-page .ev-quote-author strong {
-  display: block;
-  color: var(--ev-navy);
-  font-size: 1rem;
-  margin-bottom: 0.15rem;
-}
-.ev-evolution-page .ev-quote-author span { color: var(--ev-muted); font-size: 0.92rem !important; }
-
-/* ───── PRICING ───── */
-.ev-evolution-page .sp-pricing__table {
-  display: grid !important;
-  grid-template-columns: 1fr 1.05fr !important;
-  gap: 1.5rem !important;
-  max-width: 980px;
-  margin: 2rem auto 1rem;
-}
-.ev-evolution-page .sp-pricing-col {
-  background: #fff;
-  border: 1.5px solid var(--ev-line);
-  border-radius: 16px;
-  padding: 2rem 1.75rem;
-  display: flex;
-  flex-direction: column;
-}
-.ev-evolution-page .sp-pricing-col--regular { opacity: 0.85; }
-.ev-evolution-page .sp-pricing-col--promo {
-  border: 2px solid var(--ev-navy);
-  background: var(--ev-gold-soft);
-  box-shadow: 0 8px 24px rgba(38,39,93,0.12);
-  position: relative;
-}
-.ev-evolution-page .sp-pricing-col__label {
-  font-family: 'Montserrat', sans-serif;
-  font-weight: 800;
-  color: var(--ev-navy) !important;
-  font-size: 0.95rem !important;
-  margin: 0 0 0.25rem !important;
-}
-.ev-evolution-page .sp-pricing-col__features {
-  list-style: none;
-  padding: 0;
-  margin: 1rem 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-.ev-evolution-page .sp-pricing-col__features li {
-  position: relative;
-  padding-left: 1.65rem;
-  color: var(--ev-text);
-}
-.ev-evolution-page .sp-pricing-col--regular .sp-pricing-col__features li::before {
-  content: '•';
-  position: absolute; left: 0.4rem; top: 0;
-  color: var(--ev-muted);
-  font-weight: 800;
-}
-.ev-evolution-page .sp-pricing-col--promo .sp-pricing-col__features li {
-  padding-left: 0.25rem;
-}
-.ev-evolution-page .sp-pricing-col--promo .sp-pricing-col__features li strong { color: var(--ev-navy); }
-.ev-evolution-page .sp-pricing__note {
-  text-align: center;
-  color: var(--ev-muted) !important;
-  margin-top: 1.5rem !important;
-}
-.ev-evolution-page .sp-pricing__note strong { color: var(--ev-navy); }
-
-.ev-evolution-page .ev-pricing-cta {
-  display: inline-block;
-  margin-top: auto;
-  padding: 1rem 1.5rem;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 1rem;
-  text-decoration: none;
-  text-align: center;
-  transition: transform 0.18s, box-shadow 0.18s;
-  font-family: 'Montserrat', sans-serif;
-}
-.ev-evolution-page .ev-pricing-cta--outline {
-  background: #fff;
-  border: 1.5px solid var(--ev-line);
-  color: var(--ev-muted);
-  margin-top: 1.5rem;
-}
-.ev-evolution-page .ev-pricing-cta--outline:hover {
-  border-color: var(--ev-navy);
-  color: var(--ev-navy);
-}
-.ev-evolution-page .ev-pricing-cta--primary {
-  background: var(--ev-navy);
-  color: #fff;
-  box-shadow: 0 4px 12px rgba(38,39,93,0.2);
-  margin-top: 1.5rem;
-}
-.ev-evolution-page .ev-pricing-cta--primary:hover {
-  background: var(--ev-gold);
-  color: var(--ev-navy);
-}
-
-/* ───── CTA block ───── */
-.ev-evolution-page .sp-cta-block {
-  background: var(--ev-navy) !important;
-  color: #fff !important;
-  position: relative;
-  overflow: hidden;
-}
-.ev-evolution-page .sp-cta-block h2 {
-  color: #fff !important;
-  position: relative;
-}
-.ev-evolution-page .sp-cta-block p {
-  color: rgba(255,255,255,0.92) !important;
-  text-align: center;
-  max-width: 720px;
-  margin: 0 auto !important;
-  position: relative;
-}
-.ev-evolution-page .ev-cta-actions {
-  display: flex;
-  gap: 0.85rem;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-top: 1.75rem;
-  position: relative;
-}
-.ev-evolution-page .sp-cta-btn {
-  background: var(--ev-gold) !important;
-  color: var(--ev-navy) !important;
-  padding: 1.1rem 2rem !important;
-  border-radius: 999px !important;
-  font-weight: 800 !important;
-  font-size: 1.0625rem !important;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2) !important;
-}
-.ev-evolution-page .sp-cta-btn:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 6px 16px rgba(0,0,0,0.25) !important;
-}
-.ev-evolution-page .ev-cta-phone {
-  display: inline-block;
-  padding: 1.1rem 1.85rem;
-  border-radius: 999px;
-  font-size: 1.0625rem;
-  font-weight: 800;
-  text-decoration: none;
-  background: rgba(255,255,255,0.08);
-  color: #fff;
-  border: 2px solid rgba(249,221,14,0.4);
-  transition: all 0.2s;
-}
-.ev-evolution-page .ev-cta-phone:hover {
-  background: rgba(249,221,14,0.15);
-  border-color: var(--ev-gold);
-  transform: translateY(-2px);
-}
-
-/* ───── FAQ ───── */
-.ev-evolution-page .sp-faq__sub {
-  text-align: center;
-  max-width: 640px;
-  margin: 0 auto 2rem !important;
-  color: var(--ev-muted);
-}
-.ev-evolution-page .sp-faq-item {
-  background: #fff;
-  border: 1.5px solid var(--ev-line);
-  border-radius: 12px;
-  margin-bottom: 0.75rem;
-  overflow: hidden;
-  transition: border-color 0.18s, box-shadow 0.18s;
-}
-.ev-evolution-page .sp-faq-item:hover { border-color: var(--ev-navy); }
-.ev-evolution-page .sp-faq-item[open] {
-  border-color: var(--ev-navy);
-  box-shadow: 0 8px 24px rgba(38,39,93,0.08);
-}
-.ev-evolution-page .sp-faq-item summary {
-  padding: 1.1rem 1.4rem;
-  cursor: pointer;
-  list-style: none;
-  position: relative;
-  padding-right: 3rem;
-}
-.ev-evolution-page .sp-faq-item summary::after {
-  content: '+';
-  position: absolute;
-  right: 1.25rem; top: 50%;
-  transform: translateY(-50%);
-  width: 28px; height: 28px;
-  background: var(--ev-gold);
-  color: var(--ev-navy);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  font-size: 1.25rem;
-  transition: transform 0.2s, background 0.2s;
-}
-.ev-evolution-page .sp-faq-item[open] summary::after {
-  content: '−';
-  background: var(--ev-navy);
-  color: var(--ev-gold);
-}
-.ev-evolution-page .sp-faq-item summary::-webkit-details-marker { display: none; }
-.ev-evolution-page .sp-faq-answer {
-  padding: 0 1.4rem 1.25rem !important;
-  color: var(--ev-text);
-}
-.ev-evolution-page .sp-faq-answer strong { color: var(--ev-navy); }
-
-/* Lead form ngoài thẻ navy. Đặt TRƯỚC khối .ev-form-card: cùng độ ưu tiên nên quy tắc của thẻ navy (viết sau) thắng,
-   tránh chữ tiêu đề bước và nút form bị trùng màu nền navy. */
-.ev-evolution-page .lead-form .form-input {
-  border: 1.5px solid var(--ev-line) !important;
-  border-radius: 10px !important;
-  padding: 0.95rem 1rem !important;
-  font-size: 1rem !important;
-  transition: border-color 0.18s, box-shadow 0.18s;
-}
-.ev-evolution-page .lead-form .form-input:focus {
-  border-color: var(--ev-navy) !important;
-  box-shadow: 0 0 0 3px rgba(38,39,93,0.12) !important;
-  outline: none !important;
-}
-.ev-evolution-page .lead-form .form-btn,
-.ev-evolution-page .lead-form .form-btn--next,
-.ev-evolution-page .lead-form .form-btn--submit {
-  background: var(--ev-navy) !important;
-  color: #fff !important;
-  border-radius: 999px !important;
-  padding: 1rem 1.5rem !important;
-  font-weight: 800 !important;
-  font-size: 1.0625rem !important;
-  border: none !important;
-  box-shadow: 0 4px 12px rgba(38,39,93,0.2) !important;
-  transition: transform 0.18s, box-shadow 0.18s, background 0.18s !important;
-  cursor: pointer;
-}
-.ev-evolution-page .lead-form .form-btn:hover,
-.ev-evolution-page .lead-form .form-btn--next:hover,
-.ev-evolution-page .lead-form .form-btn--submit:hover {
-  background: var(--ev-gold) !important;
-  color: var(--ev-navy) !important;
-}
-.ev-evolution-page .lead-form .form-progress__dot {
-  background: var(--ev-line) !important;
-  color: var(--ev-muted) !important;
-}
-.ev-evolution-page .lead-form .form-progress__step--active .form-progress__dot {
-  background: var(--ev-navy) !important;
-  color: var(--ev-gold) !important;
-}
-.ev-evolution-page .lead-form .form-progress__step--done .form-progress__dot {
-  background: var(--ev-gold) !important;
-  color: var(--ev-navy) !important;
-}
-.ev-evolution-page .lead-form .form-progress__line--active {
-  background: var(--ev-navy) !important;
-}
-.ev-evolution-page .lead-form .form-step-title {
-  color: var(--ev-navy) !important;
-  font-size: 1.05rem !important;
-  font-weight: 800 !important;
-  line-height: 1.4 !important;
-}
-.ev-evolution-page .lead-form .form-social-proof {
-  color: var(--ev-muted);
-  text-align: center;
-  font-size: 0.9rem !important;
-  margin-top: 0.85rem;
-}
-
-/* ───── FORM mid-page card ───── */
-.ev-evolution-page .sp-form-block {
-  background: var(--ev-cream) !important;
-}
-/* ───── FORM CARD — NAVY bg + GOLD CTA (premium brand style) ───── */
-.ev-evolution-page .ev-form-card {
-  max-width: 560px !important;
-  margin: 0 auto !important;
-  background: var(--ev-navy) !important;
-  background-image: none !important;
-  border: none !important;
-  border-radius: 18px !important;
-  padding: 2rem 1.75rem !important;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.2) !important;
-  position: relative;
-  color: #fff !important;
-  overflow: hidden;
-}
-.ev-evolution-page .ev-form-card > * { position: relative; z-index: 1; }
-.ev-evolution-page .ev-form-card * { color: inherit; }
-
-/* Nhãn trên thẻ form: chữ vàng trên nền navy */
-.ev-evolution-page .ev-form-card .mn-hero__form-eyebrow {
-  display: inline-block;
-  background: none !important;
-  color: var(--ev-gold) !important;
-  font-size: 0.9rem !important;
-  font-weight: 700 !important;
-  padding: 0 !important;
-  margin-bottom: 0.6rem;
-}
-.ev-evolution-page .ev-form-card h2 {
-  color: #fff !important;
-  font-size: 1.4rem !important;
-  margin: 0 0 0.65rem !important;
-  line-height: 1.3 !important;
-  font-weight: 800 !important;
-  letter-spacing: -0.005em;
-}
-.ev-evolution-page .ev-form-card .mn-hero__form-sub {
-  color: rgba(255,255,255,0.78) !important;
-  font-size: 0.95rem !important;
-  margin-bottom: 1.25rem !important;
-  line-height: 1.6 !important;
-}
-
-/* Lead form on navy bg */
-.ev-evolution-page .ev-form-card .lead-form { color: #fff !important; }
-
-/* Progress dots — gold active, white-faded inactive */
-.ev-evolution-page .ev-form-card .form-progress { margin: 0.25rem 0 1rem !important; }
-.ev-evolution-page .ev-form-card .form-progress__dot {
-  background: rgba(255,255,255,0.15) !important;
-  color: rgba(255,255,255,0.6) !important;
-  font-weight: 800 !important;
-}
-.ev-evolution-page .ev-form-card .form-progress__step--active .form-progress__dot {
-  background: var(--ev-gold) !important;
-  color: var(--ev-navy) !important;
-  box-shadow: 0 0 0 4px rgba(249,221,14,0.18);
-}
-.ev-evolution-page .ev-form-card .form-progress__step--done .form-progress__dot {
-  background: var(--ev-gold) !important;
-  color: var(--ev-navy) !important;
-}
-.ev-evolution-page .ev-form-card .form-progress__line {
-  background: rgba(255,255,255,0.18) !important;
-}
-.ev-evolution-page .ev-form-card .form-progress__line--active {
-  background: var(--ev-gold) !important;
-}
-.ev-evolution-page .ev-form-card .form-progress__label {
-  color: rgba(255,255,255,0.6) !important;
-  font-size: 0.78rem !important;
-  font-weight: 700 !important;
-}
-.ev-evolution-page .ev-form-card .form-progress__step--active .form-progress__label {
-  color: #fff !important;
-}
-
-/* Step title — big white */
-.ev-evolution-page .ev-form-card .form-step-title {
-  color: #fff !important;
-  font-size: 1.15rem !important;
-  font-weight: 800 !important;
-  line-height: 1.35 !important;
-  margin: 0.5rem 0 0.5rem !important;
-}
-.ev-evolution-page .ev-form-card .form-step-description {
-  color: rgba(255,255,255,0.72) !important;
-  font-size: 0.92rem !important;
-  margin: 0 0 1rem !important;
-  line-height: 1.55 !important;
-}
-
-/* Input — white card */
-.ev-evolution-page .ev-form-card .form-input {
-  background: #fff !important;
-  color: var(--ev-ink) !important;
-  border: none !important;
-  border-radius: 12px !important;
-  padding: 1.05rem 1.15rem !important;
-  font-size: 1rem !important;
-  width: 100% !important;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12) !important;
-}
-.ev-evolution-page .ev-form-card .form-input::placeholder {
-  color: var(--ev-muted) !important;
-}
-.ev-evolution-page .ev-form-card .form-input:focus {
-  outline: none !important;
-  box-shadow: 0 0 0 3px rgba(249,221,14,0.45), 0 4px 12px rgba(0,0,0,0.12) !important;
-}
-
-/* CTA button — BIG gold */
-.ev-evolution-page .ev-form-card .form-btn,
-.ev-evolution-page .ev-form-card .form-btn--next,
-.ev-evolution-page .ev-form-card .form-btn--submit {
-  background: var(--ev-gold) !important;
-  color: var(--ev-navy) !important;
-  border-radius: 14px !important;
-  padding: 1.15rem 1.5rem !important;
-  font-weight: 900 !important;
-  font-size: 1.125rem !important;
-  border: none !important;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2) !important;
-  transition: transform 0.18s, box-shadow 0.18s !important;
-  cursor: pointer;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 0.85rem;
-}
-.ev-evolution-page .ev-form-card .form-btn:hover,
-.ev-evolution-page .ev-form-card .form-btn--next:hover,
-.ev-evolution-page .ev-form-card .form-btn--submit:hover {
-  box-shadow: 0 6px 16px rgba(0,0,0,0.25) !important;
-}
-
-/* Social proof — light dot */
-.ev-evolution-page .ev-form-card .form-social-proof {
-  color: rgba(255,255,255,0.78) !important;
-  font-size: 0.88rem !important;
-  margin-top: 1rem !important;
-  text-align: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-}
-.ev-evolution-page .ev-form-card .form-social-proof::before { display: none; }
-
-/* Error message visible on navy */
-.ev-evolution-page .ev-form-card .form-error {
-  color: #fca5a5 !important;
-  font-size: 0.85rem !important;
-  margin-top: 0.4rem;
-  display: block;
-}
-
-/* ───── HEADER — white bg, logo to lên tí ───── */
-.ev-evolution-page .sp-nav {
-  background: #fff !important;
-  background-image: none !important;
-  border-bottom: 1px solid var(--ev-line) !important;
-  box-shadow: 0 2px 14px rgba(38,39,93,0.08) !important;
-  padding: 0 !important;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-.ev-evolution-page .sp-nav::after {
-  content: '';
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--ev-navy) 0%, var(--ev-gold) 50%, var(--ev-navy) 100%);
-}
-.ev-evolution-page .sp-nav__inner {
-  height: 80px !important;
-  min-height: 80px !important;
-  padding: 0 1.25rem !important;
-  align-items: center !important;
-  max-width: 1240px !important;
-  margin: 0 auto !important;
-}
-.ev-evolution-page .sp-nav__logo {
-  height: 72px !important;
-  width: auto !important;
-  max-height: 72px !important;
-  display: block;
-  object-fit: contain;
-}
-.ev-evolution-page .sp-nav__brand {
-  display: flex;
-  align-items: center;
-  height: 80px;
-}
-.ev-evolution-page .sp-nav__btns {
-  gap: 0.5rem !important;
-  display: flex;
-  align-items: center;
-}
-.ev-evolution-page .sp-nav .sp-btn {
-  padding: 0.6rem 1.05rem !important;
-  font-size: 0.95rem !important;
-  font-weight: 700 !important;
-  border-radius: 999px !important;
-  white-space: nowrap;
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-.ev-evolution-page .sp-nav .sp-btn:hover { transform: translateY(-1px); }
-/* Phone button — gold pill (primary) */
-.ev-evolution-page .sp-nav .sp-btn--zalo,
-.ev-evolution-page .sp-nav .sp-btn[href^="tel:"] {
-  background: linear-gradient(135deg, var(--ev-gold) 0%, var(--ev-gold-warm) 100%) !important;
-  color: var(--ev-navy) !important;
-  box-shadow: 0 4px 14px rgba(255,212,0,0.4) !important;
-  border: none !important;
-}
-/* Ghost buttons — navy outline on white */
-.ev-evolution-page .sp-nav .sp-btn--ghost {
-  background: #fff !important;
-  color: var(--ev-navy) !important;
-  border: 1.5px solid var(--ev-navy) !important;
-}
-.ev-evolution-page .sp-nav .sp-btn--ghost:hover {
-  background: var(--ev-navy) !important;
-  color: #fff !important;
-}
-
-/* ───── RESPONSIVE ───── */
-@media (max-width: 980px) {
-  .ev-evolution-page .sp-features__grid { grid-template-columns: repeat(2, 1fr) !important; }
-  .ev-evolution-page .sp-stats__grid { grid-template-columns: repeat(2, 1fr) !important; }
-  .ev-evolution-page .sp-pricing__table { grid-template-columns: 1fr !important; }
-  .ev-evolution-page .ev-addons { grid-template-columns: repeat(3, 1fr); }
-}
-@media (max-width: 900px) {
-  .ev-evolution-page .sp-hero--white .sp-hero__inner {
-    grid-template-columns: 1fr !important;
-    gap: 1.75rem !important;
-  }
-  .ev-evolution-page .ev-paths-grid { grid-template-columns: 1fr; }
-  .ev-evolution-page .ev-quote-grid,
-  .ev-evolution-page .ev-quote-grid--two { grid-template-columns: 1fr; }
-}
-@media (max-width: 640px) {
-  .ev-evolution-page .sp-features__grid { grid-template-columns: 1fr !important; }
-  .ev-evolution-page .ev-addons { grid-template-columns: repeat(2, 1fr); }
-  .ev-evolution-page .ev-hero-text h1 { font-size: 1.85rem !important; }
-  .ev-evolution-page .ev-form-card { padding: 1.75rem 1.25rem !important; }
-}
+  /* Màn đầu, máy tính: kéo ảnh sang trái để mặt người nằm giữa tấm kính và thẻ form */
+  @media (min-width: 901px) { .tm.tm section.tc-dau { --tc-dau-anh: 0%; } }
 </style>
-</content>
-</invoke>

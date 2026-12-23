@@ -1,1112 +1,382 @@
 ---
-import SalesPageLayout from '../layouts/SalesPageLayout.astro';
-import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
+/**
+ * /trai-he: trang trại hè Lion Camp (đích quảng cáo), chuyển sang khung và dáng chung của trang chủ (22/12/2026).
+ * Mùa 2026 đã kết thúc: trang nói đúng như vậy, chương trình và học phí bên dưới là của mùa đó.
+ * Ảnh lớn là khối chính, phần giải thích gập trong <details>. Chữ và con số lấy từ bản cũ, chỉ cắt, gộp, sắp lại.
+ * Title, description, H1, canonical, mã form giữ nguyên. Pixel, GTM, UTM, va-track do BaseLayout nạp.
+ * Ảnh trên trang là ảnh hoạt động trong trường, chưa có ảnh riêng của Lion Camp.
+ */
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauBan from '../components/trang/ban-hang/DauBan.astro';
+import TroBan from '../components/trang/ban-hang/TroBan.astro';
+import FormCon from '../components/trang/trang-con/FormCon.astro';
+import PhanCon from '../components/trang/trang-con/PhanCon.astro';
+import MucLucCon from '../components/trang/trang-con/MucLucCon.astro';
+import HoiDapCon from '../components/trang/trang-con/HoiDapCon.astro';
+import TacGiaCon from '../components/trang/trang-con/TacGiaCon.astro';
+import XemTiep from '../components/trang/XemTiep.astro';
+import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
+import { MUC_XEM_TIEP as M } from '../data/menu-xem-tiep';
+
+const canonical = 'https://truongvietanh.com/trai-he';
+const tieuDe = 'Lion Camp – Trại Hè AI Trường Việt Anh, Lớp 1 Đến Lớp 12';
+const moTa = 'Lion Camp là trại hè AI 6 tuần của Trường Việt Anh cho lớp 1–12. Mùa 2026 (15/6 – 25/7) đã kết thúc; xem lại chương trình từng cấp, học phí và lịch từng tuần.';
+const ANH = '/images/trang/trang-con/';
+const boSet = (goc: string) => [400, 800, 1280, 1920].map((w) => `${ANH}${goc}-${w}.webp ${w}w`).join(', ');
+
+const tuan = [
+  { so: 1, ngay: '15–19/6', nhan: 'Khám phá bản thân', ngan: 'Khám phá', alt: 'Học sinh ngồi thành vòng tròn cùng cô giáo trong lớp', mo: 'Hiểu mình mạnh ở đâu, yếu ở đâu. Đặt mục tiêu 6 tuần. THPT chọn câu hỏi lớn cho Capstone. Pre-assessment UNESCO.', ve: 'Mục tiêu cá nhân 6 tuần' },
+  { so: 2, ngay: '22–26/6', nhan: 'Sức khoẻ và dữ liệu', ngan: 'Sức khoẻ', alt: 'Học sinh tập bóng trên sân cỏ của trường', mo: 'Tự lập kế hoạch sức khoẻ. Đặt câu hỏi đầu tiên về quyền riêng tư trong thế giới số.', ve: 'Health Plan + ý thức quyền riêng tư' },
+  { so: 3, ngay: '29/6–3/7', nhan: 'Sáng tạo có trách nhiệm', ngan: 'Sáng tạo', alt: 'Học sinh cùng nhau nặn đất sét làm sản phẩm', mo: 'Tạo sản phẩm số đầu tiên và phân biệt phần nào của con, phần nào AI hỗ trợ. THPT làm sản phẩm song ngữ Anh–Việt.', ve: 'Sản phẩm sáng tạo đầu tiên' },
+  { so: 4, ngay: '7–11/7', nhan: 'Chính trực số', ngan: 'Chính trực', alt: 'Học sinh trình bày bài trên màn hình trước lớp', mo: 'Tuần đạo đức sâu nhất: thông tin sai lệch, thiên kiến, deepfake. THPT tranh biện tiếng Anh về AI bias & chính sách công nghệ.', ve: 'Khả năng hoài nghi có cơ sở' },
+  { so: 5, ngay: '14–18/7', nhan: 'Dự án thực chiến', ngan: 'Dự án', alt: 'Hai học sinh trao đổi khi làm việc nhóm', mo: 'THCS thực hiện Mission Project, giải một vấn đề thật mà con quan tâm. THPT nghiên cứu sâu & hoàn thiện bản nháp Capstone (NotebookLM).', ve: 'Dự án cá nhân/nhóm hoàn chỉnh' },
+  { so: 6, ngay: '21–25/7', nhan: 'Tổng kết và Showcase', ngan: 'Tổng kết', alt: 'Học sinh chụp ảnh cùng giáo viên trong buổi trao thưởng', mo: 'Trình bày trước phụ huynh và Ban Giám hiệu. Post-assessment UNESCO. THPT bảo vệ Capstone trước hội đồng có chuyên gia ngoài.', ve: 'Chứng nhận + Portfolio hoàn chỉnh' },
+];
+
+const cap = [
+  {
+    ma: 'th', nhan: 'Tiểu học, lớp 1–5', alt: 'Hai học sinh tiểu học viết bài trong lớp',
+    ten: 'Tiểu học: “Nhà lãnh đạo số tài ba”',
+    mo: 'Học sinh lớp 1–5 học lãnh đạo chính mình: tự quyết định, tự chịu trách nhiệm, tự đứng dậy khi ngã. Lớp 1–2 hoàn toàn unplugged (không dùng thiết bị); lớp 3–5 dùng Teachable Machine & Gemini có giám sát từng bước (triết lý HITL: con luôn ra quyết định cuối cùng).',
+    tru: '5 trụ phát triển',
+    truDs: [
+      ['Lãnh đạo bản thân', 'Tự quyết, tự chịu trách nhiệm, tự đứng dậy khi ngã.'],
+      ['Tư duy phản biện', 'Phân biệt thật/giả, hiểu bản quyền và đạo đức AI.'],
+      ['Hành vi & thói quen', 'PDR-Lite (Plan–Do–Review), giáo viên kèm 1:1 ba lần trong 6 tuần.'],
+      ['Tiếng Anh thực dụng', 'Immersion qua hoạt động thể chất & dự án nhóm.'],
+      ['Thể chất & sức khoẻ', 'Health Log mỗi ngày, Health Plan cá nhân sau 30 ngày.'],
+    ],
+    veTen: 'Bộ Hành Trang Công Dân Số con mang về',
+    ve: 'Google Classroom Portfolio · Life Map · Health Plan · AI Ethics Certificate (UNESCO) · Báo cáo PDR-Lite · Thư gửi bản thân',
+    suat: 'Mùa 2026: 100 suất tiểu học toàn hệ thống',
+  },
+  {
+    ma: 'thcs', nhan: 'THCS, lớp 6–9', alt: 'Hai học sinh THCS cùng đọc bài trong giờ học',
+    ten: 'THCS: “Bản lĩnh tuổi teen”',
+    mo: 'Lớp 6–9 là 4 năm con thay đổi mạnh nhất về cảm xúc, hành vi và suy nghĩ. Lion Camp THCS dẫn dắt con thành người có bản lĩnh, có chính kiến và biết tự chủ khi sống cùng AI. Kỹ năng và phẩm chất là cốt lõi, AI là công cụ hỗ trợ.',
+    tru: '4 trụ cột',
+    truDs: [
+      ['Kỹ năng & phẩm chất TK21', '10 năng lực theo khung WEF (cảm xúc–xã hội, phản biện, sáng tạo, giao tiếp, tư duy hệ thống…) + 5 giá trị cốt lõi Việt Anh.'],
+      ['Tiếng Anh quốc tế', 'Giao tiếp với giáo viên bản ngữ theo nguyên tắc “giao tiếp trước, chính xác sau”, dám nói trong tình huống thật.'],
+      ['Thể thao & thể chất', 'Mỗi ngày có giờ thể chất + CLB tự chọn: bóng đá, cầu lông, gym, bơi, bóng bàn, dance.'],
+      ['AI Education (UNESCO 4D)', 'Dùng AI để học nhanh hơn, nghiên cứu sâu hơn và sáng tạo có trách nhiệm.'],
+    ],
+    veTen: 'Sau Mission Project tuần 5, con mang về',
+    ve: 'Portfolio Google Classroom (sản phẩm thật) · Chứng nhận hoàn thành · Báo cáo phát triển cá nhân · Nhóm bạn cùng chí hướng toàn hệ thống Việt Anh',
+    suat: 'Mùa 2026: 90 suất THCS · hỗ trợ nội trú cho học sinh tỉnh xa',
+  },
+  {
+    ma: 'thpt', nhan: 'THPT, lớp 10–12', alt: 'Lớp học sinh THPT làm việc với máy tính xách tay',
+    ten: 'THPT: “Định hình tương lai”',
+    mo: 'Lớp 10–12 là 3 năm con chọn mình sẽ trở thành ai. Lion Camp THPT giúp con trả lời ba câu hỏi: theo ngành gì, học gì cho đáng đầu tư, và làm sao tự suy nghĩ khi đã có AI, thông qua một dự án Capstone và nền tiếng Anh học thuật.',
+    tru: '4 trụ cột',
+    truDs: [
+      ['Kỹ năng & phẩm chất TK21', '10 năng lực WEF, nhấn mạnh tư duy phản biện, lãnh đạo bản thân, giao tiếp học thuật, tư duy hệ thống + 5 giá trị Việt Anh.'],
+      ['Tiếng Anh học thuật', 'Tranh biện, viết luận có cấu trúc, thuyết trình 3 phút, phỏng vấn mô phỏng, làm nền cho IELTS / SAT / TOEFL.'],
+      ['Thể thao để giữ cân bằng', 'Giữ cân bằng tinh thần & thể chất giữa giai đoạn áp lực ôn thi và chọn ngành lớn nhất.'],
+      ['AI Education học thuật cao', 'Tự định hướng nghiên cứu với NotebookLM & Gemini for Education, học AI disclosure chuẩn quốc tế (Common App, IB, học bổng).'],
+    ],
+    veTen: 'Sau khi bảo vệ Capstone trước hội đồng, con mang về',
+    ve: 'Capstone Project hoàn chỉnh (đính kèm hồ sơ Common App / UCAS / học bổng) · Portfolio Google Classroom · Reference letter từ giáo viên đồng hành (nếu đủ điều kiện)',
+    suat: 'Mùa 2026: 50 suất THPT · mentoring Capstone 1-1 · hỗ trợ nội trú',
+  },
+];
+const anhCap = (ma: string) => `trai-he-cap-${ma}`;
+
+const lich = [
+  ['07:30', 'Đón trại sinh', 'Con đến trại, cất đồ, gặp bạn.'],
+  ['08:00', 'Khởi động & team building', 'Vận động buổi sáng: chạy, nhảy, trò chơi đồng đội. Giáo viên bản ngữ dẫn bằng tiếng Anh.'],
+  ['08:30', 'Advisory & PDR-Lite', '5 phút Buddy hỏi nhau: “Hôm qua con hoàn thành mục tiêu chưa? Hôm nay làm gì?”'],
+  ['09:00', 'Hoạt động chính buổi sáng', 'Theo chủ đề tuần. L1–L2 unplugged · L3–L5 dùng AI có giám sát từng bước.'],
+  ['11:30', 'Ăn trưa & nghỉ ngơi', 'Thực đơn cân bằng dinh dưỡng, phù hợp Health Plan. Sau ăn: nghỉ, đọc sách, hoạt động nhẹ.'],
+  ['13:30', 'Hoạt động buổi chiều', 'Tiếng Anh qua dự án + sáng tạo + cập nhật Portfolio.'],
+  ['15:30', 'Reflection & Journal', 'Con viết hoặc vẽ về câu hỏi “Hôm nay con học được gì?”. Không ai chấm, không ai đọc.'],
+  ['16:00', 'Thể thao hằng ngày', 'Bơi lội, bóng đá, cầu lông, gym, võ thuật, để con quen vận động mỗi ngày.'],
+];
+
+const faqs = [
+  { id: 'faq-chua-biet-ai', q: 'Con tôi chưa biết gì về AI, có theo kịp không?', a: 'Theo kịp được ở mọi cấp. Tiểu học lớp 1–2 hoàn toàn unplugged: con không chạm máy tính, AI xuất hiện qua câu chuyện và trò chơi. THCS & THPT: tuần 1 là tuần khám phá, không yêu cầu kết quả; con đã từng dùng smartphone là đủ kỹ năng cơ bản. Con là chủ thể, AI chỉ là công cụ.' },
+  { id: 'faq-moi-cap', q: 'Mỗi cấp con học gì khác nhau?', a: 'Tiểu học (L1–5): 5 trụ: lãnh đạo bản thân, tư duy, hành vi, tiếng Anh, thể chất; mang về Bộ Hành Trang Công Dân Số. THCS (L6–9): 4 trụ: kỹ năng & phẩm chất TK21, Tiếng Anh giao tiếp, Thể thao, AI Education; làm Mission Project. THPT (L10–12): 4 trụ: TK21, Tiếng Anh học thuật (tranh biện/viết luận), Thể thao, AI học thuật; bảo vệ Capstone Project.' },
+  { id: 'faq-tinh-xa', q: 'Học sinh tỉnh xa hoặc không học Trường Việt Anh có tham gia được không?', a: 'Được cả hai. Lion Camp mở cho học sinh từ mọi trường, và cũng là dịp để cha mẹ tìm hiểu phương pháp Việt Anh. Học sinh THCS & THPT tỉnh xa được hỗ trợ nội trú trong 6 tuần (phí ăn–ở tính riêng, chưa bao gồm trong 19.998.000đ). Liên hệ Hotline 0916 961 409 để hỏi phương án nội trú phù hợp.' },
+  { id: 'faq-capstone', q: 'Capstone Project (THPT) có thực sự dùng được cho hồ sơ đại học không?', a: 'Có. Capstone được thiết kế theo chuẩn AI disclosure quốc tế, đính kèm được vào hồ sơ Common App (Mỹ), UCAS (Anh) hoặc hồ sơ học bổng. Học sinh đủ điều kiện học tập & nỗ lực sẽ nhận thêm Reference letter từ giáo viên đồng hành.' },
+  { id: 'faq-6-tuan', q: 'Tại sao trại kéo dài 6 tuần?', a: 'Nghiên cứu hình thành thói quen của Lally et al. (2009, University College London) cho thấy cần 21–66 ngày lặp lại liên tục. Lion Camp kéo dài 42 ngày, nằm trong khung này. Trại 1–2 tuần thường vui nhưng chưa đủ để thay đổi thói quen.' },
+  { id: 'faq-hitl', q: 'HITL nghĩa là gì cụ thể?', a: 'HITL (Human-in-the-Loop) nghĩa là con luôn là người ra quyết định cuối cùng. AI giúp con nghĩ nhanh hơn, nhưng con chọn đúng hay sai. Tại Lion Camp, con được đặt vào tình huống phải tự quyết: nghe AI hay nghe mình? Dùng AI hay không? Giống như trong công việc của ba mẹ: AI là trợ lý, người phê duyệt vẫn là ba mẹ.' },
+  { id: 'faq-thiet-bi', q: 'Con sẽ dùng thiết bị gì?', a: 'Lớp 1–2: không dùng thiết bị (hoàn toàn unplugged). Lớp 3–5: Teachable Machine và Gemini trên máy tính/tablet của trại, có giám sát từng bước. Con không dùng thiết bị cá nhân, không trẻ nào tự do dùng AI một mình.' },
+  { id: 'faq-nhut-nhat', q: 'Con nhút nhát, sợ xa nhà thì có hợp không?', a: 'Lion Camp không yêu cầu ngủ lại, con được đón–trả mỗi ngày (7:30 – 17:00). Chương trình bắt đầu nhẹ nhàng, tăng dần. Hệ thống Buddy giúp mỗi trẻ có bạn đi cùng từ ngày đầu. Giáo viên không ép, không so sánh.' },
+  { id: 'faq-an-toan', q: 'Chế độ ăn và an toàn thế nào?', a: 'Ăn trưa + 2 điểm tâm/ngày, thực đơn cân bằng, điều chỉnh theo dị ứng. Y tế trực suốt giờ, tủ thuốc sơ cứu đầy đủ. Quy trình đón–trả chặt chẽ: chỉ phụ huynh hoặc người uỷ quyền (có danh sách) mới đón được con. Mỗi nhóm nhỏ luôn có ít nhất 1 GVCN giám sát.' },
+  { id: 'faq-hoan-tien', q: 'Chính sách hoàn tiền cụ thể ra sao?', a: 'Sau 4 tuần (ngày 13/7/2026), nếu bạn cảm thấy con không thay đổi, thông báo và nhận hoàn 100% học phí. Trường không hỏi lý do, thủ tục đơn giản. Cam kết bằng văn bản trong hợp đồng.' },
+  { id: 'faq-tien-do', q: 'Phụ huynh có được cập nhật tiến độ không?', a: 'Mỗi thứ Sáu nhận bản cập nhật qua Zalo/email. Cuối chương trình (ngày 25/7/2026), phụ huynh đến Showcase và nhận Báo cáo PDR-Lite + Portfolio link ngay tại sự kiện, kèm lễ trao AI Ethics Certificate cho con.' },
+];
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://truongvietanh.com' },
+      { '@type': 'ListItem', position: 2, name: 'Trại hè Lion Camp cho học sinh', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${canonical}#webpage`,
+    url: canonical,
+    name: tieuDe,
+    description: moTa,
+    inLanguage: 'vi-VN',
+    dateModified: '2026-12-22',
+    author: { '@type': 'Person', '@id': 'https://nguyenmanhduong.com/#person', name: 'Nguyễn Mạnh Dương', url: 'https://nguyenmanhduong.com' },
+    publisher: { '@type': 'EducationalOrganization', '@id': 'https://truongvietanh.com/#organization', name: 'Hệ thống giáo dục Việt Anh' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    '@id': `${canonical}#faq`,
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
 ---
-
-<SalesPageLayout
-  title="Lion Camp – Trại Hè AI Trường Việt Anh, Lớp 1 Đến Lớp 12"
-  description="Lion Camp là trại hè AI 6 tuần của Trường Việt Anh cho lớp 1–12. Mùa 2026 (15/6 – 25/7) đã kết thúc; xem lại chương trình từng cấp, học phí và lịch từng tuần."
-  canonical="https://truongvietanh.com/trai-he"
+<KhungTrang
+  title={tieuDe}
+  description={moTa}
+  canonical={canonical}
   ogImage="https://media.truongvietanh.com/images/vui-ve-07.webp"
-  heroImage="https://media.truongvietanh.com/images/Block%20Hero%20_%20BG%20-%20website/banner-chinh.jpg"
-  programCode="trai-he"
-  schoolLevel="tieu-hoc"
-  heroVariant="white-form"
+  structuredData={structuredData}
 >
+  <DauBan
+    bo={{ goc: `${ANH}trai-he-van-dong-san-co`, co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1263 }}
+    alt="Học sinh Trường Việt Anh khởi động cùng nhau trên sân cỏ của trường"
+    viTri="55% 40%"
+    viTriDt="55% 40%"
+    so={[{ so: '6 tuần', nhan: 'lớp 1–12' }, { so: '3', nhan: 'chương trình theo cấp' }, { so: '100%', nhan: 'hoàn tiền nếu không hài lòng' }]}
+    duong={[{ name: 'Trang chủ', href: '/' }, { name: 'Trại hè Lion Camp cho học sinh', href: '/trai-he' }]}
+  >
+    <p slot="tren" class="bh-dau__tt">Mùa 2026 (15/6 – 25/7) đã kết thúc</p>
+    <Fragment slot="h1">Mùa hè này, con bỏ điện thoại xuống,{' '}<span class="bh-nhan">cầm tương lai lên</span> <span class="bh-phu">Lion Camp 2026 · Trại hè AI 6 tuần · Lớp 1 đến lớp 12 · Khung UNESCO</span></Fragment>
+    <FormCon
+      formId="trai-he-hero"
+      funnelCode="sales-trai-he-hero"
+      schoolLevel="tieu-hoc"
+      submitText="Nhận tư vấn Lion Camp →"
+      title="Đăng ký tư vấn miễn phí"
+      description="Gửi brochure, lịch tham quan trong 24 giờ."
+    />
+  </DauBan>
 
-  <!-- ═══ HERO ═══ -->
-  <Fragment slot="hero">
-    <div class="mn-hero">
-      <div class="th-urgency">
-        Lion Camp 2026 (15/6 – 25/7) đã kết thúc · Để lại số để hỏi về mùa hè tới
-      </div>
-
-      <h1>
-        Mùa hè này, con bỏ điện thoại xuống,<br>
-        <span class="mn-hl">cầm tương lai lên</span><br>
-        <span class="mn-sub">Lion Camp 2026 · Trại hè AI 6 tuần · Lớp 1 đến lớp 12 · Khung UNESCO</span>
-      </h1>
-
-      <p class="mn-hero__lead">
-        <strong>Lion Camp</strong> là trại hè AI 6 tuần của Trường Việt Anh cho học sinh lớp 1 đến lớp 12, chia ba chương trình: tiểu học rèn lãnh đạo bản thân, THCS rèn bản lĩnh tuổi teen, THPT làm dự án Capstone. Con học cách <strong>làm chủ AI</strong> theo khung năng lực UNESCO. Mùa 2026 diễn ra từ 15/6 đến 25/7 và đã kết thúc; nội dung dưới đây là chương trình của mùa đó.
-      </p>
-
-      <div class="th-value-props">
-        <div class="th-vp">
-          <div>
-            <strong>3 chương trình cho lớp 1 – lớp 12</strong>
-            <span>Tiểu học · THCS · THPT, mỗi cấp có nội dung học và sản phẩm mang về riêng</span>
-          </div>
-        </div>
-        <div class="th-vp">
-          <div>
-            <strong>6 tuần liên tục, đủ để thay đổi thói quen</strong>
-            <span>15/6 – 25/7/2026 · 42 ngày nằm trong khung hình thành thói quen 21–66 ngày (Lally et al., UCL)</span>
-          </div>
-        </div>
-        <div class="th-vp">
-          <div>
-            <strong>Cam kết hoàn tiền 100% sau 4 tuần</strong>
-            <span>Nếu không hài lòng, trường hoàn tiền mà không hỏi lý do, thủ tục đơn giản. Cam kết bằng văn bản.</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="mn-hero__trust">
-        <div><b>2 cơ sở chính thức</b> · TP.HCM</div>
-        <div><b>15 năm</b> kinh nghiệm K12 từ 2011</div>
-        <div><b>Khung UNESCO 4D</b></div>
-      </div>
-    </div>
-
-    <div class="mn-hero__form" id="mn-hero-form">
-      <span class="mn-hero__form-eyebrow">Hỏi về trại hè Lion Camp</span>
-      <h2>Đăng ký tư vấn miễn phí</h2>
-      <p class="mn-hero__form-sub">Để lại thông tin, đội ngũ Lion Camp sẽ gửi brochure, lịch tham quan cơ sở và tư vấn cho con trong 24 giờ.</p>
-      <LeadFormTwoStepEmailFirst
-        formId="trai-he-hero"
-        funnelCode="sales-trai-he-hero"
-        schoolLevel="tieu-hoc"
-        submitText="Nhận tư vấn Lion Camp →"
-      />
-    </div>
-  </Fragment>
-
-  <!-- ═══ HÀNH TRÌNH 6 TUẦN (slot=video) ═══ -->
-  <div slot="video">
-    <p class="th-journey__eyebrow">Lộ trình 6 tuần · chung cho cả 3 cấp</p>
-    <h2 class="th-journey__title">Mỗi tuần một bước trưởng thành</h2>
-    <p class="th-journey__sub">Cả 3 cấp theo cùng một lộ trình 6 tuần, mỗi độ tuổi học ở mức độ khác nhau: tiểu học rèn lãnh đạo bản thân, THCS làm Mission Project, THPT bảo vệ Capstone.</p>
-
-    <div class="th-journey">
-      <div class="th-week th-week--1">
-        <div class="th-week__head">
-          <span class="th-week__num">Tuần 1</span>
-          <span class="th-week__q">15–19/6</span>
-        </div>
-        <p class="th-week__desc"><strong>Khám phá bản thân.</strong> Hiểu mình mạnh ở đâu, yếu ở đâu. Đặt mục tiêu 6 tuần. THPT chọn câu hỏi lớn cho Capstone. Pre-assessment&nbsp;UNESCO.</p>
-        <div class="th-week__take">Mang về: Mục tiêu cá nhân 6 tuần</div>
-      </div>
-
-      <div class="th-week th-week--2">
-        <div class="th-week__head">
-          <span class="th-week__num">Tuần 2</span>
-          <span class="th-week__q">22–26/6</span>
-        </div>
-        <p class="th-week__desc"><strong>Sức khoẻ &amp; dữ liệu.</strong> Tự lập kế hoạch sức khoẻ. Đặt câu hỏi đầu tiên về quyền riêng tư trong thế giới số.</p>
-        <div class="th-week__take">Mang về: Health Plan + ý thức quyền riêng tư</div>
-      </div>
-
-      <div class="th-week th-week--3">
-        <div class="th-week__head">
-          <span class="th-week__num">Tuần 3</span>
-          <span class="th-week__q">29/6–3/7</span>
-        </div>
-        <p class="th-week__desc"><strong>Sáng tạo có trách nhiệm.</strong> Tạo sản phẩm số đầu tiên và phân biệt phần nào của con, phần nào AI hỗ trợ. THPT làm sản phẩm song ngữ&nbsp;Anh–Việt.</p>
-        <div class="th-week__take">Mang về: Sản phẩm sáng tạo đầu tiên</div>
-      </div>
-
-      <div class="th-week th-week--4">
-        <div class="th-week__head">
-          <span class="th-week__num">Tuần 4</span>
-          <span class="th-week__q">7–11/7</span>
-        </div>
-        <p class="th-week__desc"><strong>Chính trực số.</strong> Tuần đạo đức sâu nhất: thông tin sai lệch, thiên kiến, deepfake. THPT tranh biện tiếng Anh về AI bias &amp; chính sách công nghệ.</p>
-        <div class="th-week__take">Mang về: Khả năng hoài nghi có cơ sở</div>
-      </div>
-
-      <div class="th-week th-week--5">
-        <div class="th-week__head">
-          <span class="th-week__num">Tuần 5</span>
-          <span class="th-week__q">14–18/7</span>
-        </div>
-        <p class="th-week__desc"><strong>Dự án thực chiến.</strong> THCS thực hiện Mission Project, giải một vấn đề thật mà con quan tâm. THPT nghiên cứu sâu &amp; hoàn thiện bản nháp Capstone&nbsp;(NotebookLM).</p>
-        <div class="th-week__take">Mang về: Dự án cá nhân/nhóm hoàn chỉnh</div>
-      </div>
-
-      <div class="th-week th-week--6">
-        <div class="th-week__head">
-          <span class="th-week__num">Tuần 6</span>
-          <span class="th-week__q">21–25/7</span>
-        </div>
-        <p class="th-week__desc"><strong>Tổng kết &amp; Showcase.</strong> Trình bày trước phụ huynh và Ban Giám hiệu. Post-assessment UNESCO. THPT bảo vệ Capstone trước hội đồng có chuyên gia ngoài.</p>
-        <div class="th-week__take">Mang về: Chứng nhận + Portfolio hoàn chỉnh</div>
-      </div>
-    </div>
-    <p class="th-journey__note">* Lịch trên là của mùa hè 2026.</p>
+  <div class="bh-tl">
+    <p><strong>Lion Camp</strong> là trại hè AI 6 tuần của Trường Việt Anh cho lớp 1–12: tiểu học rèn lãnh đạo bản thân, THCS làm Mission Project, THPT bảo vệ Capstone.</p>
   </div>
 
-  <!-- ═══ PAIN ═══ -->
-  <div slot="pain">
-    <p class="sp-pain__eyebrow">Summer slide: nghiên cứu từ Duke University</p>
-    <h2>Mùa hè đang lấy đi gì của con bạn?</h2>
-    <p>Phân tích tổng hợp 39 nghiên cứu của Cooper, Nye, Charlton &amp; Lindsay (1996, Review of Educational Research, Vol. 66, No. 3, Duke University) cho thấy: <strong>mỗi mùa hè không có cấu trúc, học sinh trung bình mất 1 tháng kiến thức</strong>, tương đương 25–34% tiến bộ Toán và 17–28% tiến bộ Đọc hiểu đã tích luỹ cả năm. Mùa hè bây giờ còn có thêm AI.</p>
+  <MucLucCon muc={[
+    { href: '#sp-video', ten: '6 tuần' },
+    { href: '#sp-features', ten: '3 cấp học' },
+    { href: '#sp-textimg', ten: 'Một ngày' },
+    { href: '#sp-pricing', ten: 'Học phí' },
+    { href: '#sp-form1', ten: 'Đăng ký tư vấn' },
+    { href: '#sp-faq', ten: 'Câu hỏi' },
+  ]} />
 
-    <div class="th-pain-grid">
-      <div class="th-pain-card">
-        <h3>Tuần 2: Sofa &amp; iPad</h3>
-        <p>Con xem YouTube, chơi game, hỏi Siri đáp án bài tập hè cho xong nhanh, không phải để học.</p>
+  <PhanCon id="sp-video" tieuDe="Lộ trình 6 tuần tại Lion Camp">
+    <Fragment slot="mo"><p>Lịch mùa hè 2026, cả 3 cấp đi chung một lộ trình.</p></Fragment>
+    <ul class="tc-o bh-o" style="--tc-cot:3">
+      {tuan.map((t) => (
+        <li>
+          <img src={`${ANH}trai-he-tuan-${t.so}-1280.webp`} srcset={boSet(`trai-he-tuan-${t.so}`)} sizes="(max-width: 900px) 50vw, 33vw" alt={t.alt} width="1920" height="1280" loading="lazy" decoding="async" />
+          <span class="tc-o__nhan tm-kinh">{t.so}. {t.ngan}</span>
+        </li>
+      ))}
+    </ul>
+    <details slot="gap" class="tc-gap">
+      <summary>Nội dung từng tuần</summary>
+      <p>Mỗi độ tuổi học ở mức khác nhau: tiểu học rèn lãnh đạo bản thân, THCS làm Mission Project, THPT bảo vệ Capstone.</p>
+      <dl class="bh-dl">
+        {tuan.map((t) => (<div><dt>Tuần {t.so} ({t.ngay}) · {t.nhan}</dt><dd>{t.mo} Mang về: {t.ve}.</dd></div>))}
+      </dl>
+    </details>
+  </PhanCon>
+
+  <PhanCon id="sp-pain" nen="navy" tieuDe="Mùa hè không lịch học, học sinh trung bình mất 1 tháng kiến thức">
+    <div class="tc-solon bh-solon" id="sp-stats" style="--tc-cot:4">
+      <div><strong>25–34%</strong><span>tiến bộ Toán cả năm bị mất</span></div>
+      <div><strong>17–28%</strong><span>tiến bộ Đọc hiểu bị mất</span></div>
+      <div><strong>42 ngày</strong><span>Lion Camp học liên tục</span></div>
+      <div><strong>4D</strong><span>khung năng lực AI UNESCO</span></div>
+    </div>
+    <details slot="gap" class="tc-gap">
+      <summary>Nghiên cứu và các tuần đầu hè</summary>
+      <p>Phân tích tổng hợp 39 nghiên cứu của Cooper, Nye, Charlton & Lindsay (1996, Review of Educational Research, Vol. 66, No. 3, Duke University): mỗi mùa hè không có cấu trúc, học sinh trung bình mất 1 tháng kiến thức, tương đương 25–34% tiến bộ Toán và 17–28% tiến bộ Đọc hiểu đã tích luỹ cả năm. Mùa hè bây giờ còn có thêm AI.</p>
+      <p><strong>78% mất Toán · 73% mất Đọc.</strong> Nghiên cứu cũng chỉ ra: chương trình có cấu trúc gần như triệt tiêu tổn thất này.</p>
+      <dl class="bh-dl">
+        <div><dt>Tuần 2: Sofa & iPad</dt><dd>Con xem YouTube, chơi game, hỏi Siri đáp án bài tập hè cho xong nhanh.</dd></div>
+        <div><dt>Tuần 3: Dùng AI sai cách</dt><dd>Con quen chép đáp án từ AI suốt 3 tháng mà không ai hướng dẫn. Thói quen này còn đáng lo hơn việc quên kiến thức.</dd></div>
+        <div><dt>Tuần 4: Mất tự lo</dt><dd>Hỏi “con muốn ăn gì?”, con đáp “tuỳ mẹ”. Hỏi “con muốn làm gì?”, con đáp “không biết”. Mọi quyết định đều chờ người lớn.</dd></div>
+      </dl>
+      <p>Lion Camp kéo dài 42 ngày, nằm trong khung hình thành thói quen 21–66 ngày (Lally et al., UCL 2009). Khung UNESCO 4D đi theo thứ tự Human-centred → Ethics → Techniques → Design.</p>
+    </details>
+  </PhanCon>
+
+  <PhanCon id="sp-features" tieuDe="Chương trình trại hè cho 3 cấp">
+    <Fragment slot="mo"><p>Mỗi cấp có nội dung học và sản phẩm mang về riêng.</p></Fragment>
+    <ul class="tc-o bh-o bh-o--cao" style="--tc-cot:3">
+      {cap.map((c) => (
+        <li>
+          <img src={`${ANH}${anhCap(c.ma)}-1280.webp`} srcset={boSet(anhCap(c.ma))} sizes="(max-width: 640px) 100vw, 33vw" alt={c.alt} width="1920" height="1280" loading="lazy" decoding="async" />
+          <span class="tc-o__nhan tm-kinh">{c.nhan}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="bh-cta bh-cta--giua"><a class="tm-nut tm-nut--vang" href="#sp-form1" data-cta="trai-he-giua">Nhận tư vấn Lion Camp</a></p>
+    <Fragment slot="gap">
+      {cap.map((c) => (
+        <details class="tc-gap">
+          <summary>{c.ten}</summary>
+          <p>{c.mo}</p>
+          <p><strong>{c.tru}</strong></p>
+          <dl class="bh-dl">
+            {c.truDs.map(([t, m]) => (<div><dt>{t}</dt><dd>{m}</dd></div>))}
+          </dl>
+          <p><strong>{c.veTen}:</strong> {c.ve}</p>
+          <p>{c.suat}</p>
+        </details>
+      ))}
+    </Fragment>
+  </PhanCon>
+
+  <section class="tm-dai tc-nua tc-dai--kem bh-nua-trang" id="sp-textimg" aria-labelledby="sp-textimg-td">
+    <figure class="tc-nua__anh">
+      <img src={`${ANH}trai-he-gio-boi-1280.webp`} srcset={boSet('trai-he-gio-boi')} sizes="(max-width: 900px) 100vw, 52vw" alt="Ba học sinh đeo phao tập bơi trong hồ" width="1920" height="1152" loading="lazy" decoding="async" />
+    </figure>
+    <div class="tc-nua__than bh-chu">
+      <h2 id="sp-textimg-td">Lịch một ngày, từ 7:30 đến 17:00</h2>
+      <ul class="bh-gio">
+        <li><b>07:30</b> Đón trại</li>
+        <li><b>11:30</b> Ăn trưa</li>
+        <li><b>13:30</b> Tiếng Anh</li>
+        <li><b>16:00</b> Thể thao</li>
+      </ul>
+      <details class="tc-gap">
+        <summary>Đủ 8 khung giờ</summary>
+        <dl class="bh-dl">
+          {lich.map(([g, t, m]) => (<div><dt>{g} · {t}</dt><dd>{m}</dd></div>))}
+        </dl>
+        <p>Lion Camp đón–trả mỗi ngày; học sinh THCS & THPT tỉnh xa có thể đăng ký nội trú. Khung 15:00–16:00 cũng là lúc giáo viên được chuyên gia tập huấn về AI.</p>
+        <p>Mỗi con được giáo viên kèm 1:1 (PDR-Lite) 3 lần trong 6 tuần.</p>
+      </details>
+    </div>
+  </section>
+
+  <PhanCon id="sp-pricing" tieuDe="Học phí Lion Camp 2026">
+    <Fragment slot="mo"><p>Một mức học phí chung cho cả 3 cấp.</p></Fragment>
+    <ul class="tc-hang bh-gia" style="--tc-cot:2">
+      <li class="tc-the">
+        <div class="tc-the__than">
+          <h3 class="bh-the-ten">Học phí gốc</h3>
+          <p class="bh-gia__so bh-gia__so--cu"><s>28.998.000 ₫</s></p>
+          <p class="bh-gia__nut"><a class="tm-nut tm-nut--vien" href="#sp-form1" data-cta="trai-he-gia-goc">Tìm hiểu thêm</a></p>
+        </div>
+      </li>
+      <li class="tc-the bh-gia__noi">
+        <div class="tc-the__than">
+          <h3 class="bh-the-ten">Ưu đãi mùa 2026, tiết kiệm 9 triệu</h3>
+          <p class="bh-gia__so">19.998.000 ₫</p>
+          <p class="bh-gia__nut"><a class="tm-nut tm-nut--vang" href="#sp-form1" data-cta="trai-he-gia-uu-dai">Nhận tư vấn Lion Camp</a></p>
+        </div>
+      </li>
+    </ul>
+    <details slot="gap" class="tc-gap">
+      <summary>Học phí gồm gì, số suất và liên hệ</summary>
+      <dl class="bh-dl">
+        <div>
+          <dt>Gói gốc</dt>
+          <dd>
+            <ul class="bh-ds">
+              <li>Toàn bộ chương trình 6 tuần (15/6 – 25/7/2026)</li>
+              <li>Ăn 3 bữa/ngày theo chuẩn dinh dưỡng</li>
+              <li>Toàn bộ vật tư hoạt động, tài liệu</li>
+              <li>Áo trại Lion Camp + Bảo hiểm 24/7</li>
+              <li>Showcase cuối chương trình</li>
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt>Ưu đãi mùa 2026</dt>
+          <dd>
+            <ul class="bh-ds">
+              <li>Mọi quyền lợi của gói gốc</li>
+              <li><b>Tiểu học:</b> Bộ Hành Trang Công Dân Số (Portfolio + Life Map + AI Ethics Certificate)</li>
+              <li><b>THCS:</b> Mission Project + Báo cáo phát triển cá nhân</li>
+              <li><b>THPT:</b> Capstone Project mentoring 1-1 + Reference letter</li>
+              <li><b>Hoàn tiền 100% sau 4 tuần</b> nếu không hài lòng</li>
+              <li>Giảm thêm cho anh chị em từ 2 con, ưu đãi riêng cho học sinh Trường Việt Anh</li>
+            </ul>
+          </dd>
+        </div>
+      </dl>
+      <p>Số suất của mùa 2026: Tiểu học 100 · THCS 90 · THPT 50. Học sinh tỉnh xa được hỗ trợ nội trú (phí ăn–ở tính riêng). Liên hệ <a class="tm-lien-ket" href="tel:0916961409" data-cta="trai-he-gia-goi">0916 961 409</a> (VAGV Gò Vấp · VABT Bình Tân · MN&TH Thái Sơn · MN&TH MGIS).</p>
+    </details>
+  </PhanCon>
+
+  <section class="tm-dai tc-dai tc-dai--kem" id="sp-form1" aria-labelledby="sp-quote-td">
+    <div class="bh-dk">
+      <div class="bh-dk__chu" id="sp-quote">
+        <h2 id="sp-quote-td">Phụ huynh nói về trại hè Trường Việt Anh</h2>
+        <figure class="bh-nguoi">
+          <img src={`${ANH}trai-he-cup-tap-the-1280.webp`} srcset={boSet('trai-he-cup-tap-the')} sizes="(max-width: 900px) 100vw, 58vw" alt="Học sinh và giáo viên Trường Việt Anh cùng chụp ảnh bên cúp" width="1920" height="1165" loading="lazy" decoding="async" />
+          <figcaption class="tm-kinh">
+            <blockquote><p>“Con về nhà tự dọn phòng, tự lên lịch học.”</p></blockquote>
+            <span>Phụ huynh bé Thị Yến, lớp 3</span>
+          </figcaption>
+        </figure>
+        <details class="tc-gap">
+          <summary>Đọc trọn 3 lời chia sẻ</summary>
+          <p>“Con về nhà tự dọn phòng, tự lên lịch học, và lần đầu tiên nói với mẹ: "Con muốn thử cái này". Trước đó con hỏi mẹ mọi thứ.” Phụ huynh bé Thị Yến, Lớp 3 · cơ sở Việt Anh.</p>
+          <p>“Chỉ sau hơn 1 tháng, con đã thích nghi rất nhanh, hoà nhập tốt với bạn bè. Điều khiến gia đình yên tâm hơn nữa là con đi học trong tâm trạng vui vẻ, không bị áp lực.” Chị Quỳnh, phụ huynh bạn Quốc Huy, Lớp 7 · cơ sở Việt Anh Gò Vấp.</p>
+          <p>“Trước đây em chưa thực sự rõ mình muốn gì. Nhưng khi học tại trường, em có cơ hội trải nghiệm và hiểu bản thân hơn, dần xác định được định hướng và có mục tiêu rõ ràng hơn.” Bạn Phạm Quốc Vinh, Lớp 11A2 · cơ sở Việt Anh Gò Vấp.</p>
+          <p>Lion Camp 2026 là mùa đầu tiên, dựa trên kinh nghiệm tổ chức trại hè nhiều năm của Trường Việt Anh, có thêm chương trình AI theo khung UNESCO, PDR-Lite và Bộ Hành Trang Công Dân Số.</p>
+        </details>
       </div>
-      <div class="th-pain-card">
-        <h3>Tuần 3: Dùng AI sai cách</h3>
-        <p>Con quen chép đáp án từ AI suốt 3 tháng mà không ai hướng dẫn. Thói quen này còn đáng lo hơn việc quên kiến thức.</p>
-      </div>
-      <div class="th-pain-card">
-        <h3>Tuần 4: Mất tự lo</h3>
-        <p>Hỏi "con muốn ăn gì?", con đáp "tuỳ mẹ". Hỏi "con muốn làm gì?", con đáp "không biết". Mọi quyết định đều chờ người lớn.</p>
-      </div>
-      <div class="th-pain-card th-pain-card--highlight">
-        <h3>78% mất Toán · 73% mất Đọc</h3>
-        <p>Nghiên cứu cũng chỉ ra: <strong>chương trình có cấu trúc gần như triệt tiêu tổn thất này</strong>.</p>
+      <div class="bh-dk__form" id="sp-form1-card">
+        <FormCon
+          formId="trai-he-form1"
+          funnelCode="sales-trai-he"
+          schoolLevel="tieu-hoc"
+          submitText="Nhận tư vấn Lion Camp →"
+          title="Đăng ký tư vấn miễn phí"
+          description="Gửi brochure và tư vấn cơ sở phù hợp với con trong 24 giờ."
+        />
       </div>
     </div>
+  </section>
+
+  <div id="sp-faq">
+    <HoiDapCon tieuDe="Phụ huynh hỏi nhiều nhất về Lion Camp 2026" hoi={faqs} />
   </div>
 
-  <!-- ═══ FEATURES → NỘI DUNG HỌC THEO 3 CẤP ═══ -->
-  <div slot="features">
-    <p class="sp-features__eyebrow">Nội dung con được học theo từng cấp</p>
-    <h2>Một mùa hè, ba chương trình riêng cho từng độ tuổi</h2>
-    <p class="sp-features__sub">Lion Camp không phải trại hè vui chơi, cũng không phải khoá lập trình. Mỗi cấp có nội dung học, trụ cột và sản phẩm mang về riêng.</p>
-
-    <div class="lc-tabs">
-      <!-- ── KHỐI: TIỂU HỌC ── -->
-      <div class="lc-panel lc-panel--th">
-        <div class="lc-panel__head">
-          <span class="lc-level-badge lc-level-badge--th">Tiểu học · lớp 1 – 5</span>
-          <h3>Tiểu học: "Nhà lãnh đạo số tài ba"</h3>
-          <p>Học sinh lớp 1–5 chưa cần lãnh đạo ai, nhưng cần biết <strong>lãnh đạo chính mình</strong>: tự quyết định, tự chịu trách nhiệm, tự đứng dậy khi ngã. Lớp 1–2 hoàn toàn unplugged (không dùng thiết bị); lớp 3–5 dùng Teachable Machine &amp; Gemini có giám sát từng bước (triết lý HITL: con luôn ra quyết định cuối cùng).</p>
-        </div>
-        <p class="lc-pillars__label">5 trụ phát triển</p>
-        <div class="lc-pillars">
-          <div class="lc-pillar"><div><strong>Lãnh đạo bản thân</strong><p>Tự quyết, tự chịu trách nhiệm, tự đứng dậy khi ngã.</p></div></div>
-          <div class="lc-pillar"><div><strong>Tư duy phản biện</strong><p>Phân biệt thật/giả, hiểu bản quyền và đạo đức AI.</p></div></div>
-          <div class="lc-pillar"><div><strong>Hành vi &amp; thói quen</strong><p>PDR-Lite (Plan–Do–Review), giáo viên kèm 1:1 ba lần trong 6 tuần.</p></div></div>
-          <div class="lc-pillar"><div><strong>Tiếng Anh thực dụng</strong><p>Immersion qua hoạt động thể chất &amp; dự án nhóm.</p></div></div>
-          <div class="lc-pillar"><div><strong>Thể chất &amp; sức khoẻ</strong><p>Health Log mỗi ngày, Health Plan cá nhân sau 30 ngày.</p></div></div>
-        </div>
-        <div class="lc-take">
-          <strong>Bộ Hành Trang Công Dân Số con mang về:</strong>
-          Google Classroom Portfolio · Life Map · Health Plan · AI Ethics Certificate (UNESCO) · Báo cáo PDR-Lite · Thư gửi bản thân
-        </div>
-        <p class="lc-seats">Mùa 2026: <strong>100 suất</strong> tiểu học toàn hệ thống</p>
-      </div>
-
-      <!-- ── KHỐI: THCS ── -->
-      <div class="lc-panel lc-panel--thcs">
-        <div class="lc-panel__head">
-          <span class="lc-level-badge lc-level-badge--thcs">THCS · lớp 6 – 9</span>
-          <h3>THCS: "Bản lĩnh tuổi teen"</h3>
-          <p>Lớp 6–9 là 4 năm con thay đổi mạnh nhất về cảm xúc, hành vi và suy nghĩ. Lion Camp THCS không cấm, không ép mà dẫn dắt con thành người <strong>có bản lĩnh, có chính kiến và biết tự chủ</strong> khi sống cùng AI. Kỹ năng và phẩm chất là cốt lõi; AI hỗ trợ chứ không lấn át.</p>
-        </div>
-        <p class="lc-pillars__label">4 trụ cột</p>
-        <div class="lc-pillars">
-          <div class="lc-pillar"><div><strong>Kỹ năng &amp; phẩm chất TK21</strong><p>10 năng lực theo khung WEF (cảm xúc–xã hội, phản biện, sáng tạo, giao tiếp, tư duy hệ thống…) + 5 giá trị cốt lõi Việt Anh.</p></div></div>
-          <div class="lc-pillar"><div><strong>Tiếng Anh quốc tế</strong><p>Giao tiếp với giáo viên bản ngữ theo nguyên tắc "giao tiếp trước, chính xác sau", dám nói trong tình huống thật.</p></div></div>
-          <div class="lc-pillar"><div><strong>Thể thao &amp; thể chất</strong><p>Mỗi ngày có giờ thể chất + CLB tự chọn: bóng đá, cầu lông, gym, bơi, bóng bàn, dance.</p></div></div>
-          <div class="lc-pillar"><div><strong>AI Education (UNESCO 4D)</strong><p>Dùng AI để học nhanh hơn, nghiên cứu sâu hơn và sáng tạo có trách nhiệm. Con là chủ thể, AI là công cụ.</p></div></div>
-        </div>
-        <div class="lc-take">
-          <strong>Sau Mission Project tuần 5, con mang về:</strong>
-          Portfolio Google Classroom (sản phẩm thật) · Chứng nhận hoàn thành · Báo cáo phát triển cá nhân · Nhóm bạn cùng chí hướng toàn hệ thống Việt Anh
-        </div>
-        <p class="lc-seats">Mùa 2026: <strong>90 suất</strong> THCS · hỗ trợ nội trú cho học sinh tỉnh xa</p>
-      </div>
-
-      <!-- ── KHỐI: THPT ── -->
-      <div class="lc-panel lc-panel--thpt">
-        <div class="lc-panel__head">
-          <span class="lc-level-badge lc-level-badge--thpt">THPT · lớp 10 – 12</span>
-          <h3>THPT: "Định hình tương lai"</h3>
-          <p>Lớp 10–12 là 3 năm con chọn mình sẽ trở thành ai, không chỉ để học thi. Lion Camp THPT giúp con trả lời ba câu hỏi: <strong>theo ngành gì, học gì cho đáng đầu tư, và làm sao tự suy nghĩ khi đã có AI</strong>, thông qua một dự án Capstone và nền tiếng Anh học thuật.</p>
-        </div>
-        <p class="lc-pillars__label">4 trụ cột</p>
-        <div class="lc-pillars">
-          <div class="lc-pillar"><div><strong>Kỹ năng &amp; phẩm chất TK21</strong><p>10 năng lực WEF, nhấn mạnh tư duy phản biện, lãnh đạo bản thân, giao tiếp học thuật, tư duy hệ thống + 5 giá trị Việt Anh.</p></div></div>
-          <div class="lc-pillar"><div><strong>Tiếng Anh học thuật</strong><p>Tranh biện, viết luận có cấu trúc, thuyết trình 3 phút, phỏng vấn mô phỏng, làm nền cho IELTS / SAT / TOEFL.</p></div></div>
-          <div class="lc-pillar"><div><strong>Thể thao để giữ cân bằng</strong><p>Giữ cân bằng tinh thần &amp; thể chất giữa giai đoạn áp lực ôn thi và chọn ngành lớn nhất.</p></div></div>
-          <div class="lc-pillar"><div><strong>AI Education học thuật cao</strong><p>Tự định hướng nghiên cứu với NotebookLM &amp; Gemini for Education, học AI disclosure chuẩn quốc tế (Common App, IB, học bổng).</p></div></div>
-        </div>
-        <div class="lc-take">
-          <strong>Sau khi bảo vệ Capstone trước hội đồng, con mang về:</strong>
-          Capstone Project hoàn chỉnh (đính kèm hồ sơ Common App / UCAS / học bổng) · Portfolio Google Classroom · Reference letter từ giáo viên đồng hành (nếu đủ điều kiện)
-        </div>
-        <p class="lc-seats">Mùa 2026: <strong>50 suất</strong> THPT · mentoring Capstone 1-1 · hỗ trợ nội trú</p>
-      </div>
-    </div>
+  <div class="bh-tg">
+    <TacGiaCon>
+      <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: 22/12/2026.</em></p>
+    </TacGiaCon>
   </div>
 
-  <!-- ═══ TEXT + IMAGE → Daily schedule ═══ -->
-    <div class="sp-textimg__text" slot="textimg">
-      <p class="sp-textimg__eyebrow">Một ngày điển hình tại Lion Camp</p>
-      <h2>Lịch một ngày, từ 7:30 đến 17:00</h2>
-      <div class="th-schedule">
-        <div class="th-sch-item">
-          <span class="th-sch-time">07:30</span>
-          <div class="th-sch-content">
-            <strong>Đón trại sinh</strong>
-            <p>Con đến trại, cất đồ, gặp bạn.</p>
-          </div>
-        </div>
-        <div class="th-sch-item">
-          <span class="th-sch-time">08:00</span>
-          <div class="th-sch-content">
-            <strong>Khởi động &amp; team building</strong>
-            <p>Vận động buổi sáng: chạy, nhảy, trò chơi đồng đội. Giáo viên bản ngữ dẫn bằng tiếng Anh.</p>
-          </div>
-        </div>
-        <div class="th-sch-item">
-          <span class="th-sch-time">08:30</span>
-          <div class="th-sch-content">
-            <strong>Advisory &amp; PDR-Lite</strong>
-            <p>5 phút Buddy hỏi nhau: "Hôm qua con hoàn thành mục tiêu chưa? Hôm nay làm gì?"</p>
-          </div>
-        </div>
-        <div class="th-sch-item">
-          <span class="th-sch-time">09:00</span>
-          <div class="th-sch-content">
-            <strong>Hoạt động chính buổi sáng</strong>
-            <p>Theo chủ đề tuần. L1–L2 unplugged · L3–L5 dùng AI có giám sát từng bước</p>
-          </div>
-        </div>
-        <div class="th-sch-item">
-          <span class="th-sch-time">11:30</span>
-          <div class="th-sch-content">
-            <strong>Ăn trưa &amp; nghỉ ngơi</strong>
-            <p>Thực đơn cân bằng dinh dưỡng, phù hợp Health Plan. Sau ăn: nghỉ, đọc sách, hoạt động nhẹ</p>
-          </div>
-        </div>
-        <div class="th-sch-item">
-          <span class="th-sch-time">13:30</span>
-          <div class="th-sch-content">
-            <strong>Hoạt động buổi chiều</strong>
-            <p>Tiếng Anh qua dự án + sáng tạo + cập nhật Portfolio</p>
-          </div>
-        </div>
-        <div class="th-sch-item">
-          <span class="th-sch-time">15:30</span>
-          <div class="th-sch-content">
-            <strong>Reflection &amp; Journal</strong>
-            <p>Con viết hoặc vẽ về câu hỏi "Hôm nay con học được gì?". Không ai chấm, không ai đọc.</p>
-          </div>
-        </div>
-        <div class="th-sch-item">
-          <span class="th-sch-time">16:00</span>
-          <div class="th-sch-content">
-            <strong>Thể thao hằng ngày</strong>
-            <p>Bơi lội, bóng đá, cầu lông, gym, võ thuật, để con quen vận động mỗi ngày.</p>
-          </div>
-        </div>
-      </div>
-      <p class="th-schedule-note">* Lion Camp đón–trả mỗi ngày; học sinh THCS &amp; THPT tỉnh xa có thể đăng ký nội trú. Khung 15:00–16:00 cũng là lúc giáo viên được chuyên gia tập huấn về AI.</p>
-    </div>
-    <div class="sp-textimg__img" slot="textimg">
-      <img src="https://media.truongvietanh.com/images/vui-ve-07.webp" alt="Học sinh Lion Camp Trường Việt Anh tham gia hoạt động ngoài trời" width="600" height="400" loading="lazy" style="border-radius:16px;" />
-      <div class="th-img-badge">
-        <span>3×</span>
-        <p>Số lần giáo viên kèm 1:1 (PDR-Lite) cho mỗi con trong 6 tuần</p>
-      </div>
-    </div>
-
-  <!-- ═══ STATS ═══ -->
-  <div slot="stats">
-    <h2>Lion Camp qua các con số</h2>
-    <div class="sp-stats__grid">
-      <div class="sp-stat">
-        <span class="sp-stat__num">6 tuần</span>
-        <span class="sp-stat__label">Liên tục, đủ dài để thay đổi thói quen</span>
-      </div>
-      <div class="sp-stat">
-        <span class="sp-stat__num">4D</span>
-        <span class="sp-stat__label">Khung UNESCO: Human-centred → Ethics → Techniques → Design</span>
-      </div>
-      <div class="sp-stat">
-        <span class="sp-stat__num">100%</span>
-        <span class="sp-stat__label">Hoàn tiền nếu không hài lòng sau 4 tuần, cam kết bằng văn bản</span>
-      </div>
-      <div class="sp-stat">
-        <span class="sp-stat__num">42 ngày</span>
-        <span class="sp-stat__label">Nằm trong khung hình thành thói quen 21–66 ngày (Lally et al., UCL 2009)</span>
-      </div>
-    </div>
+  <div class="bh-tiep">
+    <XemTiep muc={[
+      { href: '/tuyen-sinh/tieng-anh-tre-em', ten: 'Tiếng Anh trẻ em', mo: '4–12 tuổi', anh: `${ANH}tieng-anh-tre-em-giao-vien-ban-ngu-800.webp` },
+      { href: '/tuyen-sinh/tieng-anh-evo', ten: 'Khóa hè Evolution English', mo: 'Cambridge, 10 tuần', anh: `${ANH}tieng-anh-evo-english-club-800.webp` },
+      { ...M.noiTru, mo: 'Sinh hoạt và chi phí' },
+      { ...M.hocPhi, mo: 'Theo từng khối lớp' },
+    ]} />
   </div>
 
-  <!-- ═══ QUOTE — 3 testimonials ═══ -->
-  <div slot="quote">
-    <p class="sp-quote__eyebrow">Phụ huynh nói về trại hè Trường Việt Anh</p>
-    <div class="th-quote-grid">
-      <div class="th-quote-card">
-        <span class="th-quote-tag th-quote-tag--th">Tiểu học</span>
-        <p class="th-quote-text">Con về nhà tự dọn phòng, tự lên lịch học, và lần đầu tiên nói với mẹ: "Con muốn thử cái này". Trước đó con hỏi mẹ mọi thứ.</p>
-        <div class="th-quote-author">
-          <strong>Phụ huynh bé Thị Yến</strong>
-          <span>Lớp 3 · cơ sở Việt Anh</span>
-        </div>
-      </div>
-      <div class="th-quote-card">
-        <span class="th-quote-tag th-quote-tag--thcs">THCS</span>
-        <p class="th-quote-text">Chỉ sau hơn 1 tháng, con đã thích nghi rất nhanh, hoà nhập tốt với bạn bè. Điều khiến gia đình yên tâm hơn nữa là con đi học trong tâm trạng vui vẻ, không bị áp lực.</p>
-        <div class="th-quote-author">
-          <strong>Chị Quỳnh, phụ huynh bạn Quốc Huy</strong>
-          <span>Lớp 7 · cơ sở Việt Anh Gò Vấp</span>
-        </div>
-      </div>
-      <div class="th-quote-card">
-        <span class="th-quote-tag th-quote-tag--thpt">THPT</span>
-        <p class="th-quote-text">Trước đây em chưa thực sự rõ mình muốn gì. Nhưng khi học tại trường, em có cơ hội trải nghiệm và hiểu bản thân hơn, dần xác định được định hướng và có mục tiêu rõ ràng hơn.</p>
-        <div class="th-quote-author">
-          <strong>Bạn Phạm Quốc Vinh</strong>
-          <span>Lớp 11A2 · cơ sở Việt Anh Gò Vấp</span>
-        </div>
-      </div>
-    </div>
-    <p class="sp-faq__sub" style="text-align:center;margin-top:1.25rem;font-size:0.9rem;">Lion Camp 2026 là mùa đầu tiên, dựa trên kinh nghiệm tổ chức trại hè nhiều năm của Trường Việt Anh, có thêm chương trình AI theo khung UNESCO, PDR-Lite và Bộ Hành Trang Công Dân Số.</p>
+  <div id="sp-cta">
+    <DatLichCuoi
+      tieuDe="Hỏi về mùa Lion Camp tới, lớp 1 đến lớp 12"
+      mo="Mùa 2026 đã kết thúc ngày 25/7. Đội tư vấn gọi lại trong 24 giờ."
+      nut="Nhận tư vấn Lion Camp"
+      href="#sp-form1"
+      ma="trai-he"
+    />
   </div>
 
-  <!-- ═══ PRICING ═══ -->
-  <div slot="pricing">
-    <p class="sp-pricing__eyebrow">Học phí mùa hè 2026 · chung cho cả 3 cấp</p>
-    <h2>Học phí Lion Camp 2026</h2>
-    <div class="sp-pricing__table">
-      <div class="sp-pricing-col sp-pricing-col--regular">
-        <p class="sp-pricing-col__label">Học phí gốc</p>
-        <p style="font-size:1.6rem;font-weight:800;color:#94a3b8;text-decoration:line-through;margin:0.5rem 0;">28.998.000 ₫</p>
-        <ul class="sp-pricing-col__features">
-          <li>Toàn bộ chương trình 6 tuần (15/6 – 25/7/2026)</li>
-          <li>Ăn 3 bữa/ngày theo chuẩn dinh dưỡng</li>
-          <li>Toàn bộ vật tư hoạt động, tài liệu</li>
-          <li>Áo trại Lion Camp + Bảo hiểm 24/7</li>
-          <li>Showcase cuối chương trình</li>
-        </ul>
-        <a href="#mn-hero-form" class="th-pricing-cta th-pricing-cta--outline">Tìm hiểu thêm →</a>
-      </div>
-      <div class="sp-pricing-col sp-pricing-col--promo">
-        <p class="sp-pricing-col__label">Mức ưu đãi mùa 2026: tiết kiệm 9 triệu</p>
-        <p style="font-size:2rem;font-weight:900;color:#f9dd0e;margin:0.5rem 0;">19.998.000 ₫</p>
-        <ul class="sp-pricing-col__features">
-          <li>Mọi quyền lợi của gói gốc</li>
-          <li><strong>Tiểu học:</strong> Bộ Hành Trang Công Dân Số (Portfolio + Life Map + AI Ethics Certificate)</li>
-          <li><strong>THCS:</strong> Mission Project + Báo cáo phát triển cá nhân</li>
-          <li><strong>THPT:</strong> Capstone Project mentoring 1-1 + Reference letter</li>
-          <li><strong>Hoàn tiền 100% sau 4 tuần</strong> nếu không hài lòng</li>
-          <li>Giảm thêm cho anh chị em từ 2 con, ưu đãi riêng cho học sinh Trường Việt Anh</li>
-        </ul>
-        <a href="#mn-hero-form" class="th-pricing-cta th-pricing-cta--primary">Nhận tư vấn Lion Camp →</a>
-      </div>
-    </div>
-    <p class="sp-pricing__note">Số suất của mùa 2026: <strong>Tiểu học 100 · THCS 90 · THPT 50</strong>. Học sinh tỉnh xa được hỗ trợ nội trú (phí ăn–ở tính riêng). Liên hệ 0916 961 409 (VAGV Gò Vấp · VABT Bình Tân · MN&amp;TH Thái Sơn · MN&amp;TH MGIS).</p>
-  </div>
-
-  <!-- ═══ CTA ═══ -->
-  <div slot="cta">
-    <h2>Hỏi về mùa Lion Camp tới, lớp 1 đến lớp 12</h2>
-    <p>Mùa 2026 đã kết thúc ngày 25/7. Để lại số điện thoại, đội tư vấn sẽ gọi lại trong 24 giờ.</p>
-    <div class="th-cta-actions">
-      <a href="#mn-hero-form" class="sp-cta-btn">Nhận tư vấn Lion Camp →</a>
-      <a href="tel:0916961409" class="th-cta-phone">Gọi 0916 961 409</a>
-    </div>
-  </div>
-
-  <!-- ═══ FORM 1 ═══ -->
-  <Fragment slot="form1">
-    <div class="mn-hero__form" id="sp-form1-card" style="max-width:560px;margin:0 auto;text-align:left">
-      <span class="mn-hero__form-eyebrow">Hỏi về trại hè Lion Camp</span>
-      <h2>Đăng ký tư vấn miễn phí</h2>
-      <p class="mn-hero__form-sub">Để lại thông tin, đội ngũ Lion Camp sẽ gửi brochure và tư vấn cơ sở phù hợp với con trong 24 giờ.</p>
-      <LeadFormTwoStepEmailFirst
-        formId="trai-he-form1"
-        funnelCode="sales-trai-he"
-        schoolLevel="tieu-hoc"
-        submitText="Nhận tư vấn Lion Camp →"
-      />
-    </div>
-  </Fragment>
-
-  <!-- ═══ FAQ ═══ -->
-  <div slot="faq">
-    <p class="sp-faq__eyebrow">Câu hỏi thường gặp</p>
-    <h2>Phụ huynh hỏi nhiều nhất về Lion Camp 2026</h2>
-
-    <details class="sp-faq-item" open>
-      <summary>Con tôi chưa biết gì về AI, có theo kịp không?</summary>
-      <div class="sp-faq-answer">Theo kịp được ở mọi cấp. <strong>Tiểu học lớp 1–2 hoàn toàn unplugged</strong>: con không chạm máy tính, AI xuất hiện qua câu chuyện và trò chơi. <strong>THCS &amp; THPT:</strong> tuần 1 là tuần khám phá, không yêu cầu kết quả; con đã từng dùng smartphone là đủ kỹ năng cơ bản. Con là chủ thể, AI chỉ là công cụ.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Mỗi cấp con học gì khác nhau?</summary>
-      <div class="sp-faq-answer"><strong>Tiểu học (L1–5):</strong> 5 trụ: lãnh đạo bản thân, tư duy, hành vi, tiếng Anh, thể chất; mang về Bộ Hành Trang Công Dân Số. <strong>THCS (L6–9):</strong> 4 trụ: kỹ năng &amp; phẩm chất TK21, Tiếng Anh giao tiếp, Thể thao, AI Education; làm Mission Project. <strong>THPT (L10–12):</strong> 4 trụ: TK21, Tiếng Anh học thuật (tranh biện/viết luận), Thể thao, AI học thuật; bảo vệ <strong>Capstone Project</strong>.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Học sinh tỉnh xa hoặc không học Trường Việt Anh có tham gia được không?</summary>
-      <div class="sp-faq-answer"><strong>Được cả hai.</strong> Lion Camp mở cho học sinh từ mọi trường, và cũng là dịp để cha mẹ tìm hiểu phương pháp Việt Anh. Học sinh THCS &amp; THPT tỉnh xa được <strong>hỗ trợ nội trú trong 6 tuần</strong> (phí ăn–ở tính riêng, chưa bao gồm trong 19.998.000đ). Liên hệ Hotline 0916 961 409 để được tư vấn phương án nội trú phù hợp.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Capstone Project (THPT) có thực sự dùng được cho hồ sơ đại học không?</summary>
-      <div class="sp-faq-answer">Có. Capstone được thiết kế theo chuẩn <strong>AI disclosure quốc tế</strong>, đính kèm được vào hồ sơ Common App (Mỹ), UCAS (Anh) hoặc hồ sơ học bổng. Học sinh đủ điều kiện học tập &amp; nỗ lực sẽ nhận thêm <strong>Reference letter</strong> từ giáo viên đồng hành.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Tại sao 6 tuần chứ không phải 1–2 tuần như các trại khác?</summary>
-      <div class="sp-faq-answer">Nghiên cứu hình thành thói quen của <strong>Lally et al. (2009, University College London)</strong> cho thấy cần <strong>21–66 ngày lặp lại liên tục</strong>. Lion Camp kéo dài 42 ngày, nằm trong khung này. Trại 1–2 tuần thường vui nhưng chưa đủ để thay đổi thói quen.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>HITL nghĩa là gì cụ thể?</summary>
-      <div class="sp-faq-answer"><strong>HITL (Human-in-the-Loop)</strong> nghĩa là con luôn là người ra quyết định cuối cùng. AI giúp con nghĩ nhanh hơn, nhưng con chọn đúng hay sai. Tại Lion Camp, con được đặt vào tình huống phải tự quyết: nghe AI hay nghe mình? Dùng AI hay không? Giống như trong công việc của ba mẹ: AI là trợ lý, người phê duyệt vẫn là ba mẹ.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Con sẽ dùng thiết bị gì?</summary>
-      <div class="sp-faq-answer"><strong>Lớp 1–2:</strong> không dùng thiết bị (hoàn toàn unplugged). <strong>Lớp 3–5:</strong> Teachable Machine và Gemini trên máy tính/tablet của trại, có giám sát từng bước. Con không dùng thiết bị cá nhân, không trẻ nào tự do dùng AI một mình.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Con nhút nhát, sợ xa nhà thì có hợp không?</summary>
-      <div class="sp-faq-answer"><strong>Lion Camp không yêu cầu ngủ lại</strong>, con được đón–trả mỗi ngày (7:30 – 17:00). Chương trình bắt đầu nhẹ nhàng, tăng dần. Hệ thống Buddy giúp mỗi trẻ có bạn đồng hành từ ngày đầu. Giáo viên không ép, không so sánh.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Chế độ ăn và an toàn thế nào?</summary>
-      <div class="sp-faq-answer">Ăn trưa + 2 điểm tâm/ngày, thực đơn cân bằng, điều chỉnh theo dị ứng. <strong>Y tế trực suốt giờ</strong>, tủ thuốc sơ cứu đầy đủ. Quy trình đón–trả chặt chẽ: chỉ phụ huynh hoặc người uỷ quyền (có danh sách) mới đón được con. Mỗi nhóm nhỏ luôn có ít nhất 1 GVCN giám sát.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Chính sách hoàn tiền cụ thể ra sao?</summary>
-      <div class="sp-faq-answer">Sau 4 tuần (<strong>ngày 13/7/2026</strong>), nếu bạn cảm thấy con không thay đổi, thông báo và nhận hoàn 100% học phí. <strong>Trường không hỏi lý do, thủ tục đơn giản.</strong> Cam kết bằng văn bản trong hợp đồng.</div>
-    </details>
-
-    <details class="sp-faq-item">
-      <summary>Phụ huynh có được cập nhật tiến độ không?</summary>
-      <div class="sp-faq-answer">Mỗi thứ Sáu nhận bản cập nhật qua Zalo/email. Cuối chương trình (<strong>ngày 25/7/2026</strong>), phụ huynh đến Showcase và nhận <strong>Báo cáo PDR-Lite + Portfolio link</strong> ngay tại sự kiện, kèm lễ trao AI Ethics Certificate cho con.</div>
-    </details>
-  </div>
-
-</SalesPageLayout>
-
-<style is:global>
-/* ── Trai He Custom Styles ── */
-
-/* BODY TEXT: scale lên to hơn dễ đọc cho /trai-he/ */
-.mn-hero__lead { font-size: 1.125rem !important; line-height: 1.7 !important; }
-.th-vp span { font-size: 0.95rem !important; line-height: 1.5 !important; }
-.sp-pain p, .sp-pain__inner > p { font-size: 1.0625rem !important; line-height: 1.75 !important; }
-.th-pain-card p { font-size: 0.98rem !important; line-height: 1.6 !important; }
-.sp-feat-card p, .sp-features__sub { font-size: 1rem !important; line-height: 1.7 !important; }
-.th-outcome { font-size: 0.95rem !important; }
-.th-week__desc { font-size: 1rem !important; line-height: 1.7 !important; }
-.th-week__take { font-size: 0.95rem !important; }
-.th-sch-content p { font-size: 0.95rem !important; line-height: 1.55 !important; }
-.th-sch-content strong { font-size: 1.05rem !important; }
-.th-quote-text { font-size: 1.05rem !important; line-height: 1.8 !important; }
-.th-quote-author span { font-size: 0.9rem !important; }
-.sp-faq-answer { font-size: 1.0625rem !important; line-height: 1.8 !important; }
-.sp-faq-item summary { font-size: 1.0625rem !important; }
-.sp-pricing-col__features li { font-size: 1rem !important; line-height: 1.65 !important; }
-.sp-stat__label { font-size: 1rem !important; line-height: 1.6 !important; }
-
-/* HERO override: show full image, no crop, brighter */
-.sp-hero--white {
-  padding: 3rem 1.5rem 3rem !important;
-  background-color: #18193A !important;
-}
-.sp-hero--white .sp-hero__bg {
-  background-size: cover !important;
-  background-position: center 25% !important;
-  filter: saturate(1.1);
-}
-.sp-hero--white .sp-hero__overlay {
-  background: linear-gradient(160deg, rgba(24,25,58,0.72) 0%, rgba(38,39,93,0.65) 50%, rgba(16,16,36,0.78) 100%) !important;
-}
-.sp-hero--white .sp-hero__inner {
-  max-width: 1240px !important;
-  gap: 3rem !important;
-}
-@media (min-width: 1280px) {
-  .sp-hero--white .sp-hero__bg {
-    background-size: 110% auto !important;
-    background-position: center 20% !important;
-  }
-}
-@media (max-width: 900px) {
-  .sp-hero--white .sp-hero__bg {
-    background-position: center top !important;
-  }
-}
-
-
-/* Ghi chú mùa trại */
-.th-urgency {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.25);
-  color: #fff;
-  font-size: 0.88rem;
-  font-weight: 600;
-  padding: 0.4rem 0.9rem;
-  border-radius: 20px;
-  margin-bottom: 1.25rem;
-}
-
-/* Value props in hero */
-.th-value-props {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin: 1.25rem 0 1.5rem;
-}
-.th-vp {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 10px;
-  padding: 0.75rem 1rem;
-}
-.th-vp div { display: flex; flex-direction: column; gap: 0.15rem; }
-.th-vp strong { color: #f9dd0e; font-size: 0.95rem; font-weight: 700; }
-.th-vp span { color: rgba(255,255,255,0.75); font-size: 0.85rem; line-height: 1.4; }
-
-/* Pain grid */
-.th-pain-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
-  margin-top: 1.75rem;
-}
-.th-pain-card {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 1.25rem;
-  text-align: center;
-}
-.th-pain-card--highlight {
-  border-color: #26275D;
-  background: #f0f4ff;
-}
-.th-pain-card h3, .th-pain-card h4 { font-size: 1rem; font-weight: 700; color: #26275D; margin: 0 0 0.5rem; }
-.th-pain-card p { font-size: 0.88rem; color: #64748b; margin: 0; line-height: 1.5; }
-
-/* Feature outcome tag */
-.th-outcome {
-  margin-top: 0.75rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #26275D;
-  background: rgba(38,39,93,0.06);
-  padding: 0.4rem 0.75rem;
-  border-radius: 6px;
-}
-
-/* Daily schedule */
-.th-schedule {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  margin: 1.25rem 0 0.5rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  overflow: hidden;
-}
-.th-sch-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid #f1f5f9;
-  transition: background 0.15s;
-}
-.th-sch-item:last-child { border-bottom: none; }
-.th-sch-item:hover { background: #f8fafc; }
-.th-sch-time {
-  background: #26275D;
-  color: #f9dd0e;
-  font-size: 0.8rem;
-  font-weight: 800;
-  padding: 0.2rem 0.55rem;
-  border-radius: 6px;
-  flex-shrink: 0;
-  min-width: 3.5rem;
-  text-align: center;
-  margin-top: 0.1rem;
-}
-.th-sch-content strong { display: block; font-size: 0.95rem; color: #26275D; font-weight: 700; margin-bottom: 0.15rem; }
-.th-sch-content p { font-size: 0.83rem; color: #64748b; margin: 0; line-height: 1.4; }
-.th-schedule-note { font-size: 0.82rem; color:#64748b; margin-top: 0.75rem; font-style: italic; }
-
-/* Image badge overlay */
-.th-img-badge {
-  background: #26275D;
-  color: #fff;
-  border-radius: 12px;
-  padding: 0.85rem 1.25rem;
-  margin-top: 1rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-.th-img-badge span {
-  font-size: 2rem;
-  font-weight: 900;
-  color: #f9dd0e;
-  flex-shrink: 0;
-}
-.th-img-badge p { font-size: 0.9rem; margin: 0; color: rgba(255,255,255,0.9); line-height: 1.4; }
-
-/* 3-column quote grid */
-.th-quote-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
-  margin-top: 1.5rem;
-}
-.th-quote-card {
-  background: #fff;
-  border-radius: 16px;
-  padding: 1.5rem;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 16px rgba(38,39,93,0.06);
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-.th-quote-text {
-  font-size: 0.95rem;
-  color: #334155;
-  line-height: 1.75;
-  font-style: italic;
-  flex: 1;
-  margin: 0;
-}
-.th-quote-text::before { content: '"'; color: #f9dd0e; font-size: 2rem; line-height: 0; vertical-align: -0.5rem; margin-right: 0.2rem; }
-.th-quote-author { border-top: 1px solid #f1f5f9; padding-top: 0.85rem; }
-.th-quote-author strong { display: block; font-size: 0.95rem; color: #26275D; font-weight: 700; }
-.th-quote-author span { font-size: 0.82rem; color: #64748b; }
-
-/* Pricing CTAs */
-.th-pricing-cta {
-  display: block;
-  text-align: center;
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 0.9rem;
-  text-decoration: none;
-  margin-top: 1.25rem;
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-.th-pricing-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
-.th-pricing-cta--outline { border: 2px solid #26275D; color: #26275D; background: transparent; }
-.th-pricing-cta--outline:hover { background: #f0f4ff; }
-.th-pricing-cta--primary { background: #f9dd0e; color: #26275D; }
-.th-pricing-cta--primary:hover { background: #eeee00; }
-
-/* CTA block actions */
-.th-cta-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 1.5rem; }
-.th-cta-phone {
-  color: #26275D;
-  font-size: 1rem;
-  font-weight: 600;
-  text-decoration: none;
-  padding: 0.75rem 1.25rem;
-  border: 1px solid rgba(38,39,93,0.35);
-  border-radius: 8px;
-  transition: background 0.2s;
-}
-.th-cta-phone:hover { background: rgba(38,39,93,0.08); color: #26275D; }
-
-/* ── Journey 6 weeks ── */
-/* Khối lộ trình 6 tuần: nền navy phẳng */
-.sp-video {
-  position: relative;
-  background: #1d1e48 !important;
-}
-.sp-video__inner { position: relative; z-index: 1; }
-
-.th-journey__eyebrow {
-  display: inline-block;
-  text-align: center;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #f9dd0e;
-  background: rgba(249,221,14,0.12);
-  border: 1px solid rgba(249,221,14,0.4);
-  padding: 0.35rem 0.95rem;
-  border-radius: 50px;
-  margin: 0 auto 0.85rem;
-}
-.th-journey__title {
-  text-align: center;
-  font-size: clamp(1.7rem, 3.2vw, 2.4rem);
-  font-weight: 800;
-  color: #f9dd0e;
-  margin: 0 0 0.7rem;
-  line-height: 1.25;
-}
-.th-journey__sub {
-  text-align: center;
-  color: rgba(255,255,255,0.85);
-  max-width: 720px;
-  margin: 0 auto 2.25rem;
-  line-height: 1.65;
-  font-size: 1rem;
-}
-/* Center the eyebrow tag (since inline-block) */
-.sp-video__inner > .th-journey__eyebrow { display: block; max-width: max-content; }
-.th-journey {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.1rem;
-  max-width: 1180px;
-  margin: 0 auto;
-  align-items: stretch;
-}
-.th-week {
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  background: #fff;
-  overflow: hidden;
-  box-shadow: 0 4px 18px rgba(0,0,0,0.18);
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-.th-week__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1.15rem;
-  color: #fff;
-}
-.th-week__num {
-  font-weight: 800;
-  font-size: 0.95rem;
-}
-.th-week__q {
-  font-style: italic;
-  font-size: 0.92rem;
-  color: rgba(255,255,255,0.92);
-  text-align: right;
-}
-.th-week__desc {
-  padding: 1rem 1.15rem 0.5rem;
-  margin: 0;
-  color: #334155;
-  line-height: 1.65;
-  font-size: 0.92rem;
-  flex: 1 0 auto;
-}
-.th-week__take {
-  margin: 0.4rem 1.15rem 1.1rem;
-  padding: 0.55rem 0.85rem;
-  background: #f1f5f9;
-  border-radius: 8px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #26275D;
-}
-.th-week .th-week__head { background: #26275D; }
-
-/* ── Journey note ── */
-.th-journey__note {
-  text-align: center;
-  color: rgba(255,255,255,0.72);
-  font-size: 0.9rem;
-  font-style: italic;
-  max-width: 720px;
-  margin: 1.5rem auto 0;
-}
-
-/* ── Quote level tag ── */
-.th-quote-tag {
-  align-self: flex-start;
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 0.2rem 0.6rem;
-  border-radius: 20px;
-  color: #fff;
-}
-.th-quote-tag--th   { background: #1e3a8a; }
-.th-quote-tag--thcs { background: #0d9488; }
-.th-quote-tag--thpt { background: #7c3aed; }
-
-/* ══ 3-LEVEL CURRICULUM — 3 KHỐI HIỂN THỊ LIỀN NHAU ══ */
-.lc-tabs { max-width: 1100px; margin: 1.75rem auto 0; display: flex; flex-direction: column; gap: 1.5rem; }
-.lc-panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 1.5rem 1.5rem 1.75rem; box-shadow: 0 6px 20px rgba(38,39,93,0.06); }
-.lc-panel--th   { border-top-color: #1e3a8a; }
-.lc-panel--thcs { border-top-color: #0d9488; }
-.lc-panel--thpt { border-top-color: #7c3aed; }
-.lc-level-badge { display: inline-block; font-size: 0.82rem; font-weight: 700; color: #fff; padding: 0.3rem 0.85rem; border-radius: 50px; margin-bottom: 0.7rem; }
-.lc-level-badge--th   { background: #1e3a8a; }
-.lc-level-badge--thcs { background: #0d9488; }
-.lc-level-badge--thpt { background: #7c3aed; }
-.lc-panel__head { margin-bottom: 1.25rem; }
-.lc-panel__head h3 {
-  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
-  color: #26275D;
-  font-weight: 800;
-  margin: 0 0 0.5rem;
-}
-.lc-panel__head p { color: #334155; line-height: 1.7; margin: 0; font-size: 1.02rem; }
-.lc-pillars__label {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #26275D;
-  margin: 0 0 0.75rem;
-}
-.lc-pillars {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.85rem;
-  margin-bottom: 1.5rem;
-}
-.lc-pillar {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 0.85rem 1rem;
-}
-.lc-pillar strong { display: block; color: #26275D; font-size: 1rem; margin-bottom: 0.2rem; }
-.lc-pillar p { margin: 0; font-size: 0.92rem; color: #475569; line-height: 1.55; }
-.lc-take {
-  background: #26275D;
-  color: #fff;
-  border-radius: 12px;
-  padding: 1rem 1.25rem;
-  font-size: 0.98rem;
-  line-height: 1.65;
-}
-.lc-take strong { color: #f9dd0e; display: block; margin-bottom: 0.35rem; }
-.lc-seats {
-  text-align: center;
-  margin: 1rem 0 0;
-  font-size: 0.95rem;
-  color: #334155;
-  font-weight: 600;
-}
-.lc-seats strong { color: #26275D; }
-@media (max-width: 700px) {
-  .lc-pillars { grid-template-columns: 1fr; }
-  .lc-panel { padding: 1.25rem 1.1rem 1.4rem; }
-}
-
-/* Responsive */
-@media (max-width: 900px) {
-  .th-pain-grid { grid-template-columns: repeat(2, 1fr); }
-  .th-quote-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 1024px) {
-  .th-journey { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 640px) {
-  .th-journey { grid-template-columns: 1fr; }
-  .th-week__head { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
-  .th-week__q { text-align: left; }
-}
-@media (max-width: 640px) {
-  .th-pain-grid { grid-template-columns: 1fr; }
-  .th-value-props { gap: 0.5rem; }
-  .th-cta-actions { flex-direction: column; }
-  .th-cta-phone { width: 100%; text-align: center; }
-}
-
-/* ── Level pills in hero ── */
-.th-levels {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin: 0.9rem 0 0.75rem;
-}
-.th-lvl-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.38rem 0.85rem;
-  border-radius: 50px;
-  font-size: 0.83rem;
-  font-weight: 700;
-  text-decoration: none;
-  border: 1.5px solid rgba(255,255,255,0.22);
-  color: rgba(255,255,255,0.75);
-  background: rgba(255,255,255,0.06);
-  transition: all 0.15s;
-  white-space: nowrap;
-}
-.th-lvl-pill:hover {
-  border-color: #f9dd0e;
-  color: #f9dd0e;
-  background: rgba(249,221,14,0.1);
-}
-.th-lvl-pill--active {
-  border-color: #f9dd0e;
-  background: rgba(249,221,14,0.12);
-  color: #f9dd0e;
-}
-
-/* ── Video inner wider for 3-column level cards ── */
-.sp-video .sp-video__inner { max-width: 1200px; }
-
-/* ── Level comparison section ── */
-.th-lc {
-  margin-bottom: 2.5rem;
-}
-.th-lc__eyebrow {
-  text-align: center;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  color: rgba(255,255,255,0.5);
-  text-transform: uppercase;
-  margin-bottom: 0.55rem;
-}
-.th-lc__title {
-  text-align: center;
-  font-size: clamp(1.45rem, 2.5vw, 2rem);
-  font-weight: 800;
-  color: #f9dd0e;
-  margin-bottom: 1.75rem;
-  line-height: 1.2;
-}
-.th-lc__grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
-  align-items: stretch;
-}
-.th-lc__card {
-  background: rgba(255,255,255,0.06);
-  border: 1.5px solid rgba(255,255,255,0.14);
-  border-radius: 16px;
-  padding: 1.5rem 1.25rem 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  text-align: center;
-  position: relative;
-  transition: border-color 0.2s, background 0.2s, transform 0.15s;
-}
-.th-lc__card:hover {
-  background: rgba(255,255,255,0.1);
-  border-color: rgba(249,221,14,0.45);
-  transform: translateY(-2px);
-}
-.th-lc__card--active {
-  border-color: #f9dd0e;
-  background: rgba(249,221,14,0.06);
-}
-.th-lc__badge {
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #f9dd0e;
-  color: #26275D;
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 0.2rem 0.85rem;
-  border-radius: 20px;
-  white-space: nowrap;
-  letter-spacing: 0.03em;
-}
-.th-lc__icon { font-size: 2rem; line-height: 1; }
-.th-lc__name { font-size: 1.3rem; font-weight: 800; color: #f9dd0e; display: block; }
-.th-lc__grades { font-size: 0.83rem; color: rgba(255,255,255,0.6); display: block; }
-.th-lc__tagline { font-size: 0.84rem; font-style: italic; color: rgba(255,255,255,0.72); display: block; padding: 0.2rem 0 0.1rem; }
-.th-lc__list {
-  list-style: none;
-  padding: 0.5rem 0;
-  text-align: left;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.32rem;
-  margin: 0;
-}
-.th-lc__list li {
-  font-size: 0.84rem;
-  color: rgba(255,255,255,0.8);
-  padding-left: 1.1rem;
-  position: relative;
-  line-height: 1.45;
-}
-.th-lc__list li::before {
-  content: '✓';
-  position: absolute;
-  left: 0;
-  color: #f9dd0e;
-  font-weight: 700;
-  font-size: 0.78rem;
-  top: 0.1rem;
-}
-.th-lc__slots {
-  font-size: 0.82rem;
-  color: rgba(255,255,255,0.65);
-  border-top: 1px solid rgba(255,255,255,0.1);
-  padding-top: 0.6rem;
-  margin-top: 0.2rem;
-}
-.th-lc__slots b { color: #ef4444; }
-.th-lc__price {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #f9dd0e;
-  line-height: 1.2;
-}
-.th-lc__price span {
-  font-size: 0.78rem;
-  color: rgba(255,255,255,0.4);
-  text-decoration: line-through;
-  font-weight: 400;
-  display: block;
-}
-.th-lc__cta {
-  display: block;
-  border: 1.5px solid rgba(255,255,255,0.4);
-  color: rgba(255,255,255,0.88);
-  font-size: 0.88rem;
-  font-weight: 800;
-  padding: 0.65rem 1rem;
-  border-radius: 8px;
-  text-decoration: none;
-  margin-top: 0.5rem;
-  transition: background 0.15s, border-color 0.15s, transform 0.15s;
-}
-.th-lc__cta:hover {
-  background: rgba(255,255,255,0.12);
-  border-color: #f9dd0e;
-  color: #f9dd0e;
-  transform: translateY(-1px);
-}
-.th-lc__cta--primary {
-  background: #f9dd0e;
-  border-color: #f9dd0e;
-  color: #26275D;
-}
-.th-lc__cta--primary:hover { background: #eeee00; border-color: #eeee00; color: #26275D; }
-.th-lc__shared {
-  text-align: center;
-  font-size: 0.85rem;
-  color: rgba(255,255,255,0.55);
-  margin-top: 1.5rem;
-}
-.th-lc__divider {
-  border: none;
-  border-top: 1px solid rgba(255,255,255,0.12);
-  margin: 2rem auto 2.5rem;
-}
-@media (max-width: 900px) {
-  .th-lc__grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
-}
-@media (max-width: 640px) {
-  .th-levels { gap: 0.4rem; }
-  .th-lvl-pill { font-size: 0.78rem; padding: 0.32rem 0.7rem; }
-}
-</style>
+  <TroBan ma="trai-he" nhan="Hỏi trại hè" />
+</KhungTrang>

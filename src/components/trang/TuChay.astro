@@ -46,7 +46,7 @@
 
   const giam = window.matchMedia('(prefers-reduced-motion: reduce)');
   const goc = document.documentElement;
-  const dangChe = () => document.hidden || goc.classList.contains('bv-invite-open') || !!document.querySelector('dialog[open]');
+  const dangChe = () => document.hidden || goc.classList.contains('tv-yen') || goc.classList.contains('bv-invite-open') || !!document.querySelector('dialog[open]');
   const thay = new WeakMap<Element, boolean>();
   const xem = new IntersectionObserver((ds) => ds.forEach((d) => thay.set(d.target, d.isIntersecting)), { threshold: 0.35 });
 
@@ -153,10 +153,10 @@
   }
 
   /* ---------- 4. Số đếm lên ---------- */
-  function dem() {
+  function dem(goc_: ParentNode) {
     const can: [HTMLElement, number, string, boolean][] = [];
-    document.querySelectorAll<HTMLElement>('.tm :is(strong, b, span, p, dt, dd, div)').forEach((el) => {
-      if (el.children.length) return;
+    goc_.querySelectorAll<HTMLElement>(':is(strong, b, span, p, dt, dd, div)').forEach((el) => {
+      if (el.children.length || el.closest('details:not([open])')) return;
       const chu = (el.textContent || '').trim();
       const m = chu.match(/^(\d{1,3}(?:\.\d{3})*|\d+)([+%]?)$/);
       if (!m || parseFloat(getComputedStyle(el).fontSize) < 22) return;
@@ -256,20 +256,44 @@
 
   function batDau() {
     if (giam.matches) return;
+    // Mỗi việc một lượt riêng để điện thoại yếu không bị khựng ngay lúc trang vừa tải xong
+    const buoc: (() => void)[] = [timThe, oChuDe, loiKe, moSlide, chayNhip, theoPhan];
+    const tiep = () => { buoc.shift()?.(); if (buoc.length) setTimeout(tiep, 30); };
+    setTimeout(tiep, 60);
+  }
+
+  function moSlide() {
     SLIDE.forEach(([chon, anh, ms, lech]) => {
       const hop = document.querySelector(chon);
       if (hop) slide(hop, anh, ms, lech ?? 0);
     });
-    document.querySelectorAll<HTMLElement>('.tm *').forEach((el) => {
-      if (el.clientWidth < 250 || el.offsetHeight < 100 || el.scrollWidth - el.clientWidth < 40) return;
+  }
+
+  function timHang(goc_: ParentNode) {
+    // Bỏ qua phần đang gập: đo phần tử trong <details> đóng bắt trình duyệt dàn trang lại từng khối một.
+    goc_.querySelectorAll<HTMLElement>(':is(div, ul, ol, table, nav, figure)').forEach((el) => {
+      if (el.closest('details:not([open])') || el.clientWidth < 250 || el.offsetHeight < 100 || el.scrollWidth - el.clientWidth < 40) return;
       if (!/(auto|scroll)/.test(getComputedStyle(el).overflowX) || el.closest('form, dialog, [role="tablist"]')) return;
       hang(el);
     });
-    document.querySelectorAll<HTMLElement>('.tm [role="tablist"]').forEach(theChon);
-    dem();
-    oChuDe();
-    loiKe();
+  }
 
+  /** Phần nào sắp hiện trên màn hình mới tìm hàng cuộn và số đếm trong phần đó, khỏi đo cả trang một lượt */
+  function theoPhan() {
+    const gan = new IntersectionObserver((ds) => ds.forEach((d) => {
+      if (!d.isIntersecting) return;
+      gan.unobserve(d.target);
+      timHang(d.target);
+      dem(d.target);
+    }), { rootMargin: '150px 0px' });
+    document.querySelectorAll('.tm section').forEach((x) => { if (!x.parentElement?.closest('.tm section')) gan.observe(x); });
+  }
+
+  function timThe() {
+    document.querySelectorAll<HTMLElement>('.tm [role="tablist"]').forEach(theChon);
+  }
+
+  function chayNhip() {
     setInterval(() => {
       const now = performance.now();
       const che = dangChe();

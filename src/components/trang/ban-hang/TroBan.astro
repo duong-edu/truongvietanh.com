@@ -1,0 +1,39 @@
+---
+/**
+ * Ba việc giữ cho trang bán hàng chạy như trước khi chuyển sang KhungTrang (trước đó dùng SalesPageLayout):
+ *   1. Không có hộp mời tham quan (trang quảng cáo cũ không có; hộp đó gửi khách sang một mã nguồn lead khác).
+ *      Gỡ hộp trước khi blog-tour-invite.js (defer) chạy, chỉ trên trang này, không đụng bộ nhớ của trang khác.
+ *   2. Sự kiện scroll_depth vào dataLayer: chép nguyên đoạn của SalesPageLayout.
+ *   3. Nút thứ ba của thanh đáy điện thoại và nút nổi máy tính trỏ về form NGAY TRÊN TRANG (trước: .sp-mobile-cta
+ *      → #sp-form1), không đưa khách sang trang đặt lịch tham quan.
+ */
+type Props = { ma: string; nhan: string; neo?: string };
+const { ma, nhan, neo = '#sp-form1' } = Astro.props;
+---
+<script is:inline>
+  document.addEventListener('readystatechange', function () {
+    var g = document.querySelector('.lmp-goc');
+    if (g) g.remove();
+  }, { once: true });
+</script>
+<script is:inline define:vars={{ ma, nhan, neo }}>
+  document.addEventListener('DOMContentLoaded', function () {
+    [['.smb-btn--book', ma + '-thanh-duoi'], ['#desk-book', ma + '-nut-noi']].forEach(function (x) {
+      var a = document.querySelector(x[0]);
+      if (!a) return;
+      a.setAttribute('href', neo);
+      a.setAttribute('data-cta', x[1]);
+      var chu = a.lastChild;
+      if (chu && chu.nodeType === 3) chu.textContent = ' ' + nhan;
+    });
+  });
+</script>
+<script is:inline>
+  (function(){
+    let maxD=0;
+    window.addEventListener('scroll',function(){
+      var p=Math.round((window.scrollY/(document.documentElement.scrollHeight-window.innerHeight))*100);
+      if(p>maxD){maxD=p;[25,50,75,90].forEach(function(d){if(p>=d&&maxD<=d+1&&window.dataLayer){window.dataLayer.push({event:'scroll_depth',depth:String(d)});}});}
+    },{passive:true});
+  })();
+</script>

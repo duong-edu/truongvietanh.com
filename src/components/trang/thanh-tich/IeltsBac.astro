@@ -45,7 +45,7 @@ const anhCua = new Map(GUONG_MAT.map((g) => [g.ten, g.anh]));
 
 <style>
   /* Cả thẻ nền vàng (khối nổi nhất của hàng này), số 21 thật to, bảng tên trên tấm trắng */
-  :global(.tm) .tt3-o.tt3-ie { background: #ffffff; border-color: #e5e7eb; }
+  :global(.tm) .tt3-o.tt3-ie { background: var(--tm-trang); border-color: var(--tc-ke); }
   :global(.tm) .tt3-ie h2 { display: flex; align-items: center; gap: 0.75rem; }
   :global(.tm) .tt3-ie .tt3-ie__so { flex: none; font-size: clamp(3.25rem, 2.5rem + 2.4vw, 4.5rem); line-height: 0.95; letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
   :global(.tm) .tt3-ie .tt3-ie__ten { font-size: inherit; line-height: 1.25; }
@@ -54,20 +54,20 @@ const anhCua = new Map(GUONG_MAT.map((g) => [g.ten, g.anh]));
   /* Thang điểm: mỗi bậc một hàng, điểm càng cao ô điểm càng vàng; đủ 21 tên, không gập */
   .tt4-thang { display: grid; gap: 8px; margin-top: 0.9rem; }
   .tt4-bac { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: stretch; }
-  :global(.tm) .tt3-ie .tt4-bac__diem { margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 10px; background: #eef0f6; color: var(--tm-navy); padding: 0.4rem 0; }
+  :global(.tm) .tt3-ie .tt4-bac__diem { margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 10px; background: var(--tm-vien); color: var(--tm-navy); padding: 0.4rem 0; }
   :global(.tm) .tt3-ie .tt4-bac__diem strong { font-size: 1.625rem; line-height: 1.1; color: inherit; }
-  :global(.tm) .tt3-ie .tt4-bac__diem span { font-size: 0.6875rem; line-height: 1.3; }
+  :global(.tm) .tt3-ie .tt4-bac__diem span { font-size: 0.8125rem; line-height: 1.3; text-align: center; text-wrap: balance; }
   :global(.tm) .tt3-ie .tt4-bac[data-bac='8.0'] .tt4-bac__diem { background: linear-gradient(180deg, #fff29a, #ffd600); }
-  :global(.tm) .tt3-ie .tt4-bac[data-bac='7.5'] .tt4-bac__diem { background: #26275d; color: #ffffff; }
-  :global(.tm) .tt3-ie .tt4-bac[data-bac='7.0'] .tt4-bac__diem { background: #454a92; color: #ffffff; }
-  :global(.tm) .tt3-ie .tt4-bac[data-bac='6.5'] .tt4-bac__diem { background: #d9dcf0; }
+  :global(.tm) .tt3-ie .tt4-bac[data-bac='7.5'] .tt4-bac__diem { background: var(--tm-navy); color: var(--tm-trang); }
+  :global(.tm) .tt3-ie .tt4-bac[data-bac='7.0'] .tt4-bac__diem { background: #454a92; color: var(--tm-trang); }
+  :global(.tm) .tt3-ie .tt4-bac[data-bac='6.5'] .tt4-bac__diem { background: var(--tm-vien); }
   :global(.tm) .tt3-ie .tt4-bac ul { display: flex; flex-wrap: wrap; align-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
-  :global(.tm) .tt3-ie .tt4-bac li { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; min-height: 34px; padding: 3px 10px 3px 3px; border: 1px solid #e6e8f1; border-radius: 999px; background: #ffffff; transition: transform 0.2s ease, border-color 0.2s ease; }
+  :global(.tm) .tt3-ie .tt4-bac li { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; min-height: 34px; padding: 3px 10px 3px 3px; border: 1px solid var(--tm-vien); border-radius: 999px; background: var(--tm-trang); transition: transform 0.2s ease, border-color 0.2s ease; }
   :global(.tm) .tt3-ie .tt4-bac li:not(:has(img)) { padding-left: 10px; }
-  @media (hover: hover) { :global(.tm) .tt3-ie .tt4-bac li:hover { transform: translateY(-2px); border-color: var(--tm-navy); } }
-  .tt4-bac img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #eceef1; }
+  @media (hover: hover) { :global(.tm) .tt3-ie .tt4-bac li:hover { transform: translateY(-2px); border-color: var(--tm-vien-dam); } }
+  .tt4-bac img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--tm-vien); }
   :global(.tm) .tt3-ie .tt4-bac__ten { font-size: 0.875rem; line-height: 1.25; color: var(--tm-navy); }
-  :global(.tm) .tt3-ie .tt4-bac__lop { font-size: 0.75rem; line-height: 1.25; color: #6e7391; }
+  :global(.tm) .tt3-ie .tt4-bac__lop { font-size: 0.8125rem; line-height: 1.25; color: var(--tm-nhat); }
 
   :global(.tm) .tt3-ie .tt3-ie__cam { margin: 0.6rem 0 0; font-size: 1.0625rem; font-weight: 600; line-height: 1.45; color: var(--tm-navy); }
   .tt3-ie__dk { margin-top: 0.6rem; border-top: 1px solid rgba(38, 39, 93, 0.22); }
@@ -75,7 +75,7 @@ const anhCua = new Map(GUONG_MAT.map((g) => [g.ten, g.anh]));
   .tt3-ie__dk summary::-webkit-details-marker { display: none; }
   .tt3-ie__dk summary::after { content: '+'; font-size: 1.25rem; line-height: 1; }
   .tt3-ie__dk[open] summary::after { content: '−'; }
-  :global(.tm) .tt3-ie .tt3-ie__dk p { margin: 0 0 0.4rem; font-size: 0.875rem; line-height: 1.8; color: #2f3160; }
+  :global(.tm) .tt3-ie .tt3-ie__dk p { margin: 0 0 0.4rem; font-size: 0.875rem; line-height: 1.8; color: var(--tm-chu-dam); }
   :global(.tm) .tt3-ie .tt3-ie__dk p a { color: var(--tm-navy); text-decoration: underline; text-underline-offset: 3px; }
 
   @media (max-width: 420px) {

@@ -1,15 +1,24 @@
 ---
-// /school-ready — trang chương trình "School Ready – Sẵn sàng vào lớp 1".
+// /school-ready : trang chương trình "School Ready – Sẵn sàng vào lớp 1".
 // Thay trang Tiền Tiểu học (/tuyen-sinh/tien-tieu-hoc, đã lưu trữ ở docs/archive/).
 // Form: POST /api/lead (worker) → Pancake v2 + Zalo alert, giống các landing khác.
 // Pancake không nhận tag qua /api/lead → năm sinh/khoá/hình thức/cơ sở/trường đang học
 // được ghép vào `note` (vào trường mo_ta_khach_hang) và nguồn đi qua funnel_code.
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeaderBase from '../components/HeaderBase.astro';
-import FooterBase from '../components/FooterBase.astro';
-import FaqAccordion from '../components/FaqAccordion.astro';
+// Bản 22/12/2026: ảnh lớn, ít chữ trên mặt trang (tối đa một câu mỗi phần). Phần dài nằm trong <details> và tab,
+// chữ vẫn có sẵn trong HTML. Khung form và đoạn mã gửi form giữ nguyên, chỉ đổi chỗ đặt và kiểu hiển thị.
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauCon from '../components/trang/trang-con/DauCon.astro';
+import MucLucCon from '../components/trang/trang-con/MucLucCon.astro';
+import PhanCon from '../components/trang/trang-con/PhanCon.astro';
+import TabCon from '../components/trang/trang-con/TabCon.astro';
+import HoiDapCon from '../components/trang/trang-con/HoiDapCon.astro';
+import TacGiaCon from '../components/trang/trang-con/TacGiaCon.astro';
+import XemTiep from '../components/trang/XemTiep.astro';
 
 const ZALO_OA = 'https://zalo.me/1678310120468101523';
+const THAM_QUAN = '/tuyen-sinh/tham-quan-truong/#form-section';
+const ANH = '/images/trang/trang-con';
+const GOC = '/images/school-ready';
 
 const faqs = [
   {
@@ -73,10 +82,17 @@ const structuredData = [
   },
 ];
 
+const duong = [
+  { name: 'Trang chủ', href: '/' },
+  { name: 'Chương trình', href: '/chuong-trinh' },
+  { name: 'School Ready', href: '/school-ready' },
+];
+
 const domains = [
   {
     title: 'Kiến thức',
     count: 4,
+    tom: 'Chữ, số, tự nhiên, bản thân',
     items: [
       'Làm quen mặt chữ, nghe và phát âm chuẩn tiếng Việt, tiếng Anh (Phonics)',
       'Đếm, so sánh, gộp và bớt bằng đồ vật thật trong phạm vi 10; hình khối, quy luật',
@@ -87,6 +103,7 @@ const domains = [
   {
     title: 'Kỹ năng',
     count: 5,
+    tom: 'Tập trung, giao tiếp, hợp tác, tự lập, đôi tay',
     items: [
       'Tập trung 15–20 phút, tự lập kế hoạch, giải quyết vấn đề',
       'Nói câu hoàn chỉnh, nghe hiểu chỉ dẫn 2–3 bước',
@@ -98,6 +115,7 @@ const domains = [
   {
     title: 'Phẩm chất',
     count: 4,
+    tom: 'Tâm thế, cảm xúc, quy tắc, lễ phép',
     items: [
       'Tâm thế hào hứng, tự tin đi học',
       'Gọi tên và làm chủ cảm xúc',
@@ -108,6 +126,7 @@ const domains = [
   {
     title: 'Sức khoẻ',
     count: 3,
+    tom: 'Sức bền, vận động, tự vệ sinh',
     items: [
       'Sức bền cho một buổi học tiểu học',
       'Vận động: bật xa 50cm, chạy 18m trong 5–7 giây, ném bắt bóng 4m',
@@ -124,6 +143,14 @@ const values = [
   { name: 'Yêu thương', line: '"Rủ bạn chơi cùng"' },
 ];
 
+const buocSang = [
+  { ten: 'Chào hỏi', chu: 'Gọi tên nhau, nhìn vào mắt bạn.' },
+  { ten: 'Tuyên bố giá trị', chu: 'Cả lớp cùng nói 5 giá trị của Trường Việt Anh.' },
+  { ten: 'Chia sẻ', chu: 'Một bạn kể, cả lớp lắng nghe và hỏi lại.' },
+  { ten: 'Hoạt động nhóm', chu: 'Một trò chơi ngắn cần cả lớp cùng làm.' },
+  { ten: 'Thông điệp buổi sáng', chu: 'Giá trị của tuần và việc của ngày hôm nay.' },
+];
+
 const env = [
   { name: 'Plan – Do – Review', text: 'Con tự chọn việc muốn làm, làm đến cùng rồi kể lại. Đây là cách HighScope rèn sự chủ động và tập trung.' },
   { name: 'Wellbeing', text: 'Chăm sóc cơ thể, cảm xúc, tình bạn. Mỗi học kỳ có dự án như "Bánh xe cảm xúc" hay cuốn sách "Hành trang lớp 1 của em".' },
@@ -137,13 +164,13 @@ const ways = [
   {
     key: 'lop-la',
     title: 'Lớp Lá Việt Anh',
-    who: 'Dành cho trẻ đang học lớp Lá tại hệ thống Trường Việt Anh',
-    points: [
-      'School Ready tích hợp sẵn trong chương trình lớp Lá, không đăng ký riêng',
-      'Morning Meeting mỗi sáng, Wellbeing, Phonics, STEAME, vận động',
-      'Mỗi lớp 20 trẻ, 2 giáo viên và 1 bảo mẫu; giáo viên bản ngữ khoảng 1/3 số tiết',
-      'Báo cáo sự phát triển của con mỗi 8 tuần',
-    ],
+    nhan: 'Con đang học lớp Lá',
+    anh: `${ANH}/school-ready-be-tao-hinh-800.webp`,
+    alt: 'Hai bé gái lớp mầm non dán hươu cao cổ bằng giấy màu trong giờ hoạt động',
+    who: 'Trẻ đang học lớp Lá tại hệ thống Trường Việt Anh',
+    lich: 'Tích hợp sẵn trong chương trình lớp Lá, không đăng ký riêng',
+    hoc: ['Morning Meeting mỗi sáng, Wellbeing, Phonics, STEAME, vận động', 'Mỗi lớp 20 trẻ, 2 giáo viên và 1 bảo mẫu; giáo viên bản ngữ khoảng 1/3 số tiết'],
+    bao: 'Báo cáo sự phát triển của con mỗi 8 tuần',
     cta: 'Hỏi giáo viên chủ nhiệm hoặc Zalo OA →',
     href: ZALO_OA,
     external: true,
@@ -151,13 +178,13 @@ const ways = [
   {
     key: 'trong-tuan',
     title: 'Học trong tuần',
-    who: 'Dành cho trẻ 5–6 tuổi muốn học School Ready từ thứ Hai đến thứ Sáu',
-    points: [
-      'Thứ Hai – thứ Sáu, chọn nguyên ngày hoặc nửa ngày',
-      'Học tại các cơ sở của Trường Việt Anh',
-      'Cùng chương trình, cùng 16 năng lực như lớp Lá Việt Anh',
-      'Báo cáo sự phát triển của con mỗi 8 tuần',
-    ],
+    nhan: 'Thứ Hai đến thứ Sáu',
+    anh: `${ANH}/school-ready-in-dau-tay-800.webp`,
+    alt: 'Trẻ lớp mầm non in dấu bàn tay màu lên giấy cùng cô giáo',
+    who: 'Trẻ 5–6 tuổi muốn học School Ready từ thứ Hai đến thứ Sáu',
+    lich: 'Thứ Hai – thứ Sáu, chọn nguyên ngày hoặc nửa ngày. Học tại các cơ sở của Trường Việt Anh',
+    hoc: ['Cùng chương trình, cùng 16 năng lực như lớp Lá Việt Anh'],
+    bao: 'Báo cáo sự phát triển của con mỗi 8 tuần',
     cta: 'Nhận học phí học trong tuần →',
     href: '/school-ready?khoa=trong-tuan#pp-form',
     external: false,
@@ -165,31 +192,34 @@ const ways = [
   {
     key: 'thu-bay',
     title: 'Khoá rút gọn thứ Bảy',
-    who: 'Dành cho trẻ đang học trường khác trong tuần',
-    points: [
-      'Thứ Bảy, nguyên ngày, tại các cơ sở của Trường Việt Anh',
-      'Mỗi buổi là một chuỗi trạm trò chơi và trải nghiệm, vui trước tiên',
-      'Con mang về một sản phẩm tự làm sau mỗi buổi; bạn nhận câu chuyện kèm ảnh về con',
-      'Không bài tập về nhà, không kiểm tra. Báo cáo sự phát triển của con mỗi 8 tuần',
-    ],
+    nhan: 'Con học trường khác',
+    anh: `${ANH}/school-ready-nam-tay-800.webp`,
+    alt: 'Trẻ nắm tay nhau thành vòng tròn cùng cô giáo trong lớp học',
+    who: 'Trẻ đang học trường khác trong tuần',
+    lich: 'Thứ Bảy, nguyên ngày, tại các cơ sở của Trường Việt Anh',
+    hoc: ['Mỗi buổi là một chuỗi trạm trò chơi và trải nghiệm, vui trước tiên', 'Con mang về một sản phẩm tự làm sau mỗi buổi; bạn nhận câu chuyện kèm ảnh về con', 'Không bài tập về nhà, không kiểm tra'],
+    bao: 'Báo cáo sự phát triển của con mỗi 8 tuần',
     cta: 'Nhận học phí khoá thứ Bảy →',
     href: '/school-ready?khoa=thu-bay#pp-form',
     external: false,
   },
 ];
 
-const related = [
-  { name: 'Mầm non Việt Anh', text: 'Học qua chơi cho bé từ 12 tháng đến 6 tuổi', href: '/mam-non' },
-  { name: 'Tiểu học Việt Anh', text: 'Nơi con bắt đầu biết cách học và làm chủ bản thân', href: '/tieu-hoc' },
-  { name: 'Bản đồ phát triển của con', text: 'Trắc nghiệm 2 phút, kết quả 4 trục', href: '/quiz?src=school-ready' },
-  { name: '16 câu hỏi vào lớp 1', text: 'Con đã sẵn sàng vào lớp 1 chưa?', href: '/16-cau-hoi-school-ready/' },
-  { name: 'Siêu Ăn Giỏi', text: 'Thói quen ăn uống lành mạnh và tự lập', href: '/sieu-an-gioi' },
-  { name: 'Tiếng Anh trẻ em', text: 'Tiếng Anh như ngôn ngữ, không để thi', href: '/tieng-anh-tre-em' },
-  { name: 'Kỷ luật tích cực', text: 'Cách Việt Anh đồng hành cùng hành vi của trẻ', href: '/chuong-trinh/ky-luat-tich-cuc' },
+const baoCao = [
+  { ten: 'Điều con đã vững', chu: 'Những năng lực con làm được một cách tự giác, kèm câu chuyện và hình ảnh.' },
+  { ten: 'Điều con đang tập', chu: 'Những năng lực cần thêm thời gian, và cách lớp học đang hỗ trợ con.' },
+  { ten: 'Việc bạn chơi cùng con ở nhà', chu: 'Một hai gợi ý nhỏ, vừa sức, cho 8 tuần tiếp theo.' },
+];
+
+const chuongTrinh = [
+  { href: '/mam-non', ten: 'Mầm non Việt Anh', mo: 'Học qua chơi cho bé từ 12 tháng đến 6 tuổi', anh: '/images/trang/chuong-trinh/co-giao-om-be-mam-non-600.webp' },
+  { href: '/tieu-hoc', ten: 'Tiểu học Việt Anh', mo: 'Con biết cách học và làm chủ bản thân', anh: '/images/trang/chuong-trinh/lop-steame-khoe-ten-lua-giay-600.webp' },
+  { href: '/tieng-anh-tre-em', ten: 'Tiếng Anh trẻ em', mo: 'Tiếng Anh như ngôn ngữ', anh: '/images/trang/chuong-trinh/thi-noi-tieng-anh-lop-1-2-600.webp' },
+  { href: '/chuong-trinh/ky-luat-tich-cuc', ten: 'Kỷ luật tích cực', mo: 'Cách Việt Anh hướng dẫn hành vi cho trẻ', anh: '/images/trang/chuong-trinh/be-lop-la-khoe-do-thu-cong-600.webp' },
 ];
 ---
 
-<BaseLayout
+<KhungTrang
   title="School Ready – Sẵn sàng vào lớp 1 | Mầm non Việt Anh"
   description="School Ready của Trường Việt Anh: không dạy trước lớp 1, chuẩn bị 16 năng lực để con vào lớp 1 tự tin, tự lập. Lớp Lá, học trong tuần và khoá thứ Bảy."
   canonical="https://truongvietanh.com/school-ready"
@@ -198,296 +228,309 @@ const related = [
   ogImageHeight={630}
   structuredData={structuredData}
 >
-  <div class="sr-page">
-    <HeaderBase />
+  <DauCon
+    duong={duong}
+    tieuDe={'School Ready\nchuẩn bị vào lớp 1\ntại Trường Việt Anh'}
+    mo="16 năng lực để con vào lớp 1 tự tin, tự lập."
+    bo={{ goc: `${ANH}/school-ready-tien-tieu-hoc-lop`, co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1269 }}
+    alt="Trẻ lớp tiền tiểu học Trường Việt Anh chụp ảnh cả lớp cùng ba cô giáo"
+    viTri="50% 35%"
+    viTriDt="50% 50%"
+    capNhat="22/12/2026"
+    capNhatIso="2026-12-22"
+    nguoi="Nguyễn Mạnh Dương"
+    so={[
+      { so: '16', nhan: 'năng lực vào lớp 1' },
+      { so: '3', nhan: 'cách tham gia' },
+      { so: '2', nhan: 'cơ sở tại TP.HCM' },
+    ]}
+    nut={{ chu: 'Nhận học phí và lịch học', href: '#pp-form', cta: 'sr-dau-form', viTri: 'hero' }}
+    nutPhu={{ chu: 'Chat Zalo OA', href: ZALO_OA, ngoai: true, cta: 'sr-dau-zalo', viTri: 'hero' }}
+  />
 
-    <!-- 7.1 HERO -->
-    <section class="sr-hero">
-      <div class="sr-hero-inner">
-        <p class="sr-eyebrow">School Ready · Trường Việt Anh</p>
-        <h1 class="sr-h1">
-          Lớp 1 không cần con học trước
-          <span class="sr-h1-accent">Lớp 1 cần con sẵn sàng</span>
-        </h1>
-        <p class="sr-sub">
-          Đôi tay cầm bút vững. Đôi tai nghe âm chuẩn. Tâm thế tự tin khi bước vào lớp học mới. Tự lo được cặp sách, đôi giày, giờ ăn của mình. School Ready chuẩn bị cho con 16 năng lực đó, qua trò chơi, trải nghiệm và thói quen mỗi ngày.
-        </p>
-        <div class="sr-cta-row">
-          <a href="#pp-form" class="sr-btn sr-btn-gold">Nhận học phí và lịch học →</a>
-          <a href={ZALO_OA} target="_blank" rel="noopener" class="sr-btn sr-btn-outline">Chat Zalo OA →</a>
-        </div>
-        <ul class="sr-statbar">
-          <li><strong>16</strong><span>năng lực sẵn sàng vào lớp 1</span></li>
-          <li><strong>4</strong><span>lĩnh vực: Kiến thức · Kỹ năng · Phẩm chất · Sức khoẻ</span></li>
-          <li><strong>3</strong><span>cách tham gia</span></li>
-          <li><strong>2</strong><span>cơ sở chính thức tại TP.HCM</span></li>
-        </ul>
+  <MucLucCon
+    muc={[
+      { href: '#pp-form', ten: 'Học phí' },
+      { href: '#nang-luc', ten: '16 năng lực' },
+      { href: '#mot-ngay', ten: 'Lớp học' },
+      { href: '#ba-cach', ten: 'Cách tham gia' },
+      { href: '#faq', ten: 'Hỏi đáp' },
+    ]}
+  />
+
+  <!-- Form đứng bám bên phải suốt đoạn có ảnh: từ "School Ready là gì?" tới hết ba cách tham gia (chủ trường 22/12). -->
+  <div class="srd-hai-cot">
+  <div class="srd-hai-cot__trai">
+  <section class="tm-dai tc-dai tc-dai--kem srd-vao" id="pp-form" aria-labelledby="srd-la-gi">
+    <div class="srd-vao__luoi">
+      <div class="srd-vao__chu">
+        <h2 id="srd-la-gi">School Ready là gì?</h2>
+        <p class="srd-tra-loi">School Ready giúp trẻ <strong>5–6 tuổi</strong> chuẩn bị <strong>16 năng lực</strong> vào lớp 1 qua trò chơi và thói quen mỗi ngày, không dạy trước chương trình lớp 1. Học tại Gò Vấp và Bình Tân.</p>
       </div>
-    </section>
 
-    <!-- FORM: đặt ngay sau hero để phụ huynh thấy sớm -->
-    <section class="sr-sec sr-sec-navy sr-formsec" id="pp-form">
-      <div class="sr-wide sr-formgrid">
-        <div class="sr-formtext">
-          <h2 class="sr-h2-gold">Năm cuối mầm non chỉ có một lần</h2>
-          <p>Trong vài tháng tới, con sẽ học cách tự lo cặp sách, nói trước nhóm và đứng dậy sau mỗi lần làm chưa được. Những điều đó sẽ đi cùng con suốt năm lớp 1. Nếu bỏ qua, con vẫn vào lớp 1, nhưng phải học những điều này cùng lúc với chữ và số.</p>
-          <p><strong>Để lại thông tin, trường sẽ:</strong></p>
+      <div class="srd-vao__anh">
+        <img src={`${ANH}/school-ready-chao-mung-lop-1-1280.webp`} srcset={`${ANH}/school-ready-chao-mung-lop-1-800.webp 800w, ${ANH}/school-ready-chao-mung-lop-1-1280.webp 1280w, ${ANH}/school-ready-chao-mung-lop-1-1920.webp 1920w`} sizes="(max-width: 1023px) 100vw, 56vw" width="1280" height="1040" loading="lazy" decoding="async" alt="Cô giáo cùng bé gái dán hình lên bảng Welcome to Grade 1 trong ngày đón học sinh lớp 1 của Trường Việt Anh" />
+        <details class="tc-gap">
+          <summary>Con sẵn sàng khi</summary>
+          <ul>
+            <li>Đôi tay cầm bút vững</li>
+            <li>Đôi tai nghe âm chuẩn</li>
+            <li>Tâm thế tự tin khi bước vào lớp học mới</li>
+            <li>Tự lo được cặp sách, đôi giày, giờ ăn của mình</li>
+          </ul>
+        </details>
+        <div class="srd-goi"><a href={ZALO_OA} target="_blank" rel="noopener">Zalo OA Trường Việt Anh</a><a href="tel:0916961409">0916 961 409</a></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="tm-dai tc-dai tc-nua srd-nl" id="nang-luc" aria-labelledby="srd-nl-td">
+    <figure class="tc-nua__anh"><img src={`${ANH}/school-ready-vong-tron-san-co-1280.webp`} srcset={`${ANH}/school-ready-vong-tron-san-co-800.webp 800w, ${ANH}/school-ready-vong-tron-san-co-1280.webp 1280w`} sizes="(max-width: 900px) 100vw, 46vw" width="1280" height="912" loading="lazy" decoding="async" alt="Trẻ mầm non Trường Việt Anh ngồi thành vòng tròn trên sân cỏ, cầm hươu cao cổ giấy tự làm" /></figure>
+    <div class="tc-nua__than">
+      <div class="tm-dau-phan tc-td">
+        <div>
+          <h2 id="srd-nl-td">16 năng lực vào lớp 1</h2>
+          <p>Theo Bộ chuẩn trẻ 5 tuổi của Bộ GD&amp;ĐT và COR Advantage.</p>
+        </div>
+      </div>
+      <div class="srd-bon">
+        {domains.map((d) => (
+          <details>
+            <summary><b>{d.count}</b><span>{d.title}</span></summary>
+            <div class="srd-bon__tom">{d.tom}</div>
+            <ol>{d.items.map((it) => <li>{it}</li>)}</ol>
+          </details>
+        ))}
+      </div>
+      <div class="tc-gap-hang">
+        <details class="tc-gap">
+          <summary>Vì sao là 16 năng lực này</summary>
+          <p>16 năng lực trong 4 lĩnh vực được xây theo những gì một đứa trẻ cần làm được để học lớp 1 vui vẻ, cùng 4 lĩnh vực của Bản đồ học tập Việt Anh từ mầm non đến lớp 12.</p>
+          <p>Mọi năng lực đều được rèn qua hoạt động trải nghiệm phù hợp lứa tuổi mầm non, đúng tinh thần Chương trình Giáo dục mầm non của Bộ GD&amp;ĐT. 4 lĩnh vực dựa trên Bộ chuẩn phát triển trẻ em 5 tuổi của Bộ GD&amp;ĐT và công cụ quan sát COR Advantage của HighScope.</p>
+        </details>
+        <details class="tc-gap" id="vi-sao">
+          <summary>Khó khăn thường gặp khi vào lớp 1</summary>
+          <p>Con khóc vì không dám xin cô đi vệ sinh. Con ngồi 35 phút thấy mỏi, tay cầm bút đau sau vài dòng. Con lúng túng khi bị bạn giành đồ, không biết nói gì nên đánh lại.</p>
+          <p>Những khó khăn đó nằm ở <strong>tâm thế, sự tự lập, khả năng làm chủ cảm xúc, sức bền và đôi tay</strong>. Giai đoạn 5–6 tuổi cần chuẩn bị những điều này, và đây cũng là thứ dễ bị bỏ qua khi cha mẹ chỉ lo "con đã biết đọc chưa".</p>
+          <div class="tc-bang tc-bang--dam tc-bang--xep srd-so">
+            <table>
+              <caption>So sánh hai cách chuẩn bị cho con vào lớp 1</caption>
+              <thead>
+                <tr>
+                  <th scope="col"><span class="srd-an">Điều ba mẹ quan tâm</span></th>
+                  <th scope="col">Chỉ cho con học trước</th>
+                  <th scope="col" class="tc-noi">Chuẩn bị đúng năng lực</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Đi học</td><td data-nhan="Chỉ học trước">Con vào lớp 1 đã "biết bài", dễ chủ quan, mất hứng thú</td><td class="tc-noi" data-nhan="Chuẩn bị đúng năng lực">Con háo hức đi học, dám hỏi, dám nói khi cần giúp</td></tr>
+                <tr><td>Đôi tay</td><td data-nhan="Chỉ học trước">Ngồi viết sớm khi cơ tay chưa vững, dễ cầm bút sai và khó sửa</td><td class="tc-noi" data-nhan="Chuẩn bị đúng năng lực">Đôi tay khéo, tư thế đúng, sẵn sàng tập viết khi đến lúc</td></tr>
+                <tr><td>Cảm xúc</td><td data-nhan="Chỉ học trước">Áp lực đến sớm, con sợ sai, ngại thử</td><td class="tc-noi" data-nhan="Chuẩn bị đúng năng lực">Biết chờ lượt, biết dùng lời nói khi bất đồng với bạn</td></tr>
+                <tr><td>Tự lập</td><td data-nhan="Chỉ học trước">Những kỹ năng tự lập và cảm xúc vẫn còn trống</td><td class="tc-noi" data-nhan="Chuẩn bị đúng năng lực">Tự lo được việc của mình, con tự tin trong lớp học mới</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <PhanCon id="mot-ngay" nen="xam" tieuDe="Con học gì ở School Ready">
+    <p slot="mo">Morning Meeting mỗi sáng, hoạt động trải nghiệm, báo cáo mỗi 8 tuần.</p>
+    <TabCon id="srd-hoc" nhan="Con học gì ở School Ready" tab={[{ ma: 'buoi-sang', ten: 'Buổi sáng' }, { ma: 'hoat-dong', ten: 'Hoạt động' }, { ma: 'gia-tri', ten: '5 giá trị' }, { ma: 'bao-cao', ten: 'Báo cáo 8 tuần' }]}>
+      <div slot="buoi-sang" class="srd-pn">
+        <img src={`${ANH}/school-ready-vong-tron-800.webp`} srcset={`${ANH}/school-ready-vong-tron-480.webp 480w, ${ANH}/school-ready-vong-tron-800.webp 800w, ${GOC}/morning-meeting-lop-la-vong-tron.webp 1400w`} sizes="(max-width: 900px) 100vw, 60vw" width="1400" height="1050" loading="lazy" decoding="async" alt="Cô giáo ngồi cùng trẻ lớp Lá thành vòng tròn trên thảm xanh, mọi người nắm tay nhau trong Morning Meeting" />
+        <div>
+          <h3>Morning Meeting, 20–25 phút</h3>
+          <div class="srd-nhan srd-nhan--so">
+            {buocSang.map((b) => <details><summary>{b.ten}</summary><p>{b.chu}</p></details>)}
+          </div>
+          <details class="tc-gap">
+            <summary>Morning Meeting là gì</summary>
+            <p>Mỗi ngày ở School Ready mở đầu bằng <strong>Morning Meeting</strong> (Vòng tròn buổi sáng) theo phương pháp Responsive Classroom. Con học chào người khác, nói trước nhóm và lắng nghe bạn, những việc lớp 1 cần ngay từ tuần đầu.</p>
+          </details>
+        </div>
+      </div>
+
+      <div slot="hoat-dong" class="srd-pn" id="moi-truong">
+        <img src={`${ANH}/school-ready-thu-cong-800.webp`} srcset={`${ANH}/school-ready-thu-cong-480.webp 480w, ${ANH}/school-ready-thu-cong-800.webp 800w, ${GOC}/hoat-dong-thu-cong-nhom.webp 1400w`} sizes="(max-width: 900px) 100vw, 60vw" width="1400" height="1050" loading="lazy" decoding="async" alt="Các bé cười tươi cùng cô giáo bên bàn làm thủ công với bút màu và khăn giấy" />
+        <div>
+          <h3>Con làm, thử và làm lại</h3>
+          <div class="srd-nhan">
+            {env.map((e) => <details><summary>{e.name}</summary><p>{e.text}</p></details>)}
+          </div>
+        </div>
+      </div>
+
+      <div slot="gia-tri" class="srd-pn" id="gia-tri">
+        <img src={`${ANH}/school-ready-co-giao-huong-dan-800.webp`} srcset={`${ANH}/school-ready-co-giao-huong-dan-480.webp 480w, ${ANH}/school-ready-co-giao-huong-dan-800.webp 800w, ${GOC}/morning-meeting-lop-la-co-giao-huong-dan.webp 1400w`} sizes="(max-width: 900px) 100vw, 60vw" width="1400" height="1050" loading="lazy" decoding="async" alt="Cô giáo hướng dẫn trẻ lớp Lá ngồi thành vòng tròn, các bạn nhìn nhau và mỉm cười" />
+        <div>
+          <h3>5 câu con nói mỗi ngày</h3>
+          <div class="srd-gtri">
+            {values.map((v) => <div><strong>{v.name}</strong><span>{v.line}</span></div>)}
+          </div>
+          <details class="tc-gap">
+            <summary>Con học giá trị thế nào</summary>
+            <p>Trẻ 5 tuổi học giá trị bằng cách làm và nhìn người lớn làm. Mỗi giá trị chỉ có một câu ngắn và một hành vi con làm được ngay hôm nay.</p>
+            <p>Giáo viên không dùng bảng điểm hay sticker thi đua. Cô ghi lại những gì con làm được và kể cho bạn bằng câu chuyện cụ thể, ví dụ: "Hôm nay kéo khoá áo không được, con thử ba lần rồi mới nhờ cô, và lần thứ ba con làm được."</p>
+          </details>
+        </div>
+      </div>
+
+      <div slot="bao-cao" class="srd-pn" id="bao-cao">
+        <img src={`${ANH}/school-ready-co-huong-dan-tay-1280.webp`} srcset={`${ANH}/school-ready-co-huong-dan-tay-800.webp 800w, ${ANH}/school-ready-co-huong-dan-tay-1280.webp 1280w, ${ANH}/school-ready-co-huong-dan-tay-1920.webp 1920w`} sizes="(max-width: 900px) 100vw, 60vw" width="1280" height="889" loading="lazy" decoding="async" alt="Cô giáo Trường Việt Anh cúi xuống hướng dẫn các bé gái làm thủ công tại bàn" />
+        <div>
+          <h3>Ba phần trong báo cáo</h3>
+          <div class="srd-nhan srd-nhan--so">
+            {baoCao.map((b) => <details><summary>{b.ten}</summary><p>{b.chu}</p></details>)}
+          </div>
+          <details class="tc-gap">
+            <summary>Cô quan sát con thế nào</summary>
+            <p>Giáo viên quan sát con trong lúc chơi và học, ghi lại bằng chứng cụ thể theo công cụ quan sát phát triển 9 lĩnh vực của trẻ. Cứ mỗi 8 tuần, bạn nhận một báo cáo về 16 năng lực của con.</p>
+          </details>
+        </div>
+      </div>
+    </TabCon>
+  </PhanCon>
+
+  <PhanCon id="ba-cach" tieuDe="Ba cách tham gia School Ready">
+    <div class="srd-ba">
+      {ways.map((w) => (
+        <article>
+          <img src={w.anh} alt={w.alt} width="800" height="600" loading="lazy" decoding="async" />
+          <h3>{w.title}</h3>
+          <span class="srd-ba__nhan">{w.nhan}</span>
+          {w.external ? (
+            <a href={w.href} target="_blank" rel="noopener" class="tm-nut tm-nut--vien" data-cta={`sr-cach-${w.key}`}>{w.cta}</a>
+          ) : (
+            <a href={w.href} class="tm-nut tm-nut--navy" data-khoa={w.key} data-cta={`sr-cach-${w.key}`}>{w.cta}</a>
+          )}
+        </article>
+      ))}
+    </div>
+    <details class="tc-gap" slot="gap">
+      <summary>So sánh lịch học và nội dung</summary>
+      <div class="tc-ss tc-ss--xep srd-cach">
+        <table>
+          <caption>Học phí khác nhau theo từng cơ sở, bạn điền form hoặc nhắn Zalo OA để nhận học phí của cơ sở gần nhà.</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="srd-an">Tiêu chí</span></th>
+              {ways.map((w) => <th scope="col">{w.title}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Dành cho</td>{ways.map((w) => <td data-tc="Dành cho">{w.who}</td>)}</tr>
+            <tr><td>Lịch học</td>{ways.map((w) => <td data-tc="Lịch học">{w.lich}</td>)}</tr>
+            <tr><td>Con học gì</td>{ways.map((w) => <td data-tc="Con học gì">{w.hoc.map((h) => <span class="srd-dong">{h}</span>)}</td>)}</tr>
+            <tr><td>Ba mẹ nhận</td>{ways.map((w) => <td data-tc="Ba mẹ nhận">{w.bao}</td>)}</tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </PhanCon>
+
+  </div>
+  <aside class="srd-hai-cot__phai" aria-label="Nhận học phí và lịch học">
+      <div class="sr-formcard" id="sr-formcard">
+        <h3>Nhận học phí và lịch học tại cơ sở gần nhà</h3>
+        <form id="sr-form" novalidate>
+          <ol class="sr-fsteps" aria-label="Các bước">
+            <li class="sr-fsteps-on" id="sr-dot-1"><span>1</span> Tuổi của con</li>
+            <li id="sr-dot-2"><span>2</span> Thông tin liên hệ</li>
+          </ol>
+          <div class="sr-step" id="sr-step-1">
+            <p class="sr-q" id="sr-q">Con bạn đang bao nhiêu tuổi? <span aria-hidden="true">*</span></p>
+            <div class="sr-lop" role="group" aria-labelledby="sr-q">
+              <button type="button" class="sr-lop-btn" data-lop="12-23 tháng">12 – 23 tháng</button>
+              <button type="button" class="sr-lop-btn" data-lop="2 tuổi">2 tuổi</button>
+              <button type="button" class="sr-lop-btn" data-lop="3 tuổi">3 tuổi</button>
+              <button type="button" class="sr-lop-btn" data-lop="4 tuổi">4 tuổi</button>
+              <button type="button" class="sr-lop-btn" data-lop="5 tuổi">5 tuổi</button>
+              <button type="button" class="sr-lop-btn" data-lop="6 tuổi">6 tuổi</button>
+            </div>
+          </div>
+          <div class="sr-step" id="sr-step-2" hidden>
+            <p class="sr-picked">Tuổi của con: <strong id="sr-lop-show"></strong> · <button type="button" class="sr-link" id="sr-back">đổi tuổi</button></p>
+            <div class="sr-field">
+              <label for="sr-name">Họ tên phụ huynh <span aria-hidden="true">*</span></label>
+              <input id="sr-name" name="parent_name" type="text" autocomplete="name" required />
+            </div>
+            <div class="sr-field">
+              <label for="sr-phone">Số điện thoại / Zalo <span aria-hidden="true">*</span></label>
+              <input id="sr-phone" name="phone" type="tel" autocomplete="tel" placeholder="0912 345 678" required />
+            </div>
+            <div class="sr-field">
+              <label for="sr-email">Email (không bắt buộc)</label>
+              <input id="sr-email" name="email" type="email" autocomplete="email" />
+            </div>
+            <div class="sr-hp" aria-hidden="true">
+              <label for="sr-website">Website</label>
+              <input id="sr-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <p class="sr-err" id="sr-err" role="alert" hidden></p>
+            <button class="sr-btn sr-btn-gold sr-submit" id="sr-submit" type="submit">Nhận học phí và lịch học →</button>
+            <p class="sr-note">Bằng việc gửi, bạn đồng ý để Trường Việt Anh dùng thông tin này để liên hệ tư vấn, theo <a href="/chinh-sach-bao-mat" target="_blank" rel="noopener">Chính sách bảo mật</a>.</p>
+          </div>
+        </form>
+        <div class="sr-success" id="sr-success" hidden>
+          <p class="sr-tick" aria-hidden="true">✓</p>
+          <p>Cảm ơn bạn. Trong giờ hành chính, chuyên viên tư vấn của trường sẽ gọi lại cho bạn trong vòng 25 phút để gửi học phí và lịch học tại cơ sở bạn chọn. Ngoài giờ, trường sẽ gọi vào đầu giờ làm việc kế tiếp. Bạn cũng có thể nhắn ngay cho Zalo OA Trường Việt Anh.</p>
+          <a href={ZALO_OA} target="_blank" rel="noopener" class="sr-btn sr-btn-navy">Nhắn Zalo OA Trường Việt Anh →</a>
+        </div>
+      </div>
+  </aside>
+  </div>
+
+  <section class="tm-dai tc-dai srd-cuoi" aria-labelledby="srd-dang-ky">
+    <div class="tc-moi">
+      <div>
+        <h2 class="tc-moi__td" id="srd-dang-ky">Đăng ký School Ready</h2>
+        <p class="srd-cuoi__dan">Trong giờ hành chính, chuyên viên gọi lại trong vòng 25 phút.</p>
+        <details class="tc-gap">
+          <summary>Sau khi đăng ký</summary>
           <ul>
             <li>Gọi lại trong vòng 25 phút (trong giờ hành chính) để tư vấn theo độ tuổi và tính cách của con</li>
             <li>Gửi học phí và lịch học tại cơ sở bạn chọn</li>
             <li>Mời con đến trải nghiệm một buổi School Ready</li>
           </ul>
-          <p>Hoặc nhắn ngay <a href={ZALO_OA} target="_blank" rel="noopener">Zalo OA Trường Việt Anh</a> · Hotline <a href="tel:0916961409">0916 961 409</a></p>
-        </div>
+          <p>Trong vài tháng tới, con sẽ học cách tự lo cặp sách, nói trước nhóm và đứng dậy sau mỗi lần làm chưa được. Nếu chưa chuẩn bị, con vẫn vào lớp 1 nhưng phải học những điều này cùng lúc với chữ và số.</p>
+        </details>
+      </div>
+      <div class="srd-cuoi__nut">
+        <a class="tm-nut tm-nut--navy" href="#pp-form" data-cta="sr-cuoi-form">Nhận học phí và lịch học</a>
+        <a class="tm-nut srd-nut-vien" href={THAM_QUAN} data-cta="sr-cuoi-tham-quan">Đặt lịch tham quan</a>
+      </div>
+    </div>
+  </section>
 
-        <div class="sr-formcard" id="sr-formcard">
-          <h3>Nhận học phí và lịch học tại cơ sở gần nhà</h3>
-          <form id="sr-form" novalidate>
-            <ol class="sr-fsteps" aria-label="Các bước">
-              <li class="sr-fsteps-on" id="sr-dot-1"><span>1</span> Tuổi của con</li>
-              <li id="sr-dot-2"><span>2</span> Thông tin liên hệ</li>
-            </ol>
-            <div class="sr-step" id="sr-step-1">
-              <p class="sr-q" id="sr-q">Con bạn đang bao nhiêu tuổi? <span aria-hidden="true">*</span></p>
-              <div class="sr-lop" role="group" aria-labelledby="sr-q">
-                <button type="button" class="sr-lop-btn" data-lop="12-23 tháng">12 – 23 tháng</button>
-                <button type="button" class="sr-lop-btn" data-lop="2 tuổi">2 tuổi</button>
-                <button type="button" class="sr-lop-btn" data-lop="3 tuổi">3 tuổi</button>
-                <button type="button" class="sr-lop-btn" data-lop="4 tuổi">4 tuổi</button>
-                <button type="button" class="sr-lop-btn" data-lop="5 tuổi">5 tuổi</button>
-              </div>
-            </div>
-            <div class="sr-step" id="sr-step-2" hidden>
-              <p class="sr-picked">Tuổi của con: <strong id="sr-lop-show"></strong> · <button type="button" class="sr-link" id="sr-back">đổi tuổi</button></p>
-              <div class="sr-field">
-                <label for="sr-name">Họ tên phụ huynh <span aria-hidden="true">*</span></label>
-                <input id="sr-name" name="parent_name" type="text" autocomplete="name" required />
-              </div>
-              <div class="sr-field">
-                <label for="sr-phone">Số điện thoại / Zalo <span aria-hidden="true">*</span></label>
-                <input id="sr-phone" name="phone" type="tel" autocomplete="tel" placeholder="0912 345 678" required />
-              </div>
-              <div class="sr-field">
-                <label for="sr-email">Email <span aria-hidden="true">*</span></label>
-                <input id="sr-email" name="email" type="email" autocomplete="email" placeholder="ten@email.com" required />
-              </div>
-              <div class="sr-hp" aria-hidden="true">
-                <label for="sr-website">Website</label>
-                <input id="sr-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-              </div>
-              <p class="sr-err" id="sr-err" role="alert" hidden></p>
-              <button class="sr-btn sr-btn-gold sr-submit" id="sr-submit" type="submit">Nhận học phí và lịch học →</button>
-              <p class="sr-note">Bằng việc gửi, bạn đồng ý để Trường Việt Anh dùng thông tin này để liên hệ tư vấn, theo <a href="/chinh-sach-bao-mat" target="_blank" rel="noopener">Chính sách bảo mật</a>.</p>
-            </div>
-          </form>
-          <div class="sr-success" id="sr-success" hidden>
-            <p class="sr-tick" aria-hidden="true">✓</p>
-            <p>Cảm ơn bạn. Trong giờ hành chính, chuyên viên tư vấn của trường sẽ gọi lại cho bạn trong vòng 25 phút để gửi học phí và lịch học tại cơ sở bạn chọn. Ngoài giờ, trường sẽ gọi vào đầu giờ làm việc kế tiếp. Bạn cũng có thể nhắn ngay cho Zalo OA Trường Việt Anh.</p>
-            <a href={ZALO_OA} target="_blank" rel="noopener" class="sr-btn sr-btn-navy">Nhắn Zalo OA Trường Việt Anh →</a>
-          </div>
-        </div>
-      </div>
-    </section>
+  <HoiDapCon hoi={faqs} tieuDe="Câu hỏi phụ huynh thường gặp" />
 
-    <!-- 7.2 VẤN ĐỀ -->
-    <section class="sr-sec sr-sec-white">
-      <div class="sr-narrow">
-        <h2>Trẻ bỡ ngỡ ở lớp 1 thường không phải vì chưa biết chữ</h2>
-        <p>Bạn có thể đã nghe những câu chuyện này từ bạn bè có con vào lớp 1: con khóc vì không dám xin cô đi vệ sinh. Con ngồi 35 phút thấy mỏi, tay cầm bút đau sau vài dòng. Con lúng túng khi bị bạn giành đồ, không biết nói gì nên đánh lại.</p>
-        <p>Những khó khăn đó không nằm ở bảng chữ cái. Chúng nằm ở <strong>tâm thế, sự tự lập, khả năng làm chủ cảm xúc, sức bền và đôi tay</strong>. Đây là những thứ giai đoạn 5–6 tuổi cần được chuẩn bị, và cũng là thứ dễ bị bỏ qua nhất khi cha mẹ chỉ lo "con đã biết đọc chưa".</p>
-      </div>
-      <div class="sr-wide sr-compare">
-        <div class="sr-compare-col sr-compare-warn">
-          <h3>Nếu chỉ lo cho con học trước…</h3>
-          <ul>
-            <li>Con vào lớp 1 đã "biết bài", dễ chủ quan, mất hứng thú</li>
-            <li>Ngồi viết sớm khi cơ tay chưa vững, dễ cầm bút sai và khó sửa</li>
-            <li>Áp lực đến sớm, con sợ sai, ngại thử</li>
-            <li>Những kỹ năng tự lập và cảm xúc vẫn còn trống</li>
-          </ul>
-        </div>
-        <div class="sr-compare-col sr-compare-good">
-          <h3>Nếu chuẩn bị đúng năng lực…</h3>
-          <ul>
-            <li>Con háo hức đi học, dám hỏi, dám nói khi cần giúp</li>
-            <li>Đôi tay khéo, tư thế đúng, sẵn sàng tập viết khi đến lúc</li>
-            <li>Biết chờ lượt, biết dùng lời nói khi bất đồng với bạn</li>
-            <li>Tự lo được việc của mình, con tự tin trong lớp học mới</li>
-          </ul>
-        </div>
-      </div>
-    </section>
+  <XemTiep muc={chuongTrinh} tieuDe="Các chương trình liên quan" />
 
-    <!-- 7.3 16 NĂNG LỰC -->
-    <section class="sr-sec sr-sec-navy">
-      <div class="sr-wide">
-        <h2 class="sr-h2-gold">16 năng lực con mang theo vào lớp 1</h2>
-        <p class="sr-lead">Chúng tôi bắt đầu từ câu hỏi: một đứa trẻ cần làm được gì để học lớp 1 vui vẻ? Từ đó, Việt Anh xây 16 năng lực trong 4 lĩnh vực, cùng 4 lĩnh vực của Bản đồ học tập Việt Anh từ mầm non đến lớp 12. Khung dựa trên Bộ chuẩn phát triển trẻ em 5 tuổi của Bộ GD&amp;ĐT và công cụ quan sát COR Advantage của HighScope.</p>
-        <div class="sr-domains">
-          {domains.map((d) => (
-            <div class="sr-domain">
-              <h3>{d.title} <span>({d.count} năng lực)</span></h3>
-              <ol>
-                {d.items.map((it) => <li>{it}</li>)}
-              </ol>
-            </div>
-          ))}
-        </div>
-        <p class="sr-note">Mọi năng lực đều được rèn qua hoạt động trải nghiệm phù hợp lứa tuổi mầm non, đúng tinh thần Chương trình Giáo dục mầm non của Bộ GD&amp;ĐT.</p>
-      </div>
-    </section>
-
-    <!-- 7.4 MORNING MEETING -->
-    <section class="sr-sec sr-sec-white">
-      <div class="sr-wide sr-split">
-        <div>
-          <h2>Mỗi sáng bắt đầu bằng một vòng tròn</h2>
-          <p>Mỗi ngày ở School Ready mở đầu bằng <strong>Morning Meeting</strong> (Vòng tròn buổi sáng) theo phương pháp Responsive Classroom, trong khoảng 20–25 phút. Đây là lúc con học cách chào người khác, nói trước nhóm và lắng nghe bạn, những việc lớp 1 cần ngay từ tuần đầu.</p>
-          <ol class="sr-steps">
-            <li><strong>Chào hỏi:</strong> Gọi tên nhau, nhìn vào mắt bạn.</li>
-            <li><strong>Tuyên bố giá trị:</strong> Cả lớp cùng nói 5 giá trị của Trường Việt Anh.</li>
-            <li><strong>Chia sẻ:</strong> Một bạn kể, cả lớp lắng nghe và hỏi lại.</li>
-            <li><strong>Hoạt động nhóm:</strong> Một trò chơi ngắn cần cả lớp cùng làm.</li>
-            <li><strong>Thông điệp buổi sáng:</strong> Giá trị của tuần và việc của ngày hôm nay.</li>
-          </ol>
-        </div>
-        <figure class="sr-mm-fig">
-          <img src="/images/school-ready/morning-meeting-lop-la-vong-tron.webp" width="1400" height="1050" loading="lazy" decoding="async" alt="Cô giáo ngồi cùng trẻ lớp Lá thành vòng tròn trên thảm xanh, mọi người nắm tay nhau trong Morning Meeting" />
-          <div class="sr-mm-pair">
-            <img src="/images/school-ready/morning-meeting-lop-la-co-giao-huong-dan.webp" width="1400" height="1050" loading="lazy" decoding="async" alt="Cô giáo hướng dẫn trẻ lớp Lá ngồi thành vòng tròn, các bạn nhìn nhau và mỉm cười" />
-            <img src="/images/school-ready/morning-meeting-lop-la-nam-tay-vong-tron.webp" width="1400" height="1050" loading="lazy" decoding="async" alt="Trẻ lớp Lá nắm tay nhau thành vòng tròn cùng cô giáo trong giờ Morning Meeting" />
-          </div>
-          <figcaption>Morning Meeting ở lớp Lá: cả lớp ngồi thành vòng tròn, nắm tay và chào nhau mỗi sáng.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- 7.5 5 GIÁ TRỊ -->
-    <section class="sr-sec sr-sec-light">
-      <div class="sr-narrow">
-        <h2>5 giá trị, 5 câu con nói được và làm được mỗi ngày</h2>
-        <p>Trẻ 5 tuổi học giá trị bằng cách làm và nhìn người lớn làm, không phải bằng lời giảng. Vì vậy mỗi giá trị chỉ có một câu ngắn và một hành vi con làm được ngay hôm nay.</p>
-      </div>
-      <div class="sr-wide">
-        <ul class="sr-pills">
-          {values.map((v) => <li><strong>{v.name}:</strong> {v.line}</li>)}
-        </ul>
-      </div>
-      <div class="sr-narrow">
-        <p>Giáo viên không dùng bảng điểm hay sticker thi đua. Cô ghi lại những gì con làm được và kể cho bạn bằng câu chuyện cụ thể, ví dụ: "Hôm nay kéo khoá áo không được, con thử ba lần rồi mới nhờ cô, và lần thứ ba con làm được."</p>
-      </div>
-    </section>
-
-    <!-- 7.6 MÔI TRƯỜNG HỌC -->
-    <section class="sr-sec sr-sec-white">
-      <div class="sr-wide">
-        <h2 class="sr-center">Con học bằng tay, bằng chân, bằng câu hỏi</h2>
-        <p class="sr-lead sr-center">Mỗi hoạt động trong tuần nuôi một nhóm năng lực cụ thể. Con không ngồi nghe giảng. Con làm, thử, sai và làm lại.</p>
-        <div class="sr-grid3">
-          {env.map((e) => (
-            <div class="sr-card">
-              <strong>{e.name}</strong>
-              <p>{e.text}</p>
-            </div>
-          ))}
-        </div>
-        <figure class="sr-act-fig">
-          <div class="sr-act-pair">
-            <img src="/images/school-ready/hoat-dong-in-dau-ban-tay.webp" width="1400" height="1050" loading="lazy" decoding="async" alt="Cô giáo cùng các bé trong lớp in dấu bàn tay lên tờ giấy lớn" />
-            <img src="/images/school-ready/hoat-dong-thu-cong-nhom.webp" width="1400" height="1050" loading="lazy" decoding="async" alt="Các bé cười tươi cùng cô giáo bên bàn làm thủ công với bút màu và khăn giấy" />
-          </div>
-          <figcaption>Con học bằng cách làm: in dấu bàn tay, tô màu, làm thủ công cùng cô và bạn.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- 7.7 BA CÁCH THAM GIA -->
-    <section class="sr-sec sr-sec-light" id="ba-cach">
-      <div class="sr-wide">
-        <h2 class="sr-center">Ba cách để con tham gia School Ready</h2>
-        <p class="sr-lead sr-center">Dù con đang học tại Việt Anh hay ở trường khác, con đều có thể chuẩn bị cho lớp 1 cùng chúng tôi. Học phí khác nhau theo từng cơ sở, bạn điền form hoặc nhắn Zalo OA để nhận học phí của cơ sở gần nhà.</p>
-        <div class="sr-ways">
-          {ways.map((w) => (
-            <article class="sr-way">
-              <h3>{w.title}</h3>
-              <p class="sr-way-who"><em>{w.who}</em></p>
-              <ul>
-                {w.points.map((p) => <li>{p}</li>)}
-              </ul>
-              {w.external ? (
-                <a href={w.href} target="_blank" rel="noopener" class="sr-btn sr-btn-navy">{w.cta}</a>
-              ) : (
-                <a href={w.href} class="sr-btn sr-btn-navy" data-khoa={w.key}>{w.cta}</a>
-              )}
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- 7.8 BÁO CÁO CHO PHỤ HUYNH -->
-    <section class="sr-sec sr-sec-white">
-      <div class="sr-wide">
-        <h2 class="sr-center">Mỗi 8 tuần, bạn biết con đang ở đâu, mà không cần điểm số</h2>
-        <p class="sr-lead sr-center">Ở tuổi này, điểm số không nói được nhiều. Giáo viên quan sát con trong lúc chơi và học, ghi lại bằng chứng cụ thể theo công cụ quan sát phát triển 9 lĩnh vực của trẻ. Cứ mỗi 8 tuần, bạn nhận một báo cáo về 16 năng lực của con.</p>
-        <div class="sr-grid3">
-          <div class="sr-card sr-card-gold">
-            <strong>Điều con đã vững</strong>
-            <p>Những năng lực con làm được một cách tự giác, kèm câu chuyện và hình ảnh.</p>
-          </div>
-          <div class="sr-card sr-card-gold">
-            <strong>Điều con đang tập</strong>
-            <p>Những năng lực cần thêm thời gian, và cách lớp học đang hỗ trợ con.</p>
-          </div>
-          <div class="sr-card sr-card-gold">
-            <strong>Việc bạn chơi cùng con ở nhà</strong>
-            <p>Một hai gợi ý nhỏ, vừa sức, cho 8 tuần tiếp theo.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7.9 FAQ -->
-    <section class="sr-sec sr-sec-light">
-      <div class="sr-narrow">
-        <h2 class="sr-center">Câu hỏi phụ huynh thường gặp</h2>
-        <FaqAccordion faqs={faqs} hint="" />
-        <p class="sr-center sr-faq-cta"><a href="#pp-form" class="sr-btn sr-btn-navy">Nhận học phí và lịch học →</a></p>
-      </div>
-    </section>
-
-    <!-- 7.11 CHƯƠNG TRÌNH LIÊN QUAN -->
-    <section class="sr-sec sr-sec-light">
-      <div class="sr-wide">
-        <h2 class="sr-center">Các chương trình liên quan</h2>
-        <div class="sr-links">
-          {related.map((r) => (
-            <a href={r.href} class="sr-link-card">
-              <strong>{r.name}</strong>
-              <span>{r.text}</span>
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- Blog nội bộ (giống /mam-non) -->
-    <section class="sr-blog">
-      <div class="sr-wide">
-        <h2>Kiến thức nuôi dạy trẻ mầm non</h2>
-        <p>Bài viết của đội ngũ giáo dục Trường Việt Anh, dành cho phụ huynh có con từ 2–5&nbsp;tuổi.</p>
-        <div class="sr-chips">
-          <a href="/blog/danh-muc/mam-non/">Mầm non</a>
-          <a href="/blog/danh-muc/phu-huynh/">Đồng hành cùng con</a>
-          <a href="/blog/danh-muc/tuyen-sinh/">Chọn trường &amp; học phí</a>
-          <a href="/blog/danh-muc/tin-tuc/">Tin tức &amp; hoạt động</a>
-          <a href="/blog" class="sr-chip-main">Tất cả bài viết →</a>
-        </div>
-      </div>
-    </section>
-
-    <FooterBase />
-  </div>
+  <section class="tm-dai tc-dai srd-them" aria-label="Bài viết và tác giả">
+    <details class="tc-gap">
+      <summary>Bài viết cho phụ huynh mầm non</summary>
+      <ul class="srd-chip">
+        <li><a href="/blog/danh-muc/mam-non/">Mầm non</a></li>
+        <li><a href="/blog/danh-muc/phu-huynh/">Đồng hành cùng con</a></li>
+        <li><a href="/blog/danh-muc/tuyen-sinh/">Chọn trường &amp; học phí</a></li>
+        <li><a href="/blog/danh-muc/tin-tuc/">Tin tức &amp; hoạt động</a></li>
+        <li><a href="/blog">Tất cả bài viết</a></li>
+      </ul>
+      <ul class="srd-chip srd-chip--them">
+        <li><a href="/quiz?src=school-ready">Bản đồ phát triển của con: trắc nghiệm 2 phút, kết quả 4 trục</a></li>
+        <li><a href="/16-cau-hoi-school-ready/">16 câu hỏi vào lớp 1: con đã sẵn sàng chưa?</a></li>
+        <li><a href="/sieu-an-gioi">Siêu Ăn Giỏi: thói quen ăn uống lành mạnh và tự lập</a></li>
+      </ul>
+    </details>
+    <div class="srd-tg">
+      <TacGiaCon>
+        <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: 22/12/2026.</em></p>
+      </TacGiaCon>
+    </div>
+  </section>
 
   <script src="/js/va-utm.js" is:inline></script>
   <script is:inline>
@@ -537,12 +580,21 @@ const related = [
         if (q) selectKhoa(q);
       } catch (e) {}
 
-      // Nút ở thẻ "Ba cách": nhớ khoá rồi cuộn xuống form, không tải lại trang
+      // Màn hẹp: form nằm dưới phần giới thiệu, nên nút trỏ #pp-form cuộn thẳng tới thẻ form
+      document.querySelectorAll('a[href="#pp-form"]:not([data-khoa])').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          if (!window.matchMedia('(max-width: 1099px)').matches) return;
+          e.preventDefault();
+          document.getElementById('sr-formcard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // Nút ở bảng "Ba cách": nhớ khoá rồi cuộn lên form, không tải lại trang
       document.querySelectorAll('a[data-khoa]').forEach(function (a) {
         a.addEventListener('click', function (e) {
           e.preventDefault();
           selectKhoa(a.getAttribute('data-khoa'));
-          var target = document.getElementById('pp-form');
+          var target = document.getElementById(window.matchMedia('(max-width: 1099px)').matches ? 'sr-formcard' : 'pp-form');
           if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
           try { history.replaceState(null, '', '/school-ready?khoa=' + a.getAttribute('data-khoa') + '#pp-form'); } catch (err) {}
         });
@@ -567,7 +619,7 @@ const related = [
         var phone = (form.phone.value || '').replace(/[\s\-\.\(\)]/g, '').replace(/^\+?84/, '0');
         if (!/^0[35789][0-9]{8}$/.test(phone)) return showError('Số điện thoại chưa đúng. Bạn nhập số di động Việt Nam 10 số (ví dụ 0912 345 678).', form.phone);
         var email = form.email.value.trim();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showError('Email chưa đúng. Bạn kiểm tra lại giúp trường nhé.', form.email);
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return showError('Email chưa đúng. Bạn sửa lại hoặc để trống giúp trường nhé.', form.email);
 
         var note = 'School Ready · Tuổi của con: ' + lop
           + (khoa ? ' · Khoá quan tâm: ' + KHOA_LABEL[khoa] : '')
@@ -622,190 +674,176 @@ const related = [
       });
     })();
   </script>
+</KhungTrang>
 
-  <style is:global>
-    .sr-page{font-family:'Be Vietnam Pro','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:#1a1a2e;line-height:1.7;font-size:1rem}
-    .sr-page *,.sr-page *::before,.sr-page *::after{box-sizing:border-box}
-    .sr-page h1,.sr-page h2,.sr-page h3{line-height:1.3}
-    .sr-page p,.sr-page li,.sr-page label,.sr-page input,.sr-page select{font-size:1rem}
-    .sr-page .sr-h1-accent{font-size:inherit}
+<style is:global>
 
-    /* Hero */
-    .sr-hero{position:relative;isolation:isolate;overflow:hidden;background:#1f2058;color:#fff;padding:4rem 1.25rem 3rem;text-align:center}
-    /* Ảnh banner 1920x650: đặt đúng tỉ lệ, bám mép trên, mờ dần xuống nền navy — không dùng cover để khỏi cắt mặt người ở hai mép */
-    .sr-hero::before{content:"";position:absolute;inset:0 0 auto 0;aspect-ratio:1920/650;z-index:-1;background:url('https://media.truongvietanh.com/images/Block%20Hero%20_%20BG%20-%20website/mam-non-banner-chinh-1.jpg') center top/100% 100% no-repeat;-webkit-mask-image:linear-gradient(#000 70%,transparent 100%);mask-image:linear-gradient(#000 70%,transparent 100%)}
-    @media (max-width:1279px){
-      .sr-hero{padding-top:15rem}
-      .sr-hero::before{aspect-ratio:auto;height:15rem;background-size:cover;background-position:left top;-webkit-mask-image:linear-gradient(#000 65%,transparent 100%);mask-image:linear-gradient(#000 65%,transparent 100%)}
-    }
-    .sr-hero-inner{max-width:900px;margin:0 auto}
-    .sr-eyebrow{display:inline-block;background:#f9dd0e;color:#26275D;font-weight:700;padding:.35rem 1rem;border-radius:999px;margin:0 0 1.25rem}
-    .sr-h1{font-size:2.4rem;font-weight:800;color:#fff;margin:0 0 1.25rem}
-    .sr-page .sr-h1-accent{display:block;color:#f9dd0e;margin-top:.25rem}
-    .sr-sub{color:#fff;margin:0 auto 2rem;max-width:760px;font-size:1.1rem!important;line-height:1.8}
-    .sr-cta-row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:2.5rem}
-    .sr-btn{display:inline-block;padding:.9rem 1.8rem;border-radius:8px;text-decoration:none;font-weight:700;font-size:1rem;border:2px solid transparent;cursor:pointer;transition:opacity .2s;text-align:center}
-    .sr-btn:hover{opacity:.88}
-    .sr-btn-gold{background:#f9dd0e;color:#26275D}
-    .sr-btn-outline{background:transparent;color:#fff;border-color:rgba(255,255,255,.75)}
-    .sr-btn-navy{background:#26275D;color:#f9dd0e;margin-top:auto}
-    .sr-statbar{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;text-align:center}
-    .sr-statbar li{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:1rem .75rem}
-    .sr-statbar strong{display:block;font-size:2rem;color:#f9dd0e;line-height:1.1}
-    .sr-statbar span{color:#fff}
+  /* Vào đề + ảnh + form */
+  /* Hai cột: các phần có ảnh bên trái, form bám bên phải (máy tính). Màu nền dùng chung cho cả đoạn. */
+  .tm.tm .srd-hai-cot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); column-gap: clamp(1.5rem, 3vw, 2.75rem); padding: 0 var(--tm-le); background: var(--tm-giay); }
+  .tm.tm .srd-hai-cot__trai { min-width: 0; }
+  .tm.tm .srd-hai-cot__trai > .tm-dai { padding-left: 0; padding-right: 0; background: transparent; }
+  .tm.tm .srd-hai-cot__phai { min-width: 0; padding: clamp(1.75rem, 3vw, 2.75rem) 0; }
+  .tm.tm .srd-hai-cot__phai > .sr-formcard { position: sticky; top: 92px; max-height: calc(100vh - 108px); overflow: auto; margin: 0; }
+  .tm.tm .srd-hai-cot .tc-nua { display: block; min-height: 0; }
+  /* Máy tính: các khối trong cột trái cách nhau đều 40px, không cộng đệm của từng phần (chủ trường 22/12: "cứ cách cách"). */
+  @media (min-width: 1100px) {
+    .tm.tm .srd-hai-cot__trai { display: flex; flex-direction: column; gap: 40px; padding: 32px 0 40px; }
+    .tm.tm .srd-hai-cot__trai > .tm-dai { padding-top: 0; padding-bottom: 0; margin: 0; }
+    .tm.tm .srd-hai-cot__phai { padding: 32px 0 40px; }
+    /* 16 năng lực: tiêu đề đứng trên ảnh của nó */
+    .tm.tm .srd-hai-cot .tc-nua { display: flex; flex-direction: column; align-items: stretch; }
+    .tm.tm .srd-hai-cot .tc-nua__than { display: contents; }
+    .tm.tm .srd-hai-cot .tc-nua__than > .tc-td { order: -1; margin-bottom: 14px; }
+    .tm.tm .srd-vao__anh > img { aspect-ratio: 16 / 9; }
+  }
+  .tm.tm .srd-hai-cot .tc-nua__anh { position: relative; inset: auto; width: auto; aspect-ratio: 16 / 9; margin: 0 0 1.25rem; overflow: hidden; border-radius: var(--tm-bo); }
+  @media (max-width: 1099px) {
+    .tm.tm .srd-hai-cot { display: flex; flex-direction: column; padding: 0; }
+    .tm.tm .srd-hai-cot__trai { display: contents; }
+    .tm.tm .srd-hai-cot__trai > * { order: 3; }
+    .tm.tm .srd-hai-cot__trai > .srd-vao { order: 1; }
+    .tm.tm .srd-hai-cot__trai > .tm-dai { padding-left: var(--tm-le); padding-right: var(--tm-le); }
+    .tm.tm .srd-hai-cot__phai { order: 2; padding: 0 var(--tm-le) 1.5rem; }
+    .tm.tm .srd-hai-cot__phai > .sr-formcard { position: static; max-height: none; width: 100%; max-width: 34rem; margin: 0 auto; scroll-margin-top: 80px; }
+  }
+  .tm.tm .srd-vao { scroll-margin-top: 72px; }
+  .tm.tm .srd-vao__luoi { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'chu' 'anh'; gap: 1.25rem clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+  .tm.tm .srd-vao__chu { grid-area: chu; min-width: 0; }
+  .tm.tm .srd-vao__anh { grid-area: anh; min-width: 0; }
+  .tm.tm .srd-vao__anh > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 40% 30%; border-radius: var(--tm-bo); }
+  .tm.tm .srd-vao__anh > .tc-gap { margin-top: 0.6rem; }
+  .tm.tm .srd-vao__chu h2 { margin: 0 0 0.6rem; font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem); line-height: 1.25; color: var(--tm-navy); }
+  .tm.tm .srd-tra-loi { margin: 0; max-width: 36rem; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); line-height: 1.6; color: var(--tm-navy); }
+  .tm.tm .srd-tra-loi strong { font-weight: 700; }
+  .tm.tm .srd-goi { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 0.6rem; font-size: 1rem; }
+  .tm.tm .srd-goi a { display: inline-flex; align-items: center; min-height: 40px; color: var(--tm-xanh); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .tm.tm .sr-formcard { grid-area: form; }
 
-    /* Form 2 bước */
-    .sr-fsteps{list-style:none;display:flex;gap:.5rem;margin:0 0 1.25rem;padding:0;font-size:.9rem;color:#6b7280}
-    .sr-fsteps li{flex:1;display:flex;align-items:center;gap:.5rem;padding-bottom:.5rem;border-bottom:3px solid #e5e7eb}
-    .sr-fsteps span{display:inline-flex;align-items:center;justify-content:center;width:1.5rem;height:1.5rem;border-radius:50%;background:#e5e7eb;color:#4b5563;font-weight:700;font-size:.85rem}
-    .sr-fsteps .sr-fsteps-on{color:#26275D;font-weight:700;border-color:#f9dd0e}
-    .sr-fsteps .sr-fsteps-on span{background:#26275D;color:#f9dd0e}
-    .sr-fsteps .sr-fsteps-done{border-color:#26275D}
-    .sr-fsteps .sr-fsteps-done span{background:#26275D;color:#fff}
-    .sr-actions{display:flex;gap:.75rem}
-    .sr-actions .sr-submit{flex:1}
-    .sr-btn-back{background:transparent;color:#26275D;border-color:#cbd5e1}
+  /* Thẻ form: giữ nguyên các ô và hai bước, chỉ đổi kiểu cho khớp trang */
+  .tm.tm .sr-formcard { min-width: 0; padding: clamp(1.25rem, 2.2vw, 1.75rem); background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: 16px; box-shadow: var(--tc-bong-re); color: var(--tm-navy); }
+  .tm.tm .sr-formcard h3 { margin: 0 0 1rem; font-size: 1.1875rem; line-height: 1.35; color: var(--tm-navy); }
+  .tm.tm .sr-fsteps { display: flex; gap: 0.5rem; margin: 0 0 1.1rem; padding: 0; list-style: none; }
+  .tm.tm .sr-fsteps li { display: flex; flex: 1; align-items: center; gap: 0.5rem; margin: 0; padding: 0.45rem 0.6rem; border-radius: 8px; font-size: 1rem; line-height: 1.3; color: var(--tm-nhat); }
+  .tm.tm .sr-fsteps span { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--tc-ke); color: var(--tm-phu); font-size: 0.8125rem; font-weight: 700; }
+  .tm.tm .sr-fsteps .sr-fsteps-on { background: var(--tm-xam); color: var(--tm-navy); font-weight: 700; }
+  .tm.tm .sr-fsteps .sr-fsteps-on span { background: var(--tm-navy); color: var(--tm-vang); }
+  .tm.tm .sr-fsteps .sr-fsteps-done span { background: var(--tm-navy); color: var(--tm-trang); }
+  .tm.tm .sr-q { margin: 0 0 0.75rem; font-size: 1rem; font-weight: 600; color: var(--tm-navy); }
+  .tm.tm .sr-q span, .tm.tm .sr-field label span { color: var(--tm-loi); }
+  .tm.tm .sr-lop { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+  .tm.tm .sr-lop-btn { min-height: 52px; padding: 0.75rem; border: 2px solid var(--tm-vien-dam); border-radius: 8px; background: var(--tm-trang); color: var(--tm-navy); font: inherit; font-size: 1.0625rem; font-weight: 700; cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+  .tm.tm .sr-lop-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .tm.tm .sr-lop-btn:hover, .tm.tm .sr-lop-btn:focus-visible { border-color: var(--tm-navy); background: var(--tm-vang-mo); outline: none; }
+  .tm.tm .sr-picked { margin: 0 0 1rem; color: var(--tc-chu); }
+  .tm.tm .sr-link { padding: 0; border: 0; background: none; color: var(--tm-xanh); font: inherit; text-decoration: underline; cursor: pointer; }
+  .tm.tm .sr-field { margin-bottom: 0.8rem; }
+  .tm.tm .sr-field label { display: block; margin-bottom: 0.3rem; font-size: 0.9375rem; font-weight: 600; color: var(--tm-navy); }
+  .tm.tm .sr-field input { box-sizing: border-box; width: 100%; min-height: 46px; padding: 0.6rem 0.85rem; border: 1.5px solid var(--tm-vien-dam); border-radius: 8px; background: var(--tm-trang); color: var(--tm-chu); font: inherit; }
+  .tm.tm .sr-field input:focus { outline: 3px solid var(--tm-vang); border-color: var(--tm-navy); }
+  .tm.tm .sr-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .tm.tm .sr-field[hidden], .tm.tm .sr-success[hidden], .tm.tm .sr-err[hidden], .tm.tm #sr-form[hidden] { display: none; }
+  .tm.tm .sr-err { margin: 0 0 0.9rem; padding: 0.7rem 0.9rem; border: 1px solid var(--tm-loi-vien); border-radius: 8px; background: var(--tm-loi-nen); color: var(--tm-loi); }
+  .tm.tm .sr-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0.75rem 1.25rem; border: 2px solid transparent; border-radius: 8px; font: inherit; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; }
+  .tm.tm .sr-btn-gold { background: var(--tm-vang); color: var(--tm-navy); }
+  .tm.tm .sr-btn-navy { background: var(--tm-navy); color: var(--tm-trang); }
+  .tm.tm .sr-submit { width: 100%; }
+  .tm.tm .sr-submit:disabled { opacity: 0.6; cursor: default; }
+  .tm.tm .sr-formcard .sr-note { margin: 0.7rem 0 0; font-size: 0.9375rem; line-height: 1.5; color: var(--tm-phu); }
+  .tm.tm .sr-note a { color: var(--tm-navy); font-size: inherit; font-weight: 600; text-decoration: underline; }
+  .tm.tm .sr-success { padding: 0.5rem 0; text-align: center; }
+  .tm.tm .sr-success p { color: var(--tc-chu); }
+  .tm.tm .sr-success .sr-tick { width: 60px; height: 60px; margin: 0 auto 0.9rem; border-radius: 50%; background: var(--tm-navy); color: var(--tm-vang); font-size: 1.75rem; line-height: 60px; }
 
-    .sr-q{font-weight:600;color:#26275D;margin:0 0 .75rem}
-    .sr-q span{color:#b91c1c}
-    .sr-lop{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
-    .sr-lop-btn{padding:1rem .75rem;border:2px solid #cbd5e1;border-radius:10px;background:#fff;color:#26275D;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer;transition:border-color .15s,background .15s}
-    .sr-lop-btn:last-child:nth-child(odd){grid-column:1/-1}
-    .sr-lop-btn:hover,.sr-lop-btn:focus-visible{border-color:#26275D;background:#fffbe0;outline:none}
-    .sr-formcard .sr-picked{margin:0 0 1rem;color:#475569;text-align:left}
-    .sr-formcard .sr-q{text-align:left;color:#26275D}
-    .sr-link{background:none;border:0;padding:0;font:inherit;color:#26275D;text-decoration:underline;cursor:pointer}
-    .sr-formcard .sr-note{margin:.75rem 0 0;font-size:.85rem!important;color:#475569;line-height:1.5;text-align:left}
-    .sr-formcard .sr-note a{color:#26275D;font-weight:600}
-    /* Sections */
-    .sr-sec{padding:4rem 1.25rem}
-    .sr-sec-white{background:#fff}
-    .sr-sec-light{background:#f0f4f8}
-    .sr-sec-navy{background:#26275D;color:#fff}
-    .sr-narrow{max-width:820px;margin:0 auto}
-    .sr-wide{max-width:1100px;margin:0 auto}
-    .sr-page h2{font-size:1.6rem;font-weight:800;color:#26275D;margin:0 0 1.25rem}
-    .sr-page .sr-h2-gold{color:#f9dd0e}
-    .sr-center{text-align:center}
-    .sr-lead{color:#475569;max-width:860px;margin:0 auto 2rem;font-size:1.05rem!important}
-    .sr-sec-navy .sr-lead{color:rgba(255,255,255,.9)}
-    .sr-sec-white p,.sr-sec-light p{color:#334155}
-    .sr-narrow p{margin:0 0 1rem}
+  /* 16 năng lực: ảnh nửa trang + bốn số to, bấm vào số mới mở danh sách */
+  .tm.tm .srd-nl { --tc-vt: 50% 62%; }
+  .tm.tm .srd-bon { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tc-khe); align-items: start; }
+  .tm.tm .srd-bon > details { min-width: 0; background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: var(--tm-bo); box-shadow: var(--tc-bong); }
+  .tm.tm .srd-bon > details[open] { grid-column: 1 / -1; }
+  .tm.tm .srd-bon summary { display: flex; align-items: baseline; gap: 0.7rem; padding: 1.1rem 1.25rem; list-style: none; cursor: pointer; }
+  .tm.tm .srd-bon summary::-webkit-details-marker { display: none; }
+  .tm.tm .srd-bon summary::after { content: '+'; margin-left: auto; align-self: center; font-size: 1.5rem; line-height: 1; color: var(--tm-nhat); }
+  .tm.tm .srd-bon details[open] > summary::after { content: '−'; }
+  .tm.tm .srd-bon b { font-size: clamp(2.75rem, 2rem + 2vw, 3.75rem); line-height: 1; font-weight: 700; color: var(--tm-navy); font-variant-numeric: tabular-nums; }
+  .tm.tm .srd-bon summary span { font-size: 1.125rem; font-weight: 600; color: var(--tm-navy); }
+  .tm.tm .srd-bon__tom { margin: 0 1.25rem 0.5rem; color: var(--tc-chu); }
+  .tm.tm .srd-bon ol { margin: 0; padding: 0 1.25rem 1.1rem 2.4rem; }
+  .tm.tm .srd-bon li { margin: 0 0 0.35rem; font-size: 1rem; line-height: 1.55; color: var(--tc-chu); }
 
-    /* So sánh */
-    .sr-compare{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2.5rem}
-    .sr-compare-col{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:1.5rem}
-    .sr-compare-col h3{font-size:1.2rem;color:#26275D;margin:0 0 1rem}
-    .sr-compare-col ul{list-style:none;margin:0;padding:0}
-    .sr-compare-col li{position:relative;padding:.35rem 0 .35rem 1.6rem;color:#475569}
-    .sr-compare-warn li::before{content:'•';position:absolute;left:.3rem;color:#94a3b8;font-weight:700}
-    .sr-compare-good li::before{content:'✓';position:absolute;left:0;color:#16a34a;font-weight:700}
+  /* Tab: ảnh lớn bên trái, nhãn ngắn bên phải */
+  .tm.tm .srd-pn { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1rem, 3vw, 2.5rem); align-items: start; }
+  .tm.tm .srd-pn > img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--tm-bo); }
+  .tm.tm .srd-pn h3 { margin: 0 0 0.75rem; font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem); line-height: 1.3; color: var(--tm-navy); }
+  .tm.tm .srd-nhan { display: grid; gap: 8px; counter-reset: srd-n; }
+  .tm.tm .srd-nhan > details { counter-increment: srd-n; background: var(--tm-trang); border-radius: var(--tm-bo); box-shadow: var(--tc-bong); }
+  .tm.tm .srd-nhan summary { display: flex; align-items: center; gap: 0.75rem; min-height: 52px; padding: 0.6rem 1rem; list-style: none; cursor: pointer; font-size: 1.125rem; font-weight: 600; line-height: 1.35; color: var(--tm-navy); }
+  .tm.tm .srd-nhan summary::-webkit-details-marker { display: none; }
+  .tm.tm .srd-nhan summary::after { content: '+'; margin-left: auto; font-size: 1.375rem; font-weight: 400; color: var(--tm-nhat); }
+  .tm.tm .srd-nhan details[open] > summary::after { content: '−'; }
+  .tm.tm .srd-nhan--so summary::before { content: counter(srd-n); display: grid; flex: none; place-items: center; width: 1.875rem; height: 1.875rem; border-radius: 50%; background: var(--tm-navy); color: var(--tm-vang); font-size: 0.875rem; font-weight: 700; line-height: 1; }
+  .tm.tm .srd-nhan p { margin: 0; padding: 0 1rem 0.85rem; font-size: 1rem; line-height: 1.55; color: var(--tc-chu); }
+  .tm.tm .srd-gtri { display: grid; gap: 8px; }
+  .tm.tm .srd-gtri > div { display: grid; gap: 0.1rem; padding: 0.7rem 1rem; background: var(--tm-trang); border-radius: var(--tm-bo); box-shadow: var(--tc-bong); }
+  .tm.tm .srd-gtri strong { font-size: 1rem; line-height: 1.35; font-weight: 500; color: var(--tm-nhat); }
+  .tm.tm .srd-gtri span { font-size: 1.125rem; line-height: 1.4; font-weight: 600; color: var(--tm-navy); }
+  .tm.tm .srd-pn .tc-gap { margin-top: 0.75rem; }
 
-    /* 16 năng lực */
-    .sr-domains{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem}
-    .sr-domain{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:1.25rem}
-    .sr-domain h3{color:#f9dd0e;font-size:1.2rem;margin:0 0 .75rem}
-    .sr-domain h3 span{color:#fff;font-weight:500;font-size:1rem}
-    .sr-domain ol{margin:0;padding-left:1.25rem}
-    .sr-domain li{color:#fff;margin-bottom:.5rem}
-    .sr-note{margin:1.75rem 0 0;color:rgba(255,255,255,.9);text-align:center}
+  /* Ba cách: ba ô ảnh lớn */
+  .tm.tm .srd-ba { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tc-khe); }
+  .tm.tm .srd-ba article { display: flex; flex-direction: column; min-width: 0; padding: 0 0 1.1rem; background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: var(--tm-bo); box-shadow: var(--tc-bong); overflow: hidden; }
+  .tm.tm .srd-ba img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  .tm.tm .srd-ba h3 { margin: 0.9rem 1.1rem 0.1rem; font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.4375rem); line-height: 1.3; color: var(--tm-navy); }
+  .tm.tm .srd-ba__nhan { margin: 0 1.1rem 0.9rem; font-size: 1rem; color: var(--tm-nhat); }
+  .tm.tm .srd-ba .tm-nut { justify-content: center; min-height: 48px; margin: auto 1.1rem 0; padding-inline: 0.75rem; text-align: center; white-space: normal; }
+  .tm.tm .srd-cach .srd-dong { display: block; font-size: inherit; line-height: inherit; }
+  .tm.tm .srd-cach .srd-dong + .srd-dong { margin-top: 0.45rem; }
 
-    /* Morning Meeting */
-    .sr-split{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}
-    .sr-steps{margin:1rem 0 0;padding-left:1.25rem;color:#334155}
-    .sr-steps li{margin-bottom:.6rem}
-    .sr-photo-ph{min-height:320px;border-radius:16px;background:repeating-linear-gradient(45deg,#e8edf4,#e8edf4 14px,#f0f4f8 14px,#f0f4f8 28px);border:2px dashed #94a3b8;display:flex;align-items:center;justify-content:center;text-align:center;padding:1.5rem;color:#475569}
-    .sr-mm-fig{margin:0}
-    .sr-mm-fig img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px}
-    .sr-mm-pair{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:.75rem}
-    .sr-mm-fig figcaption{margin:.9rem auto 0;max-width:34rem;font-size:.95rem;font-style:italic;color:#475569;line-height:1.5;text-align:center}
+  /* Bảng so sánh hai cách chuẩn bị (nằm trong phần gập) */
+  .tm.tm .srd-an { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .tm.tm .srd-so th { font-size: 1rem; }
+  .tm.tm .srd-so thead th.tc-noi { background: var(--tm-vang); color: var(--tm-navy); }
+  .tm.tm .srd-so td.tc-noi { font-weight: 500; }
 
-    .sr-act-fig{margin:2rem 0 0}
-    .sr-act-pair{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
-    .sr-act-pair img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px}
-    .sr-act-fig figcaption{margin:.9rem auto 0;max-width:34rem;font-size:.95rem;font-style:italic;color:#475569;line-height:1.5;text-align:center}
-    @media (max-width:600px){.sr-act-pair{grid-template-columns:1fr}}
+  /* Khối vàng cuối trang */
+  .tm.tm .srd-cuoi .tc-moi { margin-top: 0; padding: clamp(1.25rem, 3vw, 2.25rem); align-items: center; }
+  .tm.tm .srd-cuoi h2.tc-moi__td { font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem); line-height: 1.25; }
+  .tm.tm .srd-cuoi__dan { margin: 0.5rem 0 0.3rem; font-size: 1.0625rem; color: var(--tm-navy); }
+  .tm.tm .srd-cuoi ul { margin: 0.5rem 0; padding-left: 1.2rem; }
+  .tm.tm .srd-cuoi li, .tm.tm .srd-cuoi details p { margin: 0 0 0.3rem; font-size: 1rem; line-height: 1.55; color: var(--tm-navy); }
+  .tm.tm .srd-cuoi__nut { display: flex; flex-direction: column; gap: 0.6rem; min-width: 15rem; }
+  .tm.tm .srd-cuoi__nut .tm-nut { justify-content: center; justify-self: stretch; min-height: 52px; }
+  html .tm.tm .srd-cuoi .tm-nut.srd-nut-vien { background: transparent; color: var(--tm-navy); border: 2px solid var(--tm-navy); box-shadow: none; }
 
-    /* Giá trị */
-    .sr-pills{list-style:none;margin:1.5rem 0;padding:0;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center}
-    .sr-pills li{background:#fff;border:2px solid #f9dd0e;border-radius:999px;padding:.6rem 1.25rem;color:#26275D}
+  /* Xem tiếp: ô ảnh lớn, chỉ tên */
+  html .tm.tm .tm-tiep__luoi { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tc-khe); }
+  html .tm.tm a.tm-tiep__the { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+  html .tm.tm .tm-tiep__the img { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; }
+  html .tm.tm .tm-tiep__chu { padding: 0.85rem 1rem 1rem; }
+  html .tm.tm .tm-tiep__chu strong { font-size: 1.0625rem; }
+  html .tm.tm .tm-tiep__chu span { display: none; }
 
-    /* Thẻ lưới */
-    .sr-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
-    .sr-card{background:#f8fafc;border-radius:12px;padding:1.5rem;box-shadow:0 2px 10px rgba(0,0,0,.05)}
-    .sr-card-gold{background:#fffbeb}
-    .sr-card strong{display:block;color:#26275D;font-size:1.1rem;margin-bottom:.4rem}
-    .sr-card p{margin:0;color:#475569}
+  /* Bài viết và tác giả */
+  .tm.tm .srd-chip { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+  .tm.tm .srd-chip li { margin: 0; }
+  .tm.tm .srd-chip a { display: inline-flex; align-items: center; min-height: 40px; padding: 0.4rem 0.9rem; border-radius: 8px; background: var(--tm-xam); color: var(--tm-navy); font-size: 1rem; line-height: 1.35; text-decoration: none; }
+  .tm.tm .srd-chip a:hover { background: var(--tm-xam-re); }
+  .tm.tm .srd-chip--them a { background: var(--tm-trang); border: 1px solid var(--tc-ke); }
+  .tm.tm .srd-tg { margin-top: 1.25rem; }
 
-    /* Ba cách */
-    .sr-ways{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
-    .sr-way{background:#fff;border-radius:14px;padding:1.5rem;box-shadow:0 2px 14px rgba(0,0,0,.08);display:flex;flex-direction:column}
-    .sr-way h3{font-size:1.3rem;color:#26275D;margin:0 0 .4rem}
-    .sr-way-who{margin:0 0 1rem!important;color:#475569}
-    .sr-way ul{margin:0 0 1.25rem;padding-left:1.2rem;color:#334155}
-    .sr-way li{margin-bottom:.5rem}
-
-    /* Form */
-    .sr-formsec{border-top:1px solid rgba(255,255,255,.12)}
-    .sr-narrow .sr-faq-cta{margin:2rem 0 0}
-    .sr-formgrid{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
-    .sr-formtext p,.sr-formtext li{color:rgba(255,255,255,.92)}
-    .sr-formtext ul{padding-left:1.25rem}
-    .sr-formtext li{margin-bottom:.6rem}
-    .sr-formtext a{color:#f9dd0e;font-weight:700}
-    .sr-formcard{background:#fff;color:#1a1a2e;border-radius:16px;padding:1.75rem;box-shadow:0 8px 30px rgba(0,0,0,.25)}
-    .sr-formcard h3{color:#26275D;font-size:1.3rem;margin:0 0 1.25rem}
-    .sr-field{margin-bottom:1rem}
-    .sr-field[hidden],.sr-success[hidden],.sr-err[hidden],#sr-form[hidden]{display:none}
-    .sr-field label{display:block;font-weight:600;color:#26275D;margin-bottom:.35rem}
-    .sr-field label span{color:#b91c1c}
-    .sr-field label .sr-opt{color:#475569;font-weight:400}
-    .sr-field input,.sr-field select{width:100%;padding:.8rem .9rem;border:1.5px solid #cbd5e1;border-radius:8px;background:#fff;color:#1a1a2e;font-family:inherit}
-    .sr-field input:focus,.sr-field select:focus{outline:3px solid #f9dd0e;border-color:#26275D}
-    .sr-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-    .sr-consent{display:flex;gap:.7rem;align-items:flex-start;margin:1.25rem 0;color:#334155;cursor:pointer}
-    .sr-consent input{width:1.25rem;height:1.25rem;margin-top:.3rem;flex:none;accent-color:#26275D}
-    .sr-consent a{color:#26275D;font-weight:700}
-    .sr-err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:.75rem 1rem;border-radius:8px;margin:0 0 1rem}
-    .sr-submit{width:100%;font-size:1.1rem}
-    .sr-submit:disabled{opacity:.6;cursor:default}
-    .sr-success{text-align:center;padding:1rem 0}
-    .sr-success p{color:#334155}
-    .sr-tick{width:64px;height:64px;line-height:64px;border-radius:50%;background:#26275D;color:#f9dd0e;font-size:2rem!important;margin:0 auto 1rem}
-
-    /* Liên quan */
-    .sr-links{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-top:2rem}
-    .sr-link-card{display:block;background:#fff;border-radius:10px;padding:1.1rem 1.4rem;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:transform .15s}
-    .sr-link-card:hover{transform:translateY(-2px)}
-    .sr-link-card strong{display:block;color:#26275D}
-    .sr-link-card span{color:#475569}
-
-    /* Blog */
-    .sr-blog{background:#f8f9fc;padding:3rem 1.25rem;border-top:1px solid #e5e7eb}
-    .sr-blog h2{font-size:1.4rem;margin:0 0 .5rem}
-    .sr-blog p{color:#475569;margin:0 0 1.25rem}
-    .sr-chips{display:flex;flex-wrap:wrap;gap:.75rem}
-    .sr-chips a{display:inline-flex;align-items:center;padding:.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600}
-    .sr-chips a.sr-chip-main{background:#26275D;border-color:#26275D;color:#fff;font-weight:700}
-
-    @media (max-width:960px){
-      .sr-domains{grid-template-columns:repeat(2,1fr)}
-      .sr-grid3,.sr-ways{grid-template-columns:1fr 1fr}
-      .sr-statbar{grid-template-columns:1fr 1fr}
-    }
-    @media (max-width:768px){
-      .sr-h1{font-size:1.8rem}
-      .sr-compare,.sr-split,.sr-formgrid,.sr-links{grid-template-columns:1fr}
-      /* Điện thoại: hiện ô form trước, phần lời dẫn xuống dưới */
-      .sr-formgrid{gap:2rem}
-      .sr-formcard{order:-1}
-      .sr-split{gap:1.5rem}
-      .sr-sec{padding:3rem 1.25rem}
-    }
-    @media (max-width:600px){
-      .sr-domains,.sr-grid3,.sr-ways{grid-template-columns:1fr}
-      .sr-cta-row{flex-direction:column;align-items:stretch}
-      .sr-h1{font-size:1.65rem}
-    }
-  </style>
-</BaseLayout>
+  @media (max-width: 1023px) {
+    html .tm.tm .tm-tiep__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 900px) {
+    .tm.tm .srd-pn { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .srd-ba { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .tm.tm .srd-cuoi .tc-moi { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .srd-cuoi__nut { min-width: 0; }
+    .tm.tm #ba-cach caption { display: block; width: 100%; }
+    .tm.tm .srd-bon summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 0.5rem; padding: 0.9rem 1rem; }
+    .tm.tm .srd-bon summary span { grid-column: 1 / -1; grid-row: 2; }
+    .tm.tm .srd-bon summary::after { grid-column: 2; grid-row: 1; }
+    html .tm.tm .tm-tiep__chu strong { font-size: 1rem; }
+  }
+</style>

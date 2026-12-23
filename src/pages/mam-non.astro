@@ -1,277 +1,236 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeaderBase from '../components/HeaderBase.astro';
-import FooterBase from '../components/FooterBase.astro';
+/**
+ * /mam-non (làm lại 22/12/2026). Giữ nguyên URL, title, description, canonical, schema và mọi đường dẫn nội bộ.
+ * H1 viết lại theo luật lọc giọng AI. Luật gọn: màn đầu → trả lời thẳng + bảng học phí + form → 90% và hai hướng
+ * → sáu ô ảnh môi trường → ảnh tràn ngang (tự tìm tòi, giá trị) → bản đồ phát triển → hỏi đáp → xem tiếp → đặt lịch.
+ */
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauCon from '../components/trang/trang-con/DauCon.astro';
+import FormCon from '../components/trang/trang-con/FormCon.astro';
+import HoiDapCon from '../components/trang/trang-con/HoiDapCon.astro';
+import TacGiaCon from '../components/trang/trang-con/TacGiaCon.astro';
+import XemTiep from '../components/trang/XemTiep.astro';
+import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
+import BanDo from '../components/trang/cap-hoc/BanDo.astro';
+import '../styles/trang-cap-hoc.css';
+
+const title = 'Trường Mầm Non Việt Anh Gò Vấp: Bé 1–6 Tuổi, 8–12 Triệu/Tháng';
+const canonical = 'https://truongvietanh.com/mam-non';
+const ANH = '/images/trang/trang-con';
+
+const faqs = [
+  { q: 'Trường Mầm non Việt Anh ở đâu?', a: 'Ở 573 Lê Đức Thọ, Phường An Hội Đông (Gò Vấp), TP.HCM, hotline 0774 588 988. Trường này cùng chủ đầu tư với Trường Việt Anh và không liên quan đến các trường trùng tên ở Bình Dương hay Trà Vinh.' },
+  { q: 'Học phí mầm non Việt Anh bao nhiêu một tháng?', a: 'Có ba gói, đã gồm ăn và phí: Bilingual 7.996.000đ/tháng, Premium 10.178.000đ/tháng, International (giáo viên bản ngữ toàn thời gian) 11.978.000đ/tháng.' },
+  { q: 'Trẻ có cần học trước lớp 1 không?', a: 'Không. Quan trọng là phát triển nền tảng học tập: sự tò mò, khả năng tập trung và thói quen học.' },
+  { q: 'Nếu không học trước, con có bị chậm không?', a: 'Không. Trẻ có nền tảng tốt (tự tin, tò mò, biết cách học) sẽ học nhanh hơn khi cần và không sớm mất động lực.' },
+  { q: 'Làm sao biết con đang phát triển tốt?', a: 'Qua giao tiếp tự nhiên, sự tự tin khi thử điều mới, và khả năng tự chơi, tự học mà không cần người lớn hướng dẫn liên tục.' },
+  { q: 'Trường khác gì so với các trường khác?', a: 'Việt Anh tập trung kích hoạt bản năng học của trẻ, để trẻ tự muốn học, biết cách học và giữ được điều đó lâu dài.' },
+];
+
 const structuredData = [
   {
-    "@context": "https://schema.org",
-    "@type": "EducationalOrganization",
-    "name": "Mầm Non Việt Anh",
-    "url": "https://truongvietanh.com/mam-non",
-    "description": "Mầm Non Việt Anh – kích hoạt bản năng siêu học tập từ 1–6 tuổi.",
-    "address": { "@type": "PostalAddress", "addressLocality": "Hồ Chí Minh", "addressCountry": "VN" }
+    '@context': 'https://schema.org',
+    '@type': 'EducationalOrganization',
+    name: 'Mầm Non Việt Anh',
+    url: canonical,
+    description: 'Mầm Non Việt Anh – kích hoạt bản năng siêu học tập từ 1–6 tuổi.',
+    address: { '@type': 'PostalAddress', addressLocality: 'Hồ Chí Minh', addressCountry: 'VN' },
   },
   {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      { "@type": "Question", "name": "Trường Mầm non Việt Anh ở đâu?", "acceptedAnswer": { "@type": "Answer", "text": "Ở 573 Lê Đức Thọ, Phường An Hội Đông (Gò Vấp), TP.HCM, hotline 0774 588 988. Trường này cùng chủ đầu tư với Trường Việt Anh và không liên quan đến các trường trùng tên ở Bình Dương hay Trà Vinh." } },
-      { "@type": "Question", "name": "Học phí mầm non Việt Anh bao nhiêu một tháng?", "acceptedAnswer": { "@type": "Answer", "text": "Có ba gói, đã gồm ăn và phí: Bilingual 7.996.000đ/tháng, Premium 10.178.000đ/tháng, International (giáo viên bản ngữ toàn thời gian) 11.978.000đ/tháng." } },
-      { "@type": "Question", "name": "Trẻ có cần học trước lớp 1 không?", "acceptedAnswer": { "@type": "Answer", "text": "Không. Quan trọng là phát triển nền tảng học tập." } },
-      { "@type": "Question", "name": "Nếu không học trước, con có bị chậm không?", "acceptedAnswer": { "@type": "Answer", "text": "Không. Trẻ có nền tảng tốt sẽ học nhanh hơn khi cần." } },
-      { "@type": "Question", "name": "Làm sao biết con đang phát triển tốt?", "acceptedAnswer": { "@type": "Answer", "text": "Qua giao tiếp, sự tự tin và khả năng tự học." } },
-      { "@type": "Question", "name": "Trường khác gì so với các trường khác?", "acceptedAnswer": { "@type": "Answer", "text": "Tập trung kích hoạt bản năng học, không nhồi nhét kiến thức." } }
-    ]
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   },
   {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Trang chủ", "item": "https://truongvietanh.com" },
-      { "@type": "ListItem", "position": 2, "name": "Mầm non", "item": "https://truongvietanh.com/mam-non" }
-    ]
-  }
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://truongvietanh.com' },
+      { '@type': 'ListItem', position: 2, name: 'Mầm non', item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${canonical}#webpage`,
+    url: canonical,
+    name: title,
+    inLanguage: 'vi-VN',
+    dateModified: '2026-12-22T09:00:00+07:00',
+    author: { '@type': 'Person', '@id': 'https://nguyenmanhduong.com/#person', name: 'Nguyễn Mạnh Dương', jobTitle: 'Nhà sáng lập & Chủ tịch hệ thống giáo dục K-12 Việt Anh', url: 'https://nguyenmanhduong.com' },
+  },
+];
+
+const moiTruong = [
+  { anh: 'an-toan', nhan: 'An toàn', t: 'An toàn thể chất và cảm xúc', m: 'Trẻ dám thử và dám sai', alt: 'Các bé mầm non ngồi thành vòng tròn trên sân cỏ' },
+  { anh: 'hoc-qua-choi', nhan: 'Học qua chơi', t: 'Học qua chơi có chủ đích', m: 'Mỗi hoạt động đều giúp phát triển tư duy và kỹ năng', alt: 'Hai bé mầm non nhảy ô trong trò chơi ngoài sân' },
+  { anh: 'khong-nhoi-ep', nhan: 'Không nhồi ép', t: 'Không nhồi ép học sớm', m: 'Tập trung vào cách học', alt: 'Hai bé nằm trên cỏ ngắm hươu cao cổ giấy tự làm' },
+  { anh: 'quan-sat', nhan: 'Quan sát riêng', t: 'Quan sát cá nhân hoá', m: 'Mỗi trẻ được hiểu và hỗ trợ theo tiến trình riêng', alt: 'Cô giáo nước ngoài cúi xuống trò chuyện với một bé trong lớp' },
+  { anh: 'ngon-ngu', nhan: 'Giàu ngôn ngữ', t: 'Môi trường giàu ngôn ngữ', m: 'Giúp trẻ phát triển giao tiếp tự nhiên', alt: 'Các bé mầm non biểu diễn trên sân khấu lễ tốt nghiệp' },
+  { anh: 'phu-huynh', nhan: 'Cùng phụ huynh', t: 'Hỗ trợ phụ huynh', m: 'Trường hướng dẫn cả gia đình', alt: 'Phụ huynh cùng các bé trồng cây trong sân trường' },
+];
+const giaTri = [
+  { nhan: 'Yêu học', m: 'Yêu việc học: học vì muốn tìm hiểu.' },
+  { nhan: 'Ngôn ngữ, cảm xúc', m: 'Phát triển ngôn ngữ, cảm xúc, thể chất và xã hội.' },
+  { nhan: 'Tự lập', m: 'Tự tin và tự lập: dám thử, dám thể hiện.' },
+  { nhan: 'Giao tiếp tốt', m: 'Giao tiếp tốt: biết nói và lắng nghe.' },
+  { nhan: 'Sẵn sàng lớp 1', m: 'Nền tảng cho lớp 1 và những năm học sau.' },
+];
+const lienQuan = [
+  { href: '/tuyen-sinh/mam-non', ten: 'Tuyển sinh mầm non', mo: '', anh: '/images/trang/hinh-anh/khai-giang-2026-be-gai-cam-co-400.webp' },
+  { href: '/school-ready', ten: 'Sẵn sàng vào lớp 1', mo: '', anh: '/images/trang/hinh-anh/hoi-sach-hoc-sinh-doc-sach-400.webp' },
+  { href: 'https://truongvietanh.com/toan-tu-duy', ten: 'Toán tư duy', mo: '', anh: '/images/trang/hinh-anh/phong-steame-hoc-sinh-lam-do-thu-cong-400.webp' },
+  { href: 'https://truongvietanh.com/sieu-an-gioi', ten: 'Siêu Ăn Giỏi', mo: '', anh: '/images/trang/hinh-anh/da-ngoai-happy-farm-vay-tay-400.webp' },
 ];
 ---
 
-<BaseLayout
-  title="Trường Mầm Non Việt Anh Gò Vấp: Bé 1–6 Tuổi, 8–12 Triệu/Tháng"
+<KhungTrang
+  title={title}
   description="Mầm non Việt Anh ở 573 Lê Đức Thọ, Gò Vấp, TP.HCM nhận bé từ 12 tháng đến 6 tuổi: 10–24 bé/lớp, học qua chơi, học phí 8–12 triệu/tháng đã gồm ăn."
-  canonical="https://truongvietanh.com/mam-non"
+  canonical={canonical}
   ogImage="https://lh3.googleusercontent.com/d/1KFTzfN4Fe40bhmiJEmY_k9p3uClLUgiT"
   structuredData={structuredData}
 >
-  <div class="pp-page">
-    <HeaderBase />
+  <div class="ch ch-mn">
+    <DauCon
+      tieuDe={'Mầm non Việt\u00a0Anh Gò\u00a0Vấp, bé từ 12\u00a0tháng đến 6\u00a0tuổi'}
+      mo="Học qua chơi có chủ đích, trong môi trường giàu ngôn ngữ."
+      bo={{ goc: `${ANH}/mam-non-le-truong-thanh`, co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1440 }}
+      alt="Trẻ mầm non Việt Anh và cô giáo chụp chung ngoài sân trong lễ trưởng thành"
+      coHien="(max-width: 768px) 100vw, 62vw"
+      viTri="50% 55%"
+      nut={{ chu: 'Nhận học phí và lịch học', href: '#dang-ky', viTri: 'mam-non-dau', cta: 'mam-non-dau-tu-van' }}
+      nutPhu={{ chu: 'Chat ngay', href: 'https://zalo.me/1678310120468101523', ngoai: true, cta: 'mam-non-dau-zalo' }}
+    />
 
-    <!-- BLOCK 1: HERO -->
-    <section class="pp-hero">
-      <div class="pp-hero-inner">
-        <h1 class="pp-h1">
-          Trường Mầm non Việt Anh
-          <span class="pp-h1-accent">Mỗi đứa trẻ đều sinh ra với bản năng siêu học tập, nhưng không phải môi trường nào cũng giúp kích hoạt điều đó</span>
-        </h1>
-        <p class="pp-subtitle">
-          <strong>Trường Mầm non Việt Anh</strong> ở 573 Lê Đức Thọ, Gò Vấp, TP.HCM nhận bé từ 12 tháng đến 6 tuổi, mỗi lớp 10–24 bé tùy độ tuổi. Bé học qua chơi có chủ đích trong môi trường giàu ngôn ngữ, không bị ép học trước lớp 1. Học phí từ 8 đến 12 triệu đồng/tháng tùy gói, đã gồm tiền ăn.
-        </p>
-        <div class="pp-cta-row">
-          <a href="#pp-form" class="pp-btn pp-btn-gold">Nhận brochure →</a>
-          <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="pp-btn pp-btn-outline">Chat ngay →</a>
+    <section class="tm-dai tc-dai ch-vao" id="tu-van" aria-labelledby="tu-van-td">
+      <div class="ch-vao__chu">
+        <h2 id="tu-van-td">Học phí mầm non Việt Anh</h2>
+        <p class="ch-vao__dap">Trường Mầm non Việt Anh ở 573 Lê Đức Thọ, Gò Vấp, TP.HCM. Mỗi lớp 10 đến 24 bé, không ép học trước lớp 1.</p>
+        <div class="tc-bang tc-bang--dam">
+          <table>
+            <thead><tr><th scope="col">Gói</th><th scope="col" class="tc-so">Mỗi tháng, đã gồm ăn</th></tr></thead>
+            <tbody>
+              <tr><td>Bilingual</td><td class="tc-so">7.996.000đ</td></tr>
+              <tr><td>Premium</td><td class="tc-so">10.178.000đ</td></tr>
+              <tr><td>International</td><td class="tc-so">11.978.000đ</td></tr>
+            </tbody>
+          </table>
         </div>
+        <div class="ch-vao__lk">
+          <a class="tc-di" href="/hoc-phi">Xem bảng học phí</a>
+          <a class="tc-di" href="/co-so/mam-non-go-vap">Cơ sở mầm non Gò Vấp</a>
+          <details class="tc-gap">
+            <summary>Học phí gồm gì</summary>
+            <p>Học phí từ 8 đến 12 triệu đồng/tháng tùy gói, đã gồm tiền ăn và phí. Gói International có giáo viên bản ngữ toàn thời gian.</p>
+          </details>
+        </div>
+      </div>
+      <div class="ch-vao__form" id="dang-ky">
+        <FormCon
+          formId="mn"
+          funnelCode="pillar-mam-non-2026"
+          schoolLevel="mam-non"
+          title="Nhận học phí và lịch học"
+          description=""
+          socialProof=""
+          nextText="Nhận tư vấn"
+          submitText="Gửi thông tin"
+          successMessage="Đã nhận thông tin của bạn. Nhân viên tư vấn sẽ liên hệ trong 24 giờ làm việc."
+        />
       </div>
     </section>
 
-    <!-- BLOCK 2: RICH TEXT -->
-    <section class="pp-richtext">
-      <div class="pp-richtext-inner">
-        <h2>Giáo dục mầm non là kích hoạt đúng, không phải dạy sớm</h2>
-        <p>Một hiểu lầm phổ biến là <strong>trẻ học càng sớm thì càng giỏi</strong>.</p>
-        <p>Trẻ có thể biết chữ sớm, làm toán sớm, nhưng lại dễ mất sự tò mò, niềm vui học và khả năng tự khám phá.</p>
-        <p>Trong khi đó, những năng lực quan trọng nhất đều xuất hiện tự nhiên trong những năm đầu đời: <strong>tò mò, sáng tạo, giao tiếp, tự học</strong>.</p>
-        <div class="pp-callout">Điều quan trọng không phải là dạy thêm, mà là trẻ có môi trường đúng để những năng lực này phát triển hay không.</div>
+    <section class="tm-dai tc-dai tc-nua tc-dai--kem" id="sau-nam-dau" aria-labelledby="sau-nam-dau-td">
+      <figure class="tc-nua__anh">
+        <img src={`${ANH}/mam-non-co-va-be-1280.webp`} srcset={`${ANH}/mam-non-co-va-be-800.webp 800w, ${ANH}/mam-non-co-va-be-1280.webp 1280w`} sizes="(max-width: 900px) 100vw, 48vw" alt="Cô giáo cầm tay bé in dấu bàn tay nhiều màu lên giấy" width="1280" height="960" loading="lazy" decoding="async" />
+      </figure>
+      <div class="tc-nua__than">
+        <p class="ch-lon"><b>90%</b> <span>não bộ phát triển trước 6 tuổi</span></p>
+        <div class="ch-td"><h2 id="sau-nam-dau-td">6 năm đầu đời của trẻ</h2></div>
+        <div class="tc-bang ch-hai">
+          <table>
+            <thead><tr><th scope="col">Đầu tư đúng</th><th scope="col">Bỏ lỡ</th></tr></thead>
+            <tbody>
+              <tr><td>Trẻ yêu học tự nhiên</td><td>Bị ép học nên mất động lực</td></tr>
+              <tr><td>Học nhanh và sâu hơn</td><td>Thiếu trải nghiệm, khó tự học</td></tr>
+              <tr><td>Phát triển bền lâu dài</td><td>Chán học sớm</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details class="tc-gap">
+          <summary>Có nên cho trẻ học sớm</summary>
+          <p>Một hiểu lầm phổ biến là trẻ học càng sớm thì càng giỏi. Trẻ có thể biết chữ sớm, làm toán sớm, nhưng lại dễ mất sự tò mò, niềm vui học và khả năng tự khám phá.</p>
+          <p>Mỗi đứa trẻ đều sinh ra với bản năng siêu học tập. Giáo dục mầm non là kích hoạt đúng bản năng đó. Tò mò, sáng tạo, giao tiếp và tự học xuất hiện tự nhiên trong những năm đầu đời, trẻ cần môi trường đúng để phát triển.</p>
+          <p>Trẻ học nhanh nhất qua trải nghiệm. Thói quen học tập hình thành từ rất sớm.</p>
+        </details>
       </div>
     </section>
 
-    <!-- BLOCK 3: STATS -->
-    <section class="pp-stats">
-      <div class="pp-stats-inner">
-        <h2>6 năm đầu đời quyết định cách trẻ học suốt đời</h2>
-        <div class="pp-stats-cols">
-          <div class="pp-stats-col">
-            <h3>Nếu giai đoạn này bị bỏ lỡ…</h3>
-            <ul>
-              <li>Bị ép học nên mất động lực học</li>
-              <li>Thiếu trải nghiệm nên không tự học được</li>
-              <li>Không được hiểu đúng nên chán học sớm</li>
-            </ul>
-          </div>
-          <div class="pp-stats-col">
-            <h3>Nếu được đầu tư đúng…</h3>
-            <ul>
-              <li>Trẻ yêu học tự nhiên</li>
-              <li>Học nhanh và học sâu hơn</li>
-              <li>Phát triển bền vững về lâu dài</li>
-            </ul>
-          </div>
-        </div>
-        <p style="text-align:center;margin-top:1.5rem;color:#64748b;font-size:1rem;">90% não bộ phát triển trước 6 tuổi · Trẻ học nhanh nhất qua trải nghiệm · Thói quen học tập hình thành từ rất sớm</p>
-      </div>
+    <section class="tm-dai tc-dai" id="moi-truong" aria-labelledby="moi-truong-td">
+      <div class="ch-td"><h2 id="moi-truong-td">Môi trường học ở Mầm non Việt Anh</h2></div>
+      <ul class="ch-o">
+        {moiTruong.map((o) => (
+          <li>
+            <figure><img src={`${ANH}/mam-non-o-${o.anh}-900.webp`} srcset={`${ANH}/mam-non-o-${o.anh}-480.webp 480w, ${ANH}/mam-non-o-${o.anh}-900.webp 900w`} sizes="(max-width: 900px) 46vw, 31vw" alt={o.alt} width="900" height="600" loading="lazy" decoding="async" /></figure>
+            <h3>{o.nhan}</h3>
+          </li>
+        ))}
+      </ul>
+      <details class="tc-gap ch-them">
+        <summary>Nói rõ từng điểm</summary>
+        {moiTruong.map((o) => <p><strong>{o.t}.</strong> {o.m}.</p>)}
+      </details>
     </section>
 
-    <!-- BLOCK 4: FEATURES -->
-    <section class="pp-features">
-      <div class="pp-features-inner">
-        <h2>Môi trường học ở Mầm non Việt Anh</h2>
-        <div class="pp-feat-grid">
-          <div class="pp-feat-card">
-            <strong>An toàn thể chất và cảm xúc</strong>
-            <p>Trẻ dám thử, dám sai và dám khám phá</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Học qua chơi có chủ đích</strong>
-            <p>Mỗi hoạt động đều giúp phát triển tư duy và kỹ năng</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Không nhồi ép học sớm</strong>
-            <p>Tập trung vào cách học, không phải học trước</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Quan sát cá nhân hoá</strong>
-            <p>Mỗi trẻ được hiểu và hỗ trợ theo tiến trình riêng</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Môi trường giàu ngôn ngữ</strong>
-            <p>Giúp trẻ phát triển giao tiếp tự nhiên</p>
-          </div>
-          <div class="pp-feat-card">
-            <strong>Đồng hành cùng phụ huynh</strong>
-            <p>Trường hướng dẫn cả gia đình, không chỉ dạy trẻ</p>
-          </div>
-        </div>
+    <section class="tm-dai tc-dai tm-dai--xam ch-toan" id="tu-hoc" aria-labelledby="tu-hoc-td">
+      <div class="ch-td ch-td--doi">
+        <h2 id="tu-hoc-td">Trẻ tự tìm tòi và đặt câu hỏi</h2>
+        <p>Giáo viên quan sát, dẫn dắt và khơi gợi.</p>
       </div>
+      <figure><img src={`${ANH}/mam-non-toan-lop-hoc-1920.webp`} srcset={[800, 1280, 1920, 2560].map((w) => `${ANH}/mam-non-toan-lop-hoc-${w}.webp ${w}w`).join(', ')} sizes="100vw" alt="Các bé mầm non quây quanh bàn tròn làm hoạt động cùng cô giáo" width="1920" height="853" loading="lazy" decoding="async" /></figure>
+      <ul class="ch-nam" id="gia-tri">
+        {giaTri.map((g) => <li>{g.nhan}</li>)}
+      </ul>
+      <details class="tc-gap ch-them">
+        <summary>Trẻ nhận được gì</summary>
+        <p>Ở Việt Anh, trẻ được tự tìm tòi, đặt câu hỏi và tương tác liên tục. Nhờ vậy trẻ học tự nhiên, học sâu và giữ được niềm yêu thích học tập.</p>
+        {giaTri.map((g) => <p>{g.m}</p>)}
+      </details>
     </section>
 
-    <!-- BLOCK 5: TEXT WITH IMAGE -->
-    <section class="pp-textimg">
-      <div class="pp-textimg-inner">
-        <div class="pp-textimg-text">
-          <h2>Trẻ cần môi trường để tự học, không cần bị dạy mới học</h2>
-          <p>Ở Việt Anh, trẻ không ngồi yên nghe giảng và không bị ép làm theo một khuôn mẫu.</p>
-          <p>Trẻ được tự tìm tòi, đặt câu hỏi và tương tác liên tục.</p>
-          <div class="pp-callout">Giáo viên quan sát, dẫn dắt và khơi gợi.</div>
-          <p>Nhờ vậy trẻ học tự nhiên, học sâu và giữ được niềm yêu thích học tập.</p>
-        </div>
-        <div class="pp-textimg-img">
-          <img src="https://lh3.googleusercontent.com/d/1YPDc_ytJS5kzmaoszabZ6pJ0UEbwjD3c" alt="Học sinh mầm non Việt Anh" loading="lazy" width="600" height="400" />
-        </div>
-      </div>
-    </section>
+    <BanDo
+      ma="mam-non"
+      tieuDe={'Nhận "Bản đồ phát triển" cho con'}
+      mo="Trắc nghiệm 2 phút, nhận gợi ý môi trường học cho bé."
+      dayDu="Sau bài trắc nghiệm 2 phút, Việt Anh dựng bản đồ 4 trục (kiến thức, kỹ năng, tiếng Anh, thể chất) và gợi ý môi trường học phù hợp cho bé."
+      y={['8 câu hỏi ngắn theo đúng độ tuổi của bé', 'Kết quả 4 trục và 3 việc làm được ngay tuần này', 'Tư vấn cá nhân hoá 1:1 theo kết quả của con']}
+      href="/quiz?src=mam-non-pillar"
+      anh={{ goc: `${ANH}/mam-non-thi-nghiem-mau`, co: [800, 1280], alt: 'Hai bé mầm non làm thí nghiệm đổi màu với bắp cải', rong: 1280, cao: 960 }}
+    />
 
-    <!-- BLOCK 6: VALUE CARDS -->
-    <section class="pp-valuecards">
-      <div class="pp-valuecards-inner">
-        <h2>Những giá trị trẻ nhận được</h2>
-        <div class="pp-value-grid">
-          <div class="pp-value-card">
-            <strong>Yêu việc học</strong>
-            <p>Học vì muốn tìm hiểu, không phải vì bị ép</p>
-          </div>
-          <div class="pp-value-card">
-            <strong>Phát triển toàn diện</strong>
-            <p>Ngôn ngữ, cảm xúc, thể chất và xã hội</p>
-          </div>
-          <div class="pp-value-card">
-            <strong>Tự tin và tự lập</strong>
-            <p>Dám thử, dám sai, dám thể hiện</p>
-          </div>
-          <div class="pp-value-card">
-            <strong>Giao tiếp tốt</strong>
-            <p>Biết nói, biết lắng nghe, biết tương tác</p>
-          </div>
-          <div class="pp-value-card">
-            <strong>Nền tảng lâu dài</strong>
-            <p>Cho lớp 1 và cả những năm học sau</p>
-          </div>
-        </div>
-      </div>
-    </section>
+    <HoiDapCon hoi={faqs} tieuDe="Câu hỏi phụ huynh thường gặp" />
 
-    <!-- BLOCK 7: FAQ -->
-    <section class="pp-faq">
-      <div class="pp-faq-inner">
-        <h2>Câu hỏi phụ huynh thường gặp</h2>
-        <div class="pp-faq-item">
-          <p class="pp-faq-q">Trường Mầm non Việt Anh ở đâu?</p>
-          <p class="pp-faq-a">Ở 573 Lê Đức Thọ, Phường An Hội Đông (Gò Vấp), TP.HCM, hotline 0774 588 988. Trường này cùng chủ đầu tư với Trường Việt Anh và không liên quan đến các trường trùng tên ở Bình Dương hay Trà Vinh. <a href="/co-so/mam-non-go-vap">Xem trang cơ sở</a>.</p>
-        </div>
-        <div class="pp-faq-item">
-          <p class="pp-faq-q">Học phí mầm non Việt Anh bao nhiêu một tháng?</p>
-          <p class="pp-faq-a">Có ba gói, đã gồm ăn và phí: Bilingual 7.996.000đ/tháng, Premium 10.178.000đ/tháng, International (giáo viên bản ngữ toàn thời gian) 11.978.000đ/tháng. <a href="/hoc-phi">Xem bảng học phí</a>.</p>
-        </div>
-        <div class="pp-faq-item">
-          <p class="pp-faq-q">Trẻ có cần học trước lớp 1 không?</p>
-          <p class="pp-faq-a">Không. Quan trọng là phát triển nền tảng học tập: sự tò mò, khả năng tập trung và thói quen học, chứ không phải biết chữ hay làm toán sớm.</p>
-        </div>
-        <div class="pp-faq-item">
-          <p class="pp-faq-q">Nếu không học trước, con có bị chậm không?</p>
-          <p class="pp-faq-a">Không. Trẻ có nền tảng tốt (tự tin, tò mò, biết cách học) sẽ học nhanh hơn khi cần và không sớm mất động lực.</p>
-        </div>
-        <div class="pp-faq-item">
-          <p class="pp-faq-q">Làm sao biết con đang phát triển tốt?</p>
-          <p class="pp-faq-a">Qua giao tiếp tự nhiên, sự tự tin khi thử điều mới, và khả năng tự chơi, tự học mà không cần người lớn hướng dẫn liên tục.</p>
-        </div>
-        <div class="pp-faq-item">
-          <p class="pp-faq-q">Trường khác gì so với các trường khác?</p>
-          <p class="pp-faq-a">Thay vì nhồi nhét kiến thức, Việt Anh tập trung kích hoạt bản năng học của trẻ, để trẻ tự muốn học, biết cách học và giữ được điều đó lâu dài.</p>
-        </div>
-      </div>
-    </section>
+    <XemTiep muc={lienQuan} tieuDe="Các chương trình liên quan" nen="trang" />
 
-    <!-- BLOCK 8: FORM -->
-    <section class="pp-form-block" id="pp-form">
-      <div class="pp-form-block-inner">
-        <h2>Nhận "Bản đồ phát triển" riêng cho con</h2>
-        <p>Sau bài trắc nghiệm 2 phút, Việt Anh dựng bản đồ 4 trục (kiến thức, kỹ năng, tiếng Anh, thể chất) và gợi ý môi trường học phù hợp cho bé.</p>
+    <section class="tm-dai tc-dai tm-dai--xam ch-cuoi" aria-label="Bài viết và tác giả">
+      <details class="tc-gap">
+        <summary>Bài viết nuôi dạy trẻ mầm non</summary>
+        <p>Dành cho phụ huynh có con từ 2–5 tuổi.</p>
         <ul>
-          <li>8 câu hỏi ngắn theo đúng độ tuổi của bé</li>
-          <li>Kết quả 4 trục và 3 việc làm được ngay tuần này</li>
-          <li>Tư vấn cá nhân hoá 1:1 theo kết quả của con</li>
+          <li><a href="/blog/danh-muc/mam-non/">Mầm non</a></li>
+          <li><a href="/blog/danh-muc/phu-huynh/">Đồng hành cùng con</a></li>
+          <li><a href="/blog/danh-muc/tuyen-sinh/">Chọn trường &amp; học phí</a></li>
+          <li><a href="/blog/danh-muc/tin-tuc/">Tin tức &amp; hoạt động</a></li>
+          <li><a href="https://truongvietanh.com/phu-huynh/">Thời khoá biểu mẫu các lớp</a></li>
+          <li><a href="/blog">Tất cả bài viết</a></li>
         </ul>
-        <a href="/quiz?src=mam-non-pillar" class="pp-btn pp-btn-gold pp-quiz-cta" style="font-size:1.1rem;padding:1.1rem 2.4rem;margin-top:.25rem">Làm trắc nghiệm miễn phí (2 phút) →</a>
-      </div>
+      </details>
+      <TacGiaCon>
+        <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: 22/12/2026.</em></p>
+      </TacGiaCon>
     </section>
 
-    <!-- BLOCK 9: LINKS -->
-    <section class="pp-links">
-      <div class="pp-links-inner">
-        <h2>Các chương trình liên quan</h2>
-        <div class="pp-link-grid">
-          <a href="/tuyen-sinh/mam-non" class="pp-link-card">
-            <strong>Mầm non Việt Anh</strong>
-            <span>Thông tin tuyển sinh mầm non</span>
-          </a>
-          <a href="/school-ready" class="pp-link-card">
-            <strong>School Ready – Sẵn sàng vào lớp 1</strong>
-            <span>Không dạy trước, chuẩn bị 16 năng lực cho lớp 1</span>
-          </a>
-          <a href="https://truongvietanh.com/toan-tu-duy" class="pp-link-card">
-            <strong>Toán tư duy</strong>
-            <span>Phát triển tư duy logic và giải quyết vấn đề</span>
-          </a>
-          <a href="https://truongvietanh.com/sieu-an-gioi" class="pp-link-card">
-            <strong>Siêu Ăn Giỏi</strong>
-            <span>Hình thành thói quen ăn uống lành mạnh và tự lập</span>
-          </a>
-          <a href="https://truongvietanh.com/phu-huynh/" class="pp-link-card" style="grid-column:1/-1">
-            <strong>Thời khoá biểu mẫu các lớp</strong>
-            <span>truongvietanh.com/phu-huynh/</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Blog nội bộ: Nuôi dạy & Phát triển trẻ Mầm Non -->
-    <section style="background:#f8f9fc;padding:3rem 0;border-top:1px solid #e5e7eb">
-      <div style="max-width:1200px;margin:0 auto;padding:0 1.5rem">
-        <h2 style="font-size:1.4rem;font-weight:800;color:#26275D;margin:0 0 0.5rem">Kiến thức nuôi dạy trẻ mầm non</h2>
-        <p style="color:#5a5a7a;font-size:1rem;margin:0 0 1.5rem">Bài viết của đội ngũ giáo dục Trường Việt Anh, dành cho phụ huynh có con từ 2–5&nbsp;tuổi.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:0.75rem">
-          <a href="/blog/danh-muc/mam-non/" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem;transition:background 0.15s">Mầm non</a>
-          <a href="/blog/danh-muc/phu-huynh/" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">Đồng hành cùng con</a>
-          <a href="/blog/danh-muc/tuyen-sinh/" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">Chọn trường &amp; học phí</a>
-          <a href="/blog/danh-muc/tin-tuc/" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#fff;border:1px solid #e5e7eb;border-radius:50px;text-decoration:none;color:#26275D;font-weight:600;font-size:0.9rem">Tin tức &amp; hoạt động</a>
-          <a href="/blog" style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.6rem 1.2rem;background:#26275D;border:1px solid #26275D;border-radius:50px;text-decoration:none;color:#fff;font-weight:700;font-size:0.9rem">Tất cả bài viết →</a>
-        </div>
-      </div>
-    </section>
-
-    <FooterBase />
+    <DatLichCuoi ma="mam-non" mo="Xem lớp học thật tại 573 Lê Đức Thọ, Gò Vấp." />
   </div>
-
-  <style>/* ===== PILLAR PAGE STYLES ===== */
-    *, *::before, *::after{ box-sizing: border-box; }.pp-page{ font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #1a1a2e; line-height: 1.6; }.pp-hero{ background: linear-gradient(160deg, rgba(24,25,58,0.65) 0%, rgba(38,39,93,0.55) 50%, rgba(16,16,36,0.70) 100%), url('https://media.truongvietanh.com/images/Block%20Hero%20_%20BG%20-%20website/mam-non-banner-chinh-1.jpg') center/cover no-repeat; color: white; padding: 4rem 1.5rem 3.5rem; text-align: center; }.pp-hero-inner{ max-width: 820px; margin: 0 auto; }.pp-h1{ font-size: 2.4rem; font-weight: 800; line-height: 1.3; margin-bottom: 1.25rem; color: #f9dd0e; }.pp-h1-accent{ color: #ffffff; display: block; margin-top: .5rem; font-size: 1rem; }.pp-subtitle{ font-size: 1.1rem; color: #ffffff; opacity: 1; margin-bottom: 2.5rem; line-height: 1.75; }.pp-hero .pp-hero-inner > p{ color: #ffffff; }.pp-cta-row{ display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }.pp-btn{ display: inline-block; padding: .9rem 2rem; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 1rem; transition: opacity .2s; }.pp-btn:hover{ opacity: .88; }.pp-btn-gold{ background: #f9dd0e; color: #26275D; }.pp-btn-outline{ background: transparent; color: white; border: 2px solid rgba(255,255,255,.7); }.pp-richtext{ background: #fff; padding: 4.5rem 1.5rem; }.pp-richtext-inner{ max-width: 820px; margin: 0 auto; }.pp-richtext h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; margin-bottom: 1.5rem; line-height: 1.4; }.pp-richtext p{ font-size: 1.05rem; color: #334155; line-height: 1.8; margin-bottom: 1rem; }.pp-callout{ color: #26275D; font-weight: 700; font-size: 1.05rem; padding: .6rem 1rem; margin: 1.25rem 0; background: #fffbeb; border-radius: 6px; }.pp-stats{ background: #f8fafc; padding: 4rem 1.5rem; border-top: 3px solid #e2e8f0; }.pp-stats-inner{ max-width: 900px; margin: 0 auto; }.pp-stats-inner > h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; text-align: center; margin-bottom: 2rem; }.pp-stats-cols{ display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }.pp-stats-col{ background: white; border-radius: 12px; padding: 1.75rem; box-shadow: 0 2px 10px rgba(0,0,0,.05); }.pp-stats-col h3{ font-size: 1.5rem; font-weight: 700; color: #26275D; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: .5rem; }.pp-stats-col ul{ list-style: none; padding: 0; margin: 0; }.pp-stats-col li{ padding: .4rem 0 .4rem 1.5rem; position: relative; color: #475569; font-size: 1rem; }.pp-stats-col li::before{ content: '✓'; position: absolute; left: 0; color: #22c55e; font-weight: 700; }.pp-stats-col:first-child li::before{ content: '•'; left: .3rem; color: #94a3b8; }.pp-features{ background: #26275D; color: white; padding: 4.5rem 1.5rem; }.pp-features-inner{ max-width: 1050px; margin: 0 auto; }.pp-features h2{ font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 2.5rem; color: #f9dd0e; }.pp-features, .pp-features .pp-feat-card p, .pp-features .pp-feat-card strong{ color: #ffffff; }.pp-feat-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }.pp-feat-card{ background: rgba(255,255,255,.08); border-radius: 12px; padding: 1.5rem; border: 1px solid rgba(255,255,255,.12); }.pp-feat-card .pp-icon{ font-size: 2rem; display: block; margin-bottom: .75rem; }.pp-feat-card strong{ display: block; font-size: 1rem; margin-bottom: .5rem; }.pp-feat-card p{ font-size: 1rem; opacity: .82; line-height: 1.65; margin: 0; }.pp-textimg{ background: white; padding: 4.5rem 1.5rem; }.pp-textimg-inner{ max-width: 1050px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: center; }.pp-textimg-text h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; margin-bottom: 1.25rem; line-height: 1.4; }.pp-textimg-text p{ color: #334155; line-height: 1.8; margin-bottom: .8rem; }.pp-textimg-img img{ width: 100%; border-radius: 16px; box-shadow: 0 8px 30px rgba(0,0,0,.12); }.pp-valuecards{ background: #f8fafc; padding: 4rem 1.5rem; }.pp-valuecards-inner{ max-width: 1050px; margin: 0 auto; }.pp-valuecards h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; text-align: center; margin-bottom: 2rem; }.pp-value-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }.pp-value-card{ background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,.07); }.pp-value-card .pp-icon{ font-size: 2rem; display: block; margin-bottom: .75rem; }.pp-value-card strong{ display: block; color: #26275D; font-size: 1rem; margin-bottom: .4rem; }.pp-value-card p{ color: #475569; font-size: 1rem; line-height: 1.6; margin: 0; }.pp-faq{ background: white; padding: 4rem 1.5rem; }.pp-faq-inner{ max-width: 820px; margin: 0 auto; }.pp-faq h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; text-align: center; margin-bottom: 2rem; }.pp-faq-item{ border-bottom: 1px solid #e2e8f0; padding: 1.25rem 0; }.pp-faq-q{ font-size: 1rem; font-weight: 700; color: #26275D; margin-bottom: .6rem; }.pp-faq-a{ color: #475569; font-size: 1rem; line-height: 1.75; margin: 0; }.pp-form-block{ background: #26275D; padding: 4.5rem 1.5rem; }.pp-form-block-inner{ max-width: 580px; margin: 0 auto; text-align: center; }.pp-form-block h2{ color: #f9dd0e; font-size: 1.5rem; font-weight: 800; margin-bottom: .75rem; }.pp-form-block p{ color: rgba(255,255,255,.82); margin-bottom: 1.5rem; line-height: 1.7; }.pp-form-block ul{ list-style: none; padding: 0; text-align: left; display: inline-block; margin-bottom: 2rem; }.pp-form-block li{ color: rgba(255,255,255,.9); padding: .3rem 0 .3rem 1.5rem; position: relative; }.pp-form-block li::before{ content: '✓'; position: absolute; left: 0; color: #f9dd0e; font-weight: 700; }.pp-links{ background: #f8fafc; padding: 4rem 1.5rem; border-top: 3px solid #e2e8f0; }.pp-links-inner{ max-width: 900px; margin: 0 auto; }.pp-links h2{ font-size: 1.5rem; font-weight: 800; color: #26275D; text-align: center; margin-bottom: 2rem; }.pp-link-grid{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }.pp-link-card{ background: white; border-radius: 10px; padding: 1.25rem 1.5rem; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.06); display: block; transition: transform .15s; }.pp-link-card:hover{ transform: translateY(-2px); }.pp-link-card strong{ display: block; color: #26275D; font-size: 1rem; margin-bottom: .3rem; }.pp-link-card span{ color: #64748b; font-size: 1rem; }
-    @media (max-width: 900px) {.pp-feat-grid{ grid-template-columns: repeat(2, 1fr); }.pp-value-grid{ grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 768px) {.pp-h1{ font-size: 1.7rem; }.pp-textimg-inner{ grid-template-columns: 1fr; }.pp-stats-cols{ grid-template-columns: 1fr; }.pp-link-grid{ grid-template-columns: 1fr; } }
-    @media (max-width: 560px) {.pp-cta-row{ flex-direction: column; align-items: center; }.pp-feat-grid{ grid-template-columns: 1fr; }.pp-value-grid{ grid-template-columns: 1fr; } }
-  </style>
-</BaseLayout>
+</KhungTrang>

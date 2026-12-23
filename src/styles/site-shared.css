@@ -772,7 +772,7 @@ a.gi-level-link, .gi-level-link{
 .gi-faq-list{ display: grid; gap: 0.6rem; max-width: 780px; margin: 0 auto; }.gi-faq-item{
   background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;
   transition: border-color 0.2s;
-}.gi-faq-item[open]{ border-color: #f9dd0e; }.gi-faq-item summary{
+}.gi-faq-item[open]{ border-color: #c4c4e0; }.gi-faq-item summary{
   padding: 1rem 1.5rem; font-size: 1rem; font-weight: 700; color: #26275D;
   cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between;
   transition: background 0.15s;

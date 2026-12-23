@@ -150,13 +150,13 @@ const conAn = ds.filter((d) => d.an).length;
   .dg-loc button {
     flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
     height: 36px; padding: 0 14px; border: 0; border-radius: 999px;
-    background: #f1f5f9; color: var(--tm-navy); cursor: pointer;
+    background: var(--tm-xam); color: var(--tm-navy); cursor: pointer;
     font: inherit; font-size: 0.875rem; font-weight: 600 !important; line-height: 1; white-space: nowrap;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
   .dg-loc button span { font-size: inherit; opacity: 0.7; font-variant-numeric: tabular-nums; }
-  .dg-loc button:hover { background: #e2e8f0; }
-  .dg-loc button[aria-pressed='true'] { background: var(--tm-navy); color: #ffffff; }
+  .dg-loc button:hover { background: var(--tm-vien); }
+  .dg-loc button[aria-pressed='true'] { background: var(--tm-navy); color: var(--tm-trang); }
   .dg-loc button:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
 
   .dg-an-chu { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -165,7 +165,7 @@ const conAn = ds.filter((d) => d.an).length;
   .dg-ds { list-style: none; margin: 0; padding: 0; }
   .dg-v { position: relative; min-width: 0; cursor: pointer; }
   .dg-v[hidden] { display: none; }
-  .dg-v__phat { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0; padding: 0; border: 0; overflow: hidden; background: #e6e8f0; cursor: pointer; }
+  .dg-v__phat { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--tm-vien); cursor: pointer; }
   .dg-v__phat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .dg-v__phat:focus-visible { outline: 3px solid var(--tm-vang); outline-offset: -3px; }
   .dg-v__nut {

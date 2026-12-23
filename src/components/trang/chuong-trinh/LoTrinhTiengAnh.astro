@@ -36,17 +36,20 @@ const anh = `${ANH}/hoc-sinh-phong-van-nu-du-khach`;
   </figure>
 
   <div class="ct3-ta__the tm-kinh">
-    <h2 id="ct3-ta-tieu-de">Tiếng Anh xuyên suốt 16&nbsp;năm, không bị đứt&nbsp;gãy</h2>
+    <h2 id="ct3-ta-tieu-de">Lộ trình tiếng Anh 16&nbsp;năm</h2>
     <ol class="ct3-bac">
       {chang.map((c, i) => (
         <li class={`ct3-bac--${i + 1}`} style={`--i: ${i}`}>
           <span class="ct3-bac__cap">{c.cap}</span>
           <strong>{c.ten}</strong>
-          <p>{c.mo}</p>
           <span class="ct3-bac__cot" aria-hidden="true"></span>
         </li>
       ))}
     </ol>
+    <details class="ct3-ta__chang">
+      <summary>Nội dung từng chặng</summary>
+      <dl>{chang.map((c) => <div><dt>{c.cap}</dt><dd>{c.mo}</dd></div>)}</dl>
+    </details>
     <div class="tm-noi ct3-ta__cam">
       <p><strong>IELTS {schoolFacts.ielts}</strong> <span>Bảo hành đầu ra ghi trong hợp đồng (theo điều kiện trong hợp&nbsp;đồng)</span></p>
       <details>
@@ -69,7 +72,7 @@ const anh = `${ANH}/hoc-sinh-phong-van-nu-du-khach`;
     left: 40%;
     margin: 0;
     overflow: hidden;
-    background: #d9dcea;
+    background: var(--tm-vien);
   }
   .ct3-ta__anh img {
     position: absolute;
@@ -109,9 +112,16 @@ const anh = `${ANH}/hoc-sinh-phong-van-nu-du-khach`;
     border-bottom: 1px solid rgba(38, 39, 93, 0.18);
   }
   .ct3-bac li { display: flex; flex-direction: column; min-width: 0; }
-  .ct3-ta .ct3-bac__cap { font-size: 0.8125rem; line-height: 1.35; color: #3a3f63; }
+  .ct3-ta .ct3-bac__cap { font-size: 0.8125rem; line-height: 1.35; color: var(--tc-chu); }
   .ct3-ta .ct3-bac strong { margin-top: 0.1rem; font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--tm-navy); }
-  .ct3-ta .ct3-bac p { margin: 0.2rem 0 0.6rem; font-size: 0.8125rem; line-height: 1.45; color: #3a3f63; }
+  .ct3-ta .ct3-bac strong { margin-bottom: 0.5rem; }
+  .ct3-ta__chang summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.55rem; min-height: 44px; font-size: 0.9375rem; font-weight: 600; color: var(--tm-navy); }
+  .ct3-ta__chang summary::-webkit-details-marker { display: none; }
+  .ct3-ta__chang summary::after { content: '+'; font-size: 1.2rem; line-height: 1; }
+  .ct3-ta__chang[open] summary::after { content: '−'; }
+  .ct3-ta__chang dl { display: grid; gap: 0.5rem; margin: 0 0 0.5rem; }
+  .ct3-ta__chang dt { font-weight: 600; color: var(--tm-navy); font-size: 0.9375rem; }
+  .ct3-ta__chang dd { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--tc-chu); }
   .ct3-bac__cot {
     display: block;
     height: calc(14px + var(--i) * 16px);
@@ -154,16 +164,9 @@ const anh = `${ANH}/hoc-sinh-phong-van-nu-du-khach`;
     .ct3-ta__anh figcaption { right: auto; left: var(--tm-le); top: 0.75rem; bottom: auto; }
     .ct3-ta__the { width: auto; margin-top: -2rem; z-index: 1; }
     .ct3-bac { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; align-items: start; border-bottom: 0; }
-    .ct3-bac__cot {
-      order: -1;
-      width: calc((var(--i) + 1) * 25%);
-      height: 6px;
-      margin-bottom: 0.5rem;
-      border-radius: 999px;
-      transform-origin: 0 50%;
-    }
-    .ct3-bac--cho .ct3-bac__cot { transform: scaleX(0.08); }
-    .ct3-ta .ct3-bac p { margin-bottom: 0; }
+    /* Điện thoại không vẽ cột: vạch ngang màu trên từng ô trông như viền kẻ trên thẻ */
+    .ct3-bac__cot { display: none; }
+    .ct3-ta .ct3-bac strong { margin-bottom: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     .ct3-bac__cot { transition: none; }

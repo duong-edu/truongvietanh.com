@@ -26,16 +26,16 @@ const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 
 export const CSS_VA_BC =
   '<style>.va-bc{background:#fff;border-bottom:1px solid #eef1f5}' +
-  '.va-bc ol{max-width:1200px;margin:0 auto;padding:11px 1rem;list-style:none;display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;font:500 13.5px/1.4 Inter,system-ui,sans-serif;color:#64748b}' +
+  '.va-bc ol{max-width:1200px;margin:0 auto;padding:1px 1rem;list-style:none;display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;font:500 13.5px/1.4 Inter,system-ui,sans-serif;color:#64748b}' +
   '.va-bc li{white-space:nowrap!important;margin:0;padding:0;font-size:inherit;line-height:inherit;display:flex;align-items:center;gap:8px;flex-shrink:0;min-width:0}' +
   '.va-bc li:last-child{flex-shrink:1}' +
   '.va-bc li+li::before{content:"";flex:none;width:5px;height:5px;border-right:1.5px solid #cbd5e1;border-top:1.5px solid #cbd5e1;transform:rotate(45deg);margin-right:3px}' +
   '.va-bc a,.va-bc span{font:inherit;letter-spacing:0}.va-bc [aria-current]{font-weight:600}' +
-  '.va-bc a{color:#64748b;text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:4px 0;transition:color .15s}' +
+  '.va-bc a{color:#64748b;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;transition:color .15s}' +
   '.va-bc a:hover{color:#26275D;text-decoration:underline;text-underline-offset:3px}' +
   '.va-bc svg{width:14px;height:14px;flex:none}' +
   '.va-bc [aria-current]{display:block;color:#26275D;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}' +
-  '@media(max-width:640px){.va-bc ol{padding:9px 1rem;font-size:13px}.va-bc li:not(:first-child):not(:last-child) a{max-width:34vw;overflow:hidden;text-overflow:ellipsis;display:block}.va-bc .va-bc-home{display:none}}</style>';
+  '@media(max-width:640px){.va-bc ol{padding:0 1rem;font-size:13px}.va-bc li:not(:first-child):not(:last-child) a{max-width:34vw;min-width:44px;overflow:hidden;text-overflow:ellipsis;display:block;line-height:44px}.va-bc li:first-child a{justify-content:center;width:44px;margin:0 -14px 0 -15px}.va-bc .va-bc-home{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}</style>';
 
 const NHA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>';
 

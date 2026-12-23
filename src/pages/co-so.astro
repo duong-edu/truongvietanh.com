@@ -1,18 +1,68 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeaderBase from '../components/HeaderBase.astro';
-import FooterBase from '../components/FooterBase.astro';
-import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
-import { openingHoursSpecification, schoolFacts } from '../data/school-facts';
-import { HOC_PHI } from '../data/hoc-phi';
-
 // 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
 // từng đè lên và đưa ra web số đã bị bỏ (học phí 5–8 triệu/tháng, 6 cơ sở, IELTS 6.0–8.0, tỉ lệ đậu 99%).
+//
+// 22/12/2026: bản gọn theo trang trường lớn (ảnh lớn, ít chữ). Phần giải thích nằm trong <details>, chữ vẫn có sẵn trong HTML.
+// Lọc giọng AI trong chữ hiển thị và câu trả lời hỏi đáp (cùng một mảng với schema). H1, title, description giữ nguyên.
+// Hỏi đáp: một mảng duy nhất cho cả phần hiện ra lẫn schema.
+// Thứ tự: DauCon + form → hai cơ sở chính thức (ảnh lớn, địa chỉ, chỉ đường, bản đồ nạp khi bấm) → trường cùng chủ
+// đầu tư và phụ trách vận hành → điểm giống nhau (dải navy) → phụ huynh → đặt lịch cuối trang → hỏi đáp → xem tiếp.
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauCon from '../components/trang/trang-con/DauCon.astro';
+import FormCon from '../components/trang/trang-con/FormCon.astro';
+import PhanCon from '../components/trang/trang-con/PhanCon.astro';
+import TabCon from '../components/trang/trang-con/TabCon.astro';
+import HoiDapCon from '../components/trang/trang-con/HoiDapCon.astro';
+import TacGiaCon from '../components/trang/trang-con/TacGiaCon.astro';
+import { MUC_XEM_TIEP } from '../data/menu-xem-tiep';
+import { openingHoursSpecification, schoolFacts } from '../data/school-facts';
+import { HOC_PHI } from '../data/hoc-phi';
 
 // 18/12/2026: priceRange hai cơ sở lấy từ src/data/hoc-phi.ts (lớp 1–12, năm học 2026–2027).
 // Bản cũ ghi tay "5.000.000 - 15.000.000 VND/tháng", lệch bảng phí. Đừng gõ lại số.
 const vnd = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const priceRange = `${vnd(Math.min(...HOC_PHI.map((h) => h.tien)))} - ${vnd(Math.max(...HOC_PHI.map((h) => h.tien)))} VND/năm (lớp 1–12, năm học 2026–2027)`;
+
+const ZALO_OA = 'https://zalo.me/1678310120468101523';
+const GIO = 'T2-T7: 7:00-19:00 | CN: ngoài giờ, tham quan được nếu hẹn trước';
+
+const faqs = [
+  {
+    id: 'faq-bai-do-xe',
+    q: 'Các cơ sở Trường Việt Anh có bãi đỗ xe cho phụ huynh không?',
+    a: 'Có. Tất cả cơ sở tại TP.HCM đều có khu vực đậu xe máy và ô tô cho phụ huynh khi đưa đón con. Cơ sở Gò Vấp (160/72 Phan Huy Ích) và Bình Tân có bãi đỗ xe rộng rãi nhất, thuận tiện cho phụ huynh đi ô tô.',
+  },
+  {
+    id: 'faq-san-choi',
+    q: 'Sân chơi tại các cơ sở có rộng không?',
+    a: 'Tất cả cơ sở đều có sân chơi ngoài trời với thiết bị vận động phù hợp từng lứa tuổi: cầu trượt, xích đu, nhà banh cho mầm non; sân bóng, sân đa năng cho tiểu học và trung học. Cơ sở Gò Vấp và Bình Tân có khuôn viên rộng nhất. Cơ sở Mầm non Việt Anh Gò Vấp (573 Lê Đức Thọ) có bể bơi riêng cho trẻ nhỏ. Trẻ vận động ngoài trời ít nhất 60 phút mỗi ngày.',
+  },
+  {
+    id: 'faq-an-ninh',
+    q: 'An ninh tại trường được đảm bảo như thế nào?',
+    a: 'Mỗi cơ sở đều có: camera giám sát 24/7 phủ toàn bộ khuôn viên (hành lang, lớp học, sân chơi, cổng), bảo vệ trực cổng trong giờ học, thẻ đón trẻ cho phụ huynh (chỉ người có thẻ mới được đón con), và quy trình đón-trả nghiêm ngặt. Người lạ không thể vào khuôn viên trường nếu không đăng ký trước và xuất trình giấy tờ.',
+  },
+  {
+    id: 'faq-tham-quan',
+    q: 'Phụ huynh có thể tham quan cơ sở trước khi quyết định không?',
+    a: 'Có. Phụ huynh nên đến tham quan trực tiếp ít nhất 1 cơ sở để cảm nhận môi trường học tập, gặp giáo viên bản ngữ, và quan sát hoạt động của học sinh. Buổi tham quan kéo dài 45-60 phút, hoàn toàn miễn phí. Đặt lịch qua Hotline 0916 961 409 hoặc Zalo.',
+  },
+  {
+    id: 'faq-si-so',
+    q: 'Mỗi lớp tại Trường Việt Anh có bao nhiêu học sinh?',
+    a: 'Sĩ số mỗi lớp: Mầm non 20-25 trẻ/lớp (2 giáo viên + 1 trợ giảng), Tiểu học 24 học sinh/lớp (1 giáo viên chủ nhiệm + giáo viên bản ngữ), THCS-THPT 24 học sinh/lớp. Tỷ lệ này giúp mỗi em được quan tâm trong hoạt động nhóm và dự án.',
+  },
+  {
+    id: 'faq-mo-rong',
+    q: 'Trường Việt Anh có kế hoạch mở rộng thêm cơ sở mới không?',
+    a: 'Có. Trường đang khảo sát thêm các địa điểm tại TP.HCM và các tỉnh lân cận. Cơ sở mới dùng cùng triết lý giáo dục, chương trình và tiêu chuẩn cơ sở vật chất như các cơ sở hiện tại.',
+  },
+  {
+    id: 'faq-an-toan-tre-nho',
+    q: 'Cơ sở vật chất có đảm bảo an toàn cho trẻ nhỏ không?',
+    a: 'Mọi cơ sở đều có: hệ thống camera giám sát 24/7, bảo vệ chuyên nghiệp, cổng ra vào kiểm soát bằng thẻ, sàn chống trượt, góc bo tròn cho khu mầm non, hệ thống phòng cháy chữa cháy đạt chuẩn, và y tế trường trực full-time.',
+  },
+];
 
 const structuredData = [
   {
@@ -47,7 +97,7 @@ const structuredData = [
         "addressCountry": "VN"
       }
     ],
-    "speakable": { "@type": "SpeakableSpecification", "cssSelector": [".gi-h1", ".gi-subtitle"] }
+    "speakable": { "@type": "SpeakableSpecification", "cssSelector": ["#tc-h1", ".cs-tl__chu"] }
   },
   {
     "@context": "https://schema.org",
@@ -76,35 +126,7 @@ const structuredData = [
   {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Trường Việt Anh có bãi đỗ xe cho phụ huynh không?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Có. Các cơ sở tại TP.HCM đều có khu vực đậu xe máy và ô tô cho phụ huynh khi đưa đón con. Cơ sở Gò Vấp (160/72 Phan Huy Ích) và Bình Tân có bãi đỗ xe rộng rãi nhất." }
-      },
-      {
-        "@type": "Question",
-        "name": "Sân chơi tại các cơ sở Trường Việt Anh có rộng không?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Tất cả cơ sở đều có sân chơi ngoài trời với thiết bị vận động phù hợp từng lứa tuổi. Cơ sở Gò Vấp và Bình Tân có khuôn viên rộng nhất với sân bóng, sân đa năng và khu vui chơi phân theo lứa tuổi." }
-      },
-      {
-        "@type": "Question",
-        "name": "An ninh tại Trường Việt Anh được đảm bảo như thế nào?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Mỗi cơ sở đều có hệ thống camera giám sát 24/7, bảo vệ trực cổng, thẻ đón trẻ cho phụ huynh, và quy trình đón-trả nghiêm ngặt. Người lạ không thể vào khuôn viên trường nếu không có giấy phép." }
-      },
-      {
-        "@type": "Question",
-        "name": "Phụ huynh có thể tham quan cơ sở trước khi quyết định không?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Tất nhiên. Trường Việt Anh khuyến khích phụ huynh đến tham quan trực tiếp để cảm nhận môi trường học tập. Đặt lịch qua Hotline 0916 961 409 hoặc Zalo để được sắp xếp buổi tham quan phù hợp — hoàn toàn miễn phí." }
-      },
-      {
-        "@type": "Question",
-        "name": "Mỗi lớp tại Trường Việt Anh có bao nhiêu học sinh?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Sĩ số tối đa: Mầm non 20-25 trẻ/lớp (2 giáo viên + 1 trợ giảng), Tiểu học 24 học sinh/lớp, THCS-THPT 24 học sinh/lớp. Tỷ lệ giáo viên/học sinh đảm bảo mỗi em được quan tâm đầy đủ." }
-      },
-      { "@type": "Question", "name": "Trường có kế hoạch mở rộng thêm cơ sở mới không?", "acceptedAnswer": { "@type": "Answer", "text": "Có. Trường Việt Anh liên tục mở rộng. Mỗi cơ sở mới áp dụng cùng triết lý, chương trình và tiêu chuẩn cơ sở vật chất như các cơ sở hiện tại." } },
-      { "@type": "Question", "name": "Cơ sở vật chất có đảm bảo an toàn cho trẻ nhỏ không?", "acceptedAnswer": { "@type": "Answer", "text": "An toàn là ưu tiên hàng đầu: camera 24/7, bảo vệ chuyên nghiệp, cổng kiểm soát thẻ, sàn chống trượt, góc bo tròn cho mầm non, PCCC đạt chuẩn, y tế trường trực full-time." } }
-    ]
+    "mainEntity": faqs.map((f) => ({ "@type": "Question", "name": f.q, "acceptedAnswer": { "@type": "Answer", "text": f.a } }))
   },
   {
     "@context": "https://schema.org",
@@ -138,9 +160,67 @@ const structuredData = [
     "priceRange": "$$"
   }
 ];
+
+const duong = [
+  { name: 'Trang chủ', href: '/' },
+  { name: 'Cơ sở', href: '/co-so' },
+];
+
+// Ảnh màn đầu: lễ khai giảng năm học 2026–2027 ở sân cơ sở Gò Vấp (album FotoOwl, ảnh 353848-65). Học sinh ngồi
+// quay lưng nên tấm form đè lên không che mặt ai; phông lễ nằm ở khoảng hở giữa tấm navy và form.
+const NEN_DAU = { goc: '/images/trang/trang-con/co-so-san-truong-khai-giang', co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1440 };
+
+const soDau = [
+  { so: String(schoolFacts.campuses), nhan: 'cơ sở chính thức' },
+  { so: '1–12', nhan: 'lớp học' },
+  { so: '7:00–19:00', nhan: 'Thứ 2 – Thứ 7' },
+];
+
+// Hai cơ sở chính thức: nổi bật, ảnh thật, chỉ đường một chạm, bản đồ chỉ nạp khi bấm.
+const chinhThuc = [
+  {
+    id: 'go-vap',
+    ten: 'Cơ sở Gò Vấp',
+    href: '/co-so/lien-cap-go-vap',
+    anh: '/images/co-so/go-vap',
+    alt: 'Lối vào cơ sở Gò Vấp của Trường Việt Anh, hai bên tường gạch vàng, biển tên trường phía trên cửa',
+    diaChi: '160/72 Phan Huy Ích, Phường An Hội Tây, TP.HCM',
+    mapLink: 'https://maps.google.com/?q=160/72+Phan+Huy+Ích,+Gò+Vấp,+TP.HCM',
+    truyVan: '160%2F72+Phan+Huy+%C3%8Dch%2C+G%C3%B2+V%E1%BA%A5p%2C+TP.HCM',
+    phuHop: 'Gia đình tại Gò Vấp, Quận 12, Tân Bình, Bình Thạnh và lân cận.',
+    moTa: [
+      'Cơ sở Gò Vấp (Phan Huy Ích) là cơ sở liên cấp lớn nhất trong hệ thống, phù hợp cho gia đình có nhiều con ở các cấp học khác nhau. Khuôn viên rộng rãi với sân bóng, sân đa năng, khu vui chơi phân theo lứa tuổi.',
+      'Khu tiểu học và trung học ở từng khu vực riêng. Phòng học rộng, thoáng, có phòng nghệ thuật, phòng âm nhạc và sân chơi ngoài trời.',
+    ],
+  },
+  {
+    id: 'binh-tan',
+    ten: 'Cơ sở Bình Tân',
+    href: '/co-so/lien-cap-binh-tan',
+    anh: '/images/co-so/binh-tan',
+    alt: 'Mặt tiền cơ sở Bình Tân, tòa nhà nhiều tầng có biển Trường Việt Anh trên cao',
+    diaChi: 'Số 7, Đường 38A, Q. Bình Tân, TP.HCM',
+    mapLink: 'https://maps.google.com/?q=Số+7+đường+38A,+Bình+Tân,+TP.HCM',
+    truyVan: 'S%E1%BB%91+7+%C4%91%C6%B0%E1%BB%9Dng+38A%2C+B%C3%ACnh+T%C3%A2n%2C+TP.HCM',
+    phuHop: 'Gia đình tại Bình Tân, Bình Chánh, Tân Phú, Quận 6 và lân cận.',
+    moTa: [
+      'Cơ sở Bình Tân phục vụ phụ huynh khu vực phía Tây TP.HCM: Bình Tân, Bình Chánh, Tân Phú. Khuôn viên rộng rãi, nhiều không gian xanh cho trẻ vận động ngoài trời. Cơ sở mới được nâng cấp, có phòng học máy lạnh và sân chơi đa năng.',
+      'Bãi đỗ xe tại cơ sở Bình Tân là rộng nhất trong hệ thống, thuận tiện cho phụ huynh đưa đón bằng ô tô.',
+    ],
+  },
+];
+const chiDuong = (truyVan: string) => `https://www.google.com/maps/dir/?api=1&destination=${truyVan}`;
+
+const xemTiep = [
+  { href: '/gioi-thieu', nhan: 'Giới thiệu', ten: 'Giới thiệu Trường Việt Anh', mo: 'Triết lý, chương trình và hệ thống liên cấp Mầm non - THPT.', anh: '/images/cap-hoc/tieu-hoc-480.webp' },
+  { href: '/hoc-phi', nhan: 'Học phí', ten: 'Bảng học phí Trường Việt Anh 2026-2027', mo: 'Học phí các cấp, chính sách học bổng và ưu đãi khi đăng ký sớm.', anh: '/images/cap-hoc/thpt-480.webp' },
+  { href: '/lien-he', nhan: 'Liên hệ', ten: 'Liên hệ Trường Việt Anh', mo: 'Hotline, Zalo, Email, giờ làm việc và tư vấn lộ trình học.', anh: '/images/cap-hoc/thcs-480.webp' },
+  { href: MUC_XEM_TIEP.tuyenSinh.href, nhan: 'Tuyển sinh', ten: MUC_XEM_TIEP.tuyenSinh.ten, mo: MUC_XEM_TIEP.tuyenSinh.mo, anh: MUC_XEM_TIEP.tuyenSinh.anh },
+];
+const TC = '/images/trang/trang-con';
 ---
 
-<BaseLayout
+<KhungTrang
   title="Cơ Sở Trường Việt Anh Ở Đâu? Địa Chỉ Gò Vấp, Bình Tân"
   description="Trường Việt Anh có 2 cơ sở chính thức ở TP.HCM: 160/72 Phan Huy Ích (Gò Vấp) và Số 7 Đường 38A (Bình Tân). Xem cơ sở nào gần nhà, cấp học, giờ đón khách."
   keywords="cơ sở trường việt anh, cơ sở gò vấp bình tân, trường việt anh long an kiên giang, địa chỉ trường vsc"
@@ -148,537 +228,429 @@ const structuredData = [
   ogImage="https://media.truongvietanh.com/images/extra-big-img3-scaled.webp"
   structuredData={structuredData}
 >
-  <div class="gi-page">
-    <HeaderBase />
+  <DauCon
+    duong={duong}
+    tieuDe="Cơ Sở Trường Việt Anh: Địa Chỉ và Cơ Sở Gần Nhà"
+    mo="Gò Vấp: 160/72 Phan Huy Ích. Bình Tân: Số 7, Đường 38A."
+    capNhat="22/12/2026"
+    capNhatIso="2026-12-22"
+    nguoi="Nguyễn Mạnh Dương"
+    so={soDau}
+    nut={{ chu: 'Xem cơ sở gần nhà', href: '#hcm', viTri: 'hero', cta: 'co-so-dau-xem-co-so' }}
+    bo={NEN_DAU}
+    alt="Lễ khai giảng năm học 2026–2027 ở sân cơ sở Gò Vấp, học sinh mặc đồng phục vàng xanh ngồi kín sân"
+    viTri="50% 55%"
+  >
+    <FormCon
+      formId="co-so-form"
+      funnelCode="co-so-pillar"
+      schoolLevel="tieu-hoc"
+      title="Đặt lịch tham quan cơ sở gần nhất"
+      description=""
+    />
+  </DauCon>
 
-    <!-- ====== HERO WITH FORM ====== -->
-    <section class="gi-hero">
-      <div class="gi-container gi-hero-inner">
-        <div class="gi-hero-left">
-          <nav class="gi-breadcrumb" aria-label="Breadcrumb">
-            <a href="/">Trang chủ</a>
-            <span aria-hidden="true">/</span>
-            <span>Cơ sở</span>
-          </nav>
+  <!-- ══════ 1. Hai cơ sở chính thức: ảnh lớn, địa chỉ, chỉ đường một chạm ══════ -->
+  <PhanCon id="hcm" tieuDe="Cơ sở chính thức tại TP. Hồ Chí Minh">
+    <p slot="mo" class="cs-tl__chu">Trường Việt Anh có <b>2 cơ sở chính thức</b> tại TP.HCM, dạy lớp 1–12: Gò Vấp và Bình Tân. Bé mầm non học tại 573 Lê Đức Thọ, trường cùng chủ đầu tư.</p>
 
-          <h1 class="gi-h1">Cơ Sở Trường Việt Anh: Địa Chỉ và Cơ Sở Gần Nhà</h1>
-          <p class="gi-subtitle">Trường Việt Anh có 2 cơ sở chính thức tại TP.HCM, đều dạy từ lớp 1 đến lớp 12: Gò Vấp (160/72 Phan Huy Ích) và Bình Tân (Số 7, Đường 38A). Nhà ở Gò Vấp, Quận 12, Tân Bình, Bình Thạnh thì gần cơ sở Gò Vấp; ở Bình Tân, Bình Chánh, Tân Phú, Quận 6 thì gần cơ sở Bình Tân. Bé mầm non học tại 573 Lê Đức Thọ, Gò Vấp, trường cùng chủ đầu tư.</p>
-          <p class="gi-last-updated">Cập nhật lần cuối: Tháng 12, 2026</p>
-
-
-          <div class="gi-trust-badges">
-            <div class="gi-badge"><strong>{schoolFacts.campuses}</strong> Cơ sở chính thức</div>
-            <div class="gi-badge"><strong>3</strong> Tỉnh thành</div>
-            <div class="gi-badge"><strong>MN-THPT</strong> Liên cấp</div>
+    <div class="cs-chinh">
+      {chinhThuc.map((c) => (
+        <article class="tc-the" id={c.id}>
+          <div class="tc-the__anh cs-anh">
+            <img src={`${c.anh}-1120.webp`} srcset={`${c.anh}-640.webp 640w, ${c.anh}-1120.webp 1120w`} sizes="(max-width: 768px) 92vw, 640px" alt={c.alt} width="1120" height="694" loading="lazy" decoding="async" />
+            <button type="button" class="cs-anh__nut" data-bando={`https://maps.google.com/maps?q=${c.truyVan}&z=16&output=embed`} data-ten={`Bản đồ ${c.ten}`} data-cta={`co-so-ban-do-${c.id}`}>Xem bản đồ</button>
           </div>
-        </div>
-
-        <div class="gi-hero-right">
-          <div class="gi-form-card">
-            <p class="gi-form-heading">Đặt lịch tham quan cơ sở gần nhất</p>
-            <LeadFormTwoStepEmailFirst
-              formId="co-so-form"
-              funnelCode="co-so-pillar"
-              schoolLevel="tieu-hoc"
-            />
+          <div class="tc-the__than">
+            <h3><a href={c.href}>{c.ten}</a></h3>
+            <p class="cs-diachi"><a href={c.mapLink} target="_blank" rel="noopener">{c.diaChi}</a></p>
+            <dl class="cs-ct">
+              <div><dt>Giờ</dt><dd>T2–T7, 7:00–19:00</dd></div>
+              <div><dt>Phù hợp</dt><dd>{c.phuHop}</dd></div>
+            </dl>
+            <p class="cs-nut">
+              <a class="tm-nut tm-nut--navy" href={chiDuong(c.truyVan)} target="_blank" rel="noopener" data-cta={`co-so-chi-duong-${c.id}`} data-cta-position="hcm">Chỉ đường</a>
+              <a class="tm-nut tm-nut--vang" href="#co-so-bottom-form-co-so-bottom" data-cta={`co-so-dat-lich-${c.id}`} data-cta-position="hcm">Đặt lịch tham quan</a>
+              <a class="tm-nut tm-nut--vien" href="tel:0916961409" data-cta={`co-so-goi-${c.id}`} data-cta-position="hcm">Gọi</a>
+            </p>
+            <details class="tc-gap">
+              <summary>Cấp học, hotline, khuôn viên</summary>
+              <p>Liên cấp TH - THCS - THPT. Hotline <a href="tel:0916961409">0916 961 409</a>. Giờ làm việc {GIO}.</p>
+              {c.moTa.map((m) => <p>{m}</p>)}
+            </details>
           </div>
+        </article>
+      ))}
+    </div>
+  </PhanCon>
+
+  <!-- ══════ 2. Trường cùng chủ đầu tư + phụ trách vận hành: bốn ô ảnh ══════ -->
+  <PhanCon id="tong-quan" tieuDe="Trường Việt Anh có bao nhiêu cơ sở?" nen="xam">
+    <p slot="mo">2 cơ sở chính thức, 4 trường cùng chủ đầu tư, 2 trường phụ trách vận hành.</p>
+
+    <div class="cs-nhom">
+      <div id="long-an">
+        <h3 class="cs-h3">Cơ sở cùng chủ đầu tư</h3>
+        <div class="cs-phu cs-vuot">
+          <article class="tc-the" id="mn-go-vap" data-hien>
+            <div class="tc-the__anh">
+              <img src="/images/co-so/mam-non-640.webp" srcset="/images/co-so/mam-non-640.webp 640w, /images/co-so/mam-non-800.webp 800w, /images/co-so/mam-non-1120.webp 1120w" sizes="(max-width: 640px) 84vw, 420px" alt="Sân chơi mầm non Việt Anh Gò Vấp với cầu trượt và đồ chơi ngoài trời" width="1120" height="694" loading="lazy" decoding="async" />
+            </div>
+            <div class="tc-the__than">
+              <h4><a href="/co-so/mam-non-go-vap">Mầm non Việt Anh Gò Vấp</a></h4>
+              <p class="cs-diachi"><a href="https://maps.google.com/?q=573+Lê+Đức+Thọ,+Gò+Vấp,+TP.HCM" target="_blank" rel="noopener">573 Lê Đức Thọ, Phường An Hội Đông, TP.HCM</a></p>
+              <div class="cs-lk">
+                <a class="tc-di" href="https://www.google.com/maps/dir/?api=1&destination=573+L%C3%AA+%C4%90%E1%BB%A9c+Th%E1%BB%8D%2C+G%C3%B2+V%E1%BA%A5p%2C+TP.HCM" target="_blank" rel="noopener" data-cta="co-so-chi-duong-mn-go-vap">Chỉ đường</a>
+                <a href="tel:0774588988">0774 588 988</a>
+              </div>
+              <details class="tc-gap">
+                <summary>Về trường này</summary>
+                <p>Mầm non (12 tháng - 6 tuổi). Giờ làm việc {GIO}.</p>
+                <p>Cơ sở dành riêng cho trẻ 12 tháng đến 6 tuổi: phòng học, sân chơi và khu ăn uống cho trẻ nhỏ, góc tròn an toàn, nội thất vừa tầm với, màu sắc tươi sáng.</p>
+                <p>Cơ sở có <b>bể bơi riêng</b> cho trẻ mầm non (mực nước nông, có giáo viên bơi chuyên trách), phòng nghệ thuật đủ dụng cụ vẽ, nặn, cắt dán, và sân chơi ngoài trời với cầu trượt, xích đu, nhà banh. Dinh dưỡng do chuyên gia thiết kế, thực đơn thay đổi hàng ngày.</p>
+                <p><b>Phù hợp cho:</b> gia đình tại Gò Vấp, Bình Thạnh, Quận 12, Tân Phú muốn cho con học chuyên mầm non.</p>
+              </details>
+            </div>
+          </article>
+
+          <article class="tc-the" id="nhan-le" data-hien>
+            <div class="tc-the__anh">
+              <img src="/images/co-so/nhan-le-640.webp" srcset="/images/co-so/nhan-le-640.webp 640w, /images/co-so/nhan-le-1120.webp 1120w" sizes="(max-width: 640px) 84vw, 420px" alt="Cổng trường Mầm non Nhân Lễ tại Long Hậu" width="1120" height="694" loading="lazy" decoding="async" />
+            </div>
+            <div class="tc-the__than">
+              <h4><a href="/co-so/mam-non-nhan-le">Mầm Non Nhân Lễ</a></h4>
+              <p class="cs-diachi">22 Đường D2, KDC Long Hậu, Ấp Long Hậu 3, Xã Cần Giuộc, Tây Ninh</p>
+              <div class="cs-lk">
+                <a class="tc-di" href="https://www.google.com/maps/dir/?api=1&destination=22+%C4%90%C6%B0%E1%BB%9Dng+D2%2C+KDC+Long+H%E1%BA%ADu%2C+C%E1%BA%A7n+Giu%E1%BB%99c%2C+T%C3%A2y+Ninh" target="_blank" rel="noopener" data-cta="co-so-chi-duong-nhan-le">Chỉ đường</a>
+                <a href="tel:0902095956">0902 095 956</a>
+              </div>
+              <details class="tc-gap">
+                <summary>Về trường này</summary>
+                <p>Mầm non (12 tháng - 6 tuổi) tại KDC Long Hậu, xã Cần Giuộc, giáp ranh TP.HCM (gần Nhà Bè). Khuôn viên xanh, thoáng. Cùng chương trình tiếng Anh với giáo viên bản ngữ như các cơ sở tại TP.HCM.</p>
+              </details>
+            </div>
+          </article>
+
+          <article class="tc-the" id="thai-son" data-hien>
+            <div class="tc-the__anh">
+              <img src="/images/co-so/thai-son-640.webp" srcset="/images/co-so/thai-son-640.webp 640w, /images/co-so/thai-son-1120.webp 1120w" sizes="(max-width: 640px) 84vw, 420px" alt="Cổng Trường Tiểu học Thái Sơn tại Long Hậu" width="1120" height="694" loading="lazy" decoding="async" />
+            </div>
+            <div class="tc-the__than">
+              <h4><a href="/co-so/thai-son">Mầm Non Thái Sơn</a></h4>
+              <h4>Tiểu Học Thái Sơn</h4>
+              <p class="cs-diachi">Khu Dân cư Thái Sơn, Long Hậu, Cần Giuộc, Tây Ninh</p>
+              <div class="cs-lk">
+                <a class="tc-di" href="https://www.google.com/maps/dir/?api=1&destination=Khu+D%C3%A2n+c%C6%B0+Th%C3%A1i+S%C6%A1n%2C+Long+H%E1%BA%ADu%2C+C%E1%BA%A7n+Giu%E1%BB%99c%2C+T%C3%A2y+Ninh" target="_blank" rel="noopener" data-cta="co-so-chi-duong-thai-son">Chỉ đường</a>
+                <a href="tel:0902095956">0902 095 956</a>
+              </div>
+              <details class="tc-gap">
+                <summary>Về hai trường này</summary>
+                <p>Mầm non (12 tháng - 6 tuổi), Tiểu học (Lớp 1-5).</p>
+                <p>Mầm non tại Khu Dân cư Thái Sơn, xã Cần Giuộc, xây theo tiêu chuẩn mới nhất của hệ thống Việt Anh: phòng học thoáng mát, sân chơi đủ thiết bị vận động, khu ăn uống sạch sẽ. Trẻ học chương trình immersion với giáo viên bản ngữ.</p>
+                <p>Tiểu học song ngữ tại Tây Ninh. Học sinh Mầm Non Thái Sơn lên thẳng Tiểu Học Thái Sơn. Chương trình UK Curriculum kết hợp Bộ GD&amp;ĐT, giáo viên bản ngữ full-time, SteamE và Coding từ lớp 1.</p>
+              </details>
+            </div>
+          </article>
         </div>
       </div>
-    </section>
 
-    <!-- ====== TOC + CONTENT ====== -->
-    <div class="gi-container gi-body">
-      <p class="gi-last-updated">Cập nhật lần cuối: Tháng 12/2026</p>
-      <!-- Sticky TOC sidebar -->
-      <nav class="gi-toc" aria-label="Mục lục">
-        <p class="gi-toc-title">Mục lục</p>
-        <ol class="gi-toc-list">
-          <li><a href="#tong-quan">Tổng quan</a></li>
-          <li><a href="#hcm">Cơ sở chính thức</a></li>
-          <li><a href="#long-an">Cùng chủ đầu tư</a></li>
-          <li><a href="#kien-giang">Phụ trách vận hành</a></li>
-          <li><a href="#khac-biet">Khác nhau điều gì?</a></li>
-          <li><a href="#danh-gia">Đánh giá phụ huynh</a></li>
-          <li><a href="#faq">Câu hỏi thường gặp</a></li>
-        </ol>
-        <a href="#co-so-form-co-so-pillar" class="gi-toc-cta">Đặt lịch tham quan</a>
-      </nav>
-
-      <!-- Main content -->
-      <article class="gi-main">
-
-        <!-- Section 1: Tổng quan -->
-        <section id="tong-quan" class="gi-section">
-          <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></span>Trường Việt Anh có bao nhiêu cơ sở?</h2>
-          <p>Trường Việt Anh có <strong>2 cơ sở chính thức</strong> tại TP. Hồ Chí Minh: cơ sở Gò Vấp và cơ sở Bình Tân. Cùng chủ đầu tư với Trường Việt Anh có 4 trường: Mầm non Việt Anh (Gò Vấp), Mầm non Nhân Lễ, Mầm non và Tiểu học Thái Sơn (Cần Giuộc, Tây Ninh). Trường Việt Anh còn phụ trách vận hành Mầm non và Tiểu học Mekong Xanh (Rạch Giá, An Giang).</p>
-          <p>Mỗi cơ sở trong hệ thống đều vận hành theo cùng một <a href="/gioi-thieu">triết lý giáo dục</a>, cùng hệ thống quản lý chất lượng PDR (Plan-Do-Review), cùng chương trình 100% tiếng Anh với giáo viên bản ngữ. Dù học ở cơ sở nào, con vẫn nhận được chất lượng giáo dục đồng nhất, chỉ khác nhau về vị trí địa lý và quy mô khuôn viên.</p>
-
-          <img src="https://media.truongvietanh.com/images/the-thao-05.webp" alt="Sân thể thao Trường Việt Anh" loading="lazy" width="1200" height="auto" class="section-img" />
-
-          <p>Hệ thống liên cấp từ <a href="/chuong-trinh/">Mầm non đến THPT</a> giúp phụ huynh yên tâm về lộ trình học tập dài hạn. Con có thể bắt đầu từ lớp Mầm (12 tháng tuổi) và tiếp tục học đến lớp 12 trong cùng hệ thống, với chương trình kết nối liền mạch giữa các cấp. Đây là ưu thế lớn so với các trường chỉ có một cấp duy nhất: phụ huynh không phải lo tìm trường mới mỗi khi con chuyển cấp. Phụ huynh có thể tìm hiểu thêm về <a href="/hoc-phi">học phí các cấp học</a> hoặc <a href="/tuyen-sinh">quy trình tuyển sinh</a> tại đây.</p>
-
-          <div class="gi-evidence-bar">
-            <div class="gi-evidence-item">
-              <strong>{schoolFacts.campuses}</strong>
-              <span>Cơ sở chính thức</span>
-            </div>
-            <div class="gi-evidence-item">
-              <strong>3</strong>
-              <span>Tỉnh thành (TP.HCM, Tây Ninh, An Giang)</span>
-            </div>
-            <div class="gi-evidence-item">
-              <strong>14+</strong>
-              <span>Năm hoạt động</span>
-            </div>
-            <div class="gi-evidence-item">
-              <strong>MN-THPT</strong>
-              <span>Liên cấp đầy đủ</span>
-            </div>
+      <div id="kien-giang">
+        <h3 class="cs-h3">Phụ trách vận hành (An Giang)</h3>
+        <article class="tc-the cs-mekong" data-hien>
+          <div class="tc-the__anh">
+            <img src="/images/co-so/mekong-640.webp" srcset="/images/co-so/mekong-640.webp 640w, /images/co-so/mekong-1120.webp 1120w" sizes="(max-width: 640px) 92vw, 420px" alt="Tòa nhà trường Mekong Xanh tại Rạch Giá" width="1120" height="694" loading="lazy" decoding="async" />
           </div>
-        </section>
-
-        <!-- Section 2: TP.HCM -->
-        <section id="hcm" class="gi-section">
-          <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></span>1. Cơ sở chính thức (TP. Hồ Chí Minh)</h2>
-          <p>Trường Việt Anh có <strong>2 cơ sở chính thức</strong> tại TP. Hồ Chí Minh: Gò Vấp và Bình Tân. Mỗi cơ sở phục vụ khu vực dân cư khác nhau, giúp phụ huynh chọn trường gần nhà nhất.</p>
-
-          <div class="cs-campus-detail-list">
-            <!-- Gò Vấp -->
-            <div id="go-vap" class="cs-campus-detail">
-              <div class="cs-campus-header">
-                <h3><a href="/co-so/lien-cap-go-vap" style="color:inherit">Cơ sở Gò Vấp</a></h3>
-                <span class="cs-campus-tag">Liên cấp TH - THCS - THPT</span>
-              </div>
-              <div class="cs-campus-body">
-                <div class="cs-campus-info">
-                  <p><strong>Địa chỉ:</strong> <a href="https://maps.google.com/?q=160/72+Phan+Huy+Ích,+Gò+Vấp,+TP.HCM" target="_blank" rel="noopener">160/72 Phan Huy Ích, Phường An Hội Tây, TP.HCM</a></p>
-                  <p><strong>Hotline:</strong> <a href="tel:0916961409">0916 961 409</a></p>
-                  <p><strong>Cấp học:</strong> Tiểu học, THCS, THPT</p>
-                  <p><strong>Giờ làm việc:</strong> T2-T7: 7:00-19:00 | CN: ngoài giờ, tham quan được nếu hẹn trước</p>
-                </div>
-                <div class="cs-campus-desc">
-                  <p>Cơ sở Gò Vấp (Phan Huy Ích) là cơ sở liên cấp lớn nhất trong hệ thống, phù hợp cho gia đình có nhiều con ở các cấp học khác nhau. Khuôn viên rộng rãi với sân bóng, sân đa năng, khu vui chơi phân theo lứa tuổi.</p>
-                  <p>Khu tiểu học và trung học được bố trí khoa học theo từng khu vực riêng. Phòng học rộng, thoáng, đầy đủ thiết bị hiện đại, phòng nghệ thuật, phòng âm nhạc và sân chơi ngoài trời.</p>
-                  <p><strong>Phù hợp cho:</strong> Gia đình tại Gò Vấp, Quận 12, Tân Bình, Bình Thạnh và lân cận.</p>
-                </div>
-              </div>
+          <div class="tc-the__than">
+            <h4><a href="/co-so/mekong-xanh">Mầm Non Mekong Xanh</a></h4>
+            <h4>Tiểu Học Mekong Xanh</h4>
+            <p class="cs-diachi">Lô E7, Khu đô thị Tây Bắc, TP. Rạch Giá, Tỉnh An Giang</p>
+            <div class="cs-lk">
+              <a class="tc-di" href="https://www.google.com/maps/dir/?api=1&destination=L%C3%B4+E7%2C+Khu+%C4%91%C3%B4+th%E1%BB%8B+T%C3%A2y+B%E1%BA%AFc%2C+R%E1%BA%A1ch+Gi%C3%A1" target="_blank" rel="noopener" data-cta="co-so-chi-duong-mekong">Chỉ đường</a>
+              <a href="tel:0346455455">0346 455 455</a>
             </div>
-
-            <!-- Bình Tân -->
-            <div id="binh-tan" class="cs-campus-detail">
-              <div class="cs-campus-header">
-                <h3><a href="/co-so/lien-cap-binh-tan" style="color:inherit">Cơ sở Bình Tân</a></h3>
-                <span class="cs-campus-tag">Liên cấp TH - THCS - THPT</span>
-              </div>
-              <div class="cs-campus-body">
-                <div class="cs-campus-info">
-                  <p><strong>Địa chỉ:</strong> <a href="https://maps.google.com/?q=Số+7+đường+38A,+Bình+Tân,+TP.HCM" target="_blank" rel="noopener">Số 7, Đường 38A, Q. Bình Tân, TP.HCM</a></p>
-                  <p><strong>Hotline:</strong> <a href="tel:0916961409">0916 961 409</a></p>
-                  <p><strong>Cấp học:</strong> Tiểu học, THCS, THPT</p>
-                  <p><strong>Giờ làm việc:</strong> T2-T7: 7:00-19:00 | CN: ngoài giờ, tham quan được nếu hẹn trước</p>
-                </div>
-                <div class="cs-campus-desc">
-                  <p>Cơ sở Bình Tân phục vụ phụ huynh khu vực phía Tây TP.HCM: Bình Tân, Bình Chánh, Tân Phú. Khuôn viên rộng rãi, nhiều không gian xanh cho trẻ vận động ngoài trời. Đây là cơ sở mới được nâng cấp với trang thiết bị hiện đại, phòng học máy lạnh, sân chơi đa năng.</p>
-                  <p>Bãi đỗ xe tại cơ sở Bình Tân là rộng nhất trong hệ thống, thuận tiện cho phụ huynh đưa đón bằng ô tô.</p>
-                  <p><strong>Phù hợp cho:</strong> Gia đình tại Bình Tân, Bình Chánh, Tân Phú, Quận 6 và lân cận.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Section 3: Tây Ninh -->
-        <section id="long-an" class="gi-section">
-          <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></span>2. Cơ sở cùng chủ đầu tư</h2>
-          <p>Các trường dưới đây có quyết định cho phép hoạt động riêng và cùng chủ đầu tư với Trường Việt Anh: Mầm non Việt Anh tại Gò Vấp (TP. Hồ Chí Minh); Mầm non Nhân Lễ, Mầm non Thái Sơn và Tiểu học Thái Sơn tại Cần Giuộc (Tây Ninh).</p>
-
-          <div class="cs-campus-detail-list">
-            <!-- Mầm non Việt Anh Gò Vấp -->
-            <div id="mn-go-vap" class="cs-campus-detail">
-              <div class="cs-campus-header">
-                <h3><a href="/co-so/mam-non-go-vap" style="color:inherit">Mầm non Việt Anh Gò Vấp</a></h3>
-                <span class="cs-campus-tag cs-tag-mn">Chuyên Mầm non</span>
-              </div>
-              <div class="cs-campus-body">
-                <div class="cs-campus-info">
-                  <p><strong>Địa chỉ:</strong> <a href="https://maps.google.com/?q=573+Lê+Đức+Thọ,+Gò+Vấp,+TP.HCM" target="_blank" rel="noopener">573 Lê Đức Thọ, Phường An Hội Đông, TP.HCM</a></p>
-                  <p><strong>Hotline:</strong> <a href="tel:0774588988">0774 588 988</a></p>
-                  <p><strong>Cấp học:</strong> Mầm non (12 tháng - 6 tuổi)</p>
-                  <p><strong>Giờ làm việc:</strong> T2-T7: 7:00-19:00 | CN: ngoài giờ, tham quan được nếu hẹn trước</p>
-                </div>
-                <div class="cs-campus-desc">
-                  <p>Cơ sở chuyên mầm non tại đường Lê Đức Thọ được thiết kế riêng cho trẻ 12 tháng đến 6 tuổi. Toàn bộ không gian, từ phòng học, sân chơi đến khu vực ăn uống, đều tối ưu cho trẻ nhỏ: góc tròn an toàn, nội thất vừa tầm với, màu sắc tươi sáng kích thích sáng tạo.</p>
-                  <p>Cơ sở có <strong>bể bơi riêng</strong> cho trẻ mầm non (mực nước nông, có giáo viên bơi chuyên trách), phòng nghệ thuật với đầy đủ dụng cụ vẽ-nặn-cắt dán, và sân chơi ngoài trời rộng rãi với cầu trượt, xích đu, nhà banh. Dinh dưỡng do chuyên gia thiết kế, thực đơn thay đổi hàng ngày.</p>
-                  <p><strong>Phù hợp cho:</strong> Gia đình tại Gò Vấp, Bình Thạnh, Quận 12, Tân Phú muốn cho con học chuyên mầm non.</p>
-                </div>
-              </div>
-            </div>
-
-            <div id="nhan-le" class="cs-campus-detail">
-              <div class="cs-campus-header">
-                <h3><a href="/co-so/mam-non-nhan-le" style="color:inherit">Mầm Non Nhân Lễ</a></h3>
-                <span class="cs-campus-tag cs-tag-mn">Chuyên Mầm non</span>
-              </div>
-              <div class="cs-campus-body">
-                <div class="cs-campus-info">
-                  <p><strong>Địa chỉ:</strong> 22 Đường D2, KDC Long Hậu, Ấp Long Hậu 3, Xã Cần Giuộc, Tây Ninh</p>
-                  <p><strong>Hotline:</strong> <a href="tel:0902095956">0902 095 956</a></p>
-                  <p><strong>Cấp học:</strong> Mầm non (12 tháng - 6 tuổi)</p>
-                </div>
-                <div class="cs-campus-desc">
-                  <p>Cơ sở chuyên mầm non tại KDC Long Hậu, xã Cần Giuộc, khu vực giáp ranh TP.HCM (gần Nhà Bè). Khuôn viên xanh mát, không gian thoáng đãng, phù hợp cho trẻ phát triển trong môi trường gần gũi thiên nhiên. Cùng chương trình 100% tiếng Anh và giáo viên bản ngữ như các cơ sở tại TP.HCM.</p>
-                </div>
-              </div>
-            </div>
-
-            <div id="thai-son" class="cs-campus-detail">
-              <div class="cs-campus-header">
-                <h3><a href="/co-so/thai-son" style="color:inherit">Mầm Non Thái Sơn</a></h3>
-                <span class="cs-campus-tag cs-tag-mn">Chuyên Mầm non</span>
-              </div>
-              <div class="cs-campus-body">
-                <div class="cs-campus-info">
-                  <p><strong>Địa chỉ:</strong> Khu Dân cư Thái Sơn, Long Hậu, Cần Giuộc, Tây Ninh</p>
-                  <p><strong>Hotline:</strong> <a href="tel:0902095956">0902 095 956</a></p>
-                  <p><strong>Cấp học:</strong> Mầm non (12 tháng - 6 tuổi)</p>
-                </div>
-                <div class="cs-campus-desc">
-                  <p>Mầm non tại Khu Dân cư Thái Sơn, xã Cần Giuộc. Cơ sở được xây dựng theo tiêu chuẩn mới nhất của hệ thống Việt Anh, với phòng học thoáng mát, sân chơi đầy đủ thiết bị vận động, khu vực ăn uống sạch sẽ. Trẻ tại đây học cùng chương trình immersion và được giáo viên bản ngữ dạy trực tiếp.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="cs-campus-detail">
-              <div class="cs-campus-header">
-                <h3>Tiểu Học Thái Sơn</h3>
-                <span class="cs-campus-tag cs-tag-th">Tiểu học</span>
-              </div>
-              <div class="cs-campus-body">
-                <div class="cs-campus-info">
-                  <p><strong>Địa chỉ:</strong> Khu Dân cư Thái Sơn, Long Hậu, Cần Giuộc, Tây Ninh</p>
-                  <p><strong>Hotline:</strong> <a href="tel:0902095956">0902 095 956</a></p>
-                  <p><strong>Cấp học:</strong> Tiểu học (Lớp 1-5)</p>
-                </div>
-                <div class="cs-campus-desc">
-                  <p>Cơ sở tiểu học song ngữ tại Tây Ninh, tiếp nối chương trình mầm non Việt Anh. Học sinh từ Mầm Non Thái Sơn chuyển lên Tiểu Học Thái Sơn liền mạch, không gián đoạn. Chương trình UK Curriculum kết hợp Bộ GD&ĐT, giáo viên bản ngữ full-time, SteamE và Coding từ lớp 1.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Section 4: An Giang -->
-        <section id="kien-giang" class="gi-section">
-          <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></span>3. Cơ sở phụ trách vận hành (An Giang)</h2>
-          <p>Trường Việt Anh phụ trách vận hành 2 trường mang thương hiệu Mekong Xanh tại Rạch Giá (An Giang): Mầm non và Tiểu học.</p>
-
-          <div class="cs-campus-detail-list">
-            <div class="cs-campus-detail">
-              <div class="cs-campus-header">
-                <h3><a href="/co-so/mekong-xanh" style="color:inherit">Mầm Non Mekong Xanh</a></h3>
-                <span class="cs-campus-tag cs-tag-mn">Chuyên Mầm non</span>
-              </div>
-              <div class="cs-campus-body">
-                <div class="cs-campus-info">
-                  <p><strong>Địa chỉ:</strong> Lô E7, Khu đô thị Tây Bắc, TP. Rạch Giá, Tỉnh An Giang</p>
-                  <p><strong>Hotline:</strong> <a href="tel:0346455455">0346 455 455</a></p>
-                  <p><strong>Cấp học:</strong> Mầm non (12 tháng - 6 tuổi)</p>
-                </div>
-                <div class="cs-campus-desc">
-                  <p>Cơ sở mầm non đầu tiên của Việt Anh tại miền Tây. Môi trường xanh, thoáng mát, kết hợp các hoạt động ngoài trời đặc thù khu vực sông nước. Cùng chương trình 100% tiếng Anh, giáo viên bản ngữ và hệ thống PDR như tất cả cơ sở trong hệ thống.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="cs-campus-detail">
-              <div class="cs-campus-header">
-                <h3>Tiểu Học Mekong Xanh</h3>
-                <span class="cs-campus-tag cs-tag-th">Tiểu học</span>
-              </div>
-              <div class="cs-campus-body">
-                <div class="cs-campus-info">
-                  <p><strong>Địa chỉ:</strong> Lô E7, Khu đô thị Tây Bắc, TP. Rạch Giá, Tỉnh An Giang</p>
-                  <p><strong>Hotline:</strong> <a href="tel:0346455455">0346 455 455</a></p>
-                  <p><strong>Cấp học:</strong> Tiểu học (Lớp 1-5)</p>
-                </div>
-                <div class="cs-campus-desc">
-                  <p>Cơ sở tiểu học song ngữ tại An Giang, chương trình UK Curriculum kết hợp Bộ GD&ĐT. Phụ huynh tại Rạch Giá và các huyện lân cận không cần gửi con lên TP.HCM mà vẫn được hưởng chương trình giáo dục chất lượng quốc tế: 100% tiếng Anh, giáo viên bản ngữ, SteamE, Coding và hệ thống PDR đầy đủ.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Section 5: Tất cả cơ sở khác nhau điều gì? -->
-        <section id="khac-biet" class="gi-section">
-          <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>Tất cả cơ sở khác nhau điều gì?</h2>
-          <p>Câu trả lời ngắn gọn: <strong>khác địa chỉ, cùng chất lượng.</strong> Dù phụ huynh chọn cơ sở Gò Vấp, Bình Tân, Tây Ninh hay An Giang, con đều nhận được chương trình giáo dục hoàn toàn giống nhau. Dưới đây là những yếu tố đồng nhất giữa các cơ sở và trường liên quan:</p>
-
-          <img src="https://media.truongvietanh.com/images/vui-ve-04.webp" alt="Không gian vui chơi Trường Việt Anh" loading="lazy" width="1200" height="auto" class="section-img" />
-
-          <div class="gi-roadmap">
-            <h3>4 yếu tố đồng nhất tại mọi cơ sở</h3>
-            <div class="gi-roadmap-grid cs-uniform-grid">
-              <div class="gi-roadmap-item">
-                <div class="gi-roadmap-badge">TL</div>
-                <strong>Cùng triết lý giáo dục</strong>
-                <p>Tất cả cơ sở đều vận hành theo triết lý giáo dục Việt Anh: phát triển con người toàn diện, trí tuệ, nhân cách, thể chất và kỹ năng sống. 5 giá trị cốt lõi (Tôn trọng & Tự trọng, Trách nhiệm, Tài giỏi, Chính trực, Yêu thương) được rèn luyện hàng ngày ở mọi cơ sở.</p>
-              </div>
-              <div class="gi-roadmap-item">
-                <div class="gi-roadmap-badge">PDR</div>
-                <strong>Cùng hệ thống PDR</strong>
-                <p>Hệ thống Plan-Do-Review (PDR) theo dõi sự phát triển nhân cách của mỗi học sinh được áp dụng đồng nhất tại tất cả cơ sở. Phụ huynh nhận báo cáo hàng tháng theo cùng format, cùng tiêu chí đánh giá, dù con học ở bất kỳ cơ sở nào.</p>
-              </div>
-              <div class="gi-roadmap-item">
-                <div class="gi-roadmap-badge">CL</div>
-                <strong>Cùng chất lượng giáo viên</strong>
-                <p>Giáo viên bản ngữ (Anh, Mỹ, Úc) có bằng TESOL/CELTA được tuyển dụng theo cùng tiêu chuẩn cho tất cả cơ sở. Giáo viên Việt Nam đều có bằng cử nhân sư phạm trở lên và được đào tạo nội bộ theo chương trình Việt Anh trước khi đứng lớp.</p>
-              </div>
-              <div class="gi-roadmap-item">
-                <div class="gi-roadmap-badge">CT</div>
-                <strong>Cùng chương trình học</strong>
-                <p>Chương trình 100% tiếng Anh, UK Curriculum, SAM Math, SteamE, Coding, tất cả đều được triển khai đồng nhất. Sách giáo khoa, tài liệu, kế hoạch giảng dạy do bộ phận chuyên môn trung tâm thiết kế và phân phối đến từng cơ sở.</p>
-              </div>
-            </div>
-          </div>
-
-          <p>Khác biệt giữa các cơ sở chủ yếu nằm ở: <strong>vị trí địa lý</strong> (thuận tiện cho phụ huynh gần nhà), <strong>quy mô khuôn viên</strong> (cơ sở Gò Vấp và Bình Tân có khuôn viên rộng nhất), <strong>cấp học</strong> (một số cơ sở chuyên mầm non, một số liên cấp đầy đủ) và <strong>tên gọi</strong> (Mekong Xanh tại An Giang, Nhân Lễ/Thái Sơn tại Tây Ninh). Tuy nhiên, bản chất giáo dục và chất lượng là hoàn toàn đồng nhất.</p>
-
-          <p>Trường Việt Anh cũng hỗ trợ <strong>chuyển cơ sở</strong> cho phụ huynh thay đổi nơi ở. Nếu gia đình chuyển từ Gò Vấp sang Bình Tân, con có thể chuyển cơ sở mà không cần thi lại hay thích nghi chương trình mới, mọi thứ đều liền mạch.</p>
-        </section>
-
-        <!-- Section 6: Đánh giá phụ huynh -->
-        <section id="danh-gia" class="gi-section">
-          <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>Đánh giá phụ huynh về cơ sở vật chất Trường Việt Anh</h2>
-          <p>Dưới đây là chia sẻ thực tế từ phụ huynh về trải nghiệm cơ sở vật chất tại các cơ sở Trường Việt Anh. Xem thêm <a href="/phu-huynh">cẩm nang phụ huynh</a> hoặc <a href="/thanh-tich-hoc-tap">thành tích học sinh</a> để hiểu rõ hơn giá trị giáo dục tại Trường Việt Anh.</p>
-
-          <img src="https://media.truongvietanh.com/images/giao-vien-15.webp" alt="Lớp học tại cơ sở Trường Việt Anh" loading="lazy" width="1200" height="auto" class="section-img" />
-
-
-          <div class="gi-testimonials">
-            <blockquote class="gi-testimonial">
-              <p>"Lần đầu đến tham quan cơ sở Mầm non Việt Anh Gò Vấp (Lê Đức Thọ), tôi ấn tượng với sân chơi rộng và không gian thiết kế riêng cho trẻ nhỏ. Con gái tôi 3 tuổi, tôi yên tâm vì không gian an toàn, có camera khắp nơi, và bảo vệ kiểm soát cổng rất nghiêm. Sau 1 năm, cháu vẫn rất thích đi học mỗi ngày."</p>
-              <cite>Chị Lê Thuỳ Trang, phụ huynh lớp Chồi, cơ sở Gò Vấp (Lê Đức Thọ)</cite>
-            </blockquote>
-            <blockquote class="gi-testimonial">
-              <p>"Chúng tôi sống ở Tây Ninh, trước đây tính gửi con lên TP.HCM học trường quốc tế. Khi biết Việt Anh có cơ sở Thái Sơn ngay Cần Giuộc, gia đình quyết định cho con học tại đây. Cơ sở mới, sạch sẽ, giáo viên bản ngữ dạy rất tận tâm. Con không phải đi xa, học phí hợp lý hơn nhiều."</p>
-              <cite>Chị Nguyễn Hồng Nhung, phụ huynh MN Thái Sơn, Tây Ninh</cite>
-            </blockquote>
-          </div>
-        </section>
-
-        <!-- Section 7: FAQ -->
-        <section id="faq" class="gi-section">
-          <h2><span class="si"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>Câu hỏi thường gặp về cơ sở Trường Việt Anh</h2>
-          <p>Những câu hỏi phụ huynh thường đặt ra khi tìm hiểu về cơ sở vật chất và hệ thống trường Việt Anh.</p>
-
-          <div class="gi-faq-list">
-            <details class="gi-faq-item" open>
-              <summary>Các cơ sở Trường Việt Anh có bãi đỗ xe cho phụ huynh không?</summary>
-              <div class="gi-faq-answer">
-                <p><strong>Có.</strong> Tất cả cơ sở tại TP.HCM đều có khu vực đậu xe máy và ô tô cho phụ huynh khi đưa đón con. Cơ sở Gò Vấp (160/72 Phan Huy Ích) và Bình Tân có bãi đỗ xe rộng rãi nhất, thuận tiện cho phụ huynh đi ô tô.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Sân chơi tại các cơ sở có rộng không?</summary>
-              <div class="gi-faq-answer">
-                <p>Tất cả cơ sở đều có <strong>sân chơi ngoài trời</strong> với thiết bị vận động phù hợp từng lứa tuổi: cầu trượt, xích đu, nhà banh cho mầm non; sân bóng, sân đa năng cho tiểu học và trung học. Cơ sở Gò Vấp và Bình Tân có khuôn viên rộng nhất. Cơ sở Mầm non Việt Anh Gò Vấp (573 Lê Đức Thọ) có <strong>bể bơi riêng</strong> cho trẻ nhỏ. Trẻ vận động ngoài trời ít nhất 60 phút mỗi ngày.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>An ninh tại trường được đảm bảo như thế nào?</summary>
-              <div class="gi-faq-answer">
-                <p>An ninh là ưu tiên hàng đầu. Mỗi cơ sở đều có: <strong>camera giám sát 24/7</strong> phủ toàn bộ khuôn viên (hành lang, lớp học, sân chơi, cổng), <strong>bảo vệ trực cổng</strong> trong giờ học, <strong>thẻ đón trẻ</strong> cho phụ huynh (chỉ người có thẻ mới được đón con), và <strong>quy trình đón-trả nghiêm ngặt</strong>. Người lạ không thể vào khuôn viên trường nếu không đăng ký trước và xuất trình giấy tờ.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Phụ huynh có thể tham quan cơ sở trước khi quyết định không?</summary>
-              <div class="gi-faq-answer">
-                <p><strong>Tất nhiên, và chúng tôi khuyến khích điều này.</strong> Phụ huynh nên đến tham quan trực tiếp ít nhất 1 cơ sở để cảm nhận môi trường học tập, gặp giáo viên bản ngữ, và quan sát hoạt động của học sinh. Buổi tham quan kéo dài 45-60 phút, hoàn toàn <strong>miễn phí</strong>. Đặt lịch qua Hotline <a href="tel:0916961409">0916 961 409</a> hoặc <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener">Zalo</a>.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Mỗi lớp tại Trường Việt Anh có bao nhiêu học sinh?</summary>
-              <div class="gi-faq-answer">
-                <p>Sĩ số được kiểm soát để đảm bảo chất lượng dạy và học: <strong>Mầm non</strong> 20-25 trẻ/lớp (2 giáo viên + 1 trợ giảng), <strong>Tiểu học</strong> 24 học sinh/lớp (1 giáo viên chủ nhiệm + giáo viên bản ngữ), <strong>THCS-THPT</strong> 24 học sinh/lớp. Tỷ lệ giáo viên/học sinh này đảm bảo mỗi em được quan tâm đầy đủ, đặc biệt trong các hoạt động nhóm và dự án.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Trường Việt Anh có kế hoạch mở rộng thêm cơ sở mới không?</summary>
-              <div class="gi-faq-answer">
-                <p>Có. Trường Việt Anh liên tục mở rộng hệ thống để phục vụ nhu cầu giáo dục chất lượng cao tại các khu vực mới. Hiện tại, trường đang khảo sát thêm các địa điểm tại TP.HCM và các tỉnh lân cận. Mỗi cơ sở mới đều áp dụng cùng triết lý giáo dục, cùng chương trình và cùng tiêu chuẩn cơ sở vật chất như các cơ sở hiện tại.</p>
-              </div>
-            </details>
-            <details class="gi-faq-item">
-              <summary>Cơ sở vật chất có đảm bảo an toàn cho trẻ nhỏ không?</summary>
-              <div class="gi-faq-answer">
-                <p><strong>An toàn là ưu tiên hàng đầu.</strong> Mọi cơ sở đều có: hệ thống camera giám sát 24/7, bảo vệ chuyên nghiệp, cổng ra vào kiểm soát bằng thẻ, sàn chống trượt, góc bo tròn cho khu mầm non, hệ thống phòng cháy chữa cháy đạt chuẩn, và y tế trường trực full-time. Phụ huynh hoàn toàn yên tâm khi gửi con.</p>
-              </div>
+            <details class="tc-gap">
+              <summary>Về hai trường này</summary>
+              <p>Trường Việt Anh phụ trách vận hành 2 trường mang thương hiệu Mekong Xanh: Mầm non (12 tháng - 6 tuổi) và Tiểu học (Lớp 1-5).</p>
+              <p>Cơ sở mầm non đầu tiên của Việt Anh tại miền Tây, môi trường xanh, thoáng mát, có hoạt động ngoài trời đặc thù vùng sông nước. Cùng chương trình tiếng Anh, giáo viên bản ngữ và hệ thống PDR như các cơ sở trong hệ thống.</p>
+              <p>Tiểu học song ngữ tại An Giang, chương trình UK Curriculum kết hợp Bộ GD&amp;ĐT. Phụ huynh tại Rạch Giá và các huyện lân cận không cần gửi con lên TP.HCM: chương trình tiếng Anh, giáo viên bản ngữ, SteamE, Coding và hệ thống PDR đầy đủ.</p>
             </details>
           </div>
-        </section>
-      </article>
+        </article>
+      </div>
     </div>
 
-    <!-- ====== BOTTOM CTA ====== -->
-    <section class="gi-bottom-cta">
-      <div class="gi-container gi-bottom-cta-inner">
-        <div class="gi-bottom-cta-text">
-          <h2>Đặt lịch tham quan cơ sở gần nhất</h2>
-          <p>Hãy đến tận nơi để trải nghiệm môi trường học tập tại Trường Việt Anh. Điền form bên cạnh, đội ngũ tư vấn sẽ liên hệ trong 24 giờ để sắp xếp lịch tham quan phù hợp với cơ sở gần nhà phụ huynh nhất.</p>
-          <ul class="cs-cta-benefits">
-            <li>Tham quan cơ sở vật chất và phòng học thực tế</li>
-            <li>Gặp giáo viên bản ngữ và quan sát hoạt động dạy học</li>
-            <li>Nhận tư vấn chương trình phù hợp với độ tuổi con</li>
-            <li>Hoàn toàn miễn phí, không ràng buộc</li>
-          </ul>
-        </div>
-<div class="gi-next-step">
-            <p class="gi-next-step-title">Bước tiếp theo</p>
-            <div class="gi-next-step-links">
-              <a href="/dat-lich-tham-quan" class="ns-tour">Đặt lịch tham quan</a>
-              <a href="tel:0916961409" class="ns-phone">0916 961 409</a>
-              <a href="https://zalo.me/1678310120468101523" class="ns-zalo">Nhắn Zalo</a>
-            </div>
+    <details slot="gap" class="tc-gap">
+      <summary>Toàn hệ thống</summary>
+      <p>Trường cùng chủ đầu tư có quyết định cho phép hoạt động riêng. Hệ thống có mặt tại 3 tỉnh thành (TP.HCM, Tây Ninh, An Giang), 14+ năm hoạt động, liên cấp từ <a href="/chuong-trinh/">Mầm non đến THPT</a>.</p>
+    </details>
+    <details slot="gap" class="tc-gap">
+      <summary>Lộ trình từ Mầm non đến THPT</summary>
+      <p>Con có thể bắt đầu từ lớp Mầm (12 tháng tuổi) và học đến lớp 12 trong cùng hệ thống, chương trình nối tiếp giữa các cấp. Phụ huynh không phải tìm trường mới khi con chuyển cấp. Xem thêm <a href="/hoc-phi">học phí các cấp học</a> và <a href="/tuyen-sinh">quy trình tuyển sinh</a>.</p>
+    </details>
+  </PhanCon>
+
+  <!-- ══════ 3. Điểm giống nhau: dải navy duy nhất, một ảnh lớn ══════ -->
+  <PhanCon id="khac-biet" tieuDe="Điểm giống nhau giữa các cơ sở Trường Việt Anh" nen="navy">
+    <p slot="mo">Mọi cơ sở dùng chung triết lý, hệ thống PDR, giáo viên và chương trình.</p>
+
+    <div class="cs-giong">
+      <figure class="cs-giong__anh">
+        <img src={`${TC}/co-so-go-vap-gieng-troi-1280.webp`} srcset={`${TC}/co-so-go-vap-gieng-troi-800.webp 800w, ${TC}/co-so-go-vap-gieng-troi-1280.webp 1280w, ${TC}/co-so-go-vap-gieng-troi-1920.webp 1920w`} sizes="(max-width: 900px) 92vw, 760px" alt="Học sinh Việt Anh đứng kín hành lang các tầng quanh giếng trời của trường" width="1280" height="720" loading="lazy" decoding="async" />
+      </figure>
+      <div class="cs-bon">
+        <details>
+          <summary><h3>Cùng triết lý giáo dục</h3></summary>
+          <p>Mọi cơ sở theo <a href="/gioi-thieu">triết lý giáo dục</a> Việt Anh: phát triển trí tuệ, nhân cách, thể chất và kỹ năng sống. 5 giá trị cốt lõi (Tôn trọng &amp; Tự trọng, Trách nhiệm, Tài giỏi, Chính trực, Yêu thương) được rèn hằng ngày.</p>
+        </details>
+        <details>
+          <summary><h3>Cùng hệ thống PDR</h3></summary>
+          <p>Mọi cơ sở dùng Plan-Do-Review (PDR) để theo dõi nhân cách từng học sinh. Phụ huynh nhận báo cáo hàng tháng theo cùng mẫu và tiêu chí.</p>
+        </details>
+        <details>
+          <summary><h3>Cùng chất lượng giáo viên</h3></summary>
+          <p>Giáo viên bản ngữ (Anh, Mỹ, Úc) có bằng TESOL/CELTA được tuyển theo cùng tiêu chuẩn. Giáo viên Việt Nam có bằng cử nhân sư phạm trở lên và được đào tạo nội bộ trước khi đứng lớp.</p>
+        </details>
+        <details>
+          <summary><h3>Cùng chương trình học</h3></summary>
+          <p>Chương trình tiếng Anh, UK Curriculum, SAM Math, SteamE, Coding. Sách giáo khoa, tài liệu và kế hoạch giảng dạy do bộ phận chuyên môn trung tâm thiết kế cho từng cơ sở.</p>
+        </details>
+        <details>
+          <summary><h3>Khác nhau ở đâu</h3></summary>
+          <p>Gò Vấp, Bình Tân, Tây Ninh và An Giang dạy cùng một chương trình. Khác nhau ở <b>vị trí</b>, <b>khuôn viên</b> (Gò Vấp và Bình Tân rộng nhất), <b>cấp học</b> (chuyên mầm non hoặc liên cấp) và <b>tên gọi</b> (Mekong Xanh tại An Giang, Nhân Lễ và Thái Sơn tại Tây Ninh).</p>
+        </details>
+        <details>
+          <summary><h3>Chuyển cơ sở khi đổi nơi ở</h3></summary>
+          <p>Gia đình chuyển từ Gò Vấp sang Bình Tân, con chuyển cơ sở mà không cần thi lại hay làm quen chương trình mới.</p>
+        </details>
+      </div>
+    </div>
+  </PhanCon>
+
+  <!-- ══════ 4. Phụ huynh: mỗi lần một lời, ảnh lớn ══════ -->
+  <PhanCon id="danh-gia" tieuDe="Đánh giá phụ huynh về cơ sở vật chất Trường Việt Anh">
+    <TabCon id="cs-ph" nhan="Chọn phụ huynh" tab={[{ ma: 'go-vap-ph', ten: 'Gò Vấp' }, { ma: 'tay-ninh-ph', ten: 'Tây Ninh' }]}>
+      <div slot="go-vap-ph">
+        <figure class="cs-loi">
+          <img src={`${TC}/mam-non-co-va-be-1280.webp`} srcset={`${TC}/mam-non-co-va-be-800.webp 800w, ${TC}/mam-non-co-va-be-1280.webp 1280w`} sizes="(max-width: 900px) 92vw, 620px" alt="Cô giáo mầm non Việt Anh cầm tay bé in hình bàn tay bằng màu" width="1280" height="960" loading="lazy" decoding="async" />
+          <div>
+            <blockquote><p>&ldquo;Lần đầu đến tham quan cơ sở Mầm non Việt Anh Gò Vấp (Lê Đức Thọ), tôi ấn tượng với sân chơi rộng và không gian thiết kế riêng cho trẻ nhỏ. Con gái tôi 3 tuổi, tôi yên tâm vì không gian an toàn, có camera khắp nơi, và bảo vệ kiểm soát cổng rất nghiêm. Sau 1 năm, cháu vẫn rất thích đi học mỗi ngày.&rdquo;</p></blockquote>
+            <figcaption>Chị Lê Thuỳ Trang, phụ huynh lớp Chồi, cơ sở Gò Vấp (Lê Đức Thọ)</figcaption>
           </div>
-        <div class="gi-bottom-cta-form" data-form-bg="light">
-          <LeadFormTwoStepEmailFirst
-            formId="co-so-bottom-form"
-            funnelCode="co-so-bottom"
-            schoolLevel="tieu-hoc"
-          />
-        </div>
+        </figure>
       </div>
-    </section>
-
-    <!-- ====== RELATED CONTENT ====== -->
-    <section class="gi-related">
-      <div class="gi-container">
-        <h2 class="gi-related-title">Tìm hiểu thêm</h2>
-        <div class="gi-related-grid">
-          <a href="/gioi-thieu" class="gi-related-card">
-            <div class="gi-related-img" style="background: linear-gradient(135deg, #26275D 0%, #363876 100%);"></div>
-            <h3>Giới thiệu Trường Việt Anh</h3>
-            <p>Tổng quan triết lý, chương trình và hệ thống giáo dục liên cấp Mầm non - THPT.</p>
-          </a>
-          <a href="/hoc-phi" class="gi-related-card">
-            <div class="gi-related-img" style="background: linear-gradient(135deg, #f9dd0e 0%, #cbb30a 100%);"></div>
-            <h3>Bảng học phí Trường Việt Anh 2026-2027</h3>
-            <p>Học phí các cấp, chính sách học bổng và ưu đãi khi đăng ký sớm.</p>
-          </a>
-          <a href="/lien-he" class="gi-related-card">
-            <div class="gi-related-img" style="background: linear-gradient(135deg, #0f172a 0%, #334155 100%);"></div>
-            <h3>Liên hệ Trường Việt Anh</h3>
-            <p>Hotline, Zalo, Email và giờ làm việc, tư vấn cá nhân hóa lộ trình học tập.</p>
-          </a>
-        </div>
+      <div slot="tay-ninh-ph">
+        <figure class="cs-loi">
+          <img src={`${TC}/dat-lich-tham-quan-gap-giao-vien-1280.webp`} srcset={`${TC}/dat-lich-tham-quan-gap-giao-vien-800.webp 800w, ${TC}/dat-lich-tham-quan-gap-giao-vien-1280.webp 1280w`} sizes="(max-width: 900px) 92vw, 620px" alt="Hai cô giáo cùng nhóm học sinh tiểu học ngồi quanh bàn trong thư viện" width="1280" height="853" loading="lazy" decoding="async" />
+          <div>
+            <blockquote><p>&ldquo;Chúng tôi sống ở Tây Ninh, trước đây tính gửi con lên TP.HCM học trường quốc tế. Khi biết Việt Anh có cơ sở Thái Sơn ngay Cần Giuộc, gia đình quyết định cho con học tại đây. Cơ sở mới, sạch sẽ, giáo viên bản ngữ dạy rất tận tâm. Con không phải đi xa, học phí hợp lý hơn nhiều.&rdquo;</p></blockquote>
+            <figcaption>Chị Nguyễn Hồng Nhung, phụ huynh MN Thái Sơn, Tây Ninh</figcaption>
+          </div>
+        </figure>
       </div>
-    </section>
+    </TabCon>
 
-    <p class="cs-nguon-ban-do">Bản đồ các trường ở trang chủ vẽ từ dữ liệu <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener nofollow">© OpenStreetMap</a></p>
+    <details slot="gap" class="tc-gap">
+      <summary>Đọc thêm cho phụ huynh</summary>
+      <p>Xem thêm <a href="/phu-huynh">cẩm nang phụ huynh</a> và <a href="/thanh-tich-hoc-tap">thành tích học sinh</a>.</p>
+    </details>
 
-    <FooterBase />
-  </div>
-</BaseLayout>
+    <p class="cs-giua" slot="duoi"><a class="tm-nut tm-nut--navy" href="#co-so-bottom-form-co-so-bottom" data-cta="co-so-giua-dat-lich" data-cta-position="giua-trang">Đặt lịch tham quan cơ sở gần nhất</a></p>
+  </PhanCon>
 
-<style is:global>/* ===== CƠ SỞ PILLAR PAGE — Additional styles ===== */
-/* Reuses all gi-* classes from gioi-thieu.astro (is:global) */
+  <!-- ══════ 5. Đặt lịch cuối trang: form thứ hai, giữ formId và funnelCode ══════ -->
+  <section class="tm-dai cs-chot" aria-labelledby="cs-chot-td">
+    <div class="cs-chot__chu">
+      <h2 id="cs-chot-td">Đặt lịch tham quan cơ sở gần nhất</h2>
+      <p>Tư vấn viên liên hệ trong 24 giờ để xếp lịch ở cơ sở gần nhà.</p>
+      <ul class="cs-so">
+        <li><b>45–60</b><span>phút</span></li>
+        <li><b>Miễn phí</b></li>
+      </ul>
+      <details class="tc-gap">
+        <summary>Buổi tham quan có gì</summary>
+        <ul>
+          <li>Tham quan cơ sở vật chất và phòng học thực tế</li>
+          <li>Gặp giáo viên bản ngữ và quan sát hoạt động dạy học</li>
+          <li>Nhận tư vấn chương trình phù hợp với độ tuổi con</li>
+          <li>Hoàn toàn miễn phí, không ràng buộc</li>
+        </ul>
+      </details>
+      <p class="cs-nut">
+        <a class="tm-nut tm-nut--navy" href="/dat-lich-tham-quan" data-cta="co-so-cuoi-dat-lich" data-cta-position="cuoi-trang">Đặt lịch tham quan</a>
+        <a class="tm-nut tm-nut--vien" href="tel:0916961409" data-cta="co-so-cuoi-goi" data-cta-position="cuoi-trang">0916 961 409</a>
+        <a class="tm-nut tm-nut--vien" href={ZALO_OA} target="_blank" rel="noopener" data-cta="co-so-cuoi-zalo" data-cta-position="cuoi-trang">Nhắn Zalo</a>
+      </p>
+    </div>
+    <div class="cs-chot__form">
+      <FormCon
+        formId="co-so-bottom-form"
+        funnelCode="co-so-bottom"
+        schoolLevel="tieu-hoc"
+      />
+    </div>
+    <div class="cs-tg">
+      <TacGiaCon>
+        <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ {schoolFacts.foundedYear}). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: 22/12/2026.</em></p>
+      </TacGiaCon>
+    </div>
+  </section>
 
-/* Campus detail cards */
-.cs-campus-detail-list{
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-  margin: 2rem 0;
-}.cs-campus-detail{
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-  overflow: hidden;
-}.cs-campus-header{
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.25rem 1.75rem;
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
-}.cs-campus-header h3{
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #26275D;
-  margin: 0;
-}.cs-campus-tag{
-  font-size: 1rem;
-  font-weight: 700;
-  color: #26275D;
-  background: #fde047;
-  padding: 0.3rem 0.75rem;
-  border-radius: 20px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}.cs-campus-tag.cs-tag-mn{
-  background: #dbeafe;
-  color: #1e40af;
-}.cs-campus-tag.cs-tag-th{
-  background: #dcfce7;
-  color: #166534;
-}.cs-campus-body{
-  padding: 1.75rem;
-}.cs-campus-info{
-  margin-bottom: 1rem;
-}.cs-campus-info p{
-  font-size: 1rem;
-  color: #475569;
-  margin-bottom: 0.4rem;
-  line-height: 1.5;
-}.cs-campus-info a{
-  color: #26275D;
-  text-decoration: none;
-  border-bottom: 1px solid #fde047;
-  transition: color 0.2s;
-}.cs-campus-info a:hover{
-  color: #cbb30a;
-}.cs-campus-desc p{
-  font-size: 1rem;
-  color: #334155;
-  line-height: 1.7;
-  margin-bottom: 0.75rem;
-}/* Uniform grid (4 columns) */
-.cs-uniform-grid{
-  grid-template-columns: repeat(4, 1fr) !important;
-}/* CTA benefits list */
-.cs-cta-benefits{
-  list-style: none;
-  padding: 0;
-  margin: 1.5rem 0 0;
-}.cs-cta-benefits li{
-  font-size: 1rem;
-  color: #334155;
-  margin-bottom: 0.5rem;
-  padding-left: 1.5rem;
-  position: relative;
-  line-height: 1.5;
-}.cs-cta-benefits li::before{
-  content: "\2713";
-  position: absolute;
-  left: 0;
-  color: #26275D;
-  font-weight: bold;
-}
+  <!-- ══════ Hỏi đáp: cùng mảng với schema FAQPage ══════ -->
+  <HoiDapCon hoi={faqs} tieuDe="Câu hỏi thường gặp về cơ sở Trường Việt Anh" />
 
-.cs-nguon-ban-do{ margin: 0; padding: 1rem; text-align: center; font-size: 0.875rem; color: #475569; }
-@media (max-width: 1024px) {.cs-uniform-grid{
-    grid-template-columns: repeat(2, 1fr) !important;
+  <!-- ══════ 6. Xem tiếp: bốn ô ảnh ══════ -->
+  <section class="tm-dai tc-dai tm-dai--xam" aria-labelledby="cs-tiep-td">
+    <div class="tm-dau-phan tc-td"><div><h2 id="cs-tiep-td">Tìm hiểu thêm</h2></div></div>
+    <div class="cs-tiep">
+      {xemTiep.map((m) => (
+        <a href={m.href}>
+          <img src={m.anh} alt="" width="480" height="360" loading="lazy" decoding="async" />
+          <span class="cs-tiep__nhan">{m.nhan}</span>
+        </a>
+      ))}
+    </div>
+    <details class="tc-gap">
+      <summary>Trong các trang này có gì</summary>
+      <ul>
+        {xemTiep.map((m) => (
+          <li><a href={m.href}>{m.ten}</a>: {m.mo}</li>
+        ))}
+      </ul>
+    </details>
+  </section>
+
+  <p class="cs-nguon-ban-do">Bản đồ các trường ở trang chủ vẽ từ dữ liệu <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener nofollow">© OpenStreetMap</a></p>
+</KhungTrang>
+
+<script is:inline>
+  // Bản đồ Google chỉ nạp khi phụ huynh bấm "Xem bản đồ" (không nạp gì của Google lúc mở trang).
+  document.addEventListener('click', function (e) {
+    var nut = e.target.closest && e.target.closest('[data-bando]');
+    if (!nut) return;
+    var khung = document.createElement('iframe');
+    khung.src = nut.getAttribute('data-bando');
+    khung.title = nut.getAttribute('data-ten');
+    khung.referrerPolicy = 'no-referrer-when-downgrade';
+    khung.allowFullscreen = true;
+    nut.parentNode.appendChild(khung);
+    nut.remove();
+  });
+</script>
+
+
+<style is:global>
+  /* Chỉ dùng ở trang này (tiền tố .cs-). Khung và dáng chung nằm ở trang-menu.css, trang-con.css. */
+  /* 22/12/2026, chủ trường cấm viền/vạch màu ở mép thẻ: bỏ vạch navy 5px trên đầu form và viền vàng của câu hỏi đang mở.
+     Thẻ chỉ còn viền xám mảnh đều bốn cạnh hoặc bóng. */
+  .tm.tm .tc-form > form.lf.lf.lf.lf.lf { border-top: 1px solid var(--tm-vien); }
+  .tm.tm .tc-hoi details.gi-faq-item[open] { border-color: var(--tm-vien); }
+
+  .tm.tm .tc-td p.cs-tl__chu { max-width: 68ch; font-size: 1.125rem; color: var(--tm-navy); }
+  .tm.tm .cs-tl__chu b { font-weight: 600 !important; }
+  .tm.tm #hcm, .tm.tm #tong-quan, .tm.tm #long-an, .tm.tm #kien-giang, .tm.tm .cs-chinh > article, .tm.tm .cs-phu > article { scroll-margin-top: 96px; }
+
+  /* Hai cơ sở chính thức */
+  .tm.tm .cs-chinh { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tc-khe); align-items: stretch; }
+  .tm.tm .cs-chinh .tc-the__anh { aspect-ratio: 4 / 3; }
+  .tm.tm .cs-anh iframe { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; border: 0; }
+  .tm.tm .cs-anh__nut { position: absolute; z-index: 1; right: 12px; bottom: 12px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.96); color: var(--tm-navy); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2); }
+  .tm.tm .cs-anh__nut:hover { background: var(--tm-trang); }
+  .tm.tm .cs-anh__nut:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  .tm.tm .cs-chinh .tc-the__than { padding: clamp(1rem, 2vw, 1.5rem); }
+  .tm.tm .cs-chinh h3 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.2; }
+  .tm.tm :is(.cs-chinh, .cs-nhom) :is(h3, h4) a { text-decoration: none; color: var(--tm-navy); }
+  .tm.tm :is(.cs-chinh, .cs-nhom) :is(h3, h4) a::after { content: ' \203A'; color: var(--tm-xanh); }
+  .tm.tm :is(.cs-chinh, .cs-nhom) :is(h3, h4) a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tm.tm .cs-diachi { margin: 0.45rem 0 0; font-size: 1rem; line-height: 1.5; color: var(--tm-navy); font-weight: 500; }
+  .tm.tm .cs-chinh .cs-diachi { font-size: 1.125rem; }
+  .tm.tm .cs-diachi a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .tm.tm .cs-ct { display: grid; gap: 0.35rem; margin: 0.75rem 0 0; }
+  .tm.tm .cs-ct > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.75rem; }
+  .tm.tm .cs-ct dt { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--tm-nhat); }
+  .tm.tm .cs-ct dd { margin: 0; font-size: 1rem; line-height: 1.5; color: var(--tc-chu); }
+  .tm.tm .cs-nut { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1rem 0 0; }
+
+  /* Trường cùng chủ đầu tư và Mekong Xanh */
+  .tm.tm .cs-nhom { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: clamp(1rem, 2.4vw, 2.25rem); align-items: stretch; }
+  .tm.tm .cs-nhom > div { display: flex; flex-direction: column; min-width: 0; }
+  .tm.tm .cs-h3 { margin: 0 0 0.75rem; font-size: 1.125rem; color: var(--tm-navy); }
+  .tm.tm .cs-phu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; flex: 1 1 auto; }
+  .tm.tm .cs-mekong { flex: 1 1 auto; }
+  .tm.tm .cs-nhom .tc-the__anh { aspect-ratio: 1 / 1; }
+  .tm.tm .cs-nhom h4 { margin: 0; font-size: 1.0625rem; line-height: 1.35; color: var(--tm-navy); font-weight: 600 !important; }
+  .tm.tm .cs-lk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-top: auto; padding-top: 0.5rem; }
+  .tm.tm .cs-lk a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1rem; color: var(--tm-xanh); font-variant-numeric: tabular-nums; }
+  .tm.tm .cs-nhom .tc-the__than > .tc-gap { margin-top: 0; }
+
+  /* Điểm giống nhau (dải navy): ảnh lớn cạnh danh sách bấm mở */
+  .tm.tm .cs-giong { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.25rem, 3vw, 3rem); align-items: center; }
+  .tm.tm .cs-giong__anh { margin: 0; overflow: hidden; border-radius: var(--tm-bo); aspect-ratio: 16 / 11; }
+  .tm.tm .cs-giong__anh img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+  .tm.tm .cs-bon details { border-top: 1px solid rgba(255, 255, 255, 0.22); }
+  .tm.tm .cs-bon details:first-child { border-top: 0; }
+  .tm.tm .cs-bon summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; list-style: none; cursor: pointer; }
+  .tm.tm .cs-bon summary::-webkit-details-marker { display: none; }
+  .tm.tm .cs-bon summary::after { content: ''; flex: none; width: 9px; height: 9px; margin-right: 4px; border-right: 2px solid rgba(255, 255, 255, 0.8); border-bottom: 2px solid rgba(255, 255, 255, 0.8); transform: rotate(45deg); transition: transform 0.2s ease; }
+  .tm.tm .cs-bon details[open] summary::after { transform: rotate(-135deg); }
+  .tm.tm .cs-bon summary:focus-visible { outline: 2px solid var(--tm-vang); outline-offset: 3px; border-radius: 4px; }
+  .tm.tm .cs-bon h3 { margin: 0; font-size: clamp(1.125rem, 1rem + 0.7vw, 1.5rem); line-height: 1.3; color: var(--tm-trang); font-weight: 600 !important; }
+  .tm.tm .cs-bon p { margin: 0 0 1rem; font-size: 1rem; line-height: 1.6; color: rgba(255, 255, 255, 0.9); }
+  .tm.tm .cs-bon p a { color: var(--tm-vang); }
+
+  /* Lời phụ huynh: ảnh lớn cạnh lời */
+  .tm.tm .cs-loi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 3rem); align-items: center; margin: 0; }
+  .tm.tm .cs-loi > img { display: block; width: 100%; height: 100%; max-height: 460px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--tm-bo); }
+  .tm.tm .cs-loi blockquote { margin: 0; padding: 0; border: 0; background: none; }
+  .tm.tm .cs-loi blockquote p { margin: 0; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); line-height: 1.6; color: var(--tm-navy); font-style: normal; }
+  .tm.tm .cs-loi figcaption { margin-top: 1rem; font-size: 1rem; line-height: 1.45; color: var(--tm-nhat); font-weight: 600; }
+  .tm.tm .cs-giua { display: flex; justify-content: center; margin: clamp(1.25rem, 2.4vw, 2rem) 0 0; }
+
+  /* Đặt lịch cuối trang: chữ một bên, form một bên, người viết ở dưới */
+  .tm.tm .cs-chot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: clamp(1.25rem, 4vw, 4rem); align-items: center; background: var(--tm-giay); padding-top: clamp(2.25rem, 4.5vw, 4rem); padding-bottom: clamp(2.25rem, 4.5vw, 4rem); }
+  .tm.tm .cs-chot__chu > h2 { font-size: clamp(1.625rem, 1.1rem + 1.6vw, 2.375rem); line-height: 1.2; color: var(--tm-navy); text-wrap: balance; }
+  .tm.tm .cs-chot__chu > p { max-width: 56ch; margin: 0.75rem 0 0; font-size: 1.0625rem; color: var(--tc-chu); }
+  .tm.tm .cs-chot__chu > p.cs-nut { margin-top: 1.1rem; }
+  .tm.tm .cs-so { display: flex; flex-wrap: wrap; gap: 1rem 3.5rem; margin: 1.25rem 0 0.5rem; padding: 0; list-style: none; }
+  .tm.tm .cs-so li { margin: 0; }
+  .tm.tm .cs-so b { display: block; font-size: clamp(2.5rem, 1.8rem + 2vw, 3.5rem); line-height: 1; color: var(--tm-navy); font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+  .tm.tm .cs-so span { display: block; margin-top: 0.35rem; font-size: 1.125rem; color: var(--tm-navy); }
+  .tm.tm .cs-chot__form { min-width: 0; }
+  .tm.tm .cs-tg { grid-column: 1 / -1; min-width: 0; }
+
+  /* Xem tiếp: bốn ô ảnh */
+  .tm.tm .cs-tiep { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 1.1rem; }
+  .tm.tm .cs-tiep > a { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--tm-bo); background: var(--tm-trang); isolation: isolate; text-decoration: none; }
+  .tm.tm .cs-tiep > a > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  @media (hover: hover) { .tm.tm .cs-tiep > a:hover > img { transform: scale(1.05); } }
+  .tm.tm .cs-tiep__nhan { position: absolute; z-index: 1; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 10px 16px; border-radius: 10px; background: var(--tm-trang); color: var(--tm-navy); font-size: 1.0625rem; line-height: 1.3; font-weight: 600; box-shadow: 0 6px 20px rgba(18, 19, 58, 0.18); }
+
+  .cs-nguon-ban-do { margin: 0; padding: 1rem; text-align: center; font-size: 0.875rem; color: var(--tm-phu); }
+
+  @media (max-width: 1100px) {
+    .tm.tm .cs-nhom { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .cs-mekong { flex-direction: row; }
+    .tm.tm .cs-mekong .tc-the__anh { width: 40%; aspect-ratio: auto; min-height: 240px; }
   }
-}
-@media (max-width: 768px) {.cs-campus-header{
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }.cs-uniform-grid{
-    grid-template-columns: 1fr !important;
+  @media (max-width: 900px) {
+    .tm.tm .cs-chot, .tm.tm .cs-giong, .tm.tm .cs-loi { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .cs-loi > img { height: auto; }
+    .tm.tm .cs-tiep { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-}
+  @media (max-width: 768px) {
+    .tm.tm .cs-chinh { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .tm.tm .cs-nut .tm-nut { flex: 1 1 auto; }
+    /* Hai nút đi lại (chỉ đường, gọi) cùng hàng; nút đặt lịch nằm riêng một hàng bên dưới. */
+    .tm.tm .cs-chinh .cs-nut { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tm.tm .cs-chinh .cs-nut .tm-nut--vang { grid-column: 1 / -1; order: 1; }
+    /* Ba trường cùng chủ đầu tư: kéo ngang cho đỡ dài */
+    .tm.tm .cs-nhom .cs-vuot { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 80%; gap: 10px; margin: 0 calc(-1 * var(--tm-le)); padding: 2px var(--tm-le) 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-left: var(--tm-le); scrollbar-width: none; }
+    .tm.tm .cs-vuot::-webkit-scrollbar { display: none; }
+    .tm.tm .cs-vuot > * { scroll-snap-align: start; min-width: 0; }
+    .tm.tm .cs-nhom .tc-the__anh { aspect-ratio: 16 / 10; }
+    .tm.tm .cs-mekong { flex-direction: column; }
+    .tm.tm .cs-mekong .tc-the__anh { width: auto; min-height: 0; aspect-ratio: 16 / 10; }
+    .tm.tm .cs-tiep__nhan { left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 7px 10px; font-size: 1rem; }
+  }
 </style>

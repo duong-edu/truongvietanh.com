@@ -69,7 +69,7 @@ import { DAI_ANH, THU_MUC_ANH as T } from './du-lieu';
 <style>
   :global(.tm) .tt3-dai {
     --cao: clamp(300px, 32vw, 460px);
-    background-color: #12133a;
+    background-color: var(--tm-dem-sau);
     padding-right: 0;
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -77,7 +77,7 @@ import { DAI_ANH, THU_MUC_ANH as T } from './du-lieu';
     gap: 1rem clamp(1.25rem, 3vw, 2.5rem);
     overflow: clip;
   }
-  :global(.tm) .tt3-dai .tt3-dai__chu { grid-area: chu; min-width: 0; color: #ffffff; justify-content: flex-start; }
+  :global(.tm) .tt3-dai .tt3-dai__chu { grid-area: chu; min-width: 0; color: var(--tm-trang); justify-content: flex-start; }
   :global(html .tm) .tt3-dai h2 { margin: 0 0 0.5rem; color: var(--tm-vang); font-size: 1.25rem; }
 
   /* Cả lời, chữ to, trôi từ dưới lên rồi lặp lại */
@@ -90,7 +90,7 @@ import { DAI_ANH, THU_MUC_ANH as T } from './du-lieu';
   .tt5-cuon__ray { animation: tt5-len 34s linear infinite; }
   .tt5-loi { margin: 0; padding: 0 0 3rem; }
   .tt5-loi blockquote { margin: 0; padding: 0; border: 0; quotes: none; }
-  :global(html .tm) .tt3-dai .tt5-loi blockquote p { margin: 0 0 0.6em; font-size: clamp(1.625rem, 0.9rem + 1.7vw, 2.5rem); font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; color: #ffffff; }
+  :global(html .tm) .tt3-dai .tt5-loi blockquote p { margin: 0 0 0.6em; font-size: clamp(1.625rem, 0.9rem + 1.7vw, 2.5rem); font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; color: var(--tm-trang); }
   :global(html .tm) .tt3-dai .tt5-loi figcaption { font-size: 1.125rem; line-height: 1.5; color: var(--tm-vang); }
   :global(html .tm) .tt3-dai .tt5-loi strong { color: var(--tm-vang); }
   @keyframes tt5-len { to { transform: translate3d(0, -50%, 0); } }
@@ -116,7 +116,7 @@ import { DAI_ANH, THU_MUC_ANH as T } from './du-lieu';
   .tt3-dai.is-dung .tt5-cuon__ray, .tt3-dai.is-dung .tt5-anh__ray,
   .tt3-dai.is-khuat .tt5-cuon__ray, .tt3-dai.is-khuat .tt5-anh__ray { animation-play-state: paused; }
 
-  .tt5-dung { position: absolute; z-index: 2; right: 14px; bottom: 12px; width: 40px; height: 40px; padding: 0; cursor: pointer; display: grid; place-items: center; border-radius: 50%; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.45); background: rgba(18, 19, 58, 0.75); }
+  .tt5-dung { position: absolute; z-index: 2; right: 14px; bottom: 12px; width: 40px; height: 40px; padding: 0; cursor: pointer; display: grid; place-items: center; border-radius: 50%; color: var(--tm-trang); border: 1px solid rgba(255, 255, 255, 0.45); background: rgba(18, 19, 58, 0.75); }
   .tt5-dung svg { grid-area: 1 / 1; width: 18px; height: 18px; }
   .tt5-dung__chay, .tt5-dung[aria-pressed='true'] .tt5-dung__tam { display: none; }
   .tt5-dung[aria-pressed='true'] .tt5-dung__chay { display: block; }

@@ -1,63 +1,281 @@
 ---
-import MamNonHookLayout from '../layouts/MamNonHookLayout.astro';
-import LandingNoiDung from '../components/LandingNoiDung.astro';
+// Trang đích quảng cáo "Đặt lịch tham quan". Khung, màn đầu và form dùng chung với các trang bán hàng khác
+// (KhungTrang + DauBan + FormCon). Mã nguồn lead giữ nguyên: dat-lich-tham-quan. Form hỏi họ tên và số điện thoại
+// trước; tuổi hoặc lớp của con (mầm non tới lớp 12) và email ở bước hai, không bắt buộc.
+// Mỗi phần một tiêu đề, tối đa một câu và một khối hình; chữ giải thích gập trong <details>.
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauBan from '../components/trang/ban-hang/DauBan.astro';
+import TroBan from '../components/trang/ban-hang/TroBan.astro';
+import FormCon from '../components/trang/trang-con/FormCon.astro';
+import PhanCon from '../components/trang/trang-con/PhanCon.astro';
+import HoiDapCon from '../components/trang/trang-con/HoiDapCon.astro';
+import TacGiaCon from '../components/trang/trang-con/TacGiaCon.astro';
+import XemTiep from '../components/trang/XemTiep.astro';
+import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
+import { MUC_XEM_TIEP } from '../data/menu-xem-tiep';
 import { openingHours } from '../data/school-facts';
 import { nhomCoSo } from '../data/cong-khai';
 
 // Địa chỉ và số điện thoại lấy từ cùng nguồn với trang công khai.
 const noiThamQuan = [...nhomCoSo[0].coSo, nhomCoSo[1].coSo[0]];
+const ANH = '/images/trang/trang-con/dat-lich-tham-quan';
+const CAP_NHAT = '22/12/2026';
+
+// Ba nơi đón khách, ảnh thật của từng nơi.
+const O_ANH = [
+  { anh: 'go-vap', ten: 'Cơ sở Gò Vấp', href: '/co-so/lien-cap-go-vap', alt: 'Lối vào cơ sở Gò Vấp của Trường Việt Anh, hai bên tường gạch vàng' },
+  { anh: 'binh-tan', ten: 'Cơ sở Bình Tân', href: '/co-so/lien-cap-binh-tan', alt: 'Mặt tiền cơ sở Bình Tân, toà nhà nhiều tầng có biển Trường Việt Anh' },
+  { anh: 'mam-non', ten: 'Mầm non Gò Vấp', href: '/co-so/mam-non-go-vap', alt: 'Sân chơi mầm non Việt Anh Gò Vấp với cầu trượt ngoài trời' },
+];
+
+const CAU_HOI = [
+  { nhan: 'Sĩ số lớp', hoi: 'Lớp con sẽ vào hiện có bao nhiêu bạn?' },
+  { nhan: 'Tổng chi phí một năm', hoi: 'Một năm tổng cộng hết bao nhiêu, ngoài học phí còn khoản nào?' },
+  { nhan: 'Theo dõi tiến bộ', hoi: 'Con tiến bộ hay chậm lại thì ba mẹ biết bằng cách nào, mấy tuần một lần?' },
+  { nhan: 'Hoàn học phí', hoi: 'Nếu học rồi thấy không hợp thì hoàn tiền thế nào?' },
+  { nhan: 'Chuyển trường giữa năm', hoi: 'Con đang học ở trường khác thì chuyển vào giữa năm cần giấy tờ gì?' },
+];
+
+// Hỏi đáp: câu trả lời là câu có sẵn trên trang, cùng một mảng cho chữ hiện ra và schema FAQPage.
+const faqs = [
+  { id: 'faq-mat-phi', q: 'Tham quan trường có mất phí không?', a: 'Tham quan miễn phí và không kèm điều kiện ghi danh.' },
+  { id: 'faq-bao-lau', q: 'Buổi tham quan dài bao lâu, ba mẹ xem được gì?', a: 'Buổi tham quan Trường Việt Anh dài 45–60 phút, miễn phí, không ràng buộc: ba mẹ và con xem phòng học, gặp giáo viên, nghe tư vấn lộ trình học riêng.' },
+  { id: 'faq-chu-nhat', q: 'Chủ Nhật có tham quan được không?', a: openingHours.sundayNote },
+  { id: 'faq-doi-lich', q: 'Cần đổi lịch tham quan thì làm sao?', a: 'Cần đổi lịch, ba mẹ gọi 0916 961 409 hoặc nhắn Zalo của trường.' },
+  { id: 'faq-binh-tan', q: 'Cơ sở Bình Tân có mầm non không?', a: 'Bình Tân không có hệ mầm non. Con 4–6 tuổi ở khu vực này có ba lớp học theo buổi.' },
+  { id: 'faq-do-xe', q: 'Đi ô tô có chỗ đỗ không?', a: 'Đi ô tô thì cơ sở Gò Vấp và Bình Tân đều có bãi đỗ xe.' },
+];
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const M = MUC_XEM_TIEP;
+const tieuDe = 'Đặt Lịch Tham Quan Trường 45–60 Phút Miễn Phí | Trường Việt Anh';
+const moTa = 'Đặt lịch tham quan Trường Việt Anh: tour 45-60 phút miễn phí, tư vấn cá nhân lộ trình học, ưu đãi học phí Early Bird từ 6–46%. Thứ 2 – Thứ 7, 07:00 – 19:00.';
+const canonical = 'https://truongvietanh.com/dat-lich-tham-quan';
+const structuredData = [
+  { '@context': 'https://schema.org', '@type': 'EducationalOrganization', name: 'Trường Việt Anh', url: canonical, description: moTa, telephone: '+84916961409' },
+  { '@context': 'https://schema.org', '@type': 'WebPage', name: tieuDe, description: moTa, url: canonical, inLanguage: 'vi', dateModified: '2026-12-22' },
+  faqSchema,
+];
 ---
-<MamNonHookLayout
-  title="Đặt Lịch Tham Quan Trường 45–60 Phút Miễn Phí | Trường Việt Anh"
-  description="Đặt lịch tham quan Trường Việt Anh: tour 45-60 phút miễn phí, tư vấn cá nhân lộ trình học, ưu đãi học phí Early Bird từ 6–46%. Thứ 2 – Thứ 7, 07:00 – 19:00."
-  canonicalUrl="https://truongvietanh.com/dat-lich-tham-quan"
-  location=""
-  address=""
-  hookHeadline={`<span class="mark">Đặt lịch tham quan</span> trường Việt Anh<em>Tour 45-60 phút · Tư vấn cá nhân miễn phí</em>`}
-  hookSubline="Buổi tham quan Trường Việt Anh dài 45–60 phút, miễn phí, không ràng buộc: ba mẹ và con xem phòng học, gặp giáo viên, nghe tư vấn lộ trình học riêng. Trường đón khách Thứ 2 – Thứ 7, 07:00–19:00, tại Gò Vấp và Bình Tân; Chủ Nhật cần hẹn trước."
-  source="dat-lich-tham-quan"
-  funnelCode="dat-lich-tham-quan"
-  heroImage="https://media.truongvietanh.com/images/Block%20Hero%20_%20BG%20-%20website/banner-chinh.jpg"
-  redirectUrl="/dat-lich-tham-quan-cam-on"
-  schoolLevel="mix"
-  levelLabel="các cấp"
-  cardTitle="Đặt lịch tham quan Trường Việt Anh"
-  fomoText="Tham quan miễn phí · Thứ 2 – Thứ 7, 07:00 – 19:00"
-  bullets={[
-    { icon: '🚪', html: '<strong>Tour 45-60 phút miễn phí</strong>: tham quan trực tiếp cơ sở' },
-    { icon: '💯', html: '<strong>Tư vấn cá nhân</strong> · lộ trình học cho từng bé' },
-    { icon: '🎁', html: '<strong>Ưu đãi học phí Early Bird</strong>: từ 6–46% khi đóng trước nhiều năm' },
-    { icon: '🗓️', html: '<strong>Thứ 2 – Thứ 7, 07:00 – 19:00</strong>; Chủ Nhật nhận khi hẹn trước' },
-  ]}
->
-  <LandingNoiDung>
-    <h2>Tham quan Trường Việt Anh vào giờ nào, ở đâu?</h2>
-    <p>Trường đón khách từ Thứ 2 đến Thứ 7, 07:00 – 19:00. {openingHours.sundayNote} Ba mẹ chọn nơi gần nhà; chưa biết nên đến đâu thì cứ để lại số điện thoại, chuyên viên tuyển sinh gọi lại và sắp lịch.</p>
-    <div class="ln-bang ln-xep">
-      <table>
-        <thead><tr><th scope="col">Nơi tham quan</th><th scope="col">Cấp học</th><th scope="col">Địa chỉ</th><th scope="col">Điện thoại</th></tr></thead>
-        <tbody>
-          {noiThamQuan.map((c) => (
-            <tr><td>{c.ten}</td><td>{c.cap}</td><td>{c.diaChi}, {c.tinh}</td><td><a href={`tel:${c.dienThoai.replace(/\s/g, '')}`}>{c.dienThoai}</a></td></tr>
-          ))}
-        </tbody>
-      </table>
+<KhungTrang title={tieuDe} description={moTa} canonical={canonical} ogImage="https://media.truongvietanh.com/og/og-default.jpg" structuredData={structuredData}>
+  <DauBan
+    bo={{ goc: `${ANH}-gio-hoc`, co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1697 }}
+    alt="Giờ học tại Trường Việt Anh"
+    viTri="50% 90%"
+    viTriDt="50% 68%"
+    mo="Buổi tham quan Trường Việt Anh dài 45–60 phút, miễn phí: ba mẹ và con xem phòng học, gặp giáo viên tại Gò Vấp hoặc Bình Tân."
+    duong={[{ name: 'Trang chủ', href: '/' }, { name: 'Tuyển sinh', href: '/tuyen-sinh' }, { name: 'Đặt lịch tham quan', href: '/dat-lich-tham-quan' }]}
+  >
+    <Fragment slot="h1"><span class="bh-nhan">Đặt lịch tham quan</span> trường Việt Anh<span class="bh-phu">Tour 45-60 phút · Tư vấn cá nhân miễn phí</span></Fragment>
+    <div id="formArea">
+      <FormCon
+        formId="dat-lich"
+        funnelCode="dat-lich-tham-quan"
+        levelChoice="lien-cap"
+        title="Đặt lịch tham quan Trường Việt Anh"
+        description="Trường gọi lại trong 24 giờ để chốt ngày, giờ và cơ sở."
+        nextText="Đặt lịch tham quan"
+        submitText="Gửi"
+        socialProof=""
+        redirectUrl="/dat-lich-tham-quan-cam-on"
+      />
     </div>
-    <p>Mầm non Việt Anh là trường cùng chủ đầu tư với Trường Việt Anh. Bình Tân không có hệ mầm non. Con 4–6 tuổi ở khu vực này có <a href="/lop-4-6-tuoi-binh-tan/">ba lớp học theo buổi</a>. Đi ô tô thì cơ sở Gò Vấp và Bình Tân đều có bãi đỗ xe.</p>
+  </DauBan>
 
-    <h2>Nên đến lúc nào để thấy được nhiều nhất?</h2>
-    <p>Ba mẹ nên xin đến vào giờ các con đang học. Lớp trống lúc tan học thì trường nào cũng gọn gàng; vào giờ học mới thấy cô trò nói chuyện với nhau ra sao, lớp ồn hay yên, các con có hỏi bài không. Cho con đi cùng nếu sắp xếp được, vì con là người sẽ học ở đó.</p>
+  <div class="dl">
+    <!-- ══════════ PHẦN 1: ba nơi đón khách, ô ảnh lớn ══════════ -->
+    <PhanCon id="gio-va-noi" tieuDe="Giờ tham quan và địa chỉ Trường Việt Anh">
+      <p slot="mo">Thứ 2 – Thứ 7, 07:00 – 19:00; Chủ Nhật nhận khi hẹn trước.</p>
+      <ul class="dl-o">
+        {O_ANH.map((o) => (
+          <li>
+            <a href={o.href}>
+              <img
+                src={`/images/co-so/${o.anh}-640.webp`}
+                srcset={`/images/co-so/${o.anh}-640.webp 640w, /images/co-so/${o.anh}-800.webp 800w, /images/co-so/${o.anh}-1120.webp 1120w`}
+                sizes="(max-width: 700px) 100vw, 33vw"
+                alt={o.alt}
+                width="1120" height="694" loading="lazy" decoding="async"
+              />
+              <span>{o.ten}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <details class="tc-gap">
+        <summary>Địa chỉ, điện thoại và chỗ đỗ ô tô</summary>
+        <div class="tc-bang tc-bang--xep dl-noi">
+          <table>
+            <thead><tr><th scope="col">Nơi tham quan</th><th scope="col">Cấp học</th><th scope="col">Địa chỉ</th><th scope="col">Điện thoại</th></tr></thead>
+            <tbody>
+              {noiThamQuan.map((c) => (
+                <tr><td>{c.ten}</td><td data-nhan="Cấp học">{c.cap}</td><td data-nhan="Địa chỉ">{c.diaChi}, {c.tinh}</td><td data-nhan="Điện thoại"><a class="dl-goi" href={`tel:${c.dienThoai.replace(/\s/g, '')}`}>{c.dienThoai}</a></td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p>{openingHours.sundayNote}</p>
+        <p>Ba mẹ chọn nơi gần nhà; chưa biết nên đến đâu thì cứ để lại số điện thoại, chuyên viên tuyển sinh gọi lại và sắp lịch.</p>
+        <p>Mầm non Việt Anh là trường cùng chủ đầu tư với Trường Việt Anh. Bình Tân không có hệ mầm non. Con 4–6 tuổi ở khu vực này có <a href="/lop-4-6-tuoi-binh-tan/">ba lớp học theo buổi</a>. Đi ô tô thì cơ sở Gò Vấp và Bình Tân đều có bãi đỗ xe.</p>
+      </details>
+    </PhanCon>
 
-    <h2>Nên hỏi trường những gì?</h2>
-    <ul>
-      <li>Lớp con sẽ vào hiện có bao nhiêu bạn? Xin nhìn lớp thật đang học.</li>
-      <li>Một năm tổng cộng hết bao nhiêu, ngoài học phí còn khoản nào? Đối chiếu với <a href="/hoc-phi/">bảng học phí</a> trường đã công bố.</li>
-      <li>Con tiến bộ hay chậm lại thì ba mẹ biết bằng cách nào, mấy tuần một lần?</li>
-      <li>Nếu học rồi thấy không hợp thì hoàn tiền thế nào? Điều kiện ghi ở <a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau/">chính sách hoàn học phí 4 tuần đầu</a>.</li>
-      <li>Con đang học ở trường khác thì chuyển vào giữa năm cần giấy tờ gì?</li>
-    </ul>
+    <!-- ══════════ PHẦN 2: ảnh giờ học tràn ngang ══════════ -->
+    <section class="tm-dai dl-tran" id="nen-den-luc-nao" aria-labelledby="nen-den-td">
+      <picture>
+        <source type="image/avif" media="(min-width: 1200px)" srcset={`${ANH}-gio-thuyet-trinh-1920.avif 1920w, ${ANH}-gio-thuyet-trinh-2560.avif 2560w`} sizes="100vw" />
+        <img
+          src={`${ANH}-gio-thuyet-trinh-1280.webp`}
+          srcset={`${ANH}-gio-thuyet-trinh-800.webp 800w, ${ANH}-gio-thuyet-trinh-1280.webp 1280w, ${ANH}-gio-thuyet-trinh-1920.webp 1920w, ${ANH}-gio-thuyet-trinh-2560.webp 2560w`}
+          sizes="100vw"
+          alt="Một học sinh Trường Việt Anh thuyết trình trước màn hình, thầy giáo và cả lớp theo dõi"
+          width="1920" height="1114" loading="lazy" decoding="async"
+        />
+      </picture>
+      <div class="dl-tran__chu">
+        <h2 id="nen-den-td">Thời điểm nên đến tham quan trường</h2>
+        <p>Ba mẹ nên xin đến vào giờ các con đang học.</p>
+        <a class="tm-nut tm-nut--vang" href="#formArea" data-cta="dat-lich-giua-tham-quan">Đặt lịch tham quan</a>
+        <details>
+          <summary>Điều nên để ý trong lớp</summary>
+          <p>Lớp trống lúc tan học thì trường nào cũng gọn gàng; vào giờ học mới thấy cô trò nói chuyện với nhau ra sao, lớp ồn hay yên, các con có hỏi bài không.</p>
+          <p>Cho con đi cùng nếu sắp xếp được, vì con là người sẽ học ở đó.</p>
+        </details>
+      </div>
+    </section>
 
-    <h2>Sau khi đăng ký thì sao?</h2>
-    <p>Bộ phận tuyển sinh gọi lại trong 24 giờ để chốt ngày, giờ và cơ sở. Tham quan miễn phí và không kèm điều kiện ghi danh. Cần đổi lịch, ba mẹ gọi 0916 961 409 hoặc nhắn Zalo của trường. Muốn biết trước sẽ xem những phòng nào, gặp những ai, mời ba mẹ đọc trang <a href="/tuyen-sinh/tham-quan-truong/">giới thiệu buổi tham quan</a>.</p>
-  </LandingNoiDung>
-</MamNonHookLayout>
+    <!-- ══════════ PHẦN 3: ảnh + năm câu nên hỏi ══════════ -->
+    <PhanCon id="nen-hoi" tieuDe="Câu hỏi nên hỏi khi tham quan trường">
+      <div class="dl-hai">
+        <figure>
+          <img
+            src={`${ANH}-gap-giao-vien-1280.webp`}
+            srcset={`${ANH}-gap-giao-vien-800.webp 800w, ${ANH}-gap-giao-vien-1280.webp 1280w, ${ANH}-gap-giao-vien-1920.webp 1920w`}
+            sizes="(max-width: 900px) 100vw, 640px"
+            alt="Cô giáo và nhóm học sinh tiểu học Trường Việt Anh quây quần bên bàn trong thư viện"
+            width="1280" height="853" loading="lazy" decoding="async"
+          />
+        </figure>
+        <div class="dl-hoi">
+          {CAU_HOI.map((c) => (
+            <details name="dl-hoi">
+              <summary><h3>{c.nhan}</h3></summary>
+              <p>{c.hoi}</p>
+              {c.nhan === 'Sĩ số lớp' && <p>Xin nhìn lớp thật đang học.</p>}
+              {c.nhan === 'Tổng chi phí một năm' && <p>Đối chiếu với <a href="/hoc-phi/">bảng học phí</a> trường đã công bố.</p>}
+              {c.nhan === 'Hoàn học phí' && <p>Điều kiện ghi ở <a href="/chinh-sach/chinh-sach-hoan-hoc-phi-4-tuan-dau/">chính sách hoàn học phí 4 tuần đầu</a>.</p>}
+            </details>
+          ))}
+        </div>
+      </div>
+    </PhanCon>
+
+    <!-- ══════════ PHẦN 4: sau khi đăng ký, ba con số ══════════ -->
+    <PhanCon id="sau-dang-ky" tieuDe="Sau khi đăng ký tham quan" nen="kem">
+      <ul class="dl-so">
+        <li><b>24 giờ</b><span>tuyển sinh gọi lại</span></li>
+        <li><b>45–60 phút</b><span>một buổi tham quan</span></li>
+        <li><b>Miễn phí</b><span>không kèm ghi danh</span></li>
+      </ul>
+      <details class="tc-gap">
+        <summary>Đổi lịch và ưu đãi học phí</summary>
+        <p>Bộ phận tuyển sinh gọi lại trong 24 giờ để chốt ngày, giờ và cơ sở.</p>
+        <p>Cần đổi lịch, ba mẹ gọi <a href="tel:0916961409" data-cta="dat-lich-doi-lich-goi">0916 961 409</a> hoặc nhắn Zalo của trường.</p>
+        <p>Ưu đãi học phí Early Bird: từ 6–46% khi đóng trước nhiều năm.</p>
+        <p>Muốn biết trước sẽ xem những phòng nào, gặp những ai, mời ba mẹ đọc trang <a href="/tuyen-sinh/tham-quan-truong/">giới thiệu buổi tham quan</a>.</p>
+      </details>
+      <TacGiaCon>
+        <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: {CAP_NHAT}.</em></p>
+      </TacGiaCon>
+    </PhanCon>
+
+    <HoiDapCon id="hoi-dap" hoi={faqs} />
+
+    <XemTiep muc={[M.hocPhi, M.tuyenSinh, M.chuongTrinh, M.lienHe]} nen="trang" />
+    <DatLichCuoi ma="dat-lich" href="#formArea" />
+  </div>
+  <TroBan ma="dat-lich" nhan="Đặt lịch tham quan" neo="#formArea" />
+</KhungTrang>
+
+
+<style is:global>
+  /* ═════════ PHẦN THÂN ═════════ */
+  .tm.tm .dl h2 { color: var(--tm-navy); }
+  .tm.tm .dl .tc-tg h2 { color: var(--tm-nhat); }
+  .tm.tm .dl .tc-gap > summary { font-weight: 500; }
+  .tm.tm .dl .tc-gap p { margin: 0.7rem 0 0; max-width: 52rem; font-size: 1rem; line-height: 1.65; color: var(--tc-chu); }
+  .tm.tm .dl .tc-gap a, .tm.tm .dl-hoi a { color: var(--tm-xanh); text-decoration: underline; text-underline-offset: 3px; font-size: inherit; line-height: inherit; }
+
+  /* Ba ô ảnh nơi đón khách */
+  .tm.tm .dl-o { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tc-khe); margin: 0 0 1rem; padding: 0; list-style: none; }
+  .tm.tm .dl-o li { margin: 0; }
+  .tm.tm .dl-o a { position: relative; display: block; overflow: hidden; border-radius: var(--tm-bo); text-decoration: none; }
+  .tm.tm .dl-o img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .tm.tm .dl-o span { position: absolute; inset: auto 0 0; padding: 3rem 1.1rem 0.9rem; background: linear-gradient(rgba(20, 21, 66, 0), rgba(20, 21, 66, 0.88)); color: var(--tm-trang); font-size: 1.25rem; line-height: 1.3; font-weight: 600 !important; }
+  @media (hover: hover) { .tm.tm .dl-o a:hover img { transform: scale(1.05); } }
+  .tm.tm .dl-noi td { vertical-align: middle; }
+  .tm.tm .dl-noi a.dl-goi { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+
+  /* Ảnh giờ học tràn ngang */
+  .tm.tm .dl-tran { position: relative; display: grid; min-height: clamp(460px, 48vw, 700px); padding: 0; overflow: hidden; background: var(--tm-dem); }
+  .tm.tm .dl-tran picture { display: contents; }
+  .tm.tm .dl-tran img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 40% 45%; }
+  .tm.tm .dl-tran::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(24, 26, 74, 0.93) 0, rgba(24, 26, 74, 0.62) 30%, rgba(24, 26, 74, 0) 62%); }
+  .tm.tm .dl-tran__chu { position: relative; z-index: 1; align-self: end; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 20px 26px; }
+  .tm.tm .dl .dl-tran h2 { margin: 0 0 6px; color: var(--tm-trang); }
+  .tm.tm .dl-tran__chu > p { margin: 0 0 14px; font-size: clamp(1.0625rem, 1rem + 0.5vw, 1.375rem); line-height: 1.45; color: var(--tm-vang); }
+  .tm.tm .dl-tran details { margin-top: 6px; color: var(--tm-trang); }
+  .tm.tm .dl-tran summary { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; list-style: none; cursor: pointer; font-size: 1rem; }
+  .tm.tm .dl-tran summary::-webkit-details-marker { display: none; }
+  .tm.tm .dl-tran summary::after { content: ''; flex: none; width: 7px; height: 7px; margin-top: -3px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+  .tm.tm .dl-tran details[open] summary::after { margin-top: 3px; transform: rotate(-135deg); }
+  .tm.tm .dl-tran details p { max-width: 44rem; margin: 6px 0 0; font-size: 1rem; line-height: 1.65; color: var(--tm-trang); }
+
+  /* Ảnh + năm câu nên hỏi */
+  .tm.tm .dl-hai { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: stretch; }
+  .tm.tm .dl-hai figure { margin: 0; overflow: hidden; border-radius: var(--tm-bo); }
+  .tm.tm .dl-hai img { display: block; width: 100%; height: 100%; min-height: 420px; object-fit: cover; object-position: 55% 50%; }
+  .tm.tm .dl-hoi { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+  .tm.tm .dl-hoi details { flex: 1 1 auto; align-content: center; border: 1px solid var(--tc-ke); border-radius: var(--tm-bo); background: var(--tm-trang); }
+  .tm.tm .dl-hoi details[open] { box-shadow: var(--tc-bong); }
+  .tm.tm .dl-hoi summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 10px 18px; list-style: none; cursor: pointer; }
+  .tm.tm .dl-hoi summary::-webkit-details-marker { display: none; }
+  .tm.tm .dl-hoi summary::after { content: ''; flex: none; width: 8px; height: 8px; margin-top: -4px; border-right: 2px solid var(--tm-navy); border-bottom: 2px solid var(--tm-navy); transform: rotate(45deg); }
+  .tm.tm .dl-hoi details[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+  .tm.tm .dl-hoi h3 { margin: 0; font-size: 1.125rem; line-height: 1.35; color: var(--tm-navy); }
+  .tm.tm .dl-hoi p { margin: 0; padding: 0 18px 12px; font-size: 1rem; line-height: 1.6; color: var(--tc-chu); }
+
+  /* Ba con số */
+  .tm.tm .dl-so { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tc-khe); margin: 0 0 1rem; padding: 0; list-style: none; text-align: center; }
+  .tm.tm .dl-so li { margin: 0; }
+  .tm.tm .dl-so b { display: block; font-size: clamp(2rem, 1rem + 3.6vw, 4.25rem); line-height: 1.1; letter-spacing: -0.03em; color: var(--tm-navy); font-weight: 600 !important; }
+  .tm.tm .dl-so span { display: block; margin-top: 4px; font-size: 1.0625rem; color: var(--tc-chu); }
+
+  @media (max-width: 900px) {
+    .tm.tm .dl-hai { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .dl-hai img { min-height: 0; aspect-ratio: 3 / 2; height: auto; }
+  }
+  @media (max-width: 700px) {
+    .tm.tm .dl-o { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .tm.tm .dl-o img { aspect-ratio: 16 / 10; }
+    .tm.tm .dl-so { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .tm.tm .dl-tran .tm-nut { width: 100%; }
+    /* Điện thoại: ảnh ở trên, chữ ở dưới, không đè lên mặt các em */
+    .tm.tm .dl-tran { display: block; min-height: 0; }
+    .tm.tm .dl-tran picture { display: block; }
+    .tm.tm .dl-tran img { position: static; display: block; height: auto; aspect-ratio: 3 / 2; }
+    .tm.tm .dl-tran::after { display: none; }
+    .tm.tm .dl-tran__chu { padding: 18px 20px 22px; }
+  }
+  @media (max-width: 640px) {
+    .tm.tm .dl-noi.tc-bang--xep tr { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+    .tm.tm .dl-noi.tc-bang--xep td[data-nhan]::before { content: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tm.tm .dl-o img { transition: none; }
+    .tm.tm .dl-o a:hover img { transform: none; }
+  }
+</style>

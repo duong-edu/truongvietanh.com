@@ -40,6 +40,7 @@ import { XEM_TIEP_DOI_NGU } from '../data/con-xem-tiep';
 import { giaoVienChuNhiem, giaoVienBoMon, giaoVienBanNgu, hienThi, type GiaoVien } from '../data/doi-ngu-giao-vien';
 import { banLanhDao, banLanhDaoSchema, phongBan } from '../data/ban-lanh-dao-phong-ban';
 import { CAN_ANH } from '../data/doi-ngu-can-anh';
+import ANH_NHO from '../data/anh-nho.json';
 
 const tuVan = [
   {
@@ -203,6 +204,12 @@ const nhomPhongBan: Nhom[] = [
 
 // ── DỰNG KHỐI CỦA MỘT NHÓM (một chỗ duy nhất, dùng cho cả Ban lãnh đạo lẫn từng tab) ─────────
 const e = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Bản thu nhỏ của chân dung (public/images/nho) để điện thoại không phải tải ảnh gốc; ảnh gốc vẫn là bản lớn nhất và là ảnh của hộp tuyên ngôn.
+const NHO = ANH_NHO as unknown as Record<string, [string, number[], number, number]>;
+const boNho = (anh = '', sizes = '(max-width: 640px) 46vw, 260px'): string => {
+  const n = NHO[anh];
+  return n ? ` srcset="${n[1].map((w) => `/images/nho/${n[0]}-${w}.webp ${w}w`).join(', ')}, ${e(anh)} ${n[2]}w" sizes="${sizes}"` : '';
+};
 // Chủ trường: không dùng gạch dài trong chữ hiện ra. Tệp dữ liệu giữ nguyên, chỉ đổi dấu lúc dựng trang.
 const boGach = (s = '') => s.replace(/\s*—\s*/g, '; ');
 
@@ -216,7 +223,7 @@ function the(n: Nguoi): string {
   const bam = Boolean(tuyenNgon || moTa || n.trinhDo);
   return (
     `<li class="tcdn-the${bam ? ' tcdn-the--bam' : ''}">` +
-    `<div class="tcdn-anh"${CAN_ANH[n.anh ?? ''] ? ` style="${CAN_ANH[n.anh ?? '']}"` : ''}><img class="tc-luoi__anh" src="${e(n.anh)}" alt="Ảnh ${e(n.ten)}" width="600" height="800" loading="lazy" decoding="async" />` +
+    `<div class="tcdn-anh"${CAN_ANH[n.anh ?? ''] ? ` style="${CAN_ANH[n.anh ?? '']}"` : ''}><img class="tc-luoi__anh" src="${e(n.anh)}"${boNho(n.anh)} alt="Ảnh ${e(n.ten)}" width="600" height="800" loading="lazy" decoding="async" />` +
     (n.coSo ? `<span class="tcdn-co tm-kinh tm-kinh--chip">${e(n.coSo)}</span>` : '') +
     (bam ? '<span class="tcdn-cong" aria-hidden="true"></span>' : '') +
     '</div>' +
@@ -268,7 +275,7 @@ function oLon(n: Nguoi): string {
   const moTa = boGach(n.moTa ?? '');
   return (
     `<li class="tcdn-ld__lon tcdn-the${tuyenNgon ? ' tcdn-the--bam' : ''}">` +
-    `<div class="tcdn-ld__khung"><img class="tcdn-ld__anh" src="${e(n.anh)}" alt="Ảnh ${e(n.ten)}" width="600" height="800" loading="lazy" decoding="async" />` +
+    `<div class="tcdn-ld__khung"><img class="tcdn-ld__anh" src="${e(n.anh)}"${boNho(n.anh, "(max-width: 640px) 46vw, 340px")} alt="Ảnh ${e(n.ten)}" width="600" height="800" loading="lazy" decoding="async" />` +
     (tuyenNgon ? dauCong : '') +
     '</div>' +
     '<div class="tcdn-ld__chu">' +
@@ -290,7 +297,7 @@ function oNho(n: Nguoi): string {
   const phong = PHONG[n.anh ?? ''];
   return (
     `<li class="tcdn-ld__o tcdn-the${bam ? ' tcdn-the--bam' : ''}">` +
-    `<div class="tcdn-ld__khung"><img class="tcdn-ld__anh" src="${e(n.anh)}" alt="Ảnh ${e(n.ten)}" width="600" height="800" loading="lazy" decoding="async"${phong ? ` style="${phong}"` : ''} />` +
+    `<div class="tcdn-ld__khung"><img class="tcdn-ld__anh" src="${e(n.anh)}"${boNho(n.anh, "(max-width: 640px) 46vw, 340px")} alt="Ảnh ${e(n.ten)}" width="600" height="800" loading="lazy" decoding="async"${phong ? ` style="${phong}"` : ''} />` +
     (bam ? dauCong : '') +
     '</div>' +
     '<div class="tcdn-ld__chu">' +
@@ -338,7 +345,7 @@ const khoiCua = (ma: string) => {
     id="tcdn-h1"
     duong={duong}
     tieuDe="Ban lãnh đạo & đội ngũ"
-    mo="Ban lãnh đạo, giáo viên chủ nhiệm, giáo viên bộ môn, giáo viên bản ngữ, đội ngũ tư vấn và các phòng ban của Trường Việt Anh."
+    mo="Giáo viên, đội ngũ tư vấn và các phòng ban của Trường Việt Anh."
     nut={{ chu: 'Đặt lịch tham quan', href: '/lien-he/', viTri: 'hero', cta: 'doi-ngu-dau-tham-quan' }}
     bo={BO_NEN}
     viTri="50% 25%"
@@ -371,7 +378,7 @@ const khoiCua = (ma: string) => {
       <div class="tcdn-loi__chon" style={`--tcdn-n:${loi.length}`}>
         {loi.map((l, i) => (
           <button type="button" class="tcdn-loi__nut" aria-pressed={i === 0 ? 'true' : 'false'}>
-            <img src={l.anh} alt="" width="600" height="800" loading="lazy" decoding="async" />
+            <img src={NHO[l.anh ?? ''] ? `/images/nho/${NHO[l.anh ?? ''][0]}-400.webp` : l.anh} alt="" width="600" height="800" loading="lazy" decoding="async" />
             <span class="tcdn-sr">Xem tuyên ngôn sứ mệnh của {l.ten}</span>
           </button>
         ))}
@@ -429,7 +436,7 @@ const khoiCua = (ma: string) => {
   <DatLichCuoi
     ma="doi-ngu"
     tieuDe="Gặp trực tiếp giáo viên phụ trách con"
-    mo="Đăng ký tham quan trường để gặp ban giám hiệu, GVCN dự kiến và đội ngũ tư vấn. Buổi tham quan miễn phí, kéo dài 60–90 phút."
+    mo="Gặp ban giám hiệu, GVCN dự kiến và đội ngũ tư vấn. Buổi tham quan miễn phí, 60–90 phút."
     href="/lien-he/"
   />
 </KhungTrang>
@@ -592,11 +599,6 @@ const khoiCua = (ma: string) => {
 <style is:global>
   /* Riêng trang /doi-ngu (tiền tố tcdn-). Khối dùng chung lấy từ src/styles/trang-con.css (tc-luoi, tc-tab, tc-dai...). */
 
-  /* Màn đầu: tấm ảnh tập thể có người đứng kín bề ngang, nên trên máy tính cho ảnh bắt đầu sát mép tấm navy
-     (mặc định của khung là 30%) để hàng thầy cô không nằm dưới chữ. Chọn theo id H1 của riêng trang này. */
-  @media (min-width: 769px) {
-    .tm.tm .tc-dau[aria-labelledby='tcdn-h1'] { --tc-dau-anh: 38%; }
-  }
 
   /* Điểm neo của từng tab: không chiếm chỗ */
   .tm.tm .tcdn-neo { display: block; height: 0; scroll-margin-top: 150px; }
@@ -605,7 +607,7 @@ const khoiCua = (ma: string) => {
 
   /* Dấu cộng + nút phủ kín thẻ: thẻ này bấm được (có tuyên ngôn, giới thiệu hoặc trình độ) */
   .tm.tm .tcdn-the { position: relative; }
-  .tm.tm .tcdn-cong { position: absolute; z-index: 2; right: 8px; bottom: 8px; width: 30px; height: 30px; border-radius: 50%; background: var(--tm-navy); color: #ffffff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(15, 23, 42, 0.28); transition: background-color 0.2s ease, color 0.2s ease, transform 0.25s ease; }
+  .tm.tm .tcdn-cong { position: absolute; z-index: 2; right: 8px; bottom: 8px; width: 30px; height: 30px; border-radius: 50%; background: var(--tm-navy); color: var(--tm-trang); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 2px 8px rgba(15, 23, 42, 0.28); transition: background-color 0.2s ease, color 0.2s ease, transform 0.25s ease; }
   .tm.tm .tcdn-cong::before, .tm.tm .tcdn-cong::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; border-radius: 1px; background: currentColor; }
   .tm.tm .tcdn-cong::after { transform: rotate(90deg); }
   .tm.tm .tcdn-nut { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: var(--tm-bo); background: none; cursor: pointer; }
@@ -614,7 +616,7 @@ const khoiCua = (ma: string) => {
   /* ---------- 1. Ban lãnh đạo: lưới 4 cột; thẻ người đứng đầu rộng gấp đôi (ảnh trái, chữ phải), sáu thẻ còn lại ảnh trên chữ dưới ----------
      Khung ảnh 3:4, cùng tỉ lệ với tệp chân dung, nên ảnh hiện trọn nửa người (22/12/2026: khung 6:5 cũ cắt mất phần thân, chủ trang chê "vuông"). */
   .tm.tm ul.tcdn-ld { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tc-khe); margin: 0; padding: 0; list-style: none; }
-  .tm.tm .tcdn-ld > li { display: flex; flex-direction: column; min-width: 0; margin: 0; overflow: hidden; border-radius: var(--tm-bo); background: #ffffff; box-shadow: var(--tc-bong); isolation: isolate; transition: box-shadow 0.25s ease, transform 0.25s ease; }
+  .tm.tm .tcdn-ld > li { display: flex; flex-direction: column; min-width: 0; margin: 0; overflow: hidden; border-radius: var(--tm-bo); background: var(--tm-trang); box-shadow: var(--tc-bong); isolation: isolate; transition: box-shadow 0.25s ease, transform 0.25s ease; }
   .tm.tm .tcdn-ld__khung { position: relative; flex: none; aspect-ratio: 3 / 4; overflow: hidden; background: var(--tm-xam); }
   .tm.tm .tcdn-ld__anh { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--tcdn-o, 50% 0); border-radius: 0; transform: scale(var(--tcdn-z, 1)); transform-origin: var(--tcdn-o, 50% 0); transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
   .tm.tm .tcdn-ld__chu { flex: 1 1 auto; padding: 11px 14px 14px; }
@@ -659,18 +661,18 @@ const khoiCua = (ma: string) => {
   .tm.tm .tcdn-loi__o { grid-area: 1 / 1; align-self: center; margin: 0; opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0s linear 0.5s; }
   .tm.tm .tcdn-loi__o.is-bat { opacity: 1; visibility: visible; transition-delay: 0s; }
   .tm.tm .tcdn-loi blockquote { margin: 0; padding: 0; border: 0; background: none; font-style: normal; quotes: none; }
-  .tm.tm .tcdn-loi blockquote > p { margin: 0; max-width: 34em; font-size: clamp(1.1875rem, 0.95rem + 0.85vw, 1.5rem); line-height: 1.5; letter-spacing: -0.005em; color: #ffffff; font-style: normal; text-wrap: pretty; }
+  .tm.tm .tcdn-loi blockquote > p { margin: 0; max-width: 34em; font-size: clamp(1.1875rem, 0.95rem + 0.85vw, 1.5rem); line-height: 1.5; letter-spacing: -0.005em; color: var(--tm-trang); font-style: normal; text-wrap: pretty; }
   .tm.tm .tcdn-loi blockquote > p::before { content: '“'; }
   .tm.tm .tcdn-loi blockquote > p::after { content: '”'; }
   .tm.tm .tcdn-loi figcaption { display: flex; flex-direction: column; gap: 2px; margin: 1.1rem 0 0; }
   .tm.tm .tcdn-loi figcaption b { font-size: 1.0625rem; line-height: 1.4; color: var(--tm-vang); font-weight: 600 !important; }
   .tm.tm .tcdn-loi figcaption span { font-size: 0.9375rem; line-height: 1.5; color: rgba(255, 255, 255, 0.84); }
   .tm.tm .tcdn-loi__chon { display: grid; grid-template-columns: repeat(var(--tcdn-n, 4), minmax(0, 1fr)); gap: 10px; }
-  .tm.tm .tcdn-loi__nut { position: relative; display: block; aspect-ratio: 3 / 4; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: var(--tm-bo); overflow: hidden; background: #2b2d6b; cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+  .tm.tm .tcdn-loi__nut { position: relative; display: block; aspect-ratio: 3 / 4; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: var(--tm-bo); overflow: hidden; background: var(--tm-navy); cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; }
   .tm.tm .tcdn-loi__nut > img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 0; border-radius: 0; filter: brightness(0.68) saturate(0.9); transition: filter 0.3s ease; }
-  .tm.tm .tcdn-loi__nut[aria-pressed='true'] { transform: translateY(-4px); box-shadow: 0 0 0 3px var(--tm-vang); }
+  .tm.tm .tcdn-loi__nut[aria-pressed='true'] { transform: translateY(-4px); box-shadow: 0 0 0 3px var(--tm-trang); }
   .tm.tm .tcdn-loi__nut[aria-pressed='true'] > img { filter: none; }
-  .tm.tm .tcdn-loi__nut:focus-visible { outline: 2px solid #ffffff; outline-offset: 4px; }
+  .tm.tm .tcdn-loi__nut:focus-visible { outline: 2px solid var(--tm-trang); outline-offset: 4px; }
   @media (hover: hover) { .tm.tm .tcdn-loi__nut:hover > img { filter: none; } }
   @media (max-width: 899px) {
     .tm.tm .tcdn-loi { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
@@ -702,7 +704,7 @@ const khoiCua = (ma: string) => {
   .tm.tm .tcdn-the .tc-luoi__ten { font-size: 0.9375rem; line-height: 1.35; letter-spacing: 0; text-wrap: balance; }
   .tm.tm .tcdn-the .tc-luoi__phu { margin-top: 3px; font-size: 0.875rem; line-height: 1.45; text-wrap: pretty; }
   /* Cơ sở: chip kính nhỏ trên góc ảnh thay cho một dòng chữ nữa dưới tên */
-  .tm.tm .tcdn-co.tm-kinh--chip { position: absolute; z-index: 1; left: 8px; bottom: 8px; padding: 3px 9px; font-size: 0.75rem; line-height: 1.4; color: var(--tm-navy); font-weight: 500 !important; -webkit-backdrop-filter: blur(8px) saturate(160%); backdrop-filter: blur(8px) saturate(160%); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
+  .tm.tm .tcdn-co.tm-kinh--chip { position: absolute; z-index: 1; left: 8px; bottom: 8px; padding: 3px 9px; font-size: 0.8125rem; line-height: 1.4; color: var(--tm-navy); font-weight: 500 !important; -webkit-backdrop-filter: blur(8px) saturate(160%); backdrop-filter: blur(8px) saturate(160%); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9); }
   @media (hover: hover) {
     .tm.tm .tcdn-the:hover .tcdn-anh > img { transform: scale(calc(var(--tcdn-z, 1) * 1.045)); }
     .tm.tm .tcdn-luoi > .tcdn-the--bam:hover { box-shadow: var(--tc-bong-re); transform: translateY(-2px); }
@@ -739,7 +741,7 @@ const khoiCua = (ma: string) => {
   }
 
   /* ---------- Người chưa có ảnh: danh sách tên + chức danh, hai cột đọc từ trên xuống ---------- */
-  .tm.tm ul.tcdn-ds { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--tcdn-hang, 1), auto); grid-auto-columns: minmax(0, 1fr); column-gap: 48px; margin: 0; padding: 6px 22px; list-style: none; background: #ffffff; border-radius: var(--tm-bo); box-shadow: var(--tc-bong); }
+  .tm.tm ul.tcdn-ds { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--tcdn-hang, 1), auto); grid-auto-columns: minmax(0, 1fr); column-gap: 48px; margin: 0; padding: 6px 22px; list-style: none; background: var(--tm-trang); border-radius: var(--tm-bo); box-shadow: var(--tc-bong); }
   .tm.tm .tcdn-luoi + .tcdn-ds, .tm.tm .tcdn-them + .tcdn-ds { margin-top: 16px; }
   .tm.tm .tcdn-ds > li { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 18px; margin: 0; padding: 13px 0; border-top: 1px solid var(--tc-ke); }
   .tm.tm .tcdn-ds > li:first-child, .tm.tm .tcdn-ds > li.tcdn-ds__dau { border-top: 0; }
@@ -753,7 +755,7 @@ const khoiCua = (ma: string) => {
   /* ---------- Hộp thoại của từng người ---------- */
   /* Khoá cuộn nền khi hộp thoại mở; giữ chỗ thanh cuộn để trang không giật ngang */
   html.tcdn-khoa { overflow: hidden; scrollbar-gutter: stable; }
-  .tm.tm dialog.tcdn-pop { width: min(540px, calc(100vw - 32px)); max-height: min(86vh, 720px); margin: auto; padding: 26px 26px 28px; border: 0; border-radius: var(--tm-bo); background: #ffffff; color: var(--tm-navy); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3); overflow-y: auto; overscroll-behavior: contain; }
+  .tm.tm dialog.tcdn-pop { width: min(540px, calc(100vw - 32px)); max-height: min(86vh, 720px); margin: auto; padding: 26px 26px 28px; border: 0; border-radius: var(--tm-bo); background: var(--tm-trang); color: var(--tm-navy); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3); overflow-y: auto; overscroll-behavior: contain; }
   .tm.tm dialog.tcdn-pop::backdrop { background: rgba(15, 23, 42, 0.55); }
   .tm.tm dialog.tcdn-pop[open] { animation: tcdn-hien 0.28s cubic-bezier(0.2, 0.75, 0.25, 1); }
   @keyframes tcdn-hien { from { opacity: 0; transform: translateY(14px); } }

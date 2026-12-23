@@ -102,7 +102,7 @@ const co = (k: 'doc' | 'ngang') => (k === 'doc' ? { f: 400, w: 400, h: 500 } : {
     --ha-khe: 8px;
     padding: 0;
     height: clamp(360px, 31vw, 440px);
-    background: #ffffff;
+    background: var(--tm-trang);
     color: var(--tm-navy);
     overflow: hidden;
   }
@@ -136,7 +136,7 @@ const co = (k: 'doc' | 'ngang') => (k === 'doc' ? { f: 400, w: 400, h: 500 } : {
   .ha-dau.ha-dung-lai .ha-hang__dai,
   .ha-dau.ha-khuat .ha-hang__dai { animation-play-state: paused; }
 
-  .ha-o { position: relative; flex: none; height: 100%; margin: 0; border-radius: 8px; overflow: hidden; background: #e8eaf3; }
+  .ha-o { position: relative; flex: none; height: 100%; margin: 0; border-radius: 8px; overflow: hidden; background: var(--tm-vien); }
   .ha-o--doc { aspect-ratio: 4 / 5; }
   .ha-o--ngang { aspect-ratio: 3 / 2; }
   .ha-o a { display: block; height: 100%; color: inherit; text-decoration: none; }
@@ -163,7 +163,7 @@ const co = (k: 'doc' | 'ngang') => (k === 'doc' ? { f: 400, w: 400, h: 500 } : {
     width: 40px;
     height: 40px;
     padding: 0;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--tm-vien);
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.92);
     color: var(--tm-navy);
@@ -171,7 +171,7 @@ const co = (k: 'doc' | 'ngang') => (k === 'doc' ? { f: 400, w: 400, h: 500 } : {
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease;
   }
-  .ha-dung:hover { background: #ffffff; border-color: #cbd5e1; }
+  .ha-dung:hover { background: var(--tm-trang); border-color: var(--tm-vien-dam); }
   .ha-dung:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 3px; }
   .ha-dung svg { width: 20px; height: 20px; grid-area: 1 / 1; }
   .ha-dung__chay, .ha-dung[aria-pressed='true'] .ha-dung__tam { display: none; }

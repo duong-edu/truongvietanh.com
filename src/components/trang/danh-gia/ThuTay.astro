@@ -67,7 +67,7 @@ const THU: Thu[] = [
     {THU.map((t, i) => (
       <li class="dg-thu__muc dg-the">
         <a class="dg-thu__anh" href={t.goc} target="_blank" rel="noopener" data-mo={`dg-thu-${i + 1}`} aria-label={`Xem thư gốc: ${t.tieuDe}`}>
-          <img src={t.nho.src} srcset={`${t.nho.src} 480w, ${t.lon.src} 800w`} sizes="112px" alt={t.alt} width={t.nho.width} height={t.nho.height} loading="lazy" decoding="async" />
+          <img src={t.nho.src} srcset={`${t.nho.src} 480w, ${t.lon.src} 800w`} sizes="(min-width: 1024px) 400px, 80vw" alt={t.alt} width={t.nho.width} height={t.nho.height} loading="lazy" decoding="async" />
           <span class="dg-thu__goc" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>
             Thư gốc
@@ -76,20 +76,19 @@ const THU: Thu[] = [
         <div class="dg-thu__dau-the">
           <h3>{t.tieuDe}</h3>
         </div>
-        <blockquote class="dg-thu__trich"><p>“{t.trich}”</p></blockquote>
-        <p class="dg-thu__nhan">{t.nguoiNhan}</p>
-        <div class="dg-thu__cuoi">
-          <p class="dg-thu__ai"><strong>{t.nguoiGui}</strong><span>{t.vai}</span></p>
-          <button type="button" class="tm-nut-them" data-mo={`dg-thu-${i + 1}`} aria-haspopup="dialog">Xem thư gốc</button>
-        </div>
+        <p class="dg-thu__ai"><strong>{t.nguoiGui}</strong><span>{t.vai}</span></p>
+        <details class="dg-thu__doc">
+          <summary>Đọc đoạn trích</summary>
+          <blockquote class="dg-thu__trich"><p>“{t.trich}”</p></blockquote>
+          <p class="dg-thu__nhan">{t.nguoiNhan}</p>
+        </details>
+        <button type="button" class="tm-nut-them" data-mo={`dg-thu-${i + 1}`} aria-haspopup="dialog">Xem thư gốc</button>
       </li>
     ))}
   </ol>
   <button type="button" class="dg-mui dg-mui--lui" data-lui aria-label="Trước" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg></button>
   <button type="button" class="dg-mui dg-mui--toi" data-toi aria-label="Sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg></button>
   </div>
-
-  <p class="dg-thu__ghi">Nhà trường giữ nguyên nội dung thư phụ huynh đã gửi. Tên giáo viên và lớp học được nêu theo ý muốn của phụ huynh.</p>
 
   {THU.map((t, i) => (
     <dialog class="dg-hop" id={`dg-thu-${i + 1}`} aria-labelledby={`dg-thu-${i + 1}-ten`}>
@@ -107,6 +106,7 @@ const THU: Thu[] = [
           <div class="dg-hop__thu">
             {t.doan.map((d) => <p>{d}</p>)}
             <p>{t.ket}</p>
+            <p class="dg-thu__ghi">Nhà trường giữ nguyên nội dung thư phụ huynh đã gửi. Tên giáo viên và lớp học được nêu theo ý muốn của phụ huynh.</p>
           </div>
           <a href={t.goc} target="_blank" rel="noopener" aria-label="Mở ảnh thư cỡ đầy đủ">
             <img src={t.goc} alt={t.alt} width="1920" height="2560" loading="lazy" decoding="async" />
@@ -167,16 +167,16 @@ const THU: Thu[] = [
 
   /* ---------- Nút ‹ › của hàng lướt (mẫu chung: tròn 40px, viền mảnh, bóng nhẹ), canh giữa theo ảnh thư ---------- */
   /* Hàng tràn ra hai mép màn hình nhưng thẻ đầu vẫn thẳng mép chữ: lề = (100vw - bề rộng khung chữ) / 2, tính bằng cqw */
-  .dg-ray { position: relative; container-type: inline-size; --giua-anh: 43px; }
+  .dg-ray { position: relative; container-type: inline-size; --giua-anh: 40%; }
   .dg-mui {
     position: absolute; z-index: 2; top: var(--giua-anh);
     width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
-    border: 1px solid #e2e8f0; border-radius: 50%; background: #ffffff; color: var(--tm-navy); cursor: pointer;
+    border: 1px solid var(--tm-vien); border-radius: 50%; background: var(--tm-trang); color: var(--tm-navy); cursor: pointer;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
     transition: background-color 0.2s ease, opacity 0.2s ease;
   }
   .dg-mui svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  .dg-mui:hover:not(:disabled) { background: #f1f5f9; }
+  .dg-mui:hover:not(:disabled) { background: var(--tm-xam); }
   .dg-mui--lui { left: -14px; }
   .dg-mui--toi { right: -14px; }
   .dg-mui:disabled { opacity: 0; pointer-events: none; }
@@ -186,67 +186,61 @@ const THU: Thu[] = [
   /* ---------- Hàng thư: thẻ gọn, lướt ngang ---------- */
   .dg-thu__ds {
     list-style: none; margin-block: 0; padding-block: 2px 6px;
-    display: grid; grid-auto-flow: column; grid-auto-columns: min(86%, 360px); gap: 10px;
+    display: grid; grid-auto-flow: column; grid-auto-columns: min(78%, 360px); gap: 12px;
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--tm-le);
     margin-inline: calc(50cqw - 50vw); padding-inline: calc(50vw - 50cqw); scroll-padding-inline: calc(50vw - 50cqw);
     scrollbar-width: none;
   }
   .dg-thu__ds::-webkit-scrollbar { display: none; }
-  .dg-thu__muc {
-    scroll-snap-align: start;
-    display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr;
-    gap: 0 12px; align-content: start; padding: 12px;
-  }
+  .dg-thu__muc { scroll-snap-align: start; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
 
-  /* Ảnh chụp lá thư thật, dọc 3:4 */
-  .dg-thu__anh { grid-column: 1; grid-row: 1; position: relative; display: block; border-radius: 8px; overflow: hidden; background: #e9e4d6; }
-  .dg-thu__anh img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 0; }
+  /* Ảnh chụp lá thư thật: to, chiếm cả bề ngang thẻ; đoạn trích và người nhận gập lại */
+  .dg-thu__anh { position: relative; display: block; border-radius: 8px; overflow: hidden; background: #e9e4d6; }
+  .dg-thu__anh img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 0; transition: transform 0.6s ease; }
+  .dg-thu__anh:hover img { transform: scale(1.03); }
   .dg-thu__anh:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
   .dg-thu__goc {
-    position: absolute; left: 4px; right: 4px; bottom: 4px;
-    display: flex; align-items: center; justify-content: center; gap: 0.25rem;
-    padding: 0.15rem 0.2rem; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92); color: var(--tm-navy);
+    position: absolute; right: 10px; bottom: 10px;
+    display: flex; align-items: center; gap: 0.35rem;
+    padding: 0.35rem 0.75rem; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94); color: var(--tm-navy);
     box-shadow: 0 1px 5px rgba(15, 23, 42, 0.2);
-    font-size: 0.8125rem; line-height: 1.2;
+    font-size: 0.875rem; line-height: 1.2; white-space: nowrap;
   }
-  .dg-thu__goc svg { width: 11px; height: 11px; }
-  /* Ảnh thư trên điện thoại chỉ rộng 72px: bỏ biểu tượng để chữ "Thư gốc" nằm gọn một dòng */
-  .dg-thu .dg-thu__goc { white-space: nowrap; }
-  @media (max-width: 1023px) { .dg-thu__goc svg { display: none; } }
-
-  .dg-thu__dau-the { grid-column: 2; grid-row: 1; align-self: center; min-width: 0; }
-  .dg-thu__muc h3 { margin: 0; color: var(--tm-navy); border: 0; }
-  /* Đoạn trích hiện đủ (đúng đoạn của trang cũ), rộng hết thẻ */
-  .dg-thu__trich { grid-column: 1 / -1; grid-row: 2; margin: 10px 0 0; }
-  .dg-thu .dg-thu__trich p { margin: 0; color: #2f3160; font-size: 0.9375rem; line-height: 1.55; }
-  .dg-thu .dg-thu__nhan { grid-column: 1 / -1; grid-row: 3; margin: 8px 0 0; font-size: 0.8125rem; line-height: 1.45; color: var(--tm-phu); }
-  .dg-thu .dg-thu__ghi { margin: 0.75rem 0 0; font-size: 0.8125rem; line-height: 1.5; color: var(--tm-phu); }
-  .dg-thu__cuoi { grid-column: 1 / -1; grid-row: 4; align-self: end; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 10px; }
-  .dg-thu .dg-thu__ai { margin: 0; min-width: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--tm-phu); }
+  .dg-thu__goc svg { width: 13px; height: 13px; }
+  .dg-thu__dau-the { min-width: 0; }
+  .dg-thu__muc h3 { margin: 0; color: var(--tm-navy); border: 0; font-size: 1.125rem; line-height: 1.35; }
+  .dg-thu .dg-thu__ai { margin: 0; min-width: 0; font-size: 0.875rem; line-height: 1.45; color: var(--tm-phu); }
   .dg-thu__ai strong { display: block; color: var(--tm-navy); }
   .dg-thu .dg-thu__ai span { display: block; font-size: inherit; line-height: inherit; }
-  .dg-thu__cuoi .tm-nut-them { flex: none; }
+  .dg-thu__doc { border-top: 1px solid var(--tm-vien); }
+  .dg-thu__doc summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; list-style: none; font-size: 0.9375rem; font-weight: 600; color: var(--tm-navy); }
+  .dg-thu__doc summary::-webkit-details-marker { display: none; }
+  .dg-thu__doc summary::after { content: '+'; font-size: 1.25rem; line-height: 1; }
+  .dg-thu__doc[open] summary::after { content: '−'; }
+  .dg-thu__trich { margin: 0; }
+  .dg-thu .dg-thu__trich p { margin: 0; color: var(--tm-chu-dam); font-size: 1rem; line-height: 1.55; }
+  .dg-thu .dg-thu__nhan { margin: 8px 0 4px; font-size: 0.875rem; line-height: 1.45; color: var(--tm-phu); }
+  .dg-thu__muc > .tm-nut-them { margin-top: auto; align-self: flex-start; }
+  .dg-thu .dg-thu__ghi { margin: 0.75rem 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--tm-phu); }
 
-  /* Máy tính: lưới 3 cột, không lướt; ảnh thư 96px cạnh tiêu đề, đoạn trích rộng hết thẻ */
+  /* Máy tính: lưới 3 cột, không lướt */
   @media (min-width: 1024px) {
     .dg-thu__ds {
       grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; gap: 16px;
-      overflow: visible; scroll-snap-type: none; margin-inline: 0; padding: 0;
+      overflow: visible; scroll-snap-type: none; margin-inline: 0; padding: 0; align-items: stretch;
     }
     .dg-mui { display: none; }
-    .dg-thu__muc { grid-template-columns: 96px minmax(0, 1fr); gap: 0 14px; padding: 14px; }
-    .dg-thu__anh { align-self: start; }
-    .dg-thu__dau-the { align-self: center; }
-    .dg-thu .dg-thu__trich p { font-size: 0.875rem; }
+    .dg-thu__muc { padding: 14px; }
   }
+  @media (prefers-reduced-motion: reduce) { .dg-thu__anh img { transition: none; } .dg-thu__anh:hover img { transform: none; } }
 
   /* ---------- Hộp đọc thư ---------- */
   .dg-hop {
     width: min(680px, calc(100% - 1rem)); max-width: none;
     max-height: calc(100vh - 1rem); max-height: calc(100dvh - 1rem);
     margin: auto; padding: 0; border: 0; border-radius: 16px;
-    background: #ffffff; color: var(--tm-navy);
+    background: var(--tm-trang); color: var(--tm-navy);
     overflow: hidden; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
   }
   .dg-hop[open] { display: flex; flex-direction: column; animation: dg-hop-mo 0.3s cubic-bezier(0.2, 0.75, 0.25, 1) both; }
@@ -271,7 +265,7 @@ const THU: Thu[] = [
   .dg-hop__dong:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
   .dg-hop__than { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1.35rem 1.6rem; }
   .dg-hop__than a { display: block; }
-  .dg-hop__thu p { margin: 0 0 0.85rem; font-size: 0.9375rem; line-height: 1.65; color: #2f3160; }
+  .dg-hop__thu p { margin: 0 0 0.85rem; font-size: 0.9375rem; line-height: 1.65; color: var(--tm-chu-dam); }
   .dg-hop__than img { display: block; width: 100%; height: auto; border-radius: 8px; }
 
   @media (min-width: 640px) {

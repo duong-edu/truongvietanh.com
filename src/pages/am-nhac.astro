@@ -63,6 +63,8 @@ const URL_TRANG = 'https://truongvietanh.com/am-nhac';
 // ngày 20/11/2026 (cắt từ ảnh gốc 5425px), đủ bốn cỡ 800/1280/1920/2560 (+ AVIF 1920, 2560).
 const BO_NEN = { goc: '/images/trang/trang-con/am-nhac-top-ca-ao-dai-trang', co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1441 };
 const ANH_MICRO = '/images/trang/chuong-trinh/hoc-sinh-dan-chuong-trinh-ngay-hoi-lanh-dao';
+// Ảnh phần Bản quyền: nữ sinh đệm guitar trên sân khấu khai giảng, cắt từ ảnh gốc 6000px (800/1280/1920).
+const ANH_GUITAR = '/images/trang/trang-con/am-nhac-nu-sinh-dem-guitar';
 // Đường dẫn giữ như bản cũ và như schema BreadcrumbList: Trang chủ › Âm nhạc.
 const duong = [
   { name: 'Trang chủ', href: '/' },
@@ -282,6 +284,8 @@ if (baiDaPhatHanh.length > 0) {
     }),
   });
 }
+// Bìa ca khúc bản nhỏ (128px cho danh sách, 400px cho khung phát trên điện thoại).
+const biaNho = (u: string, w: 128 | 400) => u.replace('https://truongvietanh.com', '').replace(/\.webp$/, `-${w}.webp`);
 ---
 
 <KhungTrang
@@ -299,7 +303,7 @@ if (baiDaPhatHanh.length > 0) {
     duong={duong}
     tieuDe="Âm nhạc Trường Việt Anh"
     mo={coBaiHat
-      ? 'Nơi lưu giữ những ca khúc mang bản quyền của Trường Việt Anh, cũng là sân khấu chung cho mọi sáng tác của thầy cô nhà trường.'
+      ? 'Ca khúc bản quyền của Trường Việt Anh và sáng tác của thầy cô.'
       : 'Thư viện vừa mở, những ca khúc đầu tiên đang được hoàn tất thu âm.'}
     so={soDau}
     nut={{ chu: 'Nghe thư viện', href: '#thu-vien', viTri: 'hero' }}
@@ -343,6 +347,8 @@ if (baiDaPhatHanh.length > 0) {
                 class="tcan-san__anh"
                 id="am-san-anh"
                 src={dau.b.anhBia || undefined}
+                srcset={dau.b.anhBia ? `${biaNho(dau.b.anhBia, 400)} 400w, ${dau.b.anhBia} 800w` : undefined}
+                sizes="(max-width: 900px) 7.5rem, 400px"
                 alt={dau.b.anhBia ? `Ảnh bìa ca khúc ${dau.ten}, Trường Việt Anh` : ''}
                 hidden={!dau.b.anhBia}
                 width="800"
@@ -409,7 +415,7 @@ if (baiDaPhatHanh.length > 0) {
                     {phatHanh ? (
                       <button class:list={['am-track__play', 'tcan-phat', { 'tcan-phat--anh': b.anhBia }]} type="button" aria-label={`Phát ca khúc ${ten}`}>
                         {b.anhBia && (
-                          <img src={b.anhBia} alt={`Ảnh bìa ca khúc ${ten}, Trường Việt Anh`} width="64" height="64" loading="lazy" decoding="async" />
+                          <img src={biaNho(b.anhBia, 128)} alt={`Ảnh bìa ca khúc ${ten}, Trường Việt Anh`} width="64" height="64" loading="lazy" decoding="async" />
                         )}
                         <span class="tcan-phat__chay" aria-hidden="true" set:html={ICON.play}></span>
                         <span class="tcan-phat__dung" aria-hidden="true" set:html={ICON.pause}></span>
@@ -418,7 +424,7 @@ if (baiDaPhatHanh.length > 0) {
                     ) : (
                       <span class:list={['am-track__play', 'tcan-phat', 'tcan-phat--cho', { 'tcan-phat--anh': b.anhBia }]} aria-hidden="true">
                         {b.anhBia ? (
-                          <img src={b.anhBia} alt={`Ảnh bìa ca khúc ${ten}, Trường Việt Anh`} width="64" height="64" loading="lazy" decoding="async" />
+                          <img src={biaNho(b.anhBia, 128)} alt={`Ảnh bìa ca khúc ${ten}, Trường Việt Anh`} width="64" height="64" loading="lazy" decoding="async" />
                         ) : (
                           <Fragment set:html={ICON.music} />
                         )}
@@ -431,7 +437,8 @@ if (baiDaPhatHanh.length > 0) {
                         {!phatHanh && <span class="tcan-nhan">Sắp ra mắt</span>}
                         {b.aiHoTro && <span class="tcan-nhan tcan-nhan--ai">Có dùng AI</span>}
                       </h3>
-                      <p class="tcan-bai__phu">{phu}</p>
+                      {/* Dòng mặc định "Sáng tác: Trường Việt Anh" không hiện ở danh sách (bài đang chọn bên trái vẫn ghi đủ) */}
+                      <p class:list={['tcan-bai__phu', { 'tcan-bai__phu--md': phu === 'Sáng tác: Trường Việt Anh' }]}>{phu}</p>
                     </div>
 
                     <span class="tcan-bai__loai">{dm?.ten}</span>
@@ -486,74 +493,94 @@ if (baiDaPhatHanh.length > 0) {
     </details>
     <details slot="gap" class="tc-gap">
       <summary>Giữ bản quyền đúng chỗ</summary>
-      <p>Mỗi ca khúc có một địa chỉ chính thức trên tên miền của trường, ghi rõ tác giả và điều khoản sử dụng, thay vì trôi nổi trong các nhóm Zalo hay ổ đĩa cá nhân.</p>
+      <p>Mỗi ca khúc có một địa chỉ chính thức trên tên miền của trường, ghi rõ tác giả và điều khoản sử dụng.</p>
     </details>
     <details slot="gap" class="tc-gap">
       <summary>Ghi tên thầy cô sáng tác</summary>
-      <p>Ngoài giờ đứng lớp, có thầy cô Việt Anh viết nhạc. Những bài hát viết cho học trò, cho mùa chia tay, cho ngôi trường mình gắn bó xứng đáng được nghe và được nhớ tên người viết.</p>
-      <p>Mỗi bài hát ở đây đều được ghi rõ tên người viết, người hát và câu chuyện đứng sau nó.</p>
+      <p>Ngoài giờ đứng lớp, có thầy cô Việt Anh viết nhạc cho học trò.</p>
+      <p>Mỗi bài ghi rõ tên người viết, người hát và câu chuyện phía sau.</p>
     </details>
     <details slot="gap" class="tc-gap">
       <summary>Một chỗ để nghe và chia sẻ</summary>
       <p>Phụ huynh, học sinh và giáo viên chỉ cần một đường dẫn để nghe lại, tải về và chia sẻ, dùng cho tiết học, video kỷ niệm hay chương trình văn nghệ của lớp.</p>
-      {coBaiHat && <p>Trình phát nhỏ ở đáy màn hình cho phép tua, chuyển bài và nghe tiếp trong lúc bạn xem phần khác.</p>}
     </details>
-    <p slot="gap" class="tcan-ngoai"><a href="/ngoai-khoa">Ngoại khoá &amp; câu lạc bộ</a>: CLB nhạc cụ, thể thao và các hoạt động phát triển năng khiếu.</p>
+    <details slot="gap" class="tc-gap">
+      <summary>Ngoại khoá &amp; câu lạc bộ</summary>
+      <p><a href="/ngoai-khoa">Ngoại khoá &amp; câu lạc bộ</a>: CLB nhạc cụ, thể thao và các hoạt động phát triển năng khiếu.</p>
+    </details>
   </PhanCon>
 
-  <!-- ══════════ 2. BẢN QUYỀN: nền kem, hai thẻ cạnh nhau (được dùng tự do / cần xin phép trước) ══════════ -->
-  <PhanCon id="ban-quyen" tieuDe={'Bản quyền & điều khoản sử dụng'} nen="kem">
-    <p slot="mo">Toàn bộ ca khúc trên trang này thuộc bản quyền của Trường Việt Anh và các tác giả là thầy cô nhà trường.</p>
-
-    <div class="tc-hang tcan-bq" style="--tc-cot:2">
-      <div class="tc-the" data-hien>
-        <h3 class="tc-the__dau"><span class="tcan-bq__dau tcan-bq__dau--duoc" aria-hidden="true" set:html={ICON.kiem}></span>Được sử dụng tự do</h3>
-        <div class="tc-kiem">
-          <ul>
-            {duocPhep.map((d) => <li>{cauHien(d)}</li>)}
-          </ul>
+  <!-- ══════════ 2. BẢN QUYỀN: nửa trang ảnh đàn hát; được dùng tự do / cần xin phép trước là hai dòng bấm mở ══════════ -->
+  <section class="tm-dai tc-nua tc-dai--kem tcan-bqs" id="ban-quyen" aria-labelledby="ban-quyen-td">
+    <figure class="tc-nua__anh">
+      <img
+        src={`${ANH_GUITAR}-1280.webp`}
+        srcset={`${ANH_GUITAR}-800.webp 800w, ${ANH_GUITAR}-1280.webp 1280w, ${ANH_GUITAR}-1920.webp 1920w`}
+        sizes="(max-width: 900px) 100vw, 720px"
+        alt="Nữ sinh Trường Việt Anh đeo kính đệm đàn guitar trên sân khấu"
+        width="1280"
+        height="1028"
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+    <div class="tc-nua__than" data-hien>
+      <div class="tm-dau-phan tc-td">
+        <div>
+          <h2 id="ban-quyen-td">Bản quyền &amp; điều khoản sử dụng</h2>
+          <p>Toàn bộ ca khúc thuộc bản quyền của Trường Việt Anh và các tác giả là thầy cô.</p>
         </div>
       </div>
-      <div class="tc-the" data-hien>
-        <h3 class="tc-the__dau"><span class="tcan-bq__dau" aria-hidden="true" set:html={ICON.khoa}></span>Cần xin phép trước</h3>
-        <div class="tc-kiem tcan-xin">
-          <ul>
-            {canXinPhep.map((d) => <li>{cauHien(d)}</li>)}
-          </ul>
-        </div>
+      <div class="tcan-bq">
+        <details class="tcan-bq__o">
+          <summary><span class="tcan-bq__dau tcan-bq__dau--duoc" aria-hidden="true" set:html={ICON.kiem}></span><h3>Được sử dụng tự do</h3></summary>
+          <div class="tc-kiem">
+            <ul>
+              {duocPhep.map((d) => <li>{cauHien(d)}</li>)}
+            </ul>
+          </div>
+        </details>
+        <details class="tcan-bq__o">
+          <summary><span class="tcan-bq__dau" aria-hidden="true" set:html={ICON.khoa}></span><h3>Cần xin phép trước</h3></summary>
+          <div class="tc-kiem tcan-xin">
+            <ul>
+              {canXinPhep.map((d) => <li>{cauHien(d)}</li>)}
+            </ul>
+          </div>
+        </details>
+      </div>
+      <div class="tc-gap-hang">
+        <details class="tc-gap">
+          <summary><h3>Mẫu ghi nguồn</h3></summary>
+          <p class="tcan-nguon"><code id="am-credit-code">{mauGhiNguonHien}</code></p>
+          <p><button class="tc-tep__nut" type="button" id="am-copy-credit" data-text={mauGhiNguonHien}>Sao chép</button></p>
+        </details>
+        {soBaiAI > 0 && (
+          <details class="tc-gap">
+            <summary><h3>Minh bạch về AI</h3></summary>
+            <p>
+              Trong thư viện hiện có {soBaiAI} ca khúc mà phần phối khí và bản thu được dựng bằng công cụ AI; lời bài hát vẫn
+              do thầy cô và bộ phận truyền thông Trường Việt Anh viết. Những bài này được gắn nhãn ngay trên thẻ bài hát, đúng
+              tinh thần <a href="/chinh-sach-ai">Chính sách AI</a> của nhà trường: dùng AI thì nói rõ là có dùng.
+            </p>
+          </details>
+        )}
+        <details class="tc-gap">
+          <summary>Cần cấp phép sử dụng ngoài phạm vi trên?</summary>
+          <p>
+            Liên hệ <a href={`mailto:${emailBanQuyen}`}>{emailBanQuyen}</a> hoặc
+            <a href={zaloBanQuyen} target="_blank" rel="noopener">Zalo Trường Việt Anh</a>. Nhà trường phản hồi trong 3 ngày
+            làm việc.
+          </p>
+        </details>
       </div>
     </div>
-
-    <details slot="gap" class="tc-gap">
-      <summary><h3>Mẫu ghi nguồn</h3></summary>
-      <p class="tcan-nguon"><code id="am-credit-code">{mauGhiNguonHien}</code></p>
-      <p><button class="tc-tep__nut" type="button" id="am-copy-credit" data-text={mauGhiNguonHien}>Sao chép</button></p>
-    </details>
-    {soBaiAI > 0 && (
-      <details slot="gap" class="tc-gap">
-        <summary><h3>Minh bạch về AI</h3></summary>
-        <p>
-          Trong thư viện hiện có {soBaiAI} ca khúc mà phần phối khí và bản thu được dựng bằng công cụ AI; lời bài hát vẫn
-          do thầy cô và bộ phận truyền thông Trường Việt Anh viết. Những bài này được gắn nhãn ngay trên thẻ bài hát, đúng
-          tinh thần <a href="/chinh-sach-ai">Chính sách AI</a> của nhà trường: dùng AI thì nói rõ là có dùng.
-        </p>
-      </details>
-    )}
-    <details slot="gap" class="tc-gap">
-      <summary>Cần cấp phép sử dụng ngoài phạm vi trên?</summary>
-      <p>
-        Liên hệ <a href={`mailto:${emailBanQuyen}`}>{emailBanQuyen}</a> hoặc
-        <a href={zaloBanQuyen} target="_blank" rel="noopener">Zalo Trường Việt Anh</a>. Nhà trường phản hồi trong 3 ngày
-        làm việc.
-      </p>
-      <p>Chúng tôi muốn nhạc được hát càng nhiều càng tốt, miễn là đúng người, đúng chỗ.</p>
-    </details>
-  </PhanCon>
+  </section>
 
   <!-- ══════════ 3. GỬI TÁC PHẨM: khối vàng duy nhất (lời mời + hai kênh gửi), rồi bốn thẻ bước cạnh ảnh hai bạn cầm micro ══════════ -->
   <PhanCon id="gui-tac-pham" tieuDe="Gửi ca khúc của thầy cô lên thư viện">
     <aside class="tc-moi tcan-moi" data-hien>
-      <p class="tc-moi__td">Một bản ghi bằng điện thoại kèm lời bài hát là đủ để bắt đầu, phần còn lại nhà trường lo.</p>
+      <p class="tc-moi__td">Một bản ghi bằng điện thoại kèm lời bài hát là đủ để bắt đầu.</p>
       <div class="tcan-gui">
         <a class="tm-nut tm-nut--navy" href={mailtoGuiBai}>Soạn email gửi tác phẩm</a>
         <a class="tm-nut tm-nut--vien" href={zaloBanQuyen} target="_blank" rel="noopener">Nhắn Zalo Trường Việt Anh</a>
@@ -572,19 +599,22 @@ if (baiDaPhatHanh.length > 0) {
           decoding="async"
         />
       </figure>
-      <ol class="tc-hang tcan-buoc" style="--tc-cot:2">
+      <ol class="tcan-buoc">
         {cacBuocGuiBai.map((s, i) => (
-          <li class="tc-the" data-hien>
-            <div class="tc-the__than">
-              <span class="tcan-buoc__so" aria-hidden="true">{i + 1}</span>
-              <h3>{s.tieuDe}</h3>
-              <p>{cauHien(s.moTa)}</p>
-            </div>
+          <li data-hien>
+            <span class="tcan-buoc__so" aria-hidden="true">{i + 1}</span>
+            <h3>{s.tieuDe}</h3>
           </li>
         ))}
       </ol>
     </div>
 
+    <details slot="gap" class="tc-gap">
+      <summary>Chi tiết bốn bước</summary>
+      <ol>
+        {cacBuocGuiBai.map((s) => <li><span class="tcan-dam">{s.tieuDe}.</span> {cauHien(s.moTa)}</li>)}
+      </ol>
+    </details>
     <details slot="gap" class="tc-gap">
       <summary><h3>Thầy cô chuẩn bị giúp</h3></summary>
       <p>Không cần bản thu phòng studio, không cần biết phối khí.</p>
@@ -644,9 +674,6 @@ if (baiDaPhatHanh.length > 0) {
 
 <style is:global>
   /* Khối riêng của trang /am-nhac (lớp tcan-*), dựng trên khung trang con bản 2 (trang-con.css). Chỉ có tác dụng trong .tm. */
-  /* Màn đầu: ảnh tốp ca có bạn nam đứng sát mép trái ảnh, nên trên máy tính cho ảnh bắt đầu lùi sang phải (mặc định 30%)
-     để gương mặt bạn ấy không nằm sát chữ của tấm navy. */
-  @media (min-width: 769px) { .tm.tm .tc-dau { --tc-dau-anh: 37%; } }
   .tm.tm .tcan-an { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .tm.tm .tcan-dam { color: var(--tm-navy); font-weight: 600 !important; }
   .tm.tm button.tc-tep__nut { border: 0; font-family: inherit; cursor: pointer; }
@@ -657,7 +684,7 @@ if (baiDaPhatHanh.length > 0) {
   .tm.tm .tcan-dem { margin-left: 5px; font-size: 0.8125rem; opacity: 0.7; font-variant-numeric: tabular-nums; }
   .tm.tm .tcan-tim { position: relative; flex: 0 1 330px; min-width: 0; }
   .tm.tm .tcan-tim > svg { position: absolute; left: 13px; top: 50%; translate: 0 -50%; color: var(--tm-nhat); pointer-events: none; }
-  .tm.tm .tcan-tim input { display: block; width: 100%; height: 40px; margin: 0; padding: 0 12px 0 38px; border: 1px solid var(--tm-vien); border-radius: 8px; background: #ffffff; color: var(--tm-navy); font-family: inherit; font-size: 0.9375rem; line-height: 1.2; }
+  .tm.tm .tcan-tim input { display: block; width: 100%; height: 40px; margin: 0; padding: 0 12px 0 38px; border: 1px solid var(--tm-vien); border-radius: 8px; background: var(--tm-trang); color: var(--tm-navy); font-family: inherit; font-size: 0.9375rem; line-height: 1.2; }
   .tm.tm .tcan-tim input::placeholder { color: var(--tm-nhat); opacity: 1; }
   .tm.tm .tcan-tim input:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 1px; border-color: transparent; }
 
@@ -665,7 +692,7 @@ if (baiDaPhatHanh.length > 0) {
   .tm.tm .tcan-doi { display: grid; grid-template-columns: minmax(0, clamp(320px, 31vw, 400px)) minmax(0, 1fr); gap: var(--tc-khe); align-items: stretch; }
 
   /* "Sân": thẻ navy duy nhất của thân trang. Ảnh bìa vuông lớn, nút nghe vàng ở góc, tên bài, tác giả, hàng nút. */
-  .tm.tm .tcan-san { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px; border-radius: var(--tm-bo); background: var(--tm-navy); color: #ffffff; box-shadow: var(--tc-bong); scroll-margin-top: 96px; }
+  .tm.tm .tcan-san { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px; border-radius: var(--tm-bo); background: var(--tm-navy); color: var(--tm-trang); box-shadow: var(--tc-bong); scroll-margin-top: 96px; }
   .tm.tm .tcan-san__khung { position: relative; flex: none; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 8px; background: var(--tm-navy-dam); isolation: isolate; }
   .tm.tm .tcan-san__anh { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: 0; cursor: pointer; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
   .tm.tm .tcan-san__anh[hidden] { display: none; }
@@ -681,8 +708,8 @@ if (baiDaPhatHanh.length > 0) {
   .tm.tm .tcan-san.is-playing .tcan-san__chay { display: none; }
   .tm.tm .tcan-san.is-playing .tcan-san__dung { display: grid; }
   .tm.tm .tcan-san__nut:disabled { display: none; }
-  .tm.tm .tcan-san__nut:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
-  @media (hover: hover) { .tm.tm .tcan-san__nut:hover { transform: scale(1.06); background: #ffe94a; } }
+  .tm.tm .tcan-san__nut:focus-visible { outline: 3px solid var(--tm-trang); outline-offset: 3px; }
+  @media (hover: hover) { .tm.tm .tcan-san__nut:hover { transform: scale(1.06); background: var(--tm-vang-re); } }
   /* Sóng nhạc lớn ở góc dưới trái ảnh bìa khi bài đang chọn đang phát */
   .tm.tm .tcan-san .tcan-song { position: absolute; z-index: 2; left: 14px; bottom: 14px; display: none; align-items: flex-end; gap: 4px; height: 40px; padding: 9px 11px; border-radius: 8px; background: rgba(29, 30, 72, 0.78); }
   .tm.tm .tcan-san.is-playing .tcan-song { display: flex; }
@@ -692,64 +719,64 @@ if (baiDaPhatHanh.length > 0) {
   /* Giới thiệu + lời bài hát: máy tính thì lật ra ngay trên ô ảnh bìa (thẻ không đổi chiều cao). Ô lời chừa lại một dải
      78px ở đáy cho nút nghe và sóng nhạc, để nút tròn không bao giờ đè lên chữ. */
   .tm.tm .tcan-san.is-loi .tcan-san__anh { visibility: hidden; }
-  .tm.tm .tcan-loi { position: absolute; inset: 0 0 78px; z-index: 3; margin: 0; padding: 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); overflow: auto; overscroll-behavior: contain; background: var(--tm-navy-dam); color: #ffffff; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
+  .tm.tm .tcan-loi { position: absolute; inset: 0 0 78px; z-index: 3; margin: 0; padding: 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); overflow: auto; overscroll-behavior: contain; background: var(--tm-navy-dam); color: var(--tm-trang); scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
   .tm.tm .tcan-loi[hidden] { display: none; }
   .tm.tm .tcan-loi:focus-visible { outline: 2px solid var(--tm-vang); outline-offset: -2px; }
   .tm.tm .tcan-loi > p { margin: 0 0 0.6rem; font-size: 0.9375rem; line-height: 1.6; color: rgba(255, 255, 255, 0.86); }
-  .tm.tm .tcan-loi pre { margin: 0.4rem 0 0.7rem; padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; color: #ffffff; font-family: inherit; font-size: 1rem; line-height: 1.75; white-space: pre-wrap; }
+  .tm.tm .tcan-loi pre { margin: 0.4rem 0 0.7rem; padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; color: var(--tm-trang); font-family: inherit; font-size: 1rem; line-height: 1.75; white-space: pre-wrap; }
   .tm.tm .tcan-loi > .tcan-mo__ghi { margin-bottom: 0; font-size: 0.8125rem; color: rgba(255, 255, 255, 0.64); }
 
   .tm.tm .tcan-san__chu { min-width: 0; }
   .tm.tm .tcan-san__loai { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0; font-size: 0.875rem; line-height: 1.4; color: rgba(255, 255, 255, 0.72); font-variant-numeric: tabular-nums; }
   .tm.tm .tcan-san__loai > span:first-child { color: var(--tm-vang); }
   .tm.tm .tcan-san__loai > span + span:not(:empty)::before { content: '·'; margin-right: 8px; color: rgba(255, 255, 255, 0.5); }
-  .tm.tm .tcan-san__ten { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 0; font-size: clamp(1.3125rem, 1.1rem + 0.7vw, 1.5625rem); line-height: 1.25; letter-spacing: -0.01em; color: #ffffff; font-weight: 600 !important; }
-  .tm.tm .tcan-san__tenlk { color: inherit; text-decoration: none; font-weight: inherit !important; }
+  .tm.tm .tcan-san__ten { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 0; font-size: clamp(1.3125rem, 1.1rem + 0.7vw, 1.5625rem); line-height: 1.25; letter-spacing: -0.01em; color: var(--tm-trang); font-weight: 600 !important; }
+  .tm.tm .tcan-san__tenlk { display: inline-block; padding: 10px 0; margin: -10px 0; color: inherit; text-decoration: none; font-weight: inherit !important; }
   .tm.tm .tcan-san__tenlk:focus-visible { outline: 2px solid var(--tm-vang); outline-offset: 3px; border-radius: 4px; }
   @media (hover: hover) { .tm.tm .tcan-san__tenlk:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } }
   .tm.tm .tcan-san__phu { margin: 4px 0 0; font-size: 0.9375rem; line-height: 1.5; color: rgba(255, 255, 255, 0.78); }
   .tm.tm .tcan-san__mota > p { margin: 8px 0 0; font-size: 0.9375rem; line-height: 1.55; color: rgba(255, 255, 255, 0.86); }
   .tm.tm .tcan-san__nuts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
-  .tm.tm .tcan-san__lk { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 13px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.13); color: #ffffff; font-family: inherit; font-size: 0.9375rem; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 0.2s ease; }
+  .tm.tm .tcan-san__lk { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0; padding: 0 13px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.13); color: var(--tm-trang); font-family: inherit; font-size: 0.9375rem; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 0.2s ease; }
   .tm.tm .tcan-san__lk[hidden] { display: none; }
   .tm.tm .tcan-san__lk svg { flex: none; transition: transform 0.2s ease; }
-  .tm.tm .tcan-san__lk--mo[aria-expanded='true'] { background: #ffffff; color: var(--tm-navy); }
+  .tm.tm .tcan-san__lk--mo[aria-expanded='true'] { background: var(--tm-trang); color: var(--tm-navy); }
   .tm.tm .tcan-san__lk--mo[aria-expanded='true'] svg { transform: rotate(180deg); }
   .tm.tm .tcan-san__lk:focus-visible { outline: 2px solid var(--tm-vang); outline-offset: 2px; }
   @media (hover: hover) {
     .tm.tm .tcan-san__lk:hover { background: rgba(255, 255, 255, 0.22); }
-    .tm.tm .tcan-san__lk--mo[aria-expanded='true']:hover { background: #ffffff; }
+    .tm.tm .tcan-san__lk--mo[aria-expanded='true']:hover { background: var(--tm-trang); }
   }
 
   /* ---------- Danh sách bài: một thẻ trắng, mỗi bài một dòng; dòng của bài đang chọn có nền xám ---------- */
-  .tm.tm .tcan-phai { min-width: 0; padding: 8px; border-radius: var(--tm-bo); background: #ffffff; box-shadow: var(--tc-bong); }
+  .tm.tm .tcan-phai { min-width: 0; padding: 8px; border-radius: var(--tm-bo); background: var(--tm-trang); box-shadow: var(--tc-bong); }
   .tm.tm .tm-dai:not(.tm-dai--xam) .tcan-phai { border: 1px solid var(--tc-ke); }
   .tm.tm .tcan-ds { margin: 0; padding: 0; list-style: none; }
   .tm.tm .tcan-bai { margin: 0; padding: 0; border-radius: 8px; scroll-margin-top: 100px; transition: background-color 0.2s ease; }
   .tm.tm .tcan-bai[hidden] { display: none; }
   .tm.tm .tcan-bai + .tcan-bai { margin-top: 2px; }
   .tm.tm .tcan-bai.is-chon { background: var(--tm-xam); }
-  @media (hover: hover) { .tm.tm .tcan-bai:not(.is-chon):hover { background: #f7f8fc; } }
+  @media (hover: hover) { .tm.tm .tcan-bai:not(.is-chon):hover { background: var(--tm-mo); } }
   .tm.tm .tcan-bai__hang { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; gap: 6px 16px; padding: 10px 8px 10px 12px; cursor: pointer; }
   .tm.tm .tcan-bai__chu { min-width: 0; }
   .tm.tm .tcan-bai__ten { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 1.0625rem; line-height: 1.35; letter-spacing: 0; color: var(--tm-navy); font-weight: 600 !important; }
-  .tm.tm .tcan-bai__lk { color: inherit; text-decoration: none; font-weight: inherit !important; }
+  .tm.tm .tcan-bai__lk { display: inline-block; padding: 11px 0; margin: -11px 0; color: inherit; text-decoration: none; font-weight: inherit !important; }
   .tm.tm .tcan-bai__lk:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; border-radius: 4px; }
   @media (hover: hover) { .tm.tm .tcan-bai__lk:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } }
   .tm.tm .tcan-bai__phu { margin: 2px 0 0; font-size: 0.9375rem; line-height: 1.45; color: var(--tm-nhat); }
-  .tm.tm .tcan-nhan { flex: none; padding: 2px 9px; border-radius: 999px; background: var(--tm-xam); color: var(--tm-phu); font-size: 0.75rem; line-height: 1.5; letter-spacing: 0; white-space: nowrap; font-weight: 500 !important; }
+  .tm.tm .tcan-nhan { flex: none; padding: 2px 9px; border-radius: 999px; background: var(--tm-xam); color: var(--tm-phu); font-size: 0.8125rem; line-height: 1.5; letter-spacing: 0; white-space: nowrap; font-weight: 500 !important; }
   .tm.tm .tcan-nhan[hidden] { display: none; }
-  .tm.tm .tcan-nhan--ai { background: #efeafd; color: #4a2aa3; }
-  .tm.tm .tcan-bai.is-chon .tcan-nhan:not(.tcan-nhan--ai) { background: #ffffff; }
-  .tm.tm .tcan-san .tcan-nhan { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+  .tm.tm .tcan-nhan--ai { background: var(--tm-tim-nen); color: var(--tm-tim); }
+  .tm.tm .tcan-bai.is-chon .tcan-nhan:not(.tcan-nhan--ai) { background: var(--tm-trang); }
+  .tm.tm .tcan-san .tcan-nhan { background: rgba(255, 255, 255, 0.16); color: var(--tm-trang); }
   .tm.tm .tcan-bai__loai { font-size: 0.875rem; line-height: 1.4; color: var(--tm-nhat); text-align: right; white-space: nowrap; }
   .tm.tm .tcan-bai__gio { min-width: 2.4rem; font-size: 0.875rem; line-height: 1.4; color: var(--tm-nhat); text-align: right; font-variant-numeric: tabular-nums; }
   .tm.tm .tcan-bai__tai { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; background: var(--tm-xam); color: var(--tm-navy); text-decoration: none; transition: background-color 0.2s ease, color 0.2s ease; }
   .tm.tm .tcan-bai__tai svg { display: block; }
   .tm.tm .tcan-bai__tai--trong { background: none; }
-  .tm.tm .tcan-bai.is-chon a.tcan-bai__tai { background: #ffffff; }
+  .tm.tm .tcan-bai.is-chon a.tcan-bai__tai { background: var(--tm-trang); }
   .tm.tm a.tcan-bai__tai:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 1px; }
-  @media (hover: hover) { .tm.tm .tcan-bai a.tcan-bai__tai:hover { background: var(--tm-navy); color: #ffffff; } }
+  @media (hover: hover) { .tm.tm .tcan-bai a.tcan-bai__tai:hover { background: var(--tm-navy); color: var(--tm-trang); } }
   .tm.tm .tcan-ngoai { flex: 1 1 100%; margin: 4px 0 0; font-size: 0.9375rem; line-height: 1.5; color: var(--tc-chu); }
   .tm.tm .tcan-khong { margin: 0; padding: 18px 14px; font-size: 1rem; line-height: 1.5; color: var(--tc-chu); }
   .tm.tm .tcan-khong[hidden] { display: none; }
@@ -757,7 +784,7 @@ if (baiDaPhatHanh.length > 0) {
   .tm.tm .tcan-mo[hidden] { display: none; }
 
   /* Nút nghe của từng dòng: ảnh bìa vuông, biểu tượng nổi trên lớp phủ; bài chưa có ảnh bìa là nút navy */
-  .tm.tm .tcan-phat { position: relative; display: grid; place-items: center; flex: none; width: 56px; height: 56px; margin: 0; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--tm-navy); color: #ffffff; cursor: pointer; }
+  .tm.tm .tcan-phat { position: relative; display: grid; place-items: center; flex: none; width: 56px; height: 56px; margin: 0; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--tm-navy); color: var(--tm-trang); cursor: pointer; }
   .tm.tm .tcan-phat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
   .tm.tm .tcan-phat--anh::before { content: ''; position: absolute; inset: 0; z-index: 1; background: rgba(29, 30, 72, 0.14); transition: background-color 0.2s ease; }
   @media (hover: hover) { .tm.tm button.tcan-phat--anh:hover::before { background: rgba(29, 30, 72, 0.4); } }
@@ -789,47 +816,77 @@ if (baiDaPhatHanh.length > 0) {
   }
 
   /* Thư viện chưa có bài */
-  .tm.tm .tcan-trong { padding: 28px 24px; border-radius: var(--tm-bo); background: #ffffff; box-shadow: var(--tc-bong); }
+  .tm.tm .tcan-trong { padding: 28px 24px; border-radius: var(--tm-bo); background: var(--tm-trang); box-shadow: var(--tc-bong); }
   .tm.tm .tcan-trong p { max-width: 62ch; margin: 0.5rem 0 1.1rem; font-size: 1rem; line-height: 1.6; color: var(--tc-chu); }
 
-  /* ---------- Bản quyền: hai thẻ cạnh nhau, đầu thẻ có ô biểu tượng ---------- */
-  .tm.tm .tcan-bq .tc-the__dau { display: flex; align-items: center; gap: 10px; font-weight: 600 !important; }
-  .tm.tm .tcan-bq__dau { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--tm-xam); color: var(--tm-navy); }
-  .tm.tm .tcan-bq__dau--duoc { background: var(--tm-navy); color: #ffffff; }
+  /* ---------- Bản quyền: hai dòng bấm mở cạnh nửa trang ảnh ---------- */
+  .tm.tm .tcan-bq { display: flex; flex-direction: column; gap: 10px; }
+  .tm.tm .tcan-bq__o { background: var(--tm-trang); border-radius: var(--tm-bo); box-shadow: var(--tc-bong); }
+  .tm.tm .tcan-bq__o > summary { display: flex; align-items: center; gap: 14px; min-height: 4.5rem; padding: 0.8rem 1.25rem; list-style: none; cursor: pointer; }
+  .tm.tm .tcan-bq__o > summary::-webkit-details-marker { display: none; }
+  .tm.tm .tcan-bq__o > summary::after { content: ''; margin: -4px 0 0 auto; width: 9px; height: 9px; border-right: 2px solid var(--tm-xanh); border-bottom: 2px solid var(--tm-xanh); transform: rotate(45deg); transition: transform 0.2s ease; }
+  .tm.tm .tcan-bq__o[open] > summary::after { margin-top: 4px; transform: rotate(-135deg); }
+  .tm.tm .tcan-bq__o > summary:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: -2px; border-radius: var(--tm-bo); }
+  .tm.tm .tcan-bq__o > summary h3 { margin: 0; font-size: 1.1875rem; line-height: 1.35; color: var(--tm-navy); font-weight: 600 !important; }
+  .tm.tm .tcan-bq__dau { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--tm-xam); color: var(--tm-navy); }
+  .tm.tm .tcan-bq__dau--duoc { background: var(--tm-navy); color: var(--tm-trang); }
   .tm.tm .tcan-bq__dau svg { display: block; }
+  .tm.tm .tcan-bq__o .tc-kiem { border: 0; box-shadow: none; }
+  .tm.tm .tcan-bqs .tc-gap-hang { margin-top: 1rem; }
+  .tm.tm .tcan-bqs .tc-nua__anh > img { object-position: 52% 35%; }
+  @media (min-width: 901px) { .tm.tm .tcan-bqs > .tc-nua__anh { bottom: auto; height: 100%; max-height: 40rem; } }
   /* Mục "cần xin phép": chấm tròn thay dấu kiểm (dấu kiểm chỉ dành cho việc được làm) */
   .tm.tm .tc-kiem.tcan-xin li::before { left: 0.4rem; top: 1.42rem; width: 6px; height: 6px; border: 0; border-radius: 50%; background: var(--tm-nhat); transform: none; }
   .tm.tm .tcan-nguon code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9375rem; line-height: 1.6; color: var(--tm-navy); overflow-wrap: anywhere; }
 
-  /* ---------- Gửi tác phẩm: bốn thẻ bước (2 × 2) cạnh ảnh; khối vàng chứa hai kênh gửi ---------- */
+  /* ---------- Gửi tác phẩm: ảnh to + bốn bước số to; khối vàng chứa hai kênh gửi ---------- */
   .tm.tm .tcan-gt { align-items: stretch; }
-  .tm.tm .tcan-buoc { counter-reset: none; }
-  .tm.tm .tcan-buoc .tc-the__than { padding: 1.05rem 1.2rem 1.15rem; }
-  .tm.tm .tcan-buoc__so { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 0 0.7rem; border-radius: 50%; background: var(--tm-navy); color: #ffffff; font-size: 1rem; line-height: 1; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
-  .tm.tm .tcan-buoc .tc-the__than > h3 { font-weight: 600 !important; }
+  .tm.tm .tc-doi.tcan-gt { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .tm.tm .tcan-gt > .tc-anh { order: 0; min-height: clamp(340px, 36vw, 520px); }
+  .tm.tm .tcan-buoc { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: var(--tm-bo); box-shadow: var(--tc-bong); }
+  .tm.tm .tcan-buoc > li { display: flex; align-items: center; gap: 1.25rem; flex: 1 1 auto; margin: 0; padding: 1rem 1.5rem; border-top: 1px solid var(--tc-ke); }
+  .tm.tm .tcan-buoc > li:first-child { border-top: 0; }
+  .tm.tm .tcan-buoc__so { flex: none; min-width: 2.25rem; font-size: clamp(2.25rem, 1.5rem + 1.6vw, 3rem); line-height: 1; color: var(--tm-navy); font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+  .tm.tm .tcan-buoc h3 { margin: 0; font-size: 1.1875rem; line-height: 1.35; color: var(--tm-navy); font-weight: 500 !important; }
   .tm.tm .tcan-moi { margin: 0 0 var(--tc-khe); }
   .tm.tm .tcan-gui { display: flex; flex-wrap: wrap; gap: 10px; }
   .tm.tm .tcan-gui .tm-nut { min-height: 46px; }
-  @media (hover: hover) { .tm.tm .tcan-moi .tm-nut--vien:hover { background: var(--tm-navy); color: #ffffff; } }
+  @media (hover: hover) { .tm.tm .tcan-moi .tm-nut--vien:hover { background: var(--tm-navy); color: var(--tm-trang); } }
+
+  /* Đầu trang cao hơn cho ảnh to */
+
+  /* Danh sách bài gọn: nhóm bài đã lọc bằng tab, dòng sáng tác mặc định ghi ở bài đang chọn */
+  .tm.tm .tcan-bai__loai, .tm.tm .tcan-bai__phu--md { display: none; }
+  .tm.tm .tcan-bai__hang { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+
+  /* Xem tiếp: ô ảnh lớn, nhãn vài chữ; dòng mô tả vẫn nằm trong HTML, ẩn cho gọn */
+  .tm.tm .tm-tiep .tm-tiep__luoi { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tc-khe); }
+  .tm.tm .tm-tiep .tm-tiep__the { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+  .tm.tm .tm-tiep .tm-tiep__the img { width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 0; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .tm.tm .tm-tiep .tm-tiep__chu { padding: 0.8rem 1rem 0.95rem; }
+  .tm.tm .tm-tiep .tm-tiep__chu strong { font-size: 1rem; line-height: 1.35; }
+  .tm.tm .tm-tiep .tm-tiep__chu span { display: none; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .tm.tm .tm-tiep .tm-tiep__the:hover img { transform: scale(1.04); } }
+  @media (max-width: 860px) { .tm.tm .tm-tiep .tm-tiep__luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .tm.tm .tm-tiep .tm-tiep__the img { aspect-ratio: 4 / 3; } }
 
   /* ---------- Trình phát nhỏ dính đáy ----------
      Điện thoại: ngồi ngay TRÊN thanh ba nút (Gọi, Zalo, Đặt lịch); chiều cao thật do script đo rồi ghi vào
      --am-cta-h / --am-player-h. Máy tính: các nút nổi (tư vấn, đặt lịch, lên đầu trang) được đẩy lên trên trình phát. */
-  .tm.tm .tcan-may { position: fixed; z-index: 995; left: 0; right: 0; bottom: var(--am-cta-h, 0px); background: var(--tm-navy-dam); color: #ffffff; box-shadow: 0 -8px 28px rgba(10, 11, 40, 0.24); }
+  .tm.tm .tcan-may { position: fixed; z-index: 995; left: 0; right: 0; bottom: var(--am-cta-h, 0px); background: var(--tm-navy-dam); color: var(--tm-trang); box-shadow: 0 -8px 28px rgba(10, 11, 40, 0.24); }
   .tm.tm .tcan-may[hidden] { display: none; }
   .tm.tm .tcan-may__trong { display: flex; align-items: center; gap: 10px; max-width: calc(var(--tm-rong) + 2.5rem); margin: 0 auto; padding: 10px 1.25rem; }
-  .tm.tm .tcan-may__nut { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #ffffff; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+  .tm.tm .tcan-may__nut { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--tm-trang); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
   .tm.tm .tcan-may__nut svg { display: block; }
   .tm.tm .tcan-may__nut:hover { background: rgba(255, 255, 255, 0.12); }
   .tm.tm .tcan-may__nut:focus-visible { outline: 2px solid var(--tm-vang); outline-offset: 2px; }
   .tm.tm .tcan-may__nut--chinh { background: var(--tm-vang); color: var(--tm-navy); }
-  .tm.tm .tcan-may__nut--chinh:hover { background: #ffe94a; }
+  .tm.tm .tcan-may__nut--chinh:hover { background: var(--tm-vang-re); }
   .tm.tm .tcan-may__nut--chinh > span { display: grid; place-items: center; }
   .tm.tm .tcan-may .tcan-may__chay { display: none; }
   .tm.tm .tcan-may.is-paused .tcan-may__chay { display: grid; }
   .tm.tm .tcan-may.is-paused .tcan-may__dung { display: none; }
   .tm.tm .tcan-may__ten { flex: none; width: 230px; min-width: 0; margin-left: 4px; }
-  .tm.tm .tcan-may__ten b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.9375rem; line-height: 1.35; color: #ffffff; font-weight: 600 !important; }
+  .tm.tm .tcan-may__ten b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.9375rem; line-height: 1.35; color: var(--tm-trang); font-weight: 600 !important; }
   .tm.tm .tcan-may__ten span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.8125rem; line-height: 1.35; color: rgba(255, 255, 255, 0.68); }
   .tm.tm .tcan-may__tua { display: flex; align-items: center; flex: 1; gap: 10px; min-width: 0; }
   .tm.tm .tcan-may__gio { flex: none; font-size: 0.8125rem; color: rgba(255, 255, 255, 0.68); font-variant-numeric: tabular-nums; }
@@ -840,10 +897,6 @@ if (baiDaPhatHanh.length > 0) {
   body.am-player-open :is(.zalo-float, .back-to-top, .desk-book) { translate: 0 calc(-1 * var(--am-player-h, 64px)); }
 
   /* ---------- Máy tính bảng, điện thoại ---------- */
-  @media (max-width: 1100px) {
-    .tm.tm .tcan-bai__loai { display: none; }
-    .tm.tm .tcan-bai__hang { grid-template-columns: auto minmax(0, 1fr) auto auto; }
-  }
   /* Dưới 900px: "sân" nằm trên, danh sách nằm dưới. Sân thành thẻ ngang: ảnh bìa bên trái, chữ và nút bên phải;
      khung ảnh "tan" ra (display: contents) để ô lời bài hát rơi xuống thành một hàng riêng bên dưới, không đè lên ảnh nhỏ. */
   @media (max-width: 900px) {
@@ -882,12 +935,10 @@ if (baiDaPhatHanh.length > 0) {
     .tm.tm .am-player__btn--close { grid-area: dong; }
     .tm.tm .tcan-may__tua { grid-area: tua; width: 100%; }
   }
-  /* Điện thoại: thẻ bước gọn lại, số nằm bên trái tên bước */
-  @media (max-width: 640px) {
-    .tm.tm .tcan-buoc .tc-the__than { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 12px; align-items: start; }
-    .tm.tm .tcan-buoc__so { grid-row: 1 / span 2; margin: 0; }
-    .tm.tm .tcan-buoc .tc-the__than > h3 { display: flex; align-items: center; min-height: 34px; }
-    .tm.tm .tcan-buoc .tc-the__than > p { margin-top: 0.15rem; }
+  @media (max-width: 900px) {
+    .tm.tm .tc-doi.tcan-gt { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .tcan-gt > .tc-anh { min-height: 0; aspect-ratio: 16 / 10; }
+    .tm.tm .tcan-buoc > li { padding: 0.8rem 1.1rem; gap: 1rem; }
   }
   /* Điện thoại: ảnh bìa 116px, hàng nút trải hết bề ngang thẻ */
   @media (max-width: 560px) {
@@ -1014,7 +1065,7 @@ if (baiDaPhatHanh.length > 0) {
         const d = el.dataset;
         const ten = d.title || '';
         if (sanAnh) {
-          if (d.anh) { sanAnh.src = d.anh; sanAnh.alt = `Ảnh bìa ca khúc ${ten}, Trường Việt Anh`; sanAnh.hidden = false; }
+          if (d.anh) { sanAnh.removeAttribute('srcset'); sanAnh.src = d.anh; sanAnh.alt = `Ảnh bìa ca khúc ${ten}, Trường Việt Anh`; sanAnh.hidden = false; }
           else { sanAnh.hidden = true; sanAnh.removeAttribute('src'); sanAnh.alt = ''; }
         }
         if (sanLoai) sanLoai.textContent = d.loai || '';

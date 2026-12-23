@@ -84,9 +84,9 @@ const tel = (so: string) => 'tel:' + so.replace(/\s/g, '');
   /* Thẻ trường: ảnh nhỏ 4:3 bên trái, tên, địa chỉ, số điện thoại bên phải */
   .lh-tk__mot {
     display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px;
-    background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px;
+    background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: 12px;
   }
-  .lh-tk__mot img { display: block; width: 88px; height: 66px; object-fit: cover; border-radius: 8px; background: #e3e6f1; }
+  .lh-tk__mot img { display: block; width: 88px; height: 66px; object-fit: cover; border-radius: 8px; background: var(--tm-vien); }
   .lh-tk__chu { display: flex; flex-direction: column; min-width: 0; }
   .lh-tk__ten { align-self: flex-start; padding: 9px 0; margin: -9px 0 0; font-size: 0.9375rem; line-height: 1.35; color: var(--tm-navy); text-decoration: none; }
   .lh-tk__ten:hover { color: var(--tm-xanh); text-decoration: underline; text-underline-offset: 3px; }
@@ -108,7 +108,7 @@ const tel = (so: string) => 'tel:' + so.replace(/\s/g, '');
     .lh-tk__gap[open] .lh-tk__dau { margin-bottom: 12px; }
     .lh-tk__mo-ra {
       display: inline-flex; align-items: center; gap: 8px; height: 36px; margin-top: 6px; padding: 0 14px; border-radius: 8px;
-      border: 1px solid #cbd5e1; background: #ffffff; color: var(--tm-navy); font-size: 0.875rem;
+      border: 1px solid var(--tm-vien-dam); background: var(--tm-trang); color: var(--tm-navy); font-size: 0.875rem;
     }
     .lh-tk__mo-ra::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 0.25s ease; }
     .lh-tk__gap[open] .lh-tk__mo-ra::after { transform: rotate(-135deg) translateY(-1px); }

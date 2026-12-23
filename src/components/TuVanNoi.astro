@@ -7,6 +7,10 @@
 // Ảnh là ảnh minh hoạ (AI, đã tách nền): không gắn tên người.
 import LeadFormTwoStepEmailFirst from './LeadFormTwoStepEmailFirst.astro';
 const { zaloUrl } = Astro.props as { zaloUrl: string };
+// Khối quan tâm lấy theo trang khách đang xem; trang không thuộc cấp nào thì ghi 'lien-cap', không đoán.
+const duongDan = Astro.url.pathname;
+const cap = ([[/mam-non|school-ready/, 'mam-non'], [/tieu-hoc|lop-[1-5](?!\d)/, 'tieu-hoc'], [/thcs|cap-2|lop-[6-9]/, 'thcs'], [/thpt|cap-3|lop-1[0-2]|du-hoc/, 'thpt']] as [RegExp, string][]).filter(([r]) => r.test(duongDan));
+const schoolLevel = cap.length === 1 ? cap[0][1] : 'lien-cap';
 ---
 <div class="zalo-float tvn" data-tvn>
   <div class="tvn__the" id="tvnThe" role="dialog" aria-labelledby="tvnTieuDe" hidden>
@@ -21,7 +25,7 @@ const { zaloUrl } = Astro.props as { zaloUrl: string };
       </button>
     </div>
     <div class="tvn__than">
-      <LeadFormTwoStepEmailFirst formId="tu-van-noi" funnelCode="tu-van-noi" title="" socialProof="" submitText="Gửi" nextText="Gọi lại cho tôi" />
+      <LeadFormTwoStepEmailFirst formId="tu-van-noi" funnelCode="tu-van-noi" schoolLevel={schoolLevel} title="" socialProof="" submitText="Gửi" nextText="Gọi lại cho tôi" />
       <p class="tvn__khac">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.6a1 1 0 01-.25 1z"/></svg>
         Cần gấp? <a href="tel:0916961409" data-track="tvn-goi">Gọi 0916 961 409</a>
@@ -55,41 +59,49 @@ w.querySelector('[data-tvn-dong]').addEventListener('click',function(){dat(false
 w.querySelector('[data-tvn-an]').addEventListener('click',function(){dat(false);w.classList.add('tvn--an');try{sessionStorage.setItem('tvn_an','1')}catch(e){}dl({event:'tvn_hide'})});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!the.hidden)dat(false)});
 document.addEventListener('click',function(e){if(!the.hidden&&!w.contains(e.target))dat(false)});
+// Không che nút gửi của form nào: theo dõi góc dưới phải, nút gửi lọt vào góc đó thì cụm nút nổi tạm ẩn (màn thấp 1280×720, 1366×657).
+if('IntersectionObserver' in window){var gui=[].filter.call(document.querySelectorAll('form.lead-form .form-btn, .sr-formcard button'),function(b){return !w.contains(b)});var io,che=new Set(),hen;
+  var theo=function(){if(io)io.disconnect();che.clear();w.classList.remove('tvn--che');var r=w.getBoundingClientRect();if(!r.width)return;var m=function(v){return '-'+Math.max(0,Math.round(v))+'px'};
+    io=new IntersectionObserver(function(ds){ds.forEach(function(d){d.isIntersecting?che.add(d.target):che.delete(d.target)});w.classList.toggle('tvn--che',che.size>0&&the.hidden)},{rootMargin:m(r.top)+' '+m(innerWidth-r.right)+' '+m(innerHeight-r.bottom)+' '+m(r.left)});
+    gui.forEach(function(b){io.observe(b)})};
+  if(gui.length){requestAnimationFrame(theo);addEventListener('load',function(){setTimeout(theo,300)});addEventListener('resize',function(){clearTimeout(hen);hen=setTimeout(theo,200)})}}
 })();
 </script>
 <style is:global>
   .zalo-float.tvn{ background:none; padding:0; box-shadow:none; animation:none; border-radius:0; display:flex; flex-direction:column; align-items:center; bottom:1.75rem; left:auto; right:1.5rem; }
   .zalo-float.tvn:hover{ transform:none; box-shadow:none; }
+  .zalo-float.tvn{ transition:opacity .2s ease, visibility .2s; }
+  .zalo-float.tvn.tvn--che{ opacity:0; visibility:hidden; pointer-events:none; }
 
   /* Ảnh tư vấn viên */
   .tvn__nguoi{ position:relative; margin-bottom:-14px; z-index:1; }
   .tvn__nguoi-nut{ display:block; padding:0; border:0; background:none; cursor:pointer; }
   .tvn__nguoi-nut img{ display:block; height:172px; width:auto; filter:drop-shadow(0 8px 14px rgba(15,16,48,.22)); transition:transform .2s ease; transform-origin:50% 100%; }
   .tvn__nguoi-nut:hover img{ transform:translateY(-3px); }
-  .tvn__nguoi-nut:focus-visible{ outline:3px solid #f9dd0e; outline-offset:2px; border-radius:12px; }
+  .tvn__nguoi-nut:focus-visible{ outline:3px solid var(--tm-vang); outline-offset:2px; border-radius:12px; }
   .tvn__an{ position:absolute; top:4px; left:-4px; width:22px; height:22px; border:0; background:none; color:#0f172a; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
   .tvn__an:hover{ color:#000; }
   .tvn__an::before{ content:""; position:absolute; inset:-10px; }
   .tvn--an .tvn__nguoi, .tvn--mo .tvn__nguoi{ display:none; }
 
   /* Nút Zalo: sang thẳng Zalo OA */
-  .tvn__zalo{ position:relative; z-index:2; display:flex; align-items:center; gap:.5rem; background:#0068ff; color:#fff !important; border-radius:999px; padding:.4rem .95rem .4rem .45rem; box-shadow:0 8px 20px rgba(0,104,255,.35); line-height:1.2; white-space:nowrap; text-decoration:none !important; }
+  .tvn__zalo{ position:relative; z-index:2; display:flex; align-items:center; gap:.5rem; background:var(--tm-zalo); color:var(--tm-trang) !important; border-radius:999px; padding:.4rem .95rem .4rem .45rem; box-shadow:0 8px 20px rgba(0,104,255,.35); line-height:1.2; white-space:nowrap; text-decoration:none !important; }
   .tvn__zalo:hover{ background:#0057d6; }
-  .tvn__zalo::before{ content:""; position:absolute; inset:-2px; border-radius:999px; border:2px solid #0068ff; opacity:0; animation:tvn-song 3s ease-out infinite; }
+  .tvn__zalo::before{ content:""; position:absolute; inset:-2px; border-radius:999px; border:2px solid var(--tm-zalo); opacity:0; animation:tvn-song 3s ease-out infinite; }
   @keyframes tvn-song{ 0%{ transform:scale(1); opacity:.6; } 70%,100%{ transform:scale(1.15); opacity:0; } }
   .tvn__zalo-chu{ display:flex; flex-direction:column; }
-  .tvn__zalo-chu span{ font-size:.72rem; opacity:.9; }
+  .tvn__zalo-chu span{ font-size:.8125rem; }
   .tvn__zalo-chu strong{ font-size:.95rem; }
 
   /* Thẻ để lại số */
-  .tvn__the{ position:absolute; left:auto; right:0; bottom:58px; width:min(330px,calc(100vw - 1.5rem)); max-height:calc(100vh - 120px); overflow:auto; background:#fff; border-radius:18px; box-shadow:0 20px 48px rgba(15,16,48,.3); }
+  .tvn__the{ position:absolute; left:auto; right:0; bottom:58px; width:min(330px,calc(100vw - 1.5rem)); max-height:calc(100vh - 120px); overflow:auto; background:var(--tm-trang); border-radius:18px; box-shadow:0 20px 48px rgba(15,16,48,.3); }
   .tvn__the[hidden]{ display:none; }
-  .tvn__dau{ position:relative; display:flex; align-items:flex-end; min-height:96px; padding:1rem 1rem 0 1.1rem; background:#26275D; color:#fff; overflow:hidden; }
+  .tvn__dau{ position:relative; display:flex; align-items:flex-end; min-height:96px; padding:1rem 1rem 0 1.1rem; background:var(--tm-navy); color:var(--tm-trang); overflow:hidden; }
   .tvn__dau-chu{ flex:1; padding-bottom:1rem; }
-  .tvn__tieu-de{ margin:0 0 .3rem; font-weight:800; font-size:1.08rem; line-height:1.3; color:#fff; }
+  .tvn__tieu-de{ margin:0 0 .3rem; font-weight:800; font-size:1.08rem; line-height:1.3; color:var(--tm-trang); }
   .tvn__phu{ margin:0; font-size:.8rem; line-height:1.4; color:rgba(255,255,255,.78); }
   .tvn__dau-nguoi{ flex:none; height:92px; width:auto; margin-right:1.4rem; align-self:flex-end; }
-  .tvn__x{ position:absolute; top:.45rem; right:.45rem; width:32px; height:32px; border:0; border-radius:50%; background:rgba(255,255,255,.12); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .tvn__x{ position:absolute; top:.45rem; right:.45rem; width:32px; height:32px; border:0; border-radius:50%; background:rgba(255,255,255,.12); color:var(--tm-trang); cursor:pointer; display:flex; align-items:center; justify-content:center; }
   .tvn__x:hover{ background:rgba(255,255,255,.22); }
   .tvn__than{ padding:1rem 1.1rem .85rem; }
   .tvn__the .form-progress{ display:none !important; }
@@ -100,9 +112,9 @@ document.addEventListener('click',function(e){if(!the.hidden&&!w.contains(e.targ
   .tvn__the .form-error:empty{ display:none !important; }
   .tvn__the .form-input{ width:100% !important; box-sizing:border-box !important; height:46px !important; min-height:0 !important; padding:.55rem .85rem !important; font-size:15px !important; border-radius:10px !important; }
   .tvn__the .form-btn{ width:100%; min-height:48px !important; padding:.6rem 1rem !important; font-size:1rem !important; font-weight:800 !important; border-radius:10px !important; margin-top:.15rem; }
-  .tvn__the .form-step-title{ font-size:.95rem !important; margin:0 0 .6rem !important; color:#26275D !important; }
-  .tvn__khac{ margin:.75rem 0 0; display:flex; align-items:center; justify-content:center; gap:.35rem; font-size:.85rem; color:#64748b; }
-  .tvn__khac a{ color:#26275D; font-weight:800; text-decoration:none; }
+  .tvn__the .form-step-title{ font-size:.95rem !important; margin:0 0 .6rem !important; color:var(--tm-navy) !important; }
+  .tvn__khac{ margin:.75rem 0 0; display:flex; align-items:center; justify-content:center; gap:.35rem; font-size:.85rem; color:var(--tm-nhat); }
+  .tvn__khac a{ color:var(--tm-navy); font-weight:800; text-decoration:none; }
   .tvn__khac a:hover{ text-decoration:underline; }
 
   /* Trang chủ máy tính: nút "Đặt lịch tham quan" nổi nằm dưới nút Zalo, cùng bên phải */

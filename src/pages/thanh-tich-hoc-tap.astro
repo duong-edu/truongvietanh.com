@@ -185,7 +185,7 @@ const structuredData = [
   .tm .tt3-muc {
     display: flex; align-items: center;
     padding: 14px var(--tm-le);
-    background: #12133a;
+    background: var(--tm-dem-sau);
     overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
   }
   .tm .tt3-muc::-webkit-scrollbar { display: none; }
@@ -193,10 +193,10 @@ const structuredData = [
   .tm .tt3-muc li { flex: none; margin: 0; }
   .tm .tt3-muc a {
     display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.22); color: #ffffff; font-size: 0.875rem; line-height: 1; white-space: nowrap; text-decoration: none;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.22); color: var(--tm-trang); font-size: 0.875rem; line-height: 1; white-space: nowrap; text-decoration: none;
     transition: background-color 0.18s ease;
   }
-  .tm .tt3-muc a:hover { background: var(--tm-vang); border-color: var(--tm-vang); color: var(--tm-navy); }
+  .tm .tt3-muc a:hover { background: var(--tm-vang); border-color: var(--tm-vien-dam); color: var(--tm-navy); }
   .tm .tt3-muc a:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
   @media (max-width: 768px) {
     .tm .tt3-muc { padding-right: 0; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent); }
@@ -204,12 +204,12 @@ const structuredData = [
     .tm .tt3-muc a { height: 36px; }
   }
 
-  /* ---------- Thẻ: nền trắng, viền 1px #e5e7eb, bo 12px (một kiểu cho cả trang) ---------- */
-  .tm .tt3-the { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; }
+  /* ---------- Thẻ: nền trắng, viền 1px var(--tm-vien), bo 12px (một kiểu cho cả trang) ---------- */
+  .tm .tt3-the { background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: 12px; }
 
   /* Hàng "IELTS | Giải các cuộc thi": hai thẻ khối cạnh nhau */
-  .tm .tm-dai.tt3-cap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: stretch; background: #ffffff; }
-  .tm .tt3-o { min-width: 0; padding: clamp(1rem, 1.8vw, 1.35rem); background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; scroll-margin-top: 90px; }
+  .tm .tm-dai.tt3-cap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: stretch; background: var(--tm-trang); }
+  .tm .tt3-o { min-width: 0; padding: clamp(1rem, 1.8vw, 1.35rem); background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: 12px; scroll-margin-top: 90px; }
   .tm .tt3-o h2 { color: var(--tm-navy); text-wrap: balance; }
   @media (max-width: 1023px) {
     .tm .tm-dai.tt3-cap { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -237,14 +237,14 @@ const structuredData = [
     top: calc(4px + (100cqw - var(--dem) - (var(--so) - 1) * var(--khe)) / var(--so) / 2);
     width: 40px; height: 40px; margin-top: -20px; padding: 0;
     display: grid; place-items: center; cursor: pointer;
-    border: 1px solid #e2e8f0; border-radius: 50%; background: #ffffff; color: var(--tm-navy);
+    border: 1px solid var(--tm-vien); border-radius: 50%; background: var(--tm-trang); color: var(--tm-navy);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
     transition: opacity 0.2s ease, background-color 0.2s ease;
   }
   .tm .tt3-rail__nut svg { width: 20px; height: 20px; }
   .tm .tt3-rail__nut--truoc { left: -20px; }
   .tm .tt3-rail__nut--sau { right: -20px; }
-  .tm .tt3-rail__nut:hover { background: #f8fafc; }
+  .tm .tt3-rail__nut:hover { background: var(--tm-mo); }
   .tm .tt3-rail__nut:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
   .tm .tt3-rail__nut:disabled { opacity: 0; pointer-events: none; }
   @media (hover: none) { .tm .tt3-rail__nut { display: none; } }
@@ -271,7 +271,7 @@ const structuredData = [
   .tm .tt3-mo[open] .tt3-mo__dong { display: inline; }
 
   /* ---------- Hỏi đáp: hai cột câu hỏi trên máy tính ---------- */
-  .tm .tt3-hd { background: #ffffff; }
+  .tm .tt3-hd { background: var(--tm-trang); }
   .tm .tt3-hd h2 { color: var(--tm-navy); }
   .tm .tt3-hd .tt3-hd__cot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.25rem, 3vw, 2.5rem); margin-top: 0.85rem; align-items: start; }
   .tm .tt3-hd .tm-hoi { max-width: none; margin: 0; border-top: 1px solid var(--tm-vien); }

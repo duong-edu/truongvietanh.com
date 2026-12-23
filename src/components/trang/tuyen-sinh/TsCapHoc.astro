@@ -133,6 +133,8 @@ const capHoc = [
   :global(.tm) .ts-cap .ts-hang h2 { color: var(--tm-navy); }
 
   .ts-cap__luoi { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+  /* Thẻ phụ bắt đầu ngang mép trên thẻ cấp học (chừa chiều cao hàng nút chọn cấp: 36 + 12px) */
+  @media (min-width: 861px) { .ts-cap__ben { margin-top: 48px; } }
   :global(.tm) .ts-cap .ts-cap__nho strong { color: var(--tm-navy); }
 
   /* ---------- Thẻ chọn cấp: viên thuốc 36px, đang chọn nền navy ---------- */
@@ -140,18 +142,18 @@ const capHoc = [
   .ts-cap__the-chon { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
   .ts-cap__the-chon button {
     height: 36px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
-    background: #f1f5f9; color: var(--tm-navy);
+    background: var(--tm-xam); color: var(--tm-navy);
     font: inherit; font-size: 0.875rem; line-height: 1;
     transition: background-color 0.18s ease, color 0.18s ease;
   }
-  .ts-cap__the-chon button:hover { background: #e2e8f0; }
-  .ts-cap__the-chon button[aria-selected='true'] { background: var(--tm-navy); color: #ffffff; }
+  .ts-cap__the-chon button:hover { background: var(--tm-vien); }
+  .ts-cap__the-chon button[aria-selected='true'] { background: var(--tm-navy); color: var(--tm-trang); }
   .ts-cap__the-chon button:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
 
   /* ---------- Bảng nội dung: ảnh nhỏ bên trái, đầu vào và đầu ra bên phải ---------- */
   .ts-cap__bang {
     display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.25rem; align-items: start;
-    padding: 0.75rem; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px;
+    padding: 0.75rem; background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: 12px;
   }
   .ts-cap__bang[hidden] { display: none; }
   .ts-cap__anh { display: block; overflow: hidden; border-radius: 8px; }
@@ -176,9 +178,9 @@ const capHoc = [
   /* Cam kết IELTS (THPT): nền vàng cho nổi */
   .ts-cap__chu dl > .ts-cap__ket { padding: 0.5rem 0.6rem; margin-inline: -0.6rem; border-radius: 8px; background: var(--tm-vang); }
   :global(.tm) .ts-cap__ket :is(dt, dd) { color: var(--tm-navy); }
-  .ts-cap__ben { display: flex; flex-direction: column; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 0 1.1rem; }
+  .ts-cap__ben { display: flex; flex-direction: column; background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: 12px; padding: 0 1.1rem; }
   .ts-cap__nho { display: flex; flex-direction: column; align-items: flex-start; padding: 0.9rem 0 0.45rem; }
-  .ts-cap__nho + .ts-cap__nho { border-top: 1px solid #eef0f3; }
+  .ts-cap__nho + .ts-cap__nho { border-top: 1px solid var(--tm-vien); }
   :global(.tm) .ts-cap__nho h3 { color: var(--tm-navy); }
   :global(.tm) .ts-cap .ts-cap__nho p { margin: 0.3rem 0 0; color: var(--tm-phu); font-size: 0.9375rem; line-height: 1.55; }
 

@@ -50,14 +50,14 @@ import { ANH_THAM } from './anh';
 </script>
 
 <style>
-  .lh-tham { display: flex; flex-direction: column; min-width: 0; scroll-margin-top: 90px; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: clamp(16px, 1.6vw, 22px); }
+  .lh-tham { display: flex; flex-direction: column; min-width: 0; scroll-margin-top: 90px; background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: 12px; padding: clamp(16px, 1.6vw, 22px); }
   :global(.tm) .lh-tham h2 { margin: 0; }
   :global(.tm) .lh-tham__mo { margin: 6px 0 0; font-size: 0.9375rem; line-height: 1.55; color: var(--tm-phu); }
 
   /* Bốn ảnh một hàng; điện thoại thành dải kéo ngang */
   .lh-tham__anh { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .lh-tham__anh figure { margin: 0; }
-  .lh-tham__khung { overflow: hidden; border-radius: 8px; background: #e6e8f2; aspect-ratio: 4 / 5; }
+  .lh-tham__khung { overflow: hidden; border-radius: 8px; background: var(--tm-xam-re); aspect-ratio: 4 / 5; }
   .lh-tham__khung img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s cubic-bezier(0.2, 0.75, 0.25, 1); }
   :global(.tm) .lh-tham__anh figcaption { padding-top: 8px; font-size: 0.9375rem; line-height: 1.35; font-weight: 600; color: var(--tm-navy); }
   @media (hover: hover) { .lh-tham__anh li:hover img { transform: scale(1.04); } }

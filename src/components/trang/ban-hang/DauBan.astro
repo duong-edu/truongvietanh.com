@@ -1,0 +1,64 @@
+---
+/**
+ * Màn đầu của ba trang bán hàng: /tuyen-sinh/tieng-anh-tre-em, /tuyen-sinh/tieng-anh-evo, /trai-he.
+ * Cùng dáng và cùng lớp CSS với DauCon (trang-con.css): ảnh thật nét, tấm kính trắng bên trái, thẻ form bên phải.
+ * Khác DauCon ở hai chỗ:
+ *   - H1 nhận qua khe "h1" để giữ nguyên chữ nhiều tầng của H1 cũ.
+ *   - Điện thoại: giấu hàng con số và link phụ trong tấm kính để form lên ngay màn đầu.
+ * id "sp-hero" và "mn-hero-form" là neo cũ (nút trên trang trỏ vào), giữ nguyên.
+ */
+import { veBreadcrumb } from '../../../lib/va-bc.mjs';
+import '../../../styles/trang-con.css';
+import '../../../styles/trang-con-anh.css';
+import '../../../styles/ban-hang.css';
+import '../../../styles/dau-con.css';
+import nenMo from '../../../data/nen-mo.json';
+
+type Props = {
+  bo: { goc: string; co: number[]; avif?: number[]; rong: number; cao: number };
+  alt: string;
+  viTri?: string;
+  viTriDt?: string;
+  mo?: string;
+  so?: { so: string; nhan: string }[];
+  lk?: { chu: string; href: string; cta: string };
+  duong: { name: string; href: string }[];
+};
+const { bo, alt, viTri, viTriDt, mo, so = [], lk, duong } = Astro.props;
+const boSet = (duoi: string, ds: number[]) => ds.map((w) => `${bo.goc}-${w}.${duoi} ${w}w`).join(', ');
+const CO_HIEN = '(max-width: 900px) 100vw, 72vw';
+const mo40 = (nenMo as Record<string, string>)[bo.goc];
+const kieuAnh = [viTri ? `--tc-vt:${viTri}` : '', viTriDt ? `--tc-vt-dt:${viTriDt}` : ''].filter(Boolean).join(';') || undefined;
+---
+<Fragment set:html={veBreadcrumb(duong)} />
+<section class="tm-dau tc-dau tc-dau--form bh-dau" id="sp-hero" data-dau aria-labelledby="tc-h1" style={mo40 ? `--tc-mo:url(${mo40})` : undefined}>
+  <picture class="tc-dau__nen" style={kieuAnh}>
+    {bo.avif?.length ? <source type="image/avif" media="(min-width: 901px)" srcset={boSet('avif', bo.avif)} sizes={CO_HIEN} /> : null}
+    <img
+      src={`${bo.goc}-1280.webp`}
+      srcset={boSet('webp', bo.co)}
+      sizes={CO_HIEN}
+      alt={alt}
+      width={bo.rong}
+      height={bo.cao}
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+    />
+  </picture>
+  <div class="tc-dau__tam">
+    <slot name="tren" />
+    <h1 id="tc-h1"><slot name="h1" /></h1>
+    {mo && <p class="tc-dau__mo">{mo}</p>}
+    <p class="tc-dau__cn">Cập nhật <time datetime="2026-12-22">22/12/2026</time> · <a href="#ve-tac-gia">Nguyễn Mạnh Dương</a></p>
+    {so.length > 0 && (
+      <ul class="tc-dau__so">
+        {so.slice(0, 3).map((o) => (
+          <li><b>{o.so}</b><span>{o.nhan}</span></li>
+        ))}
+      </ul>
+    )}
+    {lk && <a class="bh-dau__lk" href={lk.href} data-cta={lk.cta}>{lk.chu}</a>}
+  </div>
+  <div class="tc-dau__phai" id="mn-hero-form"><slot /></div>
+</section>

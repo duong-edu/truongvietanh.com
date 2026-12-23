@@ -65,11 +65,11 @@ const soDau = [
 // Hàng 'Trên trang này' dưới màn đầu: mỗi mục là id của một phần bên dưới
 const MUC_LUC = [
   { id: 'su-menh', ten: 'Sứ mệnh' },
+  { id: 'doi-ngu', ten: 'Đội ngũ' },
+  { id: 've-truong', ten: 'Chương trình đào tạo' },
   { id: 'dau-ra', ten: 'Đầu ra' },
   { id: 'co-so', ten: 'Hệ thống cơ sở' },
-  { id: 'doi-ngu', ten: 'Đội ngũ' },
   { id: 'phu-huynh', ten: 'Đánh giá phụ huynh' },
-  { id: 've-truong', ten: 'Chương trình đào tạo' },
   { id: 'hoi-dap', ten: 'Câu hỏi thường gặp' },
 ];
 
@@ -85,10 +85,10 @@ const giaTri = [
 const thoiQuen = ['Chủ động', 'Bắt đầu từ mục tiêu', 'Ưu tiên việc quan trọng', 'Tư duy cùng thắng', 'Hiểu người trước', 'Hợp tác sáng tạo', 'Rèn luyện bản thân'];
 
 const loTrinh = [
-  { cap: 'Mầm non', khoi: '12\u00a0tháng\u00a0–\u2060\u00a06\u00a0tuổi', mo: '100% Immersion: trẻ tiếp xúc tiếng Anh qua vui chơi, hát, kể chuyện với giáo viên bản ngữ.', href: '/mam-non/', link: 'Tìm hiểu Mầm non' },
-  { cap: 'Tiểu học', khoi: 'Lớp 1–5', mo: 'UK Curriculum: học Toán, Khoa học bằng tiếng Anh, rèn kỹ năng đọc, viết học thuật (Academic Reading & Writing).', href: '/tieu-hoc/', link: 'Tìm hiểu Tiểu học' },
-  { cap: 'THCS', khoi: 'Lớp 6–9', mo: 'Giao tiếp và học thuật: học sinh thuyết trình, viết luận bằng tiếng Anh. Mục tiêu IELTS 4.5-5.5.', href: '/thcs/', link: 'Tìm hiểu THCS' },
-  { cap: 'THPT', khoi: 'Lớp 10–12', mo: 'Luyện thi IELTS chuyên sâu với giáo viên bản ngữ. Bảo hành đầu ra IELTS 6.0+ (theo điều kiện trong hợp đồng).', href: '/thpt/', link: 'Tìm hiểu THPT' },
+  { cap: 'Mầm non', anh: 'mam-non', alt: 'Bé mầm non Trường Việt Anh tô màu tranh pháo hoa trong lớp', khoi: '12\u00a0tháng\u00a0–\u2060\u00a06\u00a0tuổi', mo: '100% Immersion: trẻ tiếp xúc tiếng Anh qua vui chơi, hát, kể chuyện với giáo viên bản ngữ.', href: '/mam-non/', link: 'Tìm hiểu Mầm non' },
+  { cap: 'Tiểu học', anh: 'tieu-hoc', alt: 'Học sinh tiểu học Trường Việt Anh giơ mô hình tên lửa tự làm', khoi: 'Lớp 1–5', mo: 'UK Curriculum: học Toán, Khoa học bằng tiếng Anh, rèn kỹ năng đọc, viết học thuật (Academic Reading & Writing).', href: '/tieu-hoc/', link: 'Tìm hiểu Tiểu học' },
+  { cap: 'THCS', anh: 'thcs', alt: 'Học sinh THCS Trường Việt Anh trao đổi bài trong lớp', khoi: 'Lớp 6–9', mo: 'Giao tiếp và học thuật: học sinh thuyết trình, viết luận bằng tiếng Anh. Mục tiêu IELTS 4.5-5.5.', href: '/thcs/', link: 'Tìm hiểu THCS' },
+  { cap: 'THPT', anh: 'thpt', alt: 'Học sinh THPT Trường Việt Anh mặc áo tốt nghiệp trong buổi lễ', khoi: 'Lớp 10–12', mo: 'Luyện thi IELTS chuyên sâu với giáo viên bản ngữ. Bảo hành đầu ra IELTS 6.0+ (theo điều kiện trong hợp đồng).', href: '/thpt/', link: 'Tìm hiểu THPT' },
 ];
 
 // Hai bảng so sánh của bản đang chạy (gập). Bảng cấp học bỏ cột "Độ tuổi" (2–5, 6–10…) vì lệch mốc tuổi ở thẻ cấp học.
@@ -318,7 +318,7 @@ const structuredData = [
     <ul>{MUC_LUC.map((m) => <li><a href={`#${m.id}`}>{m.ten}</a></li>)}</ul>
   </nav>
 
-  <!-- Người sáng lập và sứ mệnh: chân dung lớn, chữ không đóng khung -->
+  <!-- Người sáng lập và sứ mệnh: chân dung lớn; 5 giá trị là 5 chữ lớn, bấm mới xem nghĩa -->
   <section class="tm-dai gt2-sm" id="su-menh" aria-labelledby="gt-h-sm">
     {sangLap && (
       <figure class="gt2-sm__anh">
@@ -328,75 +328,28 @@ const structuredData = [
     )}
     <div class="gt2-sm__noi">
       <h2 id="gt-h-sm">Sứ mệnh: xây dựng môi trường học tập vui vẻ và thực&nbsp;dụng</h2>
-      <div class="gt2-sm__hai">
-        <div>
-          <h3>Tầm nhìn</h3>
-          <p>Tất cả học sinh hạnh phúc, ra trường với 16&nbsp;kỹ&nbsp;năng thế kỷ 21 và nền tảng tiếng Anh đủ&nbsp;du&nbsp;học.</p>
-        </div>
-        <div>
-          <h3>Mục tiêu</h3>
-          <p>100% học sinh tiến bộ so với chính mình qua từng năm học, xét trên 4 lĩnh vực phát triển toàn diện: Kiến thức, Kỹ năng lãnh đạo, Phẩm chất và Sức&nbsp;khoẻ.</p>
-        </div>
-      </div>
+      <h3>Tầm nhìn</h3>
+      <p class="gt3-tn">Tất cả học sinh hạnh phúc, ra trường với 16&nbsp;kỹ&nbsp;năng thế kỷ 21 và nền tảng tiếng Anh đủ&nbsp;du&nbsp;học.</p>
       <div id="gia-tri">
         <h3>5 giá trị cốt lõi</h3>
-        <ul class="gt2-gt">{giaTri.map((g) => <li><strong>{g.ten}</strong><span>{g.mo}</span></li>)}</ul>
+        <div class="gt3-gt">
+          {giaTri.map((g) => (
+            <details name="gt-gia-tri">
+              <summary>{g.ten}</summary>
+              <p>{g.mo}</p>
+            </details>
+          ))}
+        </div>
       </div>
-    </div>
-  </section>
-
-  <!-- Cam kết đầu ra: khối nổi duy nhất của trang -->
-  <section class="tm-dai gt2-dr" id="dau-ra" aria-labelledby="gt-h-dr">
-    <div class="gt2-dr__chinh">
-      <h2 id="gt-h-dr">Đầu ra</h2>
-      <p class="gt2-dr__lon"><strong>IELTS {schoolFacts.ielts}</strong><span>bảo hành đầu ra (theo điều kiện trong hợp&nbsp;đồng)</span></p>
-      <details class="gt2-dr__dk">
-        <summary>Điều kiện cam kết</summary>
-        <p>{schoolFacts.ieltsWarranty.full}</p>
+      <details class="gt3-mt">
+        <summary><h3>Mục tiêu</h3></summary>
+        <p>100% học sinh tiến bộ so với chính mình qua từng năm học, xét trên 4 lĩnh vực: Kiến thức, Kỹ năng lãnh đạo, Phẩm chất và Sức&nbsp;khoẻ.</p>
       </details>
     </div>
-    <div>
-      <ul class="gt2-dr__so">
-        <li><strong>30</strong><span>tiết AI mỗi năm, lớp&nbsp;3–&#8288;12</span></li>
-        <li><strong>{schoolFacts.universitiesCount}</strong><span>trường đại học tiếp nhận học&nbsp;sinh</span></li>
-        <li><strong>{schoolFacts.awards}</strong><span>giải thưởng các loại năm 2025–&#8288;2026</span></li>
-      </ul>
-      <a class="gt-xem" href="/thanh-tich-hoc-tap/">Xem thành tích học sinh<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
-    </div>
   </section>
 
-  <!-- Hai cơ sở: ảnh lớn -->
-    <section class="tm-dai gt-cs" id="co-so" aria-labelledby="gt-h-cs">
-      <div class="tm-dau-phan tm-dau-phan--hang">
-        <h2 id="gt-h-cs">Có bao nhiêu cơ&nbsp;sở? Ở&nbsp;đâu?</h2>
-        <a class="gt-xem" href="/co-so/">Xem bản đồ và địa chỉ chi tiết<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
-      </div>
-      <div class="gt-cs__luoi">
-        {coSoChinh.map((c) => (
-          <a class="gt2-cs__the" href={`${c.href}/`}>
-            <img src={`/images/co-so/${c.ma}-1120.webp`} srcset={`/images/co-so/${c.ma}-640.webp 640w, /images/co-so/${c.ma}-1120.webp 1120w`} sizes="(max-width: 768px) 100vw, 634px" alt={c.alt} width="1120" height="694" loading="lazy" decoding="async" />
-            <h3>Cơ sở {TEN_CO_SO[c.ma]}</h3>
-            <p class="gt2-cs__dc">{c.diaChi}</p>
-            <p class="gt2-cs__cap">{c.cap.join(' · ')}</p>
-          </a>
-        ))}
-        <p class="gt-cs__trang">Mỗi cơ sở được trang bị đầy đủ phòng học máy lạnh, sân chơi, phòng lab và thư viện.</p>
-        <ul class="gt-cs__ti">
-          <li><a href="/noi-tru/">Nội trú từ lớp 6</a></li>
-          <li>Xe đưa rước</li>
-        </ul>
-        {truongKhac.map((t) => (
-          <details class="gt-bang gt-cs__khac">
-            <summary>{t.nhom}</summary>
-            <ul>{t.ds.map((d) => <li><strong>{d.ten}</strong><span>{d.dc}</span></li>)}</ul>
-          </details>
-        ))}
-        <p class="gt-cs__pb"><strong>Phân biệt:</strong> Trường Việt Anh trong trang này là hệ thống liên cấp tại TP.HCM, thành lập năm 2011, có 2 cơ sở chính thức ở Gò Vấp và Bình Tân. Trường không liên quan đến các trường trùng tên ở Bình Dương hay Trà Vinh.</p>
-      </div>
-    </section>
-
   <!-- Lãnh đạo: ảnh tập thể thật bên trái, ba người đứng đầu bên phải -->
-  <section class="tm-dai tm-dai--kem gt2-ld" id="doi-ngu" aria-labelledby="gt-h-ld">
+  <section class="tm-dai gt2-ld" id="doi-ngu" aria-labelledby="gt-h-ld">
     <div class="tm-dau-phan tm-dau-phan--hang">
       <h2 id="gt-h-ld">Ban lãnh đạo &amp; đội&nbsp;ngũ</h2>
       <a class="gt-xem" href="/doi-ngu/">Toàn bộ đội ngũ<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
@@ -409,54 +362,31 @@ const structuredData = [
         {cungDanDat.map((n) => (
           <li>
             <img src={n.anh} alt={`${n.ten}, ${boKyTu(n.vai)}`} width="320" height="400" loading="lazy" decoding="async" />
-            <div><h3>{n.ten}</h3><p>{n.vai}</p></div>
+            <div><h3>{n.ten}</h3><span>{n.vai}</span></div>
           </li>
         ))}
       </ul>
     </div>
   </section>
 
-  <!-- Hàng 5: video phụ huynh, học sinh (1 lớn + 2 nhỏ) -->
-  <section class="tm-dai gt-vd" id="phu-huynh" aria-labelledby="gt-h-vd">
+  <!-- 4 cấp học là 4 ô ảnh lớn; mô tả và bảng so sánh gập bên dưới; đầu ra là khối navy ngay sau -->
+  <section class="tm-dai gt3-ve" id="ve-truong" aria-labelledby="gt-h-ve">
     <div class="tm-dau-phan tm-dau-phan--hang">
-      <h2 id="gt-h-vd">Phụ huynh đánh giá như thế&nbsp;nào?</h2>
-      <a class="gt-xem" href="/danh-gia-cua-phu-huynh/">Đánh giá phụ huynh<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
-    </div>
-    <VideoPhuHuynh muc={video} />
-    <Ray nhan="Lời phụ huynh" lop="gt-loi__ray" nutTren>
-      {[
-        {"loi":"Con gái tôi học ở Việt Anh từ lớp 1, đến lớp 5 đã tự tin giao tiếp tiếng Anh với người nước ngoài. Tiến bộ vượt bậc so với trường cũ.","ai":"Chị Nguyễn Thị Minh Thư, phụ huynh cơ sở Gò Vấp"},
-        {"loi":"Điều tôi ấn tượng nhất là con trai tôi tự tin hơn hẳn. Từ một đứa nhút nhát, giờ cháu dám đứng lên thuyết trình trước cả trường.","ai":"Anh Trần Văn Đức, phụ huynh cơ sở Bình Tân"},
-        {"loi":"Học phí hợp lý so với chất lượng. Con tôi học cả tiếng Anh, kỹ năng sống mà chỉ bằng 1/3 trường quốc tế. Rất đáng đồng tiền.","ai":"Chị Lê Thị Hồng Nhung, phụ huynh cơ sở Gò Vấp"},
-        {"loi":"Giáo viên tận tâm lắm. Cô giáo chủ nhiệm nhắn tin cập nhật tình hình con hàng tuần. Tôi cảm thấy an tâm khi gửi con ở đây.","ai":"Anh Phạm Thanh Long, phụ huynh cơ sở Tây Ninh"},
-        {"loi":"Xe đưa rước rất tiện. Nhà tôi ở Quận 12 mà xe vẫn đón con tận nơi, đúng giờ. Tài xế thân thiện, con thích lắm.","ai":"Chị Võ Thị Kim Oanh, phụ huynh cơ sở Bình Tân"},
-      ].map((l) => (
-        <li class="gt-loi">
-          <blockquote><p>“{l.loi}”</p></blockquote>
-          <p class="gt-loi__ai">{l.ai}</p>
-        </li>
-      ))}
-    </Ray>
-  </section>
-
-  <!-- Hàng 1: trường là trường thế nào | 4 cấp học trên một đường -->
-  <section class="tm-dai gt-ve" id="ve-truong" aria-labelledby="gt-h-ve">
-    <div class="gt-ve__chu">
       <h2 id="gt-h-ve">So sánh chương trình đào tạo các cấp</h2>
       <a class="gt-xem" href="/hoc-phi/">Xem bảng học phí chi tiết<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
     </div>
-    <Ray nhan="4 cấp học, từ mầm non đến lớp 12" lop="gt-cap" so nutTren>
+    <div class="gt3-cap">
       {loTrinh.map((b) => (
-        <li class="gt-cap__tram">
-          <h3>{b.cap}</h3>
-          <p class="gt-cap__khoi">{b.khoi}</p>
-          <p class="gt-cap__mo">{b.mo}</p>
-          <a class="gt-cap__di" href={b.href}>{b.link}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
-        </li>
+        <a class="gt3-o" href={b.href}>
+          <img src={`/images/cap-hoc/${b.anh}-960.webp`} srcset={`/images/cap-hoc/${b.anh}-480.webp 480w, /images/cap-hoc/${b.anh}-960.webp 960w`} sizes="(max-width: 860px) 50vw, 320px" alt={b.alt} width="960" height="720" loading="lazy" decoding="async" />
+          <div class="gt3-o__chu"><h3>{b.cap}</h3><span>{b.khoi}</span></div>
+          <span class="gt3-sr">{b.link}</span>
+        </a>
       ))}
-    </Ray>
-    <details class="gt-bang gt-ve__bang">
+    </div>
+    <details class="gt-bang gt3-bang">
       <summary>So sánh tất cả cấp học</summary>
+      <ul class="gt3-mo">{loTrinh.map((b) => <li><strong>{b.cap}:</strong> {b.mo}</li>)}</ul>
       <table>
         <thead><tr><th scope="col">Cấp học</th>{COT_CAP.map((c) => <th scope="col">{c}</th>)}</tr></thead>
         <tbody>
@@ -466,50 +396,105 @@ const structuredData = [
         </tbody>
       </table>
     </details>
+
+    <div class="gt2-dr" id="dau-ra">
+      <div class="gt2-dr__chinh">
+        <h3 id="gt-h-dr">Đầu ra</h3>
+        <p class="gt2-dr__lon"><strong>IELTS {schoolFacts.ielts}</strong><span>bảo hành đầu ra (theo điều kiện trong hợp&nbsp;đồng)</span></p>
+        <details class="gt2-dr__dk">
+          <summary>Điều kiện cam kết</summary>
+          <p>{schoolFacts.ieltsWarranty.full}</p>
+        </details>
+      </div>
+      <div>
+        <ul class="gt2-dr__so">
+          <li><strong>30</strong><span>tiết AI mỗi năm, lớp&nbsp;3–&#8288;12</span></li>
+          <li><strong>{schoolFacts.universitiesCount}</strong><span>trường đại học tiếp nhận học&nbsp;sinh</span></li>
+          <li><strong>{schoolFacts.awards}</strong><span>giải thưởng các loại năm 2025–&#8288;2026</span></li>
+        </ul>
+        <a class="gt-xem" href="/thanh-tich-hoc-tap/">Xem thành tích học sinh<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
+      </div>
+    </div>
   </section>
 
-  <!-- Hàng 4: cách dạy (3 thẻ chuyển qua lại, chữ cả 3 thẻ luôn có trong HTML) | ra trường mang theo gì -->
+  <!-- Hai cơ sở: hai ảnh lớn, địa chỉ nằm trên ảnh -->
+  <section class="tm-dai gt3-cs" id="co-so" aria-labelledby="gt-h-cs">
+    <div class="tm-dau-phan tm-dau-phan--hang">
+      <h2 id="gt-h-cs">Cơ sở tại Gò Vấp và Bình&nbsp;Tân</h2>
+      <a class="gt-xem" href="/co-so/">Xem bản đồ và địa chỉ chi tiết<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
+    </div>
+    <p class="gt3-cs__mo">Mỗi cơ sở được trang bị đầy đủ phòng học máy lạnh, sân chơi, phòng lab và thư viện.</p>
+    <div class="gt3-cs__luoi">
+      {coSoChinh.map((c) => (
+        <a class="gt3-o gt3-o--cs" href={`${c.href}/`}>
+          <img src={`/images/co-so/${c.ma}-1120.webp`} srcset={`/images/co-so/${c.ma}-640.webp 640w, /images/co-so/${c.ma}-1120.webp 1120w`} sizes="(max-width: 768px) 100vw, 634px" alt={c.alt} width="1120" height="694" loading="lazy" decoding="async" />
+          <div class="gt3-o__chu"><h3>Cơ sở {TEN_CO_SO[c.ma]}</h3><span>{c.diaChi}</span><span>{c.cap.join(' · ')}</span></div>
+        </a>
+      ))}
+    </div>
+    <details class="gt-bang gt3-them">
+      <summary>Nội trú, xe đưa rước và các trường khác</summary>
+      <ul class="gt3-ti">
+        <li><a href="/noi-tru/">Nội trú từ lớp 6</a></li>
+        <li>Xe đưa rước</li>
+      </ul>
+      {truongKhac.map((t) => (
+        <div class="gt3-khac">
+          <h3>{t.nhom}</h3>
+          <ul>{t.ds.map((d) => <li><strong>{d.ten}</strong><span>{d.dc}</span></li>)}</ul>
+        </div>
+      ))}
+      <p class="gt3-pb"><strong>Phân biệt:</strong> Trường Việt Anh trong trang này là hệ thống liên cấp tại TP.HCM, thành lập năm 2011, có 2 cơ sở chính thức ở Gò Vấp và Bình Tân. Trường không liên quan đến các trường trùng tên ở Bình Dương hay Trà Vinh.</p>
+    </details>
+  </section>
+
+  <!-- Cách dạy (3 thẻ chuyển qua lại, chữ cả 3 thẻ luôn có trong HTML) và hoạt động qua ảnh -->
   <section class="tm-dai gt-cd" id="cach-day" aria-labelledby="gt-h-cd">
-    <div class="gt-cd__trai">
-      <div class="gt-cd__dau">
-        <h2 id="gt-h-cd">Nội dung học có gì khác&nbsp;biệt?</h2>
-        <div class="gt-tab__ds" role="tablist" aria-label="Nội dung học">
-          <button type="button" role="tab" id="gt-tab-1" aria-controls="gt-pn-1" aria-selected="true" tabindex="0">Nội dung học</button>
-          <button type="button" role="tab" id="gt-tab-2" aria-controls="gt-pn-2" aria-selected="false" tabindex="-1">Tiếng Anh</button>
-          <button type="button" role="tab" id="gt-tab-3" aria-controls="gt-pn-3" aria-selected="false" tabindex="-1">Leader in Me</button>
-        </div>
+    <div class="gt-cd__dau">
+      <h2 id="gt-h-cd">Nội dung học và cách&nbsp;dạy</h2>
+      <div class="gt-tab__ds" role="tablist" aria-label="Nội dung học">
+        <button type="button" role="tab" id="gt-tab-1" aria-controls="gt-pn-1" aria-selected="true" tabindex="0">Nội dung học</button>
+        <button type="button" role="tab" id="gt-tab-2" aria-controls="gt-pn-2" aria-selected="false" tabindex="-1">Tiếng Anh</button>
+        <button type="button" role="tab" id="gt-tab-3" aria-controls="gt-pn-3" aria-selected="false" tabindex="-1">Leader in Me</button>
       </div>
-      <div class="gt-the gt-tab__pn" role="tabpanel" id="gt-pn-1" aria-labelledby="gt-tab-1">
-        <img src={`${ANH}hoc-sinh-trinh-bay-du-an-thu-vien-400.webp`} srcset={`${ANH}hoc-sinh-trinh-bay-du-an-thu-vien-400.webp 400w, ${ANH}hoc-sinh-trinh-bay-du-an-thu-vien-760.webp 760w`} sizes="(max-width: 700px) calc(100vw - 62px), (max-width: 860px) 34vw, 280px" alt="Bốn học sinh trung học Trường Việt Anh cùng xem và giới thiệu tài liệu tại một gian trưng bày" width="400" height="300" loading="lazy" decoding="async" />
-        <div>
-          <h3>Nội dung học thực dụng</h3>
-          <p>Chương trình học tại Trường Việt Anh được thiết kế dựa trên 16 kỹ năng thế kỷ 21 do Diễn đàn Kinh tế Thế giới (WEF) công bố. Học sinh học lý thuyết rồi áp dụng vào dự án thực tế để rèn tư duy phản biện và cách giải quyết vấn đề.</p>
-          <p class="gt-cd__lk"><a href="/he-thong-pdr/">Plan – Do – Review</a><a href="/chinh-sach-ai/">Chính sách sử dụng AI</a></p>
-        </div>
+    </div>
+    <div class="gt-the gt-tab__pn" role="tabpanel" id="gt-pn-1" aria-labelledby="gt-tab-1">
+      <img src={`${ANH}hoc-sinh-trinh-bay-du-an-thu-vien-760.webp`} srcset={`${ANH}hoc-sinh-trinh-bay-du-an-thu-vien-400.webp 400w, ${ANH}hoc-sinh-trinh-bay-du-an-thu-vien-760.webp 760w`} sizes="(max-width: 700px) calc(100vw - 62px), 620px" alt="Bốn học sinh trung học Trường Việt Anh cùng xem và giới thiệu tài liệu tại một gian trưng bày" width="760" height="570" loading="lazy" decoding="async" />
+      <div>
+        <h3>Nội dung học thực dụng</h3>
+        <p>Học sinh học lý thuyết rồi áp dụng vào dự án thực tế để rèn tư duy phản biện và cách giải quyết vấn đề.</p>
+        <p class="gt-cd__lk"><a href="/he-thong-pdr/">Plan – Do – Review</a><a href="/chinh-sach-ai/">Chính sách sử dụng AI</a></p>
+        <details class="gt-cd__tq">
+          <summary>16 kỹ năng thế kỷ 21</summary>
+          <p>Chương trình học được thiết kế dựa trên 16 kỹ năng thế kỷ 21 do Diễn đàn Kinh tế Thế giới (WEF) công bố.</p>
+        </details>
       </div>
-      <div class="gt-the gt-tab__pn" role="tabpanel" id="gt-pn-2" aria-labelledby="gt-tab-2" hidden>
-        <img src={`${ANH}thay-tro-xem-sach-ielts-400.webp`} srcset={`${ANH}thay-tro-xem-sach-ielts-400.webp 400w, /images/trang/thay-tro-viet-anh-xem-sach-ielts-800.webp 800w`} sizes="(max-width: 700px) calc(100vw - 62px), (max-width: 860px) 34vw, 280px" alt="Thầy giáo cùng sáu học sinh Trường Việt Anh mặc đồng phục xem sách luyện IELTS" width="400" height="300" loading="lazy" decoding="async" />
-        <div>
-          <h3>Tiếng Anh đủ du học</h3>
-          <p>Lộ trình tiếng Anh nối liền từ Mầm non đến lớp 12 để học sinh tiến bộ đều, không bị quá tải.</p>
+    </div>
+    <div class="gt-the gt-tab__pn" role="tabpanel" id="gt-pn-2" aria-labelledby="gt-tab-2" hidden>
+      <img src={`/images/trang/thay-tro-viet-anh-xem-sach-ielts-800.webp`} srcset={`${ANH}thay-tro-xem-sach-ielts-400.webp 400w, /images/trang/thay-tro-viet-anh-xem-sach-ielts-800.webp 800w`} sizes="(max-width: 700px) calc(100vw - 62px), 620px" alt="Thầy giáo cùng sáu học sinh Trường Việt Anh mặc đồng phục xem sách luyện IELTS" width="800" height="600" loading="lazy" decoding="async" />
+      <div>
+        <h3>Tiếng Anh đủ du học</h3>
+        <p>Lộ trình tiếng Anh nối liền từ Mầm non đến lớp 12 để học sinh tiến bộ đều, không bị quá tải.</p>
+        <details class="gt-cd__tq">
+          <summary>Hợp tác với các trường</summary>
           <p>Trường Việt Anh cũng hợp tác triển khai chương trình tiếng Anh cho hơn <strong>100 trường tại TP.HCM</strong>.</p>
-        </div>
+        </details>
       </div>
-      <div class="gt-the gt-tab__pn" role="tabpanel" id="gt-pn-3" aria-labelledby="gt-tab-3" hidden>
-        <img src={`${ANH}hoc-sinh-thuyet-trinh-ngay-hoi-lanh-dao-400.webp`} srcset={`${ANH}hoc-sinh-thuyet-trinh-ngay-hoi-lanh-dao-400.webp 400w, ${ANH}hoc-sinh-thuyet-trinh-ngay-hoi-lanh-dao-760.webp 760w`} sizes="(max-width: 700px) calc(100vw - 62px), (max-width: 860px) 34vw, 280px" alt="Học sinh trung học Trường Việt Anh thuyết trình trước cô giáo trong Ngày hội lãnh đạo" width="400" height="300" loading="lazy" decoding="async" />
-        <div>
-          <h3>Học sinh sớm trưởng thành</h3>
-          <p>Trường Việt Anh áp dụng chương trình Leader in Me (bản quyền Franklin Covey), kết hợp với 5 giá trị cốt lõi của trường.</p>
-          <p class="gt-cd__lk"><a href="/triet-ly-giao-duc/">Triết lý giáo dục</a></p>
-          <details class="gt-cd__tq">
-            <summary>7 thói quen lãnh đạo</summary>
-            <ol>{thoiQuen.map((t) => <li>{t}</li>)}</ol>
-          </details>
-          <details class="gt-cd__tq gt-cd__ql">
-            <summary>Học sinh tham gia quản lý trường</summary>
-            <ul>{quanLyTruong.map((t) => <li>{t}</li>)}</ul>
-          </details>
-        </div>
+    </div>
+    <div class="gt-the gt-tab__pn" role="tabpanel" id="gt-pn-3" aria-labelledby="gt-tab-3" hidden>
+      <img src={`${ANH}hoc-sinh-thuyet-trinh-ngay-hoi-lanh-dao-760.webp`} srcset={`${ANH}hoc-sinh-thuyet-trinh-ngay-hoi-lanh-dao-400.webp 400w, ${ANH}hoc-sinh-thuyet-trinh-ngay-hoi-lanh-dao-760.webp 760w`} sizes="(max-width: 700px) calc(100vw - 62px), 620px" alt="Học sinh trung học Trường Việt Anh thuyết trình trước cô giáo trong Ngày hội lãnh đạo" width="760" height="570" loading="lazy" decoding="async" />
+      <div>
+        <h3>Chương trình Leader in Me</h3>
+        <p>Trường Việt Anh áp dụng chương trình Leader in Me (bản quyền Franklin Covey), kết hợp với 5 giá trị cốt lõi của trường.</p>
+        <p class="gt-cd__lk"><a href="/triet-ly-giao-duc/">Triết lý giáo dục</a></p>
+        <details class="gt-cd__tq">
+          <summary>7 thói quen lãnh đạo</summary>
+          <ol>{thoiQuen.map((t) => <li>{t}</li>)}</ol>
+        </details>
+        <details class="gt-cd__tq gt-cd__ql">
+          <summary>Học sinh tham gia quản lý trường</summary>
+          <ul>{quanLyTruong.map((t) => <li>{t}</li>)}</ul>
+        </details>
       </div>
     </div>
     <details class="gt-bang gt-cd__bang">
@@ -523,21 +508,52 @@ const structuredData = [
         </tbody>
       </table>
     </details>
+
+    <div class="gt3-hd">
+      <div class="tm-dau-phan tm-dau-phan--hang">
+        <h3 id="gt-h-hdg">Hoạt động của học&nbsp;sinh</h3>
+        <a class="gt-xem" href="/hinh-anh/">Tất cả album ảnh<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
+      </div>
+      <div class="gt3-album">
+        {hoatDong.slice(0, 4).map((h) => (
+          <a class="gt-the gt3-al" href={linkAlbum(h.id)} target="_blank" rel="noopener">
+            <img src={`${ANH}${h.anh}`} alt={h.alt} width="400" height="300" loading="lazy" decoding="async" />
+            <h4>{h.ten}</h4>
+          </a>
+        ))}
+      </div>
+      <details class="gt-bang gt3-them">
+        <summary>Thêm 4 album</summary>
+        <div class="gt3-album">
+          {hoatDong.slice(4).map((h) => (
+            <a class="gt-the gt3-al" href={linkAlbum(h.id)} target="_blank" rel="noopener">
+              <img src={`${ANH}${h.anh}`} alt={h.alt} width="400" height="300" loading="lazy" decoding="async" />
+              <h4>{h.ten}</h4>
+            </a>
+          ))}
+        </div>
+      </details>
+    </div>
   </section>
 
-  <!-- Hàng 6: hoạt động qua ảnh (hàng cuộn, mỗi thẻ mở album thật) -->
-  <section class="tm-dai tm-dai--kem gt-hdg" aria-labelledby="gt-h-hdg">
+  <!-- Video phụ huynh, học sinh (1 lớn + 2 nhỏ) và lời kể bằng chữ -->
+  <section class="tm-dai gt-vd" id="phu-huynh" aria-labelledby="gt-h-vd">
     <div class="tm-dau-phan tm-dau-phan--hang">
-      <h2 id="gt-h-hdg">Hoạt động của học&nbsp;sinh</h2>
-      <a class="gt-xem" href="/hinh-anh/">Tất cả album ảnh<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
+      <h2 id="gt-h-vd">Đánh giá của phụ huynh và học&nbsp;sinh</h2>
+      <a class="gt-xem" href="/danh-gia-cua-phu-huynh/">Đánh giá phụ huynh<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
     </div>
-    <Ray nhan="Album hoạt động gần đây" lop="gt-hdg__ray">
-      {hoatDong.map((h) => (
-        <li>
-          <a class="gt-the gt-hdg__the" href={linkAlbum(h.id)} target="_blank" rel="noopener">
-            <img src={`${ANH}${h.anh}`} alt={h.alt} width="400" height="300" loading="lazy" decoding="async" />
-            <h3>{h.ten}</h3>
-          </a>
+    <VideoPhuHuynh muc={video} />
+    <Ray nhan="Lời phụ huynh" lop="gt-loi__ray" nutTren>
+      {[
+        {"loi":"Con gái tôi học ở Việt Anh từ lớp 1, đến lớp 5 đã tự tin giao tiếp tiếng Anh với người nước ngoài. Tiến bộ vượt bậc so với trường cũ.","ai":"Chị Nguyễn Thị Minh Thư, phụ huynh cơ sở Gò Vấp"},
+        {"loi":"Điều tôi ấn tượng nhất là con trai tôi tự tin hơn hẳn. Từ một đứa nhút nhát, giờ cháu dám đứng lên thuyết trình trước cả trường.","ai":"Anh Trần Văn Đức, phụ huynh cơ sở Bình Tân"},
+        {"loi":"Học phí hợp lý so với chất lượng. Con tôi học cả tiếng Anh, kỹ năng sống mà chỉ bằng 1/3 trường quốc tế. Rất đáng đồng tiền.","ai":"Chị Lê Thị Hồng Nhung, phụ huynh cơ sở Gò Vấp"},
+        {"loi":"Giáo viên tận tâm lắm. Cô giáo chủ nhiệm nhắn tin cập nhật tình hình con hàng tuần. Tôi cảm thấy an tâm khi gửi con ở đây.","ai":"Anh Phạm Thanh Long, phụ huynh cơ sở Tây Ninh"},
+        {"loi":"Xe đưa rước rất tiện. Nhà tôi ở Quận 12 mà xe vẫn đón con tận nơi, đúng giờ. Tài xế thân thiện, con thích lắm.","ai":"Chị Võ Thị Kim Oanh, phụ huynh cơ sở Bình Tân"},
+      ].map((l) => (
+        <li class="gt-loi">
+          <blockquote>“{l.loi}”</blockquote>
+          <span class="gt-loi__ai">{l.ai}</span>
         </li>
       ))}
     </Ray>
@@ -624,12 +640,11 @@ const structuredData = [
 
 <style>
   /* =========================================================================================
-     Trang Giới thiệu, bản v3 sửa 2 (20/12/2026). Mọi lớp bắt đầu bằng gt-.
-     Cỡ chữ, khoảng đệm dải, nút, hỏi đáp lấy từ trang-menu.css; ở đây chỉ xếp chỗ và vẽ thẻ.
-     Thẻ: nền trắng, viền 1px #e5e7eb, bo 12px (dùng chung cả trang); thẻ là link thì nhích lên 2px, ảnh phóng 1,04.
+     Trang Giới thiệu, bản gọn (22/12/2026): ít mẩu chữ, ảnh to, chi tiết gập lại. Mọi lớp bắt đầu bằng gt-.
+     Cỡ chữ, khoảng đệm dải, nút, hỏi đáp, kính .tm-kinh lấy từ trang-menu.css; ở đây chỉ xếp chỗ và vẽ thẻ.
+     Thẻ: nền trắng, viền 1px var(--tc-ke), bo 12px; thẻ là link thì nhích lên 2px, ảnh phóng nhẹ.
      ========================================================================================= */
-  .gt-lien { white-space: nowrap; }
-  .gt-the { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; }
+  .gt-the { background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: 12px; overflow: hidden; }
   a.gt-the { display: block; color: inherit; text-decoration: none; transition: transform 0.3s cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 0.3s ease; }
   a.gt-the img { transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
   @media (hover: hover) {
@@ -638,168 +653,153 @@ const structuredData = [
   }
   a.gt-the:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
   /* Link "Xem tất cả ›" ở đầu hàng tiêu đề */
-  .tm-dai .gt-xem { gap: 0.2rem; font-size: 0.875rem; font-weight: 600; color: var(--tm-xanh); text-decoration: none; white-space: nowrap; }
+  .tm-dai .gt-xem { gap: 0.2rem; font-size: 0.9375rem; font-weight: 600; color: var(--tm-xanh); text-decoration: none; white-space: nowrap; }
   .tm-dai .gt-xem:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .gt-xem svg, .gt-cap__di svg, .gt-cs__di svg { width: 16px; height: 16px; flex: none; }
+  .gt-xem svg { width: 16px; height: 16px; flex: none; }
+  .gt3-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* ---------- Hàng nhảy tới từng phần: nền xám, viên trắng, cách trên dưới 14px (khỏi dính vào phần dưới) ---------- */
-  .gt-nhay {
-    display: flex; align-items: center; padding: 14px var(--tm-le);
-    background: var(--tm-xam); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-  }
+  /* ---------- Hàng nhảy tới từng phần ---------- */
+  .gt-nhay { display: flex; align-items: center; padding: 14px var(--tm-le); background: var(--tm-xam); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .gt-nhay::-webkit-scrollbar { display: none; }
   .gt-nhay ul { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .gt-nhay li { flex: none; }
   .gt-nhay a {
-    display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: #ffffff; border: 1px solid #dfe2ee;
+    display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--tm-trang); border: 1px solid var(--tm-vien);
     font-size: 0.875rem; font-weight: 500; line-height: 1.2; color: var(--tm-navy); text-decoration: none; white-space: nowrap;
     transition: background-color 0.2s ease;
   }
-  .gt-nhay a:hover { border-color: var(--tm-navy); }
+  .gt-nhay a:hover { border-color: var(--tm-vien-dam); }
   .gt-nhay a:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
+  :global(html .tm) section[id], :global(html .tm) div[id] { scroll-margin-top: 80px; }
 
-  /* ---------- Hàng 1: trường thế nào | 4 cấp học ---------- */
-  .gt-ve.tm-dai { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8.4fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start; --gt-ray-the: calc((100% - 36px) / 4); }
-  .tm-dai .gt-ve__dan { margin: 0.6rem 0 0.25rem; font-size: 0.9375rem; line-height: 1.6; color: var(--tm-phu); }
-  .gt-ve__chu .gt-xem { display: inline-flex; align-items: center; min-height: 36px; }
-  /* Mỗi cấp một thẻ; chấm vàng và đường nối chạy phía trên các thẻ */
-  .gt-cap__tram {
-    position: relative; display: flex; flex-direction: column; align-items: flex-start;
-    margin-top: 22px; padding: 0.85rem 0.9rem 0.6rem; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px;
-  }
-  .gt-cap__tram::before { content: ''; position: absolute; top: -22px; left: 0.9rem; z-index: 1; width: 12px; height: 12px; border-radius: 50%; background: var(--tm-vang); box-shadow: 0 0 0 3px #ffffff, 0 0 0 4px rgba(38, 39, 93, 0.3); }
-  .gt-cap__tram::after { content: ''; position: absolute; top: -17px; left: 0.9rem; right: -12px; height: 2px; background: rgba(38, 39, 93, 0.16); }
-  .gt-cap__tram:last-child::after { right: 0.9rem; }
-  .tm-dai .gt-cap__tram .gt-cap__khoi { margin: 0.1rem 0 0; font-size: 0.8125rem; font-weight: 600; color: var(--tm-xanh); }
-  .tm-dai .gt-cap__tram .gt-cap__mo { flex: 1; margin: 0.4rem 0 0; font-size: 0.875rem; line-height: 1.55; color: var(--tm-phu); }
-  .gt-cap__di { display: inline-flex; align-items: center; gap: 0.15rem; min-height: 36px; font-size: 0.875rem; font-weight: 600; color: var(--tm-xanh); text-decoration: none; }
-  .gt-cap__di:hover { text-decoration: underline; text-underline-offset: 3px; }
-
-  /* ---------- Khối gập: hai bảng so sánh, địa chỉ các trường ---------- */
-  .gt-bang { min-width: 0; border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff; padding: 0 0.9rem; }
-  .gt-bang summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; font-size: 0.875rem; font-weight: 600; line-height: 1.4; color: var(--tm-navy); }
-  .gt-bang summary::-webkit-details-marker { display: none; }
-  .gt-bang summary::after { content: ''; flex: none; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-3px); }
-  .gt-bang[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
-  .gt-ve__bang, .gt-cd__bang { grid-column: 1 / -1; }
-  .gt-bang table { width: 100%; margin: 0 0 0.75rem; border-collapse: collapse; font-size: 0.875rem; line-height: 1.5; }
-  .gt-bang :is(th, td) { padding: 0.55rem 0.6rem 0.55rem 0; border-top: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+  /* ---------- Khối gập dùng chung ---------- */
+  .gt-bang { min-width: 0; margin-top: 12px; border: 1px solid var(--tc-ke); border-radius: 12px; background: var(--tm-trang); padding: 0 1rem; }
+  .gt-bang > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 48px; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--tm-navy); }
+  .gt-bang > summary::-webkit-details-marker { display: none; }
+  .gt-bang > summary::after { content: ''; flex: none; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-3px); }
+  .gt-bang[open] > summary::after { transform: rotate(-135deg) translateY(-1px); }
+  .gt-bang table { width: 100%; margin: 0 0 0.75rem; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; }
+  .gt-bang :is(th, td) { padding: 0.55rem 0.6rem 0.55rem 0; border-top: 1px solid var(--tc-ke); text-align: left; vertical-align: top; }
   .gt-bang th { font-weight: 600; color: var(--tm-navy); }
-  .gt-cs__khac ul { margin: 0 0 0.75rem; padding: 0; list-style: none; }
-  .gt-cs__khac li { padding: 0.45rem 0; border-top: 1px solid #e5e7eb; font-size: 0.875rem; line-height: 1.45; }
-  .gt-cs__khac :is(strong, span) { display: block; }
-  .gt-cs__khac span { color: var(--tm-phu); }
 
-  /* ---------- Hàng 2: ô sứ mệnh (chân dung sát mép) | tầm nhìn | mục tiêu | 5 giá trị ---------- */
-  .gt-sm.tm-dai { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
-  .gt-sm__o { border-radius: 12px; padding: clamp(0.9rem, 1.4vw, 1.2rem); background: #ffffff; border: 1px solid #e5e7eb; }
-  .gt-sm__sl { grid-column: 1 / 6; grid-row: 1 / 3; display: grid; grid-template-columns: 200px minmax(0, 1fr); padding: 0; overflow: hidden; }
-  .gt-sm__anh { position: relative; margin: 0; min-height: 220px; background: #ffffff; }
-  .gt-sm__anh img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; content-visibility: visible; }
-  .gt-sm__noi { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; padding: clamp(1rem, 1.6vw, 1.25rem); }
-  .tm-dai .gt-sm__ten { margin: 0; padding-top: 0.75rem; border-top: 1px solid #e5e7eb; }
-  .gt-sm__ten strong { display: block; font-size: 0.9375rem; font-weight: 600; }
-  .tm-dai .gt-sm__ten span { display: block; margin-top: 0.15rem; font-size: 0.8125rem; line-height: 1.5; color: var(--tm-phu); }
-  .gt-sm__o--tn { grid-column: 6 / 9; }
-  .gt-sm__o--mt { grid-column: 9 / 13; }
-  .gt-sm__o--gt { grid-column: 6 / 13; }
-  .tm-dai .gt-sm__o > p { margin: 0.4rem 0 0; font-size: 1rem; line-height: 1.55; }
-  .gt-gt { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.65rem 0 0.35rem; padding: 0; list-style: none; }
-  .tm-dai .gt-gt li { padding: 0.35rem 0.85rem; border-radius: 999px; background: var(--tm-xam); font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
-  .gt-gap summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.55rem; min-height: 36px; font-size: 0.875rem; font-weight: 600; }
-  .gt-gap summary::-webkit-details-marker { display: none; }
-  .gt-gap summary::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }
-  .gt-gap[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
-  .gt-gap dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1.25rem; margin: 0.25rem 0 0; }
-  .gt-gap dt { font-size: 0.875rem; font-weight: 600; }
-  .gt-gap dd { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--tm-phu); }
+  /* ---------- Sứ mệnh: chân dung lớn, 5 giá trị thành chữ to ---------- */
+  :global(html .tm) .gt2-sm.tm-dai { display: grid; grid-template-columns: minmax(0, 3.5fr) minmax(0, 8.5fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: stretch; background: var(--tm-trang); }
+  .gt2-sm__anh { display: flex; flex-direction: column; margin: 0; min-height: 0; }
+  .gt2-sm__anh img { display: block; flex: 1 1 0; width: 100%; min-height: 360px; object-fit: cover; object-position: 50% 30%; border-radius: 12px; background: var(--tm-xam); box-shadow: 0 14px 30px -20px rgba(18, 19, 58, 0.45); }
+  .gt2-sm__anh figcaption { padding-top: 0.85rem; }
+  .gt2-sm__anh strong { display: block; font-size: 1.125rem; color: var(--tm-navy); }
+  .gt2-sm__anh span { display: block; margin-top: 0.15rem; font-size: 0.9375rem; line-height: 1.45; color: var(--tm-phu); }
+  .gt2-sm__noi { display: flex; flex-direction: column; justify-content: center; }
+  :global(html .tm) .gt2-sm h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 1rem + 2.2vw, 2.75rem); line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+  :global(html .tm) .gt2-sm h3 { margin: 0 0 0.35rem; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tm-nhat); }
+  :global(html .tm) .gt2-sm .gt3-tn { margin: 0 0 1.75rem; max-width: 34ch; font-size: clamp(1.25rem, 1rem + 0.8vw, 1.625rem); line-height: 1.45; color: var(--tm-navy); }
+  .gt3-gt { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 clamp(1.25rem, 3vw, 2.5rem); }
+  .gt3-gt summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem); font-weight: 700; line-height: 1.2; white-space: nowrap; color: var(--tm-navy); }
+  .gt3-gt summary::-webkit-details-marker { display: none; }
+  .gt3-gt summary::after { content: '+'; font-size: 1.125rem; font-weight: 500; color: var(--tm-xanh); }
+  .gt3-gt details[open] summary::after { content: '−'; }
+  .gt3-gt summary:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 3px; border-radius: 4px; }
+  :global(html .tm) .gt2-sm .gt3-gt p { width: min-content; min-width: max(100%, 14rem); margin: 0 0 0.5rem; font-size: 1rem; line-height: 1.55; color: var(--tm-phu); }
+  .gt3-mt { margin-top: 1.25rem; border-top: 1px solid var(--tm-vien); }
+  .gt3-mt > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; min-height: 48px; }
+  .gt3-mt > summary::-webkit-details-marker { display: none; }
+  .gt3-mt > summary::after { content: ''; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); }
+  .gt3-mt[open] > summary::after { transform: rotate(-135deg) translateY(-1px); }
+  :global(html .tm) .gt3-mt > summary h3 { margin: 0; }
+  :global(html .tm) .gt3-mt p { margin: 0 0 0.5rem; max-width: 62ch; font-size: 1rem; line-height: 1.6; }
 
-  /* ---------- Hàng 3: người cùng dẫn dắt, dưới là hai cơ sở ---------- */
-  /* Hai dải riêng (trước là hai cột lệch chiều cao, dưới chân dung còn trống một mảng lớn) */
-  .gt-nc.tm-dai { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.75rem, 3.5vw, 2.75rem); }
-  .gt-nc > section { min-width: 0; scroll-margin-top: 90px; }
-  .gt-ld { --gt-ray-the: calc((100% - 24px) / 3); --gt-ray-giua: 38%; }
-  .gt-ld__the img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
-  .tm-dai .gt-ld__the h3 { padding: 0.6rem 0.75rem 0; font-size: 0.9375rem; }
-  .tm-dai .gt-ld__the p { margin: 0.15rem 0 0; padding: 0 0.75rem 0.7rem; font-size: 0.8125rem; line-height: 1.45; color: var(--tm-phu); }
-  .gt-cs__luoi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  a.gt-the.gt-cs__the { display: flex; flex-direction: column; }
-  .gt-cs__the img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 11; object-fit: cover; }
-  .tm-dai .gt-cs__the h3 { padding: 0.75rem 0.9rem 0; font-size: 1.1875rem; }
-  .tm-dai .gt-cs__the h3::after { content: ' ›'; color: var(--tm-xanh); }
-  .tm-dai .gt-cs__the p { margin: 0.25rem 0 0; padding: 0 0.9rem; font-size: 0.875rem; line-height: 1.45; color: var(--tm-phu); }
-  .tm-dai .gt-cs__the .gt-cs__cap { margin-top: auto; padding-top: 0.45rem; padding-bottom: 0.85rem; font-weight: 600; color: var(--tm-navy); }
-  .gt-cs__ti { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .tm-dai .gt-cs__ti li { display: inline-flex; align-items: center; min-height: 36px; padding: 0 0.9rem; border-radius: 999px; background: var(--tm-xam); font-size: 0.875rem; font-weight: 600; }
-  .gt-cs__ti a { display: inline-flex; align-items: center; min-height: 36px; }
-  .gt-cs__trang, .gt-cs__pb { grid-column: 1 / -1; }
-  .gt-cs__khac { align-self: start; }
-  /* Máy tính: thẻ nằm ngang, ảnh trái chữ phải (chân dung và ảnh cơ sở giữ cỡ vừa, không phóng quá ảnh gốc) */
-  @media (min-width: 901px) {
-    .gt-ld__the { display: grid; grid-template-columns: clamp(104px, 10vw, 144px) minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 0.25rem; }
-    .gt-ld__the img { grid-row: 1 / 3; height: 100%; }
-    .tm-dai .gt-ld__the h3 { align-self: end; font-size: 1.0625rem; }
-    .tm-dai .gt-ld__the p { align-self: start; }
-    a.gt-the.gt-cs__the { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-content: start; }
-    .gt-cs__the img { grid-row: 1 / 4; height: 100%; min-height: 176px; aspect-ratio: auto; }
-    .gt-cs__the :is(h3, p) { grid-column: 2; }
-  }
-  .tm-dai .gt-cs__trang { margin: 0; font-size: 0.875rem; line-height: 1.55; }
-  .tm-dai .gt-cs__pb { margin: 0; font-size: 0.8125rem; line-height: 1.55; color: var(--tm-phu); }
+  /* ---------- Ban lãnh đạo (liền với phần sứ mệnh) ---------- */
+  :global(html .tm) .gt2-ld.tm-dai { padding-top: 0; }
+  :global(html .tm) .gt2-ld__luoi { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 16px; align-items: stretch; }
+  .gt2-ld__tap { position: relative; margin: 0; min-height: 420px; overflow: hidden; border-radius: 12px; }
+  .gt2-ld__tap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease; }
+  .gt2-ld__tap:hover img { transform: scale(1.03); }
+  .gt2-ld__ds { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .gt2-ld__ds li { flex: 1; display: flex; align-items: center; gap: 1rem; margin: 0; padding: 0.75rem 1rem; border-radius: 12px; background: var(--tm-trang); border: 1px solid var(--tc-ke); box-shadow: 0 10px 20px -16px rgba(18, 19, 58, 0.5); }
+  .gt2-ld__ds img { flex: none; width: 88px; height: 110px; border-radius: 8px; object-fit: cover; object-position: 50% 12%; background: var(--tm-xam); }
+  :global(html .tm) .gt2-ld__ds h3 { margin: 0; font-size: 1.0625rem; color: var(--tm-navy); }
+  .gt2-ld__ds span { display: block; margin-top: 0.2rem; font-size: 0.875rem; line-height: 1.45; color: var(--tm-phu); }
 
-  /* ---------- Hàng 4: cách dạy | ra trường mang theo gì ---------- */
-  .gt-cd.tm-dai { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1rem, 2vw, 1.5rem); align-items: stretch; }
-  .gt-cd__trai { display: flex; flex-direction: column; min-width: 0; }
+  /* ---------- Ô ảnh lớn (4 cấp học, 2 cơ sở): nhãn kính trắng ở đáy ảnh ---------- */
+  .gt3-cap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .gt3-cs__luoi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .gt3-o { position: relative; display: block; overflow: hidden; border-radius: 12px; color: var(--tm-navy); text-decoration: none; isolation: isolate; box-shadow: 0 16px 28px -20px rgba(18, 19, 58, 0.55); }
+  .gt3-o img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.7s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  .gt3-o--cs img { aspect-ratio: 16 / 10; }
+  .gt3-cap .gt3-o:nth-child(3) img { object-position: 30% 50%; }
+  .gt3-o:hover img { transform: scale(1.05); }
+  .gt3-o:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  .gt3-o__chu { position: absolute; left: 12px; right: 12px; bottom: 12px; display: block; padding: 0.7rem 0.9rem; border-radius: 10px; background: rgba(255, 255, 255, 0.9); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); }
+  :global(html .tm) .gt3-o__chu h3 { margin: 0; font-size: 1.375rem; line-height: 1.25; color: var(--tm-navy); }
+  .gt3-o__chu span { display: block; font-size: 0.9375rem; line-height: 1.45; color: var(--tm-phu); }
+  .gt3-o--cs .gt3-o__chu { right: auto; max-width: calc(100% - 24px); }
+  .gt3-bang .gt3-mo { margin: 0 0 0.75rem; padding: 0; list-style: none; }
+  .gt3-bang .gt3-mo li { padding: 0.45rem 0; border-top: 1px solid var(--tc-ke); font-size: 0.9375rem; line-height: 1.55; }
+  :global(html .tm) .gt3-cs__mo { margin: 0 0 1rem; max-width: 70ch; font-size: 1.0625rem; color: var(--tm-phu); }
+  .gt3-ti, .gt3-khac ul { margin: 0 0 0.75rem; padding: 0; list-style: none; }
+  .gt3-ti li, .gt3-khac li { padding: 0.45rem 0; border-top: 1px solid var(--tc-ke); font-size: 0.9375rem; line-height: 1.5; }
+  .gt3-ti a { display: inline-flex; align-items: center; min-height: 32px; font-weight: 600; }
+  :global(html .tm) .gt3-khac h3 { margin: 0.5rem 0 0.35rem; font-size: 1rem; }
+  .gt3-khac :is(strong, span) { display: block; }
+  .gt3-khac span { color: var(--tm-phu); }
+  :global(html .tm) .gt3-pb { margin: 0 0 0.75rem; font-size: 0.9375rem; line-height: 1.55; color: var(--tm-phu); }
+
+  /* ---------- Đầu ra: khối navy duy nhất của trang ---------- */
+  :global(html .tm) .gt2-dr { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: center; margin-top: 1.5rem; padding: clamp(1.25rem, 3vw, 2.5rem); border-radius: 14px; color: var(--tm-trang); background: var(--tm-dem); }
+  :global(html .tm) .gt2-dr h3 { margin: 0; color: var(--tm-trang); font-size: 1.25rem; }
+  :global(html .tm) .gt2-dr .gt2-dr__lon { margin: 0.25rem 0 0; }
+  :global(html .tm) .gt2-dr .gt2-dr__lon strong { display: block; font-size: clamp(3.25rem, 1.5rem + 5vw, 6rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; color: var(--tm-vang); }
+  :global(html .tm) .gt2-dr .gt2-dr__lon span { display: block; margin-top: 0.35rem; font-size: 1.0625rem; line-height: 1.5; color: rgba(255, 255, 255, 0.9); }
+  .gt2-dr__dk summary { display: inline-flex; align-items: center; min-height: 40px; cursor: pointer; font-size: 0.875rem; color: rgba(255, 255, 255, 0.82); text-decoration: underline; text-underline-offset: 3px; }
+  :global(html .tm) .gt2-dr .gt2-dr__dk p { margin: 0.25rem 0 0; max-width: 62ch; font-size: 1rem; line-height: 1.6; color: rgba(255, 255, 255, 0.85); }
+  .gt2-dr__so { margin: 0 0 0.75rem; padding: 0; list-style: none; }
+  .gt2-dr__so li { display: grid; grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr); gap: 1.25rem; align-items: center; margin: 0; padding: 0.7rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.18); }
+  :global(html .tm) .gt2-dr .gt2-dr__so strong { font-size: clamp(2rem, 1.3rem + 1.8vw, 3rem); line-height: 1.05; color: var(--tm-trang); font-variant-numeric: tabular-nums; }
+  :global(html .tm) .gt2-dr .gt2-dr__so span { font-size: 1rem; line-height: 1.45; color: rgba(255, 255, 255, 0.88); }
+  :global(html .tm) .gt2-dr .gt-xem { display: inline-flex; align-items: center; min-height: 40px; color: var(--tm-vang); }
+
+  /* ---------- Cách dạy (3 thẻ) và hoạt động ---------- */
   .gt-cd__dau { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem 1.5rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
   .gt-tab__ds { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
   .gt-tab__ds::-webkit-scrollbar { display: none; }
-  .gt-tab__ds [role='tab'] {
-    flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
-    font-size: 0.875rem; font-weight: 600; line-height: 1.2; background: #ffffff; color: var(--tm-navy);
-    transition: background-color 0.2s ease, color 0.2s ease;
-  }
-  .gt-tab__ds [role='tab']:hover { background: #e2e8f0; }
-  .gt-tab__ds [role='tab'][aria-selected='true'] { background: var(--tm-navy); color: #ffffff; }
+  .gt-tab__ds [role='tab'] { flex: none; min-height: 40px; padding: 0 16px; border: 1px solid var(--tm-vien); border-radius: 999px; cursor: pointer; font-size: 0.9375rem; font-weight: 600; line-height: 1.2; background: var(--tm-trang); color: var(--tm-navy); transition: background-color 0.2s ease, color 0.2s ease; }
+  .gt-tab__ds [role='tab']:hover { background: var(--tm-vien); }
+  .gt-tab__ds [role='tab'][aria-selected='true'] { border-color: var(--tm-navy); background: var(--tm-navy); color: var(--tm-trang); }
   .gt-tab__ds [role='tab']:focus-visible { outline: 2px solid var(--tm-xanh); outline-offset: 2px; }
-  .gt-tab__pn { flex: 1; display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr); gap: clamp(0.9rem, 1.8vw, 1.4rem); padding: 12px; }
+  .gt-tab__pn { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(0.9rem, 2.5vw, 2rem); padding: 12px; }
   .gt-tab__pn[hidden] { display: none; }
-  .gt-tab__pn img { display: block; width: 100%; height: 100%; min-height: 220px; object-fit: cover; border-radius: 8px; }
-  .gt-tab__pn > div { align-self: center; padding: 0.3rem 0.4rem 0.2rem 0; }
-  .tm-dai .gt-tab__pn h3 { font-size: 1.1875rem; }
+  .gt-tab__pn img { display: block; width: 100%; height: 100%; min-height: 380px; contain: none; object-fit: cover; border-radius: 8px; }
+  .gt-tab__pn > div { align-self: center; padding: 0.3rem 0.8rem 0.3rem 0; }
+  .tm-dai .gt-tab__pn h3 { font-size: clamp(1.25rem, 1rem + 0.7vw, 1.625rem); }
+  .tm-dai .gt-tab__pn p { margin: 0.6rem 0 0; font-size: 1.0625rem; line-height: 1.6; color: var(--tm-phu); }
   .tm-dai .gt-tab__pn p.gt-cd__lk { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 0.35rem; }
-  .gt-cd__lk a { display: inline-flex; align-items: center; min-height: 36px; font-size: 0.875rem; font-weight: 600; }
-  .tm-dai .gt-tab__pn p { margin: 0.45rem 0 0; font-size: 0.9375rem; line-height: 1.6; color: var(--tm-phu); }
-  .gt-cd__tq { margin: 0.6rem 0 0; border-top: 1px solid #e5e7eb; }
-  .gt-cd__tq summary {
-    list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    min-height: 40px; font-weight: 600; font-size: 0.875rem; color: var(--tm-navy);
-  }
+  .gt-cd__lk a { display: inline-flex; align-items: center; min-height: 40px; font-size: 0.9375rem; font-weight: 600; }
+  .gt-cd__tq { margin: 0.6rem 0 0; border-top: 1px solid var(--tc-ke); }
+  .gt-cd__tq summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; font-weight: 600; font-size: 0.9375rem; color: var(--tm-navy); }
   .gt-cd__tq summary::-webkit-details-marker { display: none; }
   .gt-cd__tq summary::after { content: ''; flex: none; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-3px); transition: transform 0.25s ease; }
   .gt-cd__tq[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
   .gt-cd__tq.gt-cd__ql { margin-top: 0; }
-  .gt-cd__ql ul { margin: 0 0 0.25rem; padding: 0 0 0 1.2rem; font-size: 0.875rem; line-height: 1.5; color: var(--tm-navy); }
-  .gt-cd__tq ol { margin: 0 0 0.25rem; padding: 0 0 0 1.2rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.1rem 1rem; font-size: 0.875rem; line-height: 1.5; color: var(--tm-navy); }
-  .gt-dr { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: clamp(1.1rem, 2vw, 1.6rem); scroll-margin-top: 90px; }
-  .tm-dai .gt-dr__lon { margin: 0.6rem 0 0; }
-  .gt-dr__lon strong { display: block; font-size: clamp(2.4rem, 4.6vw, 3.75rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; }
-  .tm-dai .gt-dr__lon span { display: block; font-size: 1rem; font-weight: 600; line-height: 1.45; }
-  .tm-dai .gt-dr__dk p { margin: 0 0 0.25rem; font-size: 0.8125rem; line-height: 1.55; }
-  .gt-dr__so { align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 0.6rem 0 0.4rem; padding: 0.85rem 0 0; border-top: 1px solid rgba(38, 39, 93, 0.25); list-style: none; }
-  .gt-dr__so strong { display: block; font-size: clamp(1.15rem, 1.9vw, 1.55rem); font-weight: 700; line-height: 1.15; white-space: nowrap; }
-  .tm-dai .gt-dr__so span { display: block; margin-top: 0.2rem; font-size: 0.8125rem; line-height: 1.4; }
-  .gt-dr .gt-xem { display: inline-flex; align-items: center; min-height: 36px; }
+  .tm-dai .gt-tab__pn .gt-cd__tq p { margin: 0 0 0.5rem; font-size: 1rem; }
+  .gt-cd__ql ul { margin: 0 0 0.25rem; padding: 0 0 0 1.2rem; font-size: 0.9375rem; line-height: 1.5; color: var(--tm-navy); }
+  .gt-cd__tq ol { margin: 0 0 0.25rem; padding: 0 0 0 1.2rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.1rem 1rem; font-size: 0.9375rem; line-height: 1.5; color: var(--tm-navy); }
+  .gt3-hd { margin-top: clamp(1.75rem, 3vw, 2.5rem); }
+  :global(html .tm) .gt3-hd h3 { font-size: clamp(1.25rem, 0.95rem + 1vw, 1.625rem); }
+  .gt3-album { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .gt3-them .gt3-album { margin-bottom: 1rem; }
+  .gt3-al img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  :global(html .tm) .gt3-al h4 { margin: 0.6rem 0.75rem 0.75rem; font-size: 0.9375rem; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-  /* ---------- Hàng 6: hoạt động qua ảnh ---------- */
-  .gt-hdg { --gt-ray-the: 200px; --gt-ray-giua: 75px; }
-  .gt-hdg__the { height: 100%; }
-  .gt-hdg__the img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
-  .tm-dai .gt-hdg__the h3 {
-    margin: 0.55rem 0.7rem 0.65rem; font-size: 0.9375rem; line-height: 1.35;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  }
+  /* ---------- Lời phụ huynh ---------- */
+  :global(.tm .gt-loi__ray) { --gt-ray-the: calc((100% - 48px) / 5); margin-top: 1rem; }
+  @media (max-width: 1100px) { :global(.tm .gt-loi__ray) { --gt-ray-the: calc((100% - 24px) / 3); } }
+  @media (max-width: 700px) { :global(.tm .gt-loi__ray) { --gt-ray-the: 76%; } }
+  :global(.tm) .gt-loi { display: flex; flex-direction: column; gap: 0.6rem; justify-content: space-between; background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: 12px; padding: 0.9rem 1rem; }
+  :global(.tm) .gt-loi blockquote { margin: 0; padding: 0; border: 0; background: none; font-size: 1rem; line-height: 1.55; color: var(--tm-chu-dam); font-style: normal; }
+  :global(.tm) .gt-loi__ai { margin: 0; font-size: 0.875rem; line-height: 1.4; color: var(--tm-nhat); }
+  :global(html .tm .gt-vd .gt-video__chu) { box-shadow: none !important; }
 
-  /* ---------- Hàng 7: hỏi đáp 2 cột ---------- */
+  /* ---------- Hỏi đáp 2 cột ---------- */
   .gt-hd__cot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(1.25rem, 3vw, 2.5rem); align-items: start; }
   .gt-hd__ds.tm-hoi { max-width: none; margin: 0; }
   .gt-hd__ds > details:first-child { border-top: 1px solid var(--tm-vien); }
@@ -809,170 +809,56 @@ const structuredData = [
   .gt-hd__them[open] > summary { display: none; }
   .gt-hd__them > .gt-hd__con { margin: 0; color: inherit; }
 
-  /* ---------- Chốt trang: ô hotline vàng | form, trên ảnh mờ ---------- */
+  /* ---------- Chốt trang: ô hotline | form, trên ảnh mờ ---------- */
   .gt-tv.tm-dai { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 440px); justify-content: center; gap: clamp(1rem, 2.5vw, 2rem); align-items: center; }
   .gt-tv__chu { padding: clamp(1.25rem, 2.5vw, 2rem); box-shadow: 0 20px 50px rgba(10, 11, 40, 0.25); }
-  .gt-tv__chu .tm-nut--navy { color: #ffffff; }
+  .gt-tv__chu .tm-nut--navy { color: var(--tm-trang); }
   .gt-tv__so { display: inline-block; margin-top: 0.75rem; font-size: clamp(2.25rem, 4vw, 3.25rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }
   .gt-tv__so:hover { text-decoration: underline; text-underline-offset: 6px; }
   .tm-dai .gt-tv__gio { margin: 0.35rem 0 1rem; font-size: 0.875rem; font-weight: 600; }
-  .gt-tv__form { background: #ffffff; color: var(--tm-chu); border-radius: 12px; padding: clamp(1rem, 2vw, 1.4rem); box-shadow: 0 20px 50px rgba(10, 11, 40, 0.35); }
+  .gt-tv__form { background: var(--tm-trang); color: var(--tm-chu); border-radius: 12px; padding: clamp(1rem, 2vw, 1.4rem); box-shadow: 0 20px 50px rgba(10, 11, 40, 0.35); }
 
-  /* ---------- Máy tính bảng ---------- */
-  @media (max-width: 1100px) {
-    /* Ô người sáng lập lên một hàng riêng để tiêu đề sứ mệnh không bị bóp thành 5 dòng */
-    .gt-sm__sl { grid-column: 1 / -1; grid-row: auto; }
-    .gt-sm__o--tn { grid-column: 1 / 7; }
-    .gt-sm__o--mt { grid-column: 7 / 13; }
-    .gt-sm__o--gt { grid-column: 1 / -1; }
-    .gt-sm__noi { justify-content: flex-start; }
-  }
-  @media (max-width: 900px) {
-    .gt-ld { --gt-ray-the: 190px; }
-    .gt-cs__khac { grid-column: 1 / -1; }
-  }
+  /* ---------- Màn hình hẹp ---------- */
   @media (max-width: 1023px) {
-    .gt-ve.tm-dai { grid-template-columns: minmax(0, 1fr); --gt-ray-the: calc((100% - 24px) / 2.3); }
     .gt-tv.tm-dai { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .gt-sm__noi { justify-content: flex-start; }
-    .gt-sm__sl { grid-column: 1 / -1; grid-row: auto; grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr); }
-    .gt-sm__o--tn { grid-column: 1 / 7; }
-    .gt-sm__o--mt { grid-column: 7 / 13; }
-    .gt-sm__o--gt { grid-column: 1 / -1; }
-    .gt-cd.tm-dai { grid-template-columns: minmax(0, 1fr); }
+    .gt3-cap, .gt3-album { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gt-tab__pn { grid-template-columns: minmax(0, 1fr); }
+    .gt-tab__pn img { min-height: 0; height: auto; aspect-ratio: 16 / 9; }
   }
-  /* ---------- Điện thoại ---------- */
   @media (max-width: 860px) {
-    .gt-ld { --gt-ray-the: 44%; }
-    .gt-cs__luoi { gap: 10px; }
-    .gt-cd__dau { flex-direction: column; align-items: flex-start; }
-    .gt-hdg { --gt-ray-the: 44%; }
-    .gt-hd__cot { grid-template-columns: minmax(0, 1fr); }
-    .gt-hd__cot2 > .gt-hd__ds > details:first-child { border-top: 0; }
-    .gt-tv.tm-dai { grid-template-columns: minmax(0, 1fr); }
-  }
-  /* Máy tính bảng dọc: ba chân dung đủ một hàng, không phóng ảnh 320px quá cỡ */
-  @media (min-width: 641px) and (max-width: 900px) {
-    .gt-ld { --gt-ray-the: calc((100% - 24px) / 3); }
-  }
-  @media (max-width: 700px) {
-    .gt-ve.tm-dai { --gt-ray-the: 74%; }
-    .gt-tab__ds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; overflow: visible; }
-    .gt-tab__ds [role='tab'] { min-width: 0; padding: 0 8px; }
-    .gt-tab__pn { grid-template-columns: minmax(0, 1fr); padding: 10px; }
-    .gt-tab__pn img { height: auto; min-height: 0; aspect-ratio: 5 / 2; }
-    .gt-tab__pn > div { padding: 0 0.2rem 0.2rem; }
-  }
-  @media (max-width: 640px) {
-    .gt-sm__o--tn, .gt-sm__o--mt { grid-column: 1 / -1; }
-    .gt-sm__sl { grid-template-columns: 128px minmax(0, 1fr); }
-    .gt-cd__tq ol { grid-template-columns: minmax(0, 1fr); }
-    .gt-gap dl { grid-template-columns: minmax(0, 1fr); }
-    /* Bảng so sánh: mỗi hàng thành một khối, tên cột đứng trước từng ô */
-    .gt-bang table, .gt-bang tbody, .gt-bang tr, .gt-bang tbody :is(th, td) { display: block; }
-    .gt-bang thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .gt-bang tr { padding: 0.55rem 0; border-top: 1px solid #e5e7eb; }
-    .gt-bang tbody :is(th, td) { padding: 0; border: 0; }
-    .gt-bang td { margin-top: 0.3rem; }
-    .gt-bang td::before { content: attr(data-cot); display: block; font-size: 0.75rem; font-weight: 600; color: var(--tm-phu); }
-    .tm-dai .gt-cs__the h3 { font-size: 1.0625rem; }
-    .tm-dai .gt-cs__the p { font-size: 0.8125rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    a.gt-the, a.gt-the img { transition: none; }
-    a.gt-the:hover, a.gt-the:hover img { transform: none; }
-  }
-
-  /* Lời phụ huynh (nguyên văn trang cũ): thẻ nhỏ, kéo ngang trên màn hẹp */
-  :global(.tm .gt-loi__ray) { --gt-ray-the: calc((100% - 48px) / 5); margin-top: 1rem; }
-  @media (max-width: 1100px) { :global(.tm .gt-loi__ray) { --gt-ray-the: calc((100% - 24px) / 3); } }
-  @media (max-width: 700px) { :global(.tm .gt-loi__ray) { --gt-ray-the: 76%; } }
-  :global(.tm) .gt-loi { display: flex; flex-direction: column; gap: 0.6rem; justify-content: space-between; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 0.9rem 1rem; }
-  :global(.tm) .gt-loi blockquote { margin: 0; padding: 0; border: 0; background: none; }
-  :global(.tm) .gt-loi blockquote p { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: #2f3160; font-style: normal; }
-  :global(.tm) .gt-loi__ai { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--tm-nhat); }
-
-  /* ========== Bản "tin cậy": ít khung, chữ có thứ bậc, một khối nổi duy nhất (Đầu ra) ========== */
-  :global(html .tm) section[id] { scroll-margin-top: 80px; }
-  :global(html .tm) .gt2-sm.tm-dai { display: grid; grid-template-columns: minmax(0, 3.5fr) minmax(0, 8.5fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: stretch; background: #ffffff; }
-  .gt2-sm__anh { display: flex; flex-direction: column; margin: 0; min-height: 0; }
-  .gt2-sm__anh img { display: block; flex: 1 1 0; width: 100%; min-height: 360px; object-fit: cover; object-position: 50% 30%; border-radius: 12px; background: #f3f4f8; box-shadow: 0 14px 30px -20px rgba(18, 19, 58, 0.45); }
-  .gt2-sm__anh figcaption { padding-top: 0.85rem; }
-  .gt2-sm__anh strong { display: block; font-size: 1.125rem; color: var(--tm-navy); }
-  .gt2-sm__anh span { display: block; margin-top: 0.15rem; font-size: 0.875rem; line-height: 1.45; color: var(--tm-phu); }
-  :global(html .tm) .gt2-sm h2 { margin: 0; font-size: clamp(1.75rem, 1rem + 2.2vw, 2.75rem); line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
-  .gt2-sm__hai { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 2.5rem); margin: 1.75rem 0; }
-  .gt2-sm__hai > div { border-top: 2px solid var(--tm-navy); padding-top: 0.85rem; }
-  :global(html .tm) .gt2-sm h3 { margin: 0 0 0.4rem; font-size: 1.0625rem; color: var(--tm-navy); }
-  :global(html .tm) .gt2-sm__hai p { margin: 0; font-size: 1.0625rem; line-height: 1.6; color: #3a3f63; }
-  .gt2-gt { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0.75rem 0 0; padding: 0; list-style: none; border-top: 1px solid #e3e5ee; }
-  .gt2-gt li { margin: 0; padding: 0.85rem 0.85rem 0 0; }
-  .gt2-gt li + li { padding-left: 0.85rem; border-left: 1px solid #e3e5ee; }
-  .gt2-gt strong { display: block; font-size: 0.9375rem; line-height: 1.35; color: var(--tm-navy); }
-  .gt2-gt span { display: block; margin-top: 0.35rem; font-size: 0.8125rem; line-height: 1.5; color: var(--tm-phu); }
-
-  :global(html .tm) .gt2-dr.tm-dai { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(1.5rem, 5vw, 4.5rem); align-items: center; color: #ffffff; background: radial-gradient(40% 60% at 0% 100%, rgba(255, 221, 0, 0.2), transparent 70%), #1c1e52; }
-  :global(html .tm) .gt2-dr h2 { margin: 0; color: #ffffff; font-size: 1.25rem; }
-  :global(html .tm) .gt2-dr .gt2-dr__lon { margin: 0.25rem 0 0; }
-  :global(html .tm) .gt2-dr .gt2-dr__lon strong { display: block; font-size: clamp(3.25rem, 1.5rem + 6vw, 7rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; color: var(--tm-vang); }
-  :global(html .tm) .gt2-dr .gt2-dr__lon span { display: block; margin-top: 0.35rem; font-size: 1.0625rem; line-height: 1.5; color: rgba(255, 255, 255, 0.9); }
-  .gt2-dr__dk summary { display: inline-flex; align-items: center; min-height: 40px; cursor: pointer; font-size: 0.875rem; color: rgba(255, 255, 255, 0.82); text-decoration: underline; text-underline-offset: 3px; }
-  :global(html .tm) .gt2-dr .gt2-dr__dk p { margin: 0.25rem 0 0; max-width: 62ch; font-size: 0.875rem; line-height: 1.6; color: rgba(255, 255, 255, 0.82); }
-  .gt2-dr__so { margin: 0 0 0.75rem; padding: 0; list-style: none; }
-  .gt2-dr__so li { display: grid; grid-template-columns: minmax(6.5rem, max-content) minmax(0, 1fr); gap: 1.25rem; align-items: center; margin: 0; padding: 0.85rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.18); }
-  :global(html .tm) .gt2-dr .gt2-dr__so strong { font-size: clamp(2rem, 1.3rem + 1.8vw, 3rem); line-height: 1.05; color: #ffffff; font-variant-numeric: tabular-nums; }
-  :global(html .tm) .gt2-dr .gt2-dr__so span { font-size: 1rem; line-height: 1.45; color: rgba(255, 255, 255, 0.88); }
-  :global(html .tm) .gt2-dr .gt-xem { display: inline-flex; align-items: center; min-height: 40px; color: var(--tm-vang); }
-
-  :global(html .tm) .gt-cs.tm-dai .gt-cs__luoi { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-start; }
-  .gt2-cs__the { flex: 1 1 calc(50% - 8px); min-width: min(100%, 320px); display: block; overflow: hidden; border-radius: 12px; background: #ffffff; color: inherit; text-decoration: none; border: 1px solid #e5e7eb; box-shadow: 0 16px 28px -20px rgba(18, 19, 58, 0.5); }
-  .gt2-cs__the img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; transition: transform 0.6s ease; }
-  .gt2-cs__the:hover img { transform: scale(1.03); }
-  :global(html .tm) .gt2-cs__the h3 { position: relative; margin: 0; padding: 0.9rem 1.1rem 0; background: #ffffff; font-size: 1.25rem; color: var(--tm-navy); }
-  :global(html .tm) .gt2-cs__the p { position: relative; margin: 0.2rem 0 0; padding: 0 1.1rem; background: #ffffff; font-size: 0.9375rem; line-height: 1.5; color: #3a3f63; }
-  :global(html .tm) .gt2-cs__the .gt2-cs__cap { padding-bottom: 1rem; font-size: 0.8125rem; color: var(--tm-phu); }
-  .gt-cs__trang, .gt-cs__ti, .gt-cs__pb { flex: 1 1 100%; }
-  .gt-cs__khac { flex: 1 1 calc(50% - 8px); }
-
-  :global(html .tm) .gt2-ld__luoi { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: stretch; }
-  .gt2-ld__tap { position: relative; margin: 0; min-height: 320px; overflow: hidden; border-radius: 12px; }
-  .gt2-ld__tap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .gt2-ld__ds { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
-  .gt2-ld__ds li { flex: 1; display: flex; align-items: center; gap: 1rem; margin: 0; padding: 0.75rem 1rem; border-radius: 12px; background: #ffffff; border: 1px solid #e5e7eb; box-shadow: 0 10px 20px -16px rgba(18, 19, 58, 0.5); }
-  .gt2-ld__ds img { flex: none; width: 84px; height: 105px; border-radius: 8px; object-fit: cover; object-position: 50% 12%; background: #f3f4f8; }
-  :global(html .tm) .gt2-ld__ds h3 { margin: 0; font-size: 1.0625rem; color: var(--tm-navy); }
-  :global(html .tm) .gt2-ld__ds p { margin: 0.2rem 0 0; font-size: 0.875rem; line-height: 1.45; color: var(--tm-phu); }
-
-  :global(html .tm) .gt-cd.tm-dai { grid-template-columns: minmax(0, 1fr); }
-  :global(html .tm) .gt-vd .gt-video__chu { box-shadow: none !important; }
-
-  @media (max-width: 1100px) { .gt2-gt { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gt2-gt li + li { border-left: 0; padding-left: 0; } }
-  @media (max-width: 860px) {
-    :global(html .tm) .gt2-sm.tm-dai, :global(html .tm) .gt2-dr.tm-dai { grid-template-columns: minmax(0, 1fr); }
+    :global(html .tm) .gt2-sm.tm-dai, :global(html .tm) .gt2-dr { grid-template-columns: minmax(0, 1fr); }
     .gt2-sm__anh { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 1rem; align-items: end; }
     .gt2-sm__anh img { min-height: 0; height: 170px; }
     :global(html .tm) .gt2-ld__luoi { grid-template-columns: minmax(0, 1fr); }
-    .gt2-ld__tap { min-height: 0; aspect-ratio: 3 / 2; }
+    .gt2-ld__tap { min-height: 0; aspect-ratio: 4 / 3; }
+    .gt-cd__dau { flex-direction: column; align-items: flex-start; }
+    .gt-hd__cot { grid-template-columns: minmax(0, 1fr); }
+    .gt-hd__cot2 > .gt-hd__ds > details:first-child { border-top: 0; }
+    .gt-tv.tm-dai { grid-template-columns: minmax(0, 1fr); }
+    .gt3-cs__luoi { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 700px) {
+    .gt-tab__ds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; overflow: visible; }
+    .gt-tab__ds [role='tab'] { min-width: 0; padding: 0 4px; font-size: 0.8125rem; white-space: nowrap; }
+    .gt3-o--cs img { aspect-ratio: 4 / 3; }
   }
   @media (max-width: 640px) {
-    .gt2-sm__hai { grid-template-columns: minmax(0, 1fr); margin: 1.25rem 0; }
-    .gt2-gt { grid-template-columns: minmax(0, 1fr); }
-    .gt2-gt li, .gt2-gt li + li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid #e3e5ee; }
-    .gt2-gt span { margin-top: 0; }
-    .gt-cs__khac { flex-basis: 100%; }
+    .gt3-cap { gap: 10px; }
+    .gt3-o__chu { left: 8px; right: 8px; bottom: 8px; padding: 0.45rem 0.6rem; }
+    :global(html .tm) .gt3-o__chu h3 { font-size: 1.0625rem; }
+    .gt3-o__chu span { font-size: 0.8125rem; }
+    .gt3-album { gap: 8px; }
+    .gt-cd__tq ol { grid-template-columns: minmax(0, 1fr); }
+    /* Bảng so sánh: mỗi hàng thành một khối, tên cột đứng trước từng ô */
+    .gt-bang table, .gt-bang tbody, .gt-bang tr, .gt-bang tbody :is(th, td) { display: block; }
+    .gt-bang thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .gt-bang tr { padding: 0.55rem 0; border-top: 1px solid var(--tc-ke); }
+    .gt-bang tbody :is(th, td) { padding: 0; border: 0; }
+    .gt-bang td { margin-top: 0.3rem; }
+    .gt-bang td::before { content: attr(data-cot); display: block; font-size: 0.8125rem; font-weight: 600; color: var(--tm-phu); }
   }
-
-  /* 4 cấp học, mỗi cấp một màu (chữ trắng đạt tương phản trên cả bốn màu); chấm trên đường lộ trình cùng màu */
-  :global(html .tm) .gt-cap__tram:nth-child(1) { --mau: #c2410c; }
-  :global(html .tm) .gt-cap__tram:nth-child(2) { --mau: #047857; }
-  :global(html .tm) .gt-cap__tram:nth-child(3) { --mau: #1d4ed8; }
-  :global(html .tm) .gt-cap__tram:nth-child(4) { --mau: #6d28d9; }
-  :global(html .tm) .gt-cap__tram { background: var(--mau); border-color: var(--mau); color: #ffffff; }
-  :global(html .tm) .gt-cap__tram::before { background: var(--mau); }
-  :global(html .tm) .gt-cap__tram::after { background: var(--mau); }
-  :global(html .tm) .gt-cap__tram h3 { color: #ffffff; font-size: 1.375rem; }
-  :global(html .tm .tm-dai) .gt-cap__tram .gt-cap__khoi { color: #ffffff; }
-  :global(html .tm .tm-dai) .gt-cap__tram .gt-cap__mo { color: rgba(255, 255, 255, 0.94); }
-  :global(html .tm) .gt-cap__tram .gt-cap__di { margin-top: 0.6rem; padding: 0 0.85rem; border-radius: 8px; background: #ffffff; color: var(--mau); }
-  :global(html .tm) .gt-cap__tram .gt-cap__di:hover { text-decoration: none; background: #fff7cc; }
+  @media (prefers-reduced-motion: reduce) {
+    a.gt-the, a.gt-the img, .gt3-o img, .gt2-ld__tap img { transition: none; }
+    a.gt-the:hover, a.gt-the:hover img, .gt3-o:hover img, .gt2-ld__tap:hover img { transform: none; }
+  }
 </style>

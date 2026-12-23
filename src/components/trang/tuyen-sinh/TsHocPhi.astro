@@ -55,7 +55,7 @@ const uuDai = [
   :global(.tm) .ts-hp .ts-hang__xem:hover { text-decoration: underline; text-underline-offset: 3px; }
 
   .ts-hp__luoi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 1rem; align-items: stretch; }
-  .ts-hp__the { display: flex; flex-direction: column; padding: 1rem 1.15rem 0.95rem; border: 1px solid #e5e7eb; border-radius: 12px; background: #ffffff; }
+  .ts-hp__the { display: flex; flex-direction: column; padding: 1rem 1.15rem 0.95rem; border: 1px solid var(--tc-ke); border-radius: 12px; background: var(--tm-trang); }
   :global(.tm) .ts-hp__the h3 { color: var(--tm-navy); }
   :global(.tm) .ts-hp .ts-hp__lop { margin: 0.2rem 0 0; color: var(--tm-phu); font-size: 0.9375rem; line-height: 1.45; }
   /* Số tiền và đơn vị đi liền một dòng (màn quá hẹp thì đơn vị xuống ngay dưới, vẫn đậm) */
@@ -63,7 +63,7 @@ const uuDai = [
   .ts-hp__so strong { font-size: clamp(2rem, 1.2rem + 2vw, 3rem); line-height: 1.15; letter-spacing: -0.02em; white-space: nowrap; }
   :global(.tm) .ts-hp .ts-hp__so span { font-size: clamp(1.0625rem, 0.9rem + 0.4vw, 1.25rem); font-weight: 700; white-space: nowrap; }
   :global(.tm) .ts-hp .ts-hp__phu { margin: 0.5rem 0 0; color: var(--tm-phu); font-size: 0.9375rem; line-height: 1.55; }
-  :global(.tm) .ts-hp .ts-hp__mn { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid #eef0f3; }
+  :global(.tm) .ts-hp .ts-hp__mn { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--tm-vien); }
   :global(.tm) .ts-hp .ts-hp__mn strong { color: var(--tm-navy); white-space: nowrap; }
   /* Phần gập: liên kết chữ xanh 14px; mở ra thì mũi tên quay xuống */
   .ts-hp__chi { margin-top: auto; padding-top: 0.25rem; }
@@ -83,13 +83,13 @@ const uuDai = [
   :global(.tm) .ts-hp .ts-hp__di:hover { text-decoration: underline; text-underline-offset: 3px; }
 
   /* Thẻ vàng: bốn mức ưu đãi 2 x 2 */
-  .ts-hp__the--vang { background: #ffffff; border-color: #e5e7eb; padding-bottom: 0.35rem; }
+  .ts-hp__the--vang { background: var(--tm-trang); border-color: var(--tc-ke); padding-bottom: 0.35rem; }
   .ts-hp__ds { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.25rem; }
   .ts-hp__ds li { padding: 0.6rem 0; border-top: 1px solid rgba(38, 39, 93, 0.2); }
   .ts-hp__ds strong { display: block; color: var(--tm-navy); font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem); line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; }
-  :global(.tm) .ts-hp .ts-hp__ds span { display: block; margin-top: 0.25rem; color: #2f3160; font-size: 0.875rem; line-height: 1.5; }
+  :global(.tm) .ts-hp .ts-hp__ds span { display: block; margin-top: 0.25rem; color: var(--tm-chu-dam); font-size: 0.875rem; line-height: 1.5; }
   .ts-hp__cuoi { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin-top: auto; padding-top: 0.2rem; border-top: 1px solid rgba(38, 39, 93, 0.2); }
-  :global(.tm) .ts-hp .ts-hp__cuoi p { margin: 0; color: #3a3d66; font-size: 0.8125rem; line-height: 1.5; }
+  :global(.tm) .ts-hp .ts-hp__cuoi p { margin: 0; color: var(--tm-chu-dam); font-size: 0.8125rem; line-height: 1.5; }
 
   @media (max-width: 860px) {
     .ts-hp__luoi { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
