@@ -441,9 +441,9 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
       'Trực quan là dùng vật thật, hình ảnh, mô hình hay sơ đồ để quan sát thay vì chỉ nghe mô tả. Các loại phương tiện và bốn nguyên tắc dùng cho đúng.',
   },
   'grit-ben-bi-la-gi-duckworth-noi-gi': {
-    title: 'Grit là gì? Nghĩa của grit và cách rèn sự bền bỉ cho con',
+    title: 'Grit là gì? Nghĩa tiếng Việt, Duckworth nói gì, rèn cho con',
     description:
-      'Grit là đam mê bền bỉ cộng kiên trì dài hạn, do Angela Duckworth đặt tên. Điều còn đúng, điều đã bị phản biện và cách rèn cho con.',
+      'Grit là sự bền bỉ: đam mê cộng kiên trì cho mục tiêu dài hạn, theo Angela Duckworth. Xem phần nghiên cứu còn đúng, phần bị phản biện và cách rèn grit cho con.',
   },
   'tro-choi-cho-tre-mam-non-theo-do-tuoi': {
     title: 'Trò chơi vận động cho trẻ mầm non: chọn theo độ tuổi',
