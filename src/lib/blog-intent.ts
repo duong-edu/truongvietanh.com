@@ -281,6 +281,11 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     description:
       'Không phải lúc nào cũng là gian lận: tùy đề cho phép đến đâu và con có tự giải thích được bài không. Thang 5 mức A0–A4, độ tuổi và cách biết con có tự làm bài.',
   },
+  'ai-lam-ho-bai-dau-hieu-va-cach-sua': {
+    title: 'AI làm hộ bài: dấu hiệu nhận biết và cách sửa cho con',
+    description:
+      'Con để AI làm hộ bài tập? Các dấu hiệu cha mẹ dễ nhận ra ở nhà và cách sửa từng bước để con tự làm bài, dùng AI để hiểu bài chứ không chép.',
+  },
   'ai-o-truong-tieu-hoc-man-hinh': {
     title: 'AI ở trường tiểu học: con dùng đến đâu, 5 câu nên hỏi trường',
     description:
