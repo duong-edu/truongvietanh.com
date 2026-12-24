@@ -2,7 +2,7 @@
 // Popup mời tham quan trường, FORM NẰM NGAY TRONG HỘP (20/12/2026, chủ trường).
 // Hiện khi khách vừa kéo trang (chừng 60px). Đóng thì nghỉ 24 giờ, đã xem thì nghỉ 30 phút, đã gửi form thì thôi.
 // Dùng chung cho BaseLayout và khuôn bài blog (KhuonBaiViet). Hành vi: public/js/blog-tour-invite.js.
-// Máy tính: nền mờ + thẻ trắng (ảnh bên trái, form bên phải). Điện thoại: tấm trượt từ đáy, tối đa 70% màn hình.
+// Máy tính: nền mờ + thẻ trắng (ảnh bên trái, form bên phải). Điện thoại: hộp nhỏ nằm giữa màn hình (23/12/2026).
 import LeadFormTwoStepEmailFirst from './LeadFormTwoStepEmailFirst.astro';
 import { NHAN_POPUP } from '../lib/nhan-form.js';
 
@@ -69,23 +69,29 @@ const ANH = '/images/popup';
 #bvInvite .lmp__x:hover{background:#eef0f8}
 #bvInvite .lmp__x:focus-visible{outline:3px solid #f9dd0e;outline-offset:2px}
 /* Đang mở popup: cất các nút nổi, thanh gọi và bảng cookie để không chồng lên; đóng là hiện lại. */
-html.bv-invite-open .zalo-float,html.bv-invite-open .back-to-top,html.bv-invite-open .mobile-sticky-cta,html.bv-invite-open .sticky-mobile-bar,html.bv-invite-open .desk-book,html.bv-invite-open .ck,html.bv-invite-open .tvn{visibility:hidden!important}
+html.bv-invite-open .zalo-float,html.bv-invite-open .back-to-top,html.bv-invite-open .mobile-sticky-cta,html.bv-invite-open .sticky-mobile-bar,html.bv-invite-open .desk-book,html.bv-invite-open .ck,html.bv-invite-open .tvn,html.bv-invite-open .leo{visibility:hidden!important}
+/* Điện thoại: hộp nằm giữa màn hình, chừa lề đều bốn phía, ảnh thấy trọn khuôn mặt */
 @media (max-width:760px){
-  #bvInvite{left:0;right:0;top:auto;bottom:0;width:auto;max-height:70vh;max-height:70dvh;border-radius:12px 12px 0 0;box-shadow:0 -12px 40px rgba(6,7,30,.4);transform:translateY(100%)}
-  #bvInvite.lmp--in{transform:none}
+  #bvInvite{width:min(400px,calc(100vw - 2rem));max-height:calc(100vh - 3rem);max-height:calc(100dvh - 3rem);box-shadow:0 24px 60px rgba(6,7,30,.45)}
   #bvInvite .lmp__cuon{display:block;flex:0 1 auto;min-height:0;max-height:none}
-  #bvInvite .lmp__ap{min-height:0;height:clamp(130px,23vh,205px);height:clamp(130px,23dvh,205px)}
-  #bvInvite .lmp__ap img{object-position:50% 24%}
-  #bvInvite .lmp__than{padding:.7rem 1rem calc(.8rem + env(safe-area-inset-bottom))}
+  #bvInvite .lmp__ap{min-height:0;height:clamp(96px,calc(100vh - 460px),250px);height:clamp(96px,calc(100dvh - 460px),250px)}
+  #bvInvite .lmp__ap img{object-position:50% 12%}
+  #bvInvite .lmp__than{padding:1.1rem 1.25rem 1.15rem}
   #bvInvite .lmp__nho{display:none}
-  #bvInvite .lmp__tieu-de{margin-bottom:.5rem;font-size:1.3rem}
+  #bvInvite .lmp__tieu-de{margin-bottom:.8rem;font-size:1.45rem;text-align:center}
   #bvInvite .lmp__loi{display:none}
-  #bvInvite .lead-form .form-step-content{gap:.45rem}
-  #bvInvite .lead-form .form-label{margin-bottom:2px;font-size:.86rem}
-  #bvInvite .lead-form .form-input{min-height:46px;padding-top:.5rem;padding-bottom:.5rem}
-  #bvInvite .lead-form .form-btn--next,#bvInvite .lead-form .form-btn--submit,#bvInvite .lead-form .form-btn--back{min-height:48px;padding-top:.55rem;padding-bottom:.55rem}
-  #bvInvite .lead-form .form-social-proof{font-size:.78rem}
-  #bvInvite .lmp__x{top:.4rem;right:.4rem;width:38px;height:38px}
+  #bvInvite .lead-form .form-step-content{gap:.8rem}
+  #bvInvite .lead-form .form-label{margin-bottom:5px;font-size:.9rem}
+  #bvInvite .lead-form .form-input{min-height:48px;padding-top:.5rem;padding-bottom:.5rem;font-size:16px}
+  #bvInvite .lead-form .form-btn--next,#bvInvite .lead-form .form-btn--submit,#bvInvite .lead-form .form-btn--back{min-height:50px;padding-top:.6rem;padding-bottom:.6rem}
+  #bvInvite .lead-form .form-social-proof{font-size:.82rem}
+  #bvInvite .lmp__x{top:.6rem;right:.6rem;width:44px;height:44px}
+}
+/* Điện thoại rất nhỏ: ảnh thấp quá sẽ cắt ngang mặt, bỏ ảnh cho hộp gọn */
+@media (max-width:760px) and (max-height:610px){
+  #bvInvite .lmp__ap{display:none}
+  #bvInvite .lmp__than{padding-top:1.4rem}
+  #bvInvite .lmp__tieu-de{padding:0 2.6rem}
 }
 /* Màn hình thấp (điện thoại xoay ngang): bỏ áp phích để còn chỗ cho form */
 @media (max-height:500px){

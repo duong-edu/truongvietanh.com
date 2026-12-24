@@ -15,7 +15,7 @@
  */
 import { test, expect } from '@playwright/test';
 
-/* Khách đã trả lời bảng cookie (bảng không che nút trong lúc thử) */
+/* Khách đã trả lời bảng cookie (bảng nằm giữa màn hình, có bài thử riêng ở cuối tệp) */
 const daChonCookie = async ({ context, baseURL }: { context: import('@playwright/test').BrowserContext; baseURL?: string }) => {
   await context.addCookies([{ name: 'va_cookie', value: 'no', url: baseURL! }]);
 };
@@ -239,5 +239,28 @@ test.describe('Popup và ô chọn mã vùng', () => {
     await form.locator('.form-btn--submit').click();
     await page.waitForURL(/\/cam-on/);
     expect(gui.at(-1)).toMatchObject({ step: 'full_submit', phone: '+61412345678' });
+  });
+});
+
+test.describe('Bảng cookie', () => {
+  test('Lựa chọn → Lưu: công tắc tắt sẵn, ghi "no" và không hỏi lại', async ({ page, context }) => {
+    await page.route('**/api/cookie', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+    await page.goto('/hoc-phi');
+    const bang = page.locator('dialog.ck');
+    await expect(bang).toBeVisible();
+    await bang.locator('[data-ck="chon"]').click();
+    await expect(bang.locator('.ck__tat')).not.toBeChecked();
+    await bang.locator('[data-ck="chon"]').click();
+    await expect(bang).toBeHidden();
+    expect((await context.cookies()).find((c) => c.name === 'va_cookie')?.value).toBe('no');
+  });
+
+  test('khách đang điền form thì bảng không chen ngang', async ({ page }) => {
+    // Bấm vào ô ngay khi trang dựng xong: máy chậm thì bảng (hẹn 1,5 giây) đã hiện trước lúc bài thử kịp bấm
+    await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.querySelector<HTMLElement>('form.lead-form input[name="parent_name"]')?.focus()));
+    await page.goto('/dat-lich-tham-quan'); // trang có form mở sẵn
+    await expect(page.locator('form.lead-form input[name="parent_name"]').first()).toBeFocused();
+    await page.waitForTimeout(2500);
+    await expect(page.locator('dialog.ck')).toBeHidden();
   });
 });
