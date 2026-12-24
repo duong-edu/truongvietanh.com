@@ -446,9 +446,9 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
       'Grit là đam mê bền bỉ cộng kiên trì dài hạn, do Angela Duckworth đặt tên. Điều còn đúng, điều đã bị phản biện và cách rèn cho con.',
   },
   'tro-choi-cho-tre-mam-non-theo-do-tuoi': {
-    title: 'Trò chơi vận động cho trẻ mầm non: chọn theo độ tuổi',
+    title: 'Trò chơi cho trẻ mầm non theo độ tuổi: 2, 3, 4, 5 tuổi chơi gì?',
     description:
-      'Trò chơi vận động và trò chơi dân gian cho trẻ mầm non 2–5 tuổi, chơi được cả khi nhà chật, kèm mức vận động mỗi ngày WHO khuyến nghị.',
+      'Trẻ mầm non 2–5 tuổi chơi gì? Trò chơi vận động và trò chơi dân gian chia theo từng tuổi, chơi được cả khi nhà chật, kèm mức vận động mỗi ngày WHO khuyến nghị.',
   },
   'hoc-phi-truong-nguyen-khuyen-noi-tru': {
     title: 'Học phí Nguyễn Khuyến 2026–2027: nội trú từ 10,99 triệu/tháng',
