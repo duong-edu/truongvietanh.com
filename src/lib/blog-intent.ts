@@ -420,6 +420,11 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     description:
       'Vì sao học theo nhóm hay rơi vào cảnh một bạn làm hết, dạy học dự án (PBL) khác ở đâu và cách nhận ra một dự án thật.',
   },
+  'day-hoc-tich-hop-va-clil-la-gi': {
+    title: 'Dạy học tích hợp và CLIL là gì? Khác nhau và ví dụ trong lớp',
+    description:
+      'Dạy học tích hợp là gì, CLIL là gì? CLIL là học nội dung môn học bằng ngoại ngữ, khác dạy học tích hợp ở đâu và ba mẹ nhận ra trong lớp thế nào.',
+  },
   'code-org-la-gi': {
     title: 'Code.org (nay là CodeAI): cách vào học lập trình miễn phí',
   },
