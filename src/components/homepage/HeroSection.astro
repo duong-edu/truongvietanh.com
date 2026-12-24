@@ -346,7 +346,7 @@ const mobileHeroDataUri =
   /* Trên ảnh tối: logo vàng, không khung trắng; cùng một cỡ với logo xanh */
   .site-shell--home .wp-header.over-hero:not(:has(.is-open)) .wp-nav__logo .logo-thuong { display: none; }
   .site-shell--home .wp-header.over-hero:not(:has(.is-open)) .wp-nav__logo .logo-sang { display: block; }
-  body:has(.wp-header.over-hero) .zalo-float { display: none; }
+  body:has(.wp-header.over-hero) :is(.zalo-float, .desk-book) { display: none; }
 
   /* Điện thoại: nút Đặt lịch xuống dưới cùng phần đầu trang (tầm ngón cái); số liệu và "Xem học phí" lên trên (18/12/2026) */
   @media (max-width: 768px){
