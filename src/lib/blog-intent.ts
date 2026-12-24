@@ -277,9 +277,9 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     ],
   },
   'con-dung-chatgpt-lam-bai-tap': {
-    title: 'Con dùng ChatGPT làm bài tập: khi nào được, mấy tuổi thì dùng?',
+    title: 'Con dùng ChatGPT làm bài tập được không? Thang A0–A4',
     description:
-      'Không phải lúc nào cũng là gian lận: tùy đề cho phép đến đâu và con có tự giải thích được bài không. Thang 5 mức A0–A4, độ tuổi và cách biết con có tự làm bài.',
+      'Được, nếu đề bài cho phép (mức A2 trở lên); bài kiểm tra, bài thi thì không. Giải thích thang A0–A4 và 4 việc cha mẹ làm ở nhà để con vẫn tự học.',
   },
   'ai-o-truong-tieu-hoc-man-hinh': {
     title: 'AI ở trường tiểu học: con dùng đến đâu, 5 câu nên hỏi trường',
