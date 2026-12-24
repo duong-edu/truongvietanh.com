@@ -100,6 +100,10 @@
   .pt .c{color:var(--good);font-weight:900}
   .note{font-size:11.5px;color:var(--muted);text-align:center;margin-top:18px;line-height:1.5}
   .hide{display:none !important}
+  /* Thanh đường dẫn chèn sau khi build phải nằm TRÊN khung trắc nghiệm, không nằm cạnh */
+  body{flex-direction:column;align-items:center;justify-content:flex-start}
+  .va-bc{align-self:stretch}
+  .va-bc{margin:-26px -14px 16px}
 </style>
 <style>/* chống mồ côi chữ — dòng cuối không trơ một từ */body{text-wrap:pretty}h1,h2,h3,h4,h5,h6,div,span,a,button,summary,label,th,caption,figcaption,[class*="label"],[class*="badge"],[class*="chip"],[class*="btn"],[class*="tag"],[class*="pill"]{text-wrap:balance}p,li,dd,dt,td,blockquote{text-wrap:pretty}</style>
 </head>
