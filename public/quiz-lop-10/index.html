@@ -361,7 +361,7 @@ async function submitLead(){
   try{await fetch('https://n8n.truongvietanh.com/webhook/quiz-vietanh-lead',{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   }catch(e){console.warn('Webhook error:',e);}
-  try{await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},
+  try{const tra=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({step:'full_submit',fullName:parentName,parent_name:parentName,email,phone,
       schoolLevel:'thpt',school_level:'thpt',grade:'Lớp 10',
       quizScore:lastScore,quizTier:lastResult?lastResult.tier:'',
@@ -370,6 +370,8 @@ async function submitLead(){
       utm_source:sp.get('utm_source')||'',utm_medium:sp.get('utm_medium')||'',
       utm_campaign:sp.get('utm_campaign')||'',utm_term:sp.get('utm_term')||'',
       utm_content:sp.get('utm_content')||'',referrer:document.referrer||''})});
+      // Báo cho máy đo và GTM biết trang này có người để lại thông tin (giống mọi form khác)
+      if(tra.ok)(window.dataLayer=window.dataLayer||[]).push({event:'form_submit',form_id:src,funnel_code:src});
   }catch(e){console.warn('Lead API error:',e);}
   leadSent=true;show("result");
 }

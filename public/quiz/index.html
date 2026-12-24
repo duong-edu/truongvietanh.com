@@ -803,7 +803,7 @@ function renderLeadGate(){
       if(!schoolLevel){ const g=(gradeLabel||'').toLowerCase(); if(g.includes('mầm'))schoolLevel='mau-non'; else if(g.includes('tiểu'))schoolLevel='tieu-hoc'; else if(g.includes('thcs'))schoolLevel='thcs'; else if(g.includes('thpt'))schoolLevel='thpt'; }
       // funnel_code RIÊNG theo cấp học (giữ ?src marketer đặt nếu có) → cột "Diễn giải nguồn MKT" tách được cấp
       const src=sp.get('src')||('quiz-vietanh'+(schoolLevel?'-'+schoolLevel:''));
-      await fetch('/api/lead',{
+      const tra=await fetch('/api/lead',{
         method:'POST', headers:{'Content-Type':'application/json'},
         body:JSON.stringify(Object.assign({
           step:'full_submit',
@@ -819,6 +819,8 @@ function renderLeadGate(){
           referrer:document.referrer||''
         },(window.__vaUTM||(window.__vaUTM=function(){var k=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_pke_mkter','pke_mkter'],o={};try{var p=new URLSearchParams(location.search);k.forEach(function(x){var g=p.get(x);if(g){try{sessionStorage.setItem('va_'+x,g)}catch(e){}}var v=g||(function(){try{return sessionStorage.getItem('va_'+x)}catch(e){return ''}})()||'';if(v)o[x]=v})}catch(e){}if(!o.utm_source){o.utm_source='direct';o.utm_medium='none'}o.page_url=location.href;return o}))()))
       });
+      // Báo cho máy đo và GTM biết trang này có người để lại thông tin (giống mọi form khác)
+      if(tra.ok)(window.dataLayer=window.dataLayer||[]).push({event:'form_submit',form_id:src,funnel_code:src});
     }catch(e){ console.warn('Lead API error:',e); }
 
     renderResult();
