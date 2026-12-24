@@ -277,7 +277,7 @@ const NAN = `M${diem(R - BO, -NUA)}Q${diem(R, -NUA)} ${diem(R, -NUA + l)}A${R} $
       if (it || !veDuoc) return;
       /* Lần đầu: đi từ mép màn hình ra rồi vẫy tay. Khách đi tab khác rồi quay lại: nhảy từ dưới lên đón */
       const lau = gio() - xaLuc > 5000; if (daChao && lau) { gl!.clearColor(0, 0, 0, 0); gl!.clear(gl!.COLOR_BUFFER_BIT); }
-      lucCham = gio(); if (!daChao) muon = { t: 'vay-tay', han: gio() + 20000 }; nap(canh(!daChao ? 'vao' : lau ? 'len' : 'tho')); daChao = true; ['vay-tay', 'tho', 've-tho'].forEach((x) => lay(x).catch(() => {})); if (coChuot && !coDau) taiDau();
+      lucCham = gio(); if (!daChao) muon = { t: 'vay-tay', han: gio() + 20000 }; nap(canh(!daChao ? 'vao' : lau ? 'len' : 'tho')); daChao = true; ['vay-tay', 'tho', 've-tho'].forEach((x) => lay(x).catch(() => {}));
       moc = performance.now(); if (!khungHen) khungHen = requestAnimationFrame(vong);
     };
     const tat = () => { hien = false; luot++; ten = goc.dataset.tro = ''; cu = ke = null; muon = null; tinh = san = dangNap = false; tron = nhay = 1; chim = chimHuong = 0; px = py = vx = vy = muc = 0; xaLuc = gio(); dat(false); may.forEach((v) => v.dung()); };
@@ -339,10 +339,11 @@ const NAN = `M${diem(R - BO, -NUA)}Q${diem(R, -NUA)} ${diem(R, -NUA + l)}A${R} $
       nutLen?.addEventListener('click', () => { if (hien) { nhay = 0; dap('nhay'); } });
 
       /* Chuột: đầu nhìn theo; lắc chuột qua lại gần LEO thì LEO vồ như mèo */
-      let di = 0, cx = 0, cy = 0, huongCu = 0, doi: number[] = [];
+      let di = 0, cx = 0, cy = 0, huongCu = 0, doi: number[] = [], daTaiDau = false;
       if (coChuot) {
         document.addEventListener('pointermove', (e) => {
           if (!hien || e.pointerType !== 'mouse') return;
+          if (!daTaiDau && !coDau) { daTaiDau = true; taiDau(); }
           const l = gio(), bx = e.clientX - cx; if (l - chuotLuc > 400) di = 0; di += Math.abs(bx) + Math.abs(e.clientY - cy); cx = e.clientX; cy = e.clientY; chuotLuc = l;
           const xa = huong(cx, cy); coNguoi();
           if (Math.abs(bx) > 6 && Math.sign(bx) !== huongCu) { huongCu = Math.sign(bx); doi = [...doi.filter((x) => l - x < 1200), l]; if (doi.length > 4 && xa < 420 && !mo) { doi = []; dapLai('vo', 6000); } }
