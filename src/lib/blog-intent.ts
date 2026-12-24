@@ -421,7 +421,9 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
       'Vì sao học theo nhóm hay rơi vào cảnh một bạn làm hết, dạy học dự án (PBL) khác ở đâu và cách nhận ra một dự án thật.',
   },
   'code-org-la-gi': {
-    title: 'Code.org (nay là CodeAI): cách vào học lập trình miễn phí',
+    title: 'Code.org là gì? Nay là CodeAI, cách học lập trình miễn phí',
+    description:
+      'Code.org là nền tảng học lập trình miễn phí cho trẻ, nay đổi tên thành CodeAI. Cách đăng ký, khóa học chia theo độ tuổi và nên cho con bắt đầu từ đâu.',
   },
   'so-sanh-viet-anh-ngo-thoi-nhiem': {
     title: 'Học phí Ngô Thời Nhiệm 2026–2027 so với Việt Anh',
