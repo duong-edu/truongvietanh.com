@@ -213,9 +213,9 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
       'Học phí THPT tư thục TPHCM 2026: 2–5, 5–10 hoặc 10–15+ triệu/tháng. Với mức 7 triệu, cộng bán trú, sách, dã ngoại, luyện thi là khoảng 337 triệu cho 3 năm.',
   },
   'hoc-phi-truong-mam-non-tu-thuc-tphcm': {
-    title: 'Học Phí Trường Mầm Non Tư Thục TPHCM 2026: 3 Mức Mỗi Tháng',
+    title: 'Học phí mầm non tư thục TPHCM 2026: bao nhiêu một tháng?',
     description:
-      'Học phí mầm non tư thục TPHCM 2026: 2–4, 4–8 hoặc 8–15+ triệu/tháng. Mỗi mức con được gì, khoản ăn sáng, xe, ngoại khóa hay bị quên và cách chọn vừa sức.',
+      'Học phí mầm non tư thục TPHCM 2026: 2–4, 4–8 hoặc 8–15+ triệu/tháng. Mỗi mức gồm gì, khoản dễ bị quên (ăn sáng, xe, ngoại khóa) và cách chọn vừa sức.',
     links: [
       { lead: 'Muốn xem giờ học và mức phí của một trường?', label: 'Mầm non Việt Anh Gò Vấp', href: '/mam-non/' },
     ],
