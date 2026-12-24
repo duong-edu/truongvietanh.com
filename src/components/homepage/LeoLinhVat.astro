@@ -1,0 +1,444 @@
+---
+// LEO: linh vật đứng trên nút lên đầu trang, góc trái (chủ trường 23/12/2026). Chỉ dùng ở trang chủ.
+// - Có mặt suốt từ đầu tới cuối trang, đứng sẵn ở chỗ ngay trên nút lên đầu trang.
+// - Chỉ tải hình sau khi trang đã tải xong, để không giành đường truyền của ảnh đầu trang.
+// - Đầu quay theo chuột. Không có trò ngẫu nhiên: mỗi hành động là đáp lại việc khách làm, hoặc có ý đưa khách tới một chỗ.
+// - Bấm vào LEO: xoè quạt bốn lối tắt.
+// Hình động là mp4 hai tầng (nửa trên màu, nửa dưới độ trong suốt) ghép lại bằng WebGL, vì Safari không chạy webm trong suốt.
+const LOI = [
+  { ma: 'noi-tru', ten: 'Nội trú', href: '/noi-tru/' },
+  { ma: 'tham-quan', ten: 'Tham quan', href: '/tuyen-sinh/tham-quan-truong/#form-section' },
+  { ma: 'test-tieng-anh', ten: 'Test tiếng Anh', href: '/test-tieng-anh' },
+  { ma: 'ai-tutor', ten: 'AI Tutor', href: 'https://tutor.truongvietanh.com', ngoai: true },
+];
+// Nan quạt: hình quạt cụt, gốc ở đầu LEO, góc giữa cách nhau 31 độ, bo nhẹ bốn góc
+const R = 198, r = 64, NUA = (14.7 * Math.PI) / 180, BO = 12;
+const RONG = Math.ceil(2 * R * Math.sin(NUA)), GOC_X = RONG / 2;
+const diem = (bk: number, a: number) => `${(GOC_X + bk * Math.sin(a)).toFixed(1)} ${(R - bk * Math.cos(a)).toFixed(1)}`;
+const l = BO / R, n = BO / r;
+const NAN = `M${diem(R - BO, -NUA)}Q${diem(R, -NUA)} ${diem(R, -NUA + l)}A${R} ${R} 0 0 1 ${diem(R, NUA - l)}Q${diem(R, NUA)} ${diem(R - BO, NUA)}L${diem(r + BO, NUA)}Q${diem(r, NUA)} ${diem(r, NUA - n)}A${r} ${r} 0 0 0 ${diem(r, -NUA + n)}Q${diem(r, -NUA)} ${diem(r + BO, -NUA)}Z`;
+---
+<div class="leo" id="leo" style={`--nan-r:${R}px;--nan-w:${RONG}px`}>
+  <nav class="leo__quat" id="leoQuat" aria-label="Lối tắt của LEO">
+    <span class="leo__bong" aria-hidden="true"></span>
+    {LOI.map((x, i) => (
+      <a class={`leo__nan leo__nan--${x.ma}`} href={x.href} style={`--i:${i};clip-path:path('${NAN}')`} data-track={`leo-${x.ma}`} {...(x.ngoai ? { target: '_blank', rel: 'noopener' } : {})}>
+        <span class="leo__ruot">
+          {x.ma === 'ai-tutor' ? (
+            <svg class="leo__tutor" viewBox="0 0 84 64" role="img" aria-label="AI Tutor">
+              <image class="leo__mat" href="/videos/leo/mat.webp" x="16" y="-4" width="52" height="47.4" />
+              <path id="leoTutorCong" d="M4 46.5Q42 62.5 80 46.5" fill="none" />
+              <text class="leo__tutor-chu"><textPath href="#leoTutorCong" startOffset="50%" style="font-weight:800!important">TUTOR</textPath></text>
+              <g class="leo__tutor-ai"><circle cx="68" cy="8" r="9.5" /><text x="68" y="11.8" style="font-weight:800!important">AI</text></g>
+            </svg>
+          ) : (
+            <>
+              <span class="leo__icon" aria-hidden="true">
+                {x.ma === 'noi-tru' && <svg viewBox="0 0 32 32"><path class="d" d="M22.5 4.5a5.2 5.2 0 1 0 5 7.2 4.2 4.2 0 0 1-5-7.2Z"/><path d="M4 10v16M4 22h24v4M28 22v-2.5a4 4 0 0 0-4-4H13V22"/><circle cx="8.6" cy="17.6" r="2.1"/></svg>}
+                {x.ma === 'tham-quan' && <svg viewBox="0 0 32 32"><path d="M16 28s9-7.6 9-15a9 9 0 0 0-18 0c0 7.4 9 15 9 15Z"/><path class="d" d="m16 8.3 1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5Z"/></svg>}
+                {x.ma === 'test-tieng-anh' && <svg viewBox="0 0 32 32"><path d="M6 6h20a2.5 2.5 0 0 1 2.5 2.5v12A2.5 2.5 0 0 1 26 23H15l-6 5v-5H6a2.5 2.5 0 0 1-2.5-2.5v-12A2.5 2.5 0 0 1 6 6Z"/><path d="m8.5 18.5 3.3-8.5 3.3 8.5M9.7 15.7h4.2"/><path class="v" d="m18.3 15 2.3 2.5 4-5"/></svg>}
+              </span>
+              <span class="leo__ten">{x.ten}</span>
+            </>
+          )}
+        </span>
+      </a>
+    ))}
+  </nav>
+  <div class="leo__hinh" aria-hidden="true">
+    <img data-src="/videos/leo/dung.webp" alt="" width="336" height="352" decoding="async" />
+    <canvas width="336" height="352"></canvas>
+  </div>
+  <button type="button" class="leo__nut" aria-expanded="false" aria-controls="leoQuat" aria-label="LEO: mở lối tắt" data-track="leo-mo"></button>
+</div>
+
+<script>
+  const goc = document.getElementById('leo');
+  const nutLen = document.querySelector<HTMLElement>('.back-to-top');
+  if (goc) {
+    const D = '/videos/leo/', W = 336, H = 352;
+    const nut = goc.querySelector<HTMLButtonElement>('.leo__nut')!;
+    const anh = goc.querySelector<HTMLImageElement>('img')!;
+    const man = goc.querySelector<HTMLCanvasElement>('canvas')!;
+    const it = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator as any).connection?.saveData === true;
+    const coChuot = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const bao = (o: object) => { try { ((window as any).dataLayer ||= []).push(o); } catch { /* không có đo lường thì thôi */ } };
+    const gio = () => Date.now();
+
+    /* ---------- Quạt lối tắt ---------- */
+    let mo = false, bamLien: number[] = [];
+    const dat = (on: boolean) => { if (on === mo) return; mo = on; goc.classList.toggle('leo--mo', on); nut.setAttribute('aria-expanded', String(on)); if (on) bao({ event: 'leo_open' }); };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mo) { dat(false); nut.focus(); } });
+    document.addEventListener('click', (e) => { if (mo && !goc.contains(e.target as Node)) dat(false); });
+    goc.querySelectorAll('.leo__nan').forEach((a) => a.addEventListener('click', () => dat(false)));
+
+    /* ---------- Vẽ bằng card đồ hoạ ----------
+       Hai video (đang diễn, vừa diễn) cùng chạy khi chuyển động tác, trộn vào nhau.
+       Quay đầu: lấy đầu thật từ các video nhìn vòng tròn (nhin.webp: 6 mức nhẹ tới mạnh, mỗi mức 48 hướng) đặt lên thân đang thở.
+       Không bóp, kéo hay nghiêng khuôn mặt bằng code. Lúc chuyển khung thì canh hai khuôn mặt trùng nhau rồi mới trộn. */
+    const gl = it ? null : man.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+    const V = 'attribute vec2 o;varying vec2 t;void main(){t=vec2(o.x*.5+.5,.5-o.y*.5);gl_Position=vec4(o,0.,1.);}';
+    const F = `precision highp float;varying vec2 t;uniform sampler2D a,b,c;uniform float m,d;uniform vec2 l,h,e[4];uniform vec4 n,w;
+      vec4 lay(sampler2D s,vec2 u){float k=clamp((texture2D(s,vec2(u.x,.5+clamp(u.y,.003,.997)*.5)).r-.03)/.94,0.,1.);return vec4(texture2D(s,vec2(u.x,clamp(u.y,.003,.997)*.5)).rgb*k,k);}
+      vec4 dau(float k,vec2 v){vec2 u=(v-vec2(38.,6.))/vec2(260.,252.);if(u.x<.004||u.x>.996||u.y<.004||u.y>.996)return vec4(0.);float h=floor(k/16.+.01);return texture2D(c,(vec2(k-h*16.,h)+u)/vec2(16.,18.));}
+      void main(){vec2 s=vec2(336.,352.),x=t*s-vec2(0.,d);float mat=1.-smoothstep(1.,1.62,length((x-l-vec2(175.,140.))/vec2(66.,60.)));vec2 u=(x-l*mat)/s;
+        vec4 o=mix(lay(a,u),lay(b,u),m);float g=w.x+w.y+w.z+w.w;
+        if(g>.001){vec4 q=w.x*dau(n.x,x-h+(e[0]-l)*mat)+w.y*dau(n.y,x-h+(e[1]-l)*mat)+w.z*dau(n.z,x-h+(e[2]-l)*mat)+w.w*dau(n.w,x-h+(e[3]-l)*mat);o=mix(o,q/g,g*(1.-smoothstep(222.,250.,x.y)));}
+        gl_FragColor=o*smoothstep(352.,344.,t.y*352.);}`;
+    let uM: WebGLUniformLocation | null = null, uW: WebGLUniformLocation | null = null, uL: WebGLUniformLocation | null = null, uN: WebGLUniformLocation | null = null, uE: WebGLUniformLocation | null = null, uD: WebGLUniformLocation | null = null, uH: WebGLUniformLocation | null = null, veDuoc = false, coDau = false;
+    const tex: WebGLTexture[] = [];
+    if (gl) {
+      const pr = gl.createProgram()!;
+      [[gl.VERTEX_SHADER, V], [gl.FRAGMENT_SHADER, F]].forEach(([k, s]) => { const x = gl.createShader(k as number)!; gl.shaderSource(x, s as string); gl.compileShader(x); gl.attachShader(pr, x); });
+      gl.linkProgram(pr); veDuoc = !!gl.getProgramParameter(pr, gl.LINK_STATUS);
+      if (veDuoc) {
+        gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const o = gl.getAttribLocation(pr, 'o'); gl.enableVertexAttribArray(o); gl.vertexAttribPointer(o, 2, gl.FLOAT, false, 0, 0);
+        [0, 1, 2].forEach((i) => { const x = gl.createTexture()!; tex.push(x); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, g]) => gl.texParameteri(gl.TEXTURE_2D, k, g)); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); });
+        gl.uniform1i(gl.getUniformLocation(pr, 'a'), 0); gl.uniform1i(gl.getUniformLocation(pr, 'b'), 1); uM = gl.getUniformLocation(pr, 'm'); uW = gl.getUniformLocation(pr, 'w'); uL = gl.getUniformLocation(pr, 'l'); uN = gl.getUniformLocation(pr, 'n'); uE = gl.getUniformLocation(pr, 'e'); uD = gl.getUniformLocation(pr, 'd'); uH = gl.getUniformLocation(pr, 'h'); gl.uniform1i(gl.getUniformLocation(pr, 'c'), 2);
+        man.addEventListener('webglcontextlost', () => { veDuoc = false; man.classList.remove('co'); });
+      }
+    }
+
+    /* Khuôn mặt trong từng khung lệch bao nhiêu so với dáng đứng thẳng: 6 mức x 48 hướng, mỗi hướng 7,5 độ, từ phải theo chiều kim đồng hồ */
+    const CAN = [7.7,0,8.3,0.5,9.1,1.1,11.9,2.3,12.1,3.2,11.4,4,9.9,4.5,8.3,5,6.6,5.3,4.9,5.4,3.2,5.5,1.6,5.5,0,5.4,-1.1,5.2,-2.1,4.9,-3.2,4.6,-4.1,4.3,-5,3.9,-5.9,3.6,-6.9,3.2,-7.9,2.8,-8.5,2.1,-8.9,1.5,-8.3,0.7,-8,-0.1,-7.8,-0.7,-7.5,-1.2,-7.2,-1.8,-6.9,-2.4,-6.5,-3.1,-6.3,-3.8,-5.5,-4.3,-4.5,-4.7,-3.4,-5,-2.3,-5.2,-1.2,-5.5,0,-5.5,1.5,-5.2,2.6,-4.4,3.3,-3.8,4,-3.1,4.5,-2.7,4.9,-2.3,5.4,-1.9,5.8,-1.6,6.3,-1.1,6.7,-0.9,7.2,-0.4,15.5,0,16.6,1,18.1,2.3,23.8,4.5,24.1,6.4,22.9,8,19.9,9.1,16.5,9.9,13.1,10.5,9.7,10.8,6.4,11,3.3,11,0,10.9,-2.1,10.4,-4.3,9.8,-6.4,9.1,-8.1,8.5,-9.9,7.9,-11.9,7.2,-13.9,6.4,-15.7,5.5,-17.1,4.3,-17.9,2.9,-16.6,1.4,-16,-0.1,-15.5,-1.4,-15.1,-2.4,-14.4,-3.6,-13.7,-4.9,-13.1,-6.1,-12.5,-7.6,-11,-8.7,-9,-9.4,-6.7,-9.9,-4.6,-10.5,-2.4,-11,0,-11,3,-10.5,5.1,-8.9,6.6,-7.5,8,-6.3,8.9,-5.4,9.9,-4.6,10.9,-3.7,11.6,-3.1,12.6,-2.3,13.4,-1.7,14.4,-0.9,24.1,0,25.5,1.4,26.9,2.8,29.6,4.9,28.9,6.7,26.7,8.2,23,9.3,19.2,10.1,15.4,10.8,11.4,11.2,7.7,11.5,3.9,11.8,-0.1,11.9,-3.2,11.7,-6.4,11.4,-9.8,11.1,-12.8,10.4,-15.4,9.5,-17.7,8.4,-19.9,7.3,-21.8,6.1,-23.3,4.6,-24.4,3.2,-24.1,1.5,-23.5,0,-23,-1.5,-22.6,-2.7,-21.9,-4.1,-21.2,-5.6,-20.3,-7.1,-17.9,-8.2,-15.3,-9.2,-12.5,-10,-9.6,-10.6,-6.6,-11.2,-3.3,-11.5,0,-11.5,3.8,-10.9,6.6,-9.6,8.9,-8.4,11.2,-7.2,12.8,-6.3,14.3,-5.4,15.9,-4.6,17.3,-3.8,18.9,-2.9,21.6,-2.2,22.9,-1.1,32.8,0.1,34.4,1.7,35.6,3.4,35.5,5.3,33.7,7,30.6,8.4,26.1,9.5,21.9,10.2,17.6,11,13,11.6,9,12.1,4.6,12.5,-0.1,12.9,-4.2,13,-8.6,13,-13.3,13,-17.5,12.4,-20.9,11.1,-23.4,9.7,-25.9,8.1,-27.9,6.6,-29.6,5,-30.9,3.4,-31.7,1.7,-31,0,-30.5,-1.6,-30.1,-3,-29.4,-4.6,-28.7,-6.3,-27.6,-8,-23.2,-8.8,-19.5,-9.7,-16,-10.5,-12.5,-11.4,-8.5,-12,-4.1,-12,0,-12,4.5,-11.4,8.1,-10.3,11.3,-9.3,14.3,-8.1,16.7,-7.1,18.7,-6.3,21,-5.4,23.1,-4.5,25.2,-3.5,29.9,-2.6,31.3,-1.4,41.6,0,37.1,1.3,38.2,3.9,39.2,6.5,40.3,9.1,41.5,12.4,41.9,16.3,33.7,17,25.3,17,18.1,17,11.5,17,5.9,17,0.1,17,-6.2,17,-13.1,17,-19.5,16.5,-26.4,15.9,-33.7,15.1,-38.8,13.9,-45.4,12.1,-48.8,9.8,-48.6,7,-47.4,4.5,-46.1,2,-45.3,0.1,-44.2,-2.3,-42.9,-4.6,-41.7,-6.9,-40.5,-9.1,-39,-11.6,-37.1,-14.5,-32.1,-16.3,-25.4,-17.4,-19,-17.8,-12.5,-18.4,-6.5,-18.8,0,-19,5.8,-19.1,11.3,-18.6,15.7,-16.5,19.2,-14.6,22.6,-12.6,24.9,-11.1,27.9,-9.4,30.7,-7.6,33.4,-5.9,35.7,-4.3,38.7,-2.1,40.1,1.4,43,4.5,46.7,8.8,51.1,14.7,48.4,19.3,42.6,22.5,36.4,25,29.8,27.3,24.3,29,18.5,30.5,12.6,32,6.1,33.4,0.1,34.6,-6.7,35.6,-13.3,35.7,-20,34.8,-26.4,32.8,-32,29.7,-36.6,26.2,-41.1,22.4,-44.4,18.4,-47.4,14.1,-49.5,9.4,-49.9,4.7,-48.2,-0.2,-47,-4.1,-45.7,-8,-44.4,-12.2,-40.6,-15.6,-35,-18,-30.4,-20.2,-26.1,-22.3,-21.9,-24.6,-16.7,-27.5,-12,-30.3,-5.9,-30,-0.1,-22.4,6.4,-23.3,10,-23.1,13.5,-21.3,16.5,-19,20.1,-16.4,23,-14.4,25.6,-12.6,28.4,-10.6,31.6,-8.3,34.9,-5.9,38.5,-3.2];
+    const taiDau = () => { const h = new Image(); h.onload = () => { if (!gl || !veDuoc) return; gl.activeTexture(gl.TEXTURE2); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, h); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); coDau = true; }; h.src = D + 'nhin.webp'; };
+    /* px, py: hướng nhìn, độ dài 0 (nhìn thẳng) tới 1 (nhìn xa). Trộn đều giữa các khung kề nhau, không có nấc để đầu xoay liền một mạch */
+    const MUC = [0, 0.19, 0.37, 0.5, 0.62, 0.87, 1], HG = 48;
+    const datDau = () => {
+      const o = [0, 0, 0, 0], w = [0, 0, 0, 0], e = new Float32Array(8); let lx = 0, ly = 0;
+      if (coDau) {
+        const v = Math.min(1, Math.hypot(px, py)); let v0 = 0; while (v0 < 5 && v > MUC[v0 + 1]) v0++;
+        const fv = (v - MUC[v0]) / (MUC[v0 + 1] - MUC[v0]), g = ((Math.atan2(py, px) / Math.PI * HG / 2) + HG) % HG, g0 = Math.floor(g) % HG, fg = g - Math.floor(g);
+        [[v0, g0, (1 - fv) * (1 - fg)], [v0, g0 + 1, (1 - fv) * fg], [v0 + 1, g0, fv * (1 - fg)], [v0 + 1, g0 + 1, fv * fg]].forEach(([a, b, k], i) => { if (!a) return; const c = (a - 1) * HG + (b % HG); o[i] = c; w[i] = k; e[i * 2] = CAN[c * 2]; e[i * 2 + 1] = CAN[c * 2 + 1]; lx += k * CAN[c * 2]; ly += k * CAN[c * 2 + 1]; });
+      }
+      gl!.uniform4f(uN, o[0], o[1], o[2], o[3]); gl!.uniform4f(uW, w[0], w[1], w[2], w[3]); gl!.uniform2f(uL, lx, ly); gl!.uniform2fv(uE, e);
+    };
+
+    /* ---------- Diễn ----------
+       Mọi video đều mở đầu và kết thúc ở cùng một dáng đứng, nên nối vào nhau không thấy vết. */
+    const kho = new Map<string, Promise<Blob>>(), coSan = new Set<string>();
+    const lay = (t: string) => { if (!kho.has(t)) { const h = fetch(D + t + '.mp4').then((r) => { if (!r.ok) throw r.status; return r.blob(); }); h.then(() => coSan.add(t)).catch(() => kho.delete(t)); kho.set(t, h); } return kho.get(t)!; };
+    /* Máy phát tự giữ nhịp: mỗi lần màn hình vẽ là đúng một khung kế tiếp, không lặp, không nhảy cóc như thẻ <video>.
+       Trình duyệt cũ chưa có VideoDecoder thì dùng thẻ <video>. */
+    type May = { k: number; den: number; mo(t: string, tu: number, den: number): Promise<void>; buoc(s: number, i: number): boolean; dung(): void };
+    const tachMp4 = (b: ArrayBuffer) => {
+      const d = new DataView(b); const hop = (o: number, e: number) => { const q: Record<string, number[]> = {}; while (o + 8 <= e) { const n = d.getUint32(o); if (n < 8) break; q[String.fromCharCode(...new Uint8Array(b, o + 4, 4))] = [o + 8, o + n]; o += n; } return q; };
+      const vao = (q: number[], ...k: string[]) => k.reduce((x, y) => hop(x[0], x[1])[y], q), st = hop(...(vao([0, b.byteLength], 'moov', 'trak', 'mdia', 'minf', 'stbl') as [number, number]));
+      const av = hop(st.stsd[0] + 16 + 78, st.stsd[1]).avcC, desc = new Uint8Array(b.slice(av[0], av[1])), n = d.getUint32(st.stsz[0] + 8); let o = d.getUint32(st.stco[0] + 8); const mau: Uint8Array[] = [];
+      for (let i = 0; i < n; i++) { const c = d.getUint32(st.stsz[0] + 12 + i * 4); mau.push(new Uint8Array(b, o, c)); o += c; }
+      const khoa = new Set<number>(); if (st.stss) for (let i = 0, c = d.getUint32(st.stss[0] + 4); i < c; i++) khoa.add(d.getUint32(st.stss[0] + 8 + i * 4) - 1);
+      return { mau, khoa, cau: { codec: 'avc1.' + [1, 2, 3].map((i) => desc[i].toString(16).padStart(2, '0')).join(''), description: desc, optimizeForLatency: true } };
+    };
+    const veTex = (i: number, v: TexImageSource) => { gl!.activeTexture(gl!.TEXTURE0 + i); gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, v); };
+    const mayKhung = (): May => {
+      let dec: VideoDecoder | null = null, hang: VideoFrame[] = [], nap = 0, ra = 0, co = -1, f: ReturnType<typeof tachMp4> | null = null, bao1: (() => void) | null = null, loi: ((e: unknown) => void) | null = null, luotMay = 0;
+      const don = () => { luotMay++; hang.forEach((x) => x.close()); hang = []; if (dec && dec.state !== 'closed') dec.close(); dec = null; loi?.('dung'); bao1 = loi = null; };
+      const rot = () => { while (f && dec && dec.state === 'configured' && nap < f.mau.length && nap - ra + hang.length < 6) { dec.decode(new EncodedVideoChunk({ type: f.khoa.has(nap) ? 'key' : 'delta', timestamp: Math.round(nap * 1e6 / 60), data: f.mau[nap] })); if (++nap === f.mau.length) dec.flush().catch(() => {}); } };
+      let t = 0;
+      const m: May = {
+        k: 0, den: 0, // khung đang hiện, khung cuối
+        async mo(ten, tu, den) {
+          don(); const so = luotMay; const b = await (await lay(ten)).arrayBuffer(); if (so !== luotMay) throw 'thoi';
+          f = tachMp4(b); let dau = tu; while (dau > 0 && !f.khoa.has(dau)) dau--; nap = ra = dau; co = -1; t = tu / 60; m.k = tu; m.den = den ? Math.min(den, f.mau.length - 1) : f.mau.length - 1;
+          await new Promise<void>((xong, hong) => {
+            bao1 = xong; loi = hong;
+            dec = new VideoDecoder({ output: (x) => { if (so !== luotMay) { x.close(); return; } const i = ra++; if (i < tu) { x.close(); rot(); return; } hang.push(x); if (hang.length > 1 || ra === f!.mau.length) { bao1?.(); bao1 = loi = null; } }, error: (e) => hong(e) });
+            dec.configure(f!.cau); rot();
+          });
+        },
+        buoc(s, i) {
+          if (!f) return false; const tr = t;
+          /* Màn hình 60 lần/giây: đi đúng một khung, bỏ qua sai số vài phần nghìn giây của đồng hồ */
+          if (co >= 0) t += Math.abs(s - 1 / 60) < 0.0035 ? 1 / 60 : s;
+          const con = ra - hang.length, dich = Math.min(m.den, Math.floor(t * 60 + 0.01)); let ve: VideoFrame | null = null, k = con;
+          while (hang.length && k <= dich) { ve?.close(); ve = hang.shift()!; k++; }
+          if (ve) { veTex(i, ve); ve.close(); co = k - 1; m.k = co; }
+          if (co < dich) t = Math.max(tr, (co + 1) / 60 - 0.001); // giải mã chưa kịp: chờ, không nhảy cóc
+          rot(); return co >= 0;
+        },
+        dung() { don(); f = null; },
+      };
+      return m;
+    };
+    const mayThe = (): May => {
+      const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; const dc = new Map<string, string>();
+      return { k: 0, den: 0,
+        async mo(ten, tu, den) { const b = await lay(ten); if (!dc.has(ten)) dc.set(ten, URL.createObjectURL(b)); if (v.src !== dc.get(ten)) v.src = dc.get(ten)!; v.currentTime = tu / 60 + 0.004; await v.play(); v.pause(); this.k = tu; this.den = den || Math.floor(v.duration * 60) - 1; },
+        buoc(_s, i) { if (v.readyState < 2) return false; const k = Math.floor(v.currentTime * 60 + 0.01); if (k >= this.den || v.ended) { v.pause(); this.k = this.den; } else { if (v.paused) v.play().catch(() => {}); this.k = k; } veTex(i, v); return true; }, dung() { v.pause(); } };
+    };
+    const codec = 'VideoDecoder' in window; let may: May[] = [0, 1].map(codec ? mayKhung : mayThe);
+    const coHinh = [false, false];
+
+    /* ---------- Nối cảnh ----------
+       Luật: đã diễn thì diễn trọn, không cắt ngang, không tua nhanh. Việc mới tới thì ghi lại, diễn xong mới làm; để lâu quá thì bỏ.
+       - Mọi động tác bắt đầu và kết thúc đúng một dáng đứng.
+       - Đang thở (tho) hay ngủ (ngu) mà phải đổi: có sẵn đoạn "ve-..." đưa thân về đúng dáng đó, cứ 24 khung một chỗ rẽ.
+       - Sách, tai nghe: LEO thụt xuống lấy rồi nhô lên, không hiện ra từ không khí.
+       - Đang ngoảnh nhìn chuột thì quay mặt về trước rồi mới diễn. */
+    type Canh = { f: string; tu: number; den: number; tro: string };
+    const DOI = 16, RE = 24, SO_VE: Record<string, number> = { tho: 9, ngu: 15 }, DO = new Set(['doc-sach', 'tai']);
+    const canh = (t: string, lap = false): Canh => ({ f: t, tu: lap && t === 'ngu' ? 16 : 0, den: 0, tro: t });
+    let dang = 0, ten = '', hien = false, luot = 0, dangNap = false, tron = 1, doiMay = false;
+    let cu: Canh | null = null, ke: Canh | null = null, reO = 0, san = false, muon: { t: string; han: number; con?: () => boolean } | null = null, tinh = false;
+    let chim = 0, chimHuong = 0, xongLuc = 0, nhay = 1, khungHen = 0, lucCham = gio(), xaLuc = 0, chuotLuc = 0;
+    /* Lò xo: px, py hướng nhìn; nhun độ nhún của thân */
+    let px = 0, py = 0, vx = 0, vy = 0, dx = 0, dy = 0, muc = 0, nhun = 0, vn = 0;
+    /* Đi vào từ mép trái: chỗ LEO đứng ở mỗi 1/8 giây, tính theo % bề ngang hình, lấy đúng từ video nên chân không trượt */
+    const VET = [-98.5,-92.3,-86.1,-79.9,-73.6,-67.2,-61,-55,-48.3,-41.3,-35.2,-29.7,-23.3,-17,-11.7,-6.8,-1.9,1.5,2.3,1.2,-0.7,-2.1,-2.4,-2,-1.4,-0.6,1.2,3.7,5.2,4.9,3.3,1.4,0.2,-0.2,0];
+    const vet = (s: number) => { const i = Math.min(VET.length - 1, s * 8), a = Math.floor(i), b = Math.min(VET.length - 1, a + 1); return (VET[a] + (VET[b] - VET[a]) * (i - a)).toFixed(2); };
+    /* Khi thở, đầu nhấp nhô bao nhiêu (mỗi 6 khung một mốc): đầu đang quay nhìn cũng nhấp nhô theo */
+    const NHAP = [0,0,-0.03,-0.22,0.02,-0.6,0.11,-1.27,0.28,-2.12,0.52,-3.13,0.8,-4.2,1.07,-5.18,1.35,-6.06,1.63,-6.66,1.95,-6.76,2.26,-6.03,2.58,-4.4,2.86,-2.2,3.08,-0.12,3.35,1.24,3.58,1.8,3.78,1.76,3.85,1.48,3.86,0.97,3.77,0.33,3.57,-0.47,3.28,-1.29,2.91,-2.14,2.53,-2.95,2.09,-3.69,1.63,-4.28,1.14,-4.71,0.62,-4.97,0.2,-5,-0.29,-4.72,-0.69,-4.21,-1.09,-3.48,-1.4,-2.65,-1.66,-1.73,-1.69,-0.98,-1.19,-0.43,-0.6,-0.16,0,0];
+    const nhap = () => { if (cu?.f !== 'tho') return [0, 0]; const i = Math.min(37.99, may[dang].k / 6), a = Math.floor(i), f = i - a; return [0, 1].map((c) => NHAP[a * 2 + c] + (NHAP[a * 2 + 2 + c] - NHAP[a * 2 + c]) * f); };
+    const conMuon = () => { if (muon && (gio() > muon.han || (muon.con && !muon.con()))) muon = null; return muon; };
+    const NEN = new Set(['tho', 'ngu']);
+    /* Nạp cảnh kế vào máy còn rảnh; chỉ đổi sang khi cảnh đang diễn tới đúng khung nối */
+    const nap = async (c: Canh, re = 0) => {
+      const so = luot; ke = c; reO = re; san = false; dangNap = true; let lai = false;
+      try { await may[1 - dang].mo(c.f, c.tu, c.den); if (so === luot) san = true; }
+      catch (e) {
+        if (so !== luot) return;
+        if (codec && e !== 'thoi' && e !== 'dung' && !doiMay) { doiMay = lai = true; may = [mayThe(), mayThe()]; coHinh[0] = coHinh[1] = false; cu = null; }
+        else { ke = null; muon = null; goc.classList.add('leo--co'); hong = gio(); } // máy chặn tự chạy (tiết kiệm pin) hoặc rớt mạng: giữ hình đang có
+      } finally { if (so === luot) dangNap = false; }
+      if (lai) { const x = c.tro === 've' ? canh('tho') : c; nap(x); }
+    };
+    let hong = 0, tre = 0;
+    const doi = (mem: number) => {
+      const truoc = cu?.tro; coHinh[1 - dang] = false; dang = 1 - dang; tron = cu && mem ? 0 : 1; tronDai = mem || 1; if (!cu || !mem) may[1 - dang].dung();
+      cu = ke; ke = null; san = false; if (cu!.tro !== 've') { if (truoc && !NEN.has(truoc) && cu!.tro === 'tho') xongLuc = gio(); ten = cu!.tro; goc.dataset.tro = ten; if (ten === 'ngu' && truoc !== 'ngu') { nguLuc = gio(); ['ve-ngu', 'tinh', 'thuc-day'].forEach((x) => lay(x).catch(() => {})); } }
+    };
+    let tronDai = 0.1;
+    const tiepTheo = () => {
+      if (!cu || tron < 1 || chimHuong || gio() - hong < 3000) return; const v = may[dang], het = v.k >= v.den;
+      /* Máy chậm, nạp không kịp chỗ rẽ: bỏ chỗ đó, hẹn chỗ sau xa hơn */
+      if (ke && reO && !san && v.k > reO + 1) { luot++; ke = null; dangNap = false; tre = Math.min(48, tre + 12); }
+      if (dangNap) return;
+      if (NEN.has(cu.tro)) {
+        const nen = cu.tro, m = conMuon(), can = nen === 'ngu' ? tinh || !!m : !!m && coSan.has(m.t); // phim chưa tải xong thì cứ thở tiếp, không đứng hình chờ
+        if (ke) { if (san && (ke.tro === nen ? het : reO ? v.k >= reO : het)) doi(0.05); return; }
+        if (can) {
+          /* Chọn chỗ rẽ gần nhất còn kịp nạp và kịp quay mặt về trước */
+          const o = Math.max(1, Math.ceil((v.k + (Math.hypot(px, py) > 0.08 ? 24 : 7) + tre) / RE));
+          if (o <= SO_VE[nen] && coSan.has('ve-' + nen)) nap({ f: 've-' + nen, tu: (o - 1) * DOI, den: o * DOI - 1, tro: 've' }, o * RE); else if (het || v.den - v.k < 30) nap(sauVe(nen));
+        } else if (v.den - v.k < 20) nap(canh(nen, true));
+        return;
+      }
+      /* Động tác hoặc đoạn đưa về: nạp sẵn cảnh kế lúc sắp hết, đổi đúng ở khung cuối */
+      if (!ke) { if (v.den - v.k < (cu.tro === 've' ? 99 : 26)) nap(cu.tro === 've' ? sauVe(cu.f.slice(3)) : muonDien() || canh('tho')); return; }
+      if (!het || !san) return;
+      if (DO.has(ke.tro) || DO.has(cu.tro)) { chimHuong = 1; return; }
+      doi(0.08);
+    };
+    const muonDien = () => { const m = conMuon(); if (!m || !coSan.has(m.t)) return null; muon = null; return canh(m.t); };
+    /* Về tới dáng chuẩn rồi: đang ngủ thì phải thức dậy đã, đang đứng thì diễn việc được nhờ */
+    const sauVe = (nen: string) => { if (nen === 'ngu') { tinh = false; return canh(gio() - nguLuc > 12000 && !muon ? 'thuc-day' : 'tinh'); } return muonDien() || canh('tho'); };
+    let moc = 0, nguLuc = 0;
+    const vong = (l: number) => {
+      khungHen = 0; if (!hien || !veDuoc) return; khungHen = requestAnimationFrame(vong);
+      const s = Math.min(0.034, Math.max(0.001, (l - moc) / 1000)); moc = l;
+      if (!cu) { if (ke && san) doi(0); else return; }
+      const v = may[dang]; if (v.buoc(s, dang)) coHinh[dang] = true;
+      if (!coHinh[dang]) return;
+      if (tron < 1) { tron = Math.min(1, tron + s / tronDai); if (tron === 1) may[1 - dang].dung(); }
+      /* Thụt xuống lấy đồ: xuống nhanh dần, đổi cảnh ở dưới, nhô lên hơi quá đà rồi đứng yên */
+      if (chimHuong === 1) { chim = Math.min(1, chim + s / 0.36); if (chim === 1) { doi(0); chimHuong = -1; may[dang].buoc(s, dang); coHinh[dang] = true; } }
+      else if (chimHuong === -1) { chim = Math.max(0, chim - s / 0.5); if (!chim) { chimHuong = 0; vn += 1.6; } }
+      const chimDo = chimHuong === 1 ? chim * chim * (2.2 * chim - 1.2) : chim ** 3;
+      /* Lò xo tính hai bước mỗi khung cho êm. Sắp diễn thì đầu về trước, diễn xong thì từ từ nhìn lại */
+      const nhin = ten === 'tho' && cu!.tro === 'tho' && !(ke && ke.tro !== 'tho') && !muon; muc += ((nhin ? 1 : 0) - muc) * Math.min(1, s * (nhin ? 3.5 : 14));
+      const K = nhin ? 60 : 150, C = 2 * Math.sqrt(K) * 0.95;
+      for (let i = 0; i < 2; i++) { const b = s / 2; vx += ((dx * muc - px) * K - vx * C) * b; vy += ((dy * muc - py) * K - vy * C) * b; px += vx * b; py += vy * b; vn += (-nhun * 420 - vn * 24) * b; nhun += vn * b; }
+      const [hx, hy] = nhap(); gl!.uniform2f(uH, hx, hy); gl!.uniform1f(uD, chimDo * 350);
+      gl!.uniform1f(uM, dang ? tron : 1 - tron); datDau(); gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+      /* Bấm nút lên đầu trang: cả thân bật lên ngay, đang ở dáng nào cũng được, chạm đất thì nhún */
+      if (nhay < 1) { nhay = Math.min(1, nhay + s / 0.56); if (nhay === 1) vn += 3; }
+      const cao = nhay < 1 ? 26 * 4 * nhay * (1 - nhay) : 0;
+      man.style.transform = `translate(${cu!.f === 'vao' ? vet(may[dang].k / 60) : 0}%, ${(-cao).toFixed(2)}%) scale(${(1 + nhun * 0.55).toFixed(4)},${(1 - nhun).toFixed(4)})`;
+      man.classList.add('co'); goc.classList.add('leo--co');
+      tiepTheo();
+    };
+
+    /* ---------- Tính nết ----------
+       Không có trò ngẫu nhiên. Mỗi hành động là LEO đáp lại một việc khách vừa làm, hoặc có ý đưa khách tới một chỗ. */
+    let daChao = false;
+    const lanLuot = (ds: string[]) => { let i = 0; return () => ds[i++ % ds.length]; };
+    const nho = (t: string, cho: number, con?: () => boolean) => { muon = { t, han: gio() + cho, con }; lay(t).catch(() => {}); };
+    let nanDang: Element | null = null; // khách đang rê vào ô nào trên quạt
+    /* Phản ứng nhỏ (rê chuột, cuộn, tới phần mới): chỉ khi LEO đang đứng yên và đã nghỉ được một lúc, để LEO không diễn liên tục */
+    const xin = (t: string, nghiGiua = 3500) => { if (hien && cu?.tro === 'tho' && ten === 'tho' && !muon && !(ke && ke.tro !== 'tho') && gio() - xongLuc > nghiGiua) { nho(t, 4000); return true; } return false; };
+    const coNguoi = () => { lucCham = gio(); if (hien && ten === 'ngu' && !(mo && nanDang)) tinh = true; };
+    /* Khách bấm: thân nhún đáp ngay, động tác thì đợi cảnh đang diễn xong */
+    const dap = (t: string, con?: () => boolean, cho = 6500) => { vn += 2.6; if (!hien || !veDuoc) return; if (ten === 'ngu') tinh = true; nho(t, cho, con); };
+
+    const bat = () => {
+      if (hien) return; hien = true;
+      if (!anh.src) { anh.onload = () => { if (it || !veDuoc) goc.classList.add('leo--co'); else setTimeout(() => goc.classList.add('leo--co'), 5000); }; anh.src = anh.dataset.src!; }
+      if (it || !veDuoc) return;
+      /* Lần đầu: đi từ mép màn hình ra rồi vẫy tay. Khách đi tab khác rồi quay lại: nhảy từ dưới lên đón */
+      const lau = gio() - xaLuc > 5000; if (daChao && lau) { gl!.clearColor(0, 0, 0, 0); gl!.clear(gl!.COLOR_BUFFER_BIT); }
+      lucCham = gio(); if (!daChao) muon = { t: 'vay-tay', han: gio() + 20000 }; nap(canh(!daChao ? 'vao' : lau ? 'len' : 'tho')); daChao = true; ['vay-tay', 'tho', 've-tho'].forEach((x) => lay(x).catch(() => {})); if (coChuot && !coDau) taiDau();
+      moc = performance.now(); if (!khungHen) khungHen = requestAnimationFrame(vong);
+    };
+    const tat = () => { hien = false; luot++; ten = goc.dataset.tro = ''; cu = ke = null; muon = null; tinh = san = dangNap = false; tron = nhay = 1; chim = chimHuong = 0; px = py = vx = vy = muc = 0; xaLuc = gio(); dat(false); may.forEach((v) => v.dung()); };
+    const batDau = () => { document.addEventListener('visibilitychange', () => (document.hidden ? tat() : bat())); if (!document.hidden) bat(); };
+    const choRanh = () => ('requestIdleCallback' in window ? requestIdleCallback(batDau, { timeout: 2500 }) : setTimeout(batDau, 600));
+    document.readyState === 'complete' ? choRanh() : addEventListener('load', choRanh, { once: true });
+
+    /* Bấm LEO: mở quạt thì chỉ tay về quạt, đóng thì cúi chào; chọc liên tục thì nhột, rồi dỗi */
+    nut.addEventListener('click', () => {
+      dat(!mo); const l = gio(); bamLien = [...bamLien.filter((x) => l - x < 3000), l];
+      if (bamLien.length > 4) { bamLien = []; dap('gian'); } else if (bamLien.length > 2) dap('cham'); else if (mo) dap('chi-tay', () => mo); else dap('cui-chao', () => !mo, 3000);
+    });
+    if (!it) {
+      /* Nhìn về một điểm trên màn hình */
+      /* Ba vòng theo khoảng cách tới LEO: gần, trung bình, xa, chuyển dần từ vòng này sang vòng kia. Sát ngay LEO thì nhìn thẳng khách */
+      const VONG = [[25, 0], [220, 0.5], [520, 0.8], [1100, 1]];
+      const huong = (cx: number, cy: number) => {
+        const q = goc.getBoundingClientRect(), cao = nut.offsetHeight, x = cx - q.left, y = cy - (q.top - cao * 0.68), xa = Math.hypot(x, y) || 1;
+        let i = 0; while (i < 2 && xa > VONG[i + 1][0]) i++; const [a, b] = VONG[i], [c, d] = VONG[i + 1], m = b + (d - b) * Math.min(1, Math.max(0, (xa - a) / (c - a)));
+        dx = x / xa * m; dy = y / xa * m; return xa;
+      };
+      const nhinVao = (e: Element | null | undefined) => { const q = e?.getBoundingClientRect(); if (!q || !q.width || q.bottom < 0 || q.top > innerHeight) return false; huong(q.left + q.width / 2, q.top + Math.min(q.height / 2, 160)); return true; };
+
+      /* Việc khách làm -> LEO đáp. Cùng một trò cách nhau ít nhất 12 giây cho khỏi lờn */
+      const lan = new Map<string, number>();
+      const dapLai = (t: string, nghiGiua = 12000) => { if (gio() - (lan.get(t) || 0) < nghiGiua || !xin(t)) return false; lan.set(t, gio()); return true; };
+      /* LEO đang bận thì đợi diễn xong rồi đáp, miễn là khách vẫn còn ở đó */
+      let henRe = 0;
+      const choDap = (t: string, nghiGiua = 12000, con = 10) => { clearTimeout(henRe); if (gio() - (lan.get(t) || 0) < nghiGiua || dapLai(t, nghiGiua) || con < 1) return; henRe = window.setTimeout(() => choDap(t, nghiGiua, con - 1), 400); };
+      const LIEN: [string, string][] = [
+        ['.desk-book, a[href*="tham-quan-truong"], a[href="#lien-he"]', 'vui'], // sắp đặt lịch: LEO mừng
+        ['.zalo-float, a[href*="zalo"], a[href^="tel:"], a[href*="m.me"]', 'noi'], // sắp nhắn, gọi: LEO nói chuyện
+        ['a[href*="hoc-phi"]', 'suy-nghi'], // xem học phí: LEO tính cùng
+        ['#brochure a, #brochure button, #tin-tuc a', 'doc-sach'], // tài liệu, bài viết: LEO đọc
+        ['video, #nguyen-tac a, a[href*="am-nhac"], a[href*="video"]', 'tai'], // phim, nhạc: LEO đeo tai nghe
+        ['#co-so a', 'moi'], // xem cơ sở: LEO mời vào
+      ];
+      const timLien = (e: Event) => { const x = e.target as Element; if (!x.closest || goc.contains(x)) return ''; return LIEN.find(([s]) => x.closest(s))?.[1] || ''; };
+      document.addEventListener('pointerover', (e) => { clearTimeout(henRe); if (e.pointerType !== 'mouse') return; const t = timLien(e); if (t) henRe = window.setTimeout(() => choDap(t), 220); }, { passive: true });
+      document.addEventListener('click', (e) => { if (hien && (e.target as Element).closest?.('#faq summary, #faq button')) { nhinVao(e.target as Element); dapLai('nghieng-dau', 6000); } });
+      /* Đang điền form: nhìn vào ô đang gõ và lắng nghe; bấm gửi thì cúi cảm ơn */
+      let oDien: Element | null = null, canNghe = false;
+      document.addEventListener('focusin', (e) => { const x = e.target as Element; oDien = x.matches('input:not([type=hidden]), select, textarea') ? x : null; if (oDien) { nhinVao(oDien); canNghe = true; } });
+      document.addEventListener('focusout', () => { oDien = null; });
+      document.addEventListener('submit', () => dap('cui-chao'), { passive: true });
+
+      /* Rê vào LEO: lần đầu giật mình, các lần sau nghiêng đầu tò mò */
+      const hoi = lanLuot(['ngac-nhien', 'nghieng-dau']);
+      let hoiLuc = 0, henNan = 0;
+      nut.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; vn += 1.6; clearTimeout(henNan); henNan = window.setTimeout(() => { if (!mo && gio() - hoiLuc > 8000 && ten === 'tho' && xin(hoi(), 3600)) hoiLuc = gio(); }, 500); });
+      nut.addEventListener('pointerleave', () => clearTimeout(henNan)); nut.addEventListener('pointerdown', () => clearTimeout(henNan));
+      const NANTRO: Record<string, string> = { 'noi-tru': 'ngu', 'tham-quan': 'vay-tay', 'test-tieng-anh': 'tai', 'ai-tutor': 'suy-nghi' };
+      goc.querySelectorAll<HTMLElement>('.leo__nan').forEach((a) => {
+        const t = NANTRO[a.dataset.track!.slice(4)];
+        a.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse') return; clearTimeout(henNan); henNan = window.setTimeout(() => { nanDang = a; if (!mo || !hien || ten === t) return; if (ten === 'ngu') tinh = true; nho(t, 7000, () => mo && nanDang === a); }, 260); });
+        a.addEventListener('pointerleave', () => { clearTimeout(henNan); nanDang = null; });
+      });
+      /* Bấm nút lên đầu trang: LEO bật nhảy lên cùng */
+      nutLen?.addEventListener('click', () => { if (hien) { nhay = 0; dap('nhay'); } });
+
+      /* Chuột: đầu nhìn theo; lắc chuột qua lại gần LEO thì LEO vồ như mèo */
+      let di = 0, cx = 0, cy = 0, huongCu = 0, doi: number[] = [];
+      if (coChuot) {
+        document.addEventListener('pointermove', (e) => {
+          if (!hien || e.pointerType !== 'mouse') return;
+          const l = gio(), bx = e.clientX - cx; if (l - chuotLuc > 400) di = 0; di += Math.abs(bx) + Math.abs(e.clientY - cy); cx = e.clientX; cy = e.clientY; chuotLuc = l;
+          const xa = huong(cx, cy); coNguoi();
+          if (Math.abs(bx) > 6 && Math.sign(bx) !== huongCu) { huongCu = Math.sign(bx); doi = [...doi.filter((x) => l - x < 1200), l]; if (doi.length > 4 && xa < 420 && !mo) { doi = []; dapLai('vo', 6000); } }
+        }, { passive: true });
+        document.documentElement.addEventListener('pointerleave', () => { dx = dy = 0; });
+      }
+      addEventListener('pointerdown', (e) => { coNguoi(); if (hien) { huong(e.clientX, e.clientY); chuotLuc = gio(); } }, { passive: true });
+      addEventListener('keydown', coNguoi, { passive: true });
+
+      /* Khách dừng ở phần nào của trang, LEO có một cử chỉ hợp với nội dung phần đó, một lần */
+      const PHAN: [string, string][] = [['.worries-section', 'suy-nghi'], ['.section-block--stats', 'ngac-nhien'], ['#triet-ly', 'lang-nghe'], ['#nguyen-tac', 'tai'], ['.outcomes-section', 'nhay'], ['#danh-gia', 'noi'], ['#san-pham', 'chi-tay'], ['#co-so', 'moi'], ['#brochure', 'doc-sach'], ['#faq', 'nghieng-dau'], ['#cam-ket', 'cui-chao'], ['#lien-he', 'moi'], ['.site-footer', 'vay-tay']];
+      const phan = new Map<Element, string>(), xong = new Set<Element>(); let dangXem: Element | null = null, xemLuc = 0;
+      const giua = new IntersectionObserver((ds) => ds.forEach((d) => { if (d.isIntersecting) { dangXem = d.target; xemLuc = gio(); } else if (dangXem === d.target) dangXem = null; }), { rootMargin: '-50% 0px -50% 0px' });
+      PHAN.forEach(([s, t]) => { const e = document.querySelector(s); if (e) { phan.set(e, t); giua.observe(e); } });
+
+      /* Cuộn trang: thân nhún theo đà; cuộn đều thì đi cùng, lướt nhanh thì chạy theo cho kịp */
+      let cu = scrollY, cuLuc = 0, don = 0, donLuc = 0;
+      addEventListener('scroll', () => {
+        coNguoi(); const l = gio(), b = scrollY - cu; cu = scrollY; if (l - cuLuc > 250) { don = 0; donLuc = l; } cuLuc = l; don += Math.abs(b);
+        vn += Math.max(-0.22, Math.min(0.22, b * 0.002)); const s = l - donLuc; if (don > 500 && s > 350 && !mo) { const nhanh = don / s > 2.5; don = 0; donLuc = l; dapLai(nhanh ? 'chay' : 'di', 7000); }
+      }, { passive: true });
+
+      /* Khách ngừng tay: nhìn khách, nhìn phần đang đọc, rồi nhìn nút đặt lịch để gợi ý. 25 giây thì mời bấm, 75 giây thì ngủ */
+      let buoc = 0, buocLuc = 0, daMoi = false;
+      setInterval(() => {
+        if (!hien) return; const l = gio(), yen = l - lucCham;
+        if (yen < 3000) daMoi = false;
+        if (oDien) { nhinVao(oDien); if (canNghe && !mo) { if (dapLai('lang-nghe', 20000)) canNghe = false; } if (canNghe) return; }
+        else if (mo && l - chuotLuc > 2200) { const q = goc.getBoundingClientRect(); huong(q.left + 150, q.top - 210); }
+        else if (l - chuotLuc > 2200 && l > buocLuc) {
+          buoc = (buoc + 1) % 3; buocLuc = l + [3200, 2200, 1600][buoc];
+          const nutDat = [...document.querySelectorAll('.desk-book, .sticky-mobile-bar a:last-child')].find((e) => (e as HTMLElement).offsetWidth);
+          if (!(buoc === 1 && nhinVao(dangXem?.querySelector('h2, h3') || dangXem)) && !(buoc === 2 && nhinVao(nutDat))) dx = dy = 0;
+        }
+        if (mo || ten !== 'tho') return;
+        if (dangXem && !xong.has(dangXem) && l - xemLuc > 500 && xin(phan.get(dangXem)!)) { xong.add(dangXem); return; }
+        if (yen > 75000) xin('ngu'); else if (yen > 25000 && !daMoi && xin('moi')) daMoi = true;
+      }, 300);
+    }
+  }
+</script>
+
+<style>
+  .leo { --cao: 104px; --le: 1.5rem; --x: calc(var(--le) + 23px); --day: calc(5.5rem + 46px + 8px); --goc0: 8deg; position: fixed; z-index: 998; left: var(--x); bottom: var(--day); width: 0; height: 0; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+  .leo--co { opacity: 1; visibility: visible; }
+  /* Điện thoại thấp: ở đầu trang LEO đứng thấp xuống một chút để không đè nút đặt lịch */
+  @media (max-width: 768px) and (max-height: 720px) { :global(body:not(:has(.back-to-top.is-visible))) .leo:not(.leo--mo) { transform: translateY(calc(54px + 0.35rem)) scale(0.8); } }
+  :global(body:has(.mobile-nav-drawer.is-open)) .leo, :global(html.bv-invite-open) .leo { display: none; }
+  /* Nút lên đầu trang dời vào cùng LEO cho khỏi sát mép (chủ trường 23/12/2026) */
+  :global(body:has(.leo) .back-to-top) { left: 1.5rem; }
+  @media (min-width: 769px) { :global(body:has(.leo) .back-to-top) { left: 2.25rem; } }
+  @media (min-width: 1500px) { :global(body:has(.leo) .back-to-top) { left: 2.75rem; } }
+  /* Bảng cookie dạng dải nằm góc trái: nhường chỗ để không che LEO */
+  @media (min-width: 769px) { :global(body:has(.leo) div.ck) { left: 11.5rem; } }
+  @media (max-width: 768px) { :global(body:has(div.ck:not([hidden]))) .leo:not(.leo--mo) { transform: translateY(-3.4rem); } }
+  /* Khung hình 336 x 352, chân LEO cách đáy khung 6% */
+  .leo__hinh { position: absolute; left: calc(var(--cao) * -0.477); bottom: calc(var(--cao) * -0.06); width: calc(var(--cao) * 0.9545); height: var(--cao); pointer-events: none; filter: drop-shadow(0 5px 7px rgba(15, 16, 48, 0.2)); }
+  .leo__hinh > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .leo__hinh canvas { opacity: 0; transform-origin: 50% 94%; }
+  .leo__hinh canvas.co { opacity: 1; }
+  .leo__hinh:has(canvas.co) img { visibility: hidden; }
+  .leo__nut { position: absolute; left: calc(var(--cao) * -0.3); bottom: 0; width: calc(var(--cao) * 0.6); height: calc(var(--cao) * 0.86); padding: 0; border: 0; border-radius: 40% 40% 30% 30%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .leo__nut:focus-visible { outline: 3px solid var(--tm-xanh, #2563eb); outline-offset: 2px; }
+
+  /* Quạt: bốn nan kính trắng, gốc ở đầu LEO, xoè lần lượt */
+  .leo__quat { position: absolute; left: 0; bottom: calc(var(--cao) * 0.6); width: 0; height: 0; visibility: hidden; transition: visibility 0s 0.32s; }
+  .leo--mo .leo__quat { visibility: visible; transition: none; }
+  .leo__nan { position: absolute; left: calc(var(--nan-w) / -2); top: calc(var(--nan-r) * -1); width: var(--nan-w); height: var(--nan-r); transform-origin: 50% 100%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(226, 232, 250, 0.86)); -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7); color: #26275d; text-decoration: none; opacity: 0; transform: rotate(calc(var(--goc0) - 20deg)) scale(0.35); transition: transform 0.28s ease-in, opacity 0.2s ease-in, background-color 0.2s; }
+  .leo--mo .leo__nan { opacity: 1; transform: rotate(calc(var(--goc0) + var(--i) * 31deg)) scale(1); transition: transform 0.5s cubic-bezier(0.25, 1.35, 0.45, 1) calc(var(--i) * 45ms), opacity 0.2s calc(var(--i) * 45ms), background-color 0.2s; }
+  .leo__ruot { position: absolute; left: 50%; top: 59px; width: 84px; height: 64px; margin: -32px 0 0 -42px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transform: rotate(calc(-1 * (var(--goc0) + var(--i) * 31deg))); }
+  .leo__icon { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--mau); color: #ffffff; box-shadow: 0 6px 14px -4px color-mix(in srgb, var(--mau) 60%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35); transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  .leo__icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+  .leo__icon :global(.d) { fill: #f9dd0e; stroke: none; }
+  .leo__icon :global(.v) { stroke: #f9dd0e; stroke-width: 2.6; }
+  .leo__icon :global(.t) { fill: currentColor; stroke: none; }
+  .leo__ten { font-size: 0.75rem; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+  .leo__nan--noi-tru { --mau: #26275d; }
+  .leo__nan--tham-quan { --mau: #1f5fd6; }
+  .leo__nan--tham-quan .leo__ruot { translate: -8px -8px; }
+  .leo__nan--test-tieng-anh { --mau: #0e7c86; }
+  /* AI Tutor: mặt LEO thật, chữ TUTOR uốn cong ôm dưới cằm (chủ trường 24/12/2026) */
+  .leo__tutor { flex: none; width: 84px; height: 64px; overflow: visible; transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  .leo__tutor text { font-family: "Inter", sans-serif; text-anchor: middle; fill: #26275d; }
+  .leo__tutor-chu { font-size: 20px; letter-spacing: 0.8px; stroke: #ffffff; stroke-width: 4.5px; stroke-linejoin: round; paint-order: stroke; }
+  .leo__tutor-ai circle { fill: #f9dd0e; stroke: #ffffff; stroke-width: 2px; }
+  .leo__tutor-ai text { font-size: 10.5px; }
+  .leo__nan:focus-visible { outline: none; background-color: #ffffff; }
+  .leo__nan:is(:hover, :focus-visible) :is(.leo__icon, .leo__tutor) { transform: scale(1.12) translateY(-2px); }
+  .leo__nan:focus-visible .leo__ten { text-decoration: underline; text-underline-offset: 3px; }
+  .leo__nan:focus-visible .leo__tutor { outline: 2px solid #26275d; outline-offset: 1px; border-radius: 8px; }
+  /* Bóng đổ: mặt nạ ở lớp trong, làm nhoè ở lớp ngoài, để mép bóng cũng mềm */
+  .leo__bong { position: absolute; left: calc(var(--nan-r) * -1); top: calc(var(--nan-r) * -1); width: calc(var(--nan-r) * 2); height: calc(var(--nan-r) * 2); filter: blur(10px); translate: 0 6px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .leo__bong::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, transparent 34%, rgba(15, 16, 48, 0.36) 36%, rgba(15, 16, 48, 0.36) 98%, transparent); -webkit-mask: conic-gradient(from -8deg, #000 0 122deg, transparent 122deg); mask: conic-gradient(from -8deg, #000 0 122deg, transparent 122deg); }
+  .leo--mo .leo__bong { opacity: 1; transition: opacity 0.35s 0.25s; }
+
+  @media (min-width: 769px) { .leo { --cao: 114px; --le: 2.25rem; --day: calc(2rem + 46px + 10px); --goc0: 6deg; } }
+  @media (min-width: 1500px) { .leo { --cao: 144px; --le: 2.75rem; } }
+  @media (prefers-reduced-motion: reduce) { .leo, .leo__nan, .leo--mo .leo__nan, .leo__icon, .leo__tutor, .leo__bong { transition-duration: 0s; transition-delay: 0s; } }
+</style>

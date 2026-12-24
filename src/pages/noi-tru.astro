@@ -8,11 +8,14 @@
 //
 // 22/12/2026: bản gọn theo trang trường lớn (ảnh lớn, ít chữ). Phần giải thích nằm trong <details>, chữ vẫn có sẵn trong HTML.
 // Lọc giọng AI trong chữ hiển thị và câu trả lời hỏi đáp (cùng một mảng với schema). H1 đổi thành câu thẳng, title giữ nguyên.
+// 24/12/2026, chủ trường: "hình đang bị to quá, bố cục không rõ ràng". Câu trả lời của từng tiêu đề hiện ngay (bảng so sánh,
+// lịch theo giờ, giá), ảnh thu nhỏ đi kèm một bên; thân trang không còn ảnh nào cao quá 400px.
 // Thứ tự: DauCon + form → nội trú là gì + cấp 2, 3 (ô ảnh) → một ngày (ô ảnh, tab) → chăm sóc (tab) → chi phí
 // (hai cơ sở + bảng phí) → đặt lịch (3 bước + form + người viết) → hỏi đáp → xem tiếp (ô ảnh).
 import KhungTrang from '../components/trang/KhungTrang.astro';
 import DauCon from '../components/trang/trang-con/DauCon.astro';
 import FormCon from '../components/trang/trang-con/FormCon.astro';
+import DangKyCon from '../components/trang/trang-con/DangKyCon.astro';
 import PhanCon from '../components/trang/trang-con/PhanCon.astro';
 import TabCon from '../components/trang/trang-con/TabCon.astro';
 import HoiDapCon from '../components/trang/trang-con/HoiDapCon.astro';
@@ -176,6 +179,16 @@ const lich = [
   { gio: '21:45', viec: 'Tắt đèn, đi ngủ' },
 ];
 
+// Sáu mốc hiện sẵn, rút từ `lich`; lịch đủ nằm trong phần bấm mở.
+const mocNgay = [
+  { gio: '06:30', viec: 'Thức dậy, tập thể dục' },
+  { gio: '07:30', viec: 'Vào lớp' },
+  { gio: '11:50', viec: 'Ăn trưa, nghỉ trưa' },
+  { gio: '16:30', viec: 'Thể thao, câu lạc bộ, ăn tối' },
+  { gio: '19:30', viec: 'Tự học có quản nhiệm' },
+  { gio: '21:45', viec: 'Tắt đèn, đi ngủ' },
+];
+
 const coSo = [
   {
     ten: 'Cơ sở Gò Vấp',
@@ -224,46 +237,19 @@ const xemTiep = [
     capNhatIso="2026-12-22"
     nguoi="Nguyễn Mạnh Dương"
     so={soDau}
-    nut={{ chu: 'Xem chi phí nội trú', href: '#chi-phi', viTri: 'hero', cta: 'noi-tru-dau-chi-phi' }}
+    nut={{ chu: 'Đặt lịch trải nghiệm', href: '#dang-ky', viTri: 'hero', cta: 'noi-tru-dau-dat-lich' }}
+    nutPhu={{ chu: 'Xem chi phí nội trú', href: '#chi-phi', viTri: 'hero', cta: 'noi-tru-dau-chi-phi' }}
     bo={NEN_DAU}
     alt="Học sinh trung học Việt Anh thuyết trình bên màn hình, các bạn mặc đồng phục xanh ngồi quanh bàn lắng nghe"
     viTri="50% 40%"
-  >
-    <FormCon
-      formId="noitru-form"
-      funnelCode="noi-tru-pillar"
-      submitText="Đặt lịch trải nghiệm nội trú"
-      nextText="Tiếp tục"
-      phoneFirst={true}
-      levelChoice={true}
-      title="Đặt lịch trải nghiệm nội trú"
-      description=""
-    />
-  </DauCon>
+  />
 
   <!-- ══════ 1. Nội trú là gì + hai cấp học: hai ô ảnh lớn ══════ -->
   <PhanCon id="noi-tru-la-gi" tieuDe="Trường nội trú là gì? Khác gì bán trú và ký túc xá?">
     <p slot="mo">Trường nội trú là nơi học sinh ăn, ở, học và sinh hoạt ngay trong khuôn viên trường.</p>
 
-    <div id="cap-2-cap-3">
-      <h3 class="nt-h3">Trường nội trú cấp 2, cấp 3 tại TP.HCM</h3>
-      <div class="nt-o nt-o--2" data-hien>
-        <a href="/trung-hoc-co-so">
-          <img {...bo('thcs-ve-so-do')} sizes="(max-width: 640px) 92vw, 640px" alt="Nữ sinh Việt Anh vẽ sơ đồ trên tờ giấy lớn trong giờ học nhóm" width="800" height="953" loading="lazy" decoding="async" style="object-position:50% 25%" />
-          <span class="nt-o__nhan"><b>Cấp 2</b> lớp 6–9</span>
-        </a>
-        <a href="/trung-hoc-pho-thong">
-          <img {...bo('thpt-gio-tay')} sizes="(max-width: 640px) 92vw, 640px" alt="Học sinh Việt Anh cùng giơ tay trong một buổi sinh hoạt" width="800" height="771" loading="lazy" decoding="async" style="object-position:50% 40%" />
-          <span class="nt-o__nhan"><b>Cấp 3</b> lớp 10–12</span>
-        </a>
-      </div>
-    </div>
-
-    <details slot="gap" class="tc-gap">
-      <summary>So với bán trú và ở nhà</summary>
-      <p>Trường nội trú là trường mà học sinh ăn, ở, học và sinh hoạt ngay trong khuôn viên trường, có đội ngũ quản sinh và giáo viên phụ trách ngoài giờ học.</p>
-      <p>Nội trú khác <b>bán trú</b> (con chỉ ở trường ban ngày) và <b>ký túc xá đại học</b> (sinh viên tự quản là chính). Ở nội trú phổ thông, người lớn vẫn hiện diện trong từng khung giờ.</p>
-      <div class="tc-ss">
+    <div class="nt-khac">
+      <div class="tc-bang tc-bang--xep tc-bang--xep3 nt-ss">
       <table>
         <thead>
           <tr>
@@ -292,6 +278,37 @@ const xemTiep = [
             <td data-nhan="Bán trú" data-tc="Rèn nếp sống (ngủ, ăn, thể thao)">Một nửa trường, một nửa nhà</td>
             <td data-nhan="Ở nhà" data-tc="Rèn nếp sống (ngủ, ăn, thể thao)">Tùy gia đình</td>
           </tr>
+        </tbody>
+      </table>
+      </div>
+      <div id="cap-2-cap-3">
+        <h3 class="nt-h3">Trường nội trú cấp 2, cấp 3 tại TP.HCM</h3>
+        <a class="nt-cap23" href="/trung-hoc-co-so">
+          <img {...bo('thcs-ve-so-do')} sizes="160px" alt="Nữ sinh Việt Anh vẽ sơ đồ trên tờ giấy lớn trong giờ học nhóm" width="800" height="953" loading="lazy" decoding="async" style="object-position:50% 25%" />
+          <span><b>Cấp 2</b> lớp 6–9</span>
+        </a>
+        <a class="nt-cap23" href="/trung-hoc-pho-thong">
+          <img {...bo('thpt-gio-tay')} sizes="160px" alt="Học sinh Việt Anh cùng giơ tay trong một buổi sinh hoạt" width="800" height="771" loading="lazy" decoding="async" style="object-position:50% 40%" />
+          <span><b>Cấp 3</b> lớp 10–12</span>
+        </a>
+      </div>
+    </div>
+
+    <details slot="gap" class="tc-gap">
+      <summary>So với bán trú và ở nhà</summary>
+      <p>Trường nội trú là trường mà học sinh ăn, ở, học và sinh hoạt ngay trong khuôn viên trường, có đội ngũ quản sinh và giáo viên phụ trách ngoài giờ học.</p>
+      <p>Nội trú khác <b>bán trú</b> (con chỉ ở trường ban ngày) và <b>ký túc xá đại học</b> (sinh viên tự quản là chính). Ở nội trú phổ thông, người lớn vẫn hiện diện trong từng khung giờ.</p>
+      <div class="tc-bang tc-bang--xep tc-bang--xep3 nt-ss">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Tiêu chí</th>
+            <th scope="col" class="tc-noi">Nội trú</th>
+            <th scope="col">Bán trú</th>
+            <th scope="col">Ở nhà, đưa đón</th>
+          </tr>
+        </thead>
+        <tbody>
           <tr>
             <td>Phù hợp với</td>
             <td data-nhan="Nội trú" data-tc="Phù hợp với" class="tc-noi">Gia đình muốn con rèn tự lập, nhà xa, bố mẹ bận công tác</td>
@@ -306,7 +323,7 @@ const xemTiep = [
           </tr>
         </tbody>
       </table>
-    </div>
+      </div>
       <p><b class="nt-dam">Nội trú không phải lựa chọn tốt nhất cho mọi đứa trẻ.</b> Nếu gia đình có thời gian kèm con mỗi tối và con đang ổn, ở nhà là một lựa chọn tốt. Nội trú phát huy giá trị nhất khi gia đình muốn con rèn tự lập có hệ thống, hoặc buổi tối của con đang bị bỏ trống.</p>
     </details>
     <details slot="gap" class="tc-gap">
@@ -360,18 +377,12 @@ const xemTiep = [
 
     <TabCon id="nt-ngay" nhan="Loại ngày" tab={[{ ma: 'thuong', ten: 'Ngày thường' }, { ma: 'cuoi-tuan-tab', ten: 'Cuối tuần' }, { ma: 'dien-thoai-tab', ten: 'Điện thoại' }]}>
       <div slot="thuong">
-        <div class="nt-o nt-vuot" data-hien>
-          <figure>
-            <img {...bo('noi-tru-vao-lop')} sizes="(max-width: 640px) 84vw, 420px" alt="Nam sinh Việt Anh giơ tay phát biểu, trước mặt là máy tính xách tay" width="800" height="833" loading="lazy" decoding="async" />
-            <figcaption class="nt-o__nhan"><b>07:30</b> Vào lớp</figcaption>
-          </figure>
-          <figure>
-            <img {...bo('noi-tru-da-bong')} sizes="(max-width: 640px) 84vw, 420px" alt="Học sinh Việt Anh đá bóng trên sân cỏ của trường, một bạn giơ tay ăn mừng" width="800" height="914" loading="lazy" decoding="async" style="object-position:40% 30%" />
-            <figcaption class="nt-o__nhan"><b>16:30</b> Thể thao</figcaption>
-          </figure>
-          <figure>
-            <img {...bo('giai-ma-tiem-nang-gio-tu-hoc')} sizes="(max-width: 640px) 84vw, 760px" alt="Nhóm học sinh trung học làm bài trên máy tính xách tay trong lớp" width="800" height="468" loading="lazy" decoding="async" style="object-position:38% 50%" />
-            <figcaption class="nt-o__nhan"><b>19:30</b> Tự học</figcaption>
+        <div class="nt-ngay">
+          <ol class="nt-gio">
+            {mocNgay.map((m) => <li><b>{m.gio}</b><span>{m.viec}</span></li>)}
+          </ol>
+          <figure class="nt-ngay__anh">
+            <img {...bo('noi-tru-da-bong')} sizes="(max-width: 900px) 92vw, 480px" alt="Học sinh Việt Anh đá bóng trên sân cỏ của trường, một bạn giơ tay ăn mừng" width="800" height="914" loading="lazy" decoding="async" style="object-position:40% 24%" />
           </figure>
         </div>
         <div class="tc-gap-hang">
@@ -462,12 +473,33 @@ const xemTiep = [
     </TabCon>
   </PhanCon>
 
+  <!-- Form trong mạch nội dung: trước nằm trong banner, giữ formId và funnelCode để nguồn lead không đổi -->
+  <DangKyCon
+    id="dang-ky"
+    tieuDe="Con sẽ ở nội trú từ lớp mấy?"
+    mo="Gia đình có thể ở cùng con một buổi, xem giờ tự học, ăn thử bữa tối."
+    lop={[{ v: 'lop-6', ten: '6', doc: 'Lớp 6' }, { v: 'lop-7', ten: '7', doc: 'Lớp 7' }, { v: 'lop-8', ten: '8', doc: 'Lớp 8' }, { v: 'lop-9', ten: '9', doc: 'Lớp 9' }, { v: 'lop-10', ten: '10', doc: 'Lớp 10' }, { v: 'lop-11', ten: '11', doc: 'Lớp 11' }, { v: 'lop-12', ten: '12', doc: 'Lớp 12' }]}
+    anh={{ goc: ANH_BAN_MOI, alt: 'Cô giáo cùng nhóm học sinh trung học ngồi trên sàn chơi trò chơi, các bạn cười vui', viTri: '60% 40%' }}
+  >
+    <FormCon
+      formId="noitru-form"
+      funnelCode="noi-tru-pillar"
+      schoolLevel=""
+      submitText="Đặt lịch trải nghiệm nội trú"
+      nextText="Tiếp tục"
+      phoneFirst={true}
+      title=""
+      description=""
+      socialProof=""
+    />
+  </DangKyCon>
+
   <!-- ══════ 3. Chăm sóc: một tab một ý, ảnh lớn cạnh con số to ══════ -->
   <PhanCon id="cham-soc" tieuDe="Chăm sóc học sinh ở nội trú">
     <TabCon id="nt-cham" nhan="Chọn nội dung" tab={[{ ma: 'quan-nhiem-tab', ten: 'Buổi tối, ban đêm' }, { ma: 'an-toan-tab', ten: 'An toàn' }, { ma: 'lop-6-tab', ten: 'Lớp 6' }, { ma: 'hoc-luc-tab', ten: 'Học lực' }, { ma: 'gia-dinh-tab', ten: 'Gia đình' }, { ma: 'tu-lap-tab', ten: 'Tự lập' }]}>
       <div slot="quan-nhiem-tab">
         <div class="nt-pn" id="quan-nhiem">
-          <figure class="nt-pn__anh"><img {...bo('thcs-thay-va-tro')} sizes="(max-width: 900px) 92vw, 620px" alt="Thầy giáo ngồi trao đổi với ba học sinh quanh bàn trong lớp" width="800" height="533" loading="lazy" decoding="async" style="object-position:55% 50%" /></figure>
+          <figure class="nt-pn__anh"><img {...bo('thcs-thay-va-tro')} sizes="(max-width: 900px) 92vw, 480px" alt="Thầy giáo ngồi trao đổi với ba học sinh quanh bàn trong lớp" width="800" height="533" loading="lazy" decoding="async" style="object-position:55% 50%" /></figure>
           <div class="nt-pn__chu">
             <h3>Quản nhiệm nội trú buổi tối và ban đêm</h3>
             <p class="nt-cau-ngan">Mỗi học sinh nội trú có một quản nhiệm cố định, hỏi thăm con mỗi ngày.</p>
@@ -530,7 +562,7 @@ const xemTiep = [
       </div>
       <div slot="lop-6-tab">
         <div class="nt-pn" id="lop-6">
-          <figure class="nt-pn__anh"><img src={`${ANH_BAN_MOI}-1280.webp`} srcset={`${ANH_BAN_MOI}-800.webp 800w, ${ANH_BAN_MOI}-1280.webp 1280w, ${ANH_BAN_MOI}-1920.webp 1920w`} sizes="(max-width: 900px) 92vw, 700px" alt="Cô giáo cùng nhóm học sinh trung học ngồi trên sàn chơi trò chơi, các bạn cười vui" width="1920" height="1332" loading="lazy" decoding="async" style="object-position:60% 40%" /></figure>
+          <figure class="nt-pn__anh"><img {...bo('tam-ly-lam-viec-nhom')} sizes="(max-width: 900px) 92vw, 480px" alt="Cô giáo ngồi trên sàn cùng hai học sinh làm việc nhóm" width="800" height="533" loading="lazy" decoding="async" style="object-position:60% 50%" /></figure>
           <div class="nt-pn__chu">
             <h3>Nội trú cho học sinh lớp 6</h3>
             <p class="nt-cau-ngan">Lớp 6 không quá nhỏ, nếu môi trường đúng lứa tuổi và chuyển đổi từ từ.</p>
@@ -554,7 +586,7 @@ const xemTiep = [
       </div>
       <div slot="hoc-luc-tab">
         <div class="nt-pn" id="hoc-tot-hon">
-          <figure class="nt-pn__anh"><img {...bo('noi-tru-doi-ban-cung-hoc')} sizes="(max-width: 900px) 92vw, 640px" alt="Hai nữ sinh Việt Anh cùng làm bài bên một bàn học" width="800" height="544" loading="lazy" decoding="async" /></figure>
+          <figure class="nt-pn__anh"><img {...bo('noi-tru-doi-ban-cung-hoc')} sizes="(max-width: 900px) 92vw, 480px" alt="Hai nữ sinh Việt Anh cùng làm bài bên một bàn học" width="800" height="544" loading="lazy" decoding="async" /></figure>
           <div class="nt-pn__chu">
             <h3>Nội trú có giúp con học tốt hơn không?</h3>
             <p class="nt-cau-ngan">Buổi tối có giờ giấc rõ và có người đỡ đúng lúc.</p>
@@ -581,7 +613,7 @@ const xemTiep = [
       </div>
       <div slot="gia-dinh-tab">
         <div class="nt-pn" id="ket-noi">
-          <figure class="nt-pn__anh"><img src={`${ANH_ME_CON}-800.webp`} srcset={`${ANH_ME_CON}-800.webp 800w, ${ANH_ME_CON}-1200.webp 1200w`} sizes="(max-width: 900px) 92vw, 640px" alt="Mẹ cười ôm con trai mặc đồng phục vàng Việt Anh trong lớp học" width="1200" height="800" loading="lazy" decoding="async" style="object-position:45% 30%" /></figure>
+          <figure class="nt-pn__anh"><img src={`${ANH_ME_CON}-800.webp`} srcset={`${ANH_ME_CON}-800.webp 800w, ${ANH_ME_CON}-1200.webp 1200w`} sizes="(max-width: 900px) 92vw, 480px" alt="Mẹ cười ôm con trai mặc đồng phục vàng Việt Anh trong lớp học" width="1200" height="800" loading="lazy" decoding="async" style="object-position:45% 30%" /></figure>
           <div class="nt-pn__chu">
             <h3>Liên lạc giữa gia đình và con ở nội trú</h3>
             <p class="nt-cau">&ldquo;Tôi muốn con tự lập, nhưng tôi sợ xa con.&rdquo;</p>
@@ -633,7 +665,6 @@ const xemTiep = [
       </div>
     </TabCon>
 
-    <p class="nt-giua" slot="duoi"><a class="tm-nut tm-nut--vang" href="#noitru-bottom-form-noi-tru-bottom" data-cta="noi-tru-giua-dat-lich" data-cta-position="giua-trang">Đặt lịch trải nghiệm nội trú</a></p>
   </PhanCon>
 
   <!-- ══════ 4. Chi phí: hai cơ sở chính thức (ảnh lớn, giá to, chỉ đường) + bảng phí gọn ══════ -->
@@ -644,11 +675,12 @@ const xemTiep = [
       {coSo.map((c) => (
         <article class="tc-the">
           <span class="tc-the__anh">
-            <img src={`${c.anh}-1120.webp`} srcset={`${c.anh}-640.webp 640w, ${c.anh}-1120.webp 1120w`} sizes="(max-width: 768px) 92vw, 640px" alt={c.alt} width="1120" height="694" loading="lazy" decoding="async" />
+            <img src={`${c.anh}-1120.webp`} srcset={`${c.anh}-640.webp 640w, ${c.anh}-1120.webp 1120w`} sizes="(max-width: 768px) 92vw, 260px" alt={c.alt} width="1120" height="694" loading="lazy" decoding="async" />
           </span>
           <div class="tc-the__than">
             <h3><a href={c.href}>{c.ten}</a></h3>
             <p class="nt-gia"><b>{vnd(c.gia)}đ</b> /tháng</p>
+            <p class="nt-dc">≈ {c.nam} triệu/năm học 10 tháng</p>
             <p class="nt-dc">{c.diaChi}</p>
             <p class="nt-nut">
               <a class="tm-nut tm-nut--navy" href={c.chiDuong} target="_blank" rel="noopener" data-cta={`noi-tru-chi-duong-${c.ma}`} data-cta-position="chi-phi">Chỉ đường</a>
@@ -670,16 +702,6 @@ const xemTiep = [
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td>Tiền ở nội trú (Gò Vấp)</td>
-            <td data-nhan="Mức phí"><b>2.500.000đ/tháng</b><span class="tc-o-ghi">≈ 25 triệu/năm học 10 tháng</span></td>
-            <td data-nhan="Ghi chú">Gồm giờ kèm homework hằng ngày</td>
-          </tr>
-          <tr>
-            <td>Tiền ở nội trú (Bình Tân)</td>
-            <td data-nhan="Mức phí"><b>3.200.000đ/tháng</b><span class="tc-o-ghi">≈ 32 triệu/năm học 10 tháng</span></td>
-            <td data-nhan="Ghi chú">Gồm giờ kèm homework hằng ngày</td>
-          </tr>
           <tr>
             <td>Ăn tối tại trường</td>
             <td data-nhan="Mức phí">~50.000đ/bữa</td>
@@ -725,7 +747,7 @@ const xemTiep = [
         </ol>
         <details class="tc-gap">
           <summary>Từng bước và giờ đón khách</summary>
-          <p><b>Bước 1. Đặt lịch tham quan khu nội trú.</b> Để lại thông tin tại biểu mẫu đầu trang hoặc gọi hotline <a href="tel:0916961409" data-cta="noi-tru-buoc-goi">0916 961 409</a> để xem trực tiếp phòng ở, bếp ăn và khu tự học. Trường đón anh chị Thứ 2 – Thứ 7, 07:00–19:00; Chủ Nhật hẹn trước vẫn tham quan được.</p>
+          <p><b>Bước 1. Đặt lịch tham quan khu nội trú.</b> Để lại thông tin tại biểu mẫu trên trang này hoặc gọi hotline <a href="tel:0916961409" data-cta="noi-tru-buoc-goi">0916 961 409</a> để xem trực tiếp phòng ở, bếp ăn và khu tự học. Trường đón anh chị Thứ 2 – Thứ 7, 07:00–19:00; Chủ Nhật hẹn trước vẫn tham quan được.</p>
           <p><b>Bước 2. Trải nghiệm thực tế cùng con.</b> Gia đình có thể ở cùng con một buổi, quan sát giờ tự học 19:30–21:30 có giáo viên kèm homework, ăn thử bữa tối và trao đổi trực tiếp với quản sinh.</p>
           <p><b>Bước 3. Kiểm tra đầu vào &amp; làm thủ tục nhập học.</b> Hoàn tất hồ sơ học bạ, chọn hình thức ở nội trú theo cơ sở Gò Vấp hoặc Bình Tân. Học sinh đầu cấp (lớp 6 và lớp 10) bắt đầu với Học kỳ Foundation bốn tuần đầu.</p>
           <p>Xem thêm <a href="/hoc-phi">bảng học phí chi tiết các cấp học</a>, <a href="/trung-hoc-co-so">chương trình THCS (lớp 6–9)</a> và <a href="/trung-hoc-pho-thong">chương trình THPT (lớp 10–12)</a> trước khi <a href="/dat-lich-tham-quan">đặt lịch tham quan</a>.</p>
@@ -790,36 +812,47 @@ const xemTiep = [
      Thẻ chỉ còn viền xám mảnh đều bốn cạnh hoặc bóng. */
   .tm.tm .tc-form > form.lf.lf.lf.lf.lf { border-top: 1px solid var(--tm-vien); }
   .tm.tm .tc-hoi details.gi-faq-item[open] { border-color: var(--tm-vien); }
-  /* Bảng so sánh: cột Nội trú nổi lên bằng nền trắng và bóng, không viền vàng, không đầu cột chuyển sắc, không vệt sáng. */
-  @media (min-width: 769px) {
-    .tm.tm #noi-tru-la-gi .tc-ss :is(th, td).tc-noi { border-left: 1px solid var(--tc-ke); border-right: 1px solid var(--tc-ke); border-top: 1px solid var(--tc-ke); background: var(--tm-trang); box-shadow: 0 0 28px rgba(18, 19, 58, 0.16); clip-path: inset(0 -34px); }
-    .tm.tm #noi-tru-la-gi .tc-ss thead th.tc-noi { border-radius: var(--tm-bo) var(--tm-bo) 0 0; clip-path: inset(-34px -34px 0 -34px); }
-    .tm.tm #noi-tru-la-gi .tc-ss tbody tr:last-child td.tc-noi { border-bottom: 1px solid var(--tc-ke); border-radius: 0 0 var(--tm-bo) var(--tm-bo); clip-path: inset(0 -34px -34px -34px); }
-    .tm.tm #noi-tru-la-gi .tc-ss tbody tr:last-child td.tc-noi::after { content: none; }
-  }
-  .tm.tm #noi-tru-la-gi .tc-ss thead th.tc-noi::before, .tm.tm #noi-tru-la-gi .tc-ss thead th.tc-noi::after { content: none; }
-  .tm.tm #noi-tru-la-gi .tc-ss thead th.tc-noi { border-color: var(--tc-ke); background: var(--tm-trang); color: var(--tm-navy); box-shadow: none; }
-  @media (min-width: 769px) { .tm.tm #noi-tru-la-gi .tc-ss thead th.tc-noi { box-shadow: 0 0 28px rgba(18, 19, 58, 0.16); } }
   /* Chỉ dùng ở trang này (tiền tố .nt-). Khung và dáng chung nằm ở trang-menu.css, trang-con.css, trang-con-anh.css. */
   .tm.tm .nt-dam { white-space: normal !important; }
   .tm.tm .nt-nho { color: var(--tm-nhat); font-size: 0.875rem; }
   .tm.tm .nt-h3 { margin: 0 0 0.75rem; font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); color: var(--tm-navy); }
   .tm.tm #cap-2-cap-3, .tm.tm #cuoi-tuan, .tm.tm #dien-thoai, .tm.tm .nt-pn, .tm.tm #quy-trinh { scroll-margin-top: 96px; }
 
-  /* Ô ảnh lớn có nhãn vài chữ */
-  .tm.tm .nt-o { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .tm.tm .nt-o--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tm.tm :is(.nt-o, .nt-tiep) > * { position: relative; display: block; margin: 0; overflow: hidden; border-radius: var(--tm-bo); background: var(--tm-xam); isolation: isolate; text-decoration: none; }
-  .tm.tm .nt-o > * { aspect-ratio: 4 / 5; }
-  .tm.tm .nt-o--2 > * { aspect-ratio: 4 / 3; }
-  .tm.tm :is(.nt-o, .nt-tiep) > * > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: 0; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
-  @media (hover: hover) { .tm.tm :is(.nt-o, .nt-tiep) > *:hover > img { transform: scale(1.05); } }
+  /* Phần 1: bảng so sánh bên trái, hai cấp học là hai dòng có ảnh nhỏ bên phải */
+  .tm.tm .nt-khac { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(1.25rem, 3vw, 3rem); align-items: start; }
+  @media (min-width: 769px) {
+    .tm.tm .nt-ss table { table-layout: fixed; }
+    .tm.tm .nt-ss :is(th, td):nth-child(2) { width: 28%; }
+    .tm.tm .nt-ss.tc-bang tbody tr:first-child td { border-top: 1px solid var(--tc-ke); }
+  }
+  .tm.tm .nt-ss.tc-bang :is(th, td).tc-noi { background: var(--tm-xam); color: var(--tm-navy); font-weight: 600 !important; }
+  .tm.tm .nt-ss.tc-bang thead th { background: none; font-size: 0.9375rem; }
+  .tm.tm .nt-cap23 { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1rem; align-items: center; margin-top: 12px; color: var(--tm-navy); text-decoration: none; }
+  .tm.tm .nt-cap23 > img { display: block; width: 100%; height: 92px; object-fit: cover; border-radius: var(--tm-bo); }
+  .tm.tm .nt-cap23 > span { font-size: 1rem; line-height: 1.4; color: var(--tc-chu); }
+  .tm.tm .nt-cap23 b { display: block; font-size: 1.25rem; color: var(--tm-navy); font-weight: 600 !important; }
+  @media (hover: hover) { .tm.tm .nt-cap23:hover b { text-decoration: underline; text-underline-offset: 3px; } }
+
+  /* Phần 2: lịch theo giờ đọc từ trên xuống, một ảnh bên cạnh */
+  .tm.tm .nt-ngay { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.25rem, 3vw, 3rem); align-items: stretch; }
+  .tm.tm .nt-gio { margin: 0; padding: 0.35rem 1.5rem; list-style: none; background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: var(--tm-bo); }
+  .tm.tm .nt-gio li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: baseline; gap: 1rem; margin: 0; padding: 0.8rem 0; border-top: 1px solid var(--tc-ke); }
+  .tm.tm .nt-gio li:first-child { border-top: 0; }
+  .tm.tm .nt-gio b { font-size: 1.375rem; line-height: 1.2; color: var(--tm-navy); font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+  .tm.tm .nt-gio span { font-size: 1.0625rem; line-height: 1.4; color: var(--tc-chu); }
+  .tm.tm .nt-ngay__anh { position: relative; margin: 0; overflow: hidden; border-radius: var(--tm-bo); background: var(--tm-xam); }
+  .tm.tm .nt-ngay__anh > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+
+  /* Bốn ô ảnh "Tìm hiểu thêm" */
+  .tm.tm .nt-tiep > * { position: relative; display: block; margin: 0; overflow: hidden; border-radius: var(--tm-bo); background: var(--tm-xam); isolation: isolate; text-decoration: none; }
+  .tm.tm .nt-tiep > * > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: 0; transition: transform 0.6s cubic-bezier(0.2, 0.75, 0.25, 1); }
+  @media (hover: hover) { .tm.tm .nt-tiep > *:hover > img { transform: scale(1.05); } }
   .tm.tm .nt-o__nhan { position: absolute; z-index: 1; left: 12px; bottom: 12px; max-width: calc(100% - 24px); margin: 0; padding: 10px 16px; border-radius: 10px; background: var(--tm-trang); color: var(--tm-navy); font-size: 1.0625rem; line-height: 1.3; font-weight: 500 !important; box-shadow: 0 6px 20px rgba(18, 19, 58, 0.18); }
   .tm.tm .nt-o__nhan b { display: block; font-size: clamp(1.375rem, 1rem + 1.2vw, 2rem); line-height: 1.15; font-weight: 600 !important; font-variant-numeric: tabular-nums; }
 
   /* Một tab một ý: ảnh lớn một bên, con số hoặc câu lớn một bên */
-  .tm.tm .nt-pn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 3rem); align-items: stretch; }
-  .tm.tm .nt-pn__anh { position: relative; min-height: 460px; margin: 0; overflow: hidden; border-radius: var(--tm-bo); background: var(--tm-xam); }
+  .tm.tm .nt-pn { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.25rem, 3vw, 3rem); align-items: center; }
+  .tm.tm .nt-pn__anh { position: relative; aspect-ratio: 4 / 3; margin: 0; overflow: hidden; border-radius: var(--tm-bo); background: var(--tm-xam); }
   .tm.tm .nt-pn__anh > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
   .tm.tm .nt-pn__chu { display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; min-width: 0; }
   .tm.tm .nt-pn__chu h3 { margin: 0; font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem); line-height: 1.25; color: var(--tm-navy); text-wrap: balance; }
@@ -837,12 +870,11 @@ const xemTiep = [
   .tm.tm .nt-lon--o li { padding: clamp(1.25rem, 3vw, 2.5rem) 1rem; background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: var(--tm-bo); text-align: center; }
   .tm.tm .nt-nhan { margin: 0; padding: 0; list-style: none; }
   .tm.tm .nt-nhan li { margin: 0; padding: 0.8rem 0; border-bottom: 1px solid var(--tc-ke); font-size: 1.25rem; line-height: 1.35; color: var(--tm-navy); font-weight: 500; }
-  .tm.tm .nt-pn--dung { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); align-items: center; }
-  .tm.tm .nt-pn--dung .nt-pn__anh { min-height: 0; aspect-ratio: 560 / 728; }
+  .tm.tm .nt-pn--dung { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); }
+  .tm.tm .nt-pn--dung .nt-pn__anh { aspect-ratio: 560 / 728; }
   .tm.tm .nt-trich { margin: 0 0 0.8rem; padding: 0; border: 0; background: none; }
   .tm.tm .nt-trich p { margin: 0; font-size: 1.125rem; line-height: 1.5; color: var(--tm-navy); font-weight: 600 !important; font-style: normal; }
   .tm.tm .nt-trich cite { display: block; margin-top: 0.4rem; font-size: 0.9375rem; color: var(--tm-nhat); font-style: normal; }
-  .tm.tm .nt-giua { display: flex; justify-content: center; margin: clamp(1.25rem, 2.4vw, 2rem) 0 0; }
 
   /* Lịch một ngày: bảng giờ thật, máy tính chia hai cột */
   .tm.tm .nt-lich { margin: 4px 0 14px; background: var(--tm-trang); border: 1px solid var(--tc-ke); border-radius: var(--tm-bo); overflow: hidden; }
@@ -873,15 +905,17 @@ const xemTiep = [
   .tm.tm .nt-may__truc span:first-child { translate: 0 0; }
   .tm.tm .nt-may__truc span:last-child { translate: -100% 0; }
 
-  /* Chi phí: hai cơ sở chính thức, ảnh lớn, giá to */
+  /* Chi phí: hai cơ sở chính thức, ảnh nhỏ bên trái, giá to bên phải */
   .tm.tm .nt-cs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--tc-khe); margin: 0 0 var(--tc-khe); }
-  .tm.tm .nt-cs .tc-the__anh { aspect-ratio: 16 / 9; }
+  .tm.tm .nt-cs .tc-the { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .tm.tm .nt-cs .tc-the__anh { aspect-ratio: auto; min-height: 210px; }
+  .tm.tm .nt-cs .tc-the__than { justify-content: center; padding: 1.25rem 1.5rem; }
   .tm.tm .nt-cs h3 { margin: 0; font-size: 1.25rem; color: var(--tm-navy); }
   .tm.tm .nt-cs h3 a { text-decoration: none; }
   .tm.tm .nt-cs h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .tm.tm .nt-cs p { margin: 0; }
   .tm.tm .nt-gia { font-size: 1.0625rem !important; }
-  .tm.tm .nt-gia b { font-size: clamp(2.25rem, 1.5rem + 2.2vw, 3.25rem); line-height: 1.1; letter-spacing: -0.02em; color: var(--tm-navy); font-weight: 600 !important; font-variant-numeric: tabular-nums; }
+  .tm.tm .nt-gia b { font-size: clamp(2rem, 1.4rem + 1.4vw, 2.5rem); line-height: 1.2; letter-spacing: -0.02em; color: var(--tm-navy); font-weight: 600 !important; font-variant-numeric: tabular-nums; }
   .tm.tm .nt-dc { font-size: 1rem; color: var(--tc-chu); }
   .tm.tm .nt-nut { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.9rem 0 0; }
   .tm.tm .nt-cs p.nt-nut { margin-top: 0.9rem; }
@@ -903,25 +937,31 @@ const xemTiep = [
 
   /* Xem tiếp: bốn ô ảnh */
   .tm.tm .nt-tiep { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 1.1rem; }
-  .tm.tm .nt-tiep > * { aspect-ratio: 4 / 3; }
+  .tm.tm .nt-tiep > * { aspect-ratio: 16 / 9; }
 
   @media (max-width: 900px) {
-    .tm.tm .nt-chot, .tm.tm .nt-pn, .tm.tm .nt-pn--dung { grid-template-columns: minmax(0, 1fr); }
-    .tm.tm .nt-pn__anh { min-height: 0; aspect-ratio: 4 / 3; }
+    .tm.tm .nt-chot, .tm.tm .nt-khac, .tm.tm .nt-ngay, .tm.tm .nt-pn, .tm.tm .nt-pn--dung { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .nt-pn__anh, .tm.tm .nt-ngay__anh { aspect-ratio: 16 / 9; }
+    .tm.tm .nt-ngay { gap: 12px; }
     .tm.tm .nt-pn--dung .nt-pn__anh { width: 100%; max-width: 15rem; aspect-ratio: 560 / 728; justify-self: center; }
     .tm.tm .nt-lich tbody { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
     .tm.tm .nt-tiep { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 768px) {
-    .tm.tm .nt-cs { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .nt-cs, .tm.tm .nt-cs .tc-the { grid-template-columns: minmax(0, 1fr); }
+    .tm.tm .nt-cs .tc-the__anh { min-height: 0; aspect-ratio: 16 / 7; }
   }
   @media (max-width: 640px) {
-    /* Hàng ô ảnh kéo ngang, ô sau ló ra để biết còn */
-    .tm.tm .tc-phan .nt-vuot { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 82%; gap: 10px; margin: 0 calc(-1 * var(--tm-le)); padding: 2px var(--tm-le) 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-left: var(--tm-le); scrollbar-width: none; }
-    .tm.tm .nt-vuot::-webkit-scrollbar { display: none; }
-    .tm.tm .nt-vuot > * { scroll-snap-align: start; min-width: 0; }
-    .tm.tm .nt-o--2 { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    .tm.tm .nt-o--2 > * { aspect-ratio: 16 / 10; }
+    .tm.tm .nt-gio { padding: 0.25rem 1rem; }
+    .tm.tm .nt-gio li { grid-template-columns: 4.25rem minmax(0, 1fr); gap: 0.75rem; padding: 0.7rem 0; }
+    .tm.tm .nt-gio b { font-size: 1.1875rem; }
+    .tm.tm .nt-ss.tc-bang--xep td.tc-noi { background: none; }
+    .tm.tm .nt-ss.tc-bang--xep td { font-size: 0.9375rem; }
+    .tm.tm .nt-ss.tc-bang--xep tr { gap: 4px 10px; }
+    .tm.tm #cap-2-cap-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+    .tm.tm #cap-2-cap-3 > h3 { grid-column: 1 / -1; margin-bottom: 0; }
+    .tm.tm .nt-cap23 { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+    .tm.tm .nt-cap23 > img { height: 104px; }
     .tm.tm .nt-pn .nt-lon { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
     .tm.tm .nt-pn .nt-lon li { display: grid; grid-template-columns: 8.75rem minmax(0, 1fr); align-items: baseline; gap: 0 0.75rem; }
     .tm.tm .nt-tiep .nt-o__nhan { left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 7px 10px; font-size: 1rem; }
@@ -939,6 +979,5 @@ const xemTiep = [
     .tm.tm .nt-may__chu { grid-column: 1; }
     .tm.tm .nt-may__truc { margin-left: 0; }
     .tm.tm .nt-nut .tm-nut { flex: 1 1 auto; }
-    .tm.tm .nt-giua .tm-nut { width: 100%; white-space: normal; text-align: center; }
   }
 </style>

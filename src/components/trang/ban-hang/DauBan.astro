@@ -4,15 +4,14 @@
  * Cùng dáng và cùng lớp CSS với DauCon (trang-con.css): ảnh thật nét, tấm kính trắng bên trái, thẻ form bên phải.
  * Khác DauCon ở hai chỗ:
  *   - H1 nhận qua khe "h1" để giữ nguyên chữ nhiều tầng của H1 cũ.
- *   - Điện thoại: giấu hàng con số và link phụ trong tấm kính để form lên ngay màn đầu.
- * id "sp-hero" và "mn-hero-form" là neo cũ (nút trên trang trỏ vào), giữ nguyên.
+ *   - Có hàng nút (nut, lk) dẫn xuống form ở thân trang. Banner không chứa form (chủ trường 23/12/2026).
+ * id "sp-hero" là neo cũ, giữ nguyên.
  */
 import { veBreadcrumb } from '../../../lib/va-bc.mjs';
 import '../../../styles/trang-con.css';
 import '../../../styles/trang-con-anh.css';
 import '../../../styles/ban-hang.css';
 import '../../../styles/dau-con.css';
-import nenMo from '../../../data/nen-mo.json';
 
 type Props = {
   bo: { goc: string; co: number[]; avif?: number[]; rong: number; cao: number };
@@ -22,16 +21,17 @@ type Props = {
   mo?: string;
   so?: { so: string; nhan: string }[];
   lk?: { chu: string; href: string; cta: string };
+  /** Nút vàng, dẫn xuống form ở thân trang. Banner không chứa form. */
+  nut?: { chu: string; href: string; cta: string };
   duong: { name: string; href: string }[];
 };
-const { bo, alt, viTri, viTriDt, mo, so = [], lk, duong } = Astro.props;
+const { bo, alt, viTri, viTriDt, mo, so = [], lk, nut, duong } = Astro.props;
 const boSet = (duoi: string, ds: number[]) => ds.map((w) => `${bo.goc}-${w}.${duoi} ${w}w`).join(', ');
-const CO_HIEN = '(max-width: 900px) 100vw, 72vw';
-const mo40 = (nenMo as Record<string, string>)[bo.goc];
+const CO_HIEN = '(max-width: 900px) 100vw, 54vw';
 const kieuAnh = [viTri ? `--tc-vt:${viTri}` : '', viTriDt ? `--tc-vt-dt:${viTriDt}` : ''].filter(Boolean).join(';') || undefined;
 ---
 <Fragment set:html={veBreadcrumb(duong)} />
-<section class="tm-dau tc-dau tc-dau--form bh-dau" id="sp-hero" data-dau aria-labelledby="tc-h1" style={mo40 ? `--tc-mo:url(${mo40})` : undefined}>
+<section class="tm-dau tc-dau bh-dau" id="sp-hero" data-dau aria-labelledby="tc-h1">
   <picture class="tc-dau__nen" style={kieuAnh}>
     {bo.avif?.length ? <source type="image/avif" media="(min-width: 901px)" srcset={boSet('avif', bo.avif)} sizes={CO_HIEN} /> : null}
     <img
@@ -58,7 +58,11 @@ const kieuAnh = [viTri ? `--tc-vt:${viTri}` : '', viTriDt ? `--tc-vt-dt:${viTriD
         ))}
       </ul>
     )}
-    {lk && <a class="bh-dau__lk" href={lk.href} data-cta={lk.cta}>{lk.chu}</a>}
+    {(nut || lk) && (
+      <div class="tc-dau__nuts">
+        {nut && <a class="tm-nut tm-nut--vang tc-dau__nut" href={nut.href} data-cta={nut.cta} data-cta-position="hero">{nut.chu}</a>}
+        {lk && <a class="tm-nut tm-nut--vien tc-dau__nut" href={lk.href} data-cta={lk.cta}>{lk.chu}</a>}
+      </div>
+    )}
   </div>
-  <div class="tc-dau__phai" id="mn-hero-form"><slot /></div>
 </section>

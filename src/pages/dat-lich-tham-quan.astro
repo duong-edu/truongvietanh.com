@@ -7,6 +7,7 @@ import KhungTrang from '../components/trang/KhungTrang.astro';
 import DauBan from '../components/trang/ban-hang/DauBan.astro';
 import TroBan from '../components/trang/ban-hang/TroBan.astro';
 import FormCon from '../components/trang/trang-con/FormCon.astro';
+import DangKyCon from '../components/trang/trang-con/DangKyCon.astro';
 import PhanCon from '../components/trang/trang-con/PhanCon.astro';
 import HoiDapCon from '../components/trang/trang-con/HoiDapCon.astro';
 import TacGiaCon from '../components/trang/trang-con/TacGiaCon.astro';
@@ -67,23 +68,31 @@ const structuredData = [
     viTri="50% 90%"
     viTriDt="50% 68%"
     mo="Buổi tham quan Trường Việt Anh dài 45–60 phút, miễn phí: ba mẹ và con xem phòng học, gặp giáo viên tại Gò Vấp hoặc Bình Tân."
+    nut={{ chu: 'Đặt lịch tham quan', href: '#formArea', cta: 'dat-lich-dau' }}
     duong={[{ name: 'Trang chủ', href: '/' }, { name: 'Tuyển sinh', href: '/tuyen-sinh' }, { name: 'Đặt lịch tham quan', href: '/dat-lich-tham-quan' }]}
   >
     <Fragment slot="h1"><span class="bh-nhan">Đặt lịch tham quan</span> trường Việt Anh<span class="bh-phu">Tour 45-60 phút · Tư vấn cá nhân miễn phí</span></Fragment>
-    <div id="formArea">
-      <FormCon
-        formId="dat-lich"
-        funnelCode="dat-lich-tham-quan"
-        levelChoice="lien-cap"
-        title="Đặt lịch tham quan Trường Việt Anh"
-        description="Trường gọi lại trong 24 giờ để chốt ngày, giờ và cơ sở."
-        nextText="Đặt lịch tham quan"
-        submitText="Gửi"
-        socialProof=""
-        redirectUrl="/dat-lich-tham-quan-cam-on"
-      />
-    </div>
   </DauBan>
+
+  <!-- Form trong mạch nội dung: trước nằm trong banner, giữ formId và funnelCode để nguồn lead không đổi -->
+  <DangKyCon
+    id="formArea"
+    tieuDe="Đặt lịch tham quan Trường Việt Anh"
+    mo="Trường gọi lại trong 24 giờ để chốt ngày, giờ và cơ sở."
+    anh={{ goc: '/images/trang/trang-con/sanh-toa-nha-truong', alt: 'Sảnh toà nhà Trường Việt Anh', viTri: '40% 50%' }}
+  >
+    <FormCon
+      formId="dat-lich"
+      funnelCode="dat-lich-tham-quan"
+      levelChoice="lien-cap"
+      title=""
+      description=""
+      nextText="Đặt lịch tham quan"
+      submitText="Gửi"
+      socialProof=""
+      redirectUrl="/dat-lich-tham-quan-cam-on"
+    />
+  </DangKyCon>
 
   <div class="dl">
     <!-- ══════════ PHẦN 1: ba nơi đón khách, ô ảnh lớn ══════════ -->

@@ -191,12 +191,13 @@ const cao = (o: O) => (o.ngang ? 360 : Math.round(rong(o) * 1.25));
   /* ---------- Máy tính: hai hàng thấp, thẻ nằm lệch trái trên tường ---------- */
   @media (min-width: 1024px) {
     .tm-dau.dg-dau { --khe: 12px; --cao: clamp(150px, 12vw, 176px); padding: 0; }
-    .dg-dau__tuong { padding: var(--khe) 0; }
+    .dg-dau__tuong { position: absolute; inset: 0 0 0 46%; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); padding: 0; overflow: hidden; }
+    .dg-hang { --cao: calc((clamp(420px, 56vh, 500px) - var(--khe)) / 2); }
     .dg-hang--1 { --lau: 140s; }
     .dg-hang--2 { --lau: 160s; }
     /* Hàng 1 bắt đầu lệch phải một đoạn bằng mép trái thẻ chữ + bề rộng thẻ + 20px: ảnh cô trò hiện ngay cạnh thẻ.
        Nội dung lặp theo chu kỳ một bản (100% / 3) nên trôi từ (-1/3 + lệch) tới (-2/3 + lệch) vẫn liền mạch. */
-    .dg-hang--1 { --lech: calc(max(1.25rem, (100vw - 1280px) / 2) + min(560px, 44vw) + 20px); }
+    .dg-hang--1 { --lech: 0px; }
     .dg-hang--1 .dg-hang__ray { animation-name: dg-troi-lech; }
     .dg-dau__dung { top: auto; bottom: calc(var(--khe) + 8px); right: calc(var(--tm-le) - 4px); }
     @media (hover: hover) {

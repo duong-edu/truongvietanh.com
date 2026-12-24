@@ -34,6 +34,7 @@
 import KhungTrang from '../components/trang/KhungTrang.astro';
 import DauCon from '../components/trang/trang-con/DauCon.astro';
 import FormCon from '../components/trang/trang-con/FormCon.astro';
+import DangKyCon from '../components/trang/trang-con/DangKyCon.astro';
 import MucLucCon from '../components/trang/trang-con/MucLucCon.astro';
 import PhanCon from '../components/trang/trang-con/PhanCon.astro';
 import TabCon from '../components/trang/trang-con/TabCon.astro';
@@ -294,24 +295,13 @@ const structuredData = [
     capNhatIso="2026-12-21"
     nguoi="Nguyễn Mạnh Dương"
     so={soDau}
-    nut={nutDau}
+    nut={{ chu: 'Nhận tư vấn', href: '#dang-ky', viTri: 'hero', cta: 'hoc-phi-dau-tu-van' }}
+    nutPhu={nutDau}
     bo={NEN_DAU}
     alt="Cả lớp tiểu học mặc áo đồng phục xanh ngồi ngay ngắn bên bàn học, cùng cười nhìn máy ảnh trong phòng học sáng; bạn nữ tết tóc ngồi bàn đầu"
     viTri="50% 59%"
     viTriDt="50% 45%"
-  >
-    <FormCon
-      formId="hp"
-      funnelCode="pillar-hoc-phi-2026"
-      schoolLevel=""
-      title="Để lại thông tin, nhân viên tư vấn trực tiếp"
-      description="Tư vấn học phí đúng khối của con và mức ưu đãi gia đình được hưởng."
-      socialProof=""
-      nextText="Nhận tư vấn"
-      submitText="Gửi thông tin"
-      successMessage="Đã nhận thông tin của bạn. Nhân viên tư vấn sẽ liên hệ trong 24 giờ làm việc."
-    />
-  </DauCon>
+  />
 
   <MucLucCon muc={mucLuc} />
 
@@ -448,6 +438,27 @@ const structuredData = [
       <p>Tôi muốn bạn đọc được con số đầy đủ trước khi đọc bất kỳ lời giới thiệu nào. Mười lăm năm làm giáo dục, tôi gặp quá nhiều phụ huynh từng &ldquo;vỡ trận&rdquo; tài chính vì một bảng học phí đẹp, rồi các khoản phụ lộ dần ra sau khi đã ghi danh. Vì vậy trang này liệt kê mọi khoản tiền bạn sẽ chi trong một năm ở Việt Anh: khoản nào bắt buộc, khoản nào tùy chọn, khoản nào hoàn lại được.</p>
         </details>
   </PhanCon>
+
+  <!-- Form trong mạch nội dung: trước nằm trong banner, giữ formId và funnelCode để nguồn lead không đổi -->
+  <DangKyCon
+    id="dang-ky"
+    tieuDe="Con sắp vào lớp mấy?"
+    mo="Tư vấn học phí đúng khối của con và mức ưu đãi gia đình được hưởng."
+    lop={[{ v: 'mam-non', ten: 'Mầm non' }, { v: 'lop-1', ten: '1', doc: 'Lớp 1' }, { v: 'lop-2', ten: '2', doc: 'Lớp 2' }, { v: 'lop-3', ten: '3', doc: 'Lớp 3' }, { v: 'lop-4', ten: '4', doc: 'Lớp 4' }, { v: 'lop-5', ten: '5', doc: 'Lớp 5' }, { v: 'lop-6', ten: '6', doc: 'Lớp 6' }, { v: 'lop-7', ten: '7', doc: 'Lớp 7' }, { v: 'lop-8', ten: '8', doc: 'Lớp 8' }, { v: 'lop-9', ten: '9', doc: 'Lớp 9' }, { v: 'lop-10', ten: '10', doc: 'Lớp 10' }, { v: 'lop-11', ten: '11', doc: 'Lớp 11' }, { v: 'lop-12', ten: '12', doc: 'Lớp 12' }]}
+    anh={{ goc: '/images/trang/trang-con/ky-luat-tich-cuc-co-tro-gio-tay', alt: 'Cô giáo và học sinh Trường Việt Anh cùng giơ tay trong giờ học', viTri: '50% 35%' }}
+  >
+    <FormCon
+      formId="hp"
+      funnelCode="pillar-hoc-phi-2026"
+      schoolLevel=""
+      title=""
+      description=""
+      socialProof=""
+      nextText="Nhận tư vấn"
+      submitText="Gửi thông tin"
+      successMessage="Đã nhận thông tin của bạn. Nhân viên tư vấn sẽ liên hệ trong 24 giờ làm việc."
+    />
+  </DangKyCon>
 
   <!-- ══════════ 2. TỔNG CHI PHÍ (gộp "khoản ngoài học phí"): dải navy DUY NHẤT, ba số vàng to; dưới là thẻ trắng
        chứa bảng phí theo nhóm. Ghi chú từng khoản và cách tính nằm trong phần gập. ══════════ -->
@@ -904,9 +915,6 @@ const structuredData = [
 </KhungTrang>
 
 <style is:global>
-  /* Chỉ trang này: ảnh nền màn đầu trải gần hết bề ngang (khung mặc định lùi ảnh sang phải 30%). Bạn tóc mái ngang
-     nhờ vậy rơi vào khoảng trống giữa tấm navy và thẻ form, không bị chữ hay form che mặt. */
-  .tm.tm .tc-dau.tm-dau { --tc-dau-anh: 1%; }
   /* Dải hẹp nền trắng ngay dưới dải ảnh "Học phí đã bao gồm gì": chứa phần gập của dải đó */
   .tm.tm .hp-duoi-dai { padding: 0.6rem var(--tm-le) 0.75rem; background: var(--tm-trang); }
   .tm.tm .hp-duoi-dai > .tc-gap-hang { margin-top: 0; }

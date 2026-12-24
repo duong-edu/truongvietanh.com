@@ -1,0 +1,113 @@
+---
+/**
+ * /hoc-thu (23/12/2026). Trước đây trang này dựng từ src/lib/site-content.ts bằng khuôn chung [...slug].astro và để lộ
+ * ghi chú nội bộ ra ngoài ("Trial class", "Warm lead", "Trang này nên chạm đúng nỗi lo..."), nay có tệp riêng.
+ * Giữ nguyên URL, title, description, canonical, breadcrumb và ba câu hỏi đáp. Chữ lấy từ phần nói với phụ huynh của bản
+ * cũ, chỉ cắt gọt, không thêm dữ kiện mới (thời lượng buổi học, lịch, sĩ số chưa có nguồn chốt thì không ghi).
+ * Form chuẩn của site, funnel_code riêng: hoc-thu.
+ */
+import KhungTrang from '../components/trang/KhungTrang.astro';
+import DauCon from '../components/trang/trang-con/DauCon.astro';
+import DangKyCon from '../components/trang/trang-con/DangKyCon.astro';
+import FormCon from '../components/trang/trang-con/FormCon.astro';
+import PhanCon from '../components/trang/trang-con/PhanCon.astro';
+import HoiDapCon from '../components/trang/trang-con/HoiDapCon.astro';
+import XemTiep from '../components/trang/XemTiep.astro';
+import DatLichCuoi from '../components/trang/DatLichCuoi.astro';
+import { MUC_XEM_TIEP } from '../data/menu-xem-tiep';
+
+const title = 'Đăng Ký Học Thử Miễn Phí Tại Trường Việt Anh TP.HCM';
+const description = 'Trang học thử của Trường Việt Anh, giúp phụ huynh bắt đầu từ một bước nhẹ nhàng để quan sát mức độ phù hợp, sự thích nghi và trải nghiệm thật của con.';
+const canonical = 'https://truongvietanh.com/hoc-thu';
+const ANH = '/images/trang/trang-con';
+
+const luc = [
+  { t: 'Con còn nhút nhát, khó thích nghi', m: 'Ba mẹ quan sát cách thầy cô đón con và cách con phản ứng với môi trường mới.' },
+  { t: 'Gia đình đang so sánh hai trường', m: 'Cho con vào lớp thật thì dễ so sánh hơn là chỉ đọc mô tả.' },
+  { t: 'Ba mẹ muốn xem nề nếp lớp học', m: 'Gia đình nhìn trực tiếp nhịp học và cách cô trò nói chuyện với nhau.' },
+];
+
+const faqs = [
+  { id: 'faq-tham-quan-truoc', q: 'Có nên học thử trước khi đi tham quan không?', a: 'Nếu gia đình đã xác định khá rõ cơ sở và cấp học, con có thể học thử sớm. Nếu còn muốn nhìn trường trước, ba mẹ nên đi tham quan rồi mới cho con học thử.' },
+  { id: 'faq-co-hop-khong', q: 'Học thử có giúp biết con có hợp trường không?', a: 'Một buổi học thử chưa nói hết được cả quá trình học, nhưng ba mẹ thấy rõ phản ứng ban đầu, mức độ thoải mái và cách con nói chuyện với thầy cô, bạn bè.' },
+  { id: 'faq-sau-hoc-thu', q: 'Sau học thử thì nên làm gì tiếp?', a: 'Gia đình có thể nhờ tư vấn thêm, xem học phí hoặc chuẩn bị hồ sơ nhập học, tùy mức độ sẵn sàng.' },
+];
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Trang chủ', item: 'https://truongvietanh.com/' },
+      { '@type': 'ListItem', position: 2, name: title, item: canonical },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+
+const coSo = { href: '/co-so/', ten: 'Hai cơ sở', mo: 'Gò Vấp và Bình Tân, TP.HCM.', anh: '/images/co-so/go-vap-640.webp' };
+const M = MUC_XEM_TIEP;
+---
+
+<KhungTrang title={title} description={description} canonical={canonical} structuredData={structuredData}>
+  <DauCon
+    tieuDe={'Đăng ký học thử miễn phí tại Trường Việt\u00a0Anh'}
+    mo="Còn băn khoăn con có hòa nhập được không, ba mẹ cho con học thử rồi hãy quyết định."
+    bo={{ goc: `${ANH}/tieng-anh-tre-em-co-tro-ben-ban`, co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1365 }}
+    alt="Cô giáo Trường Việt Anh ngồi cùng các bé bên bàn học"
+    viTri="50% 30%"
+    viTriDt="50% 35%"
+    nut={{ chu: 'Đăng ký học thử', href: '#dang-ky', viTri: 'hero', cta: 'hoc-thu-dau-dang-ky' }}
+    nutPhu={{ chu: 'Đặt lịch tham quan trước', href: '/tuyen-sinh/tham-quan-truong/#form-section', cta: 'hoc-thu-dau-tham-quan' }}
+  />
+
+  <PhanCon id="khi-nao" tieuDe="Khi nào nên cho con học thử">
+    <figure class="tc-anh" slot="anh">
+      <img
+        src={`${ANH}/tieu-hoc-nhom-ban-quanh-ban-1280.webp`}
+        srcset={`${ANH}/tieu-hoc-nhom-ban-quanh-ban-800.webp 800w, ${ANH}/tieu-hoc-nhom-ban-quanh-ban-1280.webp 1280w, ${ANH}/tieu-hoc-nhom-ban-quanh-ban-1920.webp 1920w`}
+        sizes="(max-width: 900px) 100vw, 48vw"
+        alt="Nhóm học sinh tiểu học Trường Việt Anh ngồi quanh bàn cùng làm bài"
+        width="1280" height="853" loading="lazy" decoding="async"
+      />
+    </figure>
+    <ul class="ht-luc">
+      {luc.map((o) => <li><h3>{o.t}</h3><p>{o.m}</p></li>)}
+    </ul>
+  </PhanCon>
+
+  <DangKyCon
+    tieuDe="Con học thử lớp mấy?"
+    mo="Nhân viên tư vấn liên hệ trong 24 giờ làm việc."
+    lop={[{ v: 'mam-non', ten: 'Mầm non' }, { v: 'lop-1', ten: '1', doc: 'Lớp 1' }, { v: 'lop-2', ten: '2', doc: 'Lớp 2' }, { v: 'lop-3', ten: '3', doc: 'Lớp 3' }, { v: 'lop-4', ten: '4', doc: 'Lớp 4' }, { v: 'lop-5', ten: '5', doc: 'Lớp 5' }, { v: 'lop-6', ten: '6', doc: 'Lớp 6' }, { v: 'lop-7', ten: '7', doc: 'Lớp 7' }, { v: 'lop-8', ten: '8', doc: 'Lớp 8' }, { v: 'lop-9', ten: '9', doc: 'Lớp 9' }, { v: 'lop-10', ten: '10', doc: 'Lớp 10' }, { v: 'lop-11', ten: '11', doc: 'Lớp 11' }, { v: 'lop-12', ten: '12', doc: 'Lớp 12' }]}
+    anh={{ goc: `${ANH}/ky-luat-tich-cuc-co-tro-gio-tay`, alt: 'Cô giáo và học sinh Trường Việt Anh cùng giơ tay trong giờ học', viTri: '50% 35%' }}
+  >
+    <FormCon
+      formId="hoc-thu"
+      funnelCode="hoc-thu"
+      schoolLevel=""
+      title=""
+      description=""
+      socialProof=""
+      nextText="Đăng ký học thử"
+      submitText="Gửi thông tin"
+      successMessage="Đã nhận thông tin của bạn. Nhân viên tư vấn sẽ liên hệ trong 24 giờ làm việc."
+    />
+  </DangKyCon>
+
+  <HoiDapCon hoi={faqs} />
+  <XemTiep muc={[coSo, M.hocPhi, M.tuyenSinh, M.danhGia]} nen="trang" />
+  <DatLichCuoi ma="hoc-thu" />
+</KhungTrang>
+
+<style is:global>
+  .tm.tm .ht-luc { display: grid; margin: 0; padding: 0; list-style: none; }
+  .tm.tm .ht-luc li { margin: 0; padding: 1.1rem 0; border-top: 1px solid var(--tc-ke); }
+  .tm.tm .ht-luc li:first-child { padding-top: 0; border-top: 0; }
+  .tm.tm .ht-luc h3 { margin: 0 0 0.3rem; font-size: 1.1875rem; line-height: 1.35; color: var(--tm-navy); }
+  .tm.tm .ht-luc p { margin: 0; max-width: 40rem; font-size: 1rem; line-height: 1.6; color: var(--tc-chu); }
+</style>

@@ -1,0 +1,91 @@
+---
+/**
+ * Form nằm trong mạch nội dung trang con (chủ trường 23/12/2026: banner không nhét form, form đặt bên dưới, cách điệu,
+ * dẫn khách tự nhiên về đúng nguồn). Nửa trái là ảnh, nửa phải là MỘT câu hỏi dễ trả lời: bấm chọn lớp của con,
+ * ô họ tên và điện thoại mới mở ra ngay bên dưới. Lớp vừa bấm được ghi vào ô ẩn school_level của form.
+ *
+ * 24/12/2026, chủ trường muốn dải này nổi bật, gợi bấm hơn: nền vàng (cả thân trang chỉ dải này nền vàng), ô lớp là nút navy to
+ * có chữ "Lớp", một làn sáng chạy qua các ô khi khách cuộn tới (hai lượt rồi thôi). Bấm xong ô khác mờ đi, mắt dồn về nút gửi.
+ * Đo tỉ lệ bấm bằng hai sự kiện dataLayer: form_chon_lop_thay (dải hiện trên màn hình) và form_chon_lop (đã bấm).
+ *
+ * `lop`: các ô để bấm. v PHẢI là khoá có trong KHOI_QUAN_TAM_MAP (src/staging-worker.js): 'mam-non', '4-tuoi', 'lop-1'…'lop-12'.
+ *        Bỏ trống: không hỏi, form mở sẵn (trang đặt lịch).
+ * Khe mặc định: FormCon với title="" description="" schoolLevel="" (giữ nguyên formId, funnelCode của trang).
+ */
+type Props = {
+  id?: string;
+  tieuDe: string;
+  mo?: string;
+  lop?: { v: string; ten: string; doc?: string }[];
+  anh: { goc: string; alt: string; viTri?: string };
+};
+const { id = 'dang-ky', tieuDe, mo, lop = [], anh } = Astro.props;
+// Ô chữ ("Mầm non", "4 tuổi") rộng bằng hai ô số. Tổng bề rộng chia đúng số hàng để không có ô lẻ loi ở hàng cuối.
+const it = lop.length <= 4;
+const tong = lop.reduce((n, l) => n + (l.ten.length > 2 && !it ? 2 : 1), 0);
+const cot = tong <= 7 ? tong : tong / 2;
+---
+<section class:list={['tm-dai', 'dk-con', { 'dk-con--hoi': lop.length > 0 }]} id={id} aria-labelledby={`${id}-td`}>
+  <figure class="dk-con__anh">
+    <img
+      src={`${anh.goc}-1280.webp`}
+      srcset={[800, 1280, 1920].map((w) => `${anh.goc}-${w}.webp ${w}w`).join(', ')}
+      sizes="(max-width: 900px) 100vw, 46vw"
+      alt={anh.alt} width="1280" height="853" loading="lazy" decoding="async"
+      style={anh.viTri ? `object-position:${anh.viTri}` : undefined}
+    />
+  </figure>
+  <div class="dk-con__chu">
+    <h2 id={`${id}-td`}>{tieuDe}</h2>
+    {mo && <p class="dk-con__mo">{mo}</p>}
+    {lop.length > 0 && (
+      <div class:list={['dk-con__lop', { 'dk-con__lop--it': it }]} style={`--cot:${cot}`} role="group" aria-labelledby={`${id}-td`}>
+        {lop.map((l, i) => (
+          <button type="button" class:list={['dk-con__o', { 'dk-con__o--chu': l.ten.length > 2 }]} data-lop={l.v} aria-pressed="false" aria-label={l.doc} style={`--i:${i}`}>{l.ten.length <= 2 && <small>Lớp</small>}{l.ten}</button>
+        ))}
+      </div>
+    )}
+    <div class="dk-con__form"><div><slot /></div></div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.dk-con--hoi').forEach((dai) => {
+    const khung = dai.querySelector<HTMLElement>('.dk-con__form');
+    const form = khung?.querySelector('form');
+    const o = [...dai.querySelectorAll<HTMLButtonElement>('.dk-con__o')];
+    if (!khung || !form) return;
+    khung.inert = true;
+    dai.classList.add('dk-con--dong');
+    // Khách cuộn tới: ghi một lần "đã thấy" và cho làn sáng chạy qua các ô
+    const nhin = new IntersectionObserver((ds) => {
+      if (!ds.some((d) => d.isIntersecting)) return;
+      nhin.disconnect();
+      const w = window as any;
+      (w.dataLayer = w.dataLayer || []).push({ event: 'form_chon_lop_thay', form_id: form.id });
+      if (khung.inert) dai.classList.add('dk-con--goi');
+    }, { threshold: 0.6 });
+    nhin.observe(o[0].parentElement!);
+    o.forEach((nut) => nut.addEventListener('click', () => {
+      o.forEach((x) => x.setAttribute('aria-pressed', String(x === nut)));
+      const an = form.querySelector<HTMLInputElement>('input[name="school_level"]');
+      if (an) an.value = nut.dataset.lop || '';
+      const lanDau = khung.inert;
+      khung.inert = false;
+      dai.classList.remove('dk-con--dong', 'dk-con--goi');
+      dai.classList.add('dk-con--chon');
+      const w = window as any;
+      (w.dataLayer = w.dataLayer || []).push({ event: 'form_chon_lop', form_id: form.id, school_level: nut.dataset.lop });
+      // Máy tính: đưa con trỏ vào ô họ tên. Điện thoại thì không, tránh bàn phím bật lên bất ngờ.
+      if (lanDau && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        form.querySelector<HTMLInputElement>('input[name="parent_name"]')?.focus({ preventScroll: true });
+      }
+      // Nút gửi còn khuất dưới màn hình (điện thoại có thanh ba nút ở đáy): cuộn nhẹ cho thấy cả form.
+      if (lanDau) setTimeout(() => {
+        const day = innerWidth <= 900 ? 96 : 24;
+        const du = khung.getBoundingClientRect().bottom - (innerHeight - day);
+        if (du > 0) scrollBy({ top: du, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }, 380);
+    }));
+  });
+</script>

@@ -177,6 +177,9 @@ const co = (k: 'doc' | 'ngang') => (k === 'doc' ? { f: 400, w: 400, h: 500 } : {
   .ha-dung__chay, .ha-dung[aria-pressed='true'] .ha-dung__tam { display: none; }
   .ha-dung[aria-pressed='true'] .ha-dung__chay { display: block; }
 
+  /* Máy tính: tường ảnh nằm nửa phải, nửa trái là khối chữ nền trắng */
+  @media (min-width: 769px) { .ha-kham { left: 46%; padding: 0; } }
+
   /* ---------- Điện thoại: dải ảnh 2 cột so le cao 200px, khối tiêu đề đè lên mép dưới ---------- */
   @media (max-width: 768px) {
     :global(.tm) .ha-dau { display: flex; flex-direction: column; height: auto; padding: 0; }

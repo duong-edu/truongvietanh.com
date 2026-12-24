@@ -10,6 +10,7 @@ import KhungTrang from '../components/trang/KhungTrang.astro';
 import DauBan from '../components/trang/ban-hang/DauBan.astro';
 import TroBan from '../components/trang/ban-hang/TroBan.astro';
 import FormCon from '../components/trang/trang-con/FormCon.astro';
+import DangKyCon from '../components/trang/trang-con/DangKyCon.astro';
 import PhanCon from '../components/trang/trang-con/PhanCon.astro';
 import MucLucCon from '../components/trang/trang-con/MucLucCon.astro';
 import HoiDapCon from '../components/trang/trang-con/HoiDapCon.astro';
@@ -150,18 +151,11 @@ const structuredData = [
     viTri="55% 40%"
     viTriDt="55% 40%"
     so={[{ so: '6 tuần', nhan: 'lớp 1–12' }, { so: '3', nhan: 'chương trình theo cấp' }, { so: '100%', nhan: 'hoàn tiền nếu không hài lòng' }]}
+    nut={{ chu: 'Nhận tư vấn Lion Camp', href: '#dang-ky', cta: 'trai-he-dau-tu-van' }}
     duong={[{ name: 'Trang chủ', href: '/' }, { name: 'Trại hè Lion Camp cho học sinh', href: '/trai-he' }]}
   >
     <p slot="tren" class="bh-dau__tt">Mùa 2026 (15/6 – 25/7) đã kết thúc</p>
     <Fragment slot="h1">Mùa hè này, con bỏ điện thoại xuống,{' '}<span class="bh-nhan">cầm tương lai lên</span> <span class="bh-phu">Lion Camp 2026 · Trại hè AI 6 tuần · Lớp 1 đến lớp 12 · Khung UNESCO</span></Fragment>
-    <FormCon
-      formId="trai-he-hero"
-      funnelCode="sales-trai-he-hero"
-      schoolLevel="tieu-hoc"
-      submitText="Nhận tư vấn Lion Camp →"
-      title="Đăng ký tư vấn miễn phí"
-      description="Gửi brochure, lịch tham quan trong 24 giờ."
-    />
   </DauBan>
 
   <div class="bh-tl">
@@ -242,6 +236,25 @@ const structuredData = [
       ))}
     </Fragment>
   </PhanCon>
+
+  <!-- Form trong mạch nội dung: trước nằm trong banner, giữ formId và funnelCode để nguồn lead không đổi -->
+  <DangKyCon
+    id="dang-ky"
+    tieuDe="Con đang học lớp mấy?"
+    mo="Gửi brochure, lịch tham quan trong 24 giờ."
+    lop={[{ v: 'lop-1', ten: '1', doc: 'Lớp 1' }, { v: 'lop-2', ten: '2', doc: 'Lớp 2' }, { v: 'lop-3', ten: '3', doc: 'Lớp 3' }, { v: 'lop-4', ten: '4', doc: 'Lớp 4' }, { v: 'lop-5', ten: '5', doc: 'Lớp 5' }, { v: 'lop-6', ten: '6', doc: 'Lớp 6' }, { v: 'lop-7', ten: '7', doc: 'Lớp 7' }, { v: 'lop-8', ten: '8', doc: 'Lớp 8' }, { v: 'lop-9', ten: '9', doc: 'Lớp 9' }, { v: 'lop-10', ten: '10', doc: 'Lớp 10' }, { v: 'lop-11', ten: '11', doc: 'Lớp 11' }, { v: 'lop-12', ten: '12', doc: 'Lớp 12' }]}
+    anh={{ goc: '/images/trang/trang-con/toan-tu-duy-ca-nhom-quanh-ban', alt: 'Học sinh Trường Việt Anh cùng làm việc nhóm quanh bàn tròn', viTri: '50% 50%' }}
+  >
+    <FormCon
+      formId="trai-he-hero"
+      funnelCode="sales-trai-he-hero"
+      schoolLevel=""
+      submitText="Nhận tư vấn Lion Camp →"
+      title=""
+      description=""
+      socialProof=""
+    />
+  </DangKyCon>
 
   <section class="tm-dai tc-nua tc-dai--kem bh-nua-trang" id="sp-textimg" aria-labelledby="sp-textimg-td">
     <figure class="tc-nua__anh">

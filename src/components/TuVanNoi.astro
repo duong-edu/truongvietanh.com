@@ -52,26 +52,46 @@ const schoolLevel = cap.length === 1 ? cap[0][1] : 'lien-cap';
 var the=w.querySelector('#tvnThe'),mo=w.querySelector('.tvn__nguoi-nut'),nguoi=w.querySelector('[data-tvn-nguoi]');
 function dl(o){try{(window.dataLayer=window.dataLayer||[]).push(o)}catch(e){}}
 try{if(sessionStorage.getItem('tvn_an'))w.classList.add('tvn--an')}catch(e){}
-function dat(on){the.hidden=!on;mo.setAttribute('aria-expanded',on?'true':'false');w.classList.toggle('tvn--mo',on);
-  if(on){dl({event:'tvn_open'});var i=the.querySelector('input');i&&i.focus({preventScroll:true})}}
-mo.addEventListener('click',function(){dat(the.hidden)});
+// Mở và đóng có chuyển cảnh: chị tư vấn bay từ chỗ đứng vào đầu thẻ (đóng thì bay về), thẻ nở ra từ phía nút Zalo.
+var anhTo=mo.querySelector('img'),anhNho=w.querySelector('.tvn__dau-nguoi'),dangMo=false,luot=0,EM='cubic-bezier(.22,.8,.24,1)';
+var tinh=function(){return !the.animate||matchMedia('(prefers-reduced-motion: reduce)').matches};
+function bay(tu,den,dich,nay){
+  if(!tu.width||!den.width)return;
+  var a=anhTo.cloneNode();a.className='tvn__bay';a.style.cssText='left:'+den.left+'px;top:'+den.top+'px;width:'+den.width+'px;height:'+den.height+'px';
+  document.body.appendChild(a);dich.style.opacity='0';
+  a.animate([{transform:'translate('+(tu.left-den.left)+'px,'+(tu.top-den.top)+'px) scale('+tu.width/den.width+')'},{transform:'none'}],{duration:460,easing:EM,fill:'both'}).finished.catch(function(){}).then(function(){a.remove();if(nay===luot||!dangMo||dich===anhNho)dich.style.opacity=''})}
+function dat(on){if(on===dangMo)return;dangMo=on;var nay=++luot,em=tinh(),r1=(on?anhTo:anhNho).getBoundingClientRect();
+  mo.setAttribute('aria-expanded',on?'true':'false');the.getAnimations&&the.getAnimations().forEach(function(x){x.cancel()});
+  if(on){the.style.bottom=w.querySelector('.tvn__zalo').offsetHeight+16+'px'; // luôn nằm trên nút Zalo 16px, kể cả lúc đang đóng
+    the.hidden=false;w.classList.add('tvn--mo');dl({event:'tvn_open'});
+    if(!em){bay(r1,anhNho.getBoundingClientRect(),anhNho,nay);
+      the.animate([{opacity:0,transform:'translateY(36px) scale(.86)'},{opacity:1,offset:.3},{opacity:1,transform:'none'}],{duration:420,easing:EM});
+      w.querySelector('.tvn__than').animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:360,delay:140,easing:EM,fill:'backwards'})}
+    var i=the.querySelector('input[name="parent_name"]');i&&i.focus({preventScroll:true})}
+  else{w.classList.remove('tvn--mo');
+    if(em){the.hidden=true;return}
+    if(!w.classList.contains('tvn--an'))bay(r1,anhTo.getBoundingClientRect(),anhTo,nay);
+    the.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(20px) scale(.94)'}],{duration:220,easing:'ease-in',fill:'forwards'}).finished.then(function(x){if(nay===luot)the.hidden=true;x.cancel()},function(){})}}
+mo.addEventListener('click',function(){dat(!dangMo)});
 w.querySelector('[data-tvn-dong]').addEventListener('click',function(){dat(false)});
-w.querySelector('[data-tvn-an]').addEventListener('click',function(){dat(false);w.classList.add('tvn--an');try{sessionStorage.setItem('tvn_an','1')}catch(e){}dl({event:'tvn_hide'})});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!the.hidden)dat(false)});
-document.addEventListener('click',function(e){if(!the.hidden&&!w.contains(e.target))dat(false)});
-// Không che nút gửi của form nào: theo dõi góc dưới phải, nút gửi lọt vào góc đó thì cụm nút nổi tạm ẩn (màn thấp 1280×720, 1366×657).
-if('IntersectionObserver' in window){var gui=[].filter.call(document.querySelectorAll('form.lead-form .form-btn, .sr-formcard button'),function(b){return !w.contains(b)});var io,che=new Set(),hen;
-  var theo=function(){if(io)io.disconnect();che.clear();w.classList.remove('tvn--che');var r=w.getBoundingClientRect();if(!r.width)return;var m=function(v){return '-'+Math.max(0,Math.round(v))+'px'};
-    io=new IntersectionObserver(function(ds){ds.forEach(function(d){d.isIntersecting?che.add(d.target):che.delete(d.target)});w.classList.toggle('tvn--che',che.size>0&&the.hidden)},{rootMargin:m(r.top)+' '+m(innerWidth-r.right)+' '+m(innerHeight-r.bottom)+' '+m(r.left)});
-    gui.forEach(function(b){io.observe(b)})};
-  if(gui.length){requestAnimationFrame(theo);addEventListener('load',function(){setTimeout(theo,300)});addEventListener('resize',function(){clearTimeout(hen);hen=setTimeout(theo,200)})}}
+w.querySelector('[data-tvn-an]').addEventListener('click',function(){w.classList.add('tvn--an');dat(false);try{sessionStorage.setItem('tvn_an','1')}catch(e){}dl({event:'tvn_hide'})});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&dangMo)dat(false)});
+document.addEventListener('click',function(e){if(dangMo&&!w.contains(e.target))dat(false)});
+// Không che ô nhập, nút gửi của form nào: theo dõi góc dưới phải (nút Zalo và nút Đặt lịch), ô hay nút lọt vào góc đó thì cả hai nút nổi cùng tạm ẩn (màn thấp 1280×720, 1366×657).
+if('IntersectionObserver' in window){var gui=[].filter.call(document.querySelectorAll('form.lead-form :is(.form-btn, .form-input), .sr-formcard button, .cs__day a, .tm .tm-chot a'),function(b){return !w.contains(b)});var ios=[],hen;
+  // Đo riêng từng phần (ảnh, nút Zalo, nút Đặt lịch): gộp một vùng thì ẩn oan cả khi không che gì.
+  var theo=function(){ios.forEach(function(o){o.disconnect()});ios=[];w.classList.remove('tvn--che');var che=new Set(),m=function(v){return '-'+Math.max(0,Math.round(v))+'px'};
+    [w.querySelector('.tvn__nguoi'),w.querySelector('.tvn__zalo'),document.getElementById('desk-book')].forEach(function(phan,so){var r=phan&&phan.getBoundingClientRect();if(!r||!r.width)return;
+      var o=new IntersectionObserver(function(ds){ds.forEach(function(d){var k=so+'-'+gui.indexOf(d.target);d.isIntersecting?che.add(k):che.delete(k)});w.classList.toggle('tvn--che',che.size>0&&the.hidden)},{rootMargin:m(r.top)+' '+m(innerWidth-r.right)+' '+m(innerHeight-r.bottom)+' '+m(r.left)});
+      gui.forEach(function(b){o.observe(b)});ios.push(o)})};
+  if(gui.length){requestAnimationFrame(theo);addEventListener('load',function(){setTimeout(theo,300)});var lai=function(){clearTimeout(hen);hen=setTimeout(theo,200)};addEventListener('resize',lai);if('ResizeObserver' in window)new ResizeObserver(lai).observe(w)}}
 })();
 </script>
 <style is:global>
   .zalo-float.tvn{ background:none; padding:0; box-shadow:none; animation:none; border-radius:0; display:flex; flex-direction:column; align-items:center; bottom:1.75rem; left:auto; right:1.5rem; }
   .zalo-float.tvn:hover{ transform:none; box-shadow:none; }
   .zalo-float.tvn{ transition:opacity .2s ease, visibility .2s; }
-  .zalo-float.tvn.tvn--che{ opacity:0; visibility:hidden; pointer-events:none; }
+  .zalo-float.tvn.tvn--che, body:has(.tvn--che) .desk-book{ opacity:0; visibility:hidden; pointer-events:none; }
 
   /* Ảnh tư vấn viên */
   .tvn__nguoi{ position:relative; margin-bottom:-14px; z-index:1; }
@@ -94,15 +114,18 @@ if('IntersectionObserver' in window){var gui=[].filter.call(document.querySelect
   .tvn__zalo-chu strong{ font-size:.95rem; }
 
   /* Thẻ để lại số */
-  .tvn__the{ position:absolute; left:auto; right:0; bottom:58px; width:min(330px,calc(100vw - 1.5rem)); max-height:calc(100vh - 120px); overflow:auto; background:var(--tm-trang); border-radius:18px; box-shadow:0 20px 48px rgba(15,16,48,.3); }
+  .tvn__the{ position:absolute; left:auto; right:0; bottom:calc(100% + 16px); width:min(340px,calc(100vw - 1.5rem)); max-height:calc(100dvh - 200px); overflow:auto; transform-origin:82% 100%; background:var(--tm-trang); border-radius:18px; box-shadow:0 20px 48px rgba(15,16,48,.3); }
   .tvn__the[hidden]{ display:none; }
-  .tvn__dau{ position:relative; display:flex; align-items:flex-end; min-height:96px; padding:1rem 1rem 0 1.1rem; background:var(--tm-navy); color:var(--tm-trang); overflow:hidden; }
-  .tvn__dau-chu{ flex:1; padding-bottom:1rem; }
+  .tvn__bay{ position:fixed; z-index:10001; max-width:none; margin:0; pointer-events:none; transform-origin:0 0; }
+  .tvn__dau{ position:relative; display:flex; align-items:flex-end; min-height:96px; padding:1rem 1rem 0 1.1rem; color:var(--tm-trang); overflow:hidden;
+    /* Vàng sau lưng chị tư vấn (vest đen nổi lên), chuyển dần sang navy về phía chữ */
+    background:linear-gradient(98deg, var(--tm-navy) 38%, #2f2f5d 47%, #4c4657 55%, #7d6c48 63%, #b39630 71%, #dcbd1b 79%, var(--tm-vang) 88%); }
+  .tvn__dau-chu{ flex:0 1 11.5rem; margin-right:auto; padding-bottom:1rem; }
   .tvn__tieu-de{ margin:0 0 .3rem; font-weight:800; font-size:1.08rem; line-height:1.3; color:var(--tm-trang); }
   .tvn__phu{ margin:0; font-size:.8rem; line-height:1.4; color:rgba(255,255,255,.78); }
-  .tvn__dau-nguoi{ flex:none; height:92px; width:auto; margin-right:1.4rem; align-self:flex-end; }
-  .tvn__x{ position:absolute; top:.45rem; right:.45rem; width:32px; height:32px; border:0; border-radius:50%; background:rgba(255,255,255,.12); color:var(--tm-trang); cursor:pointer; display:flex; align-items:center; justify-content:center; }
-  .tvn__x:hover{ background:rgba(255,255,255,.22); }
+  .tvn__dau-nguoi{ flex:none; height:112px; width:auto; margin-right:1.75rem; align-self:flex-end; }
+  .tvn__x{ position:absolute; top:.45rem; right:.45rem; width:32px; height:32px; border:0; border-radius:50%; background:none; color:var(--tm-navy); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .tvn__x:hover{ background:rgba(38,39,93,.14); }
   .tvn__than{ padding:1rem 1.1rem .85rem; }
   .tvn__the .form-progress{ display:none !important; }
   .tvn__the .lead-form{ margin:0 !important; padding:0 !important; box-shadow:none !important; border:0 !important; background:none !important; }
@@ -128,10 +151,8 @@ if('IntersectionObserver' in window){var gui=[].filter.call(document.querySelect
     .tvn__nguoi{ margin-bottom:-10px; }
     .tvn__zalo{ padding:.3rem .75rem .3rem .35rem; }
     .tvn__zalo-chu span{ display:none; }
-    .tvn__the{ bottom:50px; }
   }
-  /* Từ 1500 đến 1579px (laptop phóng 125%, cỡ 1536): ảnh đứng sát mép phải, nằm trọn trong lề, không lấn cột nội dung 1280px. Hẹp hơn 1500px thì lề không đủ chỗ nên chỉ còn nút Zalo (chủ trường 23/12/2026) */
-  @media (min-width:1500px) and (max-width:1579px){ .tvn__nguoi{ align-self:flex-end; } .tvn__an{ left:0; } }
+  /* Ảnh đứng chính giữa nút Zalo (chủ trường 24/12/2026). Hẹp hơn 1500px thì lề không đủ chỗ nên chỉ còn nút Zalo. */
   @media (max-width:1499px){ .tvn__nguoi{ display:none; } }
   @media (prefers-reduced-motion: reduce){ .tvn__zalo::before{ animation:none; } .tvn__nguoi-nut img{ transition:none; } }
 </style>

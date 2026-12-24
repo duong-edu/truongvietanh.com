@@ -6,6 +6,7 @@ import KhungTrang from '../../components/trang/KhungTrang.astro';
 import DauBan from '../../components/trang/ban-hang/DauBan.astro';
 import TroBan from '../../components/trang/ban-hang/TroBan.astro';
 import FormCon from '../../components/trang/trang-con/FormCon.astro';
+import DangKyCon from '../../components/trang/trang-con/DangKyCon.astro';
 import HoiDapCon from '../../components/trang/trang-con/HoiDapCon.astro';
 import TacGiaCon from '../../components/trang/trang-con/TacGiaCon.astro';
 import XemTiep from '../../components/trang/XemTiep.astro';
@@ -66,18 +67,10 @@ const M = MUC_XEM_TIEP;
     viTri="50% 20%"
     viTriDt="50% 22%"
     mo="Giải Mã Tiềm Năng dùng đánh giá khoa học để giúp con hiểu mình trước những quyết định lớn ở tuổi 17–18."
+    nut={{ chu: 'Nhận khảo sát miễn phí', href: '#dang-ky', cta: 'giai-ma-dau-khao-sat' }}
     duong={[{ name: 'Trang chủ', href: '/' }, { name: 'Chương trình', href: '/chuong-trinh' }, { name: 'Giải Mã Tiềm Năng', href: '/giai-ma-tiem-nang' }]}
   >
     <Fragment slot="h1">Bạn có chắc mình <span class="bh-nhan">hiểu con?</span>{' '}<span class="bh-phu">Con học không tệ… nhưng không có động lực. Con học nhiều… nhưng không biết mình thích gì.</span></Fragment>
-      <FormCon
-        formId="giai-ma-tiem-nang-hero"
-        funnelCode="giai-ma-tiem-nang-hero"
-        schoolLevel="thpt"
-        title={FORM_TD}
-        description={FORM_MO}
-        nextText="Nhận khảo sát miễn phí"
-        submitText="Nhận khảo sát miễn phí"
-      />
   </DauBan>
 
   <!-- PHẦN 1: chưa hiểu mình -->
@@ -97,7 +90,7 @@ const M = MUC_XEM_TIEP;
           </ul>
           <p>Học sinh nào cũng có năng lực riêng, nhưng nhiều em không biết cách dùng tiềm năng của mình.</p>
         </details>
-        <a class="tm-nut tm-nut--navy gm-nut" href="#mn-hero-form" data-cta="giai-ma-giua-khao-sat">Nhận khảo sát miễn phí</a>
+        <a class="tm-nut tm-nut--navy gm-nut" href="#sp-form1" data-cta="giai-ma-giua-khao-sat">Nhận khảo sát miễn phí</a>
       </div>
       <figure class="gm-hinh">
         <img
@@ -110,6 +103,26 @@ const M = MUC_XEM_TIEP;
       </figure>
     </div>
   </section>
+
+  <!-- Form trong mạch nội dung: trước nằm trong banner, giữ formId và funnelCode để nguồn lead không đổi -->
+  <DangKyCon
+    id="dang-ky"
+    tieuDe="Con đang học lớp mấy?"
+    mo="Bắt đầu bằng buổi khảo sát miễn phí để hiểu con hơn."
+    lop={[{ v: 'lop-10', ten: 'Lớp 10' }, { v: 'lop-11', ten: 'Lớp 11' }, { v: 'lop-12', ten: 'Lớp 12' }]}
+    anh={{ goc: '/images/trang/trang-con/du-hoc-hoi-huong-nghiep', alt: 'Học sinh Trường Việt Anh giơ tay trong buổi hướng nghiệp', viTri: '35% 45%' }}
+  >
+    <FormCon
+      formId="giai-ma-tiem-nang-hero"
+      funnelCode="giai-ma-tiem-nang-hero"
+      schoolLevel=""
+      title=""
+      description=""
+      nextText="Nhận khảo sát miễn phí"
+      submitText="Nhận khảo sát miễn phí"
+      socialProof=""
+    />
+  </DangKyCon>
 
   <!-- PHẦN 2: năm phần của chương trình, ảnh + danh sách bấm mở -->
   <section class="tm-dai tc-dai tm-dai--xam" id="sp-features">

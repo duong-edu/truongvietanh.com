@@ -1,7 +1,6 @@
 ---
 /**
- * Màn đầu trang /tuyen-sinh/ (20/12/2026): ảnh thật độ phân giải cao (đến 3200px) làm nền, chữ nằm trên tấm kính
- * trắng ở mép dưới để không che mặt. Thay khung vàng cũ: chủ trường chê vàng nhìn ghê, thích ảnh lớn nét.
+ * Màn đầu trang /tuyen-sinh/: khuôn banner chung (23/12/2026): nửa trái nền trắng có chữ, nửa phải ảnh nét mép thẳng.
  * Ảnh: thư mục Drive của trường (bản gốc 6000px), xuất AVIF và WebP nhiều cỡ.
  * Giữ class tm-dau: nút nổi "Đặt lịch" trên máy tính dựa vào nó để biết khi nào màn đầu đã cuộn qua.
  */
@@ -9,7 +8,7 @@
 
 <section class="tm-dau ts-dau" aria-labelledby="ts-dau-h1">
   <picture class="ts-dau__nen">
-    <source type="image/avif" srcset="/images/trang/tuyen-sinh/nen-thu-vien-800.avif 800w, /images/trang/tuyen-sinh/nen-thu-vien-1280.avif 1280w, /images/trang/tuyen-sinh/nen-thu-vien-1920.avif 1920w, /images/trang/tuyen-sinh/nen-thu-vien-2560.avif 2560w, /images/trang/tuyen-sinh/nen-thu-vien-3200.avif 3200w" sizes="100vw" />
+    <source type="image/avif" srcset="/images/trang/tuyen-sinh/nen-thu-vien-800.avif 800w, /images/trang/tuyen-sinh/nen-thu-vien-1280.avif 1280w, /images/trang/tuyen-sinh/nen-thu-vien-1920.avif 1920w, /images/trang/tuyen-sinh/nen-thu-vien-2560.avif 2560w, /images/trang/tuyen-sinh/nen-thu-vien-3200.avif 3200w" sizes="(max-width: 768px) 100vw, 60vw" />
     <img
       src="/images/trang/tuyen-sinh/nen-thu-vien-1280.webp"
       srcset="/images/trang/tuyen-sinh/nen-thu-vien-800.webp 800w, /images/trang/tuyen-sinh/nen-thu-vien-1280.webp 1280w, /images/trang/tuyen-sinh/nen-thu-vien-1920.webp 1920w, /images/trang/tuyen-sinh/nen-thu-vien-2560.webp 2560w, /images/trang/tuyen-sinh/nen-thu-vien-3200.webp 3200w"
@@ -39,18 +38,12 @@
 
 <style>
   :global(.tm) .ts-dau.tm-dau {
-    position: relative; isolation: isolate; overflow: hidden; padding: 0; background: var(--tm-dem); color: var(--tm-trang);
+    position: relative; isolation: isolate; overflow: hidden; padding: 0; background: var(--tm-trang); color: var(--tm-navy);
     height: clamp(460px, 72vh, 680px);
   }
-  /* Ảnh lùi sang phải để thầy trò không nằm dưới tấm kính; mép trái ảnh tan vào nền navy.
-     .tc-khung là khung ảnh tự đổi (TuChay) nên cùng một mặt nạ */
-  .ts-dau__nen { position: absolute; top: 0; right: 0; bottom: 0; left: 28%; z-index: -1; }
+  .ts-dau__nen { position: absolute; top: 0; right: 0; bottom: 0; left: 46%; z-index: -1; }
   .ts-dau__nen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
-  .ts-dau__nen img,
-  .ts-dau :global(.tc-khung) {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24%); mask-image: linear-gradient(90deg, transparent 0, #000 24%);
-  }
-  /* Khối chữ: kiểu kính navy dùng chung (.tm-kinh-navy trong trang-menu.css) */
+  /* Khối chữ: khối chữ dùng chung (.tm-kinh-navy trong trang-menu.css) */
   .ts-dau__chu { min-width: 0; }
   :global(html .tm) .ts-dau h1 { margin: 0; font-size: clamp(2.25rem, 4vw, 3.5rem); line-height: 1.1; }
   .ts-dau__lon { display: block; }
@@ -60,17 +53,10 @@
   .ts-dau__nut { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.1rem; }
   .ts-dau__mui { display: none; }
 
-  @media (min-width: 769px) and (max-height: 820px) {
-    :global(.tm) .ts-dau.tm-dau { height: clamp(400px, calc(100vh - 320px), 500px); }
-    .ts-dau__nen img { object-position: 50% 37%; }
-  }
-
   @media (max-width: 768px) {
     :global(.tm) .ts-dau.tm-dau { height: auto; }
     .ts-dau__nen { position: static; display: block; }
     .ts-dau__nen img { height: auto; aspect-ratio: 4 / 3; object-position: 50% 45%; }
-    .ts-dau__nen img,
-    .ts-dau :global(.tc-khung) { -webkit-mask-image: none; mask-image: none; }
     :global(.tm) .ts-dau .ts-dau__mo { margin-top: 0.45rem; }
     .ts-dau__nut { margin-top: 0.35rem; }
     .ts-dau__mui { display: inline; }

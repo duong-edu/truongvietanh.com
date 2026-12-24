@@ -15,7 +15,13 @@
  */
 import { test, expect } from '@playwright/test';
 
+/* Khách đã trả lời bảng cookie (bảng không che nút trong lúc thử) */
+const daChonCookie = async ({ context, baseURL }: { context: import('@playwright/test').BrowserContext; baseURL?: string }) => {
+  await context.addCookies([{ name: 'va_cookie', value: 'no', url: baseURL! }]);
+};
+
 test.describe('Critical pages & lead-capture flows', () => {
+  test.beforeEach(daChonCookie);
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
   test('trang chủ (/) hiển thị Hero, form Brochure và không lỗi tài nguyên /js/', async ({ page }) => {
@@ -68,6 +74,8 @@ test.describe('Critical pages & lead-capture flows', () => {
   // 18/12/2026: mọi form mặc định hỏi họ tên + SĐT trước, email sau và không bắt buộc.
   test('form mặc định SĐT-trước (/hoc-phi): báo lỗi khi thiếu tên hoặc SĐT sai', async ({ page }) => {
     await page.goto('/hoc-phi');
+    // 23/12/2026: form nằm trong bài, bấm lớp của con thì ô họ tên và điện thoại mới mở.
+    await page.getByRole('button', { name: 'Lớp 6', exact: true }).click();
     const form = page.locator('form.lead-form[data-phone-first]').first();
     const nextBtn = form.locator('[data-action="next-step"]');
     await nextBtn.click();
@@ -86,6 +94,7 @@ test.describe('Critical pages & lead-capture flows', () => {
       await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     });
     await page.goto('/hoc-phi?utm_source=google&utm_medium=cpc&utm_campaign=ci_e2e&pke_mkter=hung');
+    await page.getByRole('button', { name: 'Lớp 6', exact: true }).click();
     const form = page.locator('form.lead-form[data-phone-first]').first();
     await form.locator('input[name="parent_name"]').fill('Nguyễn Văn Test');
     await form.locator('input[name="phone"]').fill('0912345678');
@@ -95,8 +104,19 @@ test.describe('Critical pages & lead-capture flows', () => {
     const partial = capturedPayloads.find((p) => p.step === 'partial_capture');
     expect(partial.utm_source).toBe('google');
     expect(partial.pke_mkter).toBe('hung');
+    expect(partial.schoolLevel).toBe('lop-6');
     const events = await page.evaluate(() => (window as any).dataLayer || []);
     expect(events.some((e: any) => e.event === 'form_submit')).toBe(true);
+  });
+
+  // Form nằm trong bài: hộp mời tham quan không được che lên lúc khách đang chọn lớp.
+  test('bấm nút trong banner (/hoc-phi) tới form thì hộp mời tham quan không chen ngang', async ({ page }) => {
+    await page.goto('/hoc-phi');
+    await page.locator('.tc-dau a[href="#dang-ky"]').click();
+    await expect(page.locator('.dk-con')).toBeInViewport();
+    await page.mouse.wheel(0, 80);
+    await page.waitForTimeout(800);
+    await expect(page.locator('#bvInvite')).toBeHidden();
   });
 
   test('form 2 bước SĐT-trước (/noi-tru): validate SĐT VN và bắn form_submit ngay ở bước 1', async ({ page }) => {
@@ -110,6 +130,7 @@ test.describe('Critical pages & lead-capture flows', () => {
     });
 
     await page.goto('/noi-tru?utm_source=facebook&utm_medium=paid');
+    await page.getByRole('button', { name: 'Lớp 10', exact: true }).click();
 
     const form = page.locator('form.lead-form[data-phone-first="1"]').first();
     await form.locator('input[name="parent_name"]').fill('Trần Thị Phụ Huynh');
@@ -156,6 +177,7 @@ test.describe('Popup và ô chọn mã vùng', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
   // Không gửi lead thật, không bắn pixel quảng cáo trong lúc kiểm.
+  test.beforeEach(daChonCookie);
   test.beforeEach(async ({ page }) => {
     await page.route(/googletagmanager|google-analytics|facebook\.(net|com)|tiktok|zzcdn/, (route) => route.abort());
     await page.route('**/api/lead', (route) =>
@@ -201,6 +223,7 @@ test.describe('Popup và ô chọn mã vùng', () => {
     const gui: any[] = [];
     page.on('request', (r) => { if (r.url().includes('/api/lead')) gui.push(r.postDataJSON()); });
     await page.goto('/noi-tru');
+    await page.getByRole('button', { name: 'Lớp 10', exact: true }).click();
     const form = page.locator('form.lead-form[data-phone-first]').first();
     await form.locator('input[name="parent_name"]').fill('Kiểm thử');
 

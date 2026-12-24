@@ -9,6 +9,7 @@ import KhungTrang from '../../../components/trang/KhungTrang.astro';
 import DauBan from '../../../components/trang/ban-hang/DauBan.astro';
 import TroBan from '../../../components/trang/ban-hang/TroBan.astro';
 import FormCon from '../../../components/trang/trang-con/FormCon.astro';
+import DangKyCon from '../../../components/trang/trang-con/DangKyCon.astro';
 import PhanCon from '../../../components/trang/trang-con/PhanCon.astro';
 import MucLucCon from '../../../components/trang/trang-con/MucLucCon.astro';
 import HoiDapCon from '../../../components/trang/trang-con/HoiDapCon.astro';
@@ -111,19 +112,11 @@ const structuredData = [
     mo="100 giờ Cambridge YLE, cam kết lên 1 cấp bằng văn bản."
     so={[{ so: '6 triệu', nhan: 'trọn khóa' }, { so: '10 tuần', nhan: 'sáng 8h–10h' }, { so: '100%', nhan: 'hoàn phí nếu không đạt' }]}
     lk={{ chu: 'So với 2 cách học khác', href: '#sp-pain', cta: 'tieng-anh-evo-man-dau-so-sanh' }}
+    nut={{ chu: 'Nhận lịch khóa mới', href: '#dang-ky', cta: 'tieng-anh-evo-dau-lich' }}
     duong={[{ name: 'Trang chủ', href: '/' }, { name: 'Tuyển sinh', href: '/tuyen-sinh' }, { name: 'Khóa tiếng Anh mùa hè Evolution', href: '/tuyen-sinh/tieng-anh-evo' }]}
   >
     <p slot="tren" class="bh-dau__tt">Khóa hè 2026 đã kết thúc</p>
     <Fragment slot="h1">Một nửa thời gian,<br />{' '}<span class="bh-nhan">một nửa chi phí</span></Fragment>
-    <FormCon
-      formId="evolution-hero"
-      funnelCode="sales-tieng-anh-evo-hero"
-      schoolLevel="tieu-hoc"
-      submitText="Nhận lịch khóa mới"
-      redirectUrl="/cam-on/?source=tieng-anh-evo-hero"
-      title="Nhận lịch khóa Evolution mới"
-      description="Khóa hè 2026 đã kết thúc. Ba mẹ để lại số, trường báo khi mở khóa mới."
-    />
   </DauBan>
 
   <div class="bh-tl">
@@ -194,6 +187,26 @@ const structuredData = [
       <p>Ba tháng hè ở nhà, con dễ dậy muộn, xem điện thoại nhiều và quên bớt từ vựng trước khi vào năm học. 10 tuần Evolution giúp con giữ nếp học và lên 1 cấp Cambridge.</p>
     </details>
   </PhanCon>
+
+  <!-- Form trong mạch nội dung: trước nằm trong banner, giữ formId và funnelCode để nguồn lead không đổi -->
+  <DangKyCon
+    id="dang-ky"
+    tieuDe="Con mấy tuổi, học lớp mấy?"
+    mo="Khóa hè 2026 đã kết thúc. Ba mẹ để lại số, trường báo khi mở khóa mới."
+    lop={[{ v: '4-tuoi', ten: '4 tuổi' }, { v: '5-tuoi', ten: '5 tuổi' }, { v: 'lop-1', ten: '1', doc: 'Lớp 1' }, { v: 'lop-2', ten: '2', doc: 'Lớp 2' }, { v: 'lop-3', ten: '3', doc: 'Lớp 3' }, { v: 'lop-4', ten: '4', doc: 'Lớp 4' }, { v: 'lop-5', ten: '5', doc: 'Lớp 5' }, { v: 'lop-6', ten: '6', doc: 'Lớp 6' }]}
+    anh={{ goc: '/images/trang/trang-con/ky-luat-tich-cuc-co-tro-gio-tay', alt: 'Cô giáo và học sinh Trường Việt Anh cùng giơ tay trong giờ tiếng Anh', viTri: '50% 35%' }}
+  >
+    <FormCon
+      formId="evolution-hero"
+      funnelCode="sales-tieng-anh-evo-hero"
+      schoolLevel=""
+      submitText="Nhận lịch khóa mới"
+      redirectUrl="/cam-on/?source=tieng-anh-evo-hero"
+      title=""
+      description=""
+      socialProof=""
+    />
+  </DangKyCon>
 
   <PhanCon id="sp-features" tieuDe="Trường Việt Anh dạy Cambridge YLE từ 2011">
     <ul class="tc-o bh-o" style="--tc-cot:3">
@@ -356,6 +369,4 @@ const structuredData = [
 </KhungTrang>
 
 <style is:global>
-  /* Màn đầu, máy tính: kéo ảnh sang trái để mặt người nằm giữa tấm kính và thẻ form */
-  @media (min-width: 901px) { .tm.tm section.tc-dau { --tc-dau-anh: 0%; } }
 </style>

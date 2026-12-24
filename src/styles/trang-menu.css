@@ -233,7 +233,7 @@
 
 /* ---------- Độ bo đồng nhất (chủ trường 20/12): khung 12px, nút và ô nhập 8px; hình tròn giữ nguyên ---------- */
 .tm :is(ul.hb-dd, li.dd-anh, div.gt-dau__chu, .gt-the > img, div.gt-video__chu, button.gt-video__phat, div.tt3-dau__chu, ol.tt3-bxh, div.tt3-bxh__nhom, .tt3-tong__anh > img, div.tt3-dai__chu, div.tt3-chot__chu, div.dg-o.dg-o--rong, div.dg-o, div.dg-o.dg-o--ngang, div.dg-dau__the, figcaption.dg-nb__chu, a.dg-thu__anh, .dg-tvc__anh > img, div.ct3-ta__the, div.ts-dau__tam, a.ts-cap__anh, div.ts-dk__form.lead-form-card--light, div.ts-dk__the.ts-dk__hs, div.ts-dk__the.ts-dk__lh, .tm-kinh > img, div.bl-dau__kinh, li.ha-o.ha-o--ngang, li.ha-o.ha-o--doc, div.ha-cuoi__form.lead-form-card--light, div.lh-tham__khung, section.lh-tv.lead-form-card--light, div.lh-hen__anh, nav.lh-tiep) { border-radius: 12px !important; }
-.tm :is(a.tv-cta, button.va-lang__nut, a.tm-nut.tm-nut--vang.gt-dau__dat, a.tm-nut.tm-nut--vien.gt-dau__phu, details.gt-bang.gt-ve__bang, .gt-gt > li, .gt-cs__ti > li, details.gt-bang.gt-cs__khac, .gt-tab__ds > button, details.gt-bang.gt-cd__bang, a.tm-nut.tm-nut--navy, a.tm-nut.tm-nut--vien, a.footer-cta-btn.footer-cta-btn--zalo, a.footer-cta-btn.footer-cta-btn--fb, a.footer-cta-btn.footer-cta-btn--phone, a.desk-book, a.tm-nut.tm-nut--vang, .tt3-tab__ds > button, li.tt3-the, a.tt3-chot__so, a.tm-tiep__the, a.dg-ml__lk, .dg-nb__nen > h2, span.dg-nb__nut, span.dg-q__gio, .dg-loc > button, span.dg-v__nut, span.dg-thu__goc, span.ct3-cap__tuoi, span.ct3-o__tuoi, .ts-cap__the-chon > button, div.ts-hang.ts-dk__dau, .bl-loc__nut > button, .bl-tab > button, a.ha-ml__lk, span.ha-cdr__chu, .ha-nam > button, .ha-tim > input, a.ha-cuoi__lk, span.ha-tiep__chu.tm-kinh--chip, a.ha-tiep__lk, .social-icons > a, a.smb-btn.smb-btn--call, a.smb-btn.smb-btn--zalo, a.smb-btn.smb-btn--book, div.ts-ht__anh, span.bl-o__anh) { border-radius: 8px !important; }
+.tm :is(a.tv-cta, button.va-lang__nut, a.tm-nut.tm-nut--vang.gt-dau__dat, a.tm-nut.tm-nut--vien.gt-dau__phu, details.gt-bang.gt-ve__bang, .gt-gt > li, .gt-cs__ti > li, details.gt-bang.gt-cs__khac, .gt-tab__ds > button, details.gt-bang.gt-cd__bang, a.tm-nut.tm-nut--navy, a.tm-nut.tm-nut--vien, a.footer-cta-btn.footer-cta-btn--zalo, a.footer-cta-btn.footer-cta-btn--fb, a.footer-cta-btn.footer-cta-btn--phone, a.tm-nut.tm-nut--vang, .tt3-tab__ds > button, li.tt3-the, a.tt3-chot__so, a.tm-tiep__the, a.dg-ml__lk, .dg-nb__nen > h2, span.dg-nb__nut, span.dg-q__gio, .dg-loc > button, span.dg-v__nut, span.dg-thu__goc, span.ct3-cap__tuoi, span.ct3-o__tuoi, .ts-cap__the-chon > button, div.ts-hang.ts-dk__dau, .bl-loc__nut > button, .bl-tab > button, a.ha-ml__lk, span.ha-cdr__chu, .ha-nam > button, .ha-tim > input, a.ha-cuoi__lk, span.ha-tiep__chu.tm-kinh--chip, a.ha-tiep__lk, .social-icons > a, a.smb-btn.smb-btn--call, a.smb-btn.smb-btn--zalo, a.smb-btn.smb-btn--book, div.ts-ht__anh, span.bl-o__anh) { border-radius: 8px !important; }
 .tm form :is(input:not([type='checkbox']):not([type='radio']), select, textarea, button[type='submit']) { border-radius: 8px !important; }
 
 .tm [class*='nhay'] a, .tm [class*='-ml__lk'], .tm [role='tab'], .tm [class*='loc'] button, .tm [class*='chip'] { border-radius: 8px !important; }
@@ -397,46 +397,27 @@ html body .tm form.lead-form :is(input:not([type='checkbox']):not([type='radio']
 /* Form tư vấn trong 8 trang: nhãn bước dễ đọc (form gốc 13.5px) */
 .tm .lead-form .form-progress__label { font-size: 0.95rem; }
 
-/* ---------- Tấm kính navy đầu trang: Hình ảnh, Tuyển sinh, Đánh giá (chủ trường 20/12) ----------
-   Vuông cạnh, áp mép trái, cao bằng màn đầu, quầng vàng nhỏ ở góc, mép phải tan dần vào ảnh. */
+/* ---------- Khối chữ đầu trang: Hình ảnh, Tuyển sinh, Đánh giá ----------
+   23/12/2026, chủ trường: "mọi banner" xấu. Bỏ tấm kính navy có quầng vàng; dùng đúng khuôn banner trang con (dau-con.css):
+   nửa trái nền trắng chữ navy, nửa phải ảnh nét mép thẳng, cùng chiều cao. Điện thoại: ảnh trên, chữ dưới.
+   (Tên lớp .tm-kinh-navy giữ lại cho đỡ phải đổi ba thành phần.) */
 html .tm div.tm-kinh-navy.tm-kinh-navy {
-  position: absolute; inset: 0 auto 0 0; z-index: 2;
+  position: absolute; inset: 0 auto 0 0; z-index: 2; box-sizing: border-box;
   display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: center; gap: 0;
-  width: clamp(30rem, 52%, 50rem); max-width: 100%; margin: 0; padding: 1.5rem 1rem 1.5rem var(--tm-le);
-  border: 0; border-radius: 0 !important; background: none; box-shadow: none !important; transform: none; translate: none;
-  -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--tm-trang); text-align: left;
+  width: 46%; max-width: 100%; margin: 0; padding: 1.5rem clamp(1.5rem, 3.2vw, 3.5rem) 1.5rem var(--tm-le);
+  border: 0; border-radius: 0 !important; background: var(--tm-trang); box-shadow: none !important; transform: none; translate: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--tm-navy); text-align: left;
 }
-/* Hai lớp kính: lớp nhoè nhẹ kéo xa hơn lớp nhoè sâu, nên mép không thành một vạch */
-html .tm .tm-kinh-navy::before,
-html .tm .tm-kinh-navy::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-html .tm .tm-kinh-navy::before {
-  -webkit-backdrop-filter: blur(6px) saturate(1.5); backdrop-filter: blur(6px) saturate(1.5);
-  -webkit-mask-image: linear-gradient(270deg, transparent 0, #000 42%); mask-image: linear-gradient(270deg, transparent 0, #000 42%);
-}
-html .tm .tm-kinh-navy::after {
-  background:
-    radial-gradient(60% 75% at 0% 100%, rgba(255, 221, 0, 0.92) 0, rgba(255, 221, 0, 0.42) 30%, rgba(255, 221, 0, 0) 68%),
-    linear-gradient(90deg, rgba(24, 26, 74, 0.94) 0, rgba(38, 39, 93, 0.86) 38%, rgba(38, 39, 93, 0.6) 66%, rgba(38, 39, 93, 0) 100%);
-  -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
-  -webkit-mask-image: linear-gradient(270deg, transparent 4%, #000 52%); mask-image: linear-gradient(270deg, transparent 4%, #000 52%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(255, 255, 255, 0.18);
-}
-html .tm .tm-kinh-navy :is(h1, h1 span, p, strong, .dg-xem) { color: var(--tm-trang); }
+html .tm .tm-kinh-navy :is(h1, h1 span, strong, .dg-xem) { color: var(--tm-navy); }
+html .tm .tm-kinh-navy p { color: var(--tm-chu-dam); }
 html .tm .tm-kinh-navy .tm-nut:is(.tm-nut--navy, .tm-nut--vang) { background: var(--tm-vang); border-color: var(--tm-vang); color: var(--tm-navy); box-shadow: none; }
-html .tm .tm-kinh-navy .tm-nut.tm-nut--vien { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.6); color: var(--tm-trang); box-shadow: none; }
-html .tm .tm-kinh-navy .tm-nut.tm-nut--vien:hover { background: rgba(255, 255, 255, 0.26); color: var(--tm-trang); }
+html .tm .tm-kinh-navy .tm-nut.tm-nut--vien { background: var(--tm-trang); border: 1px solid rgba(38, 39, 93, 0.28); color: var(--tm-navy); box-shadow: none; }
+html .tm .tm-kinh-navy .tm-nut.tm-nut--vien:hover { background: var(--tm-xam); color: var(--tm-navy); }
+@media (min-width: 769px) { html .tm.tm section:is(.ts-dau, .dg-dau, .ha-dau).tm-dau.tm-dau { height: clamp(420px, 56vh, 500px); background: var(--tm-trang); } }
 
-/* Điện thoại: tấm kính nằm dưới ảnh, mép trên tan dần vào ảnh. Thanh dưới đáy đã có nút đặt lịch nên ẩn nút vàng ở đây */
+/* Điện thoại: thanh dưới đáy đã có nút đặt lịch nên ẩn nút vàng ở đây */
 @media (max-width: 768px) {
-  html .tm div.tm-kinh-navy.tm-kinh-navy { position: relative; inset: auto; width: auto; margin: -76px 0 0; padding: 3.5rem 1rem 1rem; }
-  html .tm .tm-kinh-navy::before { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 55%); mask-image: linear-gradient(180deg, transparent 0, #000 55%); }
-  html .tm .tm-kinh-navy::after {
-    background:
-      radial-gradient(55% 70% at 100% 100%, rgba(255, 221, 0, 0.85) 0, rgba(255, 221, 0, 0.36) 32%, rgba(255, 221, 0, 0) 70%),
-      linear-gradient(180deg, rgba(38, 39, 93, 0) 0, rgba(38, 39, 93, 0.84) 46%, var(--tm-dem) 100%);
-    -webkit-mask-image: linear-gradient(180deg, transparent 4%, #000 58%); mask-image: linear-gradient(180deg, transparent 4%, #000 58%);
-    box-shadow: none;
-  }
+  html .tm div.tm-kinh-navy.tm-kinh-navy { position: relative; inset: auto; width: auto; margin: 0; padding: 1.25rem 1rem 1.1rem; }
   html .tm .tm-kinh-navy .tm-nut:is(.tm-nut--navy, .tm-nut--vang) { display: none; }
   html .tm .tm-kinh-navy .tm-nut.tm-nut--vien {
     justify-content: flex-start; width: auto; min-height: 44px; padding: 0; border: 0; border-radius: 0 !important;

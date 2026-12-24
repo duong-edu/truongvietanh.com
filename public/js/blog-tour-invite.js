@@ -1,7 +1,7 @@
 /* Popup mời tham quan, form nằm ngay trong hộp (20/12/2026).
  * Hiện khi khách vừa kéo trang (chừng 60px kể từ chỗ đang đứng), tối đa 1 lần mỗi lượt xem.
- * Riêng trang con đã có form ngay màn đầu (.tc-dau--form: Học phí, Học bổng): chờ khách kéo qua GIỮA trang mới hiện,
- * vì form ở màn đầu đã làm việc đó rồi (chủ trường duyệt 22/12/2026).
+ * Riêng trang con có form nằm trong bài (.dk-con: Học phí, Học bổng, Nội trú, Cơ sở...): chờ khách kéo qua GIỮA trang mới
+ * hiện (chủ trường duyệt 22/12/2026), và không bao giờ hiện khi dải form đang trên màn hình hay khách đã bấm chọn lớp.
  * Khách đóng (× / bấm nền / Esc): nghỉ 24 giờ trên MỌI trang (NGHI_SAU_DONG).
  * Đã hiện mà khách bỏ sang trang khác, chưa đóng: coi như đã xem, nghỉ 30 phút (NGHI_SAU_HIEN).
  * Đã gửi form (bất kỳ form nào): không hiện nữa.
@@ -22,8 +22,9 @@
   var goc = window.pageYOffset, choDen = 0, onDinh = false, khachCuon = false;
   var daHien = false, dangMo = false, daGuiOPopup = false, truoc = null;
   var doc = document.documentElement;
-  // Trang đã có form ngay màn đầu: không chen hộp mời lên form, chờ tới giữa trang.
-  var CHO_GIUA = !!document.querySelector('.tc-dau--form');
+  // Trang có form riêng trong bài: không chen hộp mời lên form, chờ tới giữa trang.
+  var DAI_FORM = document.querySelector('.dk-con');
+  var CHO_GIUA = !!DAI_FORM;
   function quaGiua() { return window.pageYOffset >= Math.max(doc.scrollHeight - window.innerHeight, 1) * 0.5; }
 
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -69,6 +70,10 @@
   function dangBan() {
     var a = document.activeElement;
     if (a && a.matches && a.matches('input,textarea,select,[contenteditable="true"]')) return true;
+    if (DAI_FORM) {
+      var k = DAI_FORM.getBoundingClientRect();
+      if ((k.bottom > 0 && k.top < window.innerHeight) || DAI_FORM.querySelector('[aria-pressed="true"]')) return true;
+    }
     if (document.querySelector('.tvn--mo, dialog[open], .exit-popup.is-open')) return true;
     return doc.style.overflow === 'hidden' || document.body.style.overflow === 'hidden';
   }

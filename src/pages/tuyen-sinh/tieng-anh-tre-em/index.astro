@@ -9,6 +9,7 @@ import KhungTrang from '../../../components/trang/KhungTrang.astro';
 import DauBan from '../../../components/trang/ban-hang/DauBan.astro';
 import TroBan from '../../../components/trang/ban-hang/TroBan.astro';
 import FormCon from '../../../components/trang/trang-con/FormCon.astro';
+import DangKyCon from '../../../components/trang/trang-con/DangKyCon.astro';
 import PhanCon from '../../../components/trang/trang-con/PhanCon.astro';
 import MucLucCon from '../../../components/trang/trang-con/MucLucCon.astro';
 import HoiDapCon from '../../../components/trang/trang-con/HoiDapCon.astro';
@@ -95,17 +96,10 @@ const structuredData = [
     alt="Cô giáo Trường Việt Anh ngồi cùng các bé bên bàn học trong giờ sinh hoạt"
     viTri="50% 30%"
     viTriDt="50% 35%"
+    nut={{ chu: 'Đăng ký học thử ngay', href: '#dang-ky', cta: 'tieng-anh-tre-em-dau-hoc-thu' }}
     duong={[{ name: 'Trang chủ', href: '/' }, { name: 'Tuyển sinh', href: '/tuyen-sinh' }, { name: 'Tiếng Anh trẻ em', href: '/tuyen-sinh/tieng-anh-tre-em' }]}
   >
     <Fragment slot="h1">Tiếng Anh từ nhỏ: <span class="bh-nhan">lợi thế</span> không thể mua được sau này <span class="bh-phu">Cambridge Young Learners · GV bản ngữ · Lớp 8–12 bé · Phương pháp TPR vui nhộn</span></Fragment>
-    <FormCon
-      formId="tienganh-sales-hero"
-      funnelCode="sales-tieng-anh-tre-em-hero"
-      schoolLevel="tieu-hoc"
-      submitText="Đăng ký học thử miễn phí"
-      title="Đăng ký 1 buổi học thử miễn phí"
-      description="Con học thử với giáo viên bản ngữ trước khi gia đình quyết định. Không cam kết."
-    />
   </DauBan>
 
   <div class="bh-tl">
@@ -158,6 +152,25 @@ const structuredData = [
       </dl>
     </details>
   </PhanCon>
+
+  <!-- Form trong mạch nội dung: trước nằm trong banner, giữ formId và funnelCode để nguồn lead không đổi -->
+  <DangKyCon
+    id="dang-ky"
+    tieuDe="Con mấy tuổi, học lớp mấy?"
+    mo="Con học thử với giáo viên bản ngữ trước khi gia đình quyết định. Không cam kết."
+    lop={[{ v: '4-tuoi', ten: '4 tuổi' }, { v: '5-tuoi', ten: '5 tuổi' }, { v: 'lop-1', ten: '1', doc: 'Lớp 1' }, { v: 'lop-2', ten: '2', doc: 'Lớp 2' }, { v: 'lop-3', ten: '3', doc: 'Lớp 3' }, { v: 'lop-4', ten: '4', doc: 'Lớp 4' }, { v: 'lop-5', ten: '5', doc: 'Lớp 5' }, { v: 'lop-6', ten: '6', doc: 'Lớp 6' }]}
+    anh={{ goc: '/images/trang/trang-con/tieng-anh-evo-noi-truoc-lop', alt: 'Học sinh Trường Việt Anh đứng nói tiếng Anh trước lớp', viTri: '45% 30%' }}
+  >
+    <FormCon
+      formId="tienganh-sales-hero"
+      funnelCode="sales-tieng-anh-tre-em-hero"
+      schoolLevel=""
+      submitText="Đăng ký học thử miễn phí"
+      title=""
+      description=""
+      socialProof=""
+    />
+  </DangKyCon>
 
   <section class="tm-dai tc-nua tc-nua--dao tc-dai--kem bh-nua-trang" id="sp-textimg" aria-labelledby="sp-textimg-td">
     <figure class="tc-nua__anh">
@@ -274,6 +287,4 @@ const structuredData = [
 </KhungTrang>
 
 <style is:global>
-  /* Màn đầu, máy tính: kéo ảnh sang trái để mặt người nằm giữa tấm kính và thẻ form */
-  @media (min-width: 901px) { .tm.tm section.tc-dau { --tc-dau-anh: 18%; } }
 </style>

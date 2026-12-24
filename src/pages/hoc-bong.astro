@@ -42,6 +42,7 @@
 import KhungTrang from '../components/trang/KhungTrang.astro';
 import DauCon from '../components/trang/trang-con/DauCon.astro';
 import FormCon from '../components/trang/trang-con/FormCon.astro';
+import DangKyCon from '../components/trang/trang-con/DangKyCon.astro';
 import MucLucCon from '../components/trang/trang-con/MucLucCon.astro';
 import PhanCon from '../components/trang/trang-con/PhanCon.astro';
 import TabCon from '../components/trang/trang-con/TabCon.astro';
@@ -314,24 +315,13 @@ const structuredData = [
     mo="9 chính sách từ năm học 2026–2027: bốn ưu đãi học phí, năm học bổng."
     nguoi="Nguyễn Mạnh Dương"
     so={soDau}
-    nut={nutDau}
+    nut={{ chu: 'Nhận tư vấn', href: '#dang-ky', viTri: 'hero', cta: 'hoc-bong-dau-tu-van' }}
+    nutPhu={nutDau}
     bo={BO_NEN}
     alt="Một nam sinh tiểu học Trường Việt Anh mặc áo đồng phục xanh cười, tự tay trang trí ống tên lửa giấy trong giờ SteamE"
     viTri="50% 42%"
     viTriDt="50% 40%"
-  >
-    <FormCon
-      formId="hb"
-      funnelCode="pillar-hoc-bong-2026"
-      schoolLevel=""
-      title="Để lại thông tin, nhân viên tư vấn trực tiếp"
-      description="Đối chiếu chín chính sách, báo mức ưu đãi cụ thể cho con."
-      socialProof=""
-      nextText="Nhận tư vấn"
-      submitText="Gửi thông tin"
-      successMessage="Đã nhận thông tin của anh chị. Nhân viên tư vấn sẽ liên hệ trong 24 giờ làm việc."
-    />
-  </DauCon>
+  />
 
   <MucLucCon muc={mucLuc} />
 
@@ -467,6 +457,27 @@ const structuredData = [
     </details>
     <a slot="gap" class="tchb-lk" href={ZALO_OA} target="_blank" rel="noopener" data-cta-position="bang-tong">Nhắn Zalo hỏi mức cụ thể</a>
   </PhanCon>
+
+  <!-- Form trong mạch nội dung: trước nằm trong banner, giữ formId và funnelCode để nguồn lead không đổi -->
+  <DangKyCon
+    id="dang-ky"
+    tieuDe="Con sắp vào lớp mấy?"
+    mo="Đối chiếu chín chính sách, báo mức ưu đãi cụ thể cho con."
+    lop={[{ v: 'mam-non', ten: 'Mầm non' }, { v: 'lop-1', ten: '1', doc: 'Lớp 1' }, { v: 'lop-2', ten: '2', doc: 'Lớp 2' }, { v: 'lop-3', ten: '3', doc: 'Lớp 3' }, { v: 'lop-4', ten: '4', doc: 'Lớp 4' }, { v: 'lop-5', ten: '5', doc: 'Lớp 5' }, { v: 'lop-6', ten: '6', doc: 'Lớp 6' }, { v: 'lop-7', ten: '7', doc: 'Lớp 7' }, { v: 'lop-8', ten: '8', doc: 'Lớp 8' }, { v: 'lop-9', ten: '9', doc: 'Lớp 9' }, { v: 'lop-10', ten: '10', doc: 'Lớp 10' }, { v: 'lop-11', ten: '11', doc: 'Lớp 11' }, { v: 'lop-12', ten: '12', doc: 'Lớp 12' }]}
+    anh={{ goc: '/images/trang/trang-con/tieu-hoc-lop-khai-giang', alt: 'Cô trò một lớp tiểu học Trường Việt Anh chụp chung ở lễ khai giảng năm học 2026–2027', viTri: '50% 55%' }}
+  >
+    <FormCon
+      formId="hb"
+      funnelCode="pillar-hoc-bong-2026"
+      schoolLevel=""
+      title=""
+      description=""
+      socialProof=""
+      nextText="Nhận tư vấn"
+      submitText="Gửi thông tin"
+      successMessage="Đã nhận thông tin của anh chị. Nhân viên tư vấn sẽ liên hệ trong 24 giờ làm việc."
+    />
+  </DangKyCon>
 
   <!-- ══════════ 2. ĐÓNG THEO NĂM, HỌC KỲ, ANH CHỊ EM RUỘT: nửa trang ảnh, bốn con số to; bảng tiền và điều kiện gập ══════════ -->
   <section class="tm-dai tc-dai tc-dai--kem tc-nua" id="dong-phi-theo-nam" aria-labelledby="dong-phi-theo-nam-td">
@@ -1128,8 +1139,6 @@ const structuredData = [
 </script>
 
 <style is:global>
-  /* Màn đầu, máy tính: kéo ảnh sang trái để mặt bạn nhỏ nằm giữa tấm kính và thẻ form */
-  @media (min-width: 901px) { .tm.tm section.tc-dau { --tc-dau-anh: 14%; } }
   /* Khối riêng của trang học bổng (tiền tố tchb-), dựng trên khung trang con bản 2 (trang-con.css).
      Mọi lớp viết ".tm.tm .tchb-…" để thắng trang-menu.css bất kể tệp nào nạp trước. */
 
