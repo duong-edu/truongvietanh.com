@@ -15,7 +15,7 @@
  */
 import { test, expect } from '@playwright/test';
 
-/* Khách đã trả lời bảng cookie (bảng nằm giữa màn hình, có bài thử riêng ở cuối tệp) */
+/* Khách đã trả lời bảng cookie (bảng nằm ở đáy, có bài thử riêng ở cuối tệp) */
 const daChonCookie = async ({ context, baseURL }: { context: import('@playwright/test').BrowserContext; baseURL?: string }) => {
   await context.addCookies([{ name: 'va_cookie', value: 'no', url: baseURL! }]);
 };
@@ -246,7 +246,7 @@ test.describe('Bảng cookie', () => {
   test('Lựa chọn → Lưu: công tắc tắt sẵn, ghi "no" và không hỏi lại', async ({ page, context }) => {
     await page.route('**/api/cookie', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
     await page.goto('/hoc-phi');
-    const bang = page.locator('dialog.ck');
+    const bang = page.locator('#ck-bang');
     await expect(bang).toBeVisible();
     await bang.locator('[data-ck="chon"]').click();
     await expect(bang.locator('.ck__tat')).not.toBeChecked();
@@ -261,6 +261,6 @@ test.describe('Bảng cookie', () => {
     await page.goto('/dat-lich-tham-quan'); // trang có form mở sẵn
     await expect(page.locator('form.lead-form input[name="parent_name"]').first()).toBeFocused();
     await page.waitForTimeout(2500);
-    await expect(page.locator('dialog.ck')).toBeHidden();
+    await expect(page.locator('#ck-bang')).toBeHidden();
   });
 });

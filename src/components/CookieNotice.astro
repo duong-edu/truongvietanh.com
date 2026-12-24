@@ -5,12 +5,13 @@
  * Tắt trong phần Lựa chọn: web không nhớ khách và không tối ưu thêm cho quảng cáo; quảng cáo, đo lường vẫn chạy
  * như khách chưa chọn (chủ trường chốt 18/12/2026), nên dòng đầu ghi rõ "Luôn bật".
  * Trang Chính sách bảo mật có nút [data-cookie-mo] để chọn lại.
- * 23/12/2026, chủ trường: bảng nằm GIỮA màn hình, nút "Từ chối" đổi thành "Lựa chọn" mở ra công tắc.
- * Công tắc mặc định TẮT, lưu một lần bấm. Đóng bằng Esc thì chưa ghi gì, trang sau hỏi lại.
- * <dialog> đang mở thì popup mời tham quan tự chờ (dangBan trong blog-tour-invite.js).
+ * 23/12/2026, chủ trường: nút "Từ chối" đổi thành "Lựa chọn" mở ra công tắc. Công tắc mặc định TẮT, lưu một lần bấm.
+ * 24/12/2026, chủ trường: bảng nằm sát ĐÁY, canh giữa theo chiều ngang, KHÔNG làm tối trang. Vì vậy không dùng <dialog>:
+ * khách vẫn cuộn, bấm bình thường, và popup mời tham quan không phải chờ khách trả lời bảng này.
+ * Chiều cao bảng ghi vào --ck-cao để LEO ở điện thoại đứng cao hơn bảng.
  */
 ---
-<dialog class="ck" aria-labelledby="ck-cau" tabindex="-1" autofocus>
+<div class="ck" id="ck-bang" role="region" aria-labelledby="ck-cau" tabindex="-1" hidden>
   <p id="ck-cau">Website dùng cookie để nhớ trang anh/chị đã xem, tư vấn phù hợp hơn và đo hiệu quả quảng cáo. <a href="/chinh-sach-bao-mat/#cookie">Chi tiết</a></p>
   <div class="ck__chon" id="ck-chon" hidden>
     <div class="ck__dong"><span>Cookie cần thiết, đo lường và quảng cáo cơ bản</span><span class="ck__luon">Luôn bật</span></div>
@@ -20,27 +21,31 @@
     <button type="button" data-ck="chon" aria-controls="ck-chon">Lựa chọn</button>
     <button type="button" data-ck="yes" class="ck__ok">Đồng ý</button>
   </div>
-</dialog>
+</div>
 
 <script>
-  const box = document.querySelector<HTMLDialogElement>('dialog.ck');
+  const box = document.querySelector<HTMLElement>('#ck-bang');
   if (box) {
     const chon = box.querySelector<HTMLElement>('.ck__chon')!;
     const tat = box.querySelector<HTMLInputElement>('.ck__tat')!;
     const nut = box.querySelector<HTMLButtonElement>('[data-ck="chon"]')!;
+    const goc = document.documentElement;
+    const doCao = () => { if (box.hidden) goc.style.removeProperty('--ck-cao'); else goc.style.setProperty('--ck-cao', box.offsetHeight + 'px'); };
+    new ResizeObserver(doCao).observe(box);
     const xemChon = (mo: boolean) => { chon.hidden = !mo; nut.textContent = mo ? 'Lưu lựa chọn' : 'Lựa chọn'; };
     // Khách đang mở menu, popup khác, hoặc vừa chạm vào form trong 20 giây qua thì chờ, không chen ngang
     let chamForm = 0;
     ['focusin', 'pointerdown', 'input'].forEach((k) => document.addEventListener(k, (e) => { if ((e.target as Element).closest?.('form, .dk-con')) chamForm = Date.now(); }, { passive: true, capture: true }));
     const ban = () => document.querySelector('dialog[open]') || document.documentElement.style.overflow === 'hidden' || document.body.style.overflow === 'hidden'
       || document.activeElement?.matches('input,textarea,select') || Date.now() - chamForm < 20000;
-    const open = () => { if (!box.open) { box.showModal(); box.focus(); } };
+    const open = () => { box.hidden = false; doCao(); };
     const cho = () => { if (ban()) setTimeout(cho, 1500); else open(); };
     if (!/(?:^|; )va_cookie=/.test(document.cookie)) setTimeout(cho, 1500);
     document.querySelectorAll('[data-cookie-mo]').forEach((b) => b.addEventListener('click', () => {
       tat.checked = /(?:^|; )va_cookie=yes/.test(document.cookie);
       xemChon(true);
       open();
+      box.focus();
     }));
     box.addEventListener('click', (e) => {
       let pick = (e.target as HTMLElement).closest<HTMLElement>('[data-ck]')?.dataset.ck;
@@ -50,7 +55,8 @@
         pick = tat.checked ? 'yes' : 'no';
       }
       document.cookie = `va_cookie=${pick}; path=/; max-age=${180 * 86400}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
-      box.close();
+      box.hidden = true;
+      doCao();
       const utm = (window as unknown as { __vaUTM?: () => Record<string, string> }).__vaUTM?.() ?? { page_url: location.href };
       fetch('/api/cookie', { method: 'POST', keepalive: true, body: JSON.stringify({ chon: pick, utm, ref: document.referrer, path: location.pathname }) }).catch(() => {});
     });
@@ -58,13 +64,14 @@
 </script>
 
 <style>
-  .ck { position: fixed; inset: 0; margin: auto; width: min(440px, calc(100vw - 2rem)); height: fit-content; max-height: calc(100dvh - 2rem); overflow: auto; padding: 1.6rem 1.5rem 1.4rem; border: 0; border-radius: 12px; background: #ffffff; color: #26275D; box-shadow: 0 24px 60px rgba(16, 17, 47, 0.35); }
-  .ck[open] { animation: ck-len 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .ck { position: fixed; z-index: 10001; left: 0; right: 0; bottom: 1.25rem; margin: 0 auto; width: min(700px, calc(100vw - 25rem)); max-height: calc(100dvh - 2.5rem); overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 1.25rem; padding: 1rem 1.1rem 1rem 1.35rem; border-radius: 12px; background: #ffffff; color: #26275D; box-shadow: 0 10px 40px rgba(16, 17, 47, 0.28); animation: ck-len 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .ck[hidden], :global(html.bv-invite-open) .ck { display: none; }
   .ck:focus { outline: none; }
-  .ck::backdrop { background: rgba(12, 13, 40, 0.5); }
-  .ck p { margin: 0 0 1.2rem; color: inherit; font-size: 1.05rem; line-height: 1.55; text-wrap: pretty; }
+  .ck p { margin: 0; color: inherit; font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
   .ck p a { color: inherit; font-size: inherit; line-height: inherit; text-decoration: underline; text-underline-offset: 3px; }
-  .ck__chon { margin: 0 0 1.2rem; }
+  /* Mở phần Lựa chọn: công tắc chiếm trọn bề ngang, nút xuống dưới */
+  .ck:has(.ck__chon:not([hidden])) { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+  .ck__chon { margin: 0; }
   .ck__chon[hidden] { display: none; }
   .ck__dong { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; padding: 0.55rem 0; border-top: 1px solid #e4e6f0; }
   .ck__dong:last-child { border-bottom: 1px solid #e4e6f0; cursor: pointer; }
@@ -75,11 +82,17 @@
   .ck__tat:checked { background: #26275D; }
   .ck__tat:checked::before { transform: translateX(20px); }
   .ck__nut { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-  .ck button { min-height: 48px; padding: 0 0.4rem; border: 0; border-radius: 8px; white-space: nowrap; background: #eceef7; color: #26275D; font: inherit; font-size: 1rem; font-weight: 500; cursor: pointer; transition: background-color 0.2s; }
+  .ck button { min-height: 46px; padding: 0 1.1rem; border: 0; border-radius: 8px; white-space: nowrap; background: #eceef7; color: #26275D; font: inherit; font-size: 1rem; font-weight: 500; cursor: pointer; transition: background-color 0.2s; }
   .ck button:hover { background: #d9ddee; }
   .ck .ck__ok { background: #26275D; color: #ffffff; }
   .ck .ck__ok:hover { background: #1c1d4a; }
   .ck button:focus-visible, .ck__tat:focus-visible { outline: 3px solid #f9dd0e; outline-offset: 2px; }
   @keyframes ck-len { from { transform: translateY(16px); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .ck[open] { animation: none; } }
+  @media (max-width: 768px) {
+    /* Trên điện thoại đứng ngay trên thanh ba nút Gọi, Zalo, Đặt lịch */
+    .ck { bottom: calc(80px + env(safe-area-inset-bottom)); width: calc(100vw - 1rem); max-height: calc(100dvh - 96px); grid-template-columns: minmax(0, 1fr); gap: 0.7rem; padding: 0.85rem 0.9rem; }
+    .ck p { font-size: 0.9375rem; line-height: 1.4; }
+    .ck button { min-height: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ck { animation: none; } }
 </style>

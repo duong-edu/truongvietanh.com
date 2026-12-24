@@ -396,8 +396,8 @@ const NAN = `M${diem(R - BO, -NUA)}Q${diem(R, -NUA)} ${diem(R, -NUA + l)}A${R} $
   @media (min-width: 769px) { :global(body:has(.leo) .back-to-top) { left: 2.25rem; } }
   @media (min-width: 1500px) { :global(body:has(.leo) .back-to-top) { left: 2.75rem; } }
   /* Bảng cookie dạng dải nằm góc trái: nhường chỗ để không che LEO */
-  @media (min-width: 769px) { :global(body:has(.leo) div.ck) { left: 11.5rem; } }
-  @media (max-width: 768px) { :global(body:has(div.ck:not([hidden]))) .leo:not(.leo--mo) { transform: translateY(-3.4rem); } }
+  /* Bảng cookie nằm đáy, giữa: máy tính đã chừa sẵn hai bên (CookieNotice), điện thoại thì LEO đứng lên trên bảng */
+  @media (max-width: 768px) { :global(body:has(#ck-bang:not([hidden]))) .leo:not(.leo--mo) { transform: translateY(calc(-0.6rem - var(--ck-cao, 0px))); } }
   /* Khung hình 336 x 352, chân LEO cách đáy khung 6% */
   .leo__hinh { position: absolute; left: calc(var(--cao) * -0.477); bottom: calc(var(--cao) * -0.06); width: calc(var(--cao) * 0.9545); height: var(--cao); pointer-events: none; filter: drop-shadow(0 5px 7px rgba(15, 16, 48, 0.2)); }
   .leo__hinh > * { position: absolute; inset: 0; width: 100%; height: 100%; }
