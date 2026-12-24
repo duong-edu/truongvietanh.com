@@ -251,9 +251,9 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     ],
   },
   'chuan-bi-gi-truoc-khi-vao-lop-1': {
-    title: 'Chuẩn bị gì cho con trước khi vào lớp 1? Lịch 12 tháng',
+    title: 'Chuẩn bị gì cho bé vào lớp 1? Checklist và lịch 12 tháng',
     description:
-      'Trước lớp 1, con cần tự phục vụ, chịu được cảm xúc, cầm bút vững, tập trung 15–20 phút, ngủ 10–13 giờ. Lịch từng tháng cho trẻ sinh 2021 và cách đăng ký lớp 1.',
+      'Bé vào lớp 1 cần chuẩn bị gì? Danh sách việc cần làm: tự phục vụ, cảm xúc, cầm bút, tập trung 15–20 phút, ngủ đủ giấc. Có lịch từng tháng và cách đăng ký lớp 1.',
     links: [
       { lead: 'Con chưa từng đi mẫu giáo?', label: 'Không học mầm non có vào lớp 1 được không', href: '/blog/khong-hoc-mam-non-co-vao-lop-1-duoc-khong/' },
     ],
