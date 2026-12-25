@@ -281,6 +281,11 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     description:
       'Được, nếu đề bài cho phép (mức A2 trở lên); bài kiểm tra, bài thi thì không. Giải thích thang A0–A4 và 4 việc cha mẹ làm ở nhà để con vẫn tự học.',
   },
+  'ai-lam-ho-bai-dau-hieu-va-cach-sua': {
+    title: 'AI làm hộ bài: dấu hiệu nhận biết và cách sửa cho con',
+    description:
+      'Con để AI làm hộ bài tập? Các dấu hiệu cha mẹ dễ nhận ra ở nhà và cách sửa từng bước để con tự làm bài, dùng AI để hiểu bài chứ không chép.',
+  },
   'ai-o-truong-tieu-hoc-man-hinh': {
     title: 'AI ở trường tiểu học: con dùng đến đâu, 5 câu nên hỏi trường',
     description:
