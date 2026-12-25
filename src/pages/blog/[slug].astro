@@ -15,6 +15,7 @@ import { theCuaBai } from '../../lib/bai-viet/danh-muc.mjs';
 import noindexSlugs from '../../data/blog-noindex-slugs.json';
 import blogRedirects from '../../data/blog-redirects.json';
 import { applyBlogIntent, BLOG_INTENT, isMergedPost } from '../../lib/blog-intent';
+import { apBaiSua } from '../../lib/bai-sua';
 import { dungBaiViet, ANH_MAC_DINH, ROBOTS_BAI } from '../../lib/bai-viet/khuon-bai.mjs';
 
 // Bài văn mẫu (ruột placeholder từ đợt migrate cũ) — noindex chờ viết lại.
@@ -116,7 +117,7 @@ function fixKnownPostTitle(title: string, slug: string): string {
 
 const { post: rawPost, allPosts: rawAllPosts } = Astro.props as { post: Post; allPosts: Post[] };
 const allPosts = rawAllPosts.map((p) => applyBlogIntent({ ...p, title: fixKnownPostTitle(p.title, p.slug) }));
-const post = applyBlogIntent({ ...rawPost, title: fixKnownPostTitle(rawPost.title, rawPost.slug) });
+const post = applyBlogIntent(apBaiSua({ ...rawPost, title: fixKnownPostTitle(rawPost.title, rawPost.slug) }));
 const intent = BLOG_INTENT[rawPost.slug];
 
 const isAeoPost = Boolean(post.aeo_id || post.meta_title || post.meta_description || post.schema_json);
