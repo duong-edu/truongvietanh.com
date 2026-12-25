@@ -63,6 +63,7 @@
 
     if (!out.utm_source) { out.utm_source = 'direct'; out.utm_medium = 'none'; }
     out.page_url = location.href;   // để worker bắt fbclid/gclid khi ads quên gắn UTM
+    try { var dau = sessionStorage.getItem('va_dau'); if (dau) out.va_dau = dau; } catch (e) {}
     return out;
   };
 })();

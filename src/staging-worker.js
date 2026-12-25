@@ -25,7 +25,7 @@ import {
 } from './lib/aeo-webhook.js';
 import { boGachDai } from './lib/bo-gach-dai.mjs';
 import { nhoLuotXem, nhanLuaChon, boSungLead } from './lib/khach-cookie.js';
-import { NHAN_FORM, NHAN_POPUP, THE_POPUP_CU } from './lib/nhan-form.js';
+import { NHAN_FORM, NHAN_POPUP, NHAN_SO, NHAN_LEO, THE_POPUP_CU } from './lib/nhan-form.js';
 import { BROKEN_LINKS_2026_12_15, REDIRECTS_MERGED_2026_12_16 } from './lib/broken-blog-redirects.js';
 
 const GHL_LOCATION_ID = 'Mo8F9woTvjBHFakzawxY';
@@ -82,7 +82,7 @@ function injectTelemetryScript(response, request) {
       element(el) {
         el.onEndTag((endTag) => {
           if (!hasTracker) {
-            endTag.before('<script defer src="/js/va-track.min.js?v=2"></script>', { html: true });
+            endTag.before('<script defer src="/js/va-track.min.js?v=3"></script>', { html: true });
           }
           endTag.before('<script defer src="/js/va-ads.js?v=1"></script>', { html: true });
         });
@@ -799,9 +799,15 @@ function khoaSoSanh(p) {
   return normalizePhone(p || '').replace(/^\+/, '');
 }
 
+function duongDanTrang(page) {
+  try { return new URL(page, 'https://truongvietanh.com').pathname; } catch { return '/'; }
+}
+
 // Dấu đếm riêng (lib/nhan-form.js): form gửi trong tags; popup còn nhận ra qua funnel.
 function nhanNguon(data) {
   if (data.source === NHAN_POPUP || data.funnelCode === NHAN_POPUP || data.tags.includes(NHAN_POPUP)) return NHAN_POPUP;
+  if (data.funnelCode === 'tu-van-noi') return NHAN_SO;
+  if (data.vaDau === NHAN_LEO) return NHAN_LEO;
   return data.tags.includes(NHAN_FORM) ? NHAN_FORM : '';
 }
 
@@ -896,6 +902,7 @@ function normalizeFormData(data) {
     quizScore: parseInt(data.quizScore ?? data.quiz_score, 10) || 0,
     quizLevel: data.quizLevel || data.quiz_level || '',
     funnelCode: data.funnelCode || data.funnel_code || data.source || '',
+    vaDau: data.va_dau || '',
     quizAnswers: Array.isArray(data.quizAnswers || data.quiz_answers) ? (data.quizAnswers || data.quiz_answers) : [],
     // Tag form gửi thẳng lên (vd landing lead magnet gửi ['lm04']). PHẢI chép ở đây:
     // handler chỉ đọc `data` sau khi qua hàm này, nên trước đây khối gộp
@@ -1421,7 +1428,7 @@ async function handleLeadSubmission(request, env) {
         if (data.source) {
           dienGiai = data.source + ' (' + mktChannel + ')' +
             (data.pkeMkter ? ' · ' + data.pkeMkter : '');
-          record.dien_giai_nguon_mkt = dienGiai + (data.nhan ? ' · ' + data.nhan : '');
+          record.dien_giai_nguon_mkt = dienGiai + (data.nhan ? ' · ' + duongDanTrang(data.page) + ' · ' + data.nhan : '');
         }
 
         const isQuiz16 = isQuiz16Funnel(data.source);
