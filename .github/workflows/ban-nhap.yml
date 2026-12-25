@@ -15,7 +15,6 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: write
   statuses: write
 
 jobs:
@@ -48,7 +47,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: versions upload -c wrangler.jsonc --preview-alias pr-${{ github.event.number }} --message "Ban nhap PR ${{ github.event.number }}"
 
-      - name: Ghi link bản nháp vào bản đề xuất
+      - name: Gắn link bản nháp vào bản đề xuất (không bình luận, để khỏi gửi thư)
         uses: actions/github-script@v7
         env:
           OUT: ${{ steps.tai.outputs.command-output }}
@@ -65,10 +64,4 @@ jobs:
               owner, repo, sha, state: 'success', context: 'ban-nhap',
               target_url: link, description: 'Bản nháp xem trước',
             });
-            const body = `<!-- ban-nhap -->\n**Bản nháp xem trước:** ${link}\n\nBản này chưa lên web thật. Form và máy đo ở bản nháp không ghi gì.`;
-            const issue_number = context.payload.pull_request.number;
-            const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number, per_page: 100 });
-            const cu = comments.find((c) => c.body && c.body.startsWith('<!-- ban-nhap -->'));
-            if (cu) await github.rest.issues.updateComment({ owner, repo, comment_id: cu.id, body });
-            else await github.rest.issues.createComment({ owner, repo, issue_number, body });
             core.notice(`Bản nháp: ${link}`);
