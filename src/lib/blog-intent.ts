@@ -389,6 +389,7 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     links: [{ lead: 'Muốn xem một ngày ở nội trú và chi phí ở của một trường cụ thể?', label: 'Trường nội trú Việt Anh TP.HCM, lớp 6–12', href: '/noi-tru/' }],
   },
   'truong-noi-tru-tphcm': {
+    description: 'Trường nội trú TPHCM là gì, có nên cho con học? 4 dấu hiệu con sẵn sàng, 3 lúc nên hoãn, lịch một ngày nội trú và tiền ở mỗi tháng tại Gò Vấp, Bình Tân.',
     links: [{ lead: 'Đang tìm trường nội trú cấp 2, cấp 3 cho con?', label: 'Nội trú Trường Việt Anh tại Gò Vấp và Bình Tân', href: '/noi-tru/' }],
   },
   'dang-ky-truong-noi-tru-tphcm-2026': {
