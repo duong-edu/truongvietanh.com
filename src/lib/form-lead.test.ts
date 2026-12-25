@@ -58,7 +58,7 @@ describe('dấu đếm riêng', () => {
     expect(r.pancake[0]).toMatchObject({
       utm_source: 'facebook', utm_campaign: 'nt12', nguoi_chay: 'van.le',
       mo_ta_khach_hang: 'Nguồn form: form-hung',
-      dien_giai_nguon_mkt: 'lien-he-page (Facebook Ads) · van.le · form-hung',
+      dien_giai_nguon_mkt: 'lien-he-page (Facebook Ads) · van.le · /lien-he/ · form-hung',
     });
     expect(r.zalo[0]).toContain('Nguồn form: form-hung');
   });
@@ -78,6 +78,15 @@ describe('dấu đếm riêng', () => {
     expect(THE_POPUP_CU).toBe('tour-truong');
     expect(r.ghl[0].tags).toEqual(expect.arrayContaining(['popup-hung', 'tour-truong']));
     expect(r.ghl[0].tags.filter((t: string) => t === 'tour-truong')).toHaveLength(1);
+  });
+  it('bấm ảnh tư vấn viên rồi để lại số: so-hung kèm trang', async () => {
+    const r = await gui({ ...goc, source: 'tu-van-noi', page: O + '/hoc-phi/?utm_source=facebook' });
+    expect(r.pancake[0].mo_ta_khach_hang).toBe('Nguồn form: so-hung');
+    expect(r.pancake[0].dien_giai_nguon_mkt).toContain('· /hoc-phi/ · so-hung');
+  });
+  it('bấm sư tử trước đó: lead mang leo-hung', async () => {
+    const r = await gui({ ...goc, tags: [NHAN_FORM], va_dau: 'leo-hung' });
+    expect(r.pancake[0].mo_ta_khach_hang).toBe('Nguồn form: leo-hung');
   });
   it('form-hung không mang thẻ tour-truong', async () => {
     const r = await gui({ ...goc, tags: [NHAN_FORM] });

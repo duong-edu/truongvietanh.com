@@ -170,7 +170,8 @@
     var clickDelta = 0;
     var rageDelta = 0;
     var deadDelta = 0;
-    var converted = /\/cam-on$/.test(path) ? 1 : 0;
+    var daTinh = Number(safeStorage(w.sessionStorage, 'get', 'va_t_conv') || 0);
+    var converted = /\/cam-on$/.test(path) && Date.now() - daTinh > 120000 ? 1 : 0;
     var convFunnel = converted ? 'thank_you_page' : '';
 
     var gridMap = Object.create(null); // "kind:gx:gy" -> count
@@ -226,6 +227,20 @@
       var target = interactive || t;
       var sel = stableSelector(target);
       var lbl = safeLabel(target);
+
+      // Liên hệ ngoài form (gọi, Zalo, Messenger, ảnh tư vấn viên, chú sư tử): ghi riêng kèm nguồn quảng cáo.
+      var lh = t.closest('a[href^="tel:"]') ? 'goi-hung'
+        : t.closest('a[href*="zalo.me"]') ? 'zalo-hung'
+        : t.closest('a[href*="m.me/"]') ? 'mess-hung'
+        : t.closest('[data-track="tvn-mo"]') ? 'so-hung'
+        : t.closest('[data-track^="leo-"]') ? 'leo-hung' : '';
+      if (lh) {
+        var nguon = [utm.utm_source, utm.utm_medium, utm.utm_campaign].map(function (x) { return String(x || '').slice(0, 30); }).join('/');
+        addEl('form_contact', 'contact:' + lh + '|' + nguon, lh, 0, 500, 500);
+        // Bấm sư tử rồi mới để lại thông tin thì lead mang dấu leo-hung (va-utm.js gửi kèm).
+        if (lh === 'leo-hung') safeStorage(w.sessionStorage, 'set', 'va_dau', lh);
+        setTimeout(function () { flush(false); }, 0);
+      }
 
       var rx = 500;
       var ry = 500;
@@ -367,6 +382,7 @@
         var fc2 = String(item.funnel_code || item.form_id || 'lead_form').slice(0, 60);
         converted = 1;
         convFunnel = fc2;
+        safeStorage(w.sessionStorage, 'set', 'va_t_conv', String(Date.now()));
         addEl('form_submit', 'funnel:' + fc2, fc2, 0, 500, 500);
         flush(false);
       }

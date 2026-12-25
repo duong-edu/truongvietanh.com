@@ -8,7 +8,7 @@
 
 const BOT_UA_RE = /bot|crawl|spider|slurp|lighthouse|pagespeed|gtmetrix|headless|pingdom|uptime|curl|wget|python-requests|go-http-client|facebookexternalhit|whatsapp|telegrambot|zalo/i;
 const VALID_GRID_KINDS = new Set(['c', 'm', 'r', 'd']);
-const VALID_EL_KINDS = new Set(['click', 'dead', 'rage', 'section', 'form_focus', 'form_step1', 'form_submit', 'form_err']);
+const VALID_EL_KINDS = new Set(['click', 'dead', 'rage', 'section', 'form_focus', 'form_step1', 'form_submit', 'form_err', 'form_contact']);
 const VALID_DEVICES = new Set(['m', 't', 'd']);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -648,6 +648,16 @@ export async function handleAnalyticsExport(request, env, url) {
       });
     }
 
+    // Mọi lượt gửi form và bấm liên hệ, gộp theo trang: một lần hỏi là đủ cho bảng Lead.
+    if (endpoint === '/api/analytics/leads') {
+      const rows = await db.prepare(
+        `SELECT path, kind, selector, SUM(cnt) AS cnt FROM el_stats
+         WHERE day >= ? AND day <= ? AND kind IN ('form_submit', 'form_contact')
+         GROUP BY path, kind, selector ORDER BY cnt DESC LIMIT 1000`
+      ).bind(from, to).all();
+      return jsonResp({ range: { from, to }, rows: rows.results || [] });
+    }
+
     if (endpoint === '/api/analytics/pages') {
       const limit = clampInt(url.searchParams.get('limit'), 1, 500, 200);
       const rows = await db.prepare(
@@ -739,6 +749,7 @@ export async function handleAnalyticsExport(request, env, url) {
         '/api/analytics/flow',
         '/api/analytics/heatmap?path=/&device=all',
         '/api/analytics/pages',
+        '/api/analytics/leads',
         '/api/analytics/sessions',
       ],
     }, 404);
