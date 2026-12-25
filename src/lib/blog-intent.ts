@@ -344,9 +344,9 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
       'Con sợ Toán thường do cách tiếp cận chứ không do môn học. 6 cách gỡ: gắn Toán với việc hằng ngày, hỏi "vì sao", cho con thử sai, học qua trò chơi, khen nỗ lực.',
   },
   '7-dieu-phu-huynh-can-biet-sgk-thong-nhat-2026': {
-    title: 'Cả nước dùng chung một bộ sách giáo khoa 2026: 7 điều cần biết',
+    title: 'Sách giáo khoa thống nhất 2026–2027: 7 điều phụ huynh cần biết',
     description:
-      'Từ năm học 2026–2027, cả nước dùng chung bộ "Kết nối tri thức với cuộc sống" theo Quyết định 3588. Vì sao đổi, sách cũ để làm gì và 6 việc phụ huynh nên làm.',
+      'Từ năm học 2026–2027 cả nước dùng một bộ sách "Kết nối tri thức với cuộc sống" (Quyết định 3588). Vì sao đổi, sách cũ dùng được không, 6 việc nên làm ngay.',
   },
   // ── Hiện nhiều mà ít người bấm, đợt 3: title chung chung hoặc bị cắt giữa câu ──
   'khong-dau-lop-10-nen-hoc-truong-gi': {
