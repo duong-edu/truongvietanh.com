@@ -54,7 +54,8 @@ const schoolLevel = cap.length === 1 ? cap[0][1] : 'lien-cap';
 var the=w.querySelector('#tvnThe'),mo=w.querySelector('.tvn__nguoi-nut'),nguoi=w.querySelector('[data-tvn-nguoi]');
 function dl(o){try{(window.dataLayer=window.dataLayer||[]).push(o)}catch(e){}}
 try{if(sessionStorage.getItem('tvn_an'))w.classList.add('tvn--an')}catch(e){}
-// Mở và đóng có chuyển cảnh: chị tư vấn bay từ chỗ đứng vào đầu thẻ (đóng thì bay về), thẻ nở ra từ phía nút Zalo.
+// Mở có chuyển cảnh: chị tư vấn bay từ chỗ đứng vào đầu thẻ, thẻ nở ra từ phía nút Zalo.
+// Đóng thì chị hiện ngay trong vòng tròn, không bay về: ảnh đang bay không bị cắt theo vòng nên lòi ra ngoài.
 var anhTo=mo.querySelector('img'),anhNho=w.querySelector('.tvn__dau-nguoi'),dangMo=false,luot=0,EM='cubic-bezier(.22,.8,.24,1)';
 var tinh=function(){return !the.animate||matchMedia('(prefers-reduced-motion: reduce)').matches};
 function bay(tu,den,dich,nay){
@@ -71,8 +72,9 @@ function dat(on){if(on===dangMo)return;dangMo=on;var nay=++luot,em=tinh(),r1=(on
       w.querySelector('.tvn__than').animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:360,delay:140,easing:EM,fill:'backwards'})}
     var i=the.querySelector('input[name="parent_name"]');i&&i.focus({preventScroll:true})}
   else{w.classList.remove('tvn--mo');
+    document.querySelectorAll('.tvn__bay').forEach(function(a){a.remove()});anhTo.style.opacity=anhNho.style.opacity='';
     if(em){the.hidden=true;return}
-    if(!w.classList.contains('tvn--an'))bay(r1,anhTo.getBoundingClientRect(),anhTo,nay);
+    nguoi.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});
     the.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(20px) scale(.94)'}],{duration:220,easing:'ease-in',fill:'forwards'}).finished.then(function(x){if(nay===luot)the.hidden=true;x.cancel()},function(){})}}
 mo.addEventListener('click',function(){dat(!dangMo)});
 w.querySelector('[data-tvn-dong]').addEventListener('click',function(){dat(false)});
