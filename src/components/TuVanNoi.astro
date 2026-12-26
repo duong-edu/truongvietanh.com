@@ -35,7 +35,9 @@ const schoolLevel = cap.length === 1 ? cap[0][1] : 'lien-cap';
 
   <div class="tvn__nguoi" data-tvn-nguoi>
     <button type="button" class="tvn__nguoi-nut" aria-expanded="false" aria-controls="tvnThe" aria-label="Để lại số điện thoại để trường gọi lại" data-track="tvn-mo">
-      <img src="/images/tu-van-vien-dung.webp" alt="" width="196" height="360" loading="lazy" decoding="async">
+      <i class="tvn__song" aria-hidden="true"></i><i class="tvn__song" aria-hidden="true"></i>
+      <i class="tvn__tron" aria-hidden="true"></i>
+      <span class="tvn__cat"><img src="/images/tu-van-vien-dung.webp" alt="" width="196" height="360" loading="lazy" decoding="async"></span>
     </button>
     <button type="button" class="tvn__an" data-tvn-an aria-label="Ẩn ảnh tư vấn viên">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -93,12 +95,20 @@ if('IntersectionObserver' in window){var gui=[].filter.call(document.querySelect
   .zalo-float.tvn{ transition:opacity .2s ease, visibility .2s; }
   .zalo-float.tvn.tvn--che, body:has(.tvn--che) .desk-book{ opacity:0; visibility:hidden; pointer-events:none; }
 
-  /* Ảnh tư vấn viên */
-  .tvn__nguoi{ position:relative; margin-bottom:-14px; z-index:1; }
-  .tvn__nguoi-nut{ display:block; padding:0; border:0; background:none; cursor:pointer; }
-  .tvn__nguoi-nut img{ display:block; height:172px; width:auto; filter:drop-shadow(0 8px 14px rgba(15,16,48,.22)); transition:transform .2s ease; transform-origin:50% 100%; }
-  .tvn__nguoi-nut:hover img{ transform:translateY(-3px); }
+  /* Ảnh tư vấn viên nhô ra khỏi vòng tròn đỏ, hai vòng sóng mời bấm (26/12/2026).
+     --d là đường kính vòng tròn; ảnh cao 1.55 lần, phần đầu nhô lên trên vòng, phần chân cắt theo đáy vòng.
+     Ảnh phải hẹp hơn vòng, nếu không tay áo che hết nền đỏ một bên. */
+  .tvn__nguoi{ --d:122px; position:relative; margin-bottom:12px; z-index:1; }
+  .tvn__nguoi-nut{ position:relative; display:block; width:var(--d); height:calc(var(--d) * 1.5); padding:0; border:0; background:none; cursor:pointer; transition:transform .2s ease; }
+  .tvn__nguoi-nut:hover{ transform:translateY(-3px); }
   .tvn__nguoi-nut:focus-visible{ outline:3px solid var(--tm-vang); outline-offset:2px; border-radius:12px; }
+  .tvn__tron, .tvn__song{ position:absolute; left:0; bottom:0; width:var(--d); height:var(--d); box-sizing:border-box; border-radius:50%; pointer-events:none; }
+  .tvn__tron{ background:radial-gradient(circle at 35% 30%, #ff6a6f, #c9141c); box-shadow:0 10px 22px rgba(15,16,48,.24); }
+  .tvn__song{ border:2px solid #e3262f; opacity:0; animation:tvn-moi 2s cubic-bezier(.2,.6,.4,1) infinite; }
+  .tvn__song + .tvn__song{ animation-delay:1s; }
+  @keyframes tvn-moi{ from{ opacity:.8; transform:scale(1); } to{ opacity:0; transform:scale(1.34); } }
+  .tvn__cat{ position:absolute; inset:0; overflow:hidden; border-radius:0 0 calc(var(--d) / 2) calc(var(--d) / 2); }
+  .tvn__cat img{ position:absolute; top:0; left:50%; translate:-50% 0; display:block; height:calc(var(--d) * 1.55); width:auto; max-width:none; }
   .tvn__an{ position:absolute; top:4px; left:-4px; width:22px; height:22px; border:0; background:none; color:#0f172a; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
   .tvn__an:hover{ color:#000; }
   .tvn__an::before{ content:""; position:absolute; inset:-10px; }
@@ -147,12 +157,10 @@ if('IntersectionObserver' in window){var gui=[].filter.call(document.querySelect
   }
   @media (max-width:768px){
     .zalo-float.tvn{ bottom:5.5rem; left:auto; right:.75rem; padding:0; border-radius:0; }
-    .tvn__nguoi-nut img{ height:122px; }
-    .tvn__nguoi{ margin-bottom:-10px; }
     .tvn__zalo{ padding:.3rem .75rem .3rem .35rem; }
     .tvn__zalo-chu span{ display:none; }
   }
   /* Ảnh đứng chính giữa nút Zalo (chủ trường 24/12/2026). Hẹp hơn 1500px thì lề không đủ chỗ nên chỉ còn nút Zalo. */
   @media (max-width:1499px){ .tvn__nguoi{ display:none; } }
-  @media (prefers-reduced-motion: reduce){ .tvn__zalo::before{ animation:none; } .tvn__nguoi-nut img{ transition:none; } }
+  @media (prefers-reduced-motion: reduce){ .tvn__zalo::before, .tvn__song{ animation:none; } .tvn__nguoi-nut{ transition:none; } }
 </style>
