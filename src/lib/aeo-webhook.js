@@ -1048,7 +1048,7 @@ export async function handleAeoBlogRequest(request, env, url) {
     status: 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, max-age=60, s-maxage=30',
+      'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=86400',
       'Strict-Transport-Security': 'max-age=31536000',
     },
   });
