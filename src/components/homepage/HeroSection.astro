@@ -3,19 +3,21 @@ import { schoolFacts } from '../../data/school-facts';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-// Nhúng trực tiếp ảnh nền Hero bản mobile (~23 KB AVIF) dạng data URI vào HTML trang chủ
+// Nhúng trực tiếp ảnh nền Hero bản mobile (~35 KB AVIF) dạng data URI vào HTML trang chủ
 // để ảnh LCP vẽ ngay cùng khung hình đầu tiên (0ms chờ mạng, không tranh băng thông Slow 4G).
 // Máy cũ không đọc được AVIF thì tải tệp .webp. Đổi ảnh: xuất lại cả .webp lẫn .avif.
-// Bản desktop (>=769px) vẫn tải file /hero-bg-home.webp độ phân giải đầy đủ.
+// Bản desktop (>=769px): AVIF ba cỡ để màn thường tải nhẹ, màn nét cao vẫn sắc; máy cũ dùng .webp 2560.
+// Đổi ảnh thì đổi cả preload trong src/pages/index.astro.
 const mobileHeroDataUri =
   'data:image/avif;base64,' +
-  readFileSync(path.resolve(process.cwd(), 'public/hero-bg-home-mobile.avif')).toString('base64');
+  readFileSync(path.resolve(process.cwd(), 'public/hero-home-2-mobile.avif')).toString('base64');
 ---
 <section class="wp-hero wp-hero--split">
   <picture class="wp-hero__bg-wrap" aria-hidden="true">
-    <source media="(max-width: 768px)" type="image/avif" srcset={mobileHeroDataUri} width="780" height="478" />
-    <source media="(max-width: 768px)" srcset="/hero-bg-home-mobile.webp" width="780" height="478" />
-    <img src="/hero-bg-home.webp" alt="Giáo viên và học sinh các cấp Trường Việt Anh TP.HCM" class="wp-hero__bg" width="1920" height="650" fetchpriority="high" decoding="sync" />
+    <source media="(max-width: 768px)" type="image/avif" srcset={mobileHeroDataUri} width="780" height="720" />
+    <source media="(max-width: 768px)" srcset="/hero-home-2-mobile.webp" width="780" height="720" />
+    <source type="image/avif" srcset="/hero-home-2-1920.avif 1920w, /hero-home-2-2560.avif 2560w, /hero-home-2-3840.avif 3840w" sizes="100vw" width="2560" height="867" />
+    <img src="/hero-home-2.webp" alt="Giáo viên và học sinh các cấp Trường Việt Anh TP.HCM" class="wp-hero__bg" width="2560" height="867" fetchpriority="high" decoding="sync" />
   </picture>
   <div class="wp-container wp-hero__inner">
     <div class="wp-hero__left">
@@ -218,7 +220,7 @@ const mobileHeroDataUri =
     min-height: calc(100vh - var(--bar-h));
     min-height: calc(100svh - var(--bar-h));
     padding: 0;
-    background: #21205d;
+    background: #19195f; /* trùng màu giữa ảnh banner */
   }
   .wp-hero--split .wp-hero__inner { padding: calc(var(--nav-h) + 1rem) 1rem 0; flex: 0 0 auto; }
   .wp-hero--split .wp-hero__left { max-width: 600px; }
@@ -238,8 +240,23 @@ const mobileHeroDataUri =
     max-height: 72vh;
     object-fit: contain;
     object-position: center bottom;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 22%);
+    /* Mép trên chuyển màu chậm (tới 55% chiều cao), còn hai vùng có người vẫn rõ mặt. */
+    --mo: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.05) 8%, rgba(0,0,0,.18) 17%, rgba(0,0,0,.42) 27%, rgba(0,0,0,.72) 38%, rgba(0,0,0,.92) 47%, #000 55%);
+    --nguoi-trai: radial-gradient(ellipse 13% 76% at 13% 80%, #000 80%, transparent);
+    --nguoi-phai: radial-gradient(ellipse 13% 76% at 83% 77%, #000 80%, transparent);
+    -webkit-mask-image: var(--nguoi-trai), var(--nguoi-phai), var(--mo);
+    mask-image: var(--nguoi-trai), var(--nguoi-phai), var(--mo);
+  }
+  /* Màn rộng mà thấp: ảnh bị giới hạn chiều cao, hoà hai mép vào nền để không lộ đường cắt. */
+  @media (min-width: 769px) and (min-aspect-ratio: 213/100) {
+    .wp-hero--split .wp-hero__bg {
+      width: calc(72vh * 2.954); max-width: 100%; margin-inline: auto;
+      --hai-mep: linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%);
+      -webkit-mask-image: var(--hai-mep), var(--nguoi-trai), var(--nguoi-phai), var(--mo);
+      mask-image: var(--hai-mep), var(--nguoi-trai), var(--nguoi-phai), var(--mo);
+      -webkit-mask-composite: source-in, source-over, source-over, source-over;
+      mask-composite: intersect, add, add, add;
+    }
   }
   /* Ảnh chèn sau phần chữ khi chữ cao hơn chỗ trống: chữ luôn nằm trên. */
   .wp-hero--split .wp-hero__inner { z-index: 2; }
@@ -300,12 +317,12 @@ const mobileHeroDataUri =
   /* laptop nhỏ: hàng số hẹp lại để không chạm người hai bên */
   @media (min-width: 1025px) and (max-width: 1220px) { .wp-hero--split .hero-stats { max-width: 44vw; } .wp-hero--split .hero-stats strong { font-size: 1.3rem; } }
 
-  /* Điện thoại: ảnh ghép hai nhóm, nằm ngay dưới ba con số; phần sau ảnh là nội dung tiếp theo, không chừa khoảng trống */
+  /* Điện thoại: ảnh nhóm học sinh lớn, nằm ngay dưới ba con số; phần sau ảnh là nội dung tiếp theo, không chừa khoảng trống */
   @media (max-width: 768px) {
     .wp-hero.wp-hero--split { display: flex; flex-direction: column; min-height: 0; padding-bottom: 0; }
     .wp-hero--split .wp-hero__inner { order: 1; padding-bottom: 0; }
     .wp-hero--split .wp-hero__bg-wrap { order: 2; position: static; width: 100%; margin-top: 0.25rem; }
-    .wp-hero--split .wp-hero__bg { width: 100%; height: auto; max-height: none; aspect-ratio: 780 / 478; object-fit: cover; }
+    .wp-hero--split .wp-hero__bg { width: 100%; height: auto; max-height: none; aspect-ratio: 780 / 720; object-fit: cover; --nguoi-trai: radial-gradient(ellipse 42% 86% at 38% 80%, #000 80%, transparent); --nguoi-phai: radial-gradient(ellipse 38% 86% at 68% 82%, #000 80%, transparent); }
   }
 
   /* Khối ngay dưới màn hình đầu: câu chủ đề, ba cột cam kết, dải hoàn học phí */
