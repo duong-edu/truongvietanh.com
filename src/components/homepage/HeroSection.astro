@@ -240,22 +240,17 @@ const mobileHeroDataUri =
     max-height: 72vh;
     object-fit: contain;
     object-position: center bottom;
-    /* Mép trên chuyển màu chậm (tới 55% chiều cao), còn hai vùng có người vẫn rõ mặt. */
-    --mo: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.05) 8%, rgba(0,0,0,.18) 17%, rgba(0,0,0,.42) 27%, rgba(0,0,0,.72) 38%, rgba(0,0,0,.92) 47%, #000 55%);
-    --nguoi-trai: radial-gradient(ellipse 13% 76% at 13% 80%, #000 80%, transparent);
-    --nguoi-phai: radial-gradient(ellipse 13% 76% at 83% 77%, #000 80%, transparent);
-    -webkit-mask-image: var(--nguoi-trai), var(--nguoi-phai), var(--mo);
-    mask-image: var(--nguoi-trai), var(--nguoi-phai), var(--mo);
+    /* Nền trời trong ảnh đã chuyển sẵn sang xanh đậm, ở đây chỉ làm mềm mép trên. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.35) 6%, rgba(0,0,0,.75) 12%, #000 20%);
+    mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.35) 6%, rgba(0,0,0,.75) 12%, #000 20%);
   }
   /* Màn rộng mà thấp: ảnh bị giới hạn chiều cao, hoà hai mép vào nền để không lộ đường cắt. */
   @media (min-width: 769px) and (min-aspect-ratio: 213/100) {
     .wp-hero--split .wp-hero__bg {
       width: calc(72vh * 2.954); max-width: 100%; margin-inline: auto;
-      --hai-mep: linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%);
-      -webkit-mask-image: var(--hai-mep), var(--nguoi-trai), var(--nguoi-phai), var(--mo);
-      mask-image: var(--hai-mep), var(--nguoi-trai), var(--nguoi-phai), var(--mo);
-      -webkit-mask-composite: source-in, source-over, source-over, source-over;
-      mask-composite: intersect, add, add, add;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.35) 6%, rgba(0,0,0,.75) 12%, #000 20%), linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.35) 6%, rgba(0,0,0,.75) 12%, #000 20%), linear-gradient(to right, transparent 0, #000 6%, #000 94%, transparent 100%);
+      -webkit-mask-composite: source-in; mask-composite: intersect;
     }
   }
   /* Ảnh chèn sau phần chữ khi chữ cao hơn chỗ trống: chữ luôn nằm trên. */
@@ -322,7 +317,7 @@ const mobileHeroDataUri =
     .wp-hero.wp-hero--split { display: flex; flex-direction: column; min-height: 0; padding-bottom: 0; }
     .wp-hero--split .wp-hero__inner { order: 1; padding-bottom: 0; }
     .wp-hero--split .wp-hero__bg-wrap { order: 2; position: static; width: 100%; margin-top: 0.25rem; }
-    .wp-hero--split .wp-hero__bg { width: 100%; height: auto; max-height: none; aspect-ratio: 780 / 720; object-fit: cover; --nguoi-trai: radial-gradient(ellipse 42% 86% at 38% 80%, #000 80%, transparent); --nguoi-phai: radial-gradient(ellipse 38% 86% at 68% 82%, #000 80%, transparent); }
+    .wp-hero--split .wp-hero__bg { width: 100%; height: auto; max-height: none; aspect-ratio: 780 / 720; object-fit: cover; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%); mask-image: linear-gradient(to bottom, transparent 0, #000 14%); }
   }
 
   /* Khối ngay dưới màn hình đầu: câu chủ đề, ba cột cam kết, dải hoàn học phí */
