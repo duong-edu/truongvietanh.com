@@ -210,7 +210,7 @@ const xemTiep = [
       {ageGroups.map((g) => (
         <article>
           <figure>
-            <img src={`${ANH}/${g.anh}-800.webp`} srcset={boAnh(g.anh)} sizes="(max-width: 900px) 50vw, 25vw" width="800" height="1070" loading="lazy" decoding="async" alt={g.alt} />
+            <img src={`${ANH}/${g.anh}-800.webp`} srcset={`${ANH}/${g.anh}-600.webp 600w, ${boAnh(g.anh)}`} sizes="(max-width: 900px) 50vw, 25vw" width="800" height="1070" loading="lazy" decoding="async" alt={g.alt} />
             <figcaption class="tm-kinh"><h3>{g.age}</h3><span>{g.level}</span></figcaption>
           </figure>
           <details class="tc-gap">
