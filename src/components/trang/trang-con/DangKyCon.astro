@@ -16,7 +16,7 @@ type Props = {
   id?: string;
   tieuDe: string;
   mo?: string;
-  lop?: { v: string; ten: string; doc?: string }[];
+  lop?: { v: string; ten: string; doc?: string; gia?: [string, string][] }[];
   anh: { goc: string; alt: string; viTri?: string };
 };
 const { id = 'dang-ky', tieuDe, mo, lop = [], anh } = Astro.props;
@@ -41,8 +41,16 @@ const cot = tong <= 7 ? tong : tong / 2;
     {lop.length > 0 && (
       <div class:list={['dk-con__lop', { 'dk-con__lop--it': it }]} style={`--cot:${cot}`} role="group" aria-labelledby={`${id}-td`}>
         {lop.map((l, i) => (
-          <button type="button" class:list={['dk-con__o', { 'dk-con__o--chu': l.ten.length > 2 }]} data-lop={l.v} aria-pressed="false" aria-label={l.doc} style={`--i:${i}`}>{l.ten.length <= 2 && <small>Lớp</small>}{l.ten}</button>
+          <button type="button" class:list={['dk-con__o', { 'dk-con__o--chu': l.ten.length > 2 }]} data-lop={l.v} data-gia={l.gia ? JSON.stringify(l.gia) : undefined} aria-pressed="false" aria-label={l.doc} style={`--i:${i}`}>{l.ten.length <= 2 && <small>Lớp</small>}{l.ten}</button>
         ))}
+      </div>
+    )}
+    {/* Đưa trước rồi mới hỏi: bấm lớp là thấy học phí lớp đó, sau đó mới tới ô để lại số. */}
+    {lop.some((l) => l.gia) && (
+      <div class="dk-con__gia" role="status" hidden>
+        <p class="dk-con__gia-td"></p>
+        <dl></dl>
+        <p class="dk-con__gia-ghi">Chưa gồm ăn uống và các khoản khác. <a href="/hoc-phi/#tong-chi-phi">Xem đủ các khoản</a></p>
       </div>
     )}
     <div class="dk-con__form"><div><slot /></div></div>
@@ -50,6 +58,10 @@ const cot = tong <= 7 ? tong : tong / 2;
 </section>
 
 <script>
+  document.querySelectorAll<HTMLElement>('.dk-con').forEach((dai) => new IntersectionObserver(
+    ([d]) => document.documentElement.classList.toggle('dk-dang-xem', d.isIntersecting), { rootMargin: '0px 0px -120px 0px' },
+  ).observe(dai));
+
   document.querySelectorAll<HTMLElement>('.dk-con--hoi').forEach((dai) => {
     const khung = dai.querySelector<HTMLElement>('.dk-con__form');
     const form = khung?.querySelector('form');
@@ -70,6 +82,17 @@ const cot = tong <= 7 ? tong : tong / 2;
       o.forEach((x) => x.setAttribute('aria-pressed', String(x === nut)));
       const an = form.querySelector<HTMLInputElement>('input[name="school_level"]');
       if (an) an.value = nut.dataset.lop || '';
+      const gia = dai.querySelector<HTMLElement>('.dk-con__gia');
+      if (gia) {
+        const ds: [string, string][] = JSON.parse(nut.dataset.gia || '[]');
+        gia.hidden = !ds.length;
+        gia.querySelector('.dk-con__gia-td')!.textContent = 'Học phí ' + (nut.getAttribute('aria-label') || '').toLowerCase();
+        gia.querySelector('dl')!.replaceChildren(...ds.map(([nam, so]) => {
+          const o = document.createElement('div');
+          o.append(Object.assign(document.createElement('dt'), { textContent: nam }), Object.assign(document.createElement('dd'), { textContent: so }));
+          return o;
+        }));
+      }
       const lanDau = khung.inert;
       khung.inert = false;
       dai.classList.remove('dk-con--dong', 'dk-con--goi');
