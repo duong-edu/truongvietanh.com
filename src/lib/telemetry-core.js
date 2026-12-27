@@ -348,7 +348,7 @@ function jsonResp(data, status = 200) {
   });
 }
 
-async function isAuthorizedExport(request, env) {
+export async function isAuthorizedExport(request, env) {
   const expected = env.ANALYTICS_API_KEY || '';
   if (!expected) return false;
   const auth = request.headers.get('authorization') || '';

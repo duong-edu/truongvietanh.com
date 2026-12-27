@@ -11,6 +11,7 @@
 import {
   handleTelemetryIngest,
   handleAnalyticsExport,
+  isAuthorizedExport,
   pruneOldAnalytics,
 } from './lib/telemetry-core.js';
 import {
@@ -29,6 +30,7 @@ import { NHAN_FORM, NHAN_POPUP, NHAN_SO, NHAN_LEO, THE_POPUP_CU } from './lib/nh
 import { BROKEN_LINKS_2026_12_15, REDIRECTS_MERGED_2026_12_16 } from './lib/broken-blog-redirects.js';
 
 const GHL_LOCATION_ID = 'Mo8F9woTvjBHFakzawxY';
+import { pancakeCounts } from './lib/pancake-counts.js';
 const PANCAKE_WORKSPACE_ID = '1728';
 
 // Sales notification config
@@ -561,6 +563,12 @@ const worker = {
     }
 
     // Protected Export APIs for external dashboards / heatmap renderers / BI / AI
+    // Số lead và QLead trên Pancake theo ngày, cho AEO. Cùng khoá với máy đo, chỉ trả con số.
+    if (url.pathname === '/api/analytics/pancake') {
+      if (!(await isAuthorizedExport(request, env))) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+      const out = await pancakeCounts({ workspaceId: PANCAKE_WORKSPACE_ID, apiKey: env.PANCAKE_API_KEY, from: url.searchParams.get('from'), to: url.searchParams.get('to') });
+      return Response.json(out.body, { status: out.status, headers: { 'Cache-Control': 'no-store' } });
+    }
     if (url.pathname.startsWith('/api/analytics/')) {
       return handleAnalyticsExport(request, env, url);
     }
