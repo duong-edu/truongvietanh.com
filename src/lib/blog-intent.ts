@@ -471,6 +471,47 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
   'cam-nang-kinh-nghiem-cho-be-di-nha-tre-lan-dau-danh-cho-phu-huynh': {
     title: 'Cách chuẩn bị cho bé đi nhà trẻ lần đầu, từng bước',
   },
+  // ── Tỉ lệ click thấp: tiêu đề và mô tả AEO đề xuất, chủ web duyệt 27/12/2026 ──
+  'phu-huynh-quan-tam-den-ket-qua-hoc-tap-hon-niem-vui-cua-tre': {
+    title: 'Áp lực điểm số là gì? Cha mẹ cân bằng điểm và niềm vui',
+    description:
+      'Áp lực điểm số là gì và ảnh hưởng thế nào đến con? Xem 6 cách giúp cha mẹ cân bằng kết quả học tập với niềm vui của con, kèm giải đáp thắc mắc thường gặp.',
+  },
+  'quyet-dinh-2422-giao-duc-ai-tom-tat-cho-phu-huynh': {
+    title: 'Quyết định 2422/QĐ-BGDĐT về giáo dục AI: Phụ huynh cần biết',
+    description:
+      'Quyết định 2422/QĐ-BGDĐT: học sinh lớp 1–12 học tối thiểu 12 tiết AI/năm từ 2026–2027. Có thi không, tốn phí không, học gì? Tóm tắt 5 phút cho phụ huynh.',
+  },
+  'doc-bang-diem-cua-con-the-nao': {
+    title: 'Cách đọc bảng điểm của con: điểm số đo được gì?',
+    description:
+      'Cách đọc bảng điểm của con: điểm số đo được gì, không đo được gì. Hướng dẫn đọc bảng điểm tiểu học theo Thông tư 27, học bạ THCS–THPT theo Thông tư 22.',
+  },
+  '7-cau-hoi-nen-hoi-truong-thcs': {
+    title: '7 câu hỏi nên hỏi trường THCS: sĩ số, học phí, quy trình',
+    description:
+      '7 câu hỏi nên hỏi trường THCS khi đi tham quan: sĩ số thật, học phí trọn gói, cách trường xử lý khi con tụt lại. Kèm cách nhận ra câu trả lời cho có.',
+  },
+  'ky-nang-song-chia-khoa-then-chot-dan-den-thanh-cong': {
+    title: 'Kỹ năng sống là gì? 6 kỹ năng quan trọng cho con',
+    description:
+      'Kỹ năng sống là gì và vì sao quan trọng không kém kiến thức? Tìm hiểu 6 kỹ năng cần trang bị cho con và cách cha mẹ nuôi dưỡng tại nhà.',
+  },
+  'khoan-thu-dau-nam-2026-2027-tphcm': {
+    title: 'Khoản thu đầu năm học 2026-2027 TP.HCM: mức trần tiểu học',
+    description:
+      'Hướng dẫn các khoản thu đầu năm học 2026-2027 TP.HCM: bảng mức trần mầm non, tiểu học, 3 nhóm khoản thu và quyền của phụ huynh. Khoản nào có trần?',
+  },
+  'growth-mindset-tu-duy-phat-trien-la-gi': {
+    title: 'Growth mindset là gì? Dweck nói gì, nghiên cứu sửa gì',
+    description:
+      'Growth mindset (tư duy phát triển) của Carol Dweck là gì, khác fixed mindset ra sao, nghiên cứu 2018–2019 nói gì và cha mẹ dạy con thế nào cho đúng.',
+  },
+  'bi-quyet-on-thi-lop-10-hieu-qua': {
+    title: 'Cách ôn thi vào lớp 10 hiệu quả: khung 3 giai đoạn',
+    description:
+      'Cách ôn thi vào 10 hiệu quả: khung 3 giai đoạn, sổ lỗi sai, chiến thuật riêng cho Văn, Toán, Anh và cách ba mẹ đồng hành để con tăng điểm.',
+  },
 };
 
 /** Bài đã gộp (301) không hiện trong trang blog, danh mục và mục bài liên quan. */
