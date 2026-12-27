@@ -23,6 +23,7 @@
  */
 import fs from 'node:fs';
 import { chuanHoaMain } from './noi-dung-chinh.mjs';
+import { taiTruocAnhDau } from './tai-truoc-anh-dau.mjs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import postcss from 'postcss';
@@ -306,7 +307,7 @@ export function optimizeHtml(html, { pathname, isPage, jsTokens = new Set(), fir
   if (pathname === '/') {
     try { out = splitFirstScreen(out); } catch { /* để nguyên */ }
   }
-  return out;
+  return taiTruocAnhDau(out);
 }
 
 function walk(dir, test, acc = []) {

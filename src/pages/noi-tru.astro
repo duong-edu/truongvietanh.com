@@ -158,6 +158,8 @@ const ANH_ME_CON = '/images/trang/phu-huynh-om-con-trong-lop';
 const TC = '/images/trang/trang-con';
 // Ảnh ô của trang: một cỡ 800 cho ô nhỏ, 1280 cho màn nét
 const bo = (ten: string) => ({ src: `${TC}/${ten}-800.webp`, srcset: `${TC}/${ten}-800.webp 800w, ${TC}/${ten}-1280.webp 1280w` });
+// Hai ảnh nhỏ cạnh chữ (rộng ~170px): thêm bản 600 để điện thoại khỏi tải bản 800
+const boNho = (ten: string) => ({ src: `${TC}/${ten}-600.webp`, srcset: `${TC}/${ten}-600.webp 600w, ${bo(ten).srcset}` });
 
 const soDau = [
   { so: 'Lớp 6–12', nhan: 'nội trú' },
@@ -284,11 +286,11 @@ const xemTiep = [
       <div id="cap-2-cap-3">
         <h3 class="nt-h3">Trường nội trú cấp 2, cấp 3 tại TP.HCM</h3>
         <a class="nt-cap23" href="/trung-hoc-co-so">
-          <img {...bo('thcs-ve-so-do')} sizes="160px" alt="Nữ sinh Việt Anh vẽ sơ đồ trên tờ giấy lớn trong giờ học nhóm" width="800" height="953" loading="lazy" decoding="async" style="object-position:50% 25%" />
+          <img {...boNho('thcs-ve-so-do')} sizes="160px" alt="Nữ sinh Việt Anh vẽ sơ đồ trên tờ giấy lớn trong giờ học nhóm" width="800" height="953" loading="lazy" decoding="async" style="object-position:50% 25%" />
           <span><b>Cấp 2</b> lớp 6–9</span>
         </a>
         <a class="nt-cap23" href="/trung-hoc-pho-thong">
-          <img {...bo('thpt-gio-tay')} sizes="160px" alt="Học sinh Việt Anh cùng giơ tay trong một buổi sinh hoạt" width="800" height="771" loading="lazy" decoding="async" style="object-position:50% 40%" />
+          <img {...boNho('thpt-gio-tay')} sizes="160px" alt="Học sinh Việt Anh cùng giơ tay trong một buổi sinh hoạt" width="800" height="771" loading="lazy" decoding="async" style="object-position:50% 40%" />
           <span><b>Cấp 3</b> lớp 10–12</span>
         </a>
       </div>
