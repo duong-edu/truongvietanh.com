@@ -191,7 +191,8 @@ test.describe('Popup và ô chọn mã vùng', () => {
     await page.goto('/?xem-loi-moi');
     const popup = page.locator('#bvInvite');
     await expect(async () => {
-      await page.mouse.wheel(0, 200);
+      // Trang chủ có dải chọn lớp nên popup đợi tới giữa trang, và không mở khi dải đó đang trên màn hình
+      await page.mouse.wheel(0, 2000);
       await expect(popup).toBeVisible({ timeout: 500 });
     }).toPass();
 
