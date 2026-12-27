@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { taiTruocAnhDau } from './tai-truoc-anh-dau.mjs';
 
-const trang = (than: string, head = '') => `<!doctype html><html><head><meta charset="utf-8">${head}<style>a{}</style></head><body>${than}</body></html>`;
+const trang = (than: string, head = '') => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">${head}<style>a{}</style></head><body>${than}</body></html>`;
 const anh = '<img src="/a-1280.webp" srcset="/a-800.webp 800w, /a-1280.webp 1280w" sizes="100vw" fetchpriority="high" loading="eager">';
 const link = (out: string) => out.match(/<link rel="preload"[^>]*>/g) ?? [];
 
@@ -10,6 +10,12 @@ describe('taiTruocAnhDau', () => {
     const out = taiTruocAnhDau(trang(anh));
     expect(link(out)).toEqual(['<link rel="preload" as="image" imagesrcset="/a-800.webp 800w, /a-1280.webp 1280w" imagesizes="100vw" fetchpriority="high">']);
     expect(out.indexOf('rel="preload"')).toBeLessThan(out.indexOf('<style>'));
+  });
+  it('đứng sau dòng khai khổ màn hình để điều kiện media tính đúng', () => {
+    const out = taiTruocAnhDau(trang(anh));
+    expect(out.indexOf('name="viewport"')).toBeLessThan(out.indexOf('rel="preload"'));
+    const khong = trang(anh).replace(/<meta name="viewport"[^>]*>/, '');
+    expect(taiTruocAnhDau(khong)).toBe(khong);
   });
   it('máy tính dùng <source> riêng: hai thẻ, hai điều kiện loại trừ nhau', () => {
     const out = taiTruocAnhDau(trang(`<picture><source type="image/avif" media="(min-width: 901px)" srcset="/a-2560.avif 2560w">${anh}</picture>`));

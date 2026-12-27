@@ -15,7 +15,9 @@ const the = (thuocTinh) =>
 
 export function taiTruocAnhDau(html) {
   if (!html.includes('fetchpriority="high"') || /<link\b[^>]*rel="preload"[^>]*as="image"|<link\b[^>]*as="image"[^>]*rel="preload"/i.test(html)) return html;
-  const moc = /<meta\s+charset=[^>]*>/i.exec(html);
+  // Phải đứng SAU dòng khai khổ màn hình: đứng trước thì điện thoại còn tưởng mình rộng 980px,
+  // khớp điều kiện của máy tính và tải thừa ảnh lớn.
+  const moc = /<meta\s+name="viewport"[^>]*>/i.exec(html);
   if (!moc) return html;
   const $ = load(html);
   const anh = $('img[fetchpriority="high"]').first();
