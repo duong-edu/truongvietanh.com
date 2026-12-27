@@ -45,6 +45,7 @@ const muc = [
 
     <div class="lh-bang tm-the-trang" id="dia-chi">
       <h1 id="lh-dau-h1">Liên&nbsp;hệ</h1>
+      <p class="lh-bang__mo">Gọi hotline, nhắn Zalo hoặc gửi email cho Trường Việt&nbsp;Anh. Trường đón khách Thứ&nbsp;2 đến Thứ&nbsp;7; Chủ&nbsp;Nhật xin hẹn&nbsp;trước.</p>
       <ul class="lh-kenh" aria-label="Gọi, nhắn Zalo hoặc gửi email cho Trường Việt Anh">
         {kenh.map((o) => (
           <li>
@@ -95,6 +96,7 @@ const muc = [
   .lh-dau__anh { display: block; min-height: 320px; position: relative; border-radius: var(--tm-bo); overflow: hidden; }
   .lh-dau__anh img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
   .lh-bang { display: flex; flex-direction: column; gap: 10px; min-width: 0; scroll-margin-top: 90px; }
+  :global(.tm) .lh-bang__mo { margin: 0.35rem 0 0; color: var(--tm-navy); font-size: 0.95rem; line-height: 1.5; }
   :global(.tm) .lh-bang h1 { margin: 0; color: var(--tm-navy); font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem); line-height: 1.15; }
   .lh-kenh, .lh-cs2, .lh-phu { list-style: none; margin: 0; padding: 0; }
   .lh-kenh { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
