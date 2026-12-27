@@ -22,6 +22,7 @@
  *    điện thoại vẽ ảnh đầu trang sớm hơn chừng 0,15s (đo giả lập 4G, 20/12/2026).
  */
 import fs from 'node:fs';
+import { chuanHoaMain } from './noi-dung-chinh.mjs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import postcss from 'postcss';
@@ -273,7 +274,7 @@ function minify(css) {
 }
 
 export function optimizeHtml(html, { pathname, isPage, jsTokens = new Set(), firstScreen = '' }) {
-  let out = inlineFirstScreen(html, firstScreen);
+  let out = inlineFirstScreen(chuanHoaMain(html), firstScreen);
   if (!isThankYouPath(pathname)) out = deferRawGtm(out);
   out = unblockGoogleFonts(out);
   out = swapHeavyHeroes(out);
@@ -341,7 +342,11 @@ export function optimizeDist(distDir, rootDir) {
   for (const file of walk(distDir, (n) => n.endsWith('.html'))) {
     const pathname = '/' + path.relative(distDir, file).replace(/\\/g, '/').replace(/index\.html$/, '');
     // Khuôn bài AEO: worker chèn nội dung và dấu mốc lúc chạy, lúc build chưa biết có class nào
-    if (pathname === '/aeo-blog-shell/' || pathname === '/aeo-the-shell/') continue;
+    if (pathname === '/aeo-blog-shell/' || pathname === '/aeo-the-shell/') {
+      // Riêng <main> thì vẫn đặt lại: bài AEO đăng cũng không được bọc menu và chân trang
+      fs.writeFileSync(file, chuanHoaMain(fs.readFileSync(file, 'utf8')));
+      continue;
+    }
     const html = fs.readFileSync(file, 'utf8');
     if (!/<\/head>/i.test(html)) continue;
     const out = optimizeHtml(html, { pathname, isPage, jsTokens, firstScreen });
