@@ -400,7 +400,11 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
             data-anh={ma ?? undefined}
             data-rieng={b.anhRieng ? '' : undefined}
             data-noi-bat={laBaiDau ? '' : undefined}
+            data-ngay={ngayMay(b.published_at)}
+            data-nhan={!hien && b.chude ? b.tenChuDe : undefined}
+            data-src={!hien && b.anhRieng ? b.anhRieng : undefined}
           >
+            {hien ? (
             <article class="bl-muc">
               <div class="bl-muc__anh">
                 <img src={a.src} srcset={a.srcset} sizes="(max-width: 640px) 96px, 300px" alt={a.alt} width={a.w} height={a.h} loading="lazy" decoding="async" />
@@ -410,10 +414,26 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
                 <p class="bl-muc__meta">{(b.cap || b.chude) && <span class="bl-nhan">{b.cap && <span>{tenCap(b.cap)}</span>}{b.chude && <span class="bl-nhan__cd">{b.tenChuDe}</span>}</span>}<time hidden datetime={ngayMay(b.published_at)}>{ngay(b.published_at)}</time></p>
               </div>
             </article>
+            ) : (
+              <a href={`/blog/${b.slug}/`}>{b.title}</a>
+            )}
           </li>
         );
       })}
     </ul>
+
+    {/* Khuôn một thẻ: thẻ đang giấu chỉ có đường link trong HTML, mã cuối trang dựng đủ khi cần hiện */}
+    <template data-bl-khuon>
+      <article class="bl-muc">
+        <div class="bl-muc__anh">
+          <img sizes="(max-width: 640px) 96px, 300px" alt="" loading="lazy" decoding="async" />
+        </div>
+        <div class="bl-muc__chu">
+          <h3 class="bl-muc__ten"><a class="bl-lk"></a></h3>
+          <p class="bl-muc__meta"><span class="bl-nhan"><span></span><span class="bl-nhan__cd"></span></span><time hidden></time></p>
+        </div>
+      </article>
+    </template>
 
     <div class="bl-rong" data-bl-rong hidden>
       <p data-bl-rong-chu>Không tìm thấy bài viết phù hợp.</p>
@@ -478,17 +498,49 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
     const anKhiTim = Array.from(document.querySelectorAll<HTMLElement>('[data-bl-an-khi-tim]'));
     const congCu = document.getElementById('tim-bai');
 
+    // Thẻ đang giấu chỉ có đường link và tên bài; tới lúc hiện mới dựng đủ ảnh và nhãn từ khuôn
+    const khuon = document.querySelector<HTMLTemplateElement>('[data-bl-khuon]')?.content.firstElementChild;
+    function dung(li: HTMLLIElement) {
+      const goc = li.querySelector('a');
+      if (!khuon || !goc || li.querySelector('article')) return;
+      const moi = khuon.cloneNode(true) as HTMLElement;
+      const ten = goc.textContent || '';
+      const lk = moi.querySelector('a')!;
+      lk.setAttribute('href', goc.getAttribute('href') || '');
+      lk.textContent = ten;
+      const [nCap, nCd] = Array.from(moi.querySelectorAll<HTMLElement>('.bl-nhan > span'));
+      const tenCapHoc = CAP[li.dataset.cap || ''];
+      if (tenCapHoc) nCap.textContent = tenCapHoc;
+      else nCap.remove();
+      if (li.dataset.nhan) nCd.textContent = li.dataset.nhan;
+      else nCd.remove();
+      if (!tenCapHoc && !li.dataset.nhan) moi.querySelector('.bl-nhan')?.remove();
+      if (li.dataset.ngay) moi.querySelector('time')!.setAttribute('datetime', li.dataset.ngay);
+      const img = moi.querySelector('img')!;
+      const a = KHO_ANH[li.dataset.anh || ''];
+      if (li.dataset.src) {
+        img.width = 640;
+        img.height = 427;
+        img.alt = ten;
+        img.src = li.dataset.src;
+      } else if (a) {
+        if (a.srcset) img.srcset = a.srcset;
+        img.width = a.w;
+        img.height = a.h;
+        img.alt = a.alt;
+        img.src = a.src;
+      }
+      li.replaceChildren(moi);
+    }
+
     // Bài đăng từ AEO: worker chèn thẻ kiểu cũ (a.bi-card) vào #biGrid → đổi sang thẻ của trang, xếp theo ngày.
-    const ngayCua = (li: HTMLLIElement) => Date.parse(li.querySelector('time')?.getAttribute('datetime') || '') || 0;
+    const ngayCua = (li: HTMLLIElement) => Date.parse(li.dataset.ngay || '') || 0;
     const khoAeo = document.getElementById('biGrid');
     let coAeo = false;
     if (khoAeo) {
-      const mau = the.find((li) => li.querySelector('.bl-nhan') && !('noiBat' in li.dataset)) || the[0];
-      const mauCap = ul.querySelector('.bl-nhan > span:not(.bl-nhan__cd)');
-      const mauCd = ul.querySelector('.bl-nhan__cd');
-      const coSan = new Set(the.map((li) => li.querySelector('h3 a')?.getAttribute('href')));
+      const coSan = new Set(the.map((li) => li.querySelector('a')?.getAttribute('href')));
       const moi: HTMLLIElement[] = [];
-      if (mau) {
+      if (the.length) {
         khoAeo.querySelectorAll<HTMLAnchorElement>('a.bi-card').forEach((a) => {
           const href = a.getAttribute('href') || '';
           const ten = a.querySelector('.bi-card__title')?.textContent?.trim() || '';
@@ -496,44 +548,27 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
           const tom = a.querySelector('.bi-card__excerpt')?.textContent?.trim() || '';
           const ma = a.dataset.cat || '';
           const laCap = ma in CAP;
-          const li = mau.cloneNode(true) as HTMLLIElement;
-          ['cap', 'chude', 'anh', 'rieng', 'noiBat'].forEach((k) => delete li.dataset[k]);
+          const li = the[0].cloneNode(false) as HTMLLIElement;
+          ['cap', 'chude', 'anh', 'rieng', 'noiBat', 'nhan', 'src', 'ngay'].forEach((k) => delete li.dataset[k]);
           li.dataset.aeo = '';
           if (laCap) li.dataset.cap = ma;
           else if (ma) li.dataset.chude = ma;
           // Thẻ trong lưới không hiện tóm tắt, nhưng tóm tắt vẫn được tìm
           li.dataset.tim = boDau(`${ten} ${tom}`).replace(/\s+/g, ' ').trim();
-          const lk = li.querySelector<HTMLAnchorElement>('h3 a');
-          if (lk) { lk.setAttribute('href', href); lk.textContent = ten; }
-          const t = li.querySelector('time');
-          const tg = a.querySelector('time');
-          if (t) {
-            t.textContent = tg?.textContent?.trim() || '';
-            const d = tg?.getAttribute('datetime');
-            if (d) t.setAttribute('datetime', d.slice(0, 10));
-            else t.removeAttribute('datetime');
-          }
-          const nhan = li.querySelector('.bl-nhan');
-          const mauNhan = laCap ? mauCap : mauCd;
-          const chu = laCap ? CAP[ma] : a.querySelector('.bi-card__cat')?.textContent?.trim() || '';
-          if (nhan) {
-            nhan.replaceChildren();
-            if (mauNhan && chu) {
-              const s = mauNhan.cloneNode(false) as HTMLElement;
-              s.textContent = chu;
-              nhan.append(s);
-            }
-          }
-          const img = li.querySelector('img');
+          const nhanCd = laCap ? '' : a.querySelector('.bi-card__cat')?.textContent?.trim() || '';
+          if (nhanCd) li.dataset.nhan = nhanCd;
+          const ngayDang = a.querySelector('time')?.getAttribute('datetime');
+          if (ngayDang) li.dataset.ngay = ngayDang.slice(0, 10);
           const anh = a.querySelector('img')?.getAttribute('src');
-          if (img && anh) {
-            img.removeAttribute('srcset');
-            img.src = anh;
-            img.width = 480;
-            img.height = 270;
-            img.alt = ten;
+          if (anh) {
+            li.dataset.src = anh;
             li.dataset.rieng = '';
           }
+          const lk = document.createElement('a');
+          lk.href = href;
+          lk.textContent = ten;
+          li.append(lk);
+          dung(li);
           coSan.add(href);
           moi.push(li);
         });
@@ -546,7 +581,7 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
       }
     }
 
-    const tenCua = new Map(the.map((li) => [li, boDau(li.querySelector('h3')?.textContent || '')]));
+    const tenCua = new Map(the.map((li) => [li, boDau(li.querySelector('a')?.textContent || '')]));
     const soNoiBat = the.filter((li) => 'noiBat' in li.dataset).length;
 
     let cap = '';
@@ -563,9 +598,10 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
     function datAnh(li: HTMLLIElement, id: string) {
       if (li.dataset.anh === id) return;
       const a = KHO_ANH[id];
-      const img = li.querySelector('img');
-      if (!a || !img) return;
+      if (!a) return;
       li.dataset.anh = id;
+      const img = li.querySelector('img');
+      if (!img) return;
       if (a.srcset) img.srcset = a.srcset;
       else img.removeAttribute('srcset');
       img.src = a.src;
@@ -600,6 +636,7 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
         if (id) datAnh(li, id);
       });
       const hien = new Set(ds.slice(0, soHien));
+      hien.forEach(dung);
       the.forEach((li) => { li.hidden = !hien.has(li); });
 
       const them1 = md ? soNoiBat : 0;
