@@ -84,7 +84,7 @@ function injectTelemetryScript(response, request) {
       element(el) {
         el.onEndTag((endTag) => {
           if (!hasTracker) {
-            endTag.before('<script defer src="/js/va-track.min.js?v=3"></script>', { html: true });
+            endTag.before('<script defer src="/js/va-track.min.js?v=4"></script>', { html: true });
           }
           endTag.before('<script defer src="/js/va-ads.js?v=1"></script>', { html: true });
         });

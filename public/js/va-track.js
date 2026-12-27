@@ -378,7 +378,7 @@
       if (ev === 'partial_capture' || ev === 'lead_step1') {
         var fc1 = String(item.funnel_code || item.form_id || 'lead_form').slice(0, 60);
         addEl('form_step1', 'funnel:' + fc1, fc1, 0, 500, 500);
-      } else if (ev === 'form_submit' || ev === 'generate_lead' || ev === 'full_submit') {
+      } else if (ev === 'form_submit' || ev === 'generate_lead' || ev === 'full_submit' || ev === 'lead_submitted') {
         var fc2 = String(item.funnel_code || item.form_id || 'lead_form').slice(0, 60);
         converted = 1;
         convFunnel = fc2;
