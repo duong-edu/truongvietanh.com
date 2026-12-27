@@ -243,9 +243,9 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     ],
   },
   'khong-hoc-mam-non-co-vao-lop-1-duoc-khong': {
-    title: 'Không học mầm non có vào lớp 1 được không? Điều cần chuẩn bị',
+    title: 'Không học mầm non có vào lớp 1 được không? Được, cần chuẩn bị gì',
     description:
-      'Được: trẻ đủ 6 tuổi tính theo năm vẫn vào lớp 1 dù chưa học mầm non. Điều cần chuẩn bị là tự phục vụ, chịu được cảm xúc, tập trung 15–20 phút và ngủ đủ giấc.',
+      'Được. Trẻ đủ 6 tuổi tính theo năm vẫn vào lớp 1 dù chưa học mầm non. Cần chuẩn bị 4 việc: tự phục vụ, chịu được cảm xúc, tập trung 15–20 phút, ngủ đủ giấc.',
     links: [
       { lead: 'Cần biết tháng nào làm việc gì?', label: 'Lịch 12 tháng chuẩn bị cho con vào lớp 1', href: '/blog/chuan-bi-gi-truoc-khi-vao-lop-1/' },
     ],
