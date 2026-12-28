@@ -123,13 +123,18 @@ export const CUM_SUA: Record<string, [string, string][]> = {
       'Việt Anh dạy 100% chương trình GDPT 2018 của Bộ Giáo dục và Đào tạo, học sinh vẫn thi THPT quốc gia bình thường.',
     ],
   ],
-  '7-cau-hoi-truoc-khi-chon-truong-cap-3-thoi-dai-ai': [['IELTS 6.0–8.0', `IELTS ${schoolFacts.ielts}`]],
+  '7-cau-hoi-truoc-khi-chon-truong-cap-3-thoi-dai-ai': [
+    ['IELTS 6.0–8.0', `IELTS ${schoolFacts.ielts}`],
+    ['Chương trình giáo dục phổ thông 2018 và Oxford International Curriculum mà trường đang dạy', 'Chương trình giáo dục phổ thông 2018 mà trường đang dạy'],
+  ],
   'chuyen-truong-lop-9-11-bon-nhom-hoc-sinh': [['IELTS 6.0–8.0', `IELTS ${schoolFacts.ielts}`]],
   'top-truong-thpt-tu-thuc-tphcm': [['Tỉ lệ đậu Đại học 99%', 'Đầu ra đại học']],
   // Mô tả còn "học bổng 20-50%" (không có mức đó); nội trú nhận ở cả hai cơ sở. Mục học bổng: MUC_THAY bên dưới.
   'tuyen-sinh': [
     ['hồ sơ đơn giản, học bổng 20-50%, đăng ký', 'hồ sơ đơn giản, đăng ký'],
     ['tại cơ sở Gò Vấp, từ lớp 6 trở lên', 'tại cơ sở Gò Vấp và Bình Tân, từ lớp 6 trở lên'],
+    // Giờ đón khách theo school-facts.ts.
+    ['Thứ 2-6, 8h-17h', 'Thứ 2 đến Thứ 7, 07:00 đến 19:00'],
   ],
   'dau-tu-12-nam-truong-tu-het-bao-nhieu-roi': [
     ['nội trú 23.500.000đ/năm', `nội trú khoảng ${NOI_TRU_NAM_MIN} đến ${NOI_TRU_NAM_MAX} triệu đồng mỗi năm học, chưa gồm tiền ăn,`],
@@ -168,17 +173,43 @@ export const CUM_SUA: Record<string, [string, string][]> = {
   'tieu-hoc-go-vap': [['hiện có 6 cơ sở.', `hiện có ${CO_SO}.`], DOC_THEM],
   'tieu-hoc-binh-thanh': [DOC_THEM],
   // Câu mời "tại đây" không có link nào.
-  'chuong-trinh-dao-tao': [['Xem chi tiết lộ trình liên cấp tại đây!', '']],
+  // 28/12/2026: trường dạy 100% chương trình của Bộ; tiếng Anh tăng cường khoảng 40% (trang Công khai, /hoc-phi).
+  'chuong-trinh-dao-tao': [
+    ['Xem chi tiết lộ trình liên cấp tại đây!', ''],
+    [
+      'Chương trình đào tạo Việt Anh kết hợp Bộ GDĐT + Cambridge + PDR từ Mầm non đến THPT. IELTS 6.0+ khi tốt nghiệp.',
+      'Chương trình đào tạo Việt Anh: chương trình của Bộ GDĐT, tiếng Anh tăng cường và PDR từ Mầm non đến THPT.',
+    ],
+    ['phương pháp giảng dạy quốc tế (Cambridge Framework) và', 'phương pháp giảng dạy quốc tế và'],
+    ['tích hợp cả hai, để học sinh', 'giữ chương trình của Bộ làm gốc và tăng cường tiếng Anh, để học sinh'],
+    ['3 mô hình đào tạo phù hợp mọi nhu cầu gia đình', 'Tiếng Anh tăng cường và lớp tự chọn'],
+  ],
+  'chon-truong-cho-con-tphcm': [
+    [
+      'kết hợp Oxford International Curriculum và tiếng Anh tăng cường chiếm khoảng 40% thời lượng, do giáo viên bản ngữ trực tiếp giảng dạy.',
+      'tiếng Anh tăng cường chiếm khoảng 40% thời lượng, do giáo viên bản ngữ trực tiếp giảng dạy. Cơ sở Gò Vấp có thêm lớp Oxford International Curriculum tự chọn.',
+    ],
+  ],
   'tieu-hoc-tan-binh': [
     ['hiện có 6 cơ sở; ở TP.HCM, hai cơ sở có tiểu học là Gò Vấp và Bình Tân', `hiện có ${CO_SO}, là Gò Vấp và Bình Tân, đều có tiểu học`],
   ],
   'tieu-hoc-tan-phu': [['hiện có 6 cơ sở; ở TP.HCM có hai cơ sở dạy tiểu học', `hiện có ${CO_SO}, nơi nào cũng dạy tiểu học`]],
   'top-truong-quoc-te-tphcm-2026-2027': [
+    // Oxford International Curriculum là lớp tự chọn đóng thêm, chỉ ở Phan Huy Ích (/hoc-phi).
+    [
+      'dạy chương trình Bộ GD-ĐT kết hợp Oxford International Curriculum và tiếng Anh với giáo viên bản ngữ,',
+      'dạy chương trình Bộ GD-ĐT và tiếng Anh với giáo viên bản ngữ, có lớp Oxford International Curriculum tự chọn ở Gò Vấp,',
+    ],
     ['hiện có 6 cơ sở đang hoạt động', `hiện có ${schoolFacts.campuses} cơ sở chính thức, cùng các trường cùng chủ đầu tư và trường do Việt Anh phụ trách vận hành`],
   ],
   'top-truong-song-ngu-tphcm-2026-2027': [
     ['Hệ thống có 6 cơ sở tại TP.HCM, Tây Ninh và An Giang.', `Trường Việt Anh có ${schoolFacts.coSoVua}.`],
     ['tại 6 cơ sở ở TP.HCM, Tây Ninh và An Giang', `tại ${schoolFacts.campuses} cơ sở chính thức ở TP.HCM`],
+    ['GDPT 2018 + Oxford International Curriculum', 'GDPT 2018, tiếng Anh tăng cường'],
+    [
+      'Trường dạy chương trình GDPT 2018 kết hợp Oxford International Curriculum và tiếng Anh tăng cường với giáo viên bản ngữ, tại 2 cơ sở chính thức ở TP.HCM.',
+      'Trường dạy chương trình GDPT 2018 và tiếng Anh tăng cường với giáo viên bản ngữ tại 2 cơ sở chính thức ở TP.HCM. Cơ sở Gò Vấp có thêm lớp Oxford International Curriculum tự chọn, đóng thêm 20 triệu đồng/năm.',
+    ],
   ],
   // Thông tư 15/2026: hồ sơ chuyển trường không còn học bạ.
   'co-nen-chuyen-truong-giua-nam': [
@@ -200,6 +231,13 @@ export const MUC_BO: Record<string, string[]> = {
 
 /** Mục H2 thay ruột: [tên mục, ruột mới]. Giữ nguyên tiêu đề nên id và mục lục không đổi. */
 export const MUC_THAY: Record<string, [string, string][]> = {
+  // 28/12/2026: ba "mô hình" (Cambridge, 50% tiếng Anh) không có trong học phí công bố. Tên mục đã đổi ở CUM_SUA.
+  'chuong-trinh-dao-tao': [
+    [
+      'Tiếng Anh tăng cường và lớp tự chọn',
+      '<p>Trường Việt Anh dạy chương trình giáo dục phổ thông 2018 của Bộ Giáo dục và Đào tạo, tiếng Anh tăng cường khoảng 40% thời lượng, có giáo viên bản ngữ. Lớp Tăng cường tiếng Anh (tự chọn, lớp 1 đến 12, tại cơ sở Phan Huy Ích, Gò Vấp) dùng thêm học liệu Oxford, Cambridge và đóng thêm 20 triệu đồng mỗi năm. Xem <a href="/hoc-phi/">bảng học phí 2026–2027</a>.</p>',
+    ],
+  ],
   // 28/12/2026: cả mục không khớp /hoc-bong và /hoc-phi (học bổng theo giải, điểm trung bình, IELTS, giảm theo ngày
   // đăng ký đã qua, tặng đồng phục và sách, miễn tiền xe). Không chép mức vào bài: dẫn sang hai trang gốc.
   'tuyen-sinh': [

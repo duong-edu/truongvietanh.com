@@ -194,7 +194,7 @@ describe('học bổng, nội trú, học phí, bảo hành IELTS, tỷ lệ đ�
       'tuyen-sinh',
       '<h2>Chính sách học bổng & ưu đãi 2026</h2>\n<h3>Học bổng thành tích</h3>\n<ul><li>30% học phí: GPA ≥ 8.5</li></ul>\n' +
         '<h3>Ưu đãi đặc biệt</h3>\n<ul><li>Tặng bộ đồng phục và sách giáo khoa năm đầu</li></ul>\n<h2>Hồ sơ cần chuẩn bị</h2><p>Giữ.</p>' +
-        '<p>Ký túc xá nội trú hiện đại tại cơ sở Gò Vấp, từ lớp 6 trở lên.</p>',
+        '<p>Ký túc xá nội trú hiện đại tại cơ sở Gò Vấp, từ lớp 6 trở lên.</p><p>Thời gian tham quan: 60-90 phút (Thứ 2-6, 8h-17h)</p>',
       { excerpt: moTa, meta_description: moTa },
     );
     expect(bai.content).toMatch(/^<h2>Chính sách học bổng & ưu đãi 2026<\/h2><p>[^\n]*<\/p><h2>Hồ sơ cần chuẩn bị<\/h2><p>Giữ\.<\/p>/);
@@ -202,6 +202,7 @@ describe('học bổng, nội trú, học phí, bảo hành IELTS, tỷ lệ đ�
     expect(bai.content).toContain('<a href="/hoc-phi/">');
     expect(bai.content).not.toMatch(/GPA|đồng phục|<h3>/);
     expect(bai.content).toContain('tại cơ sở Gò Vấp và Bình Tân, từ lớp 6 trở lên.');
+    expect(bai.content).toContain('(Thứ 2 đến Thứ 7, 07:00 đến 19:00)');
     for (const k of ['excerpt', 'meta_description'] as const) expect(bai[k]).toBe('Quy trình nộp hồ sơ đơn giản, đăng ký tham quan miễn phí ngay hôm nay!');
   });
 
@@ -234,10 +235,49 @@ describe('học bổng, nội trú, học phí, bảo hành IELTS, tỷ lệ đ�
   });
 
   it('hai bài nêu dải IELTS trong chữ đậm: còn 6.0+, giữ thẻ và điều kiện', () => {
-    const ai = ap('7-cau-hoi-truoc-khi-chon-truong-cap-3-thoi-dai-ai', '<p>Có <strong>cam kết đầu ra IELTS 6.0–8.0 ghi trong hợp đồng</strong>, kèm điều kiện.</p>');
-    expect(ai.content).toBe('<p>Có <strong>cam kết đầu ra IELTS 6.0+ ghi trong hợp đồng</strong>, kèm điều kiện.</p>');
+    const ai = ap(
+      '7-cau-hoi-truoc-khi-chon-truong-cap-3-thoi-dai-ai',
+      '<p>Có <strong>cam kết đầu ra IELTS 6.0–8.0 ghi trong hợp đồng</strong>, kèm điều kiện.</p><p>Cùng hệ với Chương trình giáo dục phổ thông 2018 và Oxford International Curriculum mà trường đang dạy.</p>',
+    );
+    expect(ai.content).toContain('<p>Có <strong>cam kết đầu ra IELTS 6.0+ ghi trong hợp đồng</strong>, kèm điều kiện.</p>');
+    expect(ai.content).toContain('<p>Cùng hệ với Chương trình giáo dục phổ thông 2018 mà trường đang dạy.</p>');
     const chuyen = ap('chuyen-truong-lop-9-11-bon-nhom-hoc-sinh', '<p>Có <strong>cam kết IELTS 6.0&ndash;8.0 ghi trong hợp đồng</strong>.</p>');
     expect(chuyen.content).toBe('<p>Có <strong>cam kết IELTS 6.0+ ghi trong hợp đồng</strong>.</p>');
+  });
+
+  it('bài chương trình: không còn Cambridge, 50% tiếng Anh, "tích hợp cả hai"; mục "3 mô hình" thay bằng thông tin công bố', () => {
+    const bai = ap(
+      'chuong-trinh-dao-tao',
+      '<p>Xem chi tiết lộ trình liên cấp tại đây!</p><p>Gồm phương pháp giảng dạy quốc tế (Cambridge Framework) và PDR. Con đường thứ ba: tích hợp cả hai, để học sinh tốt nghiệp.</p>' +
+        '<h2>3 mô hình đào tạo phù hợp mọi nhu cầu gia đình</h2><h3>Mô hình Bilingual</h3><ul><li>50% giảng dạy bằng tiếng Anh, 50% tiếng Việt</li></ul><h2>Lộ trình liên cấp</h2><p>Giữ.</p>',
+      { excerpt: 'Chương trình đào tạo Việt Anh kết hợp Bộ GDĐT + Cambridge + PDR từ Mầm non đến THPT. IELTS 6.0+ khi tốt nghiệp.' },
+    );
+    expect(bai.content).not.toMatch(/Cambridge Framework|tích hợp cả hai|50%|Bilingual|3 mô hình/);
+    expect(bai.content).toContain('<h2>Tiếng Anh tăng cường và lớp tự chọn</h2><p>Trường Việt Anh dạy chương trình giáo dục phổ thông 2018');
+    expect(bai.content).toContain('<h2>Lộ trình liên cấp</h2><p>Giữ.</p>');
+    expect(bai.excerpt).toBe('Chương trình đào tạo Việt Anh: chương trình của Bộ GDĐT, tiếng Anh tăng cường và PDR từ Mầm non đến THPT.');
+  });
+
+  it('bài so sánh trường: Oxford International Curriculum là lớp tự chọn ở Gò Vấp', () => {
+    const songNgu = ap(
+      'top-truong-song-ngu-tphcm-2026-2027',
+      '<p>Hệ thống có 6 cơ sở tại TP.HCM, Tây Ninh và An Giang.</p>' +
+        '<table><tbody><tr><td>Gò Vấp</td><td>GDPT 2018 + Oxford International Curriculum</td></tr><tr><td>Bình Tân</td><td>GDPT 2018 + Oxford International Curriculum</td></tr></tbody></table>' +
+        '<p>Có. Trường dạy chương trình GDPT 2018 kết hợp Oxford International Curriculum và tiếng Anh tăng cường với giáo viên bản ngữ, tại 6 cơ sở ở TP.HCM, Tây Ninh và An Giang.</p>',
+    );
+    expect(songNgu.content).not.toMatch(/\+ Oxford|kết hợp Oxford|6 cơ sở/);
+    expect(songNgu.content).toContain('<td>GDPT 2018, tiếng Anh tăng cường</td></tr><tr><td>Bình Tân</td><td>GDPT 2018, tiếng Anh tăng cường</td>');
+    expect(songNgu.content).toContain('Cơ sở Gò Vấp có thêm lớp Oxford International Curriculum tự chọn, đóng thêm 20 triệu đồng/năm.');
+    const quocTe = ap(
+      'top-truong-quoc-te-tphcm-2026-2027',
+      '<p>Trường hiện có 6 cơ sở đang hoạt động, dạy chương trình Bộ GD-ĐT kết hợp Oxford International Curriculum và tiếng Anh với giáo viên bản ngữ, học phí.</p>',
+    );
+    expect(quocTe.content).toContain('dạy chương trình Bộ GD-ĐT và tiếng Anh với giáo viên bản ngữ, có lớp Oxford International Curriculum tự chọn ở Gò Vấp, học phí.');
+    const chon = ap(
+      'chon-truong-cho-con-tphcm',
+      '<p>GDPT 2018 làm gốc, kết hợp Oxford International Curriculum và tiếng Anh tăng cường chiếm khoảng 40% thời lượng, do giáo viên bản ngữ trực tiếp giảng dạy.</p>',
+    );
+    expect(chon.content).toContain('làm gốc, tiếng Anh tăng cường chiếm khoảng 40% thời lượng');
   });
 
   it('bỏ tỷ lệ đỗ đại học của trường trong danh sách; số của trường khác không đụng', () => {
