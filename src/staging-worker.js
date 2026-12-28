@@ -848,8 +848,11 @@ function channelLabel(src, med, url) {
   }
 
   const paid = /cpc|ppc|paid|cpm|display|banner|\bads?\b/.test(m);
-  // Google Search / Performance Max / GDN — luôn là quảng cáo trả phí
-  if (/google|gclid|adwords|gads|\bgg\b|gdn|pmax|performanmax|performancemax|\bsearch\b/.test(s)) return 'Google Ads';
+  const clickAds = /[?&](gclid|gbraid|wbraid|gclsrc)=/.test(u);
+  // Link website trên hồ sơ Google Maps (utm_source=google-maps hoặc gbp): khách tự tìm, không phải quảng cáo.
+  if (/maps|\bgbp\b/.test(s) && !paid && !clickAds) return 'Google Maps';
+  // Google Search / Performance Max / GDN là quảng cáo trả phí, trừ khi link tự ghi medium=organic.
+  if (/google|gclid|adwords|gads|\bgg\b|gdn|pmax|performanmax|performancemax|\bsearch\b/.test(s) && (m !== 'organic' || clickAds)) return 'Google Ads';
   if (/youtube|\byt\b/.test(s))            return paid ? 'YouTube Ads'   : 'YouTube';
   if (/tiktok|\btt\b|ttclid/.test(s))      return paid ? 'TikTok Ads'    : 'TikTok';
   if (/zalo/.test(s))                      return paid ? 'Zalo Ads'      : 'Zalo';
@@ -878,7 +881,7 @@ function utmMediumFromChannel(ch, rawMedium) {
   // Giá trị LỘN XỘN (tên chiến dịch Google...) → suy từ nhãn kênh
   if (/Ads$/.test(ch)) return 'paid';
   if (ch === 'Email') return 'email';
-  if (ch === 'YouTube' || ch === 'Facebook Fanpage' || ch === 'Instagram' || ch === 'TikTok' || ch === 'Zalo') return 'organic';
+  if (ch === 'Google Maps' || ch === 'YouTube' || ch === 'Facebook Fanpage' || ch === 'Instagram' || ch === 'TikTok' || ch === 'Zalo') return 'organic';
   if (ch === 'Organic') return 'none';
   return m || 'lead-form';
 }

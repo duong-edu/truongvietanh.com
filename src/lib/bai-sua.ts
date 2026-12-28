@@ -4,6 +4,10 @@
  * Sửa bài này trong CMS sẽ không hiện ra web chừng nào mục còn ở đây.
  */
 import noiTru from './bai-sua/truong-noi-tru-tphcm.html?raw';
+import { schoolFacts } from '../data/school-facts';
+import { AN_NOI_TRU_12, AN_TIEU_HOC, AN_TRUNG_HOC_TOI, HOC_PHI, NOI_TRU_BINH_TAN, NOI_TRU_GO_VAP, khoangHocPhi } from '../data/hoc-phi';
+import { giaiMa } from './bai-viet/xu-ly-than-bai.mjs';
+import { ngayVN } from './bai-viet/khuon-bai.mjs';
 
 export const BAI_SUA: Record<string, { content: string; featured_image: string; date_updated: string }> = {
   'truong-noi-tru-tphcm': {
@@ -80,11 +84,282 @@ export function suaDoan(slug: string, chu: string) {
   return { chu: out, truot };
 }
 
-type BaiCms = { slug: string; content?: string | null; excerpt?: string | null; date_updated?: string | null };
+/* ───────────── Sai sự thật: sửa đúng cụm chữ, bỏ đúng mục ───────────── */
 
-export function apBaiSua<T extends BaiCms>(post: T): T {
-  const sua = BAI_SUA[post.slug];
-  if (sua) return { ...post, ...sua };
+const CO_SO = schoolFacts.coSoNgan;
+/** Học phí thấp nhất và cao nhất của lớp 1–12, năm 2026–2027 (triệu đồng). */
+const trieu = (n: number) => (n / 1_000_000).toFixed(1).replace('.', ',');
+const [HP_MIN, HP_MAX] = khoangHocPhi(HOC_PHI.map((h) => h.lop)).map(trieu);
+/** Lời tả link sai: bài đích không dẫn nghiên cứu hay số liệu nào về sĩ số. */
+const DOC_THEM: [string, string] = ['đào sâu bằng chứng về sĩ số.', 'góc nhìn của người sáng lập về việc theo sát từng trẻ.'];
+
+/**
+ * [chữ đang hiện trên web, chữ mới]. Khớp theo chữ người đọc thấy (xem chuanHoa), nên bản trong kho bài
+ * còn gạch dài, &nbsp;, xuống dòng hay thẻ in đậm vẫn khớp. Áp cho thân bài, tóm tắt và mô tả.
+ */
+export const CUM_SUA: Record<string, [string, string][]> = {
+  // 28/12/2026: chỉ có 2 cơ sở chính thức (src/data/school-facts.ts).
+  'bang-dai-hoc-top-68-du-hoc-ban-phan': [
+    ['một trong 6 cơ sở của Việt Anh tại TP.HCM, Tây Ninh và An Giang', `một trong ${schoolFacts.campuses} cơ sở chính thức của Việt Anh tại TP.HCM`],
+  ],
+  'hoc-phi-truong-quoc-te-tphcm-2026-2027': [
+    ['có 6 cơ sở tại TP.HCM, Tây Ninh và An Giang', `có ${CO_SO}`],
+    // Trung bình 12 lớp là 129,1 triệu chứ không phải 120: nêu khoảng thật. Khớp phân biệt hoa thường nên có hai dòng.
+    ['trung bình khoảng 120 triệu đồng/năm', `từ ${HP_MIN} đến ${HP_MAX} triệu đồng/năm`],
+    ['Trung bình khoảng 120 triệu đồng/năm', `Từ ${HP_MIN} đến ${HP_MAX} triệu đồng/năm`],
+    // Tiền ăn và tiền ở lấy theo bảng phí (hoc-phi.ts), câu cũ ghi "20–25 triệu" là thấp hơn thật.
+    [
+      'tiền ăn (khoảng 20–25 triệu/năm) và ký túc xá nội trú THCS/THPT (khoảng 20–25 triệu/năm)',
+      `tiền ăn bán trú (${trieu(AN_TIEU_HOC)} triệu/năm ở tiểu học, ${trieu(AN_TRUNG_HOC_TOI)} triệu/năm từ lớp 6 đến 11, ${trieu(AN_NOI_TRU_12)} triệu ở lớp 12 nội trú) và tiền ở nội trú (${trieu(NOI_TRU_GO_VAP)} triệu/tháng tại Gò Vấp, ${trieu(NOI_TRU_BINH_TAN)} triệu/tháng tại Bình Tân)`,
+    ],
+  ],
+  // Mầm non Việt Anh Gò Vấp là trường cùng chủ đầu tư, không nằm trong 2 cơ sở chính thức.
+  'mam-non-go-vap': [['hiện có 6 cơ sở', `hiện có ${CO_SO} và các trường cùng chủ đầu tư`]],
+  'so-sanh-viet-anh-khai-nguyen': [['tổng cộng 6 cơ sở ở TP.HCM, Tây Ninh, An Giang', `đây là ${schoolFacts.campuses} cơ sở chính thức của trường`]],
+  'so-sanh-viet-anh-nam-viet': [['6 cơ sở tại TP.HCM, Tây Ninh, An Giang', CO_SO]],
+  'so-sanh-viet-anh-va-pathway-tue-duc': [['6 cơ sở tại TP.HCM, Tây Ninh và An Giang', CO_SO]],
+  'so-sanh-viet-anh-va-viet-my-vas': [['6 cơ sở tại TP.HCM, Tây Ninh và An Giang', CO_SO]],
+  'tieu-hoc-binh-tan': [['hiện có 6 cơ sở.', `hiện có ${CO_SO}.`]],
+  'tieu-hoc-go-vap': [['hiện có 6 cơ sở.', `hiện có ${CO_SO}.`], DOC_THEM],
+  'tieu-hoc-binh-thanh': [DOC_THEM],
+  // Câu mời "tại đây" không có link nào.
+  'chuong-trinh-dao-tao': [['Xem chi tiết lộ trình liên cấp tại đây!', '']],
+  'tieu-hoc-tan-binh': [
+    ['hiện có 6 cơ sở; ở TP.HCM, hai cơ sở có tiểu học là Gò Vấp và Bình Tân', `hiện có ${CO_SO}, là Gò Vấp và Bình Tân, đều có tiểu học`],
+  ],
+  'tieu-hoc-tan-phu': [['hiện có 6 cơ sở; ở TP.HCM có hai cơ sở dạy tiểu học', `hiện có ${CO_SO}, nơi nào cũng dạy tiểu học`]],
+  'top-truong-quoc-te-tphcm-2026-2027': [
+    ['hiện có 6 cơ sở đang hoạt động', `hiện có ${schoolFacts.campuses} cơ sở chính thức, cùng các trường cùng chủ đầu tư và trường do Việt Anh phụ trách vận hành`],
+  ],
+  'top-truong-song-ngu-tphcm-2026-2027': [
+    ['Hệ thống có 6 cơ sở tại TP.HCM, Tây Ninh và An Giang.', `Trường Việt Anh có ${schoolFacts.coSoVua}.`],
+    ['tại 6 cơ sở ở TP.HCM, Tây Ninh và An Giang', `tại ${schoolFacts.campuses} cơ sở chính thức ở TP.HCM`],
+  ],
+  // Thông tư 15/2026: hồ sơ chuyển trường không còn học bạ.
+  'co-nen-chuyen-truong-giua-nam': [
+    [
+      'Điểm và nhận xét đã có được chuyển theo học bạ sang trường mới.',
+      'Điểm và nhận xét đã có được chuyển sang trường mới theo bảng tổng hợp kết quả đánh giá rèn luyện và học tập (Thông tư 15/2026/TT-BGDĐT).',
+    ],
+  ],
+};
+
+/** Mục H2 bỏ hẳn (ghi tên mục, không ghi số). Các mục có số còn lại được đánh số lại. */
+export const MUC_BO: Record<string, string[]> = {
+  // 28/12/2026: cả ba ví dụ kể chuyện đỗ đại học 2027 và hè 2027 như đã xảy ra.
+  'sgk-thong-nhat-2026-thpt': ['Ba ví dụ thực tế từ Trường Việt Anh'],
+};
+
+/** Thân bài ghi đã kiểm lại số liệu mà ngày đầu trang còn cũ hơn: đặt ngày theo mốc đó. */
+export const NGAY_KIEM_LAI: Record<string, { ngay: string; khiCo: string }> = {
+  'hoc-phi-truong-hong-ha-go-vap': { ngay: '2026-09-24T09:00:00.000Z', khiCo: 'kiểm lại 24/09/2026' },
+};
+
+/* ───────────── Khớp theo chữ hiện trên web ───────────── */
+
+const THE_KHOI = /^(?:p|br|li|ul|ol|h[1-6]|div|section|article|aside|nav|table|thead|tbody|tr|td|th|blockquote|details|summary|figure|figcaption|hr)$/i;
+const MANH =
+  /<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1\s*>|<\/?([a-zA-Z][\w:-]*)(?:[^>"']|"[^"]*"|'[^']*')*>|(\[)(?=[^\[\]<>]{2,160}\]\((?:https:\/\/truongvietanh\.com)?\/[a-z0-9/-]*\))|(\]\((?:https:\/\/truongvietanh\.com)?\/[a-z0-9/-]*\))|&(?:#\d+|#x[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);|[\s\S][\u0300-\u036f]*/gu;
+
+/**
+ * Chữ người đọc thấy của một đoạn HTML, kèm vị trí trong HTML gốc của từng ký tự. Bỏ thẻ, giải mã
+ * &…;, coi gạch dài/ngắn và hai chấm như dấu phẩy (boGachDai đổi gạch lúc hiển thị), gộp khoảng trắng,
+ * bỏ khoảng trắng trước dấu phẩy, bỏ emoji và cú pháp link Markdown còn sót.
+ */
+export function chuanHoa(goc: string): { chu: string; dau: number[]; cuoi: number[] } {
+  const ra: string[] = [];
+  const dau: number[] = [];
+  const cuoi: number[] = [];
+  const cat = (n: number) => { ra.length = n; dau.length = n; cuoi.length = n; };
+  const cuoiChu = () => { let k = ra.length - 1; while (k >= 0 && ra[k] === ' ') k--; return k; };
+  const them = (c: string, a: number, b: number) => {
+    for (let i = 0; i < c.length; i++) { ra.push(c[i]); dau.push(a); cuoi.push(b); }
+  };
+  const nhan = (ky: string, a: number, b: number) => {
+    if (/\s/.test(ky)) { if (ra.length && ra[ra.length - 1] !== ' ') them(' ', a, b); return; }
+    if (/[\u00ad\u200b-\u200d\ufe0f\ufeff]/.test(ky) || (/\p{Extended_Pictographic}/u.test(ky) && !'©®™'.includes(ky))) return;
+    const c = /[\u2013\u2014\u2015:|]/.test(ky) ? ',' : /[\u201c\u201d]/.test(ky) ? '"' : /[\u2018\u2019]/.test(ky) ? "'" : ky;
+    const k = cuoiChu();
+    if (c === ',') {
+      // gạch đứng ngay sau dấu câu thì trang web cũng bỏ
+      if (k >= 0 && '.!?;,…('.includes(ra[k])) return;
+      cat(k + 1);
+    } else if (k >= 0 && ra[k] === ',' && '.!?;)'.includes(c)) cat(k);
+    them(c, a, b);
+  };
+  for (const m of goc.matchAll(MANH)) {
+    const manh = m[0];
+    const a = m.index;
+    const b = a + manh.length;
+    if (m[3] || m[4]) continue;
+    if (manh.length > 1 && manh[0] === '<') {
+      if (m[1] || THE_KHOI.test(m[2] || '')) nhan(' ', a, b);
+      continue;
+    }
+    const chu = manh.length > 1 && manh[0] === '&' ? giaiMa(manh) : manh.normalize('NFC');
+    for (const ky of chu) nhan(ky, a, b);
+  }
+  return { chu: ra.join(''), dau, cuoi };
+}
+
+const THE_RONG = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+
+/** Chữ mới thay vào một đoạn HTML: thẻ đóng/mở lẻ trong đoạn bị thay được giữ lại để HTML vẫn cân. */
+function giuThe(doan: string, moi: string): string {
+  const mo: { ten: string; the: string }[] = [];
+  let dongLe = '';
+  for (const m of doan.matchAll(/<(\/?)([a-zA-Z][\w:-]*)\b(?:[^>"']|"[^"]*"|'[^']*')*?(\/?)>/g)) {
+    const ten = m[2].toLowerCase();
+    if (THE_RONG.has(ten) || m[3]) continue;
+    if (!m[1]) mo.push({ ten, the: m[0] });
+    else if (mo.at(-1)?.ten === ten) mo.pop();
+    else dongLe += m[0];
+  }
+  return dongLe + moi + mo.map((x) => x.the).join('');
+}
+
+/** Thay mọi chỗ người đọc thấy là `cu` bằng `moi`. Trả null nếu không có chỗ nào. */
+export function suaCum(html: string, cu: string, moi: string): string | null {
+  const n = chuanHoa(html);
+  const can = chuanHoa(cu).chu.trim();
+  const cho: number[] = [];
+  for (let i = n.chu.indexOf(can); can && i >= 0; i = n.chu.indexOf(can, i + can.length)) cho.push(i);
+  if (!cho.length) return null;
+  return cho.reduceRight((h, i) => {
+    const a = n.dau[i];
+    const b = n.cuoi[i + can.length - 1];
+    return h.slice(0, a) + giuThe(h.slice(a, b), moi) + h.slice(b);
+  }, html);
+}
+
+/** Đoạn thô gần giống chỗ cần tìm, để đọc trong log build khi luật không khớp. */
+export function doanGan(html: string, can: string): string {
+  const n = chuanHoa(html);
+  const t = chuanHoa(can).chu.trim();
+  for (let dai = t.length - 1; dai >= 6; dai--) {
+    for (const mau of [t.slice(0, dai), t.slice(-dai)]) {
+      const i = n.chu.indexOf(mau);
+      if (i >= 0) return html.slice(Math.max(0, n.dau[i] - 100), n.dau[i] + 260);
+    }
+  }
+  return '(không có đoạn gần giống)';
+}
+
+/* ───────────── Cây thẻ gọn: tìm và cắt theo khối ───────────── */
+
+export type Nut = { ten: string; lop: string; dau: number; trong: number; dong: number; cuoi: number; cha: Nut | null; con: Nut[] };
+
+const TU_DONG_P = new Set(['p', 'div', 'ul', 'ol', 'dl', 'table', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'section', 'article', 'aside', 'figure', 'pre', 'hr', 'header', 'footer', 'nav', 'details', 'main']);
+
+export function phanTich(html: string): Nut {
+  const goc: Nut = { ten: '#goc', lop: '', dau: 0, trong: 0, dong: html.length, cuoi: html.length, cha: null, con: [] };
+  let cur = goc;
+  const dongNut = (n: Nut, dong: number, cuoi: number) => { n.dong = dong; n.cuoi = cuoi; };
+  const re = /<!--[\s\S]*?-->|<(script|style|template|textarea)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>|<(\/?)([a-zA-Z][\w:-]*)\b((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>/g;
+  for (const m of html.matchAll(re)) {
+    if (!m[3]) continue;
+    const a = m.index;
+    const b = a + m[0].length;
+    const ten = m[3].toLowerCase();
+    if (m[2]) {
+      let n: Nut | null = cur;
+      while (n && n !== goc && n.ten !== ten) n = n.cha;
+      if (!n || n === goc) continue;
+      for (let x = cur; x !== n; x = x.cha as Nut) dongNut(x, a, a);
+      dongNut(n, a, b);
+      cur = n.cha as Nut;
+      continue;
+    }
+    if ((cur.ten === 'p' && TU_DONG_P.has(ten)) || (ten === 'li' && cur.ten === 'li')) {
+      dongNut(cur, a, a);
+      cur = cur.cha as Nut;
+    }
+    const lop = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(m[4]);
+    const nut: Nut = { ten, lop: lop?.[1] ?? lop?.[2] ?? '', dau: a, trong: b, dong: html.length, cuoi: html.length, cha: cur, con: [] };
+    cur.con.push(nut);
+    if (THE_RONG.has(ten) || m[5]) dongNut(nut, b, b);
+    else cur = nut;
+  }
+  return goc;
+}
+
+export const chuNut = (html: string, n: Nut) => chuanHoa(html.slice(n.trong, n.dong)).chu.trim();
+export const laTrong = (s: string) => !s.replace(/<!--[\s\S]*?-->/g, '').trim();
+/** Bỏ số thứ tự đầu tiêu đề hay câu hỏi ("7. ", "1. 1. ", "Câu 2: "). */
+export const boSo = (t: string) => t.replace(/^(?:\s*(?:câu\s*)?\d{1,2}\s*[.),](?=\s))+/i, '').trim();
+
+export type TieuDe = { nut: Nut; cap: number; chu: string };
+
+/** Tiêu đề theo thứ bậc trang web sẽ hiện (cùng cách tính với normalizeHeadingHierarchy). */
+export function cacTieuDe(html: string, goc: Nut): TieuDe[] {
+  const ds: TieuDe[] = [];
+  const chong = [{ goc: 1, moi: 1 }];
+  const duyet = (n: Nut) => {
+    const m = /^h([1-6])$/.exec(n.ten);
+    if (m) {
+      const cap = Math.max(2, Number(m[1]));
+      while (chong.length > 1 && chong[chong.length - 1].goc >= cap) chong.pop();
+      const moi = Math.min(cap, chong[chong.length - 1].moi + 1);
+      chong.push({ goc: cap, moi });
+      ds.push({ nut: n, cap: moi, chu: chuNut(html, n) });
+    }
+    n.con.forEach(duyet);
+  };
+  duyet(goc);
+  return ds;
+}
+
+export function timMuc(html: string, goc: Nut, ten: string): TieuDe | undefined {
+  const can = boSo(chuanHoa(ten).chu.trim());
+  return cacTieuDe(html, goc).find((t) => t.cap === 2 && boSo(t.chu) === can);
+}
+
+/** Khối đứng ngoài mục bài: bài liên quan, chữ ký, nguồn, thanh bên. */
+const LOP_NGOAI_MUC = /related|doc-them|read-more|cta-block|author|signature|va-cta|sources/i;
+
+/** Bỏ cả mục H2 (tiêu đề và nội dung tới mục kế). Trả null nếu không có mục đó. */
+export function boMuc(html: string, ten: string): string | null {
+  const goc = phanTich(html);
+  const muc = timMuc(html, goc, ten);
+  if (!muc) return null;
+  const cap = new Map(cacTieuDe(html, goc).map((t) => [t.nut, t.cap]));
+  const h = muc.nut;
+  const cha = h.cha as Nut;
+  const sau = cha.con.slice(cha.con.indexOf(h) + 1);
+  const laNeoRong = (n: Nut) => (n.ten === 'a' || n.ten === 'span') && n.trong === n.dong;
+  const ke = sau.findIndex((n) => {
+    const dauTien = n.con.find((x) => !laNeoRong(x));
+    return (cap.get(n) ?? 9) <= 2 || n.ten === 'aside' || n.ten === 'nav' || LOP_NGOAI_MUC.test(n.lop) || (!!dauTien && (cap.get(dauTien) ?? 9) <= 2);
+  });
+  let het = ke < 0 ? cha.dong : sau[ke].dau;
+  // neo rỗng đứng sát trước mục kế thuộc về mục kế
+  for (let i = ke - 1; i >= 0 && laNeoRong(sau[i]); i--) het = sau[i].dau;
+  // mục nằm trọn trong một khối bọc riêng thì bỏ luôn khối
+  if (cha !== goc && laTrong(html.slice(cha.trong, h.dau)) && laTrong(html.slice(het, cha.dong))) return html.slice(0, cha.dau) + html.slice(cha.cuoi);
+  return html.slice(0, h.dau) + html.slice(het);
+}
+
+/** Đánh lại số "N." của các mục H2 cho liên tục sau khi bỏ mục. */
+export function danhSoLai(html: string): string {
+  const ds = cacTieuDe(html, phanTich(html)).filter((t) => t.cap === 2 && /^\d{1,2}\s*[.)]\s/.test(t.chu));
+  return ds.reduceRight((h, t, i) => {
+    const trong = h
+      .slice(t.nut.trong, t.nut.dong)
+      .replace(/^((?:\s|<[^>]*>|&nbsp;)*)\d{1,2}\s*[.)](?:\s*\d{1,2}\s*[.)](?=\s))?/, (_m, truoc) => `${truoc}${i + 1}.`);
+    return h.slice(0, t.nut.trong) + trong + h.slice(t.nut.dong);
+  }, html);
+}
+
+/* ───────────── Áp lên bài ───────────── */
+
+export type BaiCms = { slug: string; content?: string | null; excerpt?: string | null; meta_description?: string | null; date_updated?: string | null };
+
+export const NGAY_SUA = '2026-12-28T09:00:00.000Z';
+/** Ngày cập nhật sau khi sửa; không lùi ngày đã mới hơn. */
+export const ngayMoi = (cu: string | null | undefined, moi: string) => (cu && Date.parse(cu) > Date.parse(moi) ? cu : moi);
+export const TRUONG_CHU = ['content', 'excerpt', 'meta_description'] as const;
+
+function apDoan<T extends BaiCms>(post: T): T {
   if (!DOAN_SUA[post.slug]) return post;
   // Khối trả lời nhanh có khi lấy từ đoạn tóm tắt, nên sửa cả hai chỗ.
   const content = String(post.content || '');
@@ -97,5 +372,68 @@ export function apBaiSua<T extends BaiCms>(post: T): T {
   }
   const moi = { ...post, content: suaDoan(post.slug, content).chu, excerpt: excerpt ? suaDoan(post.slug, excerpt).chu : post.excerpt };
   if (moi.content === content && moi.excerpt === post.excerpt) return post;
-  return { ...moi, date_updated: '2026-12-28T09:00:00.000Z' };
+  return moi;
+}
+
+function apCum<T extends BaiCms>(post: T): T {
+  let moi = post;
+  for (const [cu, thay] of CUM_SUA[post.slug] || []) {
+    let khop = false;
+    for (const k of TRUONG_CHU) {
+      const ra = moi[k] ? suaCum(moi[k] as string, cu, thay) : null;
+      if (ra === null) continue;
+      khop = true;
+      moi = { ...moi, [k]: ra.trim() };
+    }
+    if (!khop) console.warn(`[bai-sua] ${post.slug}: không còn khớp ${JSON.stringify(cu)}`, JSON.stringify(doanGan(String(post.content || ''), cu)));
+  }
+  return moi;
+}
+
+function apMucBo<T extends BaiCms>(post: T): T {
+  let content = String(post.content || '');
+  let boDuoc = false;
+  for (const ten of MUC_BO[post.slug] || []) {
+    const ra = boMuc(content, ten);
+    if (ra === null) {
+      console.warn(`[bai-sua] ${post.slug}: không thấy mục cần bỏ ${JSON.stringify(ten)}`, JSON.stringify(doanGan(content, ten)));
+      continue;
+    }
+    content = ra;
+    boDuoc = true;
+  }
+  return boDuoc ? { ...post, content: danhSoLai(content) } : post;
+}
+
+function apKiemLai<T extends BaiCms>(post: T): T {
+  const k = NGAY_KIEM_LAI[post.slug];
+  if (!k) return post;
+  if (!chuanHoa(String(post.content || '')).chu.includes(chuanHoa(k.khiCo).chu.trim())) {
+    console.warn(`[bai-sua] ${post.slug}: không còn khớp ${JSON.stringify(k.khiCo)}`);
+    return post;
+  }
+  return { ...post, date_updated: ngayMoi(post.date_updated, k.ngay) };
+}
+
+export function apBaiSua<T extends BaiCms>(post: T): T {
+  const sua = BAI_SUA[post.slug];
+  if (sua) return { ...post, ...sua };
+  const moi = apMucBo(apCum(apDoan(post)));
+  return apKiemLai(moi === post ? post : { ...moi, date_updated: ngayMoi(post.date_updated, NGAY_SUA) });
+}
+
+/**
+ * Dòng "Cập nhật lần cuối: dd/mm/yyyy" cuối thân bài phải trùng ngày ở đầu trang. Chạy sau cùng, sau apBaiSua
+ * (và apBaiGon): bước nào đổi date_updated thì dòng này đổi theo, bài không đổi ngày thì giữ nguyên.
+ * Chỉ đổi lần xuất hiện cuối (dòng ký tên của bài), không đụng ngày trích từ nguồn khác.
+ */
+export function apNgayCuoiBai<T extends BaiCms>(post: T, goc: BaiCms): T {
+  const ngay = ngayVN(post.date_updated);
+  if (!post.content || !ngay || post.date_updated === goc.date_updated) return post;
+  const n = chuanHoa(post.content);
+  const m = [...n.chu.matchAll(/Cập nhật lần cuối, ?(\d{1,2}\/\d{1,2}\/\d{4})/g)].at(-1);
+  if (!m) return post;
+  const dau = m.index + m[0].length - m[1].length;
+  const content = post.content.slice(0, n.dau[dau]) + ngay + post.content.slice(n.cuoi[dau + m[1].length - 1]);
+  return { ...post, content };
 }

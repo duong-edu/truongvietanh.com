@@ -23,6 +23,9 @@
 /*.webp
   Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=86400
 
+/*.avif
+  Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=86400
+
 /videos/*
   Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=86400
 

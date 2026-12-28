@@ -139,6 +139,23 @@ const structuredData = [
   },
   {
     "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://truongvietanh.com/co-so/#webpage",
+    "url": "https://truongvietanh.com/co-so/",
+    "name": "Cơ Sở Trường Việt Anh: Địa Chỉ và Cơ Sở Gần Nhà",
+    "inLanguage": "vi-VN",
+    // Ngày của lần đổi chữ thật gần nhất, khớp hai dòng "Cập nhật" hiện trên trang.
+    "dateModified": "2026-12-27T09:00:00+07:00",
+    "author": {
+      "@type": "Person",
+      "@id": "https://nguyenmanhduong.com/#person",
+      "name": "Nguyễn Mạnh Dương",
+      "jobTitle": "Nhà sáng lập & Chủ tịch hệ thống giáo dục K-12 Việt Anh",
+      "url": "https://nguyenmanhduong.com"
+    }
+  },
+  {
+    "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "name": "Trường Việt Anh",
     "image": "https://truongvietanh.com/logo-crest-80.webp",
@@ -169,7 +186,7 @@ const duong = [
 
 // Ảnh màn đầu: lễ khai giảng năm học 2026–2027 ở sân cơ sở Gò Vấp (album FotoOwl, ảnh 353848-65). Học sinh ngồi
 // quay lưng nên tấm form đè lên không che mặt ai; phông lễ nằm ở khoảng hở giữa tấm navy và form.
-const NEN_DAU = { goc: '/images/trang/trang-con/co-so-san-truong-khai-giang', co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1440 };
+const NEN_DAU = { goc: '/images/trang/trang-con/co-so-san-truong-khai-giang', co: [800, 1280, 1920, 2560], avif: [1920, 2560], avifDt: [800, 1280, 1920, 2560], rong: 2560, cao: 1440 };
 
 const soDau = [
   { so: String(schoolFacts.campuses), nhan: 'cơ sở chính thức' },
@@ -233,8 +250,8 @@ const TC = '/images/trang/trang-con';
     duong={duong}
     tieuDe="Cơ Sở Trường Việt Anh: Địa Chỉ và Cơ Sở Gần Nhà"
     mo="Trường Việt Anh có 2 cơ sở chính thức ở TP.HCM. Gò Vấp: 160/72 Phan Huy Ích. Bình Tân: Số 7, Đường 38A."
-    capNhat="22/12/2026"
-    capNhatIso="2026-12-22"
+    capNhat="27/12/2026"
+    capNhatIso="2026-12-27"
     nguoi="Nguyễn Mạnh Dương"
     so={soDau}
     nut={{ chu: 'Đặt lịch tham quan', href: '#dang-ky', viTri: 'hero', cta: 'co-so-dau-dat-lich' }}
@@ -502,7 +519,7 @@ const TC = '/images/trang/trang-con';
     </div>
     <div class="cs-tg">
       <TacGiaCon>
-        <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ {schoolFacts.foundedYear}). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: 22/12/2026.</em></p>
+        <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ {schoolFacts.foundedYear}). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.<em> Cập nhật lần cuối: 27/12/2026.</em></p>
       </TacGiaCon>
     </div>
   </section>
