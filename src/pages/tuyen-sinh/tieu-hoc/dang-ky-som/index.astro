@@ -4,6 +4,14 @@ import LeadFormTwoStepEmailFirst from '../../../../components/LeadFormTwoStepEma
 import USPGrid from '../../../../components/USPGrid.astro';
 import TrustMetrics from '../../../../components/TrustMetrics.astro';
 import FAQSection from '../../../../components/FAQSection.astro';
+import { HOC_PHI } from '../../../../data/hoc-phi';
+
+// Ví dụ Early Bird 5 năm tính trên học phí lớp 1 lấy từ mã, cùng cách tính với bảng ở /hoc-bong.
+const vnd = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+const hocPhiLop1 = HOC_PHI.find((h) => h.lop === 'Lớp 1')!.tien;
+const dongTruoc5Nam = [0.06, 0.16, 0.26, 0.36, 0.46].reduce((tong, giam) => tong + Math.round(hocPhiLop1 * (1 - giam)), 0);
+// Đóng từng năm (đã trừ 6%), giả định năm nào cũng tăng đúng trần 10%.
+const dongTungNam = [0, 1, 2, 3, 4].reduce((tong, i) => tong + Math.round(Math.round(hocPhiLop1 * 1.1 ** i) * 0.94), 0);
 
 const pageTitle = 'Đăng Ký Sớm Tiểu Học 2026 — Ưu Đãi Học Phí & Suất Ưu Tiên';
 const pageDescription = 'Early Bird Tiểu Học 2026–2027 tại Trường Việt Anh: đóng trước tối đa 5 năm, mức giảm tăng dần 6% → 46%, khoá giá học phí theo năm đầu. Đổi ý vẫn rút được, báo trước 30 ngày, không mất phí phạt.';
@@ -81,7 +89,7 @@ const faqItems = [
       <div class="content-grid">
         <div class="content-card">
           <h3>Đóng Trước 5 Năm — Giảm Tới 46% Và Khoá Giá Theo Năm Đầu</h3>
-          <p>Early Bird cho ba/mẹ hai thứ, và phần lớn phụ huynh chỉ nhìn thấy thứ nhất. Thứ nhất là mức giảm tăng dần theo từng năm đóng trước: năm 1 giảm 6%, năm 2 giảm 16%, năm 3 giảm 26%, năm 4 giảm 36%, năm 5 giảm 46%. Thứ hai — và đây mới là phần lớn giá trị — toàn bộ 5 năm được tính trên học phí niêm yết của năm thứ nhất. Học phí Trường Việt Anh có quy định tăng tối đa 10% mỗi năm; cộng dồn qua 4 năm thì học phí năm thứ 5 đã cao hơn năm đầu 46%. Với ví dụ học phí năm đầu 137.257.000đ (lớp 10, theo bảng học phí niêm yết), đóng trọn gói 5 năm là 507.850.900đ so với 787.689.648đ nếu đóng từng năm đã trừ 6% — chênh lệch 279.838.748đ. Xem bảng tính đầy đủ tại <a href="/hoc-bong">trang Học bổng &amp; ưu đãi học phí</a>.</p>
+          <p>Early Bird cho ba/mẹ hai thứ, và phần lớn phụ huynh chỉ nhìn thấy thứ nhất. Thứ nhất là mức giảm tăng dần theo từng năm đóng trước: năm 1 giảm 6%, năm 2 giảm 16%, năm 3 giảm 26%, năm 4 giảm 36%, năm 5 giảm 46%. Thứ hai — và đây mới là phần lớn giá trị — toàn bộ 5 năm được tính trên học phí niêm yết của năm thứ nhất. Học phí Trường Việt Anh có quy định tăng tối đa 10% mỗi năm; cộng dồn qua 4 năm thì học phí năm thứ 5 đã cao hơn năm đầu 46%. Với ví dụ học phí năm đầu {vnd(hocPhiLop1)} (lớp 1, theo bảng học phí niêm yết), đóng trọn gói 5 năm là {vnd(dongTruoc5Nam)} so với {vnd(dongTungNam)} nếu đóng từng năm đã trừ 6%, chênh lệch {vnd(dongTungNam - dongTruoc5Nam)}. Phép so sánh này giả định năm nào học phí cũng tăng đúng 10%; 10% chỉ là mức trần, trường tăng ít hơn thì chênh lệch nhỏ hơn. Xem bảng tính đầy đủ tại <a href="/hoc-bong">trang Học bổng &amp; ưu đãi học phí</a>.</p>
         </div>
         <div class="content-card">
           <h3>Ưu Tiên Lớp Song Ngữ Chất Lượng Cao</h3>

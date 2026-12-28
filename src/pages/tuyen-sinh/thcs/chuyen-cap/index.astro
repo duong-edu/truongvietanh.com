@@ -12,7 +12,7 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/thcs/chuyen-cap';
 const uspItems = [
   { icon: '🎒', text: 'Chương trình hội nhập 2 tuần — con làm quen trước khi nhập học chính thức' },
   { icon: '📝', text: 'Bài kiểm tra xếp lớp (không phải thi loại) — đánh giá năng lực để hỗ trợ đúng' },
-  { icon: '🏆', text: 'Học bổng lên đến 50% cho học sinh xuất sắc từ trường khác' },
+  { icon: '🏆', text: 'Học bổng TALENTS 25–100 triệu đồng, đi kèm nội trú, cho học sinh ngoài trường từ lớp 6, khu vực Đà Nẵng đến Cà Mau, mỗi tỉnh 1 suất' },
   { icon: '🤝', text: 'Buddy program: Em mới được ghép cặp với em cũ để hòa nhập nhanh' },
   { icon: '📚', text: 'Bổ trợ Tiếng Anh miễn phí 1 tháng nếu con chưa quen song ngữ' },
   { icon: '💬', text: 'Tư vấn tâm lý chuyển trường cá nhân hóa cho Ba/Mẹ và con' }
@@ -20,7 +20,7 @@ const uspItems = [
 
 const metrics = [
   { number: '95%', label: 'Học sinh hòa nhập trong 4 tuần đầu' },
-  { number: '50%', label: 'Học bổng tối đa cho em xuất sắc' },
+  { number: '5', label: 'Học bổng: GRIT, CHAMPIONS, LEADERS, TALENTS, LOVE' },
   { number: '30', label: 'Em/lớp — cô giáo nhìn thấy từng em' },
   { number: '2', label: 'Tuần hội nhập trước khi nhập học' }
 ];
@@ -40,7 +40,7 @@ const faqItems = [
   },
   {
     question: 'Học bổng chuyển cấp có những mức nào? Điều kiện là gì?',
-    answer: 'Từ năm học 2026–2027, Trường Việt Anh tách bạch hai thứ. Thứ nhất là ƯU ĐÃI HỌC PHÍ — Ba/Mẹ quyết định, có ngay khi ghi danh: đóng trọn năm giảm 6%, trọn học kỳ giảm 2%, anh chị em ruột giảm 50% cho con thứ hai và 25% cho con thứ ba, Early Bird đóng trước nhiều năm giảm từ 6–46% kèm khoá giá học phí năm đầu. Thứ hai là HỌC BỔNG — con phải tự giành trong quá trình học, không còn xét theo điểm kiểm tra đầu vào: GRIT thưởng chuỗi tự học đều đặn mỗi ngày, CHAMPIONS 2–20 triệu đồng cho em đạt giải thi đấu, LEADERS 10 triệu đồng mỗi suất cho em cho đi và dẫn dắt. Gia đình gặp biến cố được quỹ LOVE miễn 50–100% học phí, không cần làm đơn xin. Xem đủ 9 chính sách tại truongvietanh.com/hoc-bong.'
+    answer: 'Từ năm học 2026–2027, Trường Việt Anh tách bạch hai thứ. Thứ nhất là ƯU ĐÃI HỌC PHÍ — Ba/Mẹ quyết định, có ngay khi ghi danh: đóng trọn năm giảm 6%, trọn học kỳ giảm 2%, anh chị em ruột giảm 50% cho con thứ hai và 25% cho con thứ ba, Early Bird đóng trước nhiều năm, giảm 6% đến 46% theo từng năm, kèm khoá giá học phí năm đầu. Thứ hai là HỌC BỔNG — con phải tự giành trong quá trình học, không còn xét theo điểm kiểm tra đầu vào: GRIT thưởng chuỗi tự học đều đặn mỗi ngày, CHAMPIONS 2–20 triệu đồng cho em đạt giải thi đấu, LEADERS 10 triệu đồng mỗi suất cho em cho đi và dẫn dắt. Riêng TALENTS là học bổng 25–100 triệu đồng, đi kèm nội trú, cho học sinh ngoài trường từ lớp 6, khu vực Đà Nẵng đến Cà Mau. Gia đình gặp biến cố được quỹ LOVE miễn 50–100% học phí, không cần làm đơn xin. Xem đủ 9 chính sách tại truongvietanh.com/hoc-bong.'
   },
   {
     question: 'Con tôi nhút nhát, sợ môi trường mới — trường hỗ trợ thế nào?',
@@ -92,8 +92,8 @@ const faqItems = [
           <p>Bài kiểm tra gồm Toán, Tiếng Việt, Tiếng Anh — khoảng 90 phút. Mục đích: biết con khỏe gì, yếu gì để xếp lớp và lên kế hoạch cá nhân hóa. Em khỏe Toán nhưng yếu Tiếng Anh? Chúng tôi xếp em vào nhóm Tiếng Anh phù hợp + bổ trợ thêm. Em khỏe Tiếng Anh nhưng cần rèn tư duy? Chúng tôi tăng cường STEM. Không có em nào "giỏi toàn diện" từ đầu — quan trọng là con được hỗ trợ đúng chỗ.</p>
         </div>
         <div class="content-card">
-          <h3>Học bổng chuyển cấp: Cơ hội giảm đến 50% học phí</h3>
-          <p>Việt Anh dành học bổng cho em có thành tích nổi bật hoặc năng khiếu đặc biệt: Học bổng Xuất sắc (50%), Học bổng Tiềm năng (30%), và Học bổng Hỗ trợ (15-20%). Học bổng được xét dựa trên hồ sơ học tập + kết quả kiểm tra đầu vào — Ba/Mẹ không cần "xin" mà chỉ cần đăng ký, chúng tôi sẽ đánh giá và thông báo mức phù hợp. Nhiều em từ trường công có thành tích tốt đã nhận học bổng 30-50%.</p>
+          <h3>Năm học bổng của Trường Việt Anh</h3>
+          <p>GRIT thưởng chuỗi tự học đều đặn mỗi ngày; CHAMPIONS 2–20 triệu đồng cho em đạt giải thi đấu; LEADERS 10 triệu đồng mỗi suất cho em cho đi và dẫn dắt; TALENTS 25–100 triệu đồng, đi kèm nội trú, cho học sinh ngoài trường từ lớp 6, khu vực Đà Nẵng đến Cà Mau; quỹ LOVE miễn 50–100% học phí cho gia đình gặp biến cố. Không còn xét theo điểm kiểm tra đầu vào. Điều kiện chi tiết ở trang Học bổng.</p>
         </div>
         <div class="content-card">
           <h3>Chương trình hội nhập: 2 tuần "Warm-up Camp" trước nhập học</h3>

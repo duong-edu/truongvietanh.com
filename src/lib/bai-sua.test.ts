@@ -177,3 +177,85 @@ describe('dòng "Cập nhật lần cuối" cuối bài theo ngày đầu trang'
     expect(ap(goc)).toBe(goc);
   });
 });
+
+// Đoạn thử chép theo chữ và thẻ của bài đang trên web ngày 28/12/2026.
+describe('học bổng, nội trú, học phí, bảo hành IELTS, tỷ lệ đỗ, tiền ăn', () => {
+  const ap = (slug: string, content: string, them: Partial<BaiCms> = {}) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const bai = apBaiSua<BaiCms>({ slug, content, ...them });
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+    return bai;
+  };
+
+  it('bài tuyển sinh: mục học bổng thay bằng hai đường dẫn, giữ tiêu đề; bỏ "20-50%"; nội trú có Bình Tân', () => {
+    const moTa = 'Quy trình nộp hồ sơ đơn giản, học bổng 20-50%, đăng ký tham quan miễn phí ngay hôm nay!';
+    const bai = ap(
+      'tuyen-sinh',
+      '<h2>Chính sách học bổng & ưu đãi 2026</h2>\n<h3>Học bổng thành tích</h3>\n<ul><li>30% học phí: GPA ≥ 8.5</li></ul>\n' +
+        '<h3>Ưu đãi đặc biệt</h3>\n<ul><li>Tặng bộ đồng phục và sách giáo khoa năm đầu</li></ul>\n<h2>Hồ sơ cần chuẩn bị</h2><p>Giữ.</p>' +
+        '<p>Ký túc xá nội trú hiện đại tại cơ sở Gò Vấp, từ lớp 6 trở lên.</p>',
+      { excerpt: moTa, meta_description: moTa },
+    );
+    expect(bai.content).toMatch(/^<h2>Chính sách học bổng & ưu đãi 2026<\/h2><p>[^\n]*<\/p><h2>Hồ sơ cần chuẩn bị<\/h2><p>Giữ\.<\/p>/);
+    expect(bai.content).toContain('<a href="/hoc-bong/">');
+    expect(bai.content).toContain('<a href="/hoc-phi/">');
+    expect(bai.content).not.toMatch(/GPA|đồng phục|<h3>/);
+    expect(bai.content).toContain('tại cơ sở Gò Vấp và Bình Tân, từ lớp 6 trở lên.');
+    for (const k of ['excerpt', 'meta_description'] as const) expect(bai[k]).toBe('Quy trình nộp hồ sơ đơn giản, đăng ký tham quan miễn phí ngay hôm nay!');
+  });
+
+  it('không còn mục học bổng thì giữ nguyên bài và báo trong log build', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const bai = { slug: 'tuyen-sinh', content: '<p>Đã viết lại.</p>' };
+    expect(apBaiSua(bai)).toBe(bai);
+    expect(warn.mock.calls.some((c) => String(c[0]).includes('không thấy mục cần thay'))).toBe(true);
+    warn.mockRestore();
+  });
+
+  it('bài du học bán phần: bảo hành 6.0+ kèm điều kiện, không tỷ lệ đỗ, học phí theo năm, không "tích hợp"', () => {
+    const bai = ap(
+      'bang-dai-hoc-top-68-du-hoc-ban-phan',
+      '<p>Ghé một trong 6 cơ sở của Việt Anh tại TP.HCM, Tây Ninh và An Giang.</p>' +
+        '<p>Cam kết đầu ra IELTS 6.0–8.0 (trung bình 6.5) được ký kết bằng văn bản với từng học sinh.</p>' +
+        '<p>99% học sinh Việt Anh đỗ đại học theo nguyện vọng. Trong đó có những em chọn du học bán phần.</p>' +
+        '<ul><li>Tại THPT Việt Anh, cam kết đầu ra 6.0–8.0 có văn bản ký kết.</li></ul>' +
+        '<p>Học phí tại Việt Anh từ khoảng 5–12 triệu đồng/tháng, bằng khoảng 1/3 so với trường quốc tế. Phần sau.</p>' +
+        '<p>Có. Chương trình tại Việt Anh tích hợp chương trình quốc gia với phương pháp giảng dạy theo chuẩn Oxford (OIC) và Academic English, học sinh vẫn thi THPT quốc gia bình thường và 99% đỗ đại học theo nguyện vọng. IELTS là năng lực cộng thêm.</p>',
+    );
+    expect(bai.content).not.toMatch(/8\.0|6\.5|99%|5–12|1\/3|tích hợp/);
+    expect(bai.content).toContain(
+      '<p>Bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng ký với từng học sinh, kèm điều kiện đi học đủ, dự đủ các buổi kèm bổ sung và làm hết bài tập giáo viên giao.</p>',
+    );
+    expect(bai.content).toContain('<p>Có những em chọn du học bán phần.</p>');
+    expect(bai.content).toContain('bảo hành đầu ra IELTS 6.0+ theo điều kiện trong hợp đồng.');
+    expect(bai.content).toContain('từ 109,9 đến 164,8 triệu đồng/năm, chưa gồm tiền ăn và phí dịch vụ');
+    expect(bai.content).toContain('<p>Có. Việt Anh dạy 100% chương trình GDPT 2018 của Bộ Giáo dục và Đào tạo, học sinh vẫn thi THPT quốc gia bình thường. IELTS là năng lực cộng thêm.</p>');
+  });
+
+  it('hai bài nêu dải IELTS trong chữ đậm: còn 6.0+, giữ thẻ và điều kiện', () => {
+    const ai = ap('7-cau-hoi-truoc-khi-chon-truong-cap-3-thoi-dai-ai', '<p>Có <strong>cam kết đầu ra IELTS 6.0–8.0 ghi trong hợp đồng</strong>, kèm điều kiện.</p>');
+    expect(ai.content).toBe('<p>Có <strong>cam kết đầu ra IELTS 6.0+ ghi trong hợp đồng</strong>, kèm điều kiện.</p>');
+    const chuyen = ap('chuyen-truong-lop-9-11-bon-nhom-hoc-sinh', '<p>Có <strong>cam kết IELTS 6.0&ndash;8.0 ghi trong hợp đồng</strong>.</p>');
+    expect(chuyen.content).toBe('<p>Có <strong>cam kết IELTS 6.0+ ghi trong hợp đồng</strong>.</p>');
+  });
+
+  it('bỏ tỷ lệ đỗ đại học của trường trong danh sách; số của trường khác không đụng', () => {
+    const bai = ap('top-truong-thpt-tu-thuc-tphcm', '<li><strong>Tỉ lệ đậu Đại học 99%</strong>: học sinh tự tin.</li><h2>Trường khác, đậu ĐH 97%</h2>');
+    expect(bai.content).toBe('<li><strong>Đầu ra đại học</strong>: học sinh tự tin.</li><h2>Trường khác, đậu ĐH 97%</h2>');
+  });
+
+  it('tiền ở nội trú và tiền ăn: theo bảng phí, tiền ăn tính riêng', () => {
+    const tong = ap('dau-tu-12-nam-truong-tu-het-bao-nhieu-roi', '<p>phí Oxford; nội trú 23.500.000đ/năm nếu ở ký túc xá.</p>');
+    expect(tong.content).toBe('<p>phí Oxford; nội trú khoảng 25 đến 32 triệu đồng mỗi năm học, chưa gồm tiền ăn, nếu ở ký túc xá.</p>');
+    const noiTru = ap(
+      'hoc-phi-truong-noi-tru-tphcm',
+      '<p>Phụ huynh hay bỏ qua rồi giật mình khi tính tổng.</p><p>Có, phí nội trú đã bao gồm <strong>3 bữa ăn cơ bản</strong>. Nhưng nếu con muốn đồ ăn vặt thêm thì cấp thêm.</p>',
+    );
+    expect(noiTru.content).toBe(
+      '<p>Phụ huynh hay bỏ qua rồi giật mình khi tính tổng. Tại Việt Anh, tiền ăn tính riêng.</p><p>Có, phí nội trú đã bao gồm <strong>3 bữa ăn cơ bản</strong> (tại Việt Anh, tiền ăn tính riêng). Nhưng nếu con muốn đồ ăn vặt thêm thì cấp thêm.</p>',
+    );
+    const coSo = ap('co-so-vat-chat', '<p>Ở lại đến 17h mà không phát sinh thêm phí bán trú riêng.</p>');
+    expect(coSo.content).toBe('<p>Ở lại đến 17h mà không phát sinh thêm phí bán trú riêng. Từ lớp 1, tiền ăn tính riêng.</p>');
+  });
+});

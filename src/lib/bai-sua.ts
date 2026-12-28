@@ -92,6 +92,11 @@ const trieu = (n: number) => (n / 1_000_000).toFixed(1).replace('.', ',');
 const [HP_MIN, HP_MAX] = khoangHocPhi(HOC_PHI.map((h) => h.lop)).map(trieu);
 /** Lời tả link sai: bài đích không dẫn nghiên cứu hay số liệu nào về sĩ số. */
 const DOC_THEM: [string, string] = ['đào sâu bằng chứng về sĩ số.', 'góc nhìn của người sáng lập về việc theo sát từng trẻ.'];
+/** Điều kiện bảo hành IELTS phải đi kèm mỗi lần nêu cam kết (school-facts.ts). */
+const [DI_HOC, DU_BUOI_KEM, LAM_BAI] = schoolFacts.ieltsWarranty.conditions;
+const DIEU_KIEN_IELTS = `${DI_HOC}, ${DU_BUOI_KEM} và ${LAM_BAI}`;
+/** Tiền ở nội trú cho một năm học khoảng 10 tháng (cùng cách tính với trang /hoc-phi), triệu đồng. */
+const [NOI_TRU_NAM_MIN, NOI_TRU_NAM_MAX] = [NOI_TRU_GO_VAP, NOI_TRU_BINH_TAN].map((t) => Math.round(t / 100_000));
 
 /**
  * [chữ đang hiện trên web, chữ mới]. Khớp theo chữ người đọc thấy (xem chuanHoa), nên bản trong kho bài
@@ -101,7 +106,41 @@ export const CUM_SUA: Record<string, [string, string][]> = {
   // 28/12/2026: chỉ có 2 cơ sở chính thức (src/data/school-facts.ts).
   'bang-dai-hoc-top-68-du-hoc-ban-phan': [
     ['một trong 6 cơ sở của Việt Anh tại TP.HCM, Tây Ninh và An Giang', `một trong ${schoolFacts.campuses} cơ sở chính thức của Việt Anh tại TP.HCM`],
+    // IELTS chỉ ghi "6.0+" kèm điều kiện bảo hành; không đăng tỷ lệ đỗ đại học; học phí theo hoc-phi.ts.
+    [
+      'Cam kết đầu ra IELTS 6.0–8.0 (trung bình 6.5) được ký kết bằng văn bản với từng học sinh.',
+      `Bảo hành đầu ra IELTS ${schoolFacts.ielts} ghi trong hợp đồng ký với từng học sinh, kèm điều kiện ${DIEU_KIEN_IELTS}.`,
+    ],
+    ['cam kết đầu ra 6.0–8.0 có văn bản ký kết', `bảo hành đầu ra IELTS ${schoolFacts.ielts} theo điều kiện trong hợp đồng`],
+    ['99% học sinh Việt Anh đỗ đại học theo nguyện vọng. Trong đó có những em', 'Có những em'],
+    [
+      'Học phí tại Việt Anh từ khoảng 5–12 triệu đồng/tháng, bằng khoảng 1/3 so với trường quốc tế.',
+      `Học phí lớp 1 đến 12 tại Việt Anh năm học 2026–2027 từ ${HP_MIN} đến ${HP_MAX} triệu đồng/năm, chưa gồm tiền ăn và phí dịch vụ, bằng khoảng một nửa đến một phần sáu mức trường quốc tế, tùy trường đem so.`,
+    ],
+    // Trường không có chương trình tích hợp hay chương trình nước ngoài (trang Công khai, /hoc-phi).
+    [
+      'Chương trình tại Việt Anh tích hợp chương trình quốc gia với phương pháp giảng dạy theo chuẩn Oxford (OIC) và Academic English, học sinh vẫn thi THPT quốc gia bình thường và 99% đỗ đại học theo nguyện vọng.',
+      'Việt Anh dạy 100% chương trình GDPT 2018 của Bộ Giáo dục và Đào tạo, học sinh vẫn thi THPT quốc gia bình thường.',
+    ],
   ],
+  '7-cau-hoi-truoc-khi-chon-truong-cap-3-thoi-dai-ai': [['IELTS 6.0–8.0', `IELTS ${schoolFacts.ielts}`]],
+  'chuyen-truong-lop-9-11-bon-nhom-hoc-sinh': [['IELTS 6.0–8.0', `IELTS ${schoolFacts.ielts}`]],
+  'top-truong-thpt-tu-thuc-tphcm': [['Tỉ lệ đậu Đại học 99%', 'Đầu ra đại học']],
+  // Mô tả còn "học bổng 20-50%" (không có mức đó); nội trú nhận ở cả hai cơ sở. Mục học bổng: MUC_THAY bên dưới.
+  'tuyen-sinh': [
+    ['hồ sơ đơn giản, học bổng 20-50%, đăng ký', 'hồ sơ đơn giản, đăng ký'],
+    ['tại cơ sở Gò Vấp, từ lớp 6 trở lên', 'tại cơ sở Gò Vấp và Bình Tân, từ lớp 6 trở lên'],
+  ],
+  'dau-tu-12-nam-truong-tu-het-bao-nhieu-roi': [
+    ['nội trú 23.500.000đ/năm', `nội trú khoảng ${NOI_TRU_NAM_MIN} đến ${NOI_TRU_NAM_MAX} triệu đồng mỗi năm học, chưa gồm tiền ăn,`],
+  ],
+  // Ở Việt Anh tiền ăn không nằm trong tiền ở nội trú, cũng không có sẵn trong bán trú.
+  'hoc-phi-truong-noi-tru-tphcm': [
+    ['rồi giật mình khi tính tổng.', 'rồi giật mình khi tính tổng. Tại Việt Anh, tiền ăn tính riêng.'],
+    ['. Nhưng nếu con muốn đồ ăn vặt thêm', ' (tại Việt Anh, tiền ăn tính riêng). Nhưng nếu con muốn đồ ăn vặt thêm'],
+  ],
+  // Câu gốc nói cả Mầm non; mầm non Gò Vấp đóng theo tháng đã gồm ăn (/hoc-phi), nên chỉ nói từ lớp 1.
+  'co-so-vat-chat': [['phát sinh thêm phí bán trú riêng.', 'phát sinh thêm phí bán trú riêng. Từ lớp 1, tiền ăn tính riêng.']],
   'hoc-phi-truong-quoc-te-tphcm-2026-2027': [
     ['có 6 cơ sở tại TP.HCM, Tây Ninh và An Giang', `có ${CO_SO}`],
     // Trung bình 12 lớp là 129,1 triệu chứ không phải 120: nêu khoảng thật. Khớp phân biệt hoa thường nên có hai dòng.
@@ -157,6 +196,18 @@ export const MUC_BO: Record<string, string[]> = {
   // Hai bài đăng tháng 4 và 5/2026 mà kể điểm số, kỳ thi sau đó như đã có thật.
   'sgk-thong-nhat-2026-tieu-hoc': ['Ba ví dụ thực tế từ phụ huynh Việt Anh'],
   'sgk-thong-nhat-2026-thcs': ['Ba ví dụ minh họa từ hệ thống Trường Việt Anh'],
+};
+
+/** Mục H2 thay ruột: [tên mục, ruột mới]. Giữ nguyên tiêu đề nên id và mục lục không đổi. */
+export const MUC_THAY: Record<string, [string, string][]> = {
+  // 28/12/2026: cả mục không khớp /hoc-bong và /hoc-phi (học bổng theo giải, điểm trung bình, IELTS, giảm theo ngày
+  // đăng ký đã qua, tặng đồng phục và sách, miễn tiền xe). Không chép mức vào bài: dẫn sang hai trang gốc.
+  'tuyen-sinh': [
+    [
+      'Chính sách học bổng & ưu đãi 2026',
+      '<p>Từ năm học 2026–2027, Trường Việt Anh có bốn ưu đãi học phí và năm học bổng. Mức và điều kiện xem ở trang <a href="/hoc-bong/">Học bổng &amp; ưu đãi học phí</a>; học phí từng lớp và các khoản thu riêng xem ở trang <a href="/hoc-phi/">Học phí</a>.</p>',
+    ],
+  ],
 };
 
 /** Thân bài ghi đã kiểm lại số liệu mà ngày đầu trang còn cũ hơn: đặt ngày theo mốc đó. */
@@ -326,8 +377,8 @@ export function timMuc(html: string, goc: Nut, ten: string): TieuDe | undefined 
 /** Khối đứng ngoài mục bài: bài liên quan, chữ ký, nguồn, thanh bên. */
 const LOP_NGOAI_MUC = /related|doc-them|read-more|cta-block|author|signature|va-cta|sources/i;
 
-/** Bỏ cả mục H2 (tiêu đề và nội dung tới mục kế). Trả null nếu không có mục đó. */
-export function boMuc(html: string, ten: string): string | null {
+/** Vị trí một mục H2: tiêu đề `h`, khối chứa nó và chỗ mục kết thúc. Trả null nếu không có mục đó. */
+function viTriMuc(html: string, ten: string): { goc: Nut; h: Nut; cha: Nut; het: number } | null {
   const goc = phanTich(html);
   const muc = timMuc(html, goc, ten);
   if (!muc) return null;
@@ -343,6 +394,20 @@ export function boMuc(html: string, ten: string): string | null {
   let het = ke < 0 ? cha.dong : sau[ke].dau;
   // neo rỗng đứng sát trước mục kế thuộc về mục kế
   for (let i = ke - 1; i >= 0 && laNeoRong(sau[i]); i--) het = sau[i].dau;
+  return { goc, h, cha, het };
+}
+
+/** Thay nội dung một mục H2, giữ tiêu đề. Trả null nếu không có mục đó. */
+export function thayMuc(html: string, ten: string, moi: string): string | null {
+  const v = viTriMuc(html, ten);
+  return v ? html.slice(0, v.h.cuoi) + moi + html.slice(v.het) : null;
+}
+
+/** Bỏ cả mục H2 (tiêu đề và nội dung tới mục kế). Trả null nếu không có mục đó. */
+export function boMuc(html: string, ten: string): string | null {
+  const v = viTriMuc(html, ten);
+  if (!v) return null;
+  const { goc, h, cha, het } = v;
   // mục nằm trọn trong một khối bọc riêng thì bỏ luôn khối
   if (cha !== goc && laTrong(html.slice(cha.trong, h.dau)) && laTrong(html.slice(het, cha.dong))) return html.slice(0, cha.dau) + html.slice(cha.cuoi);
   return html.slice(0, h.dau) + html.slice(het);
@@ -414,6 +479,21 @@ function apMucBo<T extends BaiCms>(post: T): T {
   return boDuoc ? { ...post, content: danhSoLai(content) } : post;
 }
 
+function apMucThay<T extends BaiCms>(post: T): T {
+  let content = String(post.content || '');
+  let thayDuoc = false;
+  for (const [ten, moi] of MUC_THAY[post.slug] || []) {
+    const ra = thayMuc(content, ten, moi);
+    if (ra === null) {
+      console.warn(`[bai-sua] ${post.slug}: không thấy mục cần thay ${JSON.stringify(ten)}`, JSON.stringify(doanGan(content, ten)));
+      continue;
+    }
+    content = ra;
+    thayDuoc = true;
+  }
+  return thayDuoc ? { ...post, content } : post;
+}
+
 function apKiemLai<T extends BaiCms>(post: T): T {
   const k = NGAY_KIEM_LAI[post.slug];
   if (!k) return post;
@@ -427,7 +507,7 @@ function apKiemLai<T extends BaiCms>(post: T): T {
 export function apBaiSua<T extends BaiCms>(post: T): T {
   const sua = BAI_SUA[post.slug];
   if (sua) return { ...post, ...sua };
-  const moi = apMucBo(apCum(apDoan(post)));
+  const moi = apMucThay(apMucBo(apCum(apDoan(post))));
   return apKiemLai(moi === post ? post : { ...moi, date_updated: ngayMoi(post.date_updated, NGAY_SUA) });
 }
 

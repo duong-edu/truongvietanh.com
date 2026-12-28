@@ -2385,7 +2385,6 @@ async function sendQuizResultEmail(data, env, contactId, ghlApiKey) {
       <p style="font-weight:800;color:#f9dd0e;margin:0 0 8px;font-size:15px;">🎁 Khuyến nghị cho gia đình ${firstName}:</p>
       <p style="margin:0 0 12px;font-size:14px;color:#7C2D12;line-height:1.6;">
         Con rất phù hợp với <strong>Lion Camp ${campLvl} tại cơ sở ${loc}</strong>.
-        Đăng ký giữ chỗ trong 48 giờ tới để nhận <strong>Học bổng Early Bird đến 30%</strong>.
       </p>
       <div style="text-align:center;">
         <a href="https://zalo.me/1678310120468101523" style="display:inline-block;background:#f9dd0e;color:#fff;padding:14px 28px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;">
@@ -2401,7 +2400,7 @@ async function sendQuizResultEmail(data, env, contactId, ghlApiKey) {
         <li><strong>Tư vấn viên sẽ gọi</strong> trong vài phút để giải thích chi tiết kết quả</li>
         <li>Nhận <strong>Báo cáo PDF đầy đủ</strong> qua Zalo trong 24 giờ</li>
         <li>Đặt lịch <strong>tư vấn cá nhân hóa 1:1</strong> (15 phút) để chọn lộ trình phù hợp</li>
-        <li>Giữ chỗ Lion Camp + nhận <strong>Học bổng Early Bird</strong></li>
+        <li>Giữ chỗ Lion Camp</li>
       </ol>
     </div>
 
@@ -2607,7 +2606,6 @@ async function sendTraiHeConsultEmail(data, env, contactId, ghlApiKey) {
         <li><strong>Tư vấn viên gọi/Zalo</strong> trong 24 giờ</li>
         <li>Trao đổi nhu cầu của bé và gia đình</li>
         <li>Nhận <strong>lộ trình Lion Camp 6 tuần</strong> cá nhân hóa</li>
-        <li>Chọn ưu đãi <strong>học bổng Early Bird</strong> phù hợp</li>
       </ol>
     </div>
 

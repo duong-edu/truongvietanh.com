@@ -8,22 +8,22 @@ Trường Việt Anh là hệ thống giáo dục liên cấp song ngữ Anh-Vi�
 
 ## Chương Trình Đào Tạo
 
-### Mầm Non (18 tháng – 6 tuổi)
+### Mầm Non (12 tháng – 6 tuổi)
 - Phương pháp: Học tập chủ động (Plan–Do–Review)
 - Ngôn ngữ: 100% tiếng Anh immersion trong lớp, tiếng Việt ngoài giờ học
 - Sĩ số: 15-20 trẻ/lớp, 2 giáo viên (1 bản ngữ + 1 Việt) + 1 trợ giảng
 - Đặc điểm: SAM Math (Singapore Math), Leader in Me, phát triển tự chủ
 - Chương trình "Sẵn sàng vào Lớp 1" cho lớp Lá (5-6 tuổi)
-- Học phí: 5-8 triệu VND/tháng (bao gồm ăn bán trú, ngoại khóa cơ bản)
+- Học phí Mầm non Việt Anh Gò Vấp: 8,0–12,0 triệu đồng/tháng, đã gồm ăn; các cơ sở Tây Ninh và An Giang có biểu phí riêng
 - URL: https://truongvietanh.com/mam-non
 
 ### Tiểu Học (Lớp 1-5)
-- Chương trình: Bộ GD&ĐT Việt Nam + UK Cambridge (Toán, Khoa học bằng tiếng Anh)
+- Chương trình: 100% chương trình giáo dục phổ thông của Bộ GD&ĐT, tiếng Anh tăng cường khoảng 40% thời lượng; lớp tăng cường dùng thêm học liệu Oxford, Cambridge
 - Tiếng Anh: Song ngữ Việt-Anh, đầu ra trình độ A2-B1
 - STEM: Scratch (lớp 3), Python + Robotics (lớp 4-5), STEM Fair hàng năm
 - Sĩ số: 25-30 học sinh/lớp
 - Đặc điểm: 16 kỹ năng thế kỷ 21 (WEF), Leader in Me, 20+ CLB ngoại khóa
-- Học phí: 7-10 triệu VND/tháng
+- Học phí 2026–2027: 109,9–122,6 triệu đồng/năm, chưa gồm tiền ăn và phí dịch vụ
 - URL: https://truongvietanh.com/tieu-hoc
 
 ### THCS (Lớp 6-9)
@@ -33,7 +33,7 @@ Trường Việt Anh là hệ thống giáo dục liên cấp song ngữ Anh-Vi�
 - Debate Club, MUN (Model United Nations) từ lớp 7
 - Sĩ số: 30-35 học sinh/lớp
 - 85% tiếp tục lên THPT Việt Anh (liên cấp)
-- Học phí: 9-11 triệu VND/tháng
+- Học phí 2026–2027: 125,8–136,3 triệu đồng/năm, chưa gồm tiền ăn và phí dịch vụ
 - URL: https://truongvietanh.com/trung-hoc-co-so
 
 ### THPT (Lớp 10-12)
@@ -41,7 +41,7 @@ Trường Việt Anh là hệ thống giáo dục liên cấp song ngữ Anh-Vi�
 - Tiếng Anh: Bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng — không đạt trường kèm miễn phí cho đến khi đạt (điều kiện: đi học đủ, dự đủ các buổi kèm bổ sung, làm hết bài tập giáo viên giao)
 - Phòng Tư vấn Du học: viết essay, chọn trường, ứng tuyển tại Úc/Mỹ/Anh/Canada/Nhật/Singapore
 - Nhận học sinh rớt lớp 10 công lập (kiểm tra năng lực + hỗ trợ hòa nhập)
-- Học phí: 11-15 triệu VND/tháng
+- Học phí 2026–2027: 137,3–164,8 triệu đồng/năm, chưa gồm tiền ăn và phí dịch vụ
 - URL: https://truongvietanh.com/trung-hoc-pho-thong
 
 ## Triết Lý Giáo Dục
@@ -88,7 +88,7 @@ URL: https://truongvietanh.com/thanh-tich
 - Trường Tiểu học Thái Sơn: KDC Thái Sơn, Long Hậu, Cần Giuộc, Tây Ninh
 
 ### 3. Cơ sở phụ trách vận hành (An Giang)
-- Trường Mầm non Quốc tế Mekong Xanh: Lô E7, Khu đô thị Tây Bắc, Rạch Giá
+- Trường Mầm non Mekong Xanh: Lô E7, Khu đô thị Tây Bắc, Rạch Giá
 - Trường Tiểu học Mekong Xanh: Lô E7, Khu đô thị Tây Bắc, Rạch Giá
 
 URL: https://truongvietanh.com/co-so
@@ -104,14 +104,12 @@ URL: https://truongvietanh.com/co-so
 - Xe đưa đón GPS theo dõi
 
 ## Học Phí & Ưu Đãi
-- Mầm Non (18 tháng – 3 tuổi): ~5 triệu/tháng
-- Mầm Non (3 – 6 tuổi): ~6 triệu/tháng
-- Tiểu Học: ~7 triệu/tháng
-- THCS: ~9 triệu/tháng
-- THPT: ~11 triệu/tháng
-- Ưu đãi Early Bird: giảm 15% (đăng ký trước 31/03)
-- Ưu đãi anh/chị em: giảm 10% cho con thứ 2 trở lên
-- Học bổng: 20-100% học phí cho học sinh xuất sắc/hoàn cảnh khó khăn
+- Mầm non Việt Anh Gò Vấp: 8,0–12,0 triệu đồng/tháng, đã gồm ăn
+- Lớp 1–12 (Gò Vấp, Bình Tân), năm học 2026–2027: 109,9–164,8 triệu đồng/năm, chưa gồm tiền ăn và phí dịch vụ
+- Đóng trọn năm giảm 6%, đóng trọn học kỳ giảm 2%
+- Ưu đãi anh chị em ruột: con thứ hai giảm 50%, con thứ ba giảm 25%
+- Early Bird (đóng trước nhiều năm): giảm 6% đến 46% theo từng năm
+- Học bổng: GRIT, CHAMPIONS, LEADERS, TALENTS và quỹ LOVE, xem tại /hoc-bong
 - Học phí: xem bảng chi tiết theo từng cấp tại /hoc-phi
 
 URL: https://truongvietanh.com/hoc-phi
@@ -120,7 +118,7 @@ URL: https://truongvietanh.com/hoc-phi
 - Quy trình: Đăng ký → Tham quan → Kiểm tra đầu vào → Nhập học (5-7 ngày)
 - Nhận chuyển trường tất cả cấp học, bất kỳ thời điểm
 - Chương trình bổ trợ tiếng Anh 4-8 tuần cho học sinh mới
-- Chính sách hoàn phí trong 30 ngày đầu
+- Hoàn 100% học phí sau 4 tuần học nếu phụ huynh không hài lòng (điều kiện tại /chinh-sach)
 
 URL: https://truongvietanh.com/tuyen-sinh
 
@@ -149,7 +147,7 @@ URL: https://truongvietanh.com/ngoai-khoa
 Mầm Non (từ 12 tháng), Tiểu Học (lớp 1-5), THCS (lớp 6-9), THPT (lớp 10-12). Tiểu học, THCS, THPT học tại 2 cơ sở chính thức ở TP.HCM (Gò Vấp, Bình Tân).
 
 ### Học phí bao nhiêu?
-5-15 triệu/tháng tùy cấp học. Học phí minh bạch, công bố theo từng cấp tại /hoc-phi.
+Lớp 1–12 tại Gò Vấp và Bình Tân: 109,9–164,8 triệu đồng/năm (2026–2027), chưa gồm tiền ăn và phí dịch vụ. Mầm non Việt Anh Gò Vấp: 8,0–12,0 triệu đồng/tháng, đã gồm ăn. Học phí công bố theo từng cấp tại /hoc-phi.
 
 ### Trình độ tiếng Anh đầu ra?
 Bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng — không đạt trường kèm miễn phí cho đến khi đạt (điều kiện: đi học đủ, dự đủ các buổi kèm bổ sung, làm hết bài tập giáo viên giao).
