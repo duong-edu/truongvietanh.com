@@ -1,5 +1,6 @@
 ---
-import { nhanNhomCoSo } from '../data/school-facts';
+import { nhanNhomCoSo, schoolFacts } from '../data/school-facts';
+import { coSoBanDo } from '../data/co-so-ban-do';
 import { stripUrlPiiScript } from '../lib/strip-url-pii';
 /**
  * MamNonCamOnLayout — Thank-you page after Mầm non hook landing form submit
@@ -17,6 +18,8 @@ interface Props {
   intro?: string;             // override intro paragraph
   h1Heading?: string;         // override entire h1 text after the comma
   heroImage?: string;         // background image URL
+  diaDiem?: string[];         // chỉ dùng khi address rỗng: mã cơ sở trong src/data/co-so-ban-do.ts
+  zaloText?: string;          // tin nhắn điền sẵn khi mở Zalo
 }
 
 const {
@@ -26,11 +29,19 @@ const {
   intro = `Bộ phận tuyển sinh Trường Việt Anh sẽ <strong>gọi xác nhận lịch tham quan</strong> trong vòng <strong>24 giờ</strong>. Buổi tham quan kéo dài 45–60 phút: gặp giáo viên, xem lớp học, cơ sở vật chất — và đặt mọi câu hỏi của Ba/Mẹ.`,
   h1Heading = `Đã nhận đăng ký tham quan ${levelLabel || ''} ${location || ''}`.trim().replace(/\s+/g, ' '),
   heroImage,
+  diaDiem = ['go-vap', 'binh-tan'],
+  zaloText = location
+    ? `Chào thầy/cô, em vừa đăng ký tham quan ${levelLabel} tại ${location}. Em muốn xác nhận lịch tham quan.`
+    : 'Chào thầy/cô, em vừa để lại thông tin trên website Trường Việt Anh. Em muốn xác nhận lịch tham quan.',
 } = Astro.props;
+
+const noiDon = address ? [] : coSoBanDo.filter((c) => diaDiem.includes(c.ma));
+const chiCoChinhThuc = noiDon.every((c) => c.nhom === 'Cơ sở chính thức');
+const tieuDeNoiDon = chiCoChinhThuc ? `Trường Việt Anh: ${schoolFacts.coSoNgan}` : 'Địa điểm tham quan';
 
 const HOTLINE = '0916 961 409';
 const HOTLINE_TEL = '+84916961409';
-const ZALO_DEEP = 'https://zalo.me/1678310120468101523?text=' + encodeURIComponent(`Chào thầy/cô, em vừa đăng ký tham quan Mầm Non Việt Anh cơ sở ${location}. Em muốn xác nhận lịch tham quan.`);
+const ZALO_DEEP = 'https://zalo.me/1678310120468101523?text=' + encodeURIComponent(zaloText);
 ---
 <!doctype html>
 <html lang="vi">
@@ -131,6 +142,7 @@ h1 .name{color:var(--gold)}
 .info-row{display:flex;gap:10px;align-items:flex-start;font-size:15px}
 .info-row strong{color:var(--navy);min-width:120px;font-weight:700}
 .info-row span{color:var(--text)}
+.info-row--noi{flex-direction:column;gap:0}
 
 /* CTA STACK */
 .cta-stack{display:grid;gap:10px;max-width:560px;margin:8px auto 0}
@@ -203,15 +215,19 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="next">
         <div class="next-item next-item--done"><span class="next-dot">✓</span><span>Đã gửi thông tin đăng ký</span></div>
         <div class="next-item next-item--active"><span class="next-dot">2</span><span><strong>Tư vấn viên gọi xác nhận</strong> — chốt ngày & giờ tham quan phù hợp</span></div>
-        <div class="next-item"><span class="next-dot">3</span><span>Đến tham quan trực tiếp tại <strong>{address}</strong></span></div>
+        <div class="next-item"><span class="next-dot">3</span><span>Đến tham quan trực tiếp tại {address ? <strong>{address}</strong> : 'địa điểm Ba/Mẹ chọn'}</span></div>
         <div class="next-item"><span class="next-dot">4</span><span>Nhận tư vấn học phí, ưu đãi & lộ trình nhập học (không ràng buộc)</span></div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">📍 Trường Việt Anh — {levelLabel} {location}</div>
+      <div class="card-title">📍 {address ? `Trường Việt Anh: ${levelLabel} ${location}` : tieuDeNoiDon}</div>
       <div class="info-rows">
-        <div class="info-row"><strong>Địa chỉ:</strong><span>{address}</span></div>
+        {address
+          ? <div class="info-row"><strong>Địa chỉ:</strong><span>{address}</span></div>
+          : noiDon.map((c) => (
+            <div class="info-row info-row--noi"><strong>{c.nhom === 'Cơ sở chính thức' ? c.goi : `${c.goi} (${c.nhom.toLowerCase()})`}</strong><span>{c.diaChi}</span></div>
+          ))}
         <div class="info-row"><strong>Giờ làm việc:</strong><span>Thứ 2 – Thứ 7 · 7:00 – 19:00 · CN hẹn trước</span></div>
         <div class="info-row"><strong>Hotline:</strong><span>{HOTLINE}</span></div>
       </div>

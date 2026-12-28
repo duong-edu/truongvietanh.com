@@ -619,7 +619,7 @@ reg('class-homepage', {
   ctaPrimaryText: 'Đăng ký tư vấn', ctaPrimaryHref: '/tuyen-sinh',
   ctaSecondaryText: 'Chọn cấp học', ctaSecondaryHref: '/mam-non',
   statsEyebrow: 'Trường Việt Anh', statsTitle: 'Được hàng ngàn gia đình tin tưởng',
-  stats: [{ value: '15+', label: 'Năm hoạt động' }, { value: '3', label: 'Cơ sở TP.HCM' }, { value: '4', label: 'Cấp học liên cấp' }, { value: '2011', label: 'Năm thành lập' }],
+  stats: [{ value: '15+', label: 'Năm hoạt động' }, { value: '2', label: 'Cơ sở chính thức tại TP.HCM' }, { value: '4', label: 'Cấp học liên cấp' }, { value: '2011', label: 'Năm thành lập' }],
   featuresEyebrow: 'Khác biệt cốt lõi', featuresTitle: 'Tại sao hàng ngàn gia đình chọn Trường Việt Anh',
   features: [
     { title: 'Hạnh phúc là nền tảng', body: 'Con yêu trường, tự tin đi học mỗi ngày. Hạnh phúc trước, thành tích bền.' },
@@ -768,7 +768,7 @@ reg('class-corporate-brand-leadership', {
   ctaPrimaryText: 'Tìm hiểu hệ thống', ctaPrimaryHref: '/mam-non',
   ctaSecondaryText: 'Xem đội ngũ', ctaSecondaryHref: '/doi-ngu',
   statsEyebrow: 'Cột mốc', statsTitle: 'Hành trình hơn hai thập kỷ giáo dục',
-  stats: [{ value: '2003', label: 'Năm thành lập' }, { value: '3', label: 'Cơ sở TP.HCM' }, { value: '4', label: 'Cấp học liên cấp' }, { value: '1000+', label: 'Học sinh mỗi năm' }],
+  stats: [{ value: '2003', label: 'Năm thành lập' }, { value: '2', label: 'Cơ sở chính thức tại TP.HCM' }, { value: '4', label: 'Cấp học liên cấp' }, { value: '1000+', label: 'Học sinh mỗi năm' }],
   featuresEyebrow: 'Triết lý', featuresTitle: 'Nền tảng giáo dục của Trường Việt Anh',
   features: [
     { title: 'Hạnh phúc trước, thành tích bền', body: 'Khi con hạnh phúc, con học tốt hơn. Đây không chỉ là khẩu hiệu, đó là từng ngày ở Việt Anh.' },
@@ -859,7 +859,7 @@ reg('class-talent-acquisition', {
   ctaPrimaryText: 'Xem vị trí tuyển dụng', ctaPrimaryHref: '/tuyen-dung',
   ctaSecondaryText: 'Tìm hiểu văn hóa', ctaSecondaryHref: '/gioi-thieu',
   statsEyebrow: 'Đội ngũ', statsTitle: 'Trường Việt Anh đang phát triển',
-  stats: [{ value: '500+', label: 'Nhân sự toàn hệ thống' }, { value: '6', label: 'Cơ sở toàn hệ thống' }, { value: '15+', label: 'Năm hoạt động' }, { value: '5+', label: 'Vị trí đang tuyển' }],
+  stats: [{ value: '500+', label: 'Nhân sự toàn hệ thống' }, { value: '2', label: 'Cơ sở chính thức tại TP.HCM' }, { value: '15+', label: 'Năm hoạt động' }, { value: '5+', label: 'Vị trí đang tuyển' }],
   featuresEyebrow: 'Vị trí', featuresTitle: 'Các nhóm vị trí đang tuyển dụng',
   features: [
     { title: 'Giáo viên tiếng Anh bản ngữ', body: 'Dạy tiếng Anh cho các cấp học, yêu cầu TEFL/TESOL và kinh nghiệm dạy trẻ.' },

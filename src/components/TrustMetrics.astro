@@ -85,4 +85,12 @@ const { metrics, title } = Astro.props;
   }
   @media (max-width: 480px) {.trust-metrics-title{ margin-bottom: 1.5rem; }.trust-metrics-grid{ gap: 1rem; }.metric-item{ gap: 0.35rem; padding: .85rem .5rem; }.metric-number{ font-size: 1.75rem; }.metric-label{ font-size: 1rem; }.metric-divider{ width: 20px; }
   }
+
+  /* Khuôn DarkLP và MamNonHook đặt khối này trên nền trắng (.extra-sections): tiêu đề xanh đậm,
+     thẻ nền xanh đậm để số vàng và nhãn trắng đọc được. Để cuối để thắng luật :hover ở trên. */
+  .extra-sections .trust-metrics-title{ color: #26275D; }
+  .extra-sections .trust-metrics-grid{ align-items: stretch; }
+  .extra-sections .metric-item{ background: #26275D; border: 0; color: #fff; }
+  /* Số ô lẻ trên điện thoại: ô cuối trải hết hàng */
+  @media (max-width: 768px){ .trust-metrics-grid > .metric-item:last-child:nth-child(odd){ grid-column: 1 / -1; } }
 </style>

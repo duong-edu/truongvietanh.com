@@ -1,5 +1,6 @@
 ---
 import HeaderBase from '../../../../components/HeaderBase.astro';
+import { schoolFacts } from '../../../../data/school-facts';
 /* Sales Page — Chương Trình Mầm Non Việt Anh */
 const pageTitle = 'Chương Trình Mầm Non Việt Anh — Nơi Con Yêu Phát Triển Toàn Diện';
 const pageDescription = 'Khám phá chương trình mầm non song ngữ Oxford tại Trường Việt Anh. Môi trường an toàn, yêu thương, phát triển toàn diện cho bé từ 12 tháng.';
@@ -74,7 +75,7 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/mam-non/chuong-trinh'
     }.hero .cta-btn{
       display: inline-block;
       background: var(--o);
-      color: var(--w);
+      color: #26275D;
       padding: 16px 40px;
       border-radius: 14px;
       font-size: 18px;
@@ -113,7 +114,7 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/mam-non/chuong-trinh'
     }.feature-card:hover{ transform: translateY(-4px); }.feature-card .emoji{ font-size: 36px; margin-bottom: 12px; }.feature-card h3{
       font-size: 24px;
       font-weight: 800;
-      color: #f9dd0e;
+      color: #26275D;
       margin-bottom: 8px;
     }.feature-card p{
       font-size: 16px;
@@ -132,7 +133,7 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/mam-non/chuong-trinh'
     }.benefits .emoji{ font-size: 32px; flex-shrink: 0; }.benefits h3{
       font-size: 24px;
       font-weight: 800;
-      color: #f9dd0e;
+      color: #26275D;
       margin-bottom: 4px;
     }.benefits p{
       font-size: 16px;
@@ -195,7 +196,7 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/mam-non/chuong-trinh'
       font-family: var(--f);
     }.cta-banner .btn-primary{
       background: var(--o);
-      color: var(--w);
+      color: #26275D;
       box-shadow: 0 4px 16px rgba(249, 221, 14,.35);
     }.cta-banner .btn-primary:hover{
       background: var(--od);
@@ -213,7 +214,7 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/mam-non/chuong-trinh'
       color: var(--g6);
       font-size: 16px;
     }.footer a{
-      color: var(--o);
+      color: #26275D;
       text-decoration: none;
       font-weight: 700;
     }/* Divider */
@@ -289,16 +290,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <span class="label">Năm kinh nghiệm</span>
       </div>
       <div class="stat-item">
-        <span class="num">8</span>
-        <span class="label">Cơ sở toàn hệ thống</span>
+        <span class="num">4</span>
+        <span class="label">Trường mầm non cùng chủ đầu tư hoặc do Việt Anh phụ trách vận hành</span>
       </div>
       <div class="stat-item">
-        <span class="num">2.000+</span>
-        <span class="label">Phụ huynh tin tưởng</span>
-      </div>
-      <div class="stat-item">
-        <span class="num">100%</span>
-        <span class="label">PH hài lòng</span>
+        <span class="num">{schoolFacts.currentEnrollment}</span>
+        <span class="label">Học sinh theo học mỗi năm</span>
       </div>
     </div>
   </div>

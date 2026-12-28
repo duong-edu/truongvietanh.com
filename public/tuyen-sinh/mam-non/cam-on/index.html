@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Cảm ơn đã đăng ký. Nhân viên TVA sẽ gọi bạn trong 2 giờ để xác nhận lịch tham quan.">
+    <meta name="description" content="Cảm ơn đã đăng ký. Nhân viên TVA sẽ gọi bạn trong 24 giờ làm việc để xác nhận lịch tham quan.">
     <meta name="keywords" content="Trường Việt Anh, Mầm non, song ngữ, tiếng Anh">
     <meta name="author" content="Trường Việt Anh">
     <meta name="robots" content="index, follow">
@@ -12,14 +12,14 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://truongvietanh.com/tuyen-sinh/mam-non/cam-on">
     <meta property="og:title" content="Cảm ơn - Đã nhận đơn đăng ký | Trường Việt Anh">
-    <meta property="og:description" content="Cảm ơn đã đăng ký. Nhân viên TVA sẽ gọi bạn trong 2 giờ để xác nhận lịch tham quan.">
+    <meta property="og:description" content="Cảm ơn đã đăng ký. Nhân viên TVA sẽ gọi bạn trong 24 giờ làm việc để xác nhận lịch tham quan.">
     <meta property="og:image" content="https://truongvietanh.com/og-image.png">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://truongvietanh.com/tuyen-sinh/mam-non/cam-on">
     <meta property="twitter:title" content="Cảm ơn - Đã nhận đơn đăng ký | Trường Việt Anh">
-    <meta property="twitter:description" content="Cảm ơn đã đăng ký. Nhân viên TVA sẽ gọi bạn trong 2 giờ để xác nhận lịch tham quan.">
+    <meta property="twitter:description" content="Cảm ơn đã đăng ký. Nhân viên TVA sẽ gọi bạn trong 24 giờ làm việc để xác nhận lịch tham quan.">
 
     <title>Cảm ơn - Đã nhận đơn đăng ký | Trường Việt Anh</title>
 
@@ -393,30 +393,6 @@
             display: block;
         }
 
-        /* Form Section */
-        .form-section {
-            padding: 3rem 1rem;
-            background: white;
-            border: 2px dashed var(--border-light);
-            border-radius: 8px;
-            margin: 3rem 0;
-            text-align: center;
-        }
-
-        .form-section h3 {
-            color: var(--primary);
-            margin-bottom: 1rem;
-        }
-
-        .form-placeholder {
-            background: var(--bg-light);
-            padding: 2rem;
-            border-radius: 6px;
-            color: var(--text-light);
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
-        }
-
         /* Sticky Bottom CTA (Mobile) */
         @media (max-width: 768px) {
             .sticky-cta {
@@ -566,6 +542,7 @@ h1,h2,h3{font-family:"Montserrat","Inter",sans-serif}
 h2{text-align:center}
 .form-label,.form-input::placeholder{font-weight:500;color:#374151}
 .contact-btn,[class*="btn-"]{white-space:normal;word-wrap:break-word}
+#contact-form{scroll-margin-top:130px} /* thanh đầu trang dính cao 121px trên điện thoại */
 </style>
 <style>/* chống mồ côi chữ — dòng cuối không trơ một từ */body{text-wrap:pretty}h1,h2,h3,h4,h5,h6,div,span,a,button,summary,label,th,caption,figcaption,[class*="label"],[class*="badge"],[class*="chip"],[class*="btn"],[class*="tag"],[class*="pill"]{text-wrap:balance}p,li,dd,dt,td,blockquote{text-wrap:pretty}</style>
 </head>
@@ -591,7 +568,7 @@ h2{text-align:center}
     <section class="hero">
         <div class="hero-content">
             <h1>Cảm ơn bạn đã tin tưởng Trường Việt Anh!</h1>
-            <p>Your inquiry has been received. Our team will contact you within 2 hours to schedule a campus tour at your preferred location.</p>
+            <p>Nhà trường đã nhận thông tin của bạn. Tư vấn viên sẽ liên hệ trong 24 giờ làm việc để hẹn lịch tham quan.</p>
             <button onclick="document.getElementById('contact-form').scrollIntoView({behavior: 'smooth'})" class="btn-primary">
                 Xem thêm về chương trình mầm non TVA
             </button>
@@ -609,7 +586,7 @@ h2{text-align:center}
                 </div>
                 <div class="usp-item">
                     <span class="usp-icon">📞</span>
-                    <p class="usp-text">Chúng tôi sẽ gọi bạn trong vòng 2 giờ</p>
+                    <p class="usp-text">Chúng tôi sẽ gọi bạn trong 24 giờ làm việc</p>
                 </div>
                 <div class="usp-item">
                     <span class="usp-icon">🏫</span>
@@ -623,53 +600,22 @@ h2{text-align:center}
         </div>
     </section>
 
-    <!-- Trust Metrics -->
-    <section class="trust-section">
-        <div class="trust-container">
-            <h2 class="section-title" style="color: white; margin-bottom: 2rem;">Những con số nói lên tất cả</h2>
-            <div class="trust-grid">
-                <div class="trust-item">
-                    <div class="trust-number">2</div>
-                    <div class="trust-label">Giờ - Thời gian phản hồi</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">91</div>
-                    <div class="trust-label">Số điện thoại tư vấn (hotline)</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">100%</div>
-                    <div class="trust-label">Miễn phí tham quan</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">2</div>
-                    <div class="trust-label">Cơ sở chính thức</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- Body Content -->
     <section class="body-section">
         <h2><span style="text-align:center;display:block">Mầm non - Nền tảng cho tương lai</span></h2>
-        <p>Cảm ơn bạn và gia đình đã quan tâm đến Trường Việt Anh! Chúng tôi rất vui khi bạn muốn tìm hiểu về chương trình mầm non của chúng tôi, vì điều đó cho thấy bạn thật sự quan tâm đến nền tảng giáo dục của con em.</p><p>Ngay bây giờ, <strong>một nhân viên tư vấn tuyển sinh chuyên nghiệp của chúng tôi</strong> sẽ liên hệ với bạn để xác nhận thời gian tham quan và địa điểm mà bạn yêu thích. Bạn sẽ được tham quan trực tiếp các phòng học mầm non, gặp gỡ nhà giáo viên, và hỏi tất cả những câu hỏi mà bạn quan tâm. Đây là cơ hội để bạn cảm nhận bầu không khí ấm áp và chuyên nghiệp của Trường Việt Anh.</p><p><strong>Đặc biệt</strong>, trong buổi tham quan, chúng tôi sẽ tặng cho bạn một <strong>tư vấn giáo dục 1-1</strong> với nhà phát triển chương trình, để nhà trường hiểu rõ nhu cầu riêng của con em bạn—yêu cầu về ngôn ngữ, kỹ năng xã hội, hay những mục tiêu đặc biệt của gia đình. Bạn không cần lo lắng gì cả; mọi thứ đã sẵn sàng cho bạn.</p>
+        <p>Cảm ơn bạn và gia đình đã quan tâm đến Trường Việt Anh! Chúng tôi rất vui khi bạn muốn tìm hiểu về chương trình mầm non của chúng tôi, vì điều đó cho thấy bạn thật sự quan tâm đến nền tảng giáo dục của con em.</p><p>Trong 24 giờ làm việc, <strong>một nhân viên tư vấn tuyển sinh chuyên nghiệp của chúng tôi</strong> sẽ liên hệ với bạn để xác nhận thời gian tham quan và địa điểm mà bạn yêu thích. Bạn sẽ được tham quan trực tiếp các phòng học mầm non, gặp gỡ giáo viên, và hỏi tất cả những câu hỏi mà bạn quan tâm. Đây là cơ hội để bạn cảm nhận bầu không khí ấm áp và chuyên nghiệp của Trường Việt Anh.</p><p><strong>Đặc biệt</strong>, trong buổi tham quan, chúng tôi sẽ tặng cho bạn một <strong>tư vấn giáo dục 1-1</strong> với nhà phát triển chương trình, để nhà trường hiểu rõ nhu cầu riêng của con em bạn—yêu cầu về ngôn ngữ, kỹ năng xã hội, hay những mục tiêu đặc biệt của gia đình. Bạn không cần lo lắng gì cả; mọi thứ đã sẵn sàng cho bạn.</p>
     </section>
 
     <!-- Contact Form Section -->
     <section class="body-section" id="contact-form">
-        <div class="form-section">
-            <h3>📋 Đăng ký tư vấn & tham quan miễn phí</h3>
-            <p style="margin-bottom: 1rem; color: var(--text-light);">
-                Hãy để lại thông tin của bạn, chúng tôi sẽ liên hệ trong vòng 2 giờ để sắp xếp tham quan và giải đáp mọi thắc mắc.
-            </p>
-            <div class="form-placeholder">
-                Form ID: FNL-MN-THANKYOU-UPSELL-001<br>
-                Pipeline Stage: Lead - Mầm Non - Tour Scheduled<br>
-                <strong>← Embed GHL form iframe here →</strong>
-            </div>
-            <a href="https://zalo.me/1678310120468101523" target="_blank" class="btn-primary">
+        <p style="margin:1.25rem 0 0;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;text-align:center">
+            <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="btn-primary">
                 💬 Nhắn tin Zalo ngay
             </a>
-        </div>
+            <a href="tel:0916961409" class="btn-primary">
+                📞 Gọi 0916 961 409
+            </a>
+        </p>
     </section>
 
     <!-- FAQ Section -->
@@ -683,7 +629,7 @@ h2{text-align:center}
                         <span class="faq-toggle">▼</span>
                     </div>
                     <div class="faq-answer">
-                        Chúng tôi cam kết liên hệ bạn trong vòng 2 giờ (nếu đăng ký vào giờ hành chính). Nếu bạn đăng ký vào ngoài giờ, nhân viên sẽ gọi sáng hôm sau. Hotline trực tiếp của chúng tôi: 091 696 1409.
+                        Nhà trường phản hồi trong 24 giờ làm việc. Hotline trực tiếp của chúng tôi: 091 696 1409.
                     </div>
                 </div>
                 <div class="faq-item" data-faq="1">

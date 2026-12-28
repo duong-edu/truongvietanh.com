@@ -393,30 +393,6 @@
             display: block;
         }
 
-        /* Form Section */
-        .form-section {
-            padding: 3rem 1rem;
-            background: white;
-            border: 2px dashed var(--border-light);
-            border-radius: 8px;
-            margin: 3rem 0;
-            text-align: center;
-        }
-
-        .form-section h3 {
-            color: var(--primary);
-            margin-bottom: 1rem;
-        }
-
-        .form-placeholder {
-            background: var(--bg-light);
-            padding: 2rem;
-            border-radius: 6px;
-            color: var(--text-light);
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
-        }
-
         /* Sticky Bottom CTA (Mobile) */
         @media (max-width: 768px) {
             .sticky-cta {
@@ -566,6 +542,7 @@ h1,h2,h3{font-family:"Montserrat","Inter",sans-serif}
 h2{text-align:center}
 .form-label,.form-input::placeholder{font-weight:500;color:#374151}
 .contact-btn,[class*="btn-"]{white-space:normal;word-wrap:break-word}
+#contact-form{scroll-margin-top:130px} /* thanh đầu trang dính cao 121px trên điện thoại */
 </style>
 <style>/* chống mồ côi chữ — dòng cuối không trơ một từ */body{text-wrap:pretty}h1,h2,h3,h4,h5,h6,div,span,a,button,summary,label,th,caption,figcaption,[class*="label"],[class*="badge"],[class*="chip"],[class*="btn"],[class*="tag"],[class*="pill"]{text-wrap:balance}p,li,dd,dt,td,blockquote{text-wrap:pretty}</style>
 </head>
@@ -591,7 +568,7 @@ h2{text-align:center}
     <section class="hero">
         <div class="hero-content">
             <h1>Lịch tham quan đã được xác nhận!</h1>
-            <p>Get ready to explore our classrooms and meet the educators who will nurture your child's growth and curiosity.</p>
+            <p>Cùng con đến xem lớp học và gặp cô giáo.</p>
             <button onclick="document.getElementById('contact-form').scrollIntoView({behavior: 'smooth'})" class="btn-primary">
                 Chuẩn bị cho ngày tham quan
             </button>
@@ -623,31 +600,6 @@ h2{text-align:center}
         </div>
     </section>
 
-    <!-- Trust Metrics -->
-    <section class="trust-section">
-        <div class="trust-container">
-            <h2 class="section-title" style="color: white; margin-bottom: 2rem;">Những con số nói lên tất cả</h2>
-            <div class="trust-grid">
-                <div class="trust-item">
-                    <div class="trust-number">100%</div>
-                    <div class="trust-label">An toàn & sạch sẽ</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">15+</div>
-                    <div class="trust-label">Năm hoạt động</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">1000+</div>
-                    <div class="trust-label">Gia đình đã chọn TVA</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">24/7</div>
-                    <div class="trust-label">Hỗ trợ phụ huynh</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- Body Content -->
     <section class="body-section">
         <h2><span style="text-align:center;display:block">Mầm non - Nền tảng cho tương lai</span></h2>
@@ -656,20 +608,14 @@ h2{text-align:center}
 
     <!-- Contact Form Section -->
     <section class="body-section" id="contact-form">
-        <div class="form-section">
-            <h3>📋 Đăng ký tư vấn & tham quan miễn phí</h3>
-            <p style="margin-bottom: 1rem; color: var(--text-light);">
-                Hãy để lại thông tin của bạn, chúng tôi sẽ liên hệ trong vòng 2 giờ để sắp xếp tham quan và giải đáp mọi thắc mắc.
-            </p>
-            <div class="form-placeholder">
-                Form ID: FNL-MN-CONFIRM-TOUR-001<br>
-                Pipeline Stage: Lead - Mầm Non - Tour Confirmed<br>
-                <strong>← Embed GHL form iframe here →</strong>
-            </div>
-            <a href="https://zalo.me/1678310120468101523" target="_blank" class="btn-primary">
+        <p style="margin:1.25rem 0 0;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;text-align:center">
+            <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="btn-primary">
                 💬 Nhắn tin Zalo ngay
             </a>
-        </div>
+            <a href="tel:0916961409" class="btn-primary">
+                📞 Gọi 0916 961 409
+            </a>
+        </p>
     </section>
 
     <!-- FAQ Section -->
@@ -692,7 +638,7 @@ h2{text-align:center}
                         <span class="faq-toggle">▼</span>
                     </div>
                     <div class="faq-answer">
-                        Buổi tham quan thường kéo dài 45-60 phút, bao gồm: (1) Khám phá các phòng học (15-20 phút), (2) Gặp gỡ nhà giáo viên (10-15 phút), (3) Tư vấn giáo dục 1-1 (20-30 phút), (4) Trả lời câu hỏi cuối cùng (10 phút).
+                        Buổi tham quan thường kéo dài 45-60 phút, bao gồm: (1) Khám phá các phòng học (15-20 phút), (2) Gặp gỡ giáo viên (10-15 phút), (3) Tư vấn giáo dục 1-1 (20-30 phút), (4) Trả lời câu hỏi cuối cùng (10 phút).
                     </div>
                 </div>
                 <div class="faq-item" data-faq="2">

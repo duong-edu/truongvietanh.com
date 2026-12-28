@@ -46,7 +46,6 @@ export const CHON_TRUONG_LEVELS: ChonTruongLevel[] = [
       { icon: '📝', text: 'Mẫu ghi chép tham quan — in ra mang theo, tích điểm tại chỗ để so sánh chính xác sau khi về' },
     ],
     metrics: [
-      { number: '3,000+', label: 'Phụ huynh đã nhận cẩm nang' },
       { number: '12', label: 'Tiêu chí đánh giá toàn diện' },
       { number: '2011', label: 'Năm thành lập' },
       { number: '15+', label: 'Năm kinh nghiệm biên soạn' },
@@ -70,7 +69,7 @@ export const CHON_TRUONG_LEVELS: ChonTruongLevel[] = [
     faqItems: [
       { question: 'Cẩm nang này dành cho bé mấy tuổi?', answer: 'Phù hợp cho Ba/Mẹ có con từ 2–5 tuổi. Cẩm nang có hướng dẫn riêng cho nhà trẻ (2–3 tuổi), mầm (3–4 tuổi), chồi (4–5 tuổi) và lá (5–6 tuổi, chuẩn bị vào lớp 1).' },
       { question: 'Tài liệu gồm những gì?', answer: '4 phần: Cẩm nang 12 tiêu chí (PDF), Bảng so sánh 5 trường (Excel), 7 câu hỏi phải hỏi, Timeline tuyển sinh 2026 tại TP.HCM.' },
-      { question: 'Tài liệu có miễn phí không?', answer: 'Hoàn toàn miễn phí và không có cam kết nào. Được Trường Việt Anh biên soạn từ 15+ năm kinh nghiệm và phản hồi của 3,000+ phụ huynh.' },
+      { question: 'Tài liệu có miễn phí không?', answer: 'Hoàn toàn miễn phí và không có cam kết nào. Được Trường Việt Anh biên soạn từ 15+ năm kinh nghiệm và phản hồi của phụ huynh.' },
       { question: 'Tôi nhận tài liệu bằng cách nào?', answer: 'Điền email → nhận ngay PDF tải trực tiếp + email chuỗi 7 ngày với case study, video, timeline chi tiết. Ba/Mẹ có thể hủy nhận email bất cứ lúc nào.' },
       { question: 'Sau khi nhận cẩm nang, tôi có được tư vấn không?', answer: 'Có. Trong 7 ngày, tư vấn viên sẽ gửi thêm nội dung hữu ích qua email và mời tham quan miễn phí cơ sở Mầm non Việt Anh.' },
     ],

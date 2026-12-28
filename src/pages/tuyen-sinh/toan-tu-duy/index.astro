@@ -93,7 +93,8 @@ import LeadFormTwoStepEmailFirst from '../../../components/LeadFormTwoStepEmailF
   </div>
 
   <!-- BLOCK 4: TEXT WITH IMAGE -->
-  <div slot="textimg">
+  <!-- Fragment, không phải div: chữ và ảnh phải là hai con trực tiếp của lưới hai cột trong khuôn. -->
+  <Fragment slot="textimg">
     <div class="sp-textimg__text">
       <p class="sp-textimg__eyebrow">Trong lớp Toán Tư Duy</p>
       <h2>Con giải toán bằng cách vẽ, xây, chơi rồi mới viết số</h2>
@@ -103,7 +104,7 @@ import LeadFormTwoStepEmailFirst from '../../../components/LeadFormTwoStepEmailF
     <div class="sp-textimg__img">
       <img src="https://media.truongvietanh.com/images/thuyet-trinh-04.webp" alt="Học sinh học Toán Tư Duy" width="600" height="340" loading="lazy" />
     </div>
-  </div>
+  </Fragment>
 
   <!-- BLOCK 5: STATS -->
   <div slot="stats">

@@ -104,7 +104,7 @@ const grade = 'lop-6';
       width: 100%;
       padding: 14px;
       background-color: #f9dd0e;
-      color: white;
+      color: #26275D;
       border: none;
       border-radius: 6px;
       font-size: 16px;
@@ -113,7 +113,7 @@ const grade = 'lop-6';
       font-family: 'Montserrat', sans-serif;
       transition: background-color 0.3s;
     }button:hover{
-      background-color: #d66a1a;
+      background-color: #ffe733;
     }button:active{
       transform: scale(0.98);
     }.benefits{
@@ -193,8 +193,8 @@ const grade = 'lop-6';
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
   <div style="background:#26275D;color:#e2e8f0;font-size:1rem;padding:0.45rem 0;text-align:center;font-family:'Open Sans',sans-serif;">
-    <a href="tel:0916961409" style="color:#e2e8f0;text-decoration:none;margin-right:1.5rem;">📞 Hotline: 0916 961 409</a>
-    <a href="https://zalo.me/1678310120468101523" style="color:#e2e8f0;text-decoration:none;" target="_blank" rel="noopener">💬 Zalo: 0916 961 409</a>
+    <a href="tel:0916961409" style="color:#e2e8f0;text-decoration:none;margin-right:1.5rem;white-space:nowrap;">📞 Hotline: 0916 961 409</a>
+    <a href="https://zalo.me/1678310120468101523" style="color:#e2e8f0;text-decoration:none;white-space:nowrap;" target="_blank" rel="noopener">💬 Zalo: 0916 961 409</a>
   </div>
   <div class="container">
     <div class="header">
@@ -230,12 +230,13 @@ const grade = 'lop-6';
           <label for="extraSelect">Khu vực sinh sống</label>
           <select id="extraSelect" required>
             <option value="">-- Chọn khu vực --</option>
-            <option value="quan-1-3">Quận 1-3</option>
-            <option value="quan-4-8">Quận 4-8</option>
-            <option value="quan-7-phu-my-hung">Quận 7 – Phú Mỹ Hưng</option>
-            <option value="quan-9-thu-duc">Quận 9 – Thủ Đức</option>
-            <option value="binh-thanh-go-vap">Bình Thạnh – Gò Vấp</option>
-            <option value="khu-vuc-khac">Khu vực khác</option>
+            <option value="Quận 1-3">Quận 1-3</option>
+            <option value="Quận 4-8">Quận 4-8</option>
+            <option value="Quận 7 – Phú Mỹ Hưng">Quận 7 – Phú Mỹ Hưng</option>
+            <option value="Quận 9 – Thủ Đức">Quận 9 – Thủ Đức</option>
+            <option value="Bình Thạnh – Gò Vấp">Bình Thạnh – Gò Vấp</option>
+            <option value="Bình Tân – Tân Phú">Bình Tân – Tân Phú</option>
+            <option value="Khu vực khác">Khu vực khác</option>
           </select>
         </div>
         <button id="btnStep2">Tải checklist miễn phí</button>
@@ -267,7 +268,7 @@ const grade = 'lop-6';
         "name": "9 tiêu chí vàng chọn trường THCS là gì?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Đây là 9 tiêu chí vàng giúp phụ huynh lựa chọn trường THCS phù hợp nhất cho con lớp 6, dựa trên kinh nghiệm của hàng nghìn phụ huynh thông thái."
+          "text": "Đây là 9 tiêu chí vàng giúp phụ huynh lựa chọn trường THCS phù hợp nhất cho con lớp 6."
         }
       },
       {
@@ -335,7 +336,7 @@ const grade = 'lop-6';
         if(!name){nameInput.style.borderColor='#EF4444';ok=false}else{nameInput.style.borderColor=''}
         if(!phoneRegex.test(phone)){phoneInput.style.borderColor='#EF4444';ok=false}else{phoneInput.style.borderColor=''}
         if(!ok)return;
-        var data={email:storedEmail,parent_name:name,phone:phone,school_level:'thcs',grade:'lop-6',funnel_code:P,page_variant:V,extra_field:extra,utm_source:utm.source,utm_medium:utm.medium,utm_campaign:utm.campaign,utm_content:utm.content,utm_term:utm.term,pke_mkter:utm.pke,fbclid:utm.fbclid,gclid:utm.gclid,ttclid:utm.ttclid,submitted_at:new Date().toISOString(),page_url:window.location.href};
+        var data={email:storedEmail,parent_name:name,phone:phone,school_level:'thcs',grade:'lop-6',funnel_code:P,page_variant:V,note:'Trang: '+location.pathname+(extra?'. Khu vực sinh sống: '+extra:''),utm_source:utm.source,utm_medium:utm.medium,utm_campaign:utm.campaign,utm_content:utm.content,utm_term:utm.term,pke_mkter:utm.pke,fbclid:utm.fbclid,gclid:utm.gclid,ttclid:utm.ttclid,submitted_at:new Date().toISOString(),page_url:window.location.href};
         window.dataLayer=window.dataLayer||[];
         window.dataLayer.push({event:'generate_lead',page_variant:V,funnel:P,school_level:'thcs',grade:'lop-6'});
         fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(){showThankYou()}).catch(function(){showThankYou()});

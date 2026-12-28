@@ -1,5 +1,6 @@
 ---
 import SalesPageLayout from '../../../layouts/SalesPageLayout.astro';
+import { schoolFacts } from '../../../data/school-facts';
 import LeadFormTwoStepEmailFirst from '../../../components/LeadFormTwoStepEmailFirst.astro';
 ---
 
@@ -153,8 +154,8 @@ import LeadFormTwoStepEmailFirst from '../../../components/LeadFormTwoStepEmailF
         <span class="sp-stat__label">Lĩnh vực phát triển được khảo sát và theo dõi cho từng trẻ mỗi 3 tháng</span>
       </div>
       <div class="sp-stat">
-        <span class="sp-stat__num">3,000+</span>
-        <span class="sp-stat__label">Gia đình đã gửi con học tại Trường Việt Anh</span>
+        <span class="sp-stat__num">{schoolFacts.currentEnrollment}</span>
+        <span class="sp-stat__label">Học sinh theo học mỗi năm</span>
       </div>
       <div class="sp-stat">
         <span class="sp-stat__num">15+</span>
