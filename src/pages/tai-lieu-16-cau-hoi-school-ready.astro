@@ -314,9 +314,12 @@ const structuredData = [
       var step2 = document.getElementById('t16-step-2');
       var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
       var partialSent = '';
+      // Chạm nhanh hai lần: bỏ qua lần chạm rơi vào nút bước 2 ngay khi nó vừa hiện.
+      var buoc2Luc = -Infinity;
 
       function goStep(n) {
         errEl.hidden = true;
+        if (n === 2) buoc2Luc = performance.now();
         step1.hidden = n !== 1;
         step2.hidden = n !== 2;
         document.getElementById('t16-dot-1').className = n === 1 ? 't16-fsteps-on' : 't16-fsteps-done';
@@ -333,6 +336,7 @@ const structuredData = [
         goStep(2);
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({ event: 'form_step_complete', form_name: 'tai_lieu_16_cau', funnel_code: FUNNEL, step: 1 });
+        buoc2Luc = performance.now(); // đo lại sau khi mã đo lường chạy xong
         if (partialSent === email) return;
         partialSent = email;
         try {
@@ -352,7 +356,7 @@ const structuredData = [
         } catch (err) {}
       }
       document.getElementById('t16-next').addEventListener('click', nextStep);
-      document.getElementById('t16-back').addEventListener('click', function () { goStep(1); });
+      document.getElementById('t16-back').addEventListener('click', function () { if (performance.now() - buoc2Luc >= 600) goStep(1); });
 
       function showError(msg, el) {
         errEl.textContent = msg;
@@ -378,6 +382,7 @@ const structuredData = [
 
         // Enter ở bước 1 = bấm "Tiếp tục"
         if (!step1.hidden) { nextStep(); return; }
+        if (performance.now() - buoc2Luc < 600) return;
 
         // Bẫy bot: ô ẩn có chữ thì giả vờ thành công, không gửi
         if (form.website.value) { showSuccess(); return; }

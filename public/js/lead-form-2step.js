@@ -83,6 +83,15 @@
     var formData = {};
     var conversionSent = false;
 
+    // Chạm nhanh hai lần: lần chạm sau rơi đúng vào nút của bước vừa hiện ra, nên bỏ qua trong 600ms.
+    var lucDoiBuoc = -Infinity;
+    function danhDauDoiBuoc() {
+      lucDoiBuoc = performance.now();
+    }
+    function vuaDoiBuoc() {
+      return performance.now() - lucDoiBuoc < 600;
+    }
+
     function pushConversion(extra) {
       if (conversionSent || !window.dataLayer) return;
       conversionSent = true;
@@ -105,6 +114,7 @@
         step.hidden = step.getAttribute('data-step') !== target;
       });
       currentStep = stepNumber;
+      danhDauDoiBuoc();
     }
 
     function getStepInputs() {
@@ -176,7 +186,7 @@
     form.querySelectorAll('[data-action="next-step"]').forEach(function (btn) {
       btn.addEventListener('click', async function (e) {
         e.preventDefault();
-        if (!validateStep()) return;
+        if (vuaDoiBuoc() || !validateStep()) return;
         saveFormData();
         showStep(2);
 
@@ -195,6 +205,9 @@
             lead_stage: 'phone_captured',
           });
         }
+
+        // Đánh dấu lại sau khi mã đo lường chạy xong: máy chậm thì lần chạm sau vẫn bị chặn.
+        danhDauDoiBuoc();
 
         try {
           var payload = Object.assign(
@@ -223,6 +236,7 @@
     form.querySelectorAll('[data-action="pick-tuoi"]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         e.preventDefault();
+        if (vuaDoiBuoc()) return;
         formData.tuoi_con = btn.getAttribute('data-tuoi');
         var show = form.querySelector('[data-tuoi-show]');
         if (show) show.textContent = formData.tuoi_con;
@@ -235,6 +249,7 @@
             tuoi: formData.tuoi_con,
           });
         }
+        danhDauDoiBuoc();
         var nm = form.querySelector('input[name="parent_name"]');
         if (nm) nm.focus();
       });
@@ -243,6 +258,7 @@
     form.querySelectorAll('[data-action="prev-step"]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         e.preventDefault();
+        if (vuaDoiBuoc()) return;
         showStep(1);
       });
     });
@@ -250,6 +266,7 @@
     form.querySelectorAll('[data-action="skip-step2"]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         e.preventDefault();
+        if (vuaDoiBuoc()) return;
         var emailInput = form.querySelector('input[name="email"]');
         if (emailInput && emailInput.value.trim() && !isValidEmail(emailInput.value)) {
           emailInput.value = '';
@@ -271,7 +288,7 @@
         if (nextBtn) nextBtn.click();
         return;
       }
-      if (currentStep !== 2) return;
+      if (currentStep !== 2 || vuaDoiBuoc()) return;
       if (!validateStep()) return;
 
       saveFormData();
@@ -381,6 +398,7 @@
     form.querySelectorAll('[data-action="reset-form"]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         e.preventDefault();
+        if (vuaDoiBuoc()) return;
         form.reset();
         // Ô ẩn không tự về mặc định khi reset.
         if (maVung) {
