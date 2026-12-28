@@ -12,6 +12,7 @@ import { boGachDai } from '../bo-gach-dai.mjs';
 import { ganCongCu } from '../cong-cu/ve.mjs';
 import { veBreadcrumb, nutBreadcrumbList } from '../va-bc.mjs';
 import { maThe } from './danh-muc.mjs';
+import { veBuocTiep } from './buoc-tiep.mjs';
 
 /** Robots của trang bài đang index: cho phép Google hiện ảnh xem trước cỡ lớn (Discover, ảnh trong kết quả). */
 export const ROBOTS_BAI = 'index, follow, max-image-preview:large';
@@ -329,7 +330,7 @@ export function dungBaiViet(vao) {
     traLoi,
     hero,
     yDinh,
-    `<div class="bv-body" id="blogArticleBody">${body}</div>`,
+    `<div class="bv-body" id="blogArticleBody">${body}${veBuocTiep({ title, cat: cat.slug, tags }, body)}</div>`,
     veNguon(than.sources),
     veThe(tags),
     veChiaSe(url),
