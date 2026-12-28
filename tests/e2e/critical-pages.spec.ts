@@ -222,6 +222,12 @@ test.describe('Popup và ô chọn mã vùng', () => {
     expect(suKien).toContain('virtual_page_view');
     expect(await page.evaluate(() => localStorage.getItem('va_form_submitted'))).toBe('1');
     expect(gui.at(-1)).toMatchObject({ step: 'full_submit', source: 'popup-hung', tags: ['popup-hung'] });
+
+    // Đăng ký thêm (ví dụ con thứ hai): nút gửi phải dùng lại được.
+    await popup.locator('[data-action="reset-form"]').click();
+    const nutGui = popup.locator('.form-btn--submit');
+    await expect(nutGui).not.toHaveClass(/form-btn--loading/);
+    await expect(nutGui).not.toHaveText('Đang gửi...');
   });
 
   test('form trên trang: chọn Úc bằng bàn phím, gửi +61 và vẫn chuyển sang /cam-on', async ({ page }) => {

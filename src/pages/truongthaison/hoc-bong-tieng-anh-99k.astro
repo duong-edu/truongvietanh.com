@@ -1387,6 +1387,7 @@ const faqs = [
     }
 
     if (currentPane === 2) {
+      if (step2.querySelector('button[type="submit"]').disabled) return; // đang gửi
       const name = nameInput.value.trim();
       const phone = phoneInput.value.trim().replace(/[\s.\-]/g, '');
       let bad = false;

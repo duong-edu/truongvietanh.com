@@ -269,6 +269,7 @@ function val(id){ return (document.getElementById(id)||{}).value || ''; }
 
 form.addEventListener('submit', function(e){
   e.preventDefault();
+  if (btn.disabled) return; // đang gửi: Enter lần nữa không gửi thêm
 
   var student = val('fStudent').trim();
   var school  = val('fOldSchool').trim();

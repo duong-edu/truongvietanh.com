@@ -79,6 +79,12 @@
       datLoi(so, '');
     });
 
+    // Chữ ban đầu, để "Đăng ký khác" trả lại (nút gửi đã đổi thành "Đang gửi...").
+    var nutGui = form.querySelector('.form-btn--submit');
+    var chuNutGui = nutGui ? nutGui.textContent : '';
+    var dongNhac = form.querySelector('.success-next-step');
+    var chuDongNhac = dongNhac ? dongNhac.textContent : '';
+
     var currentStep = 1;
     var formData = {};
     var conversionSent = false;
@@ -400,6 +406,12 @@
         e.preventDefault();
         if (vuaDoiBuoc()) return;
         form.reset();
+        if (nutGui) {
+          nutGui.classList.remove('form-btn--loading');
+          nutGui.removeAttribute('aria-busy');
+          nutGui.textContent = chuNutGui;
+        }
+        if (dongNhac) dongNhac.textContent = chuDongNhac;
         // Ô ẩn không tự về mặc định khi reset.
         if (maVung) {
           maVung.value = 'VN';

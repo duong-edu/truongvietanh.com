@@ -757,7 +757,10 @@ a{color:inherit;text-decoration:none}
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
   }
 
+  var dangGui = false; // Enter hai lần chỉ gửi một đăng ký
   function doSubmit(name, email, phone, grade, formId){
+    if(dangGui) return;
+    dangGui = true;
     var el = document.getElementById(formId);
     if(el){ el.style.opacity='.5'; el.style.pointerEvents='none'; }
     var payload = JSON.stringify(Object.assign({
