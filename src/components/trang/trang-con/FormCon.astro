@@ -6,8 +6,7 @@
  * Khung bọc chỉ chứa form (không thêm thẻ nào khác vào đây): có thêm thẻ khác là form đổi sang kiểu nằm phẳng.
  */
 import LeadFormTwoStepEmailFirst from '../../LeadFormTwoStepEmailFirst.astro';
-// Trang dùng FormCon đều là trang đã làm lại nên lead tự mang dấu form-hung (lib/nhan-form.js).
-const props = { nhanForm: true, ...(Astro.props as Record<string, any>) };
+const props = Astro.props as Record<string, any>;
 ---
 <div class="tc-form lead-form-card--light" data-form-bg="light">
   <LeadFormTwoStepEmailFirst {...props} />
