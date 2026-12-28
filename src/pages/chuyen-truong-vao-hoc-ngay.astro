@@ -952,7 +952,8 @@ footer a{color:var(--amber);text-decoration:none}
       province:     area,
       note:         need,
       form_id:      C.formId,
-      funnel_code:  C.funnel
+      funnel_code:  C.funnel,
+      tags:         ['form-hung'] // dấu đếm riêng, phải khớp NHAN_FORM ở lib/nhan-form.js
     }, utm());
 
     fetch(C.api, {
