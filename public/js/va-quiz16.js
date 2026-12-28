@@ -424,17 +424,19 @@
     var opt = S.options.filter(function (o) { return o.id === id; })[0];
     var box = $('#q16-choice');
     function send() {
-      if (state.choosing) return; // bấm đúp nút A/B: chỉ ghi một lần
-      state.choosing = true;
+      if (state.choosing === id) return; // bấm đúp cùng một lựa chọn: chỉ ghi một lần
+      state.choosing = id;
       box.innerHTML = '<p>Đang ghi nhận…</p>';
       post({
         step: 'quiz_choice', phone: state.phone, choice: opt.choice, ref: state.ref, note: state.note,
         source: S.funnel, funnel_code: S.funnel, page_url: location.href
       }).then(function () {
-        state.choosing = false;
+        if (state.choosing !== id) return; // đã đổi sang lựa chọn khác: chờ kết quả của lựa chọn đó
+        state.choosing = null;
         box.innerHTML = '<p class="q16-ok">' + esc(S.choiceDone) + '</p>';
       }).catch(function () {
-        state.choosing = false;
+        if (state.choosing !== id) return;
+        state.choosing = null;
         box.innerHTML = '<p class="q16-err">Chưa ghi nhận được. Bạn bấm lại, hoặc <a href="' + esc(S.zaloUrl) + '" target="_blank" rel="noopener">nhắn Zalo</a> / gọi ' + esc(S.hotline) + '.</p>';
       });
     }

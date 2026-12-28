@@ -757,11 +757,18 @@ a{color:inherit;text-decoration:none}
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
   }
 
-  var dangGui = false; // Enter hai lần chỉ gửi một đăng ký
+  // Bấm Back quay lại trang này thì mở khoá form, để gửi lại được.
+  window.addEventListener('pageshow', function(e){
+    if(!e.persisted) return;
+    ['formAreaDesktop','formAreaMobile'].forEach(function(id){
+      var o = document.getElementById(id);
+      if(o){ o.style.opacity=''; o.style.pointerEvents=''; }
+    });
+  });
+
   function doSubmit(name, email, phone, grade, formId){
-    if(dangGui) return;
-    dangGui = true;
     var el = document.getElementById(formId);
+    if(el && el.style.pointerEvents === 'none') return; // đang gửi: Enter lần nữa không gửi thêm
     if(el){ el.style.opacity='.5'; el.style.pointerEvents='none'; }
     var payload = JSON.stringify(Object.assign({
       fullName:name, email:email, phone:phone, childGrade:grade,
