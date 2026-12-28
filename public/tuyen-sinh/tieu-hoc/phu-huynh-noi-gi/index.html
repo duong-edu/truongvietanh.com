@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Nghe từ phụ huynh: Tại sao họ chọn TVA cho con em. Thành công & hạnh phúc.">
+    <meta name="description" content="Xem video và thư phụ huynh gửi Trường Việt Anh, rồi đăng ký ghé thăm trường.">
     <meta name="keywords" content="Trường Việt Anh, Tiểu học, song ngữ, tiếng Anh">
     <meta name="author" content="Trường Việt Anh">
     <meta name="robots" content="index, follow">
@@ -12,14 +12,14 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://truongvietanh.com/tuyen-sinh/tieu-hoc/phu-huynh-noi-gi">
     <meta property="og:title" content="Câu chuyện phụ huynh tiểu học | Trường Việt Anh">
-    <meta property="og:description" content="Nghe từ phụ huynh: Tại sao họ chọn TVA cho con em. Thành công & hạnh phúc.">
+    <meta property="og:description" content="Xem video và thư phụ huynh gửi Trường Việt Anh, rồi đăng ký ghé thăm trường.">
     <meta property="og:image" content="https://truongvietanh.com/og-image.png">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://truongvietanh.com/tuyen-sinh/tieu-hoc/phu-huynh-noi-gi">
     <meta property="twitter:title" content="Câu chuyện phụ huynh tiểu học | Trường Việt Anh">
-    <meta property="twitter:description" content="Nghe từ phụ huynh: Tại sao họ chọn TVA cho con em. Thành công & hạnh phúc.">
+    <meta property="twitter:description" content="Xem video và thư phụ huynh gửi Trường Việt Anh, rồi đăng ký ghé thăm trường.">
 
     <title>Câu chuyện phụ huynh tiểu học | Trường Việt Anh</title>
 
@@ -393,30 +393,6 @@
             display: block;
         }
 
-        /* Form Section */
-        .form-section {
-            padding: 3rem 1rem;
-            background: white;
-            border: 2px dashed var(--border-light);
-            border-radius: 8px;
-            margin: 3rem 0;
-            text-align: center;
-        }
-
-        .form-section h3 {
-            color: var(--primary);
-            margin-bottom: 1rem;
-        }
-
-        .form-placeholder {
-            background: var(--bg-light);
-            padding: 2rem;
-            border-radius: 6px;
-            color: var(--text-light);
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
-        }
-
         /* Sticky Bottom CTA (Mobile) */
         @media (max-width: 768px) {
             .sticky-cta {
@@ -566,8 +542,10 @@ h1,h2,h3{font-family:"Montserrat","Inter",sans-serif}
 h2{text-align:center}
 .form-label,.form-input::placeholder{font-weight:500;color:#374151}
 .contact-btn,[class*="btn-"]{white-space:normal;word-wrap:break-word}
+#contact-form{scroll-margin-top:130px} /* thanh đầu trang dính cao 121px trên điện thoại */
 </style>
 <style>/* chống mồ côi chữ — dòng cuối không trơ một từ */body{text-wrap:pretty}h1,h2,h3,h4,h5,h6,div,span,a,button,summary,label,th,caption,figcaption,[class*="label"],[class*="badge"],[class*="chip"],[class*="btn"],[class*="tag"],[class*="pill"]{text-wrap:balance}p,li,dd,dt,td,blockquote{text-wrap:pretty}</style>
+<link rel="stylesheet" href="/css/form-lead.css">
 </head>
 <body>
     <!-- Header -->
@@ -590,10 +568,10 @@ h2{text-align:center}
     <!-- Hero Section -->
     <section class="hero">
         <div class="hero-content">
-            <h1>Từ phụ huynh: Tại sao chúng tôi chọn Tiểu học Việt Anh</h1>
-            <p>Hear directly from families who chose TVA's primary program and watched their children excel academically while developing true confidence.</p>
+            <h1>Phụ huynh nói gì về Trường Việt Anh</h1>
+            <p>Xem video và thư phụ huynh gửi cho trường, rồi ghé trường để tự cảm nhận.</p>
             <button onclick="document.getElementById('contact-form').scrollIntoView({behavior: 'smooth'})" class="btn-primary">
-                Xem thêm câu chuyện & video từ phụ huynh
+                Đăng ký tư vấn &amp; tham quan
             </button>
         </div>
     </section>
@@ -605,11 +583,11 @@ h2{text-align:center}
             <div class="usp-grid">
                 <div class="usp-item">
                     <span class="usp-icon">💬</span>
-                    <p class="usp-text">1000+ gia đình chia sẻ câu chuyện thành công</p>
+                    <p class="usp-text">Video và thư phụ huynh gửi cho trường</p>
                 </div>
                 <div class="usp-item">
                     <span class="usp-icon">📈</span>
-                    <p class="usp-text">Con em điểm cao, đạt chứng chỉ Cambridge</p>
+                    <p class="usp-text">Chương trình GDPT 2018, tăng cường tiếng Anh với học liệu Oxford, Cambridge</p>
                 </div>
                 <div class="usp-item">
                     <span class="usp-icon">😊</span>
@@ -623,53 +601,91 @@ h2{text-align:center}
         </div>
     </section>
 
-    <!-- Trust Metrics -->
-    <section class="trust-section">
-        <div class="trust-container">
-            <h2 class="section-title" style="color: white; margin-bottom: 2rem;">Những con số nói lên tất cả</h2>
-            <div class="trust-grid">
-                <div class="trust-item">
-                    <div class="trust-number">3.000+</div>
-                    <div class="trust-label">Gia đình đã đồng hành</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">2011</div>
-                    <div class="trust-label">Năm thành lập</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">2</div>
-                    <div class="trust-label">Cơ sở chính thức tại TP.HCM</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">15+</div>
-                    <div class="trust-label">Năm đào tạo</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- Body Content -->
     <section class="body-section">
-        <h2><span style="text-align:center;display:block">Tiểu học - Nền tảng cho tương lai</span></h2>
-        <p><strong>"Những nỗi lo lắng của chúng tôi về trình độ tiếng Anh của con hoàn toàn tiêu tan sau vài tháng tại Tiểu học Việt Anh. Con em không chỉ nói tiếng Anh thành thạo mà còn yêu thích đọc sách tiếng Anh, viết journal, thậm chí dạy chúng tôi những từ mới!"</strong> Đây là lời của anh V.T., bố của em Minh (lớp 4), người ban đầu lo sợ rằng chọn trường song ngữ sẽ ảnh hưởng đến tiếng Việt của con.</p><p>Câu chuyện của anh V.T. là một trong hàng trăm câu chuyện mà chúng tôi nhận được. <strong>"Điều tôi ngạc nhiên nhất là con em không chỉ học được kiến thức mà còn phát triển một tâm lý 'tò mò' và 'dám thử'."</strong> Chị P.K., mẹ của em Linh (lớp 3), nói thêm. <strong>"Khi em gặp một bài toán khó, em không sợ mà lại hí hửng 'tìm ra cách giải'. Đó là sự thay đổi tâm lý mà tôi không bao giờ mong đợi."</strong></p><p>Khi hỏi các phụ huynh TVA tại sao họ chọn Tiểu học Việt Anh, họ không chỉ nói về điểm số hay chứng chỉ Cambridge—họ nói về con em mình. <strong>"Con tôi đã thay đổi hoàn toàn về cách suy nghĩ, cách hành xử, cách giao tiếp với bạn bè và thầy cô. Con đã trở thành một đứa trẻ tự tin, có ý kiến, và đầy lòng tự trọng."</strong> Đó là tầm nhìn thật sự—đó là kết quả của một nền giáo dục toàn diện, không chỉ tập trung vào điểm số.</p>
+                <h2><span style="text-align:center;display:block">Tiểu học - Nền tảng cho tương lai</span></h2>
+        <p>Trường Việt Anh đăng video và thư do phụ huynh gửi tại trang <a href="/danh-gia-cua-phu-huynh">Đánh giá của phụ huynh</a>. Bạn xem trước, rồi ghé trường để tự quan sát lớp học và hỏi giáo viên.</p>
     </section>
 
     <!-- Contact Form Section -->
     <section class="body-section" id="contact-form">
-        <div class="form-section">
-            <h3>📋 Đăng ký tư vấn & tham quan miễn phí</h3>
-            <p style="margin-bottom: 1rem; color: var(--text-light);">
-                Hãy để lại thông tin của bạn, chúng tôi sẽ liên hệ trong vòng 2 giờ để sắp xếp tham quan và giải đáp mọi thắc mắc.
-            </p>
-            <div class="form-placeholder">
-                Form ID: FNL-TH-TESTIMONIAL-ENGAGEMENT-001<br>
-                Pipeline Stage: Lead - Tiểu học - Engaged<br>
-                <strong>← Embed GHL form iframe here →</strong>
+        <form id="squeeze-form-tieu-hoc-phu-huynh-noi-gi" class="lead-form lf" data-funnel-code="tieu-hoc-phu-huynh-noi-gi" data-phone-first="1" novalidate>
+            <input type="text" name="_hp_web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+            <div class="form-step" data-step="1">
+                <div class="form-step-content">
+                    <div class="form-progress">
+                        <div class="form-progress__step form-progress__step--active"><span class="form-progress__dot">1</span><span class="form-progress__label">Điền thông tin</span></div>
+                        <div class="form-progress__line"></div>
+                        <div class="form-progress__step"><span class="form-progress__dot">2</span><span class="form-progress__label">Nhận tư vấn</span></div>
+                    </div>
+                    <p class="form-step-title">Đăng ký tư vấn &amp; tham quan miễn phí</p>
+                    <div class="form-group">
+                        <label class="form-label" for="parent-name-tieu-hoc-phu-huynh-noi-gi">Họ và tên phụ huynh</label>
+                        <input type="text" id="parent-name-tieu-hoc-phu-huynh-noi-gi" name="parent_name" class="form-input form-input--large" autocomplete="name" required>
+                        <span class="form-error" role="alert"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="phone-tieu-hoc-phu-huynh-noi-gi">Số điện thoại</label>
+                        <div class="form-phone">
+                            <button type="button" class="form-cc" data-cc-nut data-iso="VN" aria-haspopup="dialog" aria-expanded="false" aria-label="Mã vùng: Việt Nam +84">
+                                <span class="form-cc__co"><span class="cc-co" aria-hidden="true"><svg viewBox="0 0 36 24" width="24" height="16" focusable="false"><path fill="#da251d" d="M0 0h36v24H0z"/><path fill="#ff0" d="M18 5l1.66 5.11h5.38l-4.35 3.16 1.66 5.12L18 15.23l-4.35 3.16 1.66-5.12-4.35-3.16h5.38z"/></svg></span></span>
+                                <span class="form-cc__ma">+84</span>
+                                <svg class="form-cc__mui" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <input type="tel" id="phone-tieu-hoc-phu-huynh-noi-gi" name="phone" class="form-input form-input--large" placeholder="0912 345 678" inputmode="tel" autocomplete="tel" pattern="[0-9\+\-\s\(\)]+" required data-ma-vung>
+                            <input type="hidden" name="phone_cc" value="VN" data-ma="84" autocomplete="off">
+                        </div>
+                        <span class="form-error" role="alert"></span>
+                    </div>
+                    <button type="button" class="form-btn form-btn--next" data-action="next-step">Nhận tư vấn ngay <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+                    <p class="form-social-proof">Nhà trường phản hồi trong 24 giờ làm việc</p>
+                </div>
             </div>
-            <a href="https://zalo.me/1678310120468101523" target="_blank" class="btn-primary">
+            <div class="form-step" data-step="2" hidden>
+                <div class="form-step-content">
+                    <div class="form-progress">
+                        <div class="form-progress__step form-progress__step--done"><span class="form-progress__dot">&#10003;</span><span class="form-progress__label">Điền thông tin</span></div>
+                        <div class="form-progress__line form-progress__line--active"></div>
+                        <div class="form-progress__step form-progress__step--active"><span class="form-progress__dot">2</span><span class="form-progress__label">Nhận tư vấn</span></div>
+                    </div>
+                    <p class="form-step-title">Nhận thêm thông tin qua email</p>
+                    <p class="form-step-description">Không bắt buộc. Bỏ trống vẫn gửi được, tư vấn viên sẽ gọi hoặc nhắn Zalo cho anh/chị.</p>
+                    <div class="form-group">
+                        <label class="form-label" for="email-tieu-hoc-phu-huynh-noi-gi">Email (không bắt buộc)</label>
+                        <input type="email" id="email-tieu-hoc-phu-huynh-noi-gi" name="email" class="form-input form-input--large" autocomplete="email">
+                        <span class="form-error" role="alert"></span>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="form-btn form-btn--back" data-action="prev-step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Quay lại</button>
+                        <button type="submit" class="form-btn form-btn--submit">Đăng ký ngay</button>
+                    </div>
+                    <button type="button" class="form-skip" data-action="skip-step2">Bỏ qua, tư vấn viên gọi cho tôi</button>
+                </div>
+            </div>
+            <div class="form-step form-success" data-step="success" hidden>
+                <div class="form-step-content">
+                    <div class="success-icon-wrapper">
+                        <div class="success-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+                        <div class="success-ring"></div>
+                    </div>
+                    <p class="form-step-title">Đăng ký thành công!</p>
+                    <p class="form-step-description">Cảm ơn bạn đã đăng ký! Chúng tôi sẽ liên hệ với bạn trong 24 giờ.</p>
+                    <div class="success-next-steps"><p class="success-next-step">Bước tiếp theo: Kiểm tra email và Zalo để nhận thông tin chi tiết</p></div>
+                    <button type="button" class="form-btn form-btn--new" data-action="reset-form">Đăng ký khác</button>
+                </div>
+            </div>
+            <input type="hidden" name="funnel_code" value="tieu-hoc-phu-huynh-noi-gi">
+            <input type="hidden" name="school_level" value="tieu-hoc">
+            <input type="hidden" name="source" value="squeeze-landing">
+        </form>
+        <p style="margin:1.25rem 0 0;text-align:center">
+            <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="btn-primary">
                 💬 Nhắn tin Zalo ngay
             </a>
-        </div>
+        </p>
+        <script src="/js/va-utm.js"></script>
+        <script src="/js/chon-ma-vung.min.js?v=1" defer></script>
+        <script src="/js/lead-form-2step.min.js?v=6" defer></script>
     </section>
 
     <!-- FAQ Section -->
@@ -677,24 +693,6 @@ h2{text-align:center}
         <div class="faq-container">
             <h2>Câu hỏi thường gặp</h2>
             <div id="faq-list">
-                <div class="faq-item" data-faq="0">
-                    <div class="faq-question" onclick="toggleFaq(0)">
-                        <span>Tại sao phụ huynh chọn Tiểu học TVA thay vì các trường khác?</span>
-                        <span class="faq-toggle">▼</span>
-                    </div>
-                    <div class="faq-answer">
-                        Theo khảo sát phụ huynh, 3 lý do chính: (1) Cambridge English + STEM—các phụ huynh muốn con em chuẩn bị cho một nền tảng quốc tế, (2) Sĩ số nhỏ—con em không cảm thấy 'bị bỏ qua' trong lớp 40+ em, (3) Kỹ năng mềm—con em phát triển tư duy độc lập, không chỉ biết 'thi tốt' mà còn 'sống tốt'.
-                    </div>
-                </div>
-                <div class="faq-item" data-faq="1">
-                    <div class="faq-question" onclick="toggleFaq(1)">
-                        <span>Các em có đạt chứng chỉ Cambridge không? Bao lâu?</span>
-                        <span class="faq-toggle">▼</span>
-                    </div>
-                    <div class="faq-answer">
-                        Có. Hầu hết học sinh TVA hoàn thành lớp 5 với chứng chỉ Cambridge Young Learners (YLE) Flyers. Một số học sinh xuất sắc có thể đạt KET (Key English Test) ở lớp 5. Các chứng chỉ này có giá trị quốc tế, giúp em khi xin vào các trường cấp 2 danh tiếng.
-                    </div>
-                </div>
                 <div class="faq-item" data-faq="2">
                     <div class="faq-question" onclick="toggleFaq(2)">
                         <span>Nếu con em không giỏi Anh/Toán, sẽ chịu áp lực không?</span>
@@ -729,7 +727,7 @@ h2{text-align:center}
     <!-- Sticky Bottom CTA (Mobile) -->
     <div class="sticky-cta" style="display: none;" id="sticky-cta">
         <button onclick="document.getElementById('contact-form').scrollIntoView({behavior: 'smooth'})" class="btn-primary">
-            Xem thêm câu chuyện & video từ phụ huynh
+            Đăng ký tư vấn &amp; tham quan
         </button>
     </div>
 

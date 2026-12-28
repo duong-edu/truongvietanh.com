@@ -1,5 +1,6 @@
 ---
 import SalesPageLayout from '../../../layouts/SalesPageLayout.astro';
+import { schoolFacts } from '../../../data/school-facts';
 import LeadFormTwoStepEmailFirst from '../../../components/LeadFormTwoStepEmailFirst.astro';
 ---
 
@@ -114,9 +115,9 @@ import LeadFormTwoStepEmailFirst from '../../../components/LeadFormTwoStepEmailF
       <p>Checklist được thiết kế để ba mẹ mở trên điện thoại khi đang tham quan — hỏi 1 câu, quan sát 1 thứ, tick 1 ô. Không cần ghi nhớ, không cần ghi chép rời.</p>
       <p>Hoặc in ra A4, mang theo kẹp file. Sau khi tham quan 3–5 trường, ba mẹ có bảng điểm rõ ràng để so sánh.</p>
       <div style="display:flex;flex-direction:column;gap:.6rem;margin:1rem 0">
-        <div style="display:flex;align-items:center;gap:.6rem;color:#26275D;font-weight:600"><span style="color:#f9dd0e">▸</span> Phù hợp ba mẹ có con <strong>2–5 tuổi</strong></div>
-        <div style="display:flex;align-items:center;gap:.6rem;color:#26275D;font-weight:600"><span style="color:#f9dd0e">▸</span> Áp dụng được cho <strong>bất kỳ trường nào</strong></div>
-        <div style="display:flex;align-items:center;gap:.6rem;color:#26275D;font-weight:600"><span style="color:#f9dd0e">▸</span> Tick trên điện thoại hoặc in ra</div>
+        <div style="display:flex;align-items:center;gap:.6rem;color:#26275D;font-weight:600"><span style="color:#f9dd0e">▸</span> <span>Phù hợp ba mẹ có con <strong>2–5 tuổi</strong></span></div>
+        <div style="display:flex;align-items:center;gap:.6rem;color:#26275D;font-weight:600"><span style="color:#f9dd0e">▸</span> <span>Áp dụng được cho <strong>bất kỳ trường nào</strong></span></div>
+        <div style="display:flex;align-items:center;gap:.6rem;color:#26275D;font-weight:600"><span style="color:#f9dd0e">▸</span> <span>Tick trên điện thoại hoặc in ra</span></div>
       </div>
       <a href="#sp-form1" style="display:inline-block;margin-top:.75rem;background:#26275D;color:#fff;font-weight:800;padding:.8rem 1.6rem;border-radius:8px;text-decoration:none;font-size:.95rem">
         📥 Tải checklist miễn phí →
@@ -155,16 +156,16 @@ import LeadFormTwoStepEmailFirst from '../../../components/LeadFormTwoStepEmailF
     <h2>Được Biên Soạn Bởi Hệ Thống Giáo Dục Với Hàng Nghìn Học Sinh</h2>
     <div class="sp-stats__grid">
       <div class="sp-stat">
-        <span class="sp-stat__num">3,000+</span>
-        <span class="sp-stat__label">Gia đình đã tin tưởng gửi gắm con tại Trường Việt Anh</span>
+        <span class="sp-stat__num">{schoolFacts.currentEnrollment}</span>
+        <span class="sp-stat__label">Học sinh theo học mỗi năm</span>
       </div>
       <div class="sp-stat">
         <span class="sp-stat__num">15+</span>
         <span class="sp-stat__label">Năm kinh nghiệm đồng hành cùng trẻ giai đoạn 0–6 tuổi</span>
       </div>
       <div class="sp-stat">
-        <span class="sp-stat__num">9</span>
-        <span class="sp-stat__label">Cơ sở tại TP.HCM, Tây Ninh, An Giang</span>
+        <span class="sp-stat__num">4</span>
+        <span class="sp-stat__label">Trường mầm non cùng chủ đầu tư hoặc do Việt Anh phụ trách vận hành</span>
       </div>
       <div class="sp-stat">
         <span class="sp-stat__num">100%</span>

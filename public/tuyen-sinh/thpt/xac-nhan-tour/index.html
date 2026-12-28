@@ -393,30 +393,6 @@
             display: block;
         }
 
-        /* Form Section */
-        .form-section {
-            padding: 3rem 1rem;
-            background: white;
-            border: 2px dashed var(--border-light);
-            border-radius: 8px;
-            margin: 3rem 0;
-            text-align: center;
-        }
-
-        .form-section h3 {
-            color: var(--primary);
-            margin-bottom: 1rem;
-        }
-
-        .form-placeholder {
-            background: var(--bg-light);
-            padding: 2rem;
-            border-radius: 6px;
-            color: var(--text-light);
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
-        }
-
         /* Sticky Bottom CTA (Mobile) */
         @media (max-width: 768px) {
             .sticky-cta {
@@ -566,6 +542,7 @@ h1,h2,h3{font-family:"Montserrat","Inter",sans-serif}
 h2{text-align:center}
 .form-label,.form-input::placeholder{font-weight:500;color:#374151}
 .contact-btn,[class*="btn-"]{white-space:normal;word-wrap:break-word}
+#contact-form{scroll-margin-top:130px} /* thanh đầu trang dính cao 121px trên điện thoại */
 </style>
 <style>/* chống mồ côi chữ — dòng cuối không trơ một từ */body{text-wrap:pretty}h1,h2,h3,h4,h5,h6,div,span,a,button,summary,label,th,caption,figcaption,[class*="label"],[class*="badge"],[class*="chip"],[class*="btn"],[class*="tag"],[class*="pill"]{text-wrap:balance}p,li,dd,dt,td,blockquote{text-wrap:pretty}</style>
 </head>
@@ -605,11 +582,11 @@ h2{text-align:center}
             <div class="usp-grid">
                 <div class="usp-item">
                     <span class="usp-icon">📅</span>
-                    <p class="usp-text">Lịch cụ thể: Ngày [DATE], lúc [TIME] tại Trường Việt Anh, Gò Vấp</p>
+                    <p class="usp-text">Ngày giờ: theo lịch đã hẹn với tư vấn viên, chưa rõ thì gọi 0916 961 409</p>
                 </div>
                 <div class="usp-item">
                     <span class="usp-icon">🚗</span>
-                    <p class="usp-text">Địa chỉ & hướng dẫn: Số [ADDRESS], Gò Vấp, TPHCM. Đậu xe rộng rãi, công khai</p>
+                    <p class="usp-text">Địa chỉ & hướng dẫn: 160/72 Phan Huy Ích, Phường An Hội Tây, TP.HCM (cơ sở Gò Vấp). Đậu xe rộng rãi, công khai</p>
                 </div>
                 <div class="usp-item">
                     <span class="usp-icon">👥</span>
@@ -651,25 +628,19 @@ h2{text-align:center}
     <!-- Body Content -->
     <section class="body-section">
         <h2><span style="text-align:center;display:block">THPT - Nền tảng cho tương lai</span></h2>
-        <p><strong>Xin chúc mừng! Lịch tour THPT của anh chị đã được xác nhận.</strong> Đây là cơ hội để anh chị và con em trực tiếp trải nghiệm môi trường học tập cấp 3 tại Trường Việt Anh, gặp gỡ giáo viên A-Level/SAT, và tìm hiểu chi tiết về kế hoạch đại học.</p><p><strong>Chuẩn bị cho tour:</strong> Ghi nhớ ngày giờ ở trên. Nếu cần thay đổi lịch, gọi 091 696 1409 ít nhất 24h trước. Nếu có thể, đưa con em tham gia để em trực tiếp cảm nhận. Anh chị nên chuẩn bị danh sách câu hỏi về: A-Level vs SAT (con em nên chọn cái nào?), du học (quá trình & hỗ trợ?), internship (có cơ hội nào?), học bổng (con em có điều kiện không?).</p><p><strong>Chúng tôi rất mong chờ được gặp gia đình anh chị!</strong> Hành trình vào đại học top bắt đầu từ lựa chọn đúng ở THPT. Chúng tôi sẽ giúp con em lựa chọn đúng con đường, từ đó tự tin bước vào ĐH.</p>
+        <p><strong>Xin chúc mừng! Lịch tour THPT của anh chị đã được xác nhận.</strong> Đây là cơ hội để anh chị và con em trực tiếp trải nghiệm môi trường học tập cấp 3 tại Trường Việt Anh, gặp gỡ giáo viên A-Level/SAT, và tìm hiểu chi tiết về kế hoạch đại học.</p><p><strong>Chuẩn bị cho tour:</strong> Ghi nhớ ngày giờ đã hẹn với tư vấn viên. Nếu cần thay đổi lịch, gọi 091 696 1409 ít nhất 24h trước. Nếu có thể, đưa con em tham gia để em trực tiếp cảm nhận. Anh chị nên chuẩn bị danh sách câu hỏi về: A-Level vs SAT (con em nên chọn cái nào?), du học (quá trình & hỗ trợ?), internship (có cơ hội nào?), học bổng (con em có điều kiện không?).</p><p><strong>Chúng tôi rất mong chờ được gặp gia đình anh chị!</strong> Hành trình vào đại học top bắt đầu từ lựa chọn đúng ở THPT. Chúng tôi sẽ giúp con em lựa chọn đúng con đường, từ đó tự tin bước vào ĐH.</p>
     </section>
 
     <!-- Contact Form Section -->
     <section class="body-section" id="contact-form">
-        <div class="form-section">
-            <h3>📋 Đăng ký tư vấn & tham quan miễn phí</h3>
-            <p style="margin-bottom: 1rem; color: var(--text-light);">
-                Hãy để lại thông tin của bạn, chúng tôi sẽ liên hệ trong vòng 2 giờ để sắp xếp tham quan và giải đáp mọi thắc mắc.
-            </p>
-            <div class="form-placeholder">
-                Form ID: thpt-confirmation-tour<br>
-                Pipeline Stage: THPT_Tour_Confirmed<br>
-                <strong>← Embed GHL form iframe here →</strong>
-            </div>
-            <a href="https://zalo.me/1678310120468101523" target="_blank" class="btn-primary">
+        <p style="margin:1.25rem 0 0;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;text-align:center">
+            <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="btn-primary">
                 💬 Nhắn tin Zalo ngay
             </a>
-        </div>
+            <a href="tel:0916961409" class="btn-primary">
+                📞 Gọi 0916 961 409
+            </a>
+        </p>
     </section>
 
     <!-- FAQ Section -->

@@ -3,6 +3,7 @@ import DarkLPLayout from '../layouts/DarkLPLayout.astro';
 import USPGrid from '../components/USPGrid.astro';
 import TrustMetrics from '../components/TrustMetrics.astro';
 import FAQSection from '../components/FAQSection.astro';
+import { schoolFacts } from '../data/school-facts';
 
 const uspItems = [
     {
@@ -33,9 +34,8 @@ const uspItems = [
 
 const metrics = [
   { number: '15+', label: 'Năm kinh nghiệm giáo dục song ngữ' },
-  { number: '3,000+', label: 'Học sinh đã và đang theo học' },
-  { number: '95%', label: 'Phụ huynh hài lòng & giới thiệu bạn bè' },
-  { number: '8', label: 'Cơ sở tại TP.HCM, Tây Ninh, An Giang' },
+  { number: schoolFacts.currentEnrollment, label: 'Học sinh theo học mỗi năm' },
+  { number: String(schoolFacts.campuses), label: 'Cơ sở chính thức tại TP.HCM' },
 ];
 
 const faqItems = [

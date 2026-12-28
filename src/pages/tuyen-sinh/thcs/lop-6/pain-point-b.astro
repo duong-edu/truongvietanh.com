@@ -7,7 +7,7 @@ const schoolLevel = 'thcs';
 const grade = 'lop-6';
 const canonicalUrl = `${SITE_URL}/tuyen-sinh/thcs/lop-6/pain-point-b`;
 const title = "Báo Cáo 5 Thách Thức Lớp 6 & Tư Vấn Lộ Trình";
-const description = "Hơn 2.000 phụ huynh đã dùng báo cáo này để chuẩn bị cho con chuyển cấp thành công. Nhận tư vấn cá nhân hóa lộ trình học tập từ chuyên gia giáo dục.";
+const description = "Nhận báo cáo để chuẩn bị cho con chuyển cấp, kèm tư vấn cá nhân hóa lộ trình học tập từ chuyên gia giáo dục.";
 const ogImage = `${SITE_URL}/og/thcs-lop6-pain-point-b.jpg`;
 ---
 
@@ -41,15 +41,10 @@ const ogImage = `${SITE_URL}/og/thcs-lop6-pain-point-b.jpg`;
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&subset=vietnamese&display=swap" rel="stylesheet" />
 
-  <!-- GTM -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXX"></script>
   <script>
 // @ts-nocheck
 
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-XXXXX');
     window.dataLayer.push({
       event: 'page_view',
       page_variant: 'pain_point_lop6_b',
@@ -251,15 +246,15 @@ const ogImage = `${SITE_URL}/og/thcs-lop6-pain-point-b.jpg`;
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
   <div style="background:#26275D;color:#e2e8f0;font-size:1rem;padding:0.45rem 0;text-align:center;font-family:'Open Sans',sans-serif;">
-    <a href="tel:0916961409" style="color:#e2e8f0;text-decoration:none;margin-right:1.5rem;">📞 Hotline: 0916 961 409</a>
-    <a href="https://zalo.me/1678310120468101523" style="color:#e2e8f0;text-decoration:none;" target="_blank" rel="noopener">💬 Zalo: 0916 961 409</a>
+    <a href="tel:0916961409" style="color:#e2e8f0;text-decoration:none;margin-right:1.5rem;white-space:nowrap;">📞 Hotline: 0916 961 409</a>
+    <a href="https://zalo.me/1678310120468101523" style="color:#e2e8f0;text-decoration:none;white-space:nowrap;" target="_blank" rel="noopener">💬 Zalo: 0916 961 409</a>
   </div>
   <div class="container">
     <!-- Hero Section -->
     <div class="hero-section">
       <span class="badge">⚠️ ÁP LỰC CHUYỂN CẤP VÀ DẬY THÌ ĐANG ĐÈ NẶNG CON BẠN?</span>
       <h1>Nhận ngay báo cáo "5 thách thức lớn nhất khi con lên lớp 6" + Tư vấn lộ trình cá nhân hóa</h1>
-      <p class="subtitle">Hơn 2.000 phụ huynh đã dùng báo cáo này để chuẩn bị cho con chuyển cấp thành công</p>
+      <p class="subtitle">Báo cáo giúp Ba/Mẹ chuẩn bị cho con trước khi chuyển cấp</p>
 
     <div style="text-align:center;margin-bottom:28px;">
       <img src="https://media.truongvietanh.com/images/giao-vien-16.webp" alt="Giáo viên THCS Việt Anh tương tác trực tiếp với từng học sinh" loading="lazy" width="560" height="315" style="width:100%;max-width:560px;height:auto;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.1)" />
@@ -284,7 +279,6 @@ const ogImage = `${SITE_URL}/og/thcs-lop6-pain-point-b.jpg`;
     <div id="formContainer" class="form-section">
       <!-- Step 1: Email -->
       <div id="step1" class="form-step active">
-        <div class="urgency-banner">⏰ Tư vấn cá nhân hóa Lộ trình học tập - Hạn chế chỗ</div>
         <div class="step-indicator">Bước 1 / 2</div>
 
         <div class="form-group">
@@ -403,7 +397,7 @@ const ogImage = `${SITE_URL}/og/thcs-lop6-pain-point-b.jpg`;
         if(!name){nameInput.style.borderColor='#EF4444';ok=false}else{nameInput.style.borderColor=''}
         if(!phoneRegex.test(phone)){phoneInput.style.borderColor='#EF4444';ok=false}else{phoneInput.style.borderColor=''}
         if(!ok)return;
-        var data={email:storedEmail,parent_name:name,phone:phone,school_level:'thcs',grade:'lop-6',funnel_code:P,page_variant:V,extra_field:extra,utm_source:utm.source,utm_medium:utm.medium,utm_campaign:utm.campaign,utm_content:utm.content,utm_term:utm.term,pke_mkter:utm.pke,fbclid:utm.fbclid,gclid:utm.gclid,ttclid:utm.ttclid,submitted_at:new Date().toISOString(),page_url:window.location.href};
+        var data={email:storedEmail,parent_name:name,phone:phone,school_level:'thcs',grade:'lop-6',funnel_code:P,page_variant:V,note:'Trang: '+location.pathname+(extra?'. Lo lắng lớn nhất: '+extra:''),utm_source:utm.source,utm_medium:utm.medium,utm_campaign:utm.campaign,utm_content:utm.content,utm_term:utm.term,pke_mkter:utm.pke,fbclid:utm.fbclid,gclid:utm.gclid,ttclid:utm.ttclid,submitted_at:new Date().toISOString(),page_url:window.location.href};
         window.dataLayer=window.dataLayer||[];
         window.dataLayer.push({event:'generate_lead',page_variant:V,funnel:P,school_level:'thcs',grade:'lop-6'});
         fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(){showThankYou()}).catch(function(){showThankYou()});

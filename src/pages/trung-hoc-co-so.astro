@@ -4,6 +4,10 @@ import HeaderBase from '../components/HeaderBase.astro';
 import FooterBase from '../components/FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
 import { khoangHocPhi, LOP_THCS } from '../data/hoc-phi';
+import TacGiaTru from '../components/TacGiaTru.astro';
+
+// Ngày của lần đổi nội dung thật gần nhất (không phải ngày dựng web). Sửa chữ trên trang thì đổi ở đây.
+const capNhat = { iso: '2026-12-18', hien: '18/12/2026' };
 
 // 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
 // từng đè lên và đưa ra web số đã bị bỏ (99% đậu đại học, IELTS 6.0–8.0, học phí 5–8 triệu/tháng).
@@ -91,6 +95,22 @@ const structuredData = [
       { "@type": "ListItem", "position": 2, "name": "Chương trình", "item": "https://truongvietanh.com/gioi-thieu" },
       { "@type": "ListItem", "position": 3, "name": "THCS", "item": "https://truongvietanh.com/trung-hoc-co-so" }
     ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://truongvietanh.com/trung-hoc-co-so/#webpage",
+    "url": "https://truongvietanh.com/trung-hoc-co-so/",
+    "name": "Trường THCS Việt Anh",
+    "inLanguage": "vi-VN",
+    "dateModified": `${capNhat.iso}T09:00:00+07:00`,
+    "author": {
+      "@type": "Person",
+      "@id": "https://nguyenmanhduong.com/#person",
+      "name": "Nguyễn Mạnh Dương",
+      "jobTitle": "Nhà sáng lập & Chủ tịch hệ thống giáo dục K-12 Việt Anh",
+      "url": "https://nguyenmanhduong.com"
+    }
   }
 ];
 ---
@@ -119,7 +139,7 @@ const structuredData = [
 
           <h1 class="gi-h1">Trường THCS Việt Anh: phát triển toàn diện, sẵn sàng tương lai</h1>
           <p class="gi-subtitle"><strong>Trường THCS Việt Anh</strong> (lớp 6–9 tại Gò Vấp và Bình Tân, TP.HCM) đào tạo song ngữ theo chương trình Bộ GD&amp;ĐT kết hợp học liệu Oxford, lộ trình tiếng Anh tiến tới IELTS 6.0+, 30 tiết AI/năm và kỹ năng lãnh đạo Franklin Covey; có bán trú và nội trú từ lớp 6.</p>
-          <p class="gi-last-updated">Cập nhật lần cuối: Tháng 4, 2026</p>
+          <p class="gi-last-updated">Cập nhật <time datetime={capNhat.iso}>{capNhat.hien}</time> · <a href="#ve-tac-gia" class="notranslate" translate="no">Nguyễn Mạnh Dương</a></p>
 
 
           <div class="gi-trust-badges">
@@ -147,7 +167,6 @@ const structuredData = [
 
     <!-- ====== LAYER 3 + 4: TOC SIDEBAR + CONTENT ====== -->
     <div class="gi-container gi-body">
-      <p class="gi-last-updated">Cập nhật lần cuối: Tháng 4/2026</p>
       <!-- Sticky TOC sidebar -->
       <nav class="gi-toc" aria-label="Mục lục">
         <p class="gi-toc-title">Mục lục</p>
@@ -637,6 +656,7 @@ const structuredData = [
           <p style="font-size:1.1rem;margin:0.5rem 0">Zalo: <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" style="color:#26275D;font-weight:700">Nhắn tin Zalo ngay</a></p>
           <p style="margin-top:1rem">Xem thêm: <a href="/chuong-trinh/">Các cấp học</a> | <a href="/tuyen-sinh">Tuyển sinh</a> | <a href="/thanh-tich-hoc-tap">Thành tích học sinh</a></p>
         </div>
+        <TacGiaTru ngay={capNhat.hien} />
       </article>
     </div>
 
@@ -689,7 +709,7 @@ const structuredData = [
             <strong>Toán tư duy</strong>
             <span>Tư duy logic và toán học nâng cao cấp THCS</span>
           </a>
-          <a href="/chuong-trinh" class="gi-block-link paa-card">
+          <a href="/trai-he" class="gi-block-link paa-card">
             <strong>Trại hè Lion Camp</strong>
             <span>Lãnh đạo, tiếng Anh và kỹ năng sống mùa hè</span>
           </a>
@@ -717,6 +737,8 @@ const structuredData = [
 </BaseLayout>
 
 <style is:global>/* ===== THCS PILLAR PAGE — Additional styles ===== */
+.gi-hero .gi-last-updated{ color: rgba(255,255,255,0.92); font-style: normal; }
+.gi-hero .gi-last-updated a{ color: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 /* Reuses all gi-* classes from gioi-thieu.astro (is:global) */
 
 /* Scholarship list */

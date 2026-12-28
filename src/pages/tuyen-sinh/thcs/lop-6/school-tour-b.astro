@@ -32,19 +32,16 @@ const funnel = "squeeze_page_lop6";
     <title>{pageTitle}</title>
 
     <!-- Google Tag Manager -->
-    <script>
-// @ts-nocheck
-
+    <script is:inline define:vars={{ pageVariant, funnel }}>
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({
         'event': 'page_view',
-        'page_variant': '{pageVariant}',
-        'funnel': '{funnel}',
+        'page_variant': pageVariant,
+        'funnel': funnel,
         'school_level': 'thcs',
         'grade': 'lop-6'
     });
     </script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
 
     <!-- Schema.org JSON-LD -->
     <script type="application/ld+json">
@@ -52,10 +49,10 @@ const funnel = "squeeze_page_lop6";
         "@context": "https://schema.org",
         "@type": "EducationalOrganization",
         "name": "Trường Việt Anh",
-        "description": "Trường THCS Việt Anh - Chương trình song ngữ bán công lập",
+        "description": "Trường tư thục Việt Anh, cấp THCS, chương trình song ngữ",
         "url": "https://truongvietanh.com",
         "sameAs": [
-            "https://www.facebook.com/truongvietanh",
+            "https://www.facebook.com/truongvietanhhcm",
             "https://www.youtube.com/@truongvietanhhcm"
         ]
     }
@@ -222,18 +219,18 @@ const funnel = "squeeze_page_lop6";
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
     <div style="background:#26275D;color:#e2e8f0;font-size:1rem;padding:0.45rem 0;text-align:center;font-family:'Open Sans',sans-serif;">
-      <a href="tel:0916961409" style="color:#e2e8f0;text-decoration:none;margin-right:1.5rem;">📞 Hotline: 0916 961 409</a>
-      <a href="https://zalo.me/1678310120468101523" style="color:#e2e8f0;text-decoration:none;" target="_blank" rel="noopener">💬 Zalo: 0916 961 409</a>
+      <a href="tel:0916961409" style="color:#e2e8f0;text-decoration:none;margin-right:1.5rem;white-space:nowrap;">📞 Hotline: 0916 961 409</a>
+      <a href="https://zalo.me/1678310120468101523" style="color:#e2e8f0;text-decoration:none;white-space:nowrap;" target="_blank" rel="noopener">💬 Zalo: 0916 961 409</a>
     </div>
     <div class="container">
         <div class="header">
-            <div class="badge">CÒN 22 SLOT TUẦN NÀY • MIỄN PHÍ</div>
+            <div class="badge">SCHOOL TOUR MIỄN PHÍ</div>
             <h1>Trải nghiệm lớp 6 thực tế + Tư vấn lộ trình cá nhân hóa – Đăng ký School Tour MIỄN PHÍ</h1>
             <p class="subtitle">75 phút trải nghiệm thực tế tại trường – Cha mẹ được tư vấn 1:1 về lộ trình lớp 6–9 và chương trình song ngữ.</p>
         </div>
 
     <div style="text-align:center;margin-bottom:28px;">
-      <img src="https://media.truongvietanh.com/images/the-thao-12.webp" alt="Khu thể thao và vui chơi tại Trường Việt Anh" loading="lazy" width="560" height="315" style="width:100%;max-width:560px;height:auto;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.1)" />
+      <img src="https://media.truongvietanh.com/images/the-thao-11.webp" alt="Khu thể thao và vui chơi tại Trường Việt Anh" loading="lazy" width="560" height="315" style="width:100%;max-width:560px;height:auto;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.1)" />
     </div>
 
         <div class="info-boxes">
@@ -276,9 +273,8 @@ const funnel = "squeeze_page_lop6";
                 <label for="extraSelect">Cơ sở quan tâm *</label>
                 <select id="extraSelect">
                     <option value="">-- Chọn cơ sở --</option>
-                    <option value="co-so-1-quan-3">Cơ sở 1 – Quận 3</option>
-                    <option value="co-so-2-quan-7">Cơ sở 2 – Quận 7</option>
-                    <option value="co-so-3-thu-duc">Cơ sở 3 – Thủ Đức</option>
+                    <option value="Gò Vấp">Cơ sở Gò Vấp (160/72 Phan Huy Ích)</option>
+                    <option value="Bình Tân">Cơ sở Bình Tân (số 7 Đường 38A)</option>
                 </select>
 
                 <button id="btnStep2" type="button">Đặt lịch School Tour</button>
@@ -331,7 +327,7 @@ const funnel = "squeeze_page_lop6";
         if(!name){nameInput.style.borderColor='#EF4444';ok=false}else{nameInput.style.borderColor=''}
         if(!phoneRegex.test(phone)){phoneInput.style.borderColor='#EF4444';ok=false}else{phoneInput.style.borderColor=''}
         if(!ok)return;
-        var data={email:storedEmail,parent_name:name,phone:phone,school_level:'thcs',grade:'lop-6',funnel_code:P,page_variant:V,extra_field:extra,utm_source:utm.source,utm_medium:utm.medium,utm_campaign:utm.campaign,utm_content:utm.content,utm_term:utm.term,pke_mkter:utm.pke,fbclid:utm.fbclid,gclid:utm.gclid,ttclid:utm.ttclid,submitted_at:new Date().toISOString(),page_url:window.location.href};
+        var data={email:storedEmail,parent_name:name,phone:phone,school_level:'thcs',grade:'lop-6',funnel_code:P,page_variant:V,note:'Trang: '+location.pathname+(extra?'. Cơ sở quan tâm: '+extra:''),utm_source:utm.source,utm_medium:utm.medium,utm_campaign:utm.campaign,utm_content:utm.content,utm_term:utm.term,pke_mkter:utm.pke,fbclid:utm.fbclid,gclid:utm.gclid,ttclid:utm.ttclid,submitted_at:new Date().toISOString(),page_url:window.location.href};
         window.dataLayer=window.dataLayer||[];
         window.dataLayer.push({event:'generate_lead',page_variant:V,funnel:P,school_level:'thcs',grade:'lop-6'});
         fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(){showThankYou()}).catch(function(){showThankYou()});

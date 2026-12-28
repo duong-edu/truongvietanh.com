@@ -393,30 +393,6 @@
             display: block;
         }
 
-        /* Form Section */
-        .form-section {
-            padding: 3rem 1rem;
-            background: white;
-            border: 2px dashed var(--border-light);
-            border-radius: 8px;
-            margin: 3rem 0;
-            text-align: center;
-        }
-
-        .form-section h3 {
-            color: var(--primary);
-            margin-bottom: 1rem;
-        }
-
-        .form-placeholder {
-            background: var(--bg-light);
-            padding: 2rem;
-            border-radius: 6px;
-            color: var(--text-light);
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
-        }
-
         /* Sticky Bottom CTA (Mobile) */
         @media (max-width: 768px) {
             .sticky-cta {
@@ -566,8 +542,10 @@ h1,h2,h3{font-family:"Montserrat","Inter",sans-serif}
 h2{text-align:center}
 .form-label,.form-input::placeholder{font-weight:500;color:#374151}
 .contact-btn,[class*="btn-"]{white-space:normal;word-wrap:break-word}
+#contact-form{scroll-margin-top:130px} /* thanh đầu trang dính cao 121px trên điện thoại */
 </style>
 <style>/* chống mồ côi chữ — dòng cuối không trơ một từ */body{text-wrap:pretty}h1,h2,h3,h4,h5,h6,div,span,a,button,summary,label,th,caption,figcaption,[class*="label"],[class*="badge"],[class*="chip"],[class*="btn"],[class*="tag"],[class*="pill"]{text-wrap:balance}p,li,dd,dt,td,blockquote{text-wrap:pretty}</style>
+<link rel="stylesheet" href="/css/form-lead.css">
 </head>
 <body>
     <!-- Header -->
@@ -623,31 +601,6 @@ h2{text-align:center}
         </div>
     </section>
 
-    <!-- Trust Metrics -->
-    <section class="trust-section">
-        <div class="trust-container">
-            <h2 class="section-title" style="color: white; margin-bottom: 2rem;">Những con số nói lên tất cả</h2>
-            <div class="trust-grid">
-                <div class="trust-item">
-                    <div class="trust-number">100%</div>
-                    <div class="trust-label">Giáo viên có bằng Cambridge hoặc chứng chỉ quốc tế</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">70%</div>
-                    <div class="trust-label">Thời gian học qua tiếng Anh (không dịch)</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">2.000₫</div>
-                    <div class="trust-label">Giờ học/năm trong STEM Lab & dự án thực tế</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">20+</div>
-                    <div class="trust-label">CLB ngoại khoá (tiếng Anh, khoa học, thể thao, nghệ thuật)</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- Body Content -->
     <section class="body-section">
         <h2><span style="text-align:center;display:block">THCS - Nền tảng cho tương lai</span></h2>
@@ -656,20 +609,83 @@ h2{text-align:center}
 
     <!-- Contact Form Section -->
     <section class="body-section" id="contact-form">
-        <div class="form-section">
-            <h3>📋 Đăng ký tư vấn & tham quan miễn phí</h3>
-            <p style="margin-bottom: 1rem; color: var(--text-light);">
-                Hãy để lại thông tin của bạn, chúng tôi sẽ liên hệ trong vòng 2 giờ để sắp xếp tham quan và giải đáp mọi thắc mắc.
-            </p>
-            <div class="form-placeholder">
-                Form ID: thcs-curriculum-page<br>
-                Pipeline Stage: THCS_Curriculum_Interest<br>
-                <strong>← Embed GHL form iframe here →</strong>
+        <form id="squeeze-form-thcs-chuong-trinh-hoc" class="lead-form lf" data-funnel-code="thcs-chuong-trinh-hoc" data-phone-first="1" novalidate>
+            <input type="text" name="_hp_web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+            <div class="form-step" data-step="1">
+                <div class="form-step-content">
+                    <div class="form-progress">
+                        <div class="form-progress__step form-progress__step--active"><span class="form-progress__dot">1</span><span class="form-progress__label">Điền thông tin</span></div>
+                        <div class="form-progress__line"></div>
+                        <div class="form-progress__step"><span class="form-progress__dot">2</span><span class="form-progress__label">Nhận tư vấn</span></div>
+                    </div>
+                    <p class="form-step-title">Đăng ký tư vấn &amp; tham quan miễn phí</p>
+                    <div class="form-group">
+                        <label class="form-label" for="parent-name-thcs-chuong-trinh-hoc">Họ và tên phụ huynh</label>
+                        <input type="text" id="parent-name-thcs-chuong-trinh-hoc" name="parent_name" class="form-input form-input--large" autocomplete="name" required>
+                        <span class="form-error" role="alert"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="phone-thcs-chuong-trinh-hoc">Số điện thoại</label>
+                        <div class="form-phone">
+                            <button type="button" class="form-cc" data-cc-nut data-iso="VN" aria-haspopup="dialog" aria-expanded="false" aria-label="Mã vùng: Việt Nam +84">
+                                <span class="form-cc__co"><span class="cc-co" aria-hidden="true"><svg viewBox="0 0 36 24" width="24" height="16" focusable="false"><path fill="#da251d" d="M0 0h36v24H0z"/><path fill="#ff0" d="M18 5l1.66 5.11h5.38l-4.35 3.16 1.66 5.12L18 15.23l-4.35 3.16 1.66-5.12-4.35-3.16h5.38z"/></svg></span></span>
+                                <span class="form-cc__ma">+84</span>
+                                <svg class="form-cc__mui" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <input type="tel" id="phone-thcs-chuong-trinh-hoc" name="phone" class="form-input form-input--large" placeholder="0912 345 678" inputmode="tel" autocomplete="tel" pattern="[0-9\+\-\s\(\)]+" required data-ma-vung>
+                            <input type="hidden" name="phone_cc" value="VN" data-ma="84" autocomplete="off">
+                        </div>
+                        <span class="form-error" role="alert"></span>
+                    </div>
+                    <button type="button" class="form-btn form-btn--next" data-action="next-step">Nhận tư vấn ngay <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+                    <p class="form-social-proof">Nhà trường phản hồi trong 24 giờ làm việc</p>
+                </div>
             </div>
-            <a href="https://zalo.me/1678310120468101523" target="_blank" class="btn-primary">
+            <div class="form-step" data-step="2" hidden>
+                <div class="form-step-content">
+                    <div class="form-progress">
+                        <div class="form-progress__step form-progress__step--done"><span class="form-progress__dot">&#10003;</span><span class="form-progress__label">Điền thông tin</span></div>
+                        <div class="form-progress__line form-progress__line--active"></div>
+                        <div class="form-progress__step form-progress__step--active"><span class="form-progress__dot">2</span><span class="form-progress__label">Nhận tư vấn</span></div>
+                    </div>
+                    <p class="form-step-title">Nhận thêm thông tin qua email</p>
+                    <p class="form-step-description">Không bắt buộc. Bỏ trống vẫn gửi được, tư vấn viên sẽ gọi hoặc nhắn Zalo cho anh/chị.</p>
+                    <div class="form-group">
+                        <label class="form-label" for="email-thcs-chuong-trinh-hoc">Email (không bắt buộc)</label>
+                        <input type="email" id="email-thcs-chuong-trinh-hoc" name="email" class="form-input form-input--large" autocomplete="email">
+                        <span class="form-error" role="alert"></span>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="form-btn form-btn--back" data-action="prev-step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Quay lại</button>
+                        <button type="submit" class="form-btn form-btn--submit">Đăng ký ngay</button>
+                    </div>
+                    <button type="button" class="form-skip" data-action="skip-step2">Bỏ qua, tư vấn viên gọi cho tôi</button>
+                </div>
+            </div>
+            <div class="form-step form-success" data-step="success" hidden>
+                <div class="form-step-content">
+                    <div class="success-icon-wrapper">
+                        <div class="success-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+                        <div class="success-ring"></div>
+                    </div>
+                    <p class="form-step-title">Đăng ký thành công!</p>
+                    <p class="form-step-description">Cảm ơn bạn đã đăng ký! Chúng tôi sẽ liên hệ với bạn trong 24 giờ.</p>
+                    <div class="success-next-steps"><p class="success-next-step">Bước tiếp theo: Kiểm tra email và Zalo để nhận thông tin chi tiết</p></div>
+                    <button type="button" class="form-btn form-btn--new" data-action="reset-form">Đăng ký khác</button>
+                </div>
+            </div>
+            <input type="hidden" name="funnel_code" value="thcs-chuong-trinh-hoc">
+            <input type="hidden" name="school_level" value="thcs">
+            <input type="hidden" name="source" value="squeeze-landing">
+        </form>
+        <p style="margin:1.25rem 0 0;text-align:center">
+            <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="btn-primary">
                 💬 Nhắn tin Zalo ngay
             </a>
-        </div>
+        </p>
+        <script src="/js/va-utm.js"></script>
+        <script src="/js/chon-ma-vung.min.js?v=1" defer></script>
+        <script src="/js/lead-form-2step.min.js?v=6" defer></script>
     </section>
 
     <!-- FAQ Section -->

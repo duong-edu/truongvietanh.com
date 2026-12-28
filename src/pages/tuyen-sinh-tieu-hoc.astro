@@ -4,9 +4,10 @@ import USPGrid from '../components/USPGrid.astro';
 import TrustMetrics from '../components/TrustMetrics.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
 import FAQSection from '../components/FAQSection.astro';
+import { schoolFacts } from '../data/school-facts';
 
 const pageTitle = "Tuyển Sinh Tiểu Học 2026–2027 | Trường Việt Anh";
-const pageDescription = "Tuyển sinh Tiểu học 2026–2027 Trường Việt Anh: chương trình lớp 1–5 song ngữ chuẩn Oxford, ưu đãi Early Bird đến 30% và kiểm tra đầu vào miễn phí.";
+const pageDescription = "Tuyển sinh Tiểu học 2026–2027 Trường Việt Anh: chương trình lớp 1–5 song ngữ chuẩn Oxford, ưu đãi Early Bird khi đóng trước nhiều năm và kiểm tra đầu vào miễn phí.";
 const pageCanonical = "https://truongvietanh.com/tuyen-sinh-tieu-hoc";
 
 const uspItems = [
@@ -24,7 +25,7 @@ const uspItems = [
     },
     {
       "icon": "💸",
-      "text": "Early Bird trước 30/4 — giảm 30% học phí + tặng đồng phục"
+      "text": "Early Bird đóng trước nhiều năm — giảm 6% đến 46% học phí"
     },
     {
       "icon": "🚌",
@@ -38,9 +39,8 @@ const uspItems = [
 
 const metrics = [
   { number: '15+', label: 'Năm kinh nghiệm giáo dục song ngữ' },
-  { number: '3,000+', label: 'Học sinh đã và đang theo học' },
-  { number: '95%', label: 'Phụ huynh hài lòng & giới thiệu bạn bè' },
-  { number: '8', label: 'Cơ sở tại TP.HCM, Tây Ninh, An Giang' },
+  { number: schoolFacts.currentEnrollment, label: 'Học sinh theo học mỗi năm' },
+  { number: String(schoolFacts.campuses), label: 'Cơ sở chính thức tại TP.HCM' },
 ];
 
 const faqItems = [
@@ -76,7 +76,7 @@ const faqItems = [
 >
   <section slot="hero">
     <h1 class="squeeze-hero__heading">Tuyển Sinh Tiểu Học 2026–2027</h1>
-    <p class="squeeze-hero__subheading">Đăng ký sớm nhận học bổng Early Bird đến 30% học phí. Hỗ trợ trọn gói thủ tục và test đầu vào miễn phí.</p>
+    <p class="squeeze-hero__subheading">Hỗ trợ trọn gói thủ tục và test đầu vào miễn phí.</p>
   </section>
 
   <section slot="usp"><USPGrid title="Vì sao chọn Trường Việt Anh?" items={uspItems} /></section>
@@ -86,7 +86,7 @@ const faqItems = [
     <div class="page-content">
       <h2>Tuyển sinh Tiểu Học — Lộ trình rõ ràng cho con</h2>
       <p>Trường Việt Anh tuyển sinh năm học 2026–2027 với <strong>chương trình Tiểu Học song ngữ chuẩn quốc tế</strong>, đầu ra đảm bảo và lộ trình rõ ràng.</p>
-        <p>Cơ sở: <strong>Hệ thống Trường Việt Anh — TP.HCM, Tây Ninh, An Giang</strong>. Sĩ số mỗi lớp tối đa 22 em với 3 giáo viên/lớp (1 chính + 1 trợ giảng + 1 bản ngữ). Đăng ký sớm trước 30/4/2026 để nhận học bổng Early Bird 30% học phí.</p>
+        <p>Cơ sở: <strong>{schoolFacts.coSoVua}</strong>. Sĩ số mỗi lớp tối đa 22 em với 3 giáo viên/lớp (1 chính + 1 trợ giảng + 1 bản ngữ). Ưu đãi Early Bird giảm 6% đến 46% học phí tùy số năm đóng trước, xem điều kiện tại <a href="/hoc-phi">trang Học phí</a>.</p>
         <p>Để nhận thông tin chi tiết về học phí, lộ trình học và lịch tham quan trường, vui lòng để lại thông tin. Đội tuyển sinh sẽ liên hệ trong 24h.</p>
     </div>
   </section>

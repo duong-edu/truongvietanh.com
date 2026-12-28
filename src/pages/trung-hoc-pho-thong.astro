@@ -4,6 +4,10 @@ import HeaderBase from '../components/HeaderBase.astro';
 import FooterBase from '../components/FooterBase.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
 import { HOC_PHI, khoangHocPhi, LOP_THPT } from '../data/hoc-phi';
+import TacGiaTru from '../components/TacGiaTru.astro';
+
+// Ngày của lần đổi nội dung thật gần nhất (không phải ngày dựng web). Sửa chữ trên trang thì đổi ở đây.
+const capNhat = { iso: '2026-12-18', hien: '18/12/2026' };
 
 // 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
 // từng đè lên và đưa ra web số đã bị bỏ (99% đậu đại học, IELTS 6.0–8.0, học phí 5–8 triệu/tháng).
@@ -93,12 +97,28 @@ const structuredData = [
       { "@type": "ListItem", "position": 2, "name": "Chương trình", "item": "https://truongvietanh.com/gioi-thieu" },
       { "@type": "ListItem", "position": 3, "name": "THPT", "item": "https://truongvietanh.com/trung-hoc-pho-thong" }
     ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://truongvietanh.com/trung-hoc-pho-thong/#webpage",
+    "url": "https://truongvietanh.com/trung-hoc-pho-thong/",
+    "name": "Trường THPT Việt Anh",
+    "inLanguage": "vi-VN",
+    "dateModified": `${capNhat.iso}T09:00:00+07:00`,
+    "author": {
+      "@type": "Person",
+      "@id": "https://nguyenmanhduong.com/#person",
+      "name": "Nguyễn Mạnh Dương",
+      "jobTitle": "Nhà sáng lập & Chủ tịch hệ thống giáo dục K-12 Việt Anh",
+      "url": "https://nguyenmanhduong.com"
+    }
   }
 ];
 ---
 
 <BaseLayout
-  title="Trường THPT Việt Anh — Bảo Hành IELTS 6.0+, Định Hướng Đại Học"
+  title="Trường THPT Việt Anh: Bảo Hành IELTS 6.0+, Định Hướng Đại Học"
   description="Trường THPT Việt Anh TP.HCM: IELTS 6.0+ có bảo hành, du học profile, kỹ năng lãnh đạo. Giải pháp cho học sinh lớp 10. Đăng ký ngay."
   canonical="https://truongvietanh.com/trung-hoc-pho-thong"
   ogImage="https://media.truongvietanh.com/images/extra-20230311-DSC08612-scaled.webp"
@@ -121,7 +141,7 @@ const structuredData = [
 
           <h1 class="gi-h1">Trường THPT Việt Anh: bảo hành đầu ra IELTS 6.0+ và định hướng đại học</h1>
           <p class="gi-subtitle"><strong>Trường THPT Việt Anh</strong> (lớp 10–12 tại Gò Vấp và Bình Tân, TP.HCM) bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng (chưa đạt trường kèm miễn phí), tích hợp 30 tiết AI/năm, định hướng xét tuyển đại học &amp; hồ sơ du học, hỗ trợ bán trú và nội trú.</p>
-          <p class="gi-last-updated">Cập nhật lần cuối: Tháng 4, 2026</p>
+          <p class="gi-last-updated">Cập nhật <time datetime={capNhat.iso}>{capNhat.hien}</time> · <a href="#ve-tac-gia" class="notranslate" translate="no">Nguyễn Mạnh Dương</a></p>
 
 
           <div class="gi-trust-badges">
@@ -148,7 +168,6 @@ const structuredData = [
 
     <!-- ====== LAYER 3 + 4: TOC SIDEBAR + CONTENT ====== -->
     <div class="gi-container gi-body">
-      <p class="gi-last-updated">Cập nhật lần cuối: Tháng 4/2026</p>
       <!-- Sticky TOC sidebar -->
       <nav class="gi-toc" aria-label="Mục lục">
         <p class="gi-toc-title">Mục lục</p>
@@ -601,6 +620,7 @@ const structuredData = [
           <p style="font-size:1.1rem;margin:0.5rem 0">Hotline: <a href="tel:0916961409" style="color:#26275D;font-weight:700;font-size:1.2rem">0916 961 409</a></p>
           <p style="font-size:1.1rem;margin:0.5rem 0">Zalo: <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" style="color:#26275D;font-weight:700">Nhắn tin Zalo ngay</a></p>
         </div>
+        <TacGiaTru ngay={capNhat.hien} />
       </article>
     </div>
 
@@ -649,7 +669,7 @@ const structuredData = [
 
         <h2 class="gi-block-links__heading" style="margin-top:2.5rem">Chương trình nổi bật</h2>
         <div class="gi-block-links__grid paa-grid">
-          <a href="/chuong-trinh" class="gi-block-link paa-card">
+          <a href="/trai-he" class="gi-block-link paa-card">
             <strong>Trại hè Lion Camp</strong>
             <span>Lãnh đạo, tiếng Anh và kỹ năng sống mùa hè</span>
           </a>
@@ -681,6 +701,8 @@ const structuredData = [
 </BaseLayout>
 
 <style is:global>/* ===== THPT PILLAR PAGE — Additional styles ===== */
+.gi-hero .gi-last-updated{ color: rgba(255,255,255,0.92); font-style: normal; }
+.gi-hero .gi-last-updated a{ color: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 /* Reuses all gi-* classes from gioi-thieu.astro (is:global) */
 
 /* Fee includes list */

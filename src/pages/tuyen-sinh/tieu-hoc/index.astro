@@ -1,5 +1,6 @@
 ---
 import SalesPageLayout from '../../../layouts/SalesPageLayout.astro';
+import { schoolFacts } from '../../../data/school-facts';
 import LeadFormTwoStepEmailFirst from '../../../components/LeadFormTwoStepEmailFirst.astro';
 import { AN_TIEU_HOC, khoangHocPhi, LOP_TIEU_HOC } from '../../../data/hoc-phi';
 
@@ -288,8 +289,8 @@ const faqSchema = JSON.stringify({
         <span class="sp-stat__label">Tiếp xúc tiếng Anh mỗi ngày qua học thuật, STEM và sinh hoạt lớp</span>
       </div>
       <div class="sp-stat">
-        <span class="sp-stat__num">3,000+</span>
-        <span class="sp-stat__label">Gia đình đã gửi con học tại hệ thống Trường Việt Anh</span>
+        <span class="sp-stat__num">{schoolFacts.currentEnrollment}</span>
+        <span class="sp-stat__label">Học sinh theo học mỗi năm</span>
       </div>
     </div>
   </Fragment>

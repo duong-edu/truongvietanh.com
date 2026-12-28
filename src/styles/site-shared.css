@@ -57,6 +57,7 @@
     #26275D;
   color: #f7f5ef;
 }.hero-block__aside h2{
+  color: #fff;
   font-size: clamp(1.5rem, 2vw, 1.75rem);
   line-height: 1.3;
 }.hero-block h1{
@@ -468,6 +469,8 @@
   background:
     #26275D;
   color: #f7f5ef;
+}.cta-banner h2{
+  color: #fff;
 }.cta-banner p{
   color: rgba(247, 245, 239, 0.82);
 }.cta-banner .section-eyebrow{
