@@ -318,7 +318,7 @@ const grade = 'lop-6';
       var phoneInput=document.getElementById('phoneInput');
       var extraSelect=document.getElementById('extraSelect');
       var storedEmail='';
-      var phoneRegex=/^(0|\+84)(3[2-9]|5[2689]|7[06-9]|8[1-9]|9[0-9])\d{7}$/;
+      var phoneRegex=/^0(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-9])\d{7}$/;
       function validateEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
       function handleStep1(){
         var email=emailInput.value.trim();
@@ -330,12 +330,12 @@ const grade = 'lop-6';
       }
       function handleStep2Submit(){
         var name=nameInput.value.trim();
-        var phone=phoneInput.value.trim().replace(/\s/g,'');
+        var phone=phoneInput.value.replace(/[\s\-\.\(\)]/g,'').replace(/^\+?84(?=\d{9}$)/,'0').replace(/^(?=[35789]\d{8}$)/,'0');
         var extra=extraSelect?extraSelect.value:'';
         var ok=true;
         if(!name){nameInput.style.borderColor='#EF4444';ok=false}else{nameInput.style.borderColor=''}
         if(!phoneRegex.test(phone)){phoneInput.style.borderColor='#EF4444';ok=false}else{phoneInput.style.borderColor=''}
-        if(!ok)return;
+        if(!ok)return;var nutGui=document.getElementById('btnStep2');if(nutGui.disabled)return;nutGui.disabled=true;
         var data={email:storedEmail,parent_name:name,phone:phone,school_level:'thcs',grade:'lop-6',funnel_code:P,page_variant:V,note:'Trang: '+location.pathname+(extra?'. Khu vực sinh sống: '+extra:''),utm_source:utm.source,utm_medium:utm.medium,utm_campaign:utm.campaign,utm_content:utm.content,utm_term:utm.term,pke_mkter:utm.pke,fbclid:utm.fbclid,gclid:utm.gclid,ttclid:utm.ttclid,submitted_at:new Date().toISOString(),page_url:window.location.href};
         window.dataLayer=window.dataLayer||[];
         window.dataLayer.push({event:'generate_lead',page_variant:V,funnel:P,school_level:'thcs',grade:'lop-6'});
