@@ -17,6 +17,7 @@ export const BAI_SUA: Record<string, { content: string; featured_image: string; 
  * Sửa đúng vài đoạn trong bài (không thay cả bài): quy định đổi thì bài đang dẫn quy định cũ phải đổi theo.
  * 28/12/2026: Thông tư 15/2026/TT-BGDĐT (hiệu lực 10/5/2026) thay Thông tư 28/2020, 32/2020 và Quyết định
  * 51/2002; thủ tục chuyển trường nay nộp đơn cho trường MỚI trước, hồ sơ không còn học bạ hay giấy chuyển trường.
+ * Luật khớp theo bản gốc trong kho bài (còn gạch dài, chưa qua boGachDai), không theo trang đã dựng.
  * Mỗi luật phải khớp: lệch thì build in cảnh báo (bài trong CMS đã đổi, cần xem lại).
  */
 type Luat = [RegExp, string];
@@ -26,7 +27,7 @@ const CAN_CU: Luat = [
   /Về (?:thủ tục, hồ sơ chuyển trường|căn cứ pháp lý, thủ tục chuyển trường) ở bậc trung học[\s\S]*?28\/2020\/TT-BGDĐT(?:<\/strong>)?\s*\./,
   `Về căn cứ pháp lý, thủ tục chuyển trường thực hiện theo ${DIEU_LE}.`,
 ];
-const NGUON: Luat = [/Bộ\s+Giáo\s+dục\s+và\s+Đào\s+tạo,[\s\S]{0,40}?32\/2020\/TT-BGDĐT[\s\S]{0,200}?trường\s+tiểu\s+học\)\s*\./, NGUON_MOI];
+const NGUON: Luat = [/Bộ\s+Giáo\s+dục\s+và\s+Đào\s+tạo\s*[,—–]\s*Thông\s+tư\s+32\/2020\/TT-BGDĐT[\s\S]{0,200}?trường\s+tiểu\s+học\)\s*\./, NGUON_MOI];
 
 export const DOAN_SUA: Record<string, Luat[]> = {
   '7-cau-hoi-nen-hoi-truong-thcs': [
@@ -60,7 +61,7 @@ export const DOAN_SUA: Record<string, Luat[]> = {
       'khoản 1 Điều 31 Điều lệ trường phổ thông$1 ban hành kèm Thông tư 15/2026/TT-BGDĐT',
     ],
     [
-      /Thông\s+tư\s+28\/2020\/TT-BGDĐT[\s\S]{0,90}?Điều\s+33,[\s\S]{0,140}?lớp\s+1\s+muộn\s*\./,
+      /Thông\s+tư\s+28\/2020\/TT-BGDĐT[\s\S]{0,90}?Điều\s+33\s*[,—–][\s\S]{0,140}?lớp\s+1\s+muộn\s*\./,
       'Thông tư 15/2026/TT-BGDĐT ban hành Điều lệ trường tiểu học, THCS, THPT, Điều 31, tuổi học sinh và các trường hợp vào lớp 1 muộn.',
     ],
   ],
