@@ -449,6 +449,8 @@ body{
   };
 
   window.finishStep = function(){
+    var dangGui = document.querySelector('#step2 .pbtn');
+    if (dangGui && dangGui.disabled) return; // đang gửi: Enter lần nữa không gửi thêm
     var nm = document.getElementById('nm');
     var ph = document.getElementById('ph');
     var name  = (nm.value||'').trim();

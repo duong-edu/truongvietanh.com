@@ -965,6 +965,7 @@ section{scroll-margin-top:70px}
 
   /* ---------- BƯỚC 2 → gửi lead đầy đủ ---------- */
   btnSubmit.addEventListener('click', function () {
+    if (btnSubmit.classList.contains('loading')) return; // đang gửi: Enter lần nữa không gửi thêm
     var name = (document.getElementById('fName').value || '').trim();
     var phone = (document.getElementById('fPhone').value || '').trim();
     var grade = document.getElementById('fGrade').value || '';
