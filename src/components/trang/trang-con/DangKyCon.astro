@@ -17,7 +17,8 @@ type Props = {
   tieuDe: string;
   mo?: string;
   lop?: { v: string; ten: string; doc?: string; gia?: [string, string][] }[];
-  anh: { goc: string; alt: string; viTri?: string };
+  /** Bỏ trống khi trang không có ảnh thật hợp chỗ: dải còn một cột ở giữa. */
+  anh?: { goc: string; alt: string; viTri?: string };
 };
 const { id = 'dang-ky', tieuDe, mo, lop = [], anh } = Astro.props;
 // Ô chữ ("Mầm non", "4 tuổi") rộng bằng hai ô số. Tổng bề rộng chia đúng số hàng để không có ô lẻ loi ở hàng cuối.
@@ -25,16 +26,18 @@ const it = lop.length <= 4;
 const tong = lop.reduce((n, l) => n + (l.ten.length > 2 && !it ? 2 : 1), 0);
 const cot = tong <= 7 ? tong : tong / 2;
 ---
-<section class:list={['tm-dai', 'dk-con', { 'dk-con--hoi': lop.length > 0 }]} id={id} aria-labelledby={`${id}-td`}>
-  <figure class="dk-con__anh">
-    <img
-      src={`${anh.goc}-1280.webp`}
-      srcset={[800, 1280, 1920].map((w) => `${anh.goc}-${w}.webp ${w}w`).join(', ')}
-      sizes="(max-width: 900px) 100vw, 46vw"
-      alt={anh.alt} width="1280" height="853" loading="lazy" decoding="async"
-      style={anh.viTri ? `object-position:${anh.viTri}` : undefined}
-    />
-  </figure>
+<section class:list={['tm-dai', 'dk-con', { 'dk-con--hoi': lop.length > 0, 'dk-con--khong-anh': !anh }]} id={id} aria-labelledby={`${id}-td`}>
+  {anh && (
+    <figure class="dk-con__anh">
+      <img
+        src={`${anh.goc}-1280.webp`}
+        srcset={[800, 1280, 1920].map((w) => `${anh.goc}-${w}.webp ${w}w`).join(', ')}
+        sizes="(max-width: 900px) 100vw, 46vw"
+        alt={anh.alt} width="1280" height="853" loading="lazy" decoding="async"
+        style={anh.viTri ? `object-position:${anh.viTri}` : undefined}
+      />
+    </figure>
+  )}
   <div class="dk-con__chu">
     <h2 id={`${id}-td`}>{tieuDe}</h2>
     {mo && <p class="dk-con__mo">{mo}</p>}

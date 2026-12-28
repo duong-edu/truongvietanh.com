@@ -13,6 +13,7 @@
  * `viTri`: object-position của ảnh trên máy tính (ví dụ "40% 35%") sao cho mặt người không bị cắt. `viTriDt`: object-position trên điện thoại.
  * `alt`: mô tả đúng thứ có trong ảnh (ảnh nền là ảnh thật, nhìn thấy rõ). Bỏ trống thì coi là ảnh trang trí.
  * `nutPhu`: nút thứ hai (viền trắng), chỉ dùng khi trang thật sự có hai việc ngang nhau.
+ * `nhan`: một dòng ngắn trên H1 kèm dấu chứng nhận, ví dụ quan hệ của cơ sở với Trường Việt Anh (/co-so/*).
  * Chữ là của từng trang truyền vào: thành phần này không tự viết câu nào.
  *
  * `duong`: đường dẫn (breadcrumb) riêng của trang khi nó khác đường dẫn suy từ địa chỉ. Vẽ bằng thanh chung
@@ -51,6 +52,7 @@ type Props = {
   capNhatIso?: string;
   nguoi?: string;
   nguoiHref?: string;
+  nhan?: string;
   so?: OSo[];
   nut?: Nut;
   nutPhu?: Nut;
@@ -58,7 +60,7 @@ type Props = {
 };
 const {
   tieuDe, mo, anh, bo, coHien, anhLon, rongLon = 1200, rongAnh = 1200, caoAnh = 800, viTri, viTriDt, alt = '',
-  id = 'tc-h1', capNhat, capNhatIso, nguoi, nguoiHref = '#ve-tac-gia', so = [], nut, nutPhu, duong,
+  id = 'tc-h1', capNhat, capNhatIso, nguoi, nguoiHref = '#ve-tac-gia', so = [], nut, nutPhu, duong, nhan,
 } = Astro.props;
 // Ảnh chiếm 54% bề ngang trên máy tính, hết bề ngang trên điện thoại.
 const CO_HIEN = coHien ?? '(max-width: 900px) 100vw, 54vw';
@@ -93,6 +95,9 @@ const kieuAnh = [viTri ? `--tc-vt:${viTri}` : '', viTriDt ? `--tc-vt-dt:${viTriD
     />
   </picture>
   <div class="tc-dau__tam">
+    {nhan && (
+      <p class="tc-dau__nhan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10Z" /><path d="m8.5 11.5 2.5 2.5 4.5-4.5" /></svg>{nhan}</p>
+    )}
     <h1 id={id}>{manh.map((m, i) => (i % 2 ? <span class="tc-lien">{m}</span> : m))}</h1>
     <p class="tc-dau__mo">{mo}</p>
     {(capNhat || nguoi) && (

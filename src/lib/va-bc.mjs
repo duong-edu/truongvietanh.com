@@ -9,7 +9,7 @@
 const ORIGIN = 'https://truongvietanh.com';
 
 // Tên riêng giữ chữ hoa khi đưa tên trang về kiểu viết thường như câu.
-const TEN_RIENG = ['Trường Việt Anh', 'Việt Anh', 'Gò Vấp', 'Bình Tân', 'Cần Giuộc', 'Nhân Lễ', 'Thái Sơn', 'Long Hậu', 'Rạch Giá', 'Tân Phú', 'TP.HCM', 'TPHCM', 'Lion Camp', 'Oxford', 'Cambridge', 'Singapore', 'Montessori', 'Birmingham', 'Phan Huy Ích', 'Việt Nam', 'tiếng Anh', 'IELTS', 'STEAM'];
+const TEN_RIENG = ['Trường Việt Anh', 'Việt Anh', 'Gò Vấp', 'Bình Tân', 'Cần Giuộc', 'Nhân Lễ', 'Thái Sơn', 'Long Hậu', 'Mekong Xanh', 'Rạch Giá', 'Tân Phú', 'TP.HCM', 'TPHCM', 'Lion Camp', 'Oxford', 'Cambridge', 'Singapore', 'Montessori', 'Birmingham', 'Phan Huy Ích', 'Việt Nam', 'tiếng Anh', 'IELTS', 'STEAM'];
 
 /** "Tham Quan Mầm Non Việt Anh" → "Tham quan mầm non Việt Anh"; tên đã viết kiểu câu thì để nguyên. */
 export function chuanTen(ten) {

@@ -82,7 +82,7 @@ w.querySelector('[data-tvn-an]').addEventListener('click',function(){w.classList
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&dangMo)dat(false)});
 document.addEventListener('click',function(e){if(dangMo&&!w.contains(e.target))dat(false)});
 // Không che ô nhập, nút gửi của form nào: theo dõi góc dưới phải (nút Zalo và nút Đặt lịch), ô hay nút lọt vào góc đó thì cả hai nút nổi cùng tạm ẩn (màn thấp 1280×720, 1366×657).
-if('IntersectionObserver' in window){var gui=[].filter.call(document.querySelectorAll('form.lead-form :is(.form-btn, .form-input), .sr-formcard button, .cs__day a, .tm .tm-chot a'),function(b){return !w.contains(b)});var ios=[],hen;
+if('IntersectionObserver' in window){var gui=[].filter.call(document.querySelectorAll('form.lead-form :is(.form-btn, .form-input), .sr-formcard button, .cs__day a, .tm .tm-chot a, .tm .cp-nhanh a, .tm .dk-con__o, .tm .cp-map__nut'),function(b){return !w.contains(b)});var ios=[],hen;
   // Đo riêng từng phần (ảnh, nút Zalo, nút Đặt lịch): gộp một vùng thì ẩn oan cả khi không che gì.
   var theo=function(){ios.forEach(function(o){o.disconnect()});ios=[];w.classList.remove('tvn--che');var che=new Set(),m=function(v){return '-'+Math.max(0,Math.round(v))+'px'};
     [w.querySelector('.tvn__nguoi'),w.querySelector('.tvn__zalo'),document.getElementById('desk-book')].forEach(function(phan,so){var r=phan&&phan.getBoundingClientRect();if(!r||!r.width)return;
