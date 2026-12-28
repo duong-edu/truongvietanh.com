@@ -82,7 +82,7 @@ const structuredData = {
     <section class="hero">
       <div class="hero-bg">
         {heroImage ? (
-          <img src={heroImage} alt={heroAlt || campusName} loading="eager" />
+          <img src={heroImage} alt={heroAlt || campusName} loading="eager" fetchpriority="high" />
         ) : (
           <div class="hero-placeholder" aria-label="Hình ảnh cơ sở (cập nhật sau)">
             <span>HÌNH ẢNH CƠ SỞ</span>

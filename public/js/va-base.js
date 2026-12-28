@@ -54,22 +54,53 @@
       /* === Web Vitals tracking → GTM === */
       if('PerformanceObserver' in window){
         try{
+          /* Tên phần tử để biết chỗ nào chậm: thẻ#id hoặc thẻ.lớp-đầu. Không đọc chữ hay giá trị khách nhập. */
+          var ta = function(el){
+            if(!el || !el.tagName) return '';
+            var duoi = el.id ? '#' + el.id : (el.classList && el.classList[0] ? '.' + el.classList[0] : '');
+            return (el.tagName.toLowerCase() + duoi).slice(0, 60);
+          };
+          /* LCP: chỉ giữ mục cuối, gửi một lần khi khách rời trang lần đầu. Trang mở sẵn ở thẻ ẩn thì số không có nghĩa nên bỏ;
+             trang trình duyệt dựng sẵn (prerender) cũng đang ẩn nhưng vẫn đo, tính từ lúc khách mở. */
+          var lcp = null, lcpObs = null;
+          if(document.prerendering || document.visibilityState !== 'hidden'){
+            lcpObs = new PerformanceObserver(function(l){ var ds = l.getEntries(); if(ds.length) lcp = ds[ds.length - 1]; });
+            lcpObs.observe({type:'largest-contentful-paint',buffered:true});
+          }
+          /* dataLayer của GTM nhớ khoá cũ: FID và CLS phải xoá khoá của LCP, INP kẻo mang theo. */
+          var rong = {metric_rating:'', debug_target:'', debug_url:'', event_type:'', input_delay:'', processing:'', presentation:''};
           new PerformanceObserver(function(l){l.getEntries().forEach(function(e){
-            if(window.dataLayer) window.dataLayer.push({event:'web_vital',metric_name:e.name,metric_value:Math.round(e.name==='CLS'?e.value*1000:e.value),metric_rating:e.rating||'unknown'});
-          })}).observe({type:'largest-contentful-paint',buffered:true});
-          new PerformanceObserver(function(l){l.getEntries().forEach(function(e){
-            if(window.dataLayer) window.dataLayer.push({event:'web_vital',metric_name:'FID',metric_value:Math.round(e.processingStart-e.startTime)});
+            if(window.dataLayer) window.dataLayer.push(Object.assign({event:'web_vital',metric_name:'FID',metric_value:Math.round(e.processingStart-e.startTime)}, rong));
           })}).observe({type:'first-input',buffered:true});
           new PerformanceObserver(function(l){l.getEntries().forEach(function(e){
-            if(!e.hadRecentInput&&window.dataLayer) window.dataLayer.push({event:'web_vital',metric_name:'CLS',metric_value:Math.round(e.value*1000)});
+            if(!e.hadRecentInput&&window.dataLayer) window.dataLayer.push(Object.assign({event:'web_vital',metric_name:'CLS',metric_value:Math.round(e.value*1000)}, rong));
           })}).observe({type:'layout-shift',buffered:true});
-          var maxInp = 0;
+          var maxInp = 0, inp = {};
           new PerformanceObserver(function(l){l.getEntries().forEach(function(e){
-            if(e.interactionId && e.duration > maxInp) maxInp = e.duration;
+            if(e.interactionId && e.duration > maxInp){
+              maxInp = e.duration;
+              /* Ghi ngay lúc bắt được: tới lúc gửi thì phần tử có thể đã biến khỏi trang. */
+              inp = {event_type:e.name, debug_target:ta(e.target), input_delay:Math.round(e.processingStart-e.startTime), processing:Math.round(e.processingEnd-e.processingStart), presentation:Math.max(0, Math.round(e.startTime+e.duration-e.processingEnd))};
+            }
           })}).observe({type:'event',durationThreshold:40,buffered:true});
           document.addEventListener('visibilitychange', function(){
-            if(document.visibilityState === 'hidden' && maxInp > 0 && window.dataLayer){
-              window.dataLayer.push({event:'web_vital',metric_name:'INP',metric_value:Math.round(maxInp),metric_rating:maxInp<=200?'good':maxInp<=500?'needs-improvement':'poor'});
+            if(document.visibilityState !== 'hidden' || !window.dataLayer) return;
+            if(lcpObs){
+              /* Mục đã ghi nhưng chưa kịp báo cho observer: lấy ra trước khi ngắt, kẻo mất. */
+              var cho = lcpObs.takeRecords ? lcpObs.takeRecords() : [];
+              if(cho.length) lcp = cho[cho.length - 1];
+              lcpObs.disconnect(); lcpObs = null;
+              if(lcp){
+                var nav = performance.getEntriesByType('navigation')[0];
+                var ms = Math.round(Math.max(0, lcp.startTime - ((nav && nav.activationStart) || 0)));
+                /* Ảnh đầu trang nhúng thẳng (data:) thì địa chỉ là cả chuỗi mã hoá của ảnh: bỏ trống. */
+                var u = lcp.url || '';
+                window.dataLayer.push({event:'web_vital',metric_name:'LCP',metric_value:ms,metric_rating:ms<=2500?'good':ms<=4000?'needs-improvement':'poor',debug_target:ta(lcp.element),debug_url:u.indexOf('data:') === 0 ? '' : u.split('?')[0].slice(0, 200)});
+              }
+            }
+            if(maxInp > 0){
+              /* debug_url rỗng: dataLayer của GTM nhớ khoá cũ, không xoá thì INP mang theo ảnh của LCP. */
+              window.dataLayer.push(Object.assign({event:'web_vital',metric_name:'INP',metric_value:Math.round(maxInp),metric_rating:maxInp<=200?'good':maxInp<=500?'needs-improvement':'poor',debug_url:''}, inp));
               maxInp = 0;
             }
           });

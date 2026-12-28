@@ -24,6 +24,16 @@ describe('taiTruocAnhDau', () => {
     expect(dienThoai).toContain('media="not all and (min-width: 901px)"');
     expect(dienThoai).toContain('imagesrcset="/a-800.webp 800w, /a-1280.webp 1280w"');
   });
+  it('AVIF riêng cho điện thoại và máy tính: đúng hai thẻ tải trước AVIF, không tải trước WebP', () => {
+    const coHien = 'sizes="(max-width: 900px) 100vw, 54vw"';
+    const dienThoai = `<source type="image/avif" media="(max-width: 900px)" srcset="/a-800.avif 800w, /a-1280.avif 1280w" ${coHien}>`;
+    const may = `<source type="image/avif" media="(min-width: 901px)" srcset="/a-2560.avif 2560w" ${coHien}>`;
+    const out = taiTruocAnhDau(trang(`<picture>${dienThoai}${may}${anh}</picture>`));
+    expect(link(out)).toEqual([
+      '<link rel="preload" as="image" media="(max-width: 900px)" type="image/avif" imagesrcset="/a-800.avif 800w, /a-1280.avif 1280w" imagesizes="(max-width: 900px) 100vw, 54vw" fetchpriority="high">',
+      '<link rel="preload" as="image" media="(min-width: 901px)" type="image/avif" imagesrcset="/a-2560.avif 2560w" imagesizes="(max-width: 900px) 100vw, 54vw" fetchpriority="high">',
+    ]);
+  });
   it('<source> chỉ đổi định dạng thì tải trước đúng bản đó', () => {
     const out = taiTruocAnhDau(trang(`<picture><source type="image/avif" srcset="/a.avif 800w">${anh}</picture>`));
     expect(link(out)).toHaveLength(1);

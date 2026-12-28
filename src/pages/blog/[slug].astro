@@ -15,7 +15,8 @@ import { theCuaBai } from '../../lib/bai-viet/danh-muc.mjs';
 import noindexSlugs from '../../data/blog-noindex-slugs.json';
 import blogRedirects from '../../data/blog-redirects.json';
 import { applyBlogIntent, BLOG_INTENT, isMergedPost } from '../../lib/blog-intent';
-import { apBaiSua } from '../../lib/bai-sua';
+import { apBaiSua, apNgayCuoiBai } from '../../lib/bai-sua';
+import { apBaiGon, BO_DOAN_DA_DUYET } from '../../lib/bai-gon';
 import { dungBaiViet, ANH_MAC_DINH, ROBOTS_BAI } from '../../lib/bai-viet/khuon-bai.mjs';
 
 // Bài văn mẫu (ruột placeholder từ đợt migrate cũ) — noindex chờ viết lại.
@@ -117,7 +118,9 @@ function fixKnownPostTitle(title: string, slug: string): string {
 
 const { post: rawPost, allPosts: rawAllPosts } = Astro.props as { post: Post; allPosts: Post[] };
 const allPosts = rawAllPosts.map((p) => applyBlogIntent({ ...p, title: fixKnownPostTitle(p.title, p.slug) }));
-const post = applyBlogIntent(apBaiSua({ ...rawPost, title: fixKnownPostTitle(rawPost.title, rawPost.slug) }));
+const daSua = apBaiSua({ ...rawPost, title: fixKnownPostTitle(rawPost.title, rawPost.slug) });
+// Bỏ đoạn chép (bai-gon.ts) chỉ chạy khi chủ web đã duyệt. Bước cuối giữ ngày cuối bài trùng ngày đầu trang.
+const post = applyBlogIntent(apNgayCuoiBai(BO_DOAN_DA_DUYET ? apBaiGon(daSua) : daSua, rawPost));
 const intent = BLOG_INTENT[rawPost.slug];
 
 const isAeoPost = Boolean(post.aeo_id || post.meta_title || post.meta_description || post.schema_json);

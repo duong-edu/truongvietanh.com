@@ -22,6 +22,8 @@ import { XEM_TIEP } from '../data/menu-xem-tiep';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
 import { openingHours, openingHoursSpecification } from '../data/school-facts';
 import { mnFacts } from '../data/mam-non-govap-facts';
+import TacGiaCon from '../components/trang/trang-con/TacGiaCon.astro';
+import '../styles/trang-con.css';
 
 const URL_TRANG = 'https://truongvietanh.com/tuyen-sinh/';
 const HOTLINE = '0916\u00a0961\u00a0409'; // dấu cách không ngắt: số điện thoại không bị tách hai dòng
@@ -112,6 +114,23 @@ const structuredData = [
       name: f.q,
       acceptedAnswer: { '@type': 'Answer', text: boThe(f.a) },
     })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${URL_TRANG}#webpage`,
+    url: URL_TRANG,
+    name: 'Tuyển sinh Trường Việt Anh',
+    inLanguage: 'vi',
+    // Ngày của lần đổi chữ thật gần nhất, khớp dòng ở khối "Về tác giả" cuối trang.
+    dateModified: '2026-12-27T09:00:00+07:00',
+    author: {
+      '@type': 'Person',
+      '@id': 'https://nguyenmanhduong.com/#person',
+      name: 'Nguyễn Mạnh Dương',
+      jobTitle: 'Nhà sáng lập & Chủ tịch hệ thống giáo dục K-12 Việt Anh',
+      url: 'https://nguyenmanhduong.com',
+    },
   },
 ];
 ---
@@ -237,6 +256,12 @@ const structuredData = [
     <a href="/chon-truong-thcs/">THCS</a>
     <a href="/chon-truong-thpt/">THPT</a>
   </nav>
+
+  <section class="tm-dai tc-dai" aria-label="Tác giả">
+    <TacGiaCon>
+      <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ từ 0 đến 18 tuổi.<em> Cập nhật lần cuối: 27/12/2026.</em></p>
+    </TacGiaCon>
+  </section>
 
   <!-- 7. Ba mẹ thường xem tiếp: khối cuối cùng trước chân trang (theo bảng chung menu-xem-tiep) -->
   <XemTiep trang="tuyen-sinh" tieuDe="Xem tiếp" muc={XEM_TIEP['tuyen-sinh'].map((m) => ({ ...m, ten: m.href === '/chuong-trinh/' ? 'Chương trình đào tạo' : m.ten, mo: '' }))} />

@@ -1,6 +1,6 @@
 // Bài dẫn quy định cũ được sửa đúng đoạn theo Thông tư 15/2026; phần còn lại giữ nguyên.
 import { describe, expect, it, vi } from 'vitest';
-import { apBaiSua } from './bai-sua';
+import { apBaiSua, apNgayCuoiBai, chuanHoa, suaCum, type BaiCms } from './bai-sua';
 
 const THANG9 = `<p>Phần lớn trường tư vẫn nhận học sinh sau khai giảng nếu lớp còn chỗ. Hồ sơ gồm đơn xin chuyển trường, học bạ, giấy khai sinh sao y và giấy chuyển trường do trường cũ cấp. Phần khó không nằm ở giấy tờ.</p>
 <h2>Hồ sơ chuyển trường gồm những gì?</h2><p>Bốn thứ cơ bản, và thứ tự làm quan trọng hơn danh sách.</p>
@@ -42,5 +42,138 @@ describe('sửa đoạn theo Thông tư 15/2026', () => {
     expect(apBaiSua(doi)).toBe(doi);
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+describe('khớp theo chữ hiện trên web', () => {
+  it('bỏ thẻ, giải mã &nbsp;, coi gạch dài và hai chấm như dấu phẩy, gộp khoảng trắng', () => {
+    expect(chuanHoa('<p>Tiêu chí:&nbsp;<strong>học phí</strong> \u2014 sĩ số ,\n rõ.</p>').chu.trim()).toBe('Tiêu chí, học phí, sĩ số, rõ.');
+    expect(chuanHoa('<p>Thế này. \u2014 Và 🎯 [xem bảng](/hoc-phi/)</p>').chu.trim()).toBe('Thế này. Và xem bảng');
+  });
+
+  it('thẻ đóng lẻ nằm trong đoạn bị thay được giữ lại', () => {
+    expect(suaCum('<p><strong>Hệ thống có 6 cơ sở</strong> tại đó.</p>', '6 cơ sở tại', '2 cơ sở ở')).toBe('<p><strong>Hệ thống có </strong>2 cơ sở ở đó.</p>');
+  });
+});
+
+describe('sai sự thật: số cơ sở, ví dụ chưa xảy ra, hồ sơ chuyển trường', () => {
+  it('đổi câu 6 cơ sở dù bản gốc còn gạch dài, &nbsp;, xuống dòng', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const bai = apBaiSua({
+      slug: 'tieu-hoc-tan-binh',
+      content: '<p><strong>Không.</strong> Hệ thống thành lập năm 2011, hiện có 6&nbsp;cơ sở; ở TP.HCM,\nhai cơ sở có tiểu học là Gò Vấp và Bình Tân \u2014 cả hai.</p>',
+      date_updated: '2026-11-01T00:00:00.000Z',
+    });
+    expect(warn).not.toHaveBeenCalled();
+    // gạch dài đứng ngoài đoạn khớp thì luật không đụng
+    expect(bai.content).toContain('hiện có 2 cơ sở chính thức tại TP.HCM, là Gò Vấp và Bình Tân, đều có tiểu học \u2014 cả hai.</p>');
+    expect(bai.date_updated).toBe('2026-12-28T09:00:00.000Z');
+    warn.mockRestore();
+  });
+
+  it('bài song ngữ: cả thân bài lẫn câu trong hỏi đáp', () => {
+    const bai = apBaiSua({
+      slug: 'top-truong-song-ngu-tphcm-2026-2027',
+      content: '<p>Hệ thống có 6 cơ sở tại TP.HCM, Tây Ninh và An Giang. Riêng cụm Long Hậu.</p><h3>Có phải không?</h3><p>Dạy tại 6 cơ sở ở TP.HCM, Tây Ninh và An Giang.</p>',
+    });
+    expect(bai.content).toBe(
+      '<p>Trường Việt Anh có 2 cơ sở chính thức tại TP.HCM, cùng các trường cùng chủ đầu tư (TP.HCM, Tây Ninh) và trường do Việt Anh phụ trách vận hành (An Giang). Riêng cụm Long Hậu.</p><h3>Có phải không?</h3><p>Dạy tại 2 cơ sở chính thức ở TP.HCM.</p>',
+    );
+  });
+
+  it('bài SGK: bỏ mục ba ví dụ, đánh số lại, giữ khối bọc và các mục khác', () => {
+    const goc =
+      '<article class="va-post"><h2>3. Bảy khuyến nghị</h2><p>Giữ.</p>' +
+      '<h2>4. Ba ví dụ thực tế từ Trường Việt Anh</h2><h3>Ví dụ 1</h3><p>Đỗ Ngoại thương.</p><h3>Ví dụ 2</h3><p>Hè 2027.</p>' +
+      '<h2 id="to-do">5. To-do list 9 việc</h2><ul><li>Họp gia đình.</li></ul><h2>Quan điểm</h2><p>Cuối.</p></article>';
+    const bai = apBaiSua<BaiCms>({ slug: 'sgk-thong-nhat-2026-thpt', content: goc });
+    expect(bai.content).toBe(
+      '<article class="va-post"><h2>1. Bảy khuyến nghị</h2><p>Giữ.</p><h2 id="to-do">2. To-do list 9 việc</h2><ul><li>Họp gia đình.</li></ul><h2>Quan điểm</h2><p>Cuối.</p></article>',
+    );
+    expect(bai.date_updated).toBe('2026-12-28T09:00:00.000Z');
+  });
+
+  it('bài chuyển trường giữa năm: không còn chuyển theo học bạ', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const bai = apBaiSua({ slug: 'co-nen-chuyen-truong-giua-nam', content: '<p>Điểm và nhận xét đã có được chuyển theo học bạ sang trường mới. Phần khác.</p>' });
+    expect(bai.content).toContain('theo bảng tổng hợp kết quả đánh giá rèn luyện và học tập (Thông tư 15/2026/TT-BGDĐT). Phần khác.');
+    // hai luật căn cứ và nguồn không có trong đoạn thử thì phải báo
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('không khớp thì giữ nguyên bài và in đoạn gần giống', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const bai = { slug: 'mam-non-go-vap', content: '<p>Hệ thống hiện có 7 cơ sở.</p>' };
+    expect(apBaiSua(bai)).toBe(bai);
+    expect(String(warn.mock.calls[0]?.[1])).toContain('hiện có 7 cơ sở');
+    warn.mockRestore();
+  });
+
+  it('học phí bài trường quốc tế: thay "trung bình 120 triệu" ở cả thân bài lẫn hỏi đáp', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const bai = apBaiSua({
+      slug: 'hoc-phi-truong-quoc-te-tphcm-2026-2027',
+      content: '<p>Trường có 6 cơ sở tại TP.HCM, Tây Ninh và An Giang. Khối lớp 1–12 trung bình khoảng 120 triệu đồng/năm, chưa gồm tiền ăn (khoảng 20–25 triệu/năm) và ký túc xá nội trú THCS/THPT (khoảng 20–25 triệu/năm).</p><h3>Bao nhiêu?</h3><p>Trung bình khoảng 120 triệu đồng/năm cho khối lớp 1–12.</p>',
+    });
+    expect(warn).not.toHaveBeenCalled();
+    expect(bai.content).not.toContain('120 triệu');
+    expect(bai.content).not.toContain('20–25 triệu');
+    expect(bai.content).toContain('Khối lớp 1–12 từ 109,9 đến 164,8 triệu đồng/năm, chưa gồm tiền ăn bán trú (19,8 triệu/năm ở tiểu học, 36,5 triệu/năm từ lớp 6 đến 11, 40,7 triệu ở lớp 12 nội trú) và tiền ở nội trú (2,5 triệu/tháng tại Gò Vấp, 3,2 triệu/tháng tại Bình Tân).</p>');
+    expect(bai.content).toContain('<p>Từ 109,9 đến 164,8 triệu đồng/năm cho khối lớp 1–12.</p>');
+    warn.mockRestore();
+  });
+
+  it('mầm non Gò Vấp là trường cùng chủ đầu tư, không tính vào 2 cơ sở chính thức', () => {
+    const bai = apBaiSua({ slug: 'mam-non-go-vap', content: '<p>Hiện hiện có 6 cơ sở; bậc mầm non chỉ có ở đây.</p>' });
+    expect(bai.content).toContain('hiện có 2 cơ sở chính thức tại TP.HCM và các trường cùng chủ đầu tư; bậc mầm non');
+  });
+
+  it('bài quận đổi cả câu 6 cơ sở lẫn lời tả link; bài chương trình bỏ câu "tại đây!"', () => {
+    const goc = '<p>Hệ thống hiện có 6 cơ sở.</p><ul><li><a href="/blog/a/">Vì sao?</a>, đào sâu bằng chứng về sĩ số.</li></ul>';
+    const quan = apBaiSua({ slug: 'tieu-hoc-go-vap', content: goc });
+    expect(quan.content).toContain('hiện có 2 cơ sở chính thức tại TP.HCM.');
+    expect(quan.content).toContain('<a href="/blog/a/">Vì sao?</a>, góc nhìn của người sáng lập về việc theo sát từng trẻ.');
+    const ct = apBaiSua({ slug: 'chuong-trinh-dao-tao', content: '<p>Thân.</p>', excerpt: 'IELTS 6.0+ khi tốt nghiệp. Xem chi tiết lộ trình liên cấp tại đây!' });
+    expect(ct.excerpt).toBe('IELTS 6.0+ khi tốt nghiệp.');
+    expect(ct.content).toBe('<p>Thân.</p>');
+  });
+
+  it('ngày kiểm lại chỉ lấy khi bài có ghi mốc đó', () => {
+    const co = apBaiSua({ slug: 'hoc-phi-truong-hong-ha-go-vap', content: '<p>Truy cập 13/09/2026, kiểm lại 24/09/2026.</p>', date_updated: '2026-08-09T00:00:00.000Z' });
+    expect(co.date_updated).toBe('2026-09-24T09:00:00.000Z');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const khong = { slug: 'hoc-phi-truong-hong-ha-go-vap', content: '<p>Đã đổi.</p>' };
+    expect(apBaiSua(khong)).toBe(khong);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});
+
+describe('dòng "Cập nhật lần cuối" cuối bài theo ngày đầu trang', () => {
+  const ap = (goc: BaiCms) => apNgayCuoiBai(apBaiSua(goc), goc);
+
+  it('bài đổi ngày: chỉ đổi dòng ký tên cuối bài, giữ thẻ bao và ngày trích nguồn', () => {
+    const bai = ap({
+      slug: 'tieu-hoc-go-vap',
+      content: '<p>Trang nguồn ghi "Cập nhật lần cuối: 01/05/2026". Hiện có 6 cơ sở, hiện có 6 cơ sở.</p><p><em>Cập nhật lần cuối:&nbsp;01/11/2026.</em></p>',
+      date_updated: '2026-11-01T00:00:00.000Z',
+    });
+    expect(bai.content).toContain('"Cập nhật lần cuối: 01/05/2026"');
+    expect(bai.content).toContain('<p><em>Cập nhật lần cuối:&nbsp;28/12/2026.</em></p>');
+  });
+
+  it('bài Hồng Hà: cả hai nơi cùng ghi ngày kiểm lại', () => {
+    const bai = ap({
+      slug: 'hoc-phi-truong-hong-ha-go-vap',
+      content: '<p>Kiểm lại 24/09/2026: kiểm lại 24/09/2026.</p><p>Cập nhật lần cuối: 13/09/2026</p>',
+      date_updated: '2026-08-09T00:00:00.000Z',
+    });
+    expect(bai.content).toContain('<p>Cập nhật lần cuối: 24/09/2026</p>');
+  });
+
+  it('bài không đổi ngày thì giữ nguyên', () => {
+    const goc = { slug: 'bai-khac', content: '<p>Cập nhật lần cuối: 01/01/2026</p>', date_updated: '2026-08-09T00:00:00.000Z' };
+    expect(ap(goc)).toBe(goc);
   });
 });

@@ -136,7 +136,8 @@ const thang = (n: number, chia: number) => trieu(n / chia);
 // AVIF chỉ khai cỡ 2560: ảnh ở trang này hiện rộng hơn mức 72vw mà DauCon khai trong sizes, khai thêm cỡ 1920 thì
 // màn hình 1536 và 1920 phóng 125% nhận bản thiếu nét. Không khai tải trước (preload)
 // như /tuyen-sinh/: thẻ ảnh đã có fetchpriority=high, khai thêm một tệp cố định thì máy tính tải thừa một bản.
-const NEN_DAU = { goc: '/images/trang/trang-con/hoc-phi-ca-lop-nhin-may-anh', co: [800, 1280, 1920, 2560], avif: [2560], rong: 2560, cao: 1440 };
+// 28/12/2026: điện thoại có AVIF riêng (avifDt). Bản 800 và 1280 xuất q64 từ bản 2560; q55 thì bản 1280 còn 75KB, sát mức từng bị chê.
+const NEN_DAU = { goc: '/images/trang/trang-con/hoc-phi-ca-lop-nhin-may-anh', co: [800, 1280, 1920, 2560], avif: [2560], avifDt: [800, 1280, 1920, 2560], rong: 2560, cao: 1440 };
 // Ảnh từng cấp học đứng cạnh bảng học phí (bản 480 và 960px), và cỡ hiển thị của ảnh trong khối ảnh cạnh nội dung.
 const ANH_CAP = '/images/cap-hoc/';
 const CO_ANH_DOI = '(max-width: 768px) 92vw, 530px';
@@ -243,7 +244,7 @@ const structuredData = [
     description,
     inLanguage: 'vi-VN',
     datePublished: '2026-08-31T09:00:00+07:00',
-    dateModified: '2026-12-21T09:00:00+07:00',
+    dateModified: '2026-12-27T09:00:00+07:00',
     mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
     author: {
       '@type': 'Person',
@@ -292,8 +293,8 @@ const structuredData = [
     duong={duong}
     tieuDe="Học phí Trường Việt Anh 2026–2027 và 2027–2028"
     mo={`Học phí Trường Việt Anh lớp 1–12 tại TP.HCM (Gò Vấp, Bình Tân) năm học 2026–2027 từ ${trieu(hpMin)} đến ${trieu(hpMax)} triệu/năm, tùy khối lớp.`}
-    capNhat="21/12/2026"
-    capNhatIso="2026-12-21"
+    capNhat="27/12/2026"
+    capNhatIso="2026-12-27"
     nguoi="Nguyễn Mạnh Dương"
     so={soDau}
     nut={{ chu: 'Nhận tư vấn', href: '#dang-ky', viTri: 'hero', cta: 'hoc-phi-dau-tu-van' }}
@@ -867,7 +868,7 @@ const structuredData = [
   <!-- ══════════ NGƯỜI CHỊU TRÁCH NHIỆM NỘI DUNG: một dải gọn; hai việc trước khi quyết định nằm trong phần gập ══════════ -->
   <div class="tm-dai hp-tg" id="minh-bach">
       <TacGiaCon>
-        <p>Nhà sáng lập Trường Việt Anh.<em> Cập nhật lần cuối: 21/12/2026.</em></p>
+        <p>Nhà sáng lập Trường Việt Anh.<em> Cập nhật lần cuối: 27/12/2026.</em></p>
         <ol slot="nguon">
           <li>Người viết: Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ 0–18 tuổi.</li>
           <li>Chính sách Sản phẩm &amp; Dịch vụ năm học 2026–2027, Hệ thống giáo dục Việt Anh (hiệu lực 10/10/2025).</li>

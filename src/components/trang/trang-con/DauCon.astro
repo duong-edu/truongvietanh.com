@@ -7,9 +7,10 @@
  * Ảnh: `anh` là bản ~800px (điện thoại), `anhLon` là bản lớn nhất có (máy tính), `rongLon` là bề rộng thật của bản lớn
  * (mặc định 1200) để srcset khai đúng. `rongAnh` × `caoAnh`: kích thước bản lớn (mặc định 1200 × 800).
  * `bo` (22/12, luật độ nét): bộ ảnh nhiều cỡ cắt từ ảnh gốc lớn, thay cho `anh` + `anhLon`:
- *   { goc: '/images/trang/trang-con/ten-anh', co: [800, 1280, 1920, 2560], avif: [1920, 2560], rong: 2560, cao: 1440 }
- *   → tệp `${goc}-${cỡ}.webp` (và `.avif` cho các cỡ trong `avif`). Trình duyệt tự chọn cỡ: điện thoại tải bản 800,
+ *   { goc: '/images/trang/trang-con/ten-anh', co: [800, 1280, 1920, 2560], avif: [1920, 2560], avifDt: [800, 1280, 1920, 2560], rong: 2560, cao: 1440 }
+ *   → tệp `${goc}-${cỡ}.webp` (và `.avif` cho các cỡ trong `avif` và `avifDt`). Trình duyệt tự chọn cỡ: điện thoại tải bản 800,
  *   màn hình lớn phóng 125% tải bản 1920 hoặc 2560. Ảnh nền nào cũng nên có bản 2560.
+ *   `avifDt` (28/12): AVIF riêng cho màn từ 900px trở xuống. `avif` chỉ có cỡ lớn thì chỉ dành cho máy tính. Khai cỡ nào mà thiếu tệp là ảnh vỡ.
  * `viTri`: object-position của ảnh trên máy tính (ví dụ "40% 35%") sao cho mặt người không bị cắt. `viTriDt`: object-position trên điện thoại.
  * `alt`: mô tả đúng thứ có trong ảnh (ảnh nền là ảnh thật, nhìn thấy rõ). Bỏ trống thì coi là ảnh trang trí.
  * `nutPhu`: nút thứ hai (viền trắng), chỉ dùng khi trang thật sự có hai việc ngang nhau.
@@ -31,7 +32,7 @@ import '../../../styles/dau-con.css';
 type OSo = { so: string; nhan: string; noi?: boolean };
 // `ngoai`: link ra ngoài site (biểu mẫu, mạng xã hội): mở tab mới.
 type Nut = { chu: string; href: string; viTri?: string; cta?: string; ngoai?: boolean };
-type BoAnh = { goc: string; co: number[]; avif?: number[]; rong?: number; cao?: number };
+type BoAnh = { goc: string; co: number[]; avif?: number[]; avifDt?: number[]; rong?: number; cao?: number };
 type Props = {
   tieuDe: string;
   mo: string;
@@ -77,7 +78,8 @@ const kieuAnh = [viTri ? `--tc-vt:${viTri}` : '', viTriDt ? `--tc-vt-dt:${viTriD
 {duong && <Fragment set:html={veBreadcrumb(duong)} />}
 <section class="tm-dau tc-dau" data-dau aria-labelledby={id}>
   <picture class="tc-dau__nen" style={kieuAnh}>
-    {/* AVIF chỉ có cỡ lớn thì chỉ dành cho máy tính, để điện thoại vẫn tải bản WebP 800 */}
+    {/* Điện thoại có bộ AVIF riêng (phải đứng trước). AVIF chỉ có cỡ lớn thì chỉ dành cho máy tính, điện thoại không tải nhầm bản lớn. */}
+    {bo?.avifDt?.length ? <source type="image/avif" media="(max-width: 900px)" srcset={boSet('avif', [...bo.avifDt].sort((a, b) => a - b))} sizes={CO_HIEN} /> : null}
     {bo?.avif?.length ? <source type="image/avif" media={Math.min(...bo.avif) > 1000 ? '(min-width: 901px)' : undefined} srcset={boSet('avif', [...bo.avif].sort((a, b) => a - b))} sizes={CO_HIEN} /> : null}
     <img
       src={anhSrc}
