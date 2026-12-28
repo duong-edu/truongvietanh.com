@@ -89,7 +89,11 @@ export function apBaiSua<T extends BaiCms>(post: T): T {
   const content = String(post.content || '');
   const excerpt = String(post.excerpt || '');
   const { truot } = suaDoan(post.slug, `${content}\n${excerpt}`);
-  if (truot.length) console.warn(`[bai-sua] ${post.slug}: ${truot.length} đoạn cần sửa không còn khớp`, truot.map(String));
+  if (truot.length) {
+    // In kèm đoạn gốc quanh chỗ còn dẫn quy định cũ để biết bản trong kho bài viết thế nào.
+    const goc = [...content.matchAll(/2020/g)].slice(-3).map((m) => content.slice(Math.max(0, m.index - 220), m.index + 120));
+    console.warn(`[bai-sua] ${post.slug}: ${truot.length} đoạn cần sửa không còn khớp`, truot.map(String), JSON.stringify(goc));
+  }
   const moi = { ...post, content: suaDoan(post.slug, content).chu, excerpt: excerpt ? suaDoan(post.slug, excerpt).chu : post.excerpt };
   if (moi.content === content && moi.excerpt === post.excerpt) return post;
   return { ...moi, date_updated: '2026-12-28T09:00:00.000Z' };
