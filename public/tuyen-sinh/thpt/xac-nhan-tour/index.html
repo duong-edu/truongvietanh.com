@@ -542,6 +542,7 @@ h1,h2,h3{font-family:"Montserrat","Inter",sans-serif}
 h2{text-align:center}
 .form-label,.form-input::placeholder{font-weight:500;color:#374151}
 .contact-btn,[class*="btn-"]{white-space:normal;word-wrap:break-word}
+#contact-form{scroll-margin-top:130px} /* thanh đầu trang dính cao 121px trên điện thoại */
 </style>
 <style>/* chống mồ côi chữ — dòng cuối không trơ một từ */body{text-wrap:pretty}h1,h2,h3,h4,h5,h6,div,span,a,button,summary,label,th,caption,figcaption,[class*="label"],[class*="badge"],[class*="chip"],[class*="btn"],[class*="tag"],[class*="pill"]{text-wrap:balance}p,li,dd,dt,td,blockquote{text-wrap:pretty}</style>
 </head>
@@ -632,11 +633,11 @@ h2{text-align:center}
 
     <!-- Contact Form Section -->
     <section class="body-section" id="contact-form">
-        <p style="margin:1.25rem 0 0;text-align:center">
+        <p style="margin:1.25rem 0 0;display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;text-align:center">
             <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="btn-primary">
                 💬 Nhắn tin Zalo ngay
             </a>
-            <a href="tel:0916961409" class="btn-primary" style="margin-left:.5rem">
+            <a href="tel:0916961409" class="btn-primary">
                 📞 Gọi 0916 961 409
             </a>
         </p>

@@ -8,7 +8,7 @@
 import { LOP_TIEU_HOC, khoangHocPhi } from '../data/hoc-phi';
 import { NGAY_SUA, TRUONG_CHU, boMuc, boSo, chuNut, chuanHoa, danhSoLai, doanGan, laTrong, ngayMoi, phanTich, suaCum, timMuc, type BaiCms, type Nut } from './bai-sua';
 
-export const BO_DOAN_DA_DUYET: boolean = false;
+export const BO_DOAN_DA_DUYET: boolean = true;
 
 type Gon = {
   /** Mục H2 bỏ hẳn (ghi tên, không ghi số); các mục có số còn lại được đánh số lại. */

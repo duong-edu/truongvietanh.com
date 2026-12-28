@@ -512,6 +512,44 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     description:
       'Cách ôn thi vào 10 hiệu quả: khung 3 giai đoạn, sổ lỗi sai, chiến thuật riêng cho Văn, Toán, Anh và cách ba mẹ đồng hành để con tăng điểm.',
   },
+  // ── Đợt 28/12/2026: thêm 6 bài ít người bấm. Chỉ đổi title và mô tả (giữ H1 của CMS); mọi ý đã đối chiếu với chữ trên trang ──
+  'co-nen-chuyen-truong-giua-nam': {
+    title: 'Có nên chuyển trường giữa năm cho con? Khi nào nên chờ',
+    description:
+      'Trừ chuyện an toàn, chỉ nên chuyển khi con khó khăn kéo dài trên 4 đến 6 tuần dù đã trao đổi với trường. Xem 5 dấu hiệu và 4 tình huống nên chờ.',
+  },
+  'so-sanh-viet-anh-va-pathway-tue-duc': {
+    title: 'Học phí Pathway Tuệ Đức và Việt Anh lớp 6-12, 2026-2027',
+    description:
+      'Lớp 6: Pathway Tuệ Đức cơ sở Phước Bình 104,5 triệu, Việt Anh 125,8 triệu/năm, chưa gồm ăn. Xem học phí đến lớp 12 và cách đọc bảng phí nhiều cơ sở.',
+  },
+  'truong-tieu-hoc-tu-thuc-quan-12': {
+    title: 'Trường tiểu học tư thục Quận 12: 5 tiêu chí chọn cho con',
+    description:
+      'Xét theo thứ tự: quãng đường, sĩ số, chương trình, tổng chi phí cả năm và cách trường xử lý khi con gặp khó. Có 4 bước tự kiểm chứng từng trường.',
+  },
+  'truong-hoc-ung-dung-ai-tieu-chi-danh-gia': {
+    // Trang này dùng đoạn tóm tắt làm đoạn mở đầu dưới H1, nên mô tả cũng hiện trên trang.
+    title: 'Trường học ứng dụng AI: 7 tiêu chí nhận ra trường làm thật',
+    description:
+      'Con dùng AI ở tiết nào, giáo viên được đào tạo ra sao, AI đặt câu hỏi hay đưa đáp án? 7 tiêu chí và bảng đối chiếu để mang theo khi đi thăm trường.',
+  },
+  'so-sanh-viet-anh-nam-viet': {
+    title: 'Học phí trường Nam Việt 2026-2027 so với Việt Anh Gò Vấp',
+    description:
+      'Lớp 1: Nam Việt hệ Song ngữ Cambridge khoảng 9,9 triệu/tháng, Việt Anh 109,9 triệu/năm. Xem học phí lớp 1 đến 12, hệ chương trình Bộ và chuyện nội trú.',
+  },
+  'sgk-thong-nhat-2026-thpt': {
+    // Trang này dùng đoạn tóm tắt làm đoạn mở đầu dưới H1, nên mô tả cũng hiện trên trang.
+    title: 'SGK thống nhất 2026 cấp THPT: lớp 12 cần chuẩn bị gì?',
+    description:
+      'Sách giáo khoa thống nhất tác động khác nhau đến từng khối, lớp 12 chịu nặng nhất. Xem bảng 4 nhóm học sinh, chiến lược 4Đ và các mốc ôn thi 2027.',
+  },
+  'tuoi-day-thi-va-chuyen-dong-hanh-cung-con-cap-2': {
+    // Mô tả cũ hứa nói về cảm xúc, ý này chỉ có một câu trong mục hỏi đáp (mục sẽ bỏ khi bỏ đoạn chép).
+    description:
+      'Tuổi teen càng bị ép càng đóng lại. Đồng hành cùng con cấp 2 bằng dẫn dắt có lý lẽ, giúp con hiểu vùng ảnh hưởng của mình, đặt mục tiêu và làm chủ quyết định.',
+  },
 };
 
 /** Bài đã gộp (301) không hiện trong trang blog, danh mục và mục bài liên quan. */
