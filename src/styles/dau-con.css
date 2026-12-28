@@ -19,6 +19,8 @@
   margin: 0; padding: 1.5rem clamp(1.5rem, 3.2vw, 3.5rem) 1.5rem max(1.25rem, calc((100vw - var(--tm-rong)) / 2)); color: var(--tm-navy); text-align: left;
 }
 
+.tm.tm .tc-dau .tc-dau__nhan { display: flex; align-items: center; gap: 0.45rem; margin: 0 0 0.7rem; font-size: 0.9375rem; line-height: 1.4; font-weight: 600; color: var(--tm-navy); }
+.tm.tm .tc-dau__nhan > svg { flex: none; width: 20px; height: 20px; color: var(--tm-xanh); }
 .tm.tm .tc-dau h1 { margin: 0; max-width: none; font-size: clamp(1.75rem, 1rem + 1.5vw, 2.5rem); line-height: 1.16; font-weight: 600; letter-spacing: -0.02em; color: var(--tm-navy); text-wrap: balance; }
 .tm.tm .tc-dau h1 .tc-lien { white-space: nowrap; }
 .tm.tm .tc-dau h1 .bh-nhan { color: var(--tm-xanh); }
@@ -101,6 +103,13 @@
 .tm.tm .dk-con__gia dd { margin: 0.15rem 0 0; font-size: clamp(1.125rem, 0.9rem + 1vw, 1.625rem); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tm.tm .dk-con__gia .dk-con__gia-ghi { font-size: 0.875rem; line-height: 1.5; }
 .tm.tm .dk-con__gia a { color: var(--tm-navy); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Trang không có ảnh thật cho dải này: câu hỏi đứng giữa, ô chọn và form một cột */
+.tm.tm .dk-con.dk-con--khong-anh { grid-template-columns: minmax(0, 1fr); justify-items: center; min-height: 0; }
+.tm.tm .dk-con--khong-anh .dk-con__chu { align-items: center; width: 100%; max-width: 44rem; padding: 2.75rem 1.25rem; }
+.tm.tm .dk-con--khong-anh .dk-con__chu > :is(h2, .dk-con__mo) { text-align: center; }
+.tm.tm .dk-con--khong-anh :is(.dk-con__lop, .dk-con__gia, .dk-con__form) { width: 100%; }
+@media (max-width: 900px) { .tm.tm .dk-con--khong-anh .dk-con__chu { padding: 1.75rem 1rem 2rem; } }
 
 /* Form nằm phẳng trên nền dải, mở ra khi đã chọn lớp */
 .tm.tm .dk-con__form { display: grid; grid-template-rows: 1fr; max-width: 38rem; margin-top: 1.5rem; transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.75, 0.25, 1), margin-top 0.35s cubic-bezier(0.2, 0.75, 0.25, 1), opacity 0.25s ease; }
