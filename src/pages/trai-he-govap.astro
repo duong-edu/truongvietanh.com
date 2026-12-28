@@ -4,6 +4,7 @@ import USPGrid from '../components/USPGrid.astro';
 import TrustMetrics from '../components/TrustMetrics.astro';
 import LeadFormTwoStepEmailFirst from '../components/LeadFormTwoStepEmailFirst.astro';
 import FAQSection from '../components/FAQSection.astro';
+import { schoolFacts } from '../data/school-facts';
 
 const pageTitle = "Trại Hè Lion Camp 2026 — Liên Cấp tại Gò Vấp | Trường Việt Anh";
 const pageDescription = "Trại Hè Lion Camp 2026 liên cấp tại Gò Vấp: 6 tuần học hè toàn diện Tiếng Anh, STEM, lãnh đạo và phiêu lưu. Ưu đãi Early Bird đến 30% khi đăng ký sớm.";
@@ -38,9 +39,8 @@ const uspItems = [
 
 const metrics = [
   { number: '15+', label: 'Năm kinh nghiệm giáo dục song ngữ' },
-  { number: '3,000+', label: 'Học sinh đã và đang theo học' },
-  { number: '95%', label: 'Phụ huynh hài lòng & giới thiệu bạn bè' },
-  { number: '8', label: 'Cơ sở tại TP.HCM, Tây Ninh, An Giang' },
+  { number: schoolFacts.currentEnrollment, label: 'Học sinh theo học mỗi năm' },
+  { number: String(schoolFacts.campuses), label: 'Cơ sở chính thức tại TP.HCM' },
 ];
 
 const faqItems = [

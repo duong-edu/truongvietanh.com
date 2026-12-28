@@ -82,7 +82,7 @@ const structuredData = [
               {ROWS.map((r) => (
                 <tr>
                   <td>{r.label}</td>
-                  <td class="bt-hint-col">{r.hint || '—'}</td>
+                  <td class:list={['bt-hint-col', { 'bt-hint-col--trong': !r.hint }]}>{r.hint || '—'}</td>
                   <td class="bt-num-col">
                     <input type="number" min="0" step="0.5" inputmode="decimal" placeholder="0"
                       id={`bt-${r.id}`} class="bt-input" data-bt-input aria-label={r.label} />
@@ -91,7 +91,7 @@ const structuredData = [
               ))}
               <tr class="bt-total-row">
                 <td><strong>Tổng mỗi năm</strong></td>
-                <td class="bt-hint-col"></td>
+                <td class="bt-hint-col bt-hint-col--trong"></td>
                 <td class="bt-num-col"><strong id="bt-total-year">0</strong></td>
               </tr>
             </tbody>
@@ -265,6 +265,22 @@ const structuredData = [
   .bt-input { width: 100%; padding: .45rem .6rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1rem; text-align: right; }
   .bt-input:focus { outline: 2px solid #f9dd0e; outline-offset: 1px; border-color: #26275D; }
   .bt-input--sm { width: 5rem; }
+
+  /* Điện thoại: bảng ba cột không đủ chỗ (cột khoản chi còn một chữ mỗi dòng, ô nhập bị cắt).
+     Mỗi khoản thành một dòng: tên và khoảng tham khảo xếp chồng bên trái, ô nhập bên phải. */
+  @media screen and (max-width: 600px) {
+    .bt-card { padding: 1.25rem 1rem; }
+    .bt-table, .bt-table thead, .bt-table tbody { display: block; }
+    .bt-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 6.25rem; align-items: center; column-gap: .75rem; padding: .6rem .7rem; border: 1px solid #e2e8f0; border-top: 0; }
+    .bt-table thead tr { background: #26275D; border-color: #26275D; }
+    .bt-table th, .bt-table td { grid-column: 1; border: 0; padding: 0; }
+    .bt-table .bt-hint-col { white-space: normal; font-size: .85rem; }
+    .bt-table td.bt-hint-col { color: #64748b; }
+    .bt-table td.bt-hint-col--trong { display: none; }
+    .bt-table .bt-num-col { grid-column: 2; grid-row: 1 / span 2; width: auto; }
+    .bt-table tr:has(.bt-hint-col--trong) td:first-child { grid-row: 1 / span 2; }
+    .bt-table .bt-total-row { background: #f8fafc; }
+  }
 
   .bt-years { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
   .bt-years label { font-weight: 700; color: #26275D; }

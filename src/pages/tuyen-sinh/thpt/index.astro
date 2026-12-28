@@ -1,5 +1,6 @@
 ---
 import SalesPageLayout from '../../../layouts/SalesPageLayout.astro';
+import { schoolFacts } from '../../../data/school-facts';
 import LeadFormTwoStepEmailFirst from '../../../components/LeadFormTwoStepEmailFirst.astro';
 ---
 
@@ -160,8 +161,8 @@ import LeadFormTwoStepEmailFirst from '../../../components/LeadFormTwoStepEmailF
         <span class="sp-stat__label">Năm, đủ để xây năng lực, định hướng và chuẩn bị hồ sơ nếu bắt đầu sớm</span>
       </div>
       <div class="sp-stat">
-        <span class="sp-stat__num">3,000+</span>
-        <span class="sp-stat__label">Gia đình đã chọn hệ thống Trường Việt Anh trong hơn 15 năm</span>
+        <span class="sp-stat__num">{schoolFacts.currentEnrollment}</span>
+        <span class="sp-stat__label">Học sinh theo học mỗi năm</span>
       </div>
     </div>
   </Fragment>

@@ -393,30 +393,6 @@
             display: block;
         }
 
-        /* Form Section */
-        .form-section {
-            padding: 3rem 1rem;
-            background: white;
-            border: 2px dashed var(--border-light);
-            border-radius: 8px;
-            margin: 3rem 0;
-            text-align: center;
-        }
-
-        .form-section h3 {
-            color: var(--primary);
-            margin-bottom: 1rem;
-        }
-
-        .form-placeholder {
-            background: var(--bg-light);
-            padding: 2rem;
-            border-radius: 6px;
-            color: var(--text-light);
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
-        }
-
         /* Sticky Bottom CTA (Mobile) */
         @media (max-width: 768px) {
             .sticky-cta {
@@ -568,6 +544,7 @@ h2{text-align:center}
 .contact-btn,[class*="btn-"]{white-space:normal;word-wrap:break-word}
 </style>
 <style>/* chống mồ côi chữ — dòng cuối không trơ một từ */body{text-wrap:pretty}h1,h2,h3,h4,h5,h6,div,span,a,button,summary,label,th,caption,figcaption,[class*="label"],[class*="badge"],[class*="chip"],[class*="btn"],[class*="tag"],[class*="pill"]{text-wrap:balance}p,li,dd,dt,td,blockquote{text-wrap:pretty}</style>
+<link rel="stylesheet" href="/css/form-lead.css">
 </head>
 <body>
     <!-- Header -->
@@ -591,7 +568,7 @@ h2{text-align:center}
     <section class="hero">
         <div class="hero-content">
             <h1>Chương trình Cambridge Primary + STEM + Kỹ năng mềm</h1>
-            <p>A rigorous yet nurturing curriculum that develops critical thinking, bilingual fluency, and confident independent learners prepared for the world.</p>
+            <p>Chương trình rèn tư duy phản biện, dùng tốt hai ngôn ngữ và giúp con tự tin, tự lập.</p>
             <button onclick="document.getElementById('contact-form').scrollIntoView({behavior: 'smooth'})" class="btn-primary">
                 Tải Syllabus Cambridge Primary đầy đủ
             </button>
@@ -623,53 +600,91 @@ h2{text-align:center}
         </div>
     </section>
 
-    <!-- Trust Metrics -->
-    <section class="trust-section">
-        <div class="trust-container">
-            <h2 class="section-title" style="color: white; margin-bottom: 2rem;">Những con số nói lên tất cả</h2>
-            <div class="trust-grid">
-                <div class="trust-item">
-                    <div class="trust-number">15+</div>
-                    <div class="trust-label">Năm Cambridge</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">95%</div>
-                    <div class="trust-label">Đạt chứng chỉ</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">3000+</div>
-                    <div class="trust-label">Cựu học sinh</div>
-                </div>
-                <div class="trust-item">
-                    <div class="trust-number">98%</div>
-                    <div class="trust-label">Phụ huynh hài lòng</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <!-- Body Content -->
     <section class="body-section">
         <h2><span style="text-align:center;display:block">Tiểu học - Nền tảng cho tương lai</span></h2>
-        <p><strong>Tiểu học Việt Anh không chỉ "dạy" mà "phát triển con người"."</strong> Chúng tôi tin rằng giáo dục tiểu học là nền tảng quan trọng nhất—nó quyết định liệu em nhỏ sẽ yêu thích học hỏi hay sợ khủng bố tiểu học. Vì vậy, chúng tôi cây thiết kế một chương trình không chỉ khó (Cambridge Primary) mà còn yêu thương, không chỉ lý thuyết mà còn thực hành, không chỉ Anh-Toán mà còn toàn diện.</p><p><strong>Cambridge Primary</strong> là một chương trình giáo dục quốc tế được thiết kế bởi các chuyên gia Đại học Cambridge. Nó tập trung vào 5 lĩnh vực: (1) <strong>English</strong>—đọc, viết, nói tiếng Anh ở các chuẩn quốc tế, (2) <strong>Mathematics</strong>—toán học không chỉ công thức mà khái niệm & giải quyết vấn đề, (3) <strong>Science</strong>—khám phá tự nhiên, làm thí nghiệm, lập giả thuyết, (4) <strong>Global Perspectives</strong>—hiểu biết thế giới, văn hóa khác nhau, (5) <strong>Digital Literacy</strong>—kỹ năng công nghệ trong thế kỉ 21. Khi hoàn thành lớp 5, học sinh có thể tham gia Cambridge Primary Checkpoint (bài kiểm tra toàn quốc) để nhận chứng chỉ.</p><p><strong>STEM Education</strong> không phải là "lập trình máy tính". STEM = Science, Technology, Engineering, Mathematics. Tại TVA, STEM được áp dụng qua các dự án thực tế: ví dụ, lớp 3 học về "các loài động vật" không phải qua sách giáo khoa mà qua dự án "Thiết kế một khu bảo tồn cho loài động vật quý hiếm"—em sẽ nghiên cứu (Science), vẽ kế hoạch (Engineering), sử dụng công nghệ (Technology), và tính toán chi phí (Mathematics). Như vậy, em không chỉ học mà **vận dụng thực tế**.</p><p><strong>Kỹ năng mềm</strong> được phát triển xuyên suốt: Giáo viên khuyến khích em đặt câu hỏi, thảo luận, giải quyết xung đột bạn bè một cách hòa bình, lãnh đạo các nhóm dự án nhỏ. Không có em nào bị "bắt quỳ" nếu câu trả lời sai—sai lầm là cơ hội học tập. Kết quả là em trở thành những người tự tin, dám thử, có khả năng giao tiếp & hợp tác.</p><p><strong>Tiếng Việt</strong> cũng được ưu tiên bằng tiếng Anh. Chúng tôi không tin vào việc "xóa nhòa" căn bản tiếng mẹ đẻ—trái lại, em sẽ học viết tốt, biết yêu thích văn hóa Việt Nam, hiểu rõ lịch sử đất nước. Chương trình bao gồm đọc truyện dân gian, học các nhà thơ cổ, viết văn sáng tạo, và tham gia các dịp văn hóa truyền thống.</p>
+        <p><strong>Tiểu học Việt Anh không chỉ "dạy" mà "phát triển con người".</strong> Chúng tôi tin rằng giáo dục tiểu học là nền tảng quan trọng nhất—nó quyết định liệu em nhỏ sẽ yêu thích học hỏi hay sợ đến trường. Vì vậy, chúng tôi thiết kế một chương trình không chỉ khó (Cambridge Primary) mà còn yêu thương, không chỉ lý thuyết mà còn thực hành, không chỉ Anh-Toán mà còn toàn diện.</p><p><strong>Cambridge Primary</strong> là một chương trình giáo dục quốc tế được thiết kế bởi các chuyên gia Đại học Cambridge. Nó tập trung vào 5 lĩnh vực: (1) <strong>English</strong>—đọc, viết, nói tiếng Anh ở các chuẩn quốc tế, (2) <strong>Mathematics</strong>—toán học không chỉ công thức mà khái niệm & giải quyết vấn đề, (3) <strong>Science</strong>—khám phá tự nhiên, làm thí nghiệm, lập giả thuyết, (4) <strong>Global Perspectives</strong>—hiểu biết thế giới, văn hóa khác nhau, (5) <strong>Digital Literacy</strong>—kỹ năng công nghệ trong thế kỉ 21. Khi hoàn thành lớp 5, học sinh có thể tham gia Cambridge Primary Checkpoint (bài kiểm tra toàn quốc) để nhận chứng chỉ.</p><p><strong>STEM Education</strong> không phải là "lập trình máy tính". STEM = Science, Technology, Engineering, Mathematics. Tại TVA, STEM được áp dụng qua các dự án thực tế: ví dụ, lớp 3 học về "các loài động vật" không phải qua sách giáo khoa mà qua dự án "Thiết kế một khu bảo tồn cho loài động vật quý hiếm"—em sẽ nghiên cứu (Science), vẽ kế hoạch (Engineering), sử dụng công nghệ (Technology), và tính toán chi phí (Mathematics). Như vậy, em không chỉ học mà <strong>vận dụng thực tế</strong>.</p><p><strong>Kỹ năng mềm</strong> được phát triển xuyên suốt: Giáo viên khuyến khích em đặt câu hỏi, thảo luận, giải quyết xung đột bạn bè một cách hòa bình, lãnh đạo các nhóm dự án nhỏ. Không có em nào bị phạt nếu câu trả lời sai—sai lầm là cơ hội học tập. Kết quả là em trở thành những người tự tin, dám thử, có khả năng giao tiếp & hợp tác.</p><p><strong>Tiếng Việt</strong> cũng được ưu tiên như tiếng Anh. Chúng tôi không tin vào việc "xóa nhòa" căn bản tiếng mẹ đẻ—trái lại, em sẽ học viết tốt, biết yêu thích văn hóa Việt Nam, hiểu rõ lịch sử đất nước. Chương trình bao gồm đọc truyện dân gian, học các nhà thơ cổ, viết văn sáng tạo, và tham gia các dịp văn hóa truyền thống.</p>
     </section>
 
     <!-- Contact Form Section -->
     <section class="body-section" id="contact-form">
-        <div class="form-section">
-            <h3>📋 Đăng ký tư vấn & tham quan miễn phí</h3>
-            <p style="margin-bottom: 1rem; color: var(--text-light);">
-                Hãy để lại thông tin của bạn, chúng tôi sẽ liên hệ trong vòng 2 giờ để sắp xếp tham quan và giải đáp mọi thắc mắc.
-            </p>
-            <div class="form-placeholder">
-                Form ID: FNL-TH-CURRICULUM-DOWNLOAD-001<br>
-                Pipeline Stage: Lead - Tiểu học - High Intent<br>
-                <strong>← Embed GHL form iframe here →</strong>
+        <form id="squeeze-form-tieu-hoc-chuong-trinh-hoc" class="lead-form lf" data-funnel-code="tieu-hoc-chuong-trinh-hoc" data-phone-first="1" novalidate>
+            <input type="text" name="_hp_web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+            <div class="form-step" data-step="1">
+                <div class="form-step-content">
+                    <div class="form-progress">
+                        <div class="form-progress__step form-progress__step--active"><span class="form-progress__dot">1</span><span class="form-progress__label">Điền thông tin</span></div>
+                        <div class="form-progress__line"></div>
+                        <div class="form-progress__step"><span class="form-progress__dot">2</span><span class="form-progress__label">Nhận tư vấn</span></div>
+                    </div>
+                    <p class="form-step-title">Đăng ký tư vấn &amp; tham quan miễn phí</p>
+                    <div class="form-group">
+                        <label class="form-label" for="parent-name-tieu-hoc-chuong-trinh-hoc">Họ và tên phụ huynh</label>
+                        <input type="text" id="parent-name-tieu-hoc-chuong-trinh-hoc" name="parent_name" class="form-input form-input--large" autocomplete="name" required>
+                        <span class="form-error" role="alert"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="phone-tieu-hoc-chuong-trinh-hoc">Số điện thoại</label>
+                        <div class="form-phone">
+                            <button type="button" class="form-cc" data-cc-nut data-iso="VN" aria-haspopup="dialog" aria-expanded="false" aria-label="Mã vùng: Việt Nam +84">
+                                <span class="form-cc__co"><span class="cc-co" aria-hidden="true"><svg viewBox="0 0 36 24" width="24" height="16" focusable="false"><path fill="#da251d" d="M0 0h36v24H0z"/><path fill="#ff0" d="M18 5l1.66 5.11h5.38l-4.35 3.16 1.66 5.12L18 15.23l-4.35 3.16 1.66-5.12-4.35-3.16h5.38z"/></svg></span></span>
+                                <span class="form-cc__ma">+84</span>
+                                <svg class="form-cc__mui" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <input type="tel" id="phone-tieu-hoc-chuong-trinh-hoc" name="phone" class="form-input form-input--large" placeholder="0912 345 678" inputmode="tel" autocomplete="tel" pattern="[0-9\+\-\s\(\)]+" required data-ma-vung>
+                            <input type="hidden" name="phone_cc" value="VN" data-ma="84" autocomplete="off">
+                        </div>
+                        <span class="form-error" role="alert"></span>
+                    </div>
+                    <button type="button" class="form-btn form-btn--next" data-action="next-step">Nhận tư vấn ngay <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+                    <p class="form-social-proof">Nhà trường phản hồi trong 24 giờ làm việc</p>
+                </div>
             </div>
-            <a href="https://zalo.me/1678310120468101523" target="_blank" class="btn-primary">
+            <div class="form-step" data-step="2" hidden>
+                <div class="form-step-content">
+                    <div class="form-progress">
+                        <div class="form-progress__step form-progress__step--done"><span class="form-progress__dot">&#10003;</span><span class="form-progress__label">Điền thông tin</span></div>
+                        <div class="form-progress__line form-progress__line--active"></div>
+                        <div class="form-progress__step form-progress__step--active"><span class="form-progress__dot">2</span><span class="form-progress__label">Nhận tư vấn</span></div>
+                    </div>
+                    <p class="form-step-title">Nhận thêm thông tin qua email</p>
+                    <p class="form-step-description">Không bắt buộc. Bỏ trống vẫn gửi được, tư vấn viên sẽ gọi hoặc nhắn Zalo cho anh/chị.</p>
+                    <div class="form-group">
+                        <label class="form-label" for="email-tieu-hoc-chuong-trinh-hoc">Email (không bắt buộc)</label>
+                        <input type="email" id="email-tieu-hoc-chuong-trinh-hoc" name="email" class="form-input form-input--large" autocomplete="email">
+                        <span class="form-error" role="alert"></span>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="form-btn form-btn--back" data-action="prev-step"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Quay lại</button>
+                        <button type="submit" class="form-btn form-btn--submit">Đăng ký ngay</button>
+                    </div>
+                    <button type="button" class="form-skip" data-action="skip-step2">Bỏ qua, tư vấn viên gọi cho tôi</button>
+                </div>
+            </div>
+            <div class="form-step form-success" data-step="success" hidden>
+                <div class="form-step-content">
+                    <div class="success-icon-wrapper">
+                        <div class="success-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+                        <div class="success-ring"></div>
+                    </div>
+                    <p class="form-step-title">Đăng ký thành công!</p>
+                    <p class="form-step-description">Cảm ơn bạn đã đăng ký! Chúng tôi sẽ liên hệ với bạn trong 24 giờ.</p>
+                    <div class="success-next-steps"><p class="success-next-step">Bước tiếp theo: Kiểm tra email và Zalo để nhận thông tin chi tiết</p></div>
+                    <button type="button" class="form-btn form-btn--new" data-action="reset-form">Đăng ký khác</button>
+                </div>
+            </div>
+            <input type="hidden" name="funnel_code" value="tieu-hoc-chuong-trinh-hoc">
+            <input type="hidden" name="school_level" value="tieu-hoc">
+            <input type="hidden" name="source" value="squeeze-landing">
+        </form>
+        <p style="margin:1.25rem 0 0;text-align:center">
+            <a href="https://zalo.me/1678310120468101523" target="_blank" rel="noopener" class="btn-primary">
                 💬 Nhắn tin Zalo ngay
             </a>
-        </div>
+        </p>
+        <script src="/js/va-utm.js"></script>
+        <script src="/js/chon-ma-vung.min.js?v=1" defer></script>
+        <script src="/js/lead-form-2step.min.js?v=6" defer></script>
     </section>
 
     <!-- FAQ Section -->
@@ -692,7 +707,7 @@ h2{text-align:center}
                         <span class="faq-toggle">▼</span>
                     </div>
                     <div class="faq-answer">
-                        Nhiều trường chỉ có "khóa học STEM" riêng rẽ (1-2 tiết/tuần). Tại TVA, STEM được tích hợp vào tất cả các môn học: trong Toán, em giải quyết vấn đề thực tế; trong Science, em làm thí nghiệm; trong Art, em thiết kế các đối tượng ba chiều. Nó không phải một "môn học" mà một **cách tiếp cận học tập**.
+                        Nhiều trường chỉ có "khóa học STEM" riêng rẽ (1-2 tiết/tuần). Tại TVA, STEM được tích hợp vào tất cả các môn học: trong Toán, em giải quyết vấn đề thực tế; trong Science, em làm thí nghiệm; trong Art, em thiết kế các đối tượng ba chiều. Nó không phải một "môn học" mà một <strong>cách tiếp cận học tập</strong>.
                     </div>
                 </div>
                 <div class="faq-item" data-faq="2">

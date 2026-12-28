@@ -26,36 +26,16 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/thcs/lop-6/early-bird
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-    }html, body{
-      width: 100%;
-      height: 100%;
     }body{
       font-family: 'Open Sans', sans-serif;
       background: linear-gradient(135deg, #26275D 0%, #0F2A4A 100%);
       color: #1F1F1F;
-      padding: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       min-height: 100vh;
+      padding-bottom: 20px;
     }.container{
-      width: 100%;
-      max-width: 600px;
-    }.countdown-badge{
-      display: inline-block;
-      background: #f9dd0e;
-      color: #fff;
-      padding: 12px 24px;
-      border-radius: 50px;
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 24px;
-      text-align: center;
-      width: 100%;
-      letter-spacing: 0.5px;
-    }.countdown-timer{
-      font-family: 'Montserrat', sans-serif;
-      font-size: 1.1rem;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 28px 20px 0;
     }h1{
       font-family: 'Montserrat', sans-serif;
       font-size: 2rem;
@@ -95,7 +75,7 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/thcs/lop-6/early-bird
       font-family: 'Montserrat', sans-serif;
     }#btnStep1:hover,
     #btnStep2:hover{
-      background: #D46A1F !important;
+      background: #ffe733 !important;
       transform: translateY(-2px);
       box-shadow: 0 6px 20px rgba(249, 221, 14, 0.4);
     }#btnStep1:active,
@@ -167,14 +147,10 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/thcs/lop-6/early-bird
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->
   <div style="background:#26275D;color:#e2e8f0;font-size:1rem;padding:0.45rem 0;text-align:center;font-family:'Open Sans',sans-serif;">
-    <a href="tel:0916961409" style="color:#e2e8f0;text-decoration:none;margin-right:1.5rem;">📞 Hotline: 0916 961 409</a>
-    <a href="https://zalo.me/1678310120468101523" style="color:#e2e8f0;text-decoration:none;" target="_blank" rel="noopener">💬 Zalo: 0916 961 409</a>
+    <a href="tel:0916961409" style="color:#e2e8f0;text-decoration:none;margin-right:1.5rem;white-space:nowrap;">📞 Hotline: 0916 961 409</a>
+    <a href="https://zalo.me/1678310120468101523" style="color:#e2e8f0;text-decoration:none;white-space:nowrap;" target="_blank" rel="noopener">💬 Zalo: 0916 961 409</a>
   </div>
   <div class="container">
-    <div class="countdown-badge">
-      ⏳ Chỉ còn <span class="countdown-timer"><span id="countdownHours">72</span>h <span id="countdownMins">00</span>m</span>
-    </div>
-
     <h1>Early Bird THCS 2026 – Đóng trước trọn cấp 4 năm, giảm tới 36% học phí và khoá giá theo năm đầu</h1>
 
     <p class="subtitle">Đăng ký ngay hôm nay để giữ mức học phí thấp nhất và ưu tiên lộ trình lớp 6–9</p>
@@ -192,7 +168,7 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/thcs/lop-6/early-bird
             <input type="checkbox" checked style="margin-top:2px" />
             Tôi đồng ý nhận thông tin từ Trường Việt Anh
           </label>
-          <button id="btnStep1" type="button" style="width:100%;padding:16px;background:#f9dd0e;color:#fff;border:none;border-radius:12px;font-size:1.1rem;font-weight:700;cursor:pointer">Tiếp tục →</button>
+          <button id="btnStep1" type="button" style="width:100%;padding:16px;background:#f9dd0e;color:#26275D;border:none;border-radius:12px;font-size:1.1rem;font-weight:700;cursor:pointer">Tiếp tục →</button>
         </div>
         <div id="step2" style="display:none">
           <p style="font-size:1rem;color:#26275D;font-weight:600;margin-bottom:12px">Bước 2: Thông tin của bạn</p>
@@ -200,11 +176,10 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/thcs/lop-6/early-bird
           <input id="phoneInput" type="tel" placeholder="Số điện thoại / Zalo" style="width:100%;padding:14px 16px;border:2px solid #E5E7EB;border-radius:12px;font-size:1rem;margin-bottom:10px;outline:none" />
           <select id="extraSelect" style="width:100%;padding:14px 16px;border:2px solid #E5E7EB;border-radius:12px;font-size:1rem;margin-bottom:12px;outline:none;background:#fff;color:#374151">
             <option value="">Chọn cơ sở quan tâm</option>
-            <option value="co-so-1-quan-3">Cơ sở 1 – Quận 3</option>
-            <option value="co-so-2-quan-7">Cơ sở 2 – Quận 7</option>
-            <option value="co-so-3-thu-duc">Cơ sở 3 – Thủ Đức</option>
+            <option value="Gò Vấp">Cơ sở Gò Vấp (160/72 Phan Huy Ích)</option>
+            <option value="Bình Tân">Cơ sở Bình Tân (số 7 Đường 38A)</option>
           </select>
-          <button id="btnStep2" type="button" style="width:100%;padding:16px;background:#f9dd0e;color:#fff;border:none;border-radius:12px;font-size:1.1rem;font-weight:700;cursor:pointer">Đăng ký nhận ưu đãi</button>
+          <button id="btnStep2" type="button" style="width:100%;padding:16px;background:#f9dd0e;color:#26275D;border:none;border-radius:12px;font-size:1.1rem;font-weight:700;cursor:pointer">Đăng ký nhận ưu đãi</button>
         </div>
       </div>
       <div id="thankYou" style="display:none;text-align:center;padding:32px 16px">
@@ -221,13 +196,10 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/thcs/lop-6/early-bird
       <div class="trust-item">
         <span>✓</span> GRIT · CHAMPIONS · LEADERS
       </div>
-      <div class="trust-item">
-        <span>✓</span> Đã có 127 phụ huynh đăng ký
-      </div>
     </div>
 
     <div class="footer">
-      <p>© 2026 Trường Liên Cấp Việt Anh. Bảo mật thông tin <a href="#">tại đây</a></p>
+      <p>© 2026 Trường Liên Cấp Việt Anh. Bảo mật thông tin <a href="/chinh-sach-bao-mat/">tại đây</a></p>
     </div>
   </div>
 
@@ -295,7 +267,7 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/thcs/lop-6/early-bird
         if(!phoneRegex.test(phone)){phoneInput.style.borderColor='#EF4444';ok=false}else{phoneInput.style.borderColor=''}
         if(!ok)return;
 
-        var data={email:storedEmail,parent_name:name,phone:phone,school_level:'thcs',grade:'lop-6',funnel_code:P,page_variant:V,extra_field:extra,utm_source:utm.source,utm_medium:utm.medium,utm_campaign:utm.campaign,utm_content:utm.content,utm_term:utm.term,pke_mkter:utm.pke,fbclid:utm.fbclid,gclid:utm.gclid,ttclid:utm.ttclid,submitted_at:new Date().toISOString(),page_url:window.location.href};
+        var data={email:storedEmail,parent_name:name,phone:phone,school_level:'thcs',grade:'lop-6',funnel_code:P,page_variant:V,note:'Trang: '+location.pathname+(extra?'. Cơ sở quan tâm: '+extra:''),utm_source:utm.source,utm_medium:utm.medium,utm_campaign:utm.campaign,utm_content:utm.content,utm_term:utm.term,pke_mkter:utm.pke,fbclid:utm.fbclid,gclid:utm.gclid,ttclid:utm.ttclid,submitted_at:new Date().toISOString(),page_url:window.location.href};
 
         window.dataLayer=window.dataLayer||[];
         window.dataLayer.push({event:'generate_lead',page_variant:V,funnel:P,school_level:'thcs',grade:'lop-6'});
@@ -312,21 +284,6 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/thcs/lop-6/early-bird
       document.getElementById('btnStep1').onclick=handleStep1;
       document.getElementById('btnStep2').onclick=handleStep2Submit;
       emailInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();handleStep1()}});
-
-      // Countdown timer
-      function updateCountdown(){
-        var now=new Date();
-        var target=new Date(now.getTime()+72*60*60*1000);
-        var diff=target-now;
-        if(diff>0){
-          var hours=Math.floor(diff/(1000*60*60));
-          var mins=Math.floor((diff%(1000*60*60))/(1000*60));
-          document.getElementById('countdownHours').textContent=hours;
-          document.getElementById('countdownMins').textContent=mins<10?'0'+mins:mins;
-        }
-      }
-      updateCountdown();
-      setInterval(updateCountdown,60000);
     })();
   </script>
     <script src="/js/phone-vn.js?v=6" defer></script>
