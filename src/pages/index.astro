@@ -22,6 +22,10 @@ import CampusMap from '../components/homepage/CampusMap.astro';
 import TinTucTheoTuoi from '../components/homepage/TinTucTheoTuoi.astro';
 import HienTheoCuon from '../components/homepage/HienTheoCuon.astro';
 import BrochureFormSection from '../components/homepage/BrochureFormSection.astro';
+import DangKyCon from '../components/trang/trang-con/DangKyCon.astro';
+import FormCon from '../components/trang/trang-con/FormCon.astro';
+import { LOP_CHON } from '../data/lop-chon';
+import '../styles/dau-con.css';
 import FAQSectionHome from '../components/homepage/FAQSectionHome.astro';
 import CommitmentSection from '../components/homepage/CommitmentSection.astro';
 import ClosingCTASection from '../components/homepage/ClosingCTASection.astro';
@@ -134,6 +138,29 @@ const testimonials = cmsVideoTestimonials.length > 0
       <LyDoPhiThuong />
 
       <div class="page-flow">
+        {/* 27/12: mời để lại số ở khoảng màn thứ ba, trước đây form đầu tiên nằm sâu hai phần ba trang */}
+        <div class="tm">
+          <DangKyCon
+            id="con-lop-may"
+            tieuDe="Con sắp vào lớp mấy?"
+            mo="Tư vấn học phí đúng khối của con và mức ưu đãi gia đình được hưởng."
+            lop={LOP_CHON}
+            anh={{ goc: '/images/trang/trang-con/tieu-hoc-nhom-ban-quanh-ban', alt: 'Học sinh tiểu học Việt Anh ngồi quanh bàn ghép', viTri: '50% 40%' }}
+          >
+            <FormCon
+              formId="home-lop"
+              nhanForm
+              funnelCode="home-chon-lop"
+              schoolLevel=""
+              title=""
+              description=""
+              socialProof=""
+              nextText="Nhận tư vấn"
+              submitText="Gửi thông tin"
+              successMessage="Đã nhận thông tin của bạn. Nhân viên tư vấn sẽ liên hệ trong 24 giờ làm việc."
+            />
+          </DangKyCon>
+        </div>
         <WorriesSection />
         <StatsAndTrust />
         <PhilosophySection />

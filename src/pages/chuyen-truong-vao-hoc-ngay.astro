@@ -16,6 +16,8 @@
 // → nếu bắt partial bằng SĐT trước thì lần submit đầy đủ sau đó bị nuốt, mất tên/lớp/khu vực.
 import { schoolFacts } from '../data/school-facts';
 
+import { LOP_CHON } from '../data/lop-chon';
+
 const HOTLINE = '0916 961 409';
 const HOTLINE_TEL = 'tel:+84916961409';
 const ZALO = 'https://zalo.me/1678310120468101523';
@@ -108,6 +110,8 @@ const steps = [
 ];
 
 // value phải trùng key trong KHOI_QUAN_TAM_MAP của worker để Pancake điền đúng "Khối quan tâm".
+const giaLop = Object.fromEntries(LOP_CHON.filter((l) => l.gia).map((l) => [l.v, l.gia![0][1]]));
+
 const gradeGroups = [
   {
     label: 'Mầm Non',
@@ -365,6 +369,12 @@ select.fi{
   background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235B5F7D' stroke-width='2'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E");
 }
 textarea.fi{min-height:88px;resize:vertical}
+.gia-lop{margin:-6px 0 0;padding:12px 14px;border-radius:12px;background:#f9dd0e;color:var(--navy);font-size:15px;line-height:1.5}
+.gia-lop[hidden]{display:none}
+.gia-lop :global(b){display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.them>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.them[open]>summary{margin-bottom:6px}
+.them>div{margin-bottom:13px}
 .fe{display:none;color:var(--red);font-size:13.5px;margin-top:5px;font-weight:600}
 .fe.on{display:block}
 .fnote{font-size:13.5px;color:var(--muted);font-style:italic;margin-top:13px;text-align:center}
@@ -480,7 +490,7 @@ footer a{color:var(--amber);text-decoration:none}
   .hero-form-slot textarea.fi{min-height:70px}
 
   /* Section form ở dưới đổi vai: khi form đã lên hero thì hiện lời nhắc + nút cuộn lên */
-  body.form-in-hero .form-sec .form-card{display:none}
+  body.form-in-hero .form-sec{display:none}
   body.form-in-hero .form-moved{
     display:block;margin-top:30px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
     border-radius:18px;padding:30px;text-align:center;
@@ -588,6 +598,98 @@ footer a{color:var(--amber);text-decoration:none}
   </div>
 </section>
 
+<!-- ═══ FORM ═══ -->
+<section class="form-sec" id="dang-ky">
+  <div class="wrap narrow">
+    <div class="center">
+      <span class="eyebrow">Đăng ký</span>
+      <h2 class="sec">Nhận tư vấn chuyển trường cho con</h2>
+      <p class="sec-sub">
+        Điền thông tin để Trường Việt Anh liên hệ và tư vấn phương án phù hợp nhất cho gia đình.
+      </p>
+    </div>
+
+    <!-- Mobile: form ở đây. Desktop: JS nhấc #formCard lên hero, khối .form-moved thế chỗ. -->
+    <div id="formHome">
+      <div class="form-card" id="formCard">
+        <div class="fc-head">
+          <h2>Nhận tư vấn chuyển trường cho con</h2>
+          <p>Tư vấn viên liên hệ trong giờ hành chính 8:00–21:00.</p>
+        </div>
+
+        <form id="leadForm" novalidate>
+          <div class="fgrid">
+            <div>
+              <label for="fGrade">Con đang học lớp <span class="req">*</span></label>
+              <select class="fi" id="fGrade" name="grade">
+                <option value="">— Chọn lớp —</option>
+                {gradeGroups.map((g) => (
+                  <optgroup label={g.label}>
+                    {g.options.map((o) => <option value={o.v}>{o.t}</option>)}
+                  </optgroup>
+                ))}
+              </select>
+              <div class="fe" id="eGrade">Vui lòng chọn lớp con đang học</div>
+            </div>
+            <p class="gia-lop" id="giaLop" role="status" data-gia={JSON.stringify(giaLop)} hidden></p>
+
+            <div>
+              <label for="fName">Họ và tên phụ huynh <span class="req">*</span></label>
+              <input class="fi" type="text" id="fName" name="parent_name" placeholder="Nguyễn Thị Lan" autocomplete="name" />
+              <div class="fe" id="eName">Vui lòng nhập họ tên của ba/mẹ</div>
+            </div>
+
+            <div>
+              <label for="fPhone">Số điện thoại <span class="req">*</span></label>
+              <input class="fi" type="tel" id="fPhone" name="phone" placeholder="0912 345 678" autocomplete="tel" inputmode="tel" />
+              <div class="fe" id="ePhone">Vui lòng nhập số điện thoại hợp lệ (10 số)</div>
+            </div>
+
+            {/* Email KHÔNG bắt buộc — cố ý. Đây là trang urgency "vào học ngay", thêm ô
+                bắt buộc là rớt tỉ lệ điền. Nhưng thiếu hẳn email thì contact bên GHL không
+                có địa chỉ nào để đưa vào chuỗi nurture, nên vẫn hỏi và chỉ validate khi
+                ba/mẹ có nhập. Pancake không cần email nên bỏ trống cũng không ảnh hưởng. */}
+            <details class="them">
+              <summary>Thêm thông tin (không bắt buộc)</summary>
+            <div>
+              <label for="fEmail">Email</label>
+              <input class="fi" type="email" id="fEmail" name="email" placeholder="email@cua-ban.com" autocomplete="email" inputmode="email" />
+              <div class="fe" id="eEmail">Email chưa đúng định dạng</div>
+            </div>
+
+            <div>
+              <label for="fArea">Khu vực đang sinh sống</label>
+              <input class="fi" type="text" id="fArea" name="province" placeholder="VD: Quận 10, Gò Vấp, Bình Tân…" autocomplete="address-level2" />
+            </div>
+
+            <div>
+              <label for="fNeed">Nhu cầu cần hỗ trợ</label>
+              <textarea class="fi" id="fNeed" name="note" placeholder="VD: cần vào học trong tuần, cần xe đưa đón, cần tư vấn hồ sơ chuyển trường…"></textarea>
+            </div>
+            </details>
+
+            <div>
+              <button class="btn btn-primary btn-block" type="submit" id="submitBtn">NHẬN TƯ VẤN NGAY</button>
+            </div>
+          </div>
+          <p class="fnote">Thông tin của ba mẹ được bảo mật và chỉ dùng để tư vấn tuyển sinh.</p>
+        </form>
+
+        <div class="success" id="formSuccess">
+          <div class="tick">✅</div>
+          <h3>Đã nhận thông tin của ba mẹ!</h3>
+          <p>Tư vấn viên Trường Việt Anh sẽ liên hệ trong thời gian sớm nhất (8:00–21:00 mỗi ngày).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-moved">
+      <p>Form đăng ký đang mở sẵn ở đầu trang — ba mẹ chỉ cần điền 3 thông tin là xong.</p>
+      <a class="btn btn-primary" href="#dang-ky" data-cta="moved-form">ĐIỀN FORM ĐĂNG KÝ</a>
+    </div>
+  </div>
+</section>
+
 <!-- ═══ SOLUTIONS ═══ -->
 <section>
   <div class="wrap">
@@ -649,94 +751,6 @@ footer a{color:var(--amber);text-decoration:none}
     </div>
     <div class="center">
       <a class="btn btn-navy" href="#dang-ky" data-cta="process-form">ĐẶT LỊCH THAM QUAN TRƯỜNG</a>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ FORM ═══ -->
-<section class="form-sec" id="dang-ky">
-  <div class="wrap narrow">
-    <div class="center">
-      <span class="eyebrow">Đăng ký</span>
-      <h2 class="sec">Nhận tư vấn chuyển trường cho con</h2>
-      <p class="sec-sub">
-        Điền thông tin để Trường Việt Anh liên hệ và tư vấn phương án phù hợp nhất cho gia đình.
-      </p>
-    </div>
-
-    <!-- Mobile: form ở đây. Desktop: JS nhấc #formCard lên hero, khối .form-moved thế chỗ. -->
-    <div id="formHome">
-      <div class="form-card" id="formCard">
-        <div class="fc-head">
-          <h2>Nhận tư vấn chuyển trường cho con</h2>
-          <p>Tư vấn viên liên hệ trong giờ hành chính 8:00–21:00.</p>
-        </div>
-
-        <form id="leadForm" novalidate>
-          <div class="fgrid">
-            <div>
-              <label for="fName">Họ và tên phụ huynh <span class="req">*</span></label>
-              <input class="fi" type="text" id="fName" name="parent_name" placeholder="Nguyễn Thị Lan" autocomplete="name" />
-              <div class="fe" id="eName">Vui lòng nhập họ tên của ba/mẹ</div>
-            </div>
-
-            <div>
-              <label for="fPhone">Số điện thoại <span class="req">*</span></label>
-              <input class="fi" type="tel" id="fPhone" name="phone" placeholder="0912 345 678" autocomplete="tel" inputmode="tel" />
-              <div class="fe" id="ePhone">Vui lòng nhập số điện thoại hợp lệ (10 số)</div>
-            </div>
-
-            {/* Email KHÔNG bắt buộc — cố ý. Đây là trang urgency "vào học ngay", thêm ô
-                bắt buộc là rớt tỉ lệ điền. Nhưng thiếu hẳn email thì contact bên GHL không
-                có địa chỉ nào để đưa vào chuỗi nurture, nên vẫn hỏi và chỉ validate khi
-                ba/mẹ có nhập. Pancake không cần email nên bỏ trống cũng không ảnh hưởng. */}
-            <div>
-              <label for="fEmail">Email <span class="opt">(không bắt buộc)</span></label>
-              <input class="fi" type="email" id="fEmail" name="email" placeholder="email@cua-ban.com" autocomplete="email" inputmode="email" />
-              <div class="fe" id="eEmail">Email chưa đúng định dạng</div>
-            </div>
-
-            <div>
-              <label for="fGrade">Con đang học lớp <span class="req">*</span></label>
-              <select class="fi" id="fGrade" name="grade">
-                <option value="">— Chọn lớp —</option>
-                {gradeGroups.map((g) => (
-                  <optgroup label={g.label}>
-                    {g.options.map((o) => <option value={o.v}>{o.t}</option>)}
-                  </optgroup>
-                ))}
-              </select>
-              <div class="fe" id="eGrade">Vui lòng chọn lớp con đang học</div>
-            </div>
-
-            <div>
-              <label for="fArea">Khu vực đang sinh sống</label>
-              <input class="fi" type="text" id="fArea" name="province" placeholder="VD: Quận 10, Gò Vấp, Bình Tân…" autocomplete="address-level2" />
-            </div>
-
-            <div>
-              <label for="fNeed">Nhu cầu cần hỗ trợ</label>
-              <textarea class="fi" id="fNeed" name="note" placeholder="VD: cần vào học trong tuần, cần xe đưa đón, cần tư vấn hồ sơ chuyển trường…"></textarea>
-            </div>
-
-            <div>
-              <button class="btn btn-primary btn-block" type="submit" id="submitBtn">NHẬN TƯ VẤN NGAY</button>
-            </div>
-          </div>
-          <p class="fnote">Thông tin của ba mẹ được bảo mật và chỉ dùng để tư vấn tuyển sinh.</p>
-        </form>
-
-        <div class="success" id="formSuccess">
-          <div class="tick">✅</div>
-          <h3>Đã nhận thông tin của ba mẹ!</h3>
-          <p>Tư vấn viên Trường Việt Anh sẽ liên hệ trong thời gian sớm nhất (8:00–21:00 mỗi ngày).</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="form-moved">
-      <p>Form đăng ký đang mở sẵn ở đầu trang — ba mẹ chỉ cần điền 3 thông tin là xong.</p>
-      <a class="btn btn-primary" href="#dang-ky" data-cta="moved-form">ĐIỀN FORM ĐĂNG KÝ</a>
     </div>
   </div>
 </section>
@@ -890,6 +904,18 @@ footer a{color:var(--amber);text-decoration:none}
     return '';
   }
 
+  /* Chọn lớp là thấy học phí lớp đó (số lấy từ bảng học phí chung) */
+  var oLop = document.getElementById('fGrade'), oGia = document.getElementById('giaLop');
+  var GIA = JSON.parse(oGia.getAttribute('data-gia') || '{}');
+  oLop.addEventListener('change', function(){
+    var so = GIA[oLop.value];
+    oGia.hidden = !so;
+    if (!so) return;
+    oGia.textContent = 'Học phí ' + oLop.options[oLop.selectedIndex].text.toLowerCase() + ' năm học 2026–2027';
+    var b = document.createElement('b'); b.textContent = so; oGia.appendChild(b);
+    oGia.appendChild(document.createTextNode('Chưa gồm ăn uống và các khoản khác.'));
+  });
+
   form.addEventListener('submit', function(ev){
     ev.preventDefault();
 
@@ -909,6 +935,7 @@ footer a{color:var(--amber);text-decoration:none}
     else mark('fEmail','eEmail',false);
     if (bad) {
       var first = form.querySelector('.fi.err');
+      if (first && first.closest('details')) first.closest('details').open = true;
       if (first) { first.focus(); first.scrollIntoView({ behavior:'smooth', block:'center' }); }
       return;
     }

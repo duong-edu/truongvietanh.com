@@ -57,6 +57,7 @@ import {
   NOI_TRU_BINH_TAN,
   NOI_TRU_GO_VAP,
 } from '../data/hoc-phi';
+import { LOP_CHON } from '../data/lop-chon';
 
 const canonical = 'https://truongvietanh.com/hoc-phi';
 
@@ -444,11 +445,12 @@ const structuredData = [
     id="dang-ky"
     tieuDe="Con sắp vào lớp mấy?"
     mo="Tư vấn học phí đúng khối của con và mức ưu đãi gia đình được hưởng."
-    lop={[{ v: 'mam-non', ten: 'Mầm non' }, { v: 'lop-1', ten: '1', doc: 'Lớp 1' }, { v: 'lop-2', ten: '2', doc: 'Lớp 2' }, { v: 'lop-3', ten: '3', doc: 'Lớp 3' }, { v: 'lop-4', ten: '4', doc: 'Lớp 4' }, { v: 'lop-5', ten: '5', doc: 'Lớp 5' }, { v: 'lop-6', ten: '6', doc: 'Lớp 6' }, { v: 'lop-7', ten: '7', doc: 'Lớp 7' }, { v: 'lop-8', ten: '8', doc: 'Lớp 8' }, { v: 'lop-9', ten: '9', doc: 'Lớp 9' }, { v: 'lop-10', ten: '10', doc: 'Lớp 10' }, { v: 'lop-11', ten: '11', doc: 'Lớp 11' }, { v: 'lop-12', ten: '12', doc: 'Lớp 12' }]}
+    lop={LOP_CHON}
     anh={{ goc: '/images/trang/trang-con/ky-luat-tich-cuc-co-tro-gio-tay', alt: 'Cô giáo và học sinh Trường Việt Anh cùng giơ tay trong giờ học', viTri: '50% 35%' }}
   >
     <FormCon
       formId="hp"
+      nhanForm
       funnelCode="pillar-hoc-phi-2026"
       schoolLevel=""
       title=""
