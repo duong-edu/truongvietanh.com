@@ -14,7 +14,8 @@ import '../../../styles/ban-hang.css';
 import '../../../styles/dau-con.css';
 
 type Props = {
-  bo: { goc: string; co: number[]; avif?: number[]; rong: number; cao: number };
+  /** `avifDt`: AVIF cho màn từ 900px trở xuống; `avif`: cho máy tính. Cùng luật với DauCon. */
+  bo: { goc: string; co: number[]; avif?: number[]; avifDt?: number[]; rong: number; cao: number };
   alt: string;
   viTri?: string;
   viTriDt?: string;
@@ -33,6 +34,7 @@ const kieuAnh = [viTri ? `--tc-vt:${viTri}` : '', viTriDt ? `--tc-vt-dt:${viTriD
 <Fragment set:html={veBreadcrumb(duong)} />
 <section class="tm-dau tc-dau bh-dau" id="sp-hero" data-dau aria-labelledby="tc-h1">
   <picture class="tc-dau__nen" style={kieuAnh}>
+    {bo.avifDt?.length ? <source type="image/avif" media="(max-width: 900px)" srcset={boSet('avif', bo.avifDt)} sizes={CO_HIEN} /> : null}
     {bo.avif?.length ? <source type="image/avif" media="(min-width: 901px)" srcset={boSet('avif', bo.avif)} sizes={CO_HIEN} /> : null}
     <img
       src={`${bo.goc}-1280.webp`}

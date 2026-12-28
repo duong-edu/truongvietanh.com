@@ -1,0 +1,22 @@
+---
+/**
+ * Khối tác giả cho trang trụ kiểu gi-* (THCS, THPT). Cùng ảnh và id với TacGiaCon (các trang như /tieu-hoc).
+ * Giữ id "ve-tac-gia" vì dòng cập nhật ở đầu trang link xuống đây.
+ */
+type Props = { ngay: string };
+const { ngay } = Astro.props;
+---
+<aside class="gi-tacgia" id="ve-tac-gia" aria-labelledby="ve-tac-gia-td">
+  <img src="/images/nho/tac-gia-nguyen-manh-duong-192.webp" alt="Nguyễn Mạnh Dương" class="notranslate" translate="no" width="64" height="64" loading="lazy" decoding="async" />
+  <div>
+    <h2 id="ve-tac-gia-td">Về tác giả</h2>
+    <p><span class="notranslate" translate="no">Nguyễn Mạnh Dương</span>, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ từ 0 đến 18 tuổi.<em> Cập nhật lần cuối: {ngay}.</em></p>
+  </div>
+</aside>
+
+<style>
+  .gi-tacgia { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: start; margin: 2rem 0 1rem; padding-top: 1.1rem; border-top: 1px solid #e5e7eb; scroll-margin-top: 90px; }
+  .gi-tacgia img { display: block; width: 64px; height: 64px; margin: 0; border-radius: 50%; object-fit: cover; }
+  .gi-tacgia h2 { margin: 0; padding: 0; border: 0; font-size: 0.875rem; line-height: 1.4; font-weight: 500; color: #64748b; }
+  .gi-tacgia p { margin: 0.15rem 0 0; font-size: 0.9375rem; line-height: 1.55; color: #3a3f63; }
+</style>

@@ -10,6 +10,8 @@ import { CAP_HOC, CHUONG_TRINH, HOI_DAP, ANH, ANH_DAU, ANH_DAU_DT, chuTron } fro
 import { coSoBanDo } from '../../data/co-so-ban-do';
 import { MUC_XEM_TIEP } from '../../data/menu-xem-tiep';
 import { schoolFacts } from '../../data/school-facts';
+import TacGiaCon from '../../components/trang/trang-con/TacGiaCon.astro';
+import '../../styles/trang-con.css';
 
 // 21/12/2026 (lần 3, sửa theo góp ý chủ trường: phông như trang chủ, trang ngắn, thứ cần đọc lên trước):
 // màn đầu tách đôi (giấy ấm + ảnh lớp học tràn mép) và hàng "Trên trang này"; bốn cấp học gọn trong một lưới ảnh có đường
@@ -46,9 +48,19 @@ const structuredData = [
   {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
+    '@id': `${URL_TRANG}#webpage`,
     name: 'Chương trình học Trường Việt Anh',
     url: URL_TRANG,
     inLanguage: 'vi',
+    // Ngày của lần đổi chữ thật gần nhất, khớp dòng ở khối "Về tác giả" cuối trang.
+    dateModified: '2026-12-23T09:00:00+07:00',
+    author: {
+      '@type': 'Person',
+      '@id': 'https://nguyenmanhduong.com/#person',
+      name: 'Nguyễn Mạnh Dương',
+      jobTitle: 'Nhà sáng lập & Chủ tịch hệ thống giáo dục K-12 Việt Anh',
+      url: 'https://nguyenmanhduong.com',
+    },
     about: { '@id': `${GOC}/#organization` },
     mainEntity: {
       '@type': 'ItemList',
@@ -162,6 +174,12 @@ const CO_SO = coSoBanDo.filter((c) => c.ma === 'go-vap' || c.ma === 'binh-tan');
         <LeadFormTwoStepEmailFirst formId="ct-bottom-form-id" nhanForm funnelCode="chuong-trinh-bottom" schoolLevel="lien-cap" />
       </div>
     </div>
+  </section>
+
+  <section class="tm-dai tc-dai" aria-label="Tác giả">
+    <TacGiaCon>
+      <p>Nguyễn Mạnh Dương, nhà sáng lập &amp; Chủ tịch hệ thống giáo dục K-12 Việt Anh (từ 2011). 15 năm thiết kế môi trường học tập chủ động cho trẻ từ 0 đến 18 tuổi.<em> Cập nhật lần cuối: 23/12/2026.</em></p>
+    </TacGiaCon>
   </section>
 
   <XemTiep trang="chuong-trinh" muc={xemTiep} tieuDe="Bước tiếp theo" />
