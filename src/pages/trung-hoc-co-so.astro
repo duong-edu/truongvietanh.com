@@ -7,7 +7,7 @@ import { khoangHocPhi, LOP_THCS } from '../data/hoc-phi';
 import TacGiaTru from '../components/TacGiaTru.astro';
 
 // Ngày của lần đổi nội dung thật gần nhất (không phải ngày dựng web). Sửa chữ trên trang thì đổi ở đây.
-const capNhat = { iso: '2026-12-18', hien: '18/12/2026' };
+const capNhat = { iso: '2026-12-28', hien: '28/12/2026' };
 
 // 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
 // từng đè lên và đưa ra web số đã bị bỏ (99% đậu đại học, IELTS 6.0–8.0, học phí 5–8 triệu/tháng).
@@ -143,7 +143,7 @@ const structuredData = [
 
 
           <div class="gi-trust-badges">
-            <div class="gi-badge"><strong>Song ngữ</strong> Bộ GD + UK</div>
+            <div class="gi-badge"><strong>Tiếng Anh</strong> tăng cường</div>
             <div class="gi-badge"><strong>IELTS</strong> B1-B2</div>
             <div class="gi-badge"><strong>16</strong> kỹ năng TK21</div>
             <div class="gi-badge"><strong>{hpThcs} triệu</strong> /năm học 2026–2027</div>
@@ -451,7 +451,7 @@ const structuredData = [
                   <tr>
                     <td>Chương trình song ngữ</td>
                     <td>Không</td>
-                    <td>Bộ GD + UK Curriculum</td>
+                    <td>Bộ GD&ĐT + tiếng Anh tăng cường</td>
                     <td>100% quốc tế (IB/IGCSE)</td>
                   </tr>
                   <tr>
@@ -509,7 +509,7 @@ const structuredData = [
 
           <h3>Học phí bao gồm những gì?</h3>
           <ul class="thcs-fee-includes">
-            <li><strong>Chương trình chính khoá song ngữ:</strong> Toàn bộ môn học theo chương trình Bộ GD và các môn UK Curriculum bằng tiếng Anh</li>
+            <li><strong>Chương trình chính khoá:</strong> chương trình Bộ GD&ĐT, tiếng Anh tăng cường khoảng 40% thời lượng</li>
             <li><strong>STEM & Coding:</strong> Scratch, Python, Robotics, Science Fair, tất cả bằng tiếng Anh</li>
             <li><strong>Leader in Me nâng cao:</strong> Tiết leadership hàng tuần, Student Council, dự án cộng đồng</li>
             <li><strong>Debate & Public Speaking:</strong> Chương trình chính khoá phát triển kỹ năng tranh biện và thuyết trình</li>
@@ -664,7 +664,7 @@ const structuredData = [
     <section class="gi-section" style="background:#f8fafc;border-radius:12px;padding:2rem;margin:0 auto 2rem;max-width:var(--max-width,1180px)">
       <h2 style="font-size:1.2rem;font-weight:700;color:#26275D;margin:0 0 1rem">Phụ huynh cũng tìm hiểu</h2>
       <div class="paa-grid">
-        <a href="/tieu-hoc" class="paa-card"><strong>Tiểu học Việt Anh có gì đặc biệt?</strong><span>UK Oxford, song ngữ, STEM từ lớp 3, Leader in Me</span></a>
+        <a href="/tieu-hoc" class="paa-card"><strong>Tiểu học Việt Anh có gì đặc biệt?</strong><span>Tiếng Anh tăng cường, STEM từ lớp 3, Leader in Me</span></a>
         <a href="/trung-hoc-pho-thong" class="paa-card"><strong>Lên THPT Việt Anh có lợi thế gì?</strong><span>Ưu tiên liên cấp, luyện IELTS sâu, hỗ trợ du học</span></a>
         <a href="/thanh-tich-hoc-tap" class="paa-card"><strong>Học sinh THCS đạt thành tích gì?</strong><span>30+ giải Olympic/năm, B1-B2 tiếng Anh, Debate & MUN</span></a>
         <a href="/hoc-phi" class="paa-card"><strong>Học phí THCS song ngữ bao nhiêu?</strong><span>{hpThcs} triệu/năm (năm học 2026–2027), gồm STEM và ngoại khóa cơ bản</span></a>

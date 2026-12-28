@@ -6,16 +6,15 @@ import TrustMetrics from '../../../../components/TrustMetrics.astro';
 import FAQSection from '../../../../components/FAQSection.astro';
 
 const pageTitle = 'Chương Trình Tiểu Học Song Ngữ — Xây Dựng Nền Tảng Vững Chắc Cho Tương Lai';
-const pageDescription = 'Chương trình Tiểu Học song ngữ Trường Việt Anh: Oxford + Bộ GD&ĐT, STEM từ lớp 1, giáo viên bản ngữ, 20+ câu lạc bộ ngoại khóa. Nền tảng vững chắc cho tương lai con.';
+const pageDescription = 'Chương trình Tiểu Học song ngữ Trường Việt Anh: chương trình Bộ GD&ĐT, STEM từ lớp 1, giáo viên bản ngữ, 20+ câu lạc bộ ngoại khóa. Nền tảng vững chắc cho tương lai con.';
 const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/tieu-hoc/chuong-trinh';
 
 const uspItems = [
-  { icon: '📚', text: 'Oxford pathway từ lớp 1 — Hướng tới chứng chỉ quốc tế A2-B1' },
+  { icon: '📚', text: 'Lớp tăng cường dùng thêm học liệu Oxford và Cambridge' },
   { icon: '🔬', text: 'STEM tích hợp từ sớm — Phòng lab hiện đại, dự án thực tế từ lớp 1' },
-  { icon: '🗣️', text: 'Giáo viên bản ngữ Anh, Mỹ, Úc — 50% thời lượng học bằng tiếng Anh' },
+  { icon: '🗣️', text: 'Giáo viên bản ngữ Anh, Mỹ, Úc, tiếng Anh tăng cường khoảng 40% thời lượng' },
   { icon: '👥', text: 'Lớp nhỏ 25 học sinh — Giáo viên biết tên và hiểu từng bé' },
-  { icon: '🎨', text: '20+ câu lạc bộ miễn phí — Robotics, bơi lội, piano, coding, mỹ thuật' },
-  { icon: '🏅', text: 'Tiêu chuẩn kép: Oxford + Bộ GD&ĐT — Cân bằng hoàn hảo' }
+  { icon: '🎨', text: '20+ câu lạc bộ: cơ bản đã gồm trong học phí, chuyên sâu có phụ thu' }
 ];
 
 const metrics = [
@@ -28,11 +27,11 @@ const metrics = [
 const faqItems = [
   {
     question: 'Chương trình có được Bộ GD&ĐT công nhận không?',
-    answer: 'Hoàn toàn công nhận. Trường Việt Anh được Sở GD&ĐT TP.HCM cấp phép chính thức và chương trình Tiểu Học đáp ứng đầy đủ yêu cầu của Bộ GD&ĐT Việt Nam. Điều này đảm bảo rằng con ba/mẹ sẽ không gặp khó khăn nếu muốn chuyển sang trường công lập hay các trường khác trong tương lai. Học bạ và kết quả học tập được công nhận đầy đủ bởi hệ thống giáo dục Việt Nam, đồng thời con còn có thêm chứng chỉ Oxford quốc tế — đó là lợi thế kép mà ít trường nào mang lại.'
+    answer: 'Hoàn toàn công nhận. Trường Việt Anh được Sở GD&ĐT TP.HCM cấp phép chính thức và chương trình Tiểu Học đáp ứng đầy đủ yêu cầu của Bộ GD&ĐT Việt Nam. Điều này đảm bảo rằng con ba/mẹ sẽ không gặp khó khăn nếu muốn chuyển sang trường công lập hay các trường khác trong tương lai. Học bạ và kết quả học tập được công nhận đầy đủ bởi hệ thống giáo dục Việt Nam.'
   },
   {
     question: 'Tỷ lệ tiếng Anh trong chương trình là bao nhiêu?',
-    answer: 'Khoảng 50% thời lượng học bằng tiếng Anh, bao gồm Toán bằng tiếng Anh, Khoa học, Tiếng Anh chuyên sâu, và các hoạt động liên quan. Tuy nhiên, chúng tôi không áp dụng 50-50 một cách cứng nhắc mà điều chỉnh theo từng giai đoạn phát triển của bé. Lớp 1-2, tiếng Anh được đưa vào tự nhiên qua trò chơi, bài hát, và hoạt động nhóm — bé tiếp xúc ngôn ngữ mà không bị áp lực. Lớp 3-5, tỷ lệ tiếng Anh tăng dần và bé bắt đầu chuẩn bị cho kỳ thi Oxford chính thức. Mục tiêu cuối Tiểu Học: bé đạt chuẩn A2-B1, tự tin giao tiếp và đọc hiểu bằng tiếng Anh.'
+    answer: 'Tiếng Anh tăng cường khoảng 40% thời lượng, bao gồm Toán bằng tiếng Anh, Khoa học, Tiếng Anh chuyên sâu, và các hoạt động liên quan. Lớp 1-2, tiếng Anh được đưa vào tự nhiên qua trò chơi, bài hát, và hoạt động nhóm — bé tiếp xúc ngôn ngữ mà không bị áp lực. Lớp 3-5, tỷ lệ tiếng Anh tăng dần và bé bắt đầu chuẩn bị cho kỳ thi Oxford chính thức. Mục tiêu cuối Tiểu Học: bé đạt chuẩn A2-B1, tự tin giao tiếp và đọc hiểu bằng tiếng Anh.'
   },
   {
     question: 'STEM từ lớp 1 có phù hợp với bé nhỏ không?',
@@ -44,7 +43,7 @@ const faqItems = [
   },
   {
     question: '20+ câu lạc bộ ngoại khóa bao gồm những gì?',
-    answer: 'Hệ thống ngoại khóa bao gồm 4 nhóm chính: (1) Thể thao: bóng đá, bơi lội, bóng rổ, cầu lông, võ thuật — giúp bé phát triển thể chất và tinh thần đồng đội, (2) Nghệ thuật: piano, guitar, nhảy hiện đại, mỹ thuật, hội họa — khơi gợi sáng tạo và cảm xúc, (3) Công nghệ: robotics, coding cơ bản, nhiếp ảnh — phát triển tư duy logic và kỹ năng thế kỷ 21, (4) Kỹ năng sống: debate (tranh biện), thuyết trình, nấu ăn, làm vườn — xây dựng sự tự tin và trách nhiệm. Tất cả câu lạc bộ đều miễn phí cho học sinh — ba/mẹ không phải đóng thêm bất kỳ khoản nào. Mỗi bé có thể tham gia 2-3 CLB mỗi tuần để khám phá đam mê thực sự.'
+    answer: 'Hệ thống ngoại khóa bao gồm 4 nhóm chính: (1) Thể thao: bóng đá, bơi lội, bóng rổ, cầu lông, võ thuật — giúp bé phát triển thể chất và tinh thần đồng đội, (2) Nghệ thuật: piano, guitar, nhảy hiện đại, mỹ thuật, hội họa — khơi gợi sáng tạo và cảm xúc, (3) Công nghệ: robotics, coding cơ bản, nhiếp ảnh — phát triển tư duy logic và kỹ năng thế kỷ 21, (4) Kỹ năng sống: debate (tranh biện), thuyết trình, nấu ăn, làm vườn — xây dựng sự tự tin và trách nhiệm. Câu lạc bộ cơ bản đã gồm trong học phí, câu lạc bộ chuyên sâu có phụ thu. Mỗi bé có thể tham gia 2-3 CLB mỗi tuần để khám phá đam mê thực sự.'
   }
 ];
 ---
@@ -59,7 +58,7 @@ const faqItems = [
 >
   <div slot="hero">
     <h1 class="hero-h1">Chương Trình Tiểu Học Song Ngữ<br/>Xây Dựng Nền Tảng Vững Chắc Cho Tương Lai</h1>
-    <p class="hero-subtitle">Oxford + Bộ GD&ĐT | STEM từ lớp 1 | Giáo viên bản ngữ | 20+ CLB miễn phí</p>
+    <p class="hero-subtitle">Bộ GD&ĐT | STEM từ lớp 1 | Giáo viên bản ngữ | 20+ CLB</p>
   </div>
 
   <div slot="usp">
@@ -80,8 +79,8 @@ const faqItems = [
       <h2>4 Trụ Cột Của Chương Trình Tiểu Học Việt Anh</h2>
       <div class="content-grid">
         <div class="content-card">
-          <h3>Tiêu Chuẩn Kép: Oxford + Bộ GD&ĐT</h3>
-          <p>Chương trình kết hợp tiêu chuẩn quốc tế Oxford Primary với chương trình chuẩn Bộ GD&ĐT Việt Nam — đây là sự cân bằng hoàn hảo giữa truyền thống và hiện đại mà ít trường tiểu học tại TPHCM đạt được. Con ba/mẹ sẽ nắm vững kiến thức nền tảng Việt Nam (Toán, Tiếng Việt, Lịch sử, Địa lý), đồng thời phát triển tư duy toàn cầu và khả năng tiếng Anh đạt chuẩn quốc tế. Học bạ được Sở GD&ĐT TP.HCM công nhận đầy đủ, con có thể chuyển trường bất kỳ lúc nào mà không gặp khó khăn về thủ tục hay kiến thức.</p>
+          <h3>Chương Trình Bộ GD&ĐT, Tiếng Anh Tăng Cường</h3>
+          <p>Trường dạy 100% chương trình giáo dục phổ thông của Bộ GD&ĐT, tiếng Anh tăng cường khoảng 40% thời lượng. Con ba/mẹ sẽ nắm vững kiến thức nền tảng Việt Nam (Toán, Tiếng Việt, Lịch sử, Địa lý), đồng thời phát triển tư duy toàn cầu và khả năng tiếng Anh đạt chuẩn quốc tế. Học bạ được Sở GD&ĐT TP.HCM công nhận đầy đủ, con có thể chuyển trường bất kỳ lúc nào mà không gặp khó khăn về thủ tục hay kiến thức.</p>
         </div>
         <div class="content-card">
           <h3>STEM Từ Lớp 1: Tư Duy Sáng Tạo Từ Sớm</h3>
@@ -89,11 +88,11 @@ const faqItems = [
         </div>
         <div class="content-card">
           <h3>Tiếng Anh Chuyên Sâu Với Giáo Viên Bản Ngữ</h3>
-          <p>50% thời lượng học bằng tiếng Anh, với giáo viên bản ngữ từ Anh, Mỹ, Úc có chứng chỉ giảng dạy quốc tế TESOL/CELTA và kinh nghiệm dạy trẻ em. Bé không chỉ "học tiếng Anh" mà "sống trong tiếng Anh" — học Toán bằng tiếng Anh, làm thí nghiệm Khoa học bằng tiếng Anh, và tham gia ngoại khóa với bạn quốc tế. Mục tiêu cuối Tiểu Học: con đạt chuẩn A2-B1, tự tin giao tiếp, đọc hiểu, và viết bằng tiếng Anh, sẵn sàng cho kỳ thi chứng chỉ Oxford chính thức.</p>
+          <p>Tiếng Anh tăng cường khoảng 40% thời lượng, với giáo viên bản ngữ từ Anh, Mỹ, Úc có chứng chỉ giảng dạy quốc tế TESOL/CELTA và kinh nghiệm dạy trẻ em. Bé không chỉ "học tiếng Anh" mà "sống trong tiếng Anh" — học Toán bằng tiếng Anh, làm thí nghiệm Khoa học bằng tiếng Anh, và tham gia ngoại khóa với bạn quốc tế. Mục tiêu cuối Tiểu Học: con đạt chuẩn A2-B1, tự tin giao tiếp, đọc hiểu, và viết bằng tiếng Anh, sẵn sàng cho kỳ thi chứng chỉ Oxford chính thức.</p>
         </div>
         <div class="content-card">
-          <h3>20+ CLB Ngoại Khóa Miễn Phí: Phát Triển Toàn Diện</h3>
-          <p>Hệ thống ngoại khóa 4 nhóm: Thể thao (bóng đá, bơi lội, cầu lông, võ thuật), Nghệ thuật (piano, guitar, mỹ thuật, nhảy hiện đại), Công nghệ (robotics, coding, nhiếp ảnh), và Kỹ năng sống (debate, thuyết trình, làm vườn). Tất cả CLB đều miễn phí, bé tham gia 2-3 CLB mỗi tuần để khám phá đam mê thực sự. Giáo dục toàn diện không chỉ là điểm số — mà là giúp bé phát triển sự tự tin, teamwork, và khám phá ra "mình giỏi cái gì, thích cái gì". Mỗi bé là duy nhất, và chúng tôi tạo không gian để mỗi bé tỏa sáng theo cách riêng.</p>
+          <h3>20+ CLB Ngoại Khóa: Phát Triển Toàn Diện</h3>
+          <p>Hệ thống ngoại khóa 4 nhóm: Thể thao (bóng đá, bơi lội, cầu lông, võ thuật), Nghệ thuật (piano, guitar, mỹ thuật, nhảy hiện đại), Công nghệ (robotics, coding, nhiếp ảnh), và Kỹ năng sống (debate, thuyết trình, làm vườn). CLB cơ bản đã gồm trong học phí, CLB chuyên sâu có phụ thu. Bé tham gia 2-3 CLB mỗi tuần để khám phá đam mê thực sự. Giáo dục toàn diện không chỉ là điểm số — mà là giúp bé phát triển sự tự tin, teamwork, và khám phá ra "mình giỏi cái gì, thích cái gì". Mỗi bé là duy nhất, và chúng tôi tạo không gian để mỗi bé tỏa sáng theo cách riêng.</p>
         </div>
       </div>
     </div>

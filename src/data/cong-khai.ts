@@ -310,7 +310,7 @@ export const nhomCongKhai: NhomCongKhai[] = [
       {
         khoan: '5.2',
         nhan: 'Các khoản thu và mức thu đối với người học: học phí, lệ phí và TẤT CẢ khoản thu ngoài học phí, trong năm học và dự kiến cho từng năm học tiếp theo của cấp học, công khai TRƯỚC khi tuyển sinh',
-        giaTri: 'Bảng học phí năm học 2026–2027 và dự kiến 2027–2028 theo từng khối (Thông báo số 10/2026/TB-VA ngày 12/10/2026). Các khoản thu ngoài học phí: phí dịch vụ đầu năm bắt buộc (tiểu học 13,4 triệu/năm; THCS–THPT 14,4 triệu/năm), phí ăn bán trú/nội trú, phí ký túc xá (Gò Vấp 2,5 triệu/tháng; Bình Tân 3,2 triệu/tháng), phí tăng cường tiếng Anh (Oxford license) 20 triệu/năm (tự chọn).',
+        giaTri: 'Bảng học phí năm học 2026–2027 và dự kiến 2027–2028 theo từng khối (Thông báo số 10/2026/TB-VA ngày 12/10/2026). Các khoản thu ngoài học phí: phí dịch vụ bắt buộc năm đầu của mỗi cấp (tiểu học 13,4 triệu; THCS–THPT từ 14,4 triệu; gồm cơ sở vật chất đóng một lần cho cả cấp, đồng phục, balo và bộ kit, tài liệu, dã ngoại), phí dịch vụ bắt buộc mỗi năm sau (tài liệu và dã ngoại 6 triệu/năm), bảo hiểm y tế đóng hằng năm, phí ăn bán trú/nội trú, phí ký túc xá (Gò Vấp 2,5 triệu/tháng; Bình Tân 3,2 triệu/tháng), phí tăng cường tiếng Anh (Oxford license) 20 triệu/năm (tự chọn).',
         lien: { text: 'Bảng học phí', href: '/hoc-phi' },
         trangThai: 'xacnhan',
         ghiChu: 'Nguồn: TB 10/2026/TB-VA (có bảng phí 2026–27 và dự kiến 2027–28, học bổng, phí ăn, nội trú). Còn cần: rà câu ở /chinh-sach "không phát sinh chi phí bắt buộc" cho khớp đủ các khoản thu này. Phí ký túc xá/tăng cường tiếng Anh nêu theo Phan Huy Ích + Bình Tân — tùy quyết định phạm vi cơ sở.',

@@ -86,7 +86,7 @@ const thoiQuen = ['Chủ động', 'Bắt đầu từ mục tiêu', 'Ưu tiên v
 
 const loTrinh = [
   { cap: 'Mầm non', anh: 'mam-non', alt: 'Bé mầm non Trường Việt Anh tô màu tranh pháo hoa trong lớp', khoi: '12\u00a0tháng\u00a0–\u2060\u00a06\u00a0tuổi', mo: '100% Immersion: trẻ tiếp xúc tiếng Anh qua vui chơi, hát, kể chuyện với giáo viên bản ngữ.', href: '/mam-non/', link: 'Tìm hiểu Mầm non' },
-  { cap: 'Tiểu học', anh: 'tieu-hoc', alt: 'Học sinh tiểu học Trường Việt Anh giơ mô hình tên lửa tự làm', khoi: 'Lớp 1–5', mo: 'UK Curriculum: học Toán, Khoa học bằng tiếng Anh, rèn kỹ năng đọc, viết học thuật (Academic Reading & Writing).', href: '/tieu-hoc/', link: 'Tìm hiểu Tiểu học' },
+  { cap: 'Tiểu học', anh: 'tieu-hoc', alt: 'Học sinh tiểu học Trường Việt Anh giơ mô hình tên lửa tự làm', khoi: 'Lớp 1–5', mo: 'Tiếng Anh tăng cường: học Toán, Khoa học bằng tiếng Anh, rèn kỹ năng đọc, viết học thuật (Academic Reading & Writing).', href: '/tieu-hoc/', link: 'Tìm hiểu Tiểu học' },
   { cap: 'THCS', anh: 'thcs', alt: 'Học sinh THCS Trường Việt Anh trao đổi bài trong lớp', khoi: 'Lớp 6–9', mo: 'Giao tiếp và học thuật: học sinh thuyết trình, viết luận bằng tiếng Anh. Mục tiêu IELTS 4.5-5.5.', href: '/thcs/', link: 'Tìm hiểu THCS' },
   { cap: 'THPT', anh: 'thpt', alt: 'Học sinh THPT Trường Việt Anh mặc áo tốt nghiệp trong buổi lễ', khoi: 'Lớp 10–12', mo: 'Luyện thi IELTS chuyên sâu với giáo viên bản ngữ. Bảo hành đầu ra IELTS 6.0+ (theo điều kiện trong hợp đồng).', href: '/thpt/', link: 'Tìm hiểu THPT' },
 ];
@@ -95,7 +95,7 @@ const loTrinh = [
 const COT_CAP = ['Chương trình Tiếng Anh', 'Kỹ năng trọng tâm', 'Đặc điểm nổi bật'];
 const soSanhCap = [
   { cap: 'Mầm non', o: ['100% Immersion với GV bản ngữ', 'Giao tiếp, sáng tạo, tự lập', 'Hệ thống PDR (Plan-Do-Review), học qua chơi'] },
-  { cap: 'Tiểu học', o: ['UK Curriculum, 50% thời lượng TA', 'Tư duy phản biện, giải quyết vấn đề', 'SteamE, Coding, dự án thực tế hàng tháng'] },
+  { cap: 'Tiểu học', o: ['Tiếng Anh tăng cường khoảng 40% thời lượng', 'Tư duy phản biện, giải quyết vấn đề', 'SteamE, Coding, dự án thực tế hàng tháng'] },
   { cap: 'THCS', o: ['Academic English, mục tiêu IELTS 4.5-5.5', 'Lãnh đạo, hợp tác, thuyết trình', 'Leader in Me, trao đổi văn hoá quốc tế'] },
   { cap: 'THPT', o: ['IELTS Prep, bảo hành đầu ra 6.0+ (theo điều kiện trong hợp đồng)', 'Tự học, nghiên cứu, khởi nghiệp', 'Hướng nghiệp, du học, xét tuyển đại học'] },
 ];
@@ -103,7 +103,7 @@ const COT_TT = ['Truyền thống', 'Trường Việt Anh'];
 const soSanhTruyenThong = [
   { tc: 'Phương pháp', o: ['Học thuộc, thi cử', 'Dự án thực tế, tư duy phản biện'] },
   { tc: 'Kỹ năng', o: ['Tập trung kiến thức sách', '16 kỹ năng WEF + lãnh đạo'] },
-  { tc: 'Tiếng Anh', o: ['4-8 tiết/tuần', '30-50% thời lượng bằng Tiếng Anh'] },
+  { tc: 'Tiếng Anh', o: ['4-8 tiết/tuần', 'Tiếng Anh tăng cường khoảng 40% thời lượng'] },
   { tc: 'Công nghệ', o: ['Tin học cơ bản', 'AI, Coding, Digital Literacy'] },
   { tc: 'Đầu ra', o: ['Điểm thi cao', 'Kỹ năng + IELTS + Tự tin'] },
 ];
@@ -185,7 +185,7 @@ const hoiDap: { q: string; a: string }[] = [
   },
   {
     q: 'Chương trình tiếng Anh khác gì trường quốc tế?',
-    a: `Trường Việt Anh sử dụng phương pháp Immersion (đắm chìm) từ Mầm non, chuyển sang UK Curriculum ở Tiểu học, và luyện thi IELTS chuyên sâu từ THCS. Bảo hành đầu ra IELTS ${schoolFacts.ielts} ghi trong hợp đồng, ${schoolFacts.ieltsWarranty.short}; bảng so sánh học phí với các trường quốc tế (có nguồn) xem tại <a href="/hoc-phi/">trang Học phí</a>.`,
+    a: `Trường Việt Anh sử dụng phương pháp Immersion (đắm chìm) từ Mầm non, chuyển sang tiếng Anh tăng cường khoảng 40% thời lượng ở Tiểu học, và luyện thi IELTS chuyên sâu từ THCS. Bảo hành đầu ra IELTS ${schoolFacts.ielts} ghi trong hợp đồng, ${schoolFacts.ieltsWarranty.short}; bảng so sánh học phí với các trường quốc tế (có nguồn) xem tại <a href="/hoc-phi/">trang Học phí</a>.`,
   },
   {
     q: 'Có chính sách học bổng không?',
