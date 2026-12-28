@@ -6,12 +6,12 @@ import TrustMetrics from '../../../../components/TrustMetrics.astro';
 import FAQSection from '../../../../components/FAQSection.astro';
 
 const pageTitle = 'So Sánh Trường Tiểu Học — Việt Anh vs Các Trường Tư Thục Khác';
-const pageDescription = 'Bảng so sánh chi tiết Trường Việt Anh với các trường tiểu học song ngữ tại TPHCM: học phí, chương trình Oxford, sĩ số lớp, cơ sở vật chất, kết quả đầu ra.';
+const pageDescription = 'Bảng so sánh chi tiết Trường Việt Anh với các trường tiểu học song ngữ tại TPHCM: học phí, chương trình học, sĩ số lớp, cơ sở vật chất, kết quả đầu ra.';
 const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/tieu-hoc/so-sanh';
 
 const uspItems = [
   { icon: '📊', text: 'Bảng so sánh 7 tiêu chí — Dữ liệu minh bạch, không thiên vị' },
-  { icon: '🎓', text: 'Oxford + Bộ GD&ĐT — Tiêu chuẩn kép ít trường đạt được' },
+  { icon: '🎓', text: 'Chương trình Bộ GD&ĐT, tiếng Anh tăng cường khoảng 40%' },
   { icon: '👥', text: 'Lớp 25 HS vs lớp 40-45 HS — Khác biệt lớn về chất lượng' },
   { icon: '💰', text: 'Học phí tối ưu — Giá trị thực sự cho mỗi đồng đầu tư' },
   { icon: '📈', text: 'Kết quả đầu ra theo dõi bằng 4 lĩnh vực, có minh chứng gửi phụ huynh' },
@@ -22,7 +22,7 @@ const metrics = [
   { number: '15+', label: 'Năm kinh nghiệm giáo dục' },
   { number: '25', label: 'Học sinh/lớp (tiêu chuẩn vàng)' },
   { number: '2011', label: 'Năm thành lập' },
-  { number: '50%', label: 'Thời lượng học bằng tiếng Anh' }
+  { number: '~40%', label: 'Thời lượng tiếng Anh tăng cường' }
 ];
 
 const faqItems = [
@@ -40,7 +40,7 @@ const faqItems = [
   },
   {
     question: 'Việt Anh có gì khác biệt so với các trường song ngữ khác?',
-    answer: 'Ba điểm khác biệt cốt lõi: (1) Tiêu chuẩn kép Oxford + Bộ GD&ĐT — con vừa có nền tảng Việt Nam vững chắc, vừa đạt chuẩn quốc tế, không bị "lệch" sang một phía. (2) STEM tích hợp từ lớp 1 — không phải "thêm môn STEM" mà là tư duy STEM lồng ghép vào mọi hoạt động học tập, giúp con hình thành khả năng giải quyết vấn đề từ sớm. (3) 20+ câu lạc bộ ngoại khóa miễn phí — từ robotics, coding, bơi lội đến piano, mỹ thuật — con được khám phá đam mê thực sự mà không phải đóng thêm phí. Kết hợp cả 3 yếu tố này trong cùng một mức học phí hợp lý là điều ít trường nào làm được.'
+    answer: 'Ba điểm khác biệt cốt lõi: (1) Dạy 100% chương trình Bộ GD&ĐT, tiếng Anh tăng cường khoảng 40% thời lượng. (2) STEM tích hợp từ lớp 1 — không phải "thêm môn STEM" mà là tư duy STEM lồng ghép vào mọi hoạt động học tập, giúp con hình thành khả năng giải quyết vấn đề từ sớm. (3) 20+ câu lạc bộ ngoại khóa: câu lạc bộ cơ bản đã gồm trong học phí, câu lạc bộ chuyên sâu có phụ thu.'
   },
   {
     question: 'Ngoài bảng so sánh, tôi còn nhận được gì?',
@@ -80,8 +80,8 @@ const faqItems = [
       <h2>7 Tiêu Chí So Sánh Quan Trọng Nhất</h2>
       <div class="content-grid">
         <div class="content-card">
-          <h3>Chương Trình Học & Chuẩn Quốc Tế</h3>
-          <p>Không phải trường nào cũng có chương trình Oxford chính thức — nhiều trường chỉ "tham khảo" hoặc "áp dụng một phần" nhưng vẫn quảng cáo là "chuẩn Oxford". Bảng so sánh chỉ rõ trường nào có chứng nhận Oxford Primary chính thức từ Oxford Assessment International Education, tỷ lệ tiếng Anh thực tế trong thời khóa biểu hàng tuần, và đặc biệt là học sinh có được thi chứng chỉ Oxford chính thức hay không. Đây là tiêu chí quyết định chất lượng song ngữ thực sự mà ba/mẹ không nên bỏ qua.</p>
+          <h3>Chương Trình Học & Tỷ Lệ Tiếng Anh</h3>
+          <p>Trường Việt Anh dạy 100% chương trình giáo dục phổ thông của Bộ GD&ĐT, tiếng Anh tăng cường khoảng 40% thời lượng; lớp tăng cường dùng thêm học liệu Oxford và Cambridge. Bảng so sánh chỉ rõ tỷ lệ tiếng Anh thực tế trong thời khóa biểu hàng tuần của từng trường.</p>
         </div>
         <div class="content-card">
           <h3>Sĩ Số Lớp & Chất Lượng Giảng Dạy</h3>

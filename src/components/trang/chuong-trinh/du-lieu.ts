@@ -56,9 +56,9 @@ export const CAP_HOC: CapHoc[] = [
     href: '/tieu-hoc/',
     anh: 'cap-tieu-hoc',
     alt: 'Nữ sinh tiểu học mặc đồng phục xanh cười tươi trong giờ tự giới thiệu bằng tiếng Anh',
-    y: '50% thời lượng bằng tiếng Anh',
+    y: 'Tiếng Anh tăng cường khoảng 40% thời lượng',
     them: [
-      { chu: 'Chương trình UK Oxford kết hợp Bộ GD&ĐT' },
+      { chu: 'Chương trình Bộ GD&ĐT, lớp tăng cường thêm học liệu Oxford, Cambridge' },
       { chu: '16 kỹ năng thế kỷ 21 theo chuẩn WEF' },
       { chu: 'STEAM: Coding, Robotics, dự án sáng tạo' },
     ],
@@ -164,7 +164,7 @@ export const HOI_DAP: { hoi: string; dap: string }[] = [
   },
   {
     hoi: 'Chương trình tiếng Anh có liên tục giữa các cấp không?',
-    dap: 'Có. Lộ trình xuyên suốt: Immersion 100% (Mầm non) → UK Oxford (Tiểu học) → Academic English, mục tiêu IELTS B1–B2 (THCS) → IELTS Prep chuyên sâu, bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng, theo điều kiện trong hợp đồng (THPT). Không bị đứt gãy hay lặp lại giữa các cấp.',
+    dap: 'Có. Lộ trình xuyên suốt: Immersion 100% (Mầm non) → tiếng Anh tăng cường khoảng 40% (Tiểu học) → Academic English, mục tiêu IELTS B1–B2 (THCS) → IELTS Prep chuyên sâu, bảo hành đầu ra IELTS 6.0+ ghi trong hợp đồng, theo điều kiện trong hợp đồng (THPT). Không bị đứt gãy hay lặp lại giữa các cấp.',
   },
   {
     hoi: 'Học sinh có thể chuyển cấp trong nội bộ không?',

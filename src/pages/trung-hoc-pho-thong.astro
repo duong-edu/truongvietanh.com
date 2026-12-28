@@ -7,7 +7,7 @@ import { HOC_PHI, khoangHocPhi, LOP_THPT } from '../data/hoc-phi';
 import TacGiaTru from '../components/TacGiaTru.astro';
 
 // Ngày của lần đổi nội dung thật gần nhất (không phải ngày dựng web). Sửa chữ trên trang thì đổi ở đây.
-const capNhat = { iso: '2026-12-18', hien: '18/12/2026' };
+const capNhat = { iso: '2026-12-28', hien: '28/12/2026' };
 
 // 17/12/2026: title, mô tả và FAQ của trang này viết thẳng trong mã. Bản cũ trong CMS (pillar_pages)
 // từng đè lên và đưa ra web số đã bị bỏ (99% đậu đại học, IELTS 6.0–8.0, học phí 5–8 triệu/tháng).
@@ -276,12 +276,6 @@ const structuredData = [
                     <td>Theo khoá (phí riêng)</td>
                   </tr>
                   <tr>
-                    <td>IELTS đầu ra trung bình</td>
-                    <td>6.5</td>
-                    <td>Không có dữ liệu</td>
-                    <td>Tuỳ nỗ lực cá nhân</td>
-                  </tr>
-                  <tr>
                     <td>Chi phí IELTS riêng</td>
                     <td>Đã bao gồm trong học phí</td>
                     <td>30-80 triệu (3 năm)</td>
@@ -442,7 +436,7 @@ const structuredData = [
                   <tr>
                     <td>Ngoại khoá/CLB</td>
                     <td>Hạn chế, tự tìm</td>
-                    <td>20+ CLB, đã bao gồm</td>
+                    <td>CLB cơ bản đã gồm, chuyên sâu có phụ thu</td>
                     <td>Có</td>
                   </tr>
                   <tr>
@@ -450,12 +444,6 @@ const structuredData = [
                     <td>155-315 triệu</td>
                     <td>Khoảng {trieu(hp3Nam)} triệu, chưa gồm tiền ăn và các khoản ngoài học phí</td>
                     <td>900-1.500 triệu</td>
-                  </tr>
-                  <tr>
-                    <td>IELTS đầu ra trung bình</td>
-                    <td>Không đảm bảo</td>
-                    <td>6.0+ (bảo hành theo hợp đồng)</td>
-                    <td>6.5-8.0</td>
                   </tr>
                   <tr>
                     <td>Sĩ số lớp</td>
@@ -469,14 +457,14 @@ const structuredData = [
           </div>
 
           <h3>Chi phí so với những gì nhận được</h3>
-          <p>Nếu tính <strong>tổng chi phí toàn phần</strong> (học phí + IELTS + SAT + du học tư vấn + ngoại khoá), THPT Việt Anh cao hơn phương án công lập + học thêm. Đổi lại, học sinh có IELTS đầu ra cam kết, hồ sơ du học được chuẩn bị bài bản, sĩ số nhỏ và mentor cá nhân.</p>
+          <p>Nếu tính <strong>tổng chi phí toàn phần</strong> (học phí + IELTS + SAT + du học tư vấn + ngoại khoá), THPT Việt Anh cao hơn phương án công lập + học thêm. Đổi lại, học sinh được bảo hành đầu ra IELTS theo điều kiện trong hợp đồng, hồ sơ du học được chuẩn bị bài bản, sĩ số nhỏ và mentor cá nhân.</p>
 
           <h3>Học phí bao gồm những gì?</h3>
           <ul class="thpt-fee-includes">
             <li><strong>Chương trình chính khoá Bộ GD&ĐT:</strong> Toàn bộ môn học theo quy định, đảm bảo bằng tốt nghiệp THPT quốc gia</li>
             <li><strong>Luyện thi IELTS chuyên sâu:</strong> 8-10 tiết/tuần với giáo viên bản ngữ CELTA/DELTA, thi thử hàng tháng</li>
             <li><strong>SAT prep (tuỳ chương trình):</strong> Lớp luyện SAT cho học sinh du học Mỹ</li>
-            <li><strong>Hoạt động ngoại khoá:</strong> 20+ CLB, dự án cộng đồng, university fair</li>
+            <li><strong>Hoạt động ngoại khoá:</strong> CLB cơ bản (chuyên sâu có phụ thu), dự án cộng đồng, university fair</li>
             <li><strong>Tư vấn hướng nghiệp & du học:</strong> Xây dựng profile, essay coaching, recommendation letters</li>
             <li><strong>Hệ thống PDR:</strong> Báo cáo phát triển cá nhân hàng tháng</li>
             <li><strong>Leader in Me:</strong> Chương trình kỹ năng lãnh đạo FranklinCovey</li>

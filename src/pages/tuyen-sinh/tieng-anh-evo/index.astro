@@ -2,7 +2,7 @@
 /**
  * /tuyen-sinh/tieng-anh-evo: trang bán hàng khóa hè Evolution English, chuyển sang khung và dáng chung của
  * trang chủ (22/12/2026). Ảnh lớn là khối chính, phần giải thích gập trong <details>. Chữ và con số lấy từ bản cũ.
- * Title, description, H1, canonical, mã form giữ nguyên. Pixel, GTM, UTM do BaseLayout nạp; scroll_depth ở TroBan.
+ * Title, H1, canonical, mã form giữ nguyên; mô tả ghi khóa hè 2026 đã kết thúc. Pixel, GTM, UTM do BaseLayout nạp; scroll_depth ở TroBan.
  * Video (tệp Google Drive chưa mở quyền xem, đang hiện hộp đăng nhập): chỉ nạp khung khi khách bấm vào ảnh bìa.
  */
 import KhungTrang from '../../../components/trang/KhungTrang.astro';
@@ -20,7 +20,7 @@ import { MUC_XEM_TIEP as M } from '../../../data/menu-xem-tiep';
 
 const canonical = 'https://truongvietanh.com/tuyen-sinh/tieng-anh-evo';
 const tieuDe = 'Evolution English 2026: Một Nửa Thời Gian, Một Nửa Chi Phí | Trường Việt Anh';
-const moTa = 'Evolution English mùa hè 2026: 6 triệu/khóa 10 tuần · 5 ngày/tuần · ~15 bé/lớp · cam kết tăng 1 cấp Cambridge bằng văn bản, nếu không hoàn 100% học phí.';
+const moTa = 'Khóa Evolution English hè 2026 đã kết thúc. Khóa 10 tuần Cambridge YLE, khoảng 15 bé mỗi lớp. Ba mẹ để lại số, trường báo khi mở khóa mới.';
 const ANH = '/images/trang/trang-con/';
 const boSet = (goc: string) => [400, 800, 1280, 1920].map((w) => `${ANH}${goc}-${w}.webp ${w}w`).join(', ');
 const VIDEO = 'https://drive.google.com/file/d/1wJ_or0frB-GFt8Wy1CRGc5avUOty6099/preview';

@@ -12,7 +12,6 @@ const canonicalUrl = 'https://truongvietanh.com/tuyen-sinh/thcs/dang-ky-som';
 const uspItems = [
   { icon: '💰', text: 'Đóng trước trọn cấp 4 năm — mức giảm tăng dần 6% → 16% → 26% → 36%' },
   { icon: '🎯', text: 'Suất ưu tiên chọn lớp — con được xếp vào lớp phù hợp nhất' },
-  { icon: '📦', text: 'Quà tặng khai giảng (đồng phục, sách, dụng cụ học tập)' },
   { icon: '🔒', text: 'Khoá giá theo học phí năm đầu — rút được sau 30 ngày báo trước, không phí phạt' },
   { icon: '📋', text: 'Ưu tiên kiểm tra đầu vào — lịch thi linh hoạt, kết quả nhanh' },
   { icon: '🤝', text: 'Hỗ trợ chuyển trường toàn diện — thủ tục, hồ sơ, tâm lý cho con' }
@@ -21,14 +20,13 @@ const uspItems = [
 const metrics = [
   { number: '36%', label: 'Mức giảm tối đa khi đóng trước 4 năm' },
   { number: '4 năm', label: 'Khoá giá theo học phí năm đầu' },
-  { number: '30 ngày', label: 'Báo trước là rút được, không phí phạt' },
-  { number: '3TR', label: 'Quà tặng khai giảng' }
+  { number: '30 ngày', label: 'Báo trước là rút được, không phí phạt' }
 ];
 
 const faqItems = [
   {
     question: 'Early Bird cụ thể là gì? Giảm bao nhiêu?',
-    answer: 'Early Bird là đóng trước học phí cho nhiều năm — với THCS là tối đa 4 năm, đúng bằng trọn cấp từ lớp 6 đến lớp 9. Đóng trước đến năm thứ mấy thì năm đó được giảm bấy nhiêu: năm 1 giảm 6%, năm 2 giảm 16%, năm 3 giảm 26%, năm 4 giảm 36%. Quan trọng hơn mức giảm: toàn bộ được tính trên học phí niêm yết của năm thứ nhất, nên trần tăng 10% mỗi năm không còn ảnh hưởng tới phần Ba/Mẹ đã đóng. Không có hạn chót và không giới hạn suất — đây là một cách đóng học phí, không phải khuyến mãi. Ngoài ra Ba/Mẹ vẫn nhận quà tặng khai giảng 3 triệu đồng và được ưu tiên chọn lớp.'
+    answer: 'Early Bird là đóng trước học phí cho nhiều năm — với THCS là tối đa 4 năm, đúng bằng trọn cấp từ lớp 6 đến lớp 9. Đóng trước đến năm thứ mấy thì năm đó được giảm bấy nhiêu: năm 1 giảm 6%, năm 2 giảm 16%, năm 3 giảm 26%, năm 4 giảm 36%. Quan trọng hơn mức giảm: toàn bộ được tính trên học phí niêm yết của năm thứ nhất, nên trần tăng 10% mỗi năm không còn ảnh hưởng tới phần Ba/Mẹ đã đóng. Không có hạn chót và không giới hạn suất — đây là một cách đóng học phí, không phải khuyến mãi. Ngoài ra Ba/Mẹ được ưu tiên chọn lớp.'
   },
   {
     question: 'Đăng ký sớm có nghĩa là con đã được nhận chính thức chưa?',
@@ -44,7 +42,7 @@ const faqItems = [
   },
   {
     question: 'Thời hạn đăng ký sớm kết thúc khi nào?',
-    answer: 'Hạn chót là 30/4/2026 hoặc khi hết 50 suất (tùy cái nào đến trước). Hiện tại đã có nhiều gia đình đăng ký, số suất còn lại đang giảm nhanh — đặc biệt sau mỗi đợt open day cuối tuần. Ba/Mẹ nên đăng ký sớm để đảm bảo nhận ưu đãi tốt nhất (càng sớm càng giảm nhiều). Sau 30/4, tuyển sinh chính thức vẫn mở nhưng không còn ưu đãi giảm học phí và quà tặng khai giảng.'
+    answer: 'Early Bird không có hạn chót và không giới hạn suất. Đây là một cách đóng học phí, không phải khuyến mãi.'
   }
 ];
 ---
@@ -111,7 +109,7 @@ const faqItems = [
   </div>
 
   <div slot="form">
-    <h2 class="form-heading">Đăng ký sớm ngay — Chỉ còn ít suất ưu đãi</h2>
+    <h2 class="form-heading">Đăng ký sớm ngay</h2>
     <p class="form-subheading">Điền thông tin để nhận ưu đãi giảm học phí và giữ chỗ ưu tiên. Chúng tôi sẽ liên hệ trong 24h để hướng dẫn chi tiết.</p>
     <LeadFormTwoStepEmailFirst
       formId="early-bird-thcs-form"

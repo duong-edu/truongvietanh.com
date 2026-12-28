@@ -1,14 +1,15 @@
 ---
 import MamNonHookLayout from '../layouts/MamNonHookLayout.astro';
+import { schoolFacts } from '../data/school-facts';
 ---
 <MamNonHookLayout
-  title="THCS Bình Tân — British Pathway + IELTS | Trường Việt Anh"
-  description="Cambridge + Oxford British Pathway, IELTS từ lớp 6 đạt 6.5+, AI Lab + dự án thực tế, lộ trình du học/đại học. THCS Việt Anh cơ sở Bình Tân."
+  title="THCS Bình Tân: Tiếng Anh Tăng Cường + IELTS | Trường Việt Anh"
+  description="Chương trình Bộ GD&ĐT, tiếng Anh tăng cường khoảng 40% với giáo viên bản ngữ, AI Lab + dự án thực tế, lộ trình du học/đại học. THCS Việt Anh Bình Tân."
   canonicalUrl="https://truongvietanh.com/thcs-binh-tan"
   location="Bình Tân"
   address="Số 7 Đường 38A, Tân Tạo, Q.Bình Tân, TPHCM"
-  hookHeadline={`Con lớp 6-9 cần <span class="mark">British Pathway + IELTS</span> tại Bình Tân<em>AI Lab + lộ trình đại học</em>`}
-  hookSubline="Cambridge + Oxford chuẩn quốc tế, IELTS từ lớp 6 đạt 6.5+, AI Lab thực tế Robotics - Chatbot - App, hồ sơ học bổng từ lớp 9 ngay tại Bình Tân."
+  hookHeadline={`Con lớp 6-9 cần <span class="mark">Tiếng Anh tăng cường + IELTS</span> tại Bình Tân<em>AI Lab + lộ trình đại học</em>`}
+  hookSubline="Chương trình Bộ GD&ĐT, tiếng Anh tăng cường khoảng 40%, AI Lab thực tế Robotics - Chatbot - App, hồ sơ học bổng từ lớp 9 ngay tại Bình Tân."
   source="thcs-binh-tan"
   funnelCode="thcs-binh-tan"
   heroImage="https://media.truongvietanh.com/images/Block%20Hero%20_%20BG%20-%20website/thcs-banner-chinh-1.jpg"
@@ -16,8 +17,8 @@ import MamNonHookLayout from '../layouts/MamNonHookLayout.astro';
   schoolLevel="thcs"
   levelLabel="THCS"
   bullets={[
-    { icon: '🇬🇧', html: '<strong>Cambridge + Oxford</strong> — chương trình British Pathway chuẩn quốc tế' },
-    { icon: '🗣️', html: '<strong>IELTS từ lớp 6</strong> — lộ trình bài bản, đạt 6.5+ trước khi vào THPT' },
+    { icon: '🇬🇧', html: '<strong>Tiếng Anh tăng cường khoảng 40%</strong>, giáo viên bản ngữ' },
+    { icon: '🗣️', html: `<strong>Bảo hành đầu ra IELTS ${schoolFacts.ielts} khi tốt nghiệp THPT</strong>, ${schoolFacts.ieltsWarranty.short}` },
     { icon: '🤖', html: '<strong>AI Lab + dự án thực tế</strong> — Robotics, Chatbot, App AI' },
     { icon: '🎓', html: '<strong>Lộ trình du học/đại học</strong> — hồ sơ học bổng từ lớp 9' },
   ]}
