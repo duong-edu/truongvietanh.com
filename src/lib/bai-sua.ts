@@ -113,6 +113,12 @@ export const CUM_SUA: Record<string, [string, string][]> = {
       `tiền ăn bán trú (${trieu(AN_TIEU_HOC)} triệu/năm ở tiểu học, ${trieu(AN_TRUNG_HOC_TOI)} triệu/năm từ lớp 6 đến 11, ${trieu(AN_NOI_TRU_12)} triệu ở lớp 12 nội trú) và tiền ở nội trú (${trieu(NOI_TRU_GO_VAP)} triệu/tháng tại Gò Vấp, ${trieu(NOI_TRU_BINH_TAN)} triệu/tháng tại Bình Tân)`,
     ],
   ],
+  'blog-truong-mam-non-song-ngu-la-gi': [
+    [
+      'mức trung bình năm học 2026–2027 vào khoảng 120 triệu đồng/năm, chưa gồm tiền ăn (khoảng 20–25 triệu/năm)',
+      `học phí lớp 1 đến 12 năm học 2026–2027 từ ${HP_MIN} đến ${HP_MAX} triệu đồng/năm, chưa gồm tiền ăn bán trú (${trieu(AN_TIEU_HOC)} triệu/năm ở tiểu học, ${trieu(AN_TRUNG_HOC_TOI)} triệu/năm từ lớp 6 đến 11)`,
+    ],
+  ],
   // Mầm non Việt Anh Gò Vấp là trường cùng chủ đầu tư, không nằm trong 2 cơ sở chính thức.
   'mam-non-go-vap': [['hiện có 6 cơ sở', `hiện có ${CO_SO} và các trường cùng chủ đầu tư`]],
   'so-sanh-viet-anh-khai-nguyen': [['tổng cộng 6 cơ sở ở TP.HCM, Tây Ninh, An Giang', `đây là ${schoolFacts.campuses} cơ sở chính thức của trường`]],
@@ -148,6 +154,9 @@ export const CUM_SUA: Record<string, [string, string][]> = {
 export const MUC_BO: Record<string, string[]> = {
   // 28/12/2026: cả ba ví dụ kể chuyện đỗ đại học 2027 và hè 2027 như đã xảy ra.
   'sgk-thong-nhat-2026-thpt': ['Ba ví dụ thực tế từ Trường Việt Anh'],
+  // Hai bài đăng tháng 4 và 5/2026 mà kể điểm số, kỳ thi sau đó như đã có thật.
+  'sgk-thong-nhat-2026-tieu-hoc': ['Ba ví dụ thực tế từ phụ huynh Việt Anh'],
+  'sgk-thong-nhat-2026-thcs': ['Ba ví dụ minh họa từ hệ thống Trường Việt Anh'],
 };
 
 /** Thân bài ghi đã kiểm lại số liệu mà ngày đầu trang còn cũ hơn: đặt ngày theo mốc đó. */
