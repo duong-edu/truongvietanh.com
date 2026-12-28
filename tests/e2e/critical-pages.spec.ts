@@ -207,6 +207,10 @@ test.describe('Popup và ô chọn mã vùng', () => {
     await popup.locator('input[name="parent_name"]:visible').fill('Kiểm thử');
     await popup.locator('input[name="phone"]:visible').fill('0912345678');
     await popup.locator('[data-action="next-step"]').click();
+    // Chạm nhanh hai lần: lệnh gửi ngay sau khi đổi bước phải bị bỏ qua.
+    await popup.locator('.form-btn--submit').click();
+    await expect(popup.locator('[data-step="success"]')).toBeHidden();
+    await page.waitForTimeout(700);
     await popup.locator('.form-btn--submit').click();
     await expect(popup.locator('[data-step="success"]')).toBeVisible();
     await page.waitForTimeout(2200); // form thường chuyển trang sau 1,5 giây
@@ -237,6 +241,7 @@ test.describe('Popup và ô chọn mã vùng', () => {
 
     await page.keyboard.type('0412 345 678');
     await form.locator('[data-action="next-step"]').click();
+    await page.waitForTimeout(700);
     await form.locator('.form-btn--submit').click();
     await page.waitForURL(/\/cam-on/);
     expect(gui.at(-1)).toMatchObject({ step: 'full_submit', phone: '+61412345678' });

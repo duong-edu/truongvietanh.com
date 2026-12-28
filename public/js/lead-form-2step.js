@@ -83,6 +83,12 @@
     var formData = {};
     var conversionSent = false;
 
+    // Chạm nhanh hai lần: lần chạm sau rơi đúng vào nút của bước vừa hiện ra, nên bỏ qua trong 600ms.
+    var lucDoiBuoc = 0;
+    function vuaDoiBuoc() {
+      return Date.now() - lucDoiBuoc < 600;
+    }
+
     function pushConversion(extra) {
       if (conversionSent || !window.dataLayer) return;
       conversionSent = true;
@@ -105,6 +111,7 @@
         step.hidden = step.getAttribute('data-step') !== target;
       });
       currentStep = stepNumber;
+      if (stepNumber !== 1) lucDoiBuoc = Date.now();
     }
 
     function getStepInputs() {
@@ -243,6 +250,7 @@
     form.querySelectorAll('[data-action="prev-step"]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         e.preventDefault();
+        if (vuaDoiBuoc()) return;
         showStep(1);
       });
     });
@@ -250,6 +258,7 @@
     form.querySelectorAll('[data-action="skip-step2"]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         e.preventDefault();
+        if (vuaDoiBuoc()) return;
         var emailInput = form.querySelector('input[name="email"]');
         if (emailInput && emailInput.value.trim() && !isValidEmail(emailInput.value)) {
           emailInput.value = '';
@@ -271,7 +280,7 @@
         if (nextBtn) nextBtn.click();
         return;
       }
-      if (currentStep !== 2) return;
+      if (currentStep !== 2 || vuaDoiBuoc()) return;
       if (!validateStep()) return;
 
       saveFormData();
@@ -381,6 +390,7 @@
     form.querySelectorAll('[data-action="reset-form"]').forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         e.preventDefault();
+        if (vuaDoiBuoc()) return;
         form.reset();
         // Ô ẩn không tự về mặc định khi reset.
         if (maVung) {
