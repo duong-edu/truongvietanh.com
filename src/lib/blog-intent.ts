@@ -459,6 +459,9 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     title: 'Grit là gì? Nghĩa tiếng Việt, Duckworth nói gì, rèn cho con',
     description:
       'Grit là sự bền bỉ: đam mê cộng kiên trì cho mục tiêu dài hạn, theo Angela Duckworth. Xem phần nghiên cứu còn đúng, phần bị phản biện và cách rèn grit cho con.',
+    links: [
+      { lead: 'Muốn xem Việt Anh thưởng sự bền bỉ thế nào?', label: 'Học bổng GRIT của Trường Việt Anh', href: '/hoc-bong/#grit' },
+    ],
   },
   'tro-choi-cho-tre-mam-non-theo-do-tuoi': {
     title: 'Trò chơi cho trẻ mầm non theo độ tuổi: 2, 3, 4, 5 tuổi chơi gì?',
