@@ -437,6 +437,20 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     title: 'Code.org là gì? Nay là CodeAI, cách học lập trình miễn phí',
     description:
       'Code.org là nền tảng học lập trình miễn phí cho trẻ, nay đổi tên thành CodeAI. Cách đăng ký, khóa học chia theo độ tuổi và nên cho con bắt đầu từ đâu.',
+    links: [
+      { lead: 'Còn phân vân giữa Code.org, Khan Academy và lớp học thật?', label: 'So sánh ba lựa chọn', href: '/blog/khan-academy-vs-code-org-vs-lop-hoc-that/' },
+      { lead: 'Muốn biết Việt Anh dùng Code.org trong chương trình thế nào?', label: 'Khung AI Education Việt Anh: 30 tiết/năm', href: '/blog/khung-ai-education-viet-anh-30-tiet-12-nam/' },
+    ],
+  },
+  'khan-academy-vs-code-org-vs-lop-hoc-that': {
+    links: [
+      { lead: 'Chỉ muốn tìm hiểu riêng Code.org?', label: 'Code.org là gì? Khóa học theo độ tuổi và cách bắt đầu', href: '/blog/code-org-la-gi/' },
+    ],
+  },
+  'khung-ai-education-viet-anh-30-tiet-12-nam': {
+    links: [
+      { lead: 'Muốn biết học liệu Code.org là gì và con bắt đầu thế nào ở nhà?', label: 'Code.org là gì? Hướng dẫn cho phụ huynh', href: '/blog/code-org-la-gi/' },
+    ],
   },
   'so-sanh-viet-anh-ngo-thoi-nhiem': {
     title: 'Học phí Ngô Thời Nhiệm 2026–2027 so với Việt Anh',
@@ -481,6 +495,9 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     title: 'Quyết định 2422/QĐ-BGDĐT về giáo dục AI: Phụ huynh cần biết',
     description:
       'Quyết định 2422/QĐ-BGDĐT: học sinh lớp 1–12 học tối thiểu 12 tiết AI/năm từ 2026–2027. Có thi không, tốn phí không, học gì? Tóm tắt 5 phút cho phụ huynh.',
+    links: [
+      { lead: 'Cần học liệu miễn phí cho con học AI ở nhà?', label: 'Code.org là gì? Khóa học theo độ tuổi', href: '/blog/code-org-la-gi/' },
+    ],
   },
   'doc-bang-diem-cua-con-the-nao': {
     title: 'Cách đọc bảng điểm của con: điểm số đo được gì?',
