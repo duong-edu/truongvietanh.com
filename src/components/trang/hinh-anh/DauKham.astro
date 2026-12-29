@@ -14,7 +14,7 @@ import type { FotoowlAlbum } from '../../../lib/fotoowl';
 import { ANH_DAU, THU_MUC } from './anh';
 
 type Props = { album: FotoowlAlbum[]; soAlbum: number; thuVien: string };
-const { album, thuVien } = Astro.props;
+const { album, soAlbum, thuVien } = Astro.props;
 
 const linkCua = (id: number) => album.find((a) => a.id === id)?.link;
 const hang = [ANH_DAU.slice(0, 5), ANH_DAU.slice(5, 10)];
@@ -23,6 +23,9 @@ const co = (k: 'doc' | 'ngang') => (k === 'doc' ? { f: 400, w: 400, h: 500 } : {
 <section class="tm-dau ha-dau" aria-labelledby="ha-tieu-de" data-ha-dau>
   <div class="ha-dau__bang tm-kinh-navy">
     <h1 id="ha-tieu-de">Hình ảnh</h1>
+    <p class="ha-dau__dan">
+      {soAlbum > 0 ? `${soAlbum} album` : 'Album'} ảnh sự kiện, dã ngoại, lễ hội và hoạt động học sinh của Trường Việt Anh, xem và tải ảnh chất lượng cao trên thư viện ảnh của trường. Ảnh chụp tại <a href="/co-so/lien-cap-go-vap/">cơ sở Gò Vấp</a> và <a href="/co-so/lien-cap-binh-tan/">cơ sở Bình Tân</a>.
+    </p>
     <div class="tm-hang-nut">
       <a class="tm-nut tm-nut--navy" href="/tuyen-sinh/tham-quan-truong/#form-section" data-cta="ha-dau-tham-quan">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
@@ -150,6 +153,8 @@ const co = (k: 'doc' | 'ngang') => (k === 'doc' ? { f: 400, w: 400, h: 500 } : {
   /* ---------- Khối tiêu đề: kiểu kính navy dùng chung (.tm-kinh-navy trong trang-menu.css) ---------- */
   :global(html .tm) .ha-dau__bang h1 { font-size: clamp(2.25rem, 4vw, 3.5rem); }
   .ha-lien { white-space: nowrap; }
+  .ha-dau__dan { margin: 0.6rem 0 0; font-size: 0.9375rem; line-height: 1.5; }
+  .ha-dau__dan a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   .ha-dau__bang .tm-hang-nut { margin-top: 0.9rem; gap: 0.6rem; }
 
   /* ---------- Nút dừng ảnh chạy ---------- */
