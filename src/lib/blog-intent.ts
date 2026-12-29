@@ -141,9 +141,10 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     h1: 'Top 11 Trường Nội Trú TPHCM Tốt Nhất 2026: Thế Mạnh Từng Trường, Cách Chọn Theo Nhu Cầu',
     title: 'Top 11 Trường Nội Trú TPHCM Tốt Nhất 2026: Chọn Theo Nhu Cầu',
     description:
-      '11 trường nội trú TPHCM cấp 2, cấp 3: Việt Anh, Nguyễn Khuyến, Hồng Đức, Quốc Trí, ESH và 6 trường khác. Chọn theo kỷ luật, tiếng Anh, ngân sách, vị trí.',
+      'Trường nội trú TPHCM nào phù hợp? 11 trường cấp 2, cấp 3: Việt Anh, Nguyễn Khuyến, Hồng Đức, Quốc Trí, ESH... Chọn theo kỷ luật, tiếng Anh, ngân sách.',
     links: [
       { lead: 'Muốn biết một ngày nội trú và chi phí ở Trường Việt Anh?', label: 'Nội trú Trường Việt Anh, lớp 6–12', href: '/noi-tru/' },
+      { lead: 'Chưa chắc con đã sẵn sàng ở nội trú?', label: 'Khi nào nên cho con học nội trú, khi nào chưa', href: '/blog/truong-noi-tru-tphcm/' },
     ],
   },
   'tong-chi-phi-mot-nam-hoc-viet-anh': {
@@ -397,7 +398,10 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     h1: 'Trường Nội Trú TPHCM: Khi Nào Nên Cho Con Học, Khi Nào Chưa?',
     title: 'Trường Nội Trú TPHCM: Khi Nào Nên Cho Con Học, Khi Nào Chưa?',
     description: 'Trường nội trú TPHCM là gì, có nên cho con học? 4 dấu hiệu con sẵn sàng, 3 lúc nên hoãn, lịch một ngày nội trú và tiền ở mỗi tháng tại Gò Vấp, Bình Tân.',
-    links: [{ lead: 'Đang tìm trường nội trú cấp 2, cấp 3 cho con?', label: 'Nội trú Trường Việt Anh tại Gò Vấp và Bình Tân', href: '/noi-tru/' }],
+    links: [
+      { lead: 'Đang tìm trường nội trú cấp 2, cấp 3 cho con?', label: 'Nội trú Trường Việt Anh tại Gò Vấp và Bình Tân', href: '/noi-tru/' },
+      { lead: 'Đã quyết định cho con ở nội trú và cần danh sách trường?', label: 'Top 11 trường nội trú TPHCM', href: '/blog/top-truong-noi-tru-tphcm/' },
+    ],
   },
   'dang-ky-truong-noi-tru-tphcm-2026': {
     links: [{ lead: 'Muốn đi xem phòng ở và lịch một ngày trước khi đăng ký?', label: 'Trường nội trú TP.HCM: tham quan và đăng ký tại Việt Anh', href: '/noi-tru/' }],
