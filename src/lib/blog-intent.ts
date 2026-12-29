@@ -437,6 +437,14 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     title: 'Code.org là gì? Nay là CodeAI, cách học lập trình miễn phí',
     description:
       'Code.org là nền tảng học lập trình miễn phí cho trẻ, nay đổi tên thành CodeAI. Cách đăng ký, khóa học chia theo độ tuổi và nên cho con bắt đầu từ đâu.',
+    links: [
+      { lead: 'Đang phân vân giữa các nền tảng miễn phí và lớp học thật?', label: 'Khan Academy, Code.org hay lớp học thật', href: '/blog/khan-academy-vs-code-org-vs-lop-hoc-that/' },
+    ],
+  },
+  'khan-academy-vs-code-org-vs-lop-hoc-that': {
+    links: [
+      { lead: 'Muốn biết Code.org là gì, con mấy tuổi học được gì và bắt đầu thế nào?', label: 'Code.org là gì? Hướng dẫn cho phụ huynh', href: '/blog/code-org-la-gi/' },
+    ],
   },
   'so-sanh-viet-anh-ngo-thoi-nhiem': {
     title: 'Học phí Ngô Thời Nhiệm 2026–2027 so với Việt Anh',
