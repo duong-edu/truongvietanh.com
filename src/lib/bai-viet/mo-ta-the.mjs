@@ -52,6 +52,20 @@ export const MO_TA_THE = {
     ],
     link: [CHUONG_TRINH, TUYEN_SINH, THAM_QUAN],
   },
+  'noi-tru': {
+    doan: [
+      'Cho con ở nội trú là quyết định lớn, nên ba mẹ thường cần cả số liệu lẫn cảm nhận thật về đời sống của con. Các bài trong thẻ này trả lời từng mối lo: chi phí thật là bao nhiêu, một ngày của con diễn ra thế nào, và khi nào con chưa nên đi.',
+      'Bạn xem được bảng học phí và chi phí thực tế các trường nội trú ở TP.HCM, danh sách trường và lịch tuyển sinh, so sánh Trường Việt Anh với trường khác, chế độ học nội trú trong ngày, cách cha mẹ giữ liên lạc với con ở xa, cùng bài về văn hoá tự lập và ưu nhược điểm của mô hình này. Trước khi chọn, hãy hỏi con có muốn ở lại trường không, rồi đi xem phòng ở và giờ học buổi tối.',
+    ],
+    link: [CO_SO, HOC_PHI, THAM_QUAN],
+  },
+  'noi-tru-hay-ban-tru': {
+    doan: [
+      'Nội trú hay bán trú là câu hỏi ba mẹ hay gặp khi con sắp vào lớp 6. Hai cách này khác nhau ở chỗ buổi tối con ở đâu và ai kèm con học.',
+      'Ba bài trong thẻ giúp bạn cân nhắc: nhà cách trường bao xa, con tự lập đến đâu, tiền ở nội trú mỗi tháng gồm những gì, và nên hỏi trường điều gì trước khi cho con ở ký túc xá. Nhà gần và có người kèm buổi tối thì bán trú thường đủ. Khi đi tham quan, hãy xin xem phòng ở, hỏi ai trông con buổi tối và khoản nào thu riêng ngoài học phí.',
+    ],
+    link: [CO_SO, HOC_PHI, THAM_QUAN],
+  },
   'song-ngu': {
     doan: [
       'Mỗi trường hiểu chữ “song ngữ” một khác, từ thêm vài tiết tiếng Anh đến học một phần các môn bằng tiếng Anh. Các bài trong thẻ giúp ba mẹ phân biệt.',
