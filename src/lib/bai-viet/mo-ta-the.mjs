@@ -17,6 +17,27 @@ export const MO_TA_THE = {
     ],
     link: [TUYEN_SINH, HOC_PHI, THAM_QUAN],
   },
+  'kem-con-hoc-tai-nha': {
+    doan: [
+      'Ba mẹ kèm con học tại nhà thường vướng ở ba chỗ: sách con đang dùng là sách nào, con dùng AI để học thế nào cho đúng, và kỳ kiểm tra sắp tới cần chuẩn bị gì. Ba bài trong thẻ này đi vào từng chỗ.',
+      'Bài về sách Âm nhạc 9 Kết nối tri thức cho biết giá bìa, nơi mua và cách ngồi cùng con học. Bài về AI và môn ngữ văn đặt ra quy tắc ba mức để con dùng AI mà vẫn tự đọc, tự viết. Bài về kiểm tra chung học kỳ 1 TP.HCM nói môn nào, lớp nào và phụ huynh nên làm gì. Khi kèm con, bạn đừng làm bài thay: hỏi con vì sao con chọn đáp án đó, rồi để con tự sửa.',
+    ],
+    link: [CHUONG_TRINH, TUYEN_SINH, THAM_QUAN],
+  },
+  'nep-hoc-4-tuan-dau': {
+    doan: [
+      'Bốn tuần đầu năm học là lúc con làm quen giờ giấc, thầy cô và bạn mới. Ba bài trong thẻ này giúp ba mẹ biết trước những gì sẽ diễn ra để đỡ lo.',
+      'Bạn xem được trường bán trú là gì, một ngày bán trú gồm những việc nào và phụ huynh trả những khoản nào. Bài về lớp 1 cho biết năm nào con vào lớp và lịch bốn tuần chuẩn bị. Bài về mẫu giáo Việt Anh chỉ cách kiểm chứng đúng trường và những câu cần hỏi về cách học, học phí, ăn trưa. Trong bốn tuần này, hãy giữ giờ ngủ và giờ dậy của con đều nhau, rồi hỏi con mỗi tối một chuyện vui và một chuyện chưa vui ở lớp.',
+    ],
+    link: [TUYEN_SINH, HOC_PHI, THAM_QUAN],
+  },
+  'noi-tru': {
+    doan: [
+      'Cho con ở nội trú là quyết định lớn với cả nhà. Ba mẹ thường hỏi ba việc: tốn bao nhiêu tiền, con sống một ngày ra sao, và khi nào con đã đủ lớn để xa nhà. Các bài trong thẻ này trả lời từng việc.',
+      'Bạn xem được học phí và chi phí thật của trường nội trú ở TP.HCM, so sánh Trường Việt Anh với Nam Việt, học phí nội trú trường Nguyễn Khuyến, checklist hồ sơ và lịch tuyển sinh từng trường, cùng bảng 11 trường nội trú để chọn theo nhu cầu. Còn có bài về chế độ học nội trú trong một ngày, ưu điểm của mô hình này, văn hóa tự lập và cách cha mẹ giữ kết nối với con ở xa nhà. Trước khi quyết định, bạn nên cho con đến xem tận nơi và hỏi con có muốn ở lại không.',
+    ],
+    link: [CO_SO, HOC_PHI, THAM_QUAN],
+  },
   'du-hoc': {
     doan: [
       'Chuẩn bị du học, gia đình tốn công nhất ở hai việc: tính tiền và canh hạn nộp. Nhóm bài này viết về cả hai.',
@@ -84,6 +105,7 @@ export const MO_TA_THE = {
     doan: [
       'Lên lớp 6, con chuyển từ một cô chủ nhiệm sang nhiều thầy cô, bài dài hơn, phải tự ghi chép và tự nhớ lịch. Nhóm bài này nói về những việc con nên tập trước khi vào cấp 2.',
       'Bạn cũng xem được chuyện 21 ngày đầu có quyết định cả bốn năm không, hồ sơ và cách xét tuyển lớp 6 trường tư, và phần học phí chênh so với trường công đổi lại được gì. Đọc từ học kỳ 2 lớp 5 thì con còn cả mùa hè để làm quen.',
+      'Trong mùa hè đó, bạn có thể cho con tập tự ghi lịch học vào một cuốn sổ nhỏ và tự chuẩn bị cặp theo thời khoá biểu. Làm quen sớm với việc này giúp con đỡ rối khi có nhiều môn và nhiều thầy cô.',
     ],
     link: [TUYEN_SINH, HOC_PHI, THAM_QUAN],
   },

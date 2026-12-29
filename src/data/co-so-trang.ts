@@ -395,6 +395,10 @@ export const coSoTrang: Record<MaCoSo, DuLieuCoSo> = {
       { q: 'Mỗi lớp có bao nhiêu bé?', a: 'Mỗi lớp 10–24 trẻ.' },
       { q: 'Bé có học tiếng Anh không?', a: 'Có, chương trình tiếng Anh với giáo viên bản ngữ.' },
       { q: 'Phụ huynh đến tham quan thế nào?', a: 'Đặt lịch qua form trên trang hoặc gọi 0902 095 956 để hẹn giờ.' },
+      { q: 'Nhân Lễ có phải cơ sở của Trường Việt Anh ở Gò Vấp, Bình Tân không?', a: 'Không. Trường Mầm non Nhân Lễ là trường riêng, cùng chủ đầu tư với Trường Việt Anh. Hai cơ sở chính thức của Trường Việt Anh là Gò Vấp và Bình Tân. Muốn kiểm tra trang mạng xã hội của trường, ba mẹ xem trang Kênh chính thức.' },
+      { q: 'Nhà trường có giấy phép hoạt động không?', a: 'Có. Trường Mầm non Nhân Lễ hoạt động theo Quyết định số 154/QĐ-PGDĐT ngày 24/01/2025 của Phòng Giáo dục và Đào tạo huyện Cần Giuộc. Ba mẹ xem thêm ở trang công khai thông tin.' },
+      { q: 'Một ngày của bé ở Nhân Lễ theo nhịp nào?', a: 'Bé học theo nhịp lên kế hoạch, làm, kể lại: bé nói trước mình định làm gì, tự tay làm, rồi kể lại cho cô và các bạn nghe. Mỗi ngày bé cũng được rèn năm giá trị: Tôn trọng, Trách nhiệm, Tài giỏi, Chính trực, Yêu thương.' },
+      { q: 'Học phí mầm non Nhân Lễ là bao nhiêu?', a: 'Trang này chưa đăng mức học phí của Nhân Lễ. Ba mẹ gọi 0902 095 956 từ Thứ 2 đến Thứ 7, 07:00 – 19:00 để nhà trường báo mức thu hiện hành. Học phí ở trang học phí của site là của hai cơ sở Gò Vấp và Bình Tân, không áp dụng cho Nhân Lễ.' },
     ],
     xemTiep: [
       { href: '/tuyen-sinh-can-giuoc', ten: 'Tuyển sinh ở Cần Giuộc', icon: 'mu' },

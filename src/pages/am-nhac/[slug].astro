@@ -71,6 +71,7 @@ const structuredData: Record<string, unknown>[] = [
   description={moTaTrang}
   keywords={`${b.tieuDe}, âm nhạc trường việt anh, bài hát trường việt anh`}
   canonical={URL_TRANG}
+  robots={b.noindex ? 'noindex, follow' : 'index, follow'}
   ogImage={b.anhOg || 'https://truongvietanh.com/am-nhac/thu-vien-og.jpg'}
   ogImageWidth={1200}
   ogImageHeight={630}
