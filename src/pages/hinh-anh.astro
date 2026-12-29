@@ -39,8 +39,13 @@ const description = `${soAlbum ? `${soAlbum} album` : 'Album'} ảnh sự kiện
 
 
 /* Hỏi đáp: giữ 5 câu đang có. Chữ trong FAQPage lấy đúng chữ hiện trên trang (bỏ thẻ link).
+   Câu đầu trả lời thẳng "xem hình ảnh trường ở đâu" (truy vấn "ảnh trường", "hình ảnh trường học").
    20/12/2026: bỏ các con số chưa kiểm chứng (20+ câu lạc bộ, 4-6 chuyến dã ngoại, camera 24/7, hàng nghìn đầu sách). */
 const hoiDap = [
+  {
+    hoi: 'Xem hình ảnh Trường Việt Anh ở đâu?',
+    dap: `Phụ huynh xem ngay tại trang này hoặc vào thư viện ảnh photos.truongvietanh.com${soAlbum ? `, hiện có ${soAlbum} album` : ''} về lễ tổng kết, khai giảng, dã ngoại, lễ hội và hoạt động trong lớp. Mỗi album có thể xem và tải ảnh chất lượng cao. Muốn thấy cơ sở vật chất tận nơi, phụ huynh có thể <a href="/tuyen-sinh/tham-quan-truong/">đặt lịch tham quan</a>.`,
+  },
   {
     hoi: 'Trường có cho phụ huynh xem hình ảnh hoạt động hàng ngày không?',
     dap: 'Có. Ngoài thư viện hình ảnh trên website, phụ huynh còn nhận ảnh qua nhóm Zalo lớp, fanpage Facebook và bản tin định kỳ. Giáo viên chủ nhiệm gửi ảnh hoạt động hàng tuần để phụ huynh biết con đang học gì.',
@@ -127,7 +132,7 @@ const structuredData = [
   <section class="tm-dai ha-hoi" id="hoi-dap" aria-labelledby="ha-hoi-tieu-de">
     <h2 id="ha-hoi-tieu-de">Câu hỏi thường gặp</h2>
     <div class="ha-hoi__cot">
-      {[hoiDap.slice(0, 2), hoiDap.slice(2)].map((cot) => (
+      {[hoiDap.slice(0, 3), hoiDap.slice(3)].map((cot) => (
         <div class="tm-hoi">
           {cot.map((h) => (
             <details>
