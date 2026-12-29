@@ -141,9 +141,11 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     h1: 'Top 11 Trường Nội Trú TPHCM Tốt Nhất 2026: Thế Mạnh Từng Trường, Cách Chọn Theo Nhu Cầu',
     title: 'Top 11 Trường Nội Trú TPHCM Tốt Nhất 2026: Chọn Theo Nhu Cầu',
     description:
-      '11 trường nội trú TPHCM cấp 2, cấp 3: Việt Anh, Nguyễn Khuyến, Hồng Đức, Quốc Trí, ESH và 6 trường khác. Chọn theo kỷ luật, tiếng Anh, ngân sách, vị trí.',
+      'Danh sách 11 trường nội trú TPHCM cấp 2, cấp 3: Việt Anh, Nguyễn Khuyến, Hồng Đức, Quốc Trí, ESH... Chọn theo kỷ luật, tiếng Anh, ngân sách, vị trí.',
     links: [
       { lead: 'Muốn biết một ngày nội trú và chi phí ở Trường Việt Anh?', label: 'Nội trú Trường Việt Anh, lớp 6–12', href: '/noi-tru/' },
+      { lead: 'Còn phân vân có nên cho con ở nội trú?', label: 'Khi nào nên cho con học nội trú, khi nào chưa', href: '/blog/truong-noi-tru-tphcm/' },
+      { lead: 'Cần so chi phí?', label: 'Học phí trường nội trú TPHCM 2026', href: '/blog/hoc-phi-truong-noi-tru-tphcm/' },
     ],
   },
   'tong-chi-phi-mot-nam-hoc-viet-anh': {
