@@ -357,6 +357,9 @@ const worker = {
       '/giao-vien': '/doi-ngu/',
       '/doi-ngu/ai': '/doi-ngu/#ai',
       '/doi-ngu/phong-ai': '/doi-ngu/#ai',
+      // 2 bai cu da hoi sinh duoi /blog/ (dich da live, tra 200): ve dung bai, khong ve trang chung
+      '/meo-khoanh-trac-nghiem-tieng-anh': '/blog/meo-khoanh-trac-nghiem-tieng-anh/',
+      '/7-hang-dang-thuc-dang-nho': '/blog/7-hang-dang-thuc-dang-nho/',
     };
 
     // 07/11/2026 — Viec #0 cua Sprint B5: 125 URL /blog/* cu dang 404 THAT tren
