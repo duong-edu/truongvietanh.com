@@ -459,7 +459,10 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
   'grit-ben-bi-la-gi-duckworth-noi-gi': {
     title: 'Grit là gì? Nghĩa tiếng Việt, Duckworth nói gì, rèn cho con',
     description:
-      'Grit là sự bền bỉ: đam mê cộng kiên trì cho mục tiêu dài hạn, theo Angela Duckworth. Xem phần nghiên cứu còn đúng, phần bị phản biện và cách rèn grit cho con.',
+      'Grit là gì? Là sự bền bỉ: đam mê cộng kiên trì cho mục tiêu dài hạn, theo Angela Duckworth. Phần nghiên cứu còn đúng, phần bị phản biện, cách rèn cho con.',
+    links: [
+      { lead: 'Grit hay đi cùng tư duy phát triển?', label: 'Growth mindset là gì, Dweck nói gì', href: '/blog/growth-mindset-tu-duy-phat-trien-la-gi/' },
+    ],
   },
   'tro-choi-cho-tre-mam-non-theo-do-tuoi': {
     title: 'Trò chơi cho trẻ mầm non theo độ tuổi: 2, 3, 4, 5 tuổi chơi gì?',
@@ -507,6 +510,9 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     title: 'Growth mindset là gì? Dweck nói gì, nghiên cứu sửa gì',
     description:
       'Growth mindset (tư duy phát triển) của Carol Dweck là gì, khác fixed mindset ra sao, nghiên cứu 2018–2019 nói gì và cha mẹ dạy con thế nào cho đúng.',
+    links: [
+      { lead: 'Muốn hiểu thêm về sự bền bỉ?', label: 'Grit là gì, Duckworth nói gì', href: '/blog/grit-ben-bi-la-gi-duckworth-noi-gi/' },
+    ],
   },
   'bi-quyet-on-thi-lop-10-hieu-qua': {
     title: 'Cách ôn thi vào lớp 10 hiệu quả: khung 3 giai đoạn',
