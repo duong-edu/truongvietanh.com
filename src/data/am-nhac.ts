@@ -422,6 +422,7 @@ Việt Anh — cam kết — GIỮ LỜI!`,
     anhOg: 'https://truongvietanh.com/am-nhac/moi-ngay-og.jpg',
     thoiLuong: '1:57',
     trangThai: 'da-phat-hanh',
+    noindex: true,
     ngayDang: '2026-09-07',
   },
 ];
