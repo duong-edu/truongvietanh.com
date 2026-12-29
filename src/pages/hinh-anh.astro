@@ -34,13 +34,17 @@ const preloadDt = `${THU_MUC}${ANH_DAU[1].ten}-400.webp`;
 /* Ảnh chia sẻ và primaryImageOfPage: ảnh ngang lớn của khoảnh khắc nổi bật */
 const anhChiaSe = { src: `${THU_MUC}${ANH_NOI_BAT.ten}-${ANH_NOI_BAT.og[0]}.webp`, width: ANH_NOI_BAT.og[0], height: ANH_NOI_BAT.og[1], alt: ANH_NOI_BAT.alt };
 
-const title = 'Hình Ảnh Trường Việt Anh: Album Sự Kiện, Dã Ngoại, Lễ Hội';
-const description = `${soAlbum ? `${soAlbum} album` : 'Album'} ảnh sự kiện trên photos.truongvietanh.com: lễ tổng kết, trưởng thành, dã ngoại, kỷ yếu, ngày hội lãnh đạo và nhiều hoạt động khác. Xem và tải ảnh chất lượng cao.`;
+const title = 'Ảnh Trường Việt Anh: Album Sự Kiện, Dã Ngoại, Lễ Hội';
+const description = `Ảnh trường Việt Anh: ${soAlbum ? `${soAlbum} album` : 'album'} ảnh sự kiện trên photos.truongvietanh.com: lễ tổng kết, trưởng thành, dã ngoại, kỷ yếu, ngày hội lãnh đạo và nhiều hoạt động khác. Xem và tải ảnh chất lượng cao.`;
 
 
-/* Hỏi đáp: giữ 5 câu đang có. Chữ trong FAQPage lấy đúng chữ hiện trên trang (bỏ thẻ link).
+/* Hỏi đáp: 5 câu cũ + câu "Xem ảnh Trường Việt Anh ở đâu?" đứng đầu (truy vấn "ảnh trường"). Chữ trong FAQPage lấy đúng chữ hiện trên trang (bỏ thẻ link).
    20/12/2026: bỏ các con số chưa kiểm chứng (20+ câu lạc bộ, 4-6 chuyến dã ngoại, camera 24/7, hàng nghìn đầu sách). */
 const hoiDap = [
+  {
+    hoi: 'Xem ảnh Trường Việt Anh ở đâu?',
+    dap: `Ảnh Trường Việt Anh có ở thư viện chính thức <a href="${THU_VIEN}" target="_blank" rel="noopener">photos.truongvietanh.com</a>, chia theo từng album sự kiện của cả 2 cơ sở. Mỗi album xem và tải được ảnh chất lượng cao; trang này lọc album theo chủ đề và năm.`,
+  },
   {
     hoi: 'Trường có cho phụ huynh xem hình ảnh hoạt động hàng ngày không?',
     dap: 'Có. Ngoài thư viện hình ảnh trên website, phụ huynh còn nhận ảnh qua nhóm Zalo lớp, fanpage Facebook và bản tin định kỳ. Giáo viên chủ nhiệm gửi ảnh hoạt động hàng tuần để phụ huynh biết con đang học gì.',
@@ -120,6 +124,12 @@ const structuredData = [
 
   <MucLuc />
 
+  <section class="tm-dai ha-tl" aria-label="Ảnh Trường Việt Anh ở đâu">
+    <p>
+      <strong>Ảnh Trường Việt Anh</strong> nằm ở thư viện ảnh chính thức <a href={THU_VIEN} target="_blank" rel="noopener">photos.truongvietanh.com</a>{soAlbum ? `, hiện có ${soAlbum} album` : ''} về lễ khai giảng, tổng kết, trưởng thành, dã ngoại, kỷ yếu, ngày hội lãnh đạo và các hoạt động trong lớp học. Ảnh chụp tại cả 2 cơ sở (Gò Vấp, Bình Tân), xem và tải được ảnh chất lượng cao. Muốn xem trực tiếp cơ sở vật chất, ba mẹ <a href="/tuyen-sinh/tham-quan-truong/">đặt lịch tham quan trường</a>; xem từng cơ sở tại <a href="/co-so/lien-cap-go-vap/">Gò Vấp</a> và <a href="/co-so/lien-cap-binh-tan/">Bình Tân</a>.
+    </p>
+  </section>
+
   {soAlbum > 0 && <KhoAlbum album={album} thuVien={THU_VIEN} />}
 
   <KhoanhKhac album={album} />
@@ -127,7 +137,7 @@ const structuredData = [
   <section class="tm-dai ha-hoi" id="hoi-dap" aria-labelledby="ha-hoi-tieu-de">
     <h2 id="ha-hoi-tieu-de">Câu hỏi thường gặp</h2>
     <div class="ha-hoi__cot">
-      {[hoiDap.slice(0, 2), hoiDap.slice(2)].map((cot) => (
+      {[hoiDap.slice(0, 3), hoiDap.slice(3)].map((cot) => (
         <div class="tm-hoi">
           {cot.map((h) => (
             <details>
@@ -146,6 +156,7 @@ const structuredData = [
 </KhungTrang>
 
 <style>
+  .ha-tl p { margin: 0; max-width: 62rem; color: var(--tm-navy); line-height: 1.65; }
   .ha-hoi h2 { margin: 0 0 0.5rem; color: var(--tm-navy); }
   /* Hỏi đáp 2 cột cố định trên máy tính: mở một câu không làm câu khác nhảy cột.
      Mọi câu trả lời vẫn nằm trong HTML cho FAQPage. */
