@@ -144,6 +144,18 @@ export const CUM_SUA: Record<string, [string, string][]> = {
     ['rồi giật mình khi tính tổng.', 'rồi giật mình khi tính tổng. Tại Việt Anh, tiền ăn tính riêng.'],
     ['. Nhưng nếu con muốn đồ ăn vặt thêm', ' (tại Việt Anh, tiền ăn tính riêng). Nhưng nếu con muốn đồ ăn vặt thêm'],
   ],
+  // Việc #54 (truy vấn "truongnoitru tphcm", hạng 5.9): trả lời ngay đầu bài và bổ sung dữ kiện thật của Việt Anh
+  // (tiền ở, giờ tự học, ăn tối, lớp nhận, hai cơ sở; cùng nguồn với /noi-tru và src/data/hoc-phi.ts).
+  'top-truong-noi-tru-tphcm': [
+    [
+      'Bạn đã quyết định cho con học nội trú. Giờ bạn lại đứng trước một thách thức mới, chọn cái nào.',
+      `Trường nội trú ở TPHCM nhận học sinh cấp 2, cấp 3 và chọn theo bốn điều: kỷ luật, tiếng Anh, ngân sách, vị trí. Bài này xếp 11 trường theo thế mạnh từng trường. Tại Việt Anh, nội trú nhận từ lớp 6 ở Gò Vấp và Bình Tân, tiền ở ${trieu(NOI_TRU_GO_VAP)} đến ${trieu(NOI_TRU_BINH_TAN)} triệu đồng mỗi tháng.`,
+    ],
+    [
+      'Liên cấp từ Mầm non đến THPT, có nội trú THCS–THPT.',
+      `Liên cấp từ Mầm non đến THPT, có nội trú từ lớp 6 tại hai cơ sở Gò Vấp và Bình Tân. Tiền ở ${trieu(NOI_TRU_GO_VAP)} triệu đồng một tháng ở Gò Vấp và ${trieu(NOI_TRU_BINH_TAN)} triệu đồng ở Bình Tân, đã gồm giờ tự học 19:30 đến 21:30 có giáo viên kèm bài về nhà; ăn tối khoảng 50.000 đồng một bữa. Học sinh về nhà cuối tuần, đầu cấp có Học kỳ Foundation bốn tuần đầu để quen nếp sống.`,
+    ],
+  ],
   // Câu gốc nói cả Mầm non; mầm non Gò Vấp đóng theo tháng đã gồm ăn (/hoc-phi), nên chỉ nói từ lớp 1.
   'co-so-vat-chat': [['phát sinh thêm phí bán trú riêng.', 'phát sinh thêm phí bán trú riêng. Từ lớp 1, tiền ăn tính riêng.']],
   'hoc-phi-truong-quoc-te-tphcm-2026-2027': [
