@@ -10,6 +10,7 @@ import {
   timingSafeEqualString,
   handleTelemetryIngest,
   handleAnalyticsExport,
+  buildAnalyticsCacheKey,
 } from './telemetry-core.js';
 
 function createMockDb() {
@@ -216,5 +217,100 @@ describe('telemetry-core', () => {
     expect(res.status).toBe(204);
     await Promise.all(pending);
     expect(db.executed.length).toBe(3); // pv + flow_edges + hm_grid
+  });
+
+  it('caches authorized /api/analytics/* responses with proper TTL, auth guard, and nocache bypass', async () => {
+    const store = new Map();
+    const putControls = [];
+    const origCaches = (globalThis as any).caches;
+    (globalThis as any).caches = {
+      default: {
+        async match(req: Request) {
+          const hit = store.get(req.url);
+          return hit ? hit.clone() : undefined;
+        },
+        async put(req: Request, resp: Response) {
+          putControls.push(resp.headers.get('Cache-Control'));
+          store.set(req.url, resp.clone());
+        },
+      },
+    };
+
+    try {
+      let queryCount = 0;
+      const db = {
+        prepare(sql: string) {
+          return {
+            sql,
+            bind() { return this; },
+            async first() {
+              queryCount += 1;
+              return { pageviews: 9, sessions: 3, visitors: 3, conversions: 1, avg_dwell_ms: 15000, avg_scroll_pct: 50, total_clicks: 4, rage_clicks: 0, dead_clicks: 0 };
+            },
+            async all() {
+              queryCount += 1;
+              return { results: [] };
+            },
+          };
+        },
+      };
+      const env = { ANALYTICS_DB: db, ANALYTICS_API_KEY: 'va_cache_test_key' };
+
+      // Historical range -> TTL 3600
+      const histUrl = 'https://truongvietanh.com/api/analytics/overview?from=2026-12-01&to=2026-12-10';
+      const r1 = await handleAnalyticsExport(
+        new Request(histUrl, { headers: { Authorization: 'Bearer va_cache_test_key' } }),
+        env,
+        new URL(histUrl),
+      );
+      expect(r1.status).toBe(200);
+      expect(r1.headers.get('X-Analytics-Cache')).toBe('MISS');
+      expect(putControls[0]).toBe('public, max-age=3600');
+      const queriesAfterMiss = queryCount;
+      expect(queriesAfterMiss).toBeGreaterThan(0);
+
+      // 2nd call hits cache -> 0 extra D1 queries
+      const r2 = await handleAnalyticsExport(
+        new Request(histUrl, { headers: { Authorization: 'Bearer va_cache_test_key' } }),
+        env,
+        new URL(histUrl),
+      );
+      expect(r2.status).toBe(200);
+      expect(r2.headers.get('X-Analytics-Cache')).toBe('HIT');
+      expect(queryCount).toBe(queriesAfterMiss);
+
+      // Unauthorized call still gets 401 even when cache is warm
+      const rUnauth = await handleAnalyticsExport(new Request(histUrl), env, new URL(histUrl));
+      expect(rUnauth.status).toBe(401);
+
+      // nocache=1 bypasses cache
+      const bypassUrl = `${histUrl}&nocache=1`;
+      const rBypass = await handleAnalyticsExport(
+        new Request(bypassUrl, { headers: { Authorization: 'Bearer va_cache_test_key' } }),
+        env,
+        new URL(bypassUrl),
+      );
+      expect(rBypass.status).toBe(200);
+      expect(rBypass.headers.get('X-Analytics-Cache')).toBe('BYPASS');
+      expect(queryCount).toBeGreaterThan(queriesAfterMiss);
+
+      // Range including today -> TTL 300
+      const today = formatDayVN(Date.now());
+      const liveUrl = `https://truongvietanh.com/api/analytics/overview?from=${today}&to=${today}`;
+      const rLive = await handleAnalyticsExport(
+        new Request(liveUrl, { headers: { Authorization: 'Bearer va_cache_test_key' } }),
+        env,
+        new URL(liveUrl),
+      );
+      expect(rLive.status).toBe(200);
+      expect(putControls[putControls.length - 1]).toBe('public, max-age=300');
+
+      // Cache key normalizes heatmap path and ignores unrelated query params
+      const k1 = buildAnalyticsCacheKey('/api/analytics/heatmap', new URL('https://truongvietanh.com/api/analytics/heatmap?path=/Hoc-Phi/&foo=1'), { from: '2026-12-01', to: '2026-12-10' }, 'd');
+      const k2 = buildAnalyticsCacheKey('/api/analytics/heatmap', new URL('https://truongvietanh.com/api/analytics/heatmap?path=/hoc-phi&bar=2'), { from: '2026-12-01', to: '2026-12-10' }, 'd');
+      expect(k1.url).toBe(k2.url);
+    } finally {
+      (globalThis as any).caches = origCaches;
+    }
   });
 });

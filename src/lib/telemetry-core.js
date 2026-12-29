@@ -359,7 +359,27 @@ export async function isAuthorizedExport(request, env) {
   return timingSafeEqualString(provided, expected);
 }
 
-export async function handleAnalyticsExport(request, env, url) {
+export function buildAnalyticsCacheKey(endpoint, url, range, deviceFilter) {
+  const qs = new URLSearchParams();
+  qs.set('from', range.from);
+  qs.set('to', range.to);
+  qs.set('device', deviceFilter || 'all');
+  if (endpoint === '/api/analytics/heatmap') {
+    qs.set('path', normalizePath(url.searchParams.get('path') || '/'));
+  }
+  if (endpoint === '/api/analytics/flow') {
+    qs.set('limit', String(clampInt(url.searchParams.get('limit'), 10, 500, 150)));
+  } else if (endpoint === '/api/analytics/pages') {
+    qs.set('limit', String(clampInt(url.searchParams.get('limit'), 1, 500, 200)));
+  } else if (endpoint === '/api/analytics/sessions') {
+    qs.set('limit', String(clampInt(url.searchParams.get('limit'), 1, 200, 50)));
+  }
+  return new Request(`https://analytics-cache.truongvietanh.internal${endpoint}?${qs.toString()}`, {
+    method: 'GET',
+  });
+}
+
+export async function handleAnalyticsExport(request, env, url, ctx = null) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: EXPORT_CORS_HEADERS });
   }
@@ -378,6 +398,55 @@ export async function handleAnalyticsExport(request, env, url) {
   const endpoint = url.pathname.replace(/\/+$/, '');
   const deviceParam = url.searchParams.get('device') || 'all';
   const deviceFilter = VALID_DEVICES.has(deviceParam) ? deviceParam : null;
+  const bypassCache = url.searchParams.get('nocache') === '1' || url.searchParams.get('fresh') === '1';
+  const edgeCache = typeof caches !== 'undefined' && caches?.default ? caches.default : null;
+  const cacheKey = edgeCache ? buildAnalyticsCacheKey(endpoint, url, { from, to }, deviceFilter) : null;
+  const cacheTtl = to < formatDayVN(Date.now()) ? 3600 : 300;
+
+  if (edgeCache && cacheKey && !bypassCache) {
+    try {
+      const hit = await edgeCache.match(cacheKey);
+      if (hit) {
+        return new Response(hit.body, {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            ...EXPORT_CORS_HEADERS,
+            'X-Analytics-Cache': 'HIT',
+          },
+        });
+      }
+    } catch {
+      // Cache read error falls through safely to D1
+    }
+  }
+
+  const cachedJsonResp = async (data) => {
+    const body = JSON.stringify(data);
+    if (edgeCache && cacheKey) {
+      const cacheEntry = new Response(body, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': `public, max-age=${cacheTtl}`,
+        },
+      });
+      const putPromise = Promise.resolve(edgeCache.put(cacheKey, cacheEntry)).catch(() => {});
+      if (ctx && typeof ctx.waitUntil === 'function') {
+        ctx.waitUntil(putPromise);
+      } else {
+        await putPromise;
+      }
+    }
+    return new Response(body, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        ...EXPORT_CORS_HEADERS,
+        'X-Analytics-Cache': bypassCache ? 'BYPASS' : 'MISS',
+      },
+    });
+  };
 
   try {
     if (endpoint === '/api/analytics/overview') {
@@ -422,7 +491,7 @@ export async function handleAnalyticsExport(request, env, url) {
 
       const sessions = Number(summary?.sessions || 0);
       const conversions = Number(summary?.conversions || 0);
-      return jsonResp({
+      return cachedJsonResp({
         range: { from, to, timezone: 'Asia/Ho_Chi_Minh' },
         summary: {
           pageviews: Number(summary?.pageviews || 0),
@@ -477,7 +546,7 @@ export async function handleAnalyticsExport(request, env, url) {
         ).bind(from, to).all(),
       ]);
 
-      return jsonResp({
+      return cachedJsonResp({
         range: { from, to, timezone: 'Asia/Ho_Chi_Minh' },
         by_source: bySource.results || [],
         by_landing_page: byLanding.results || [],
@@ -546,7 +615,7 @@ export async function handleAnalyticsExport(request, env, url) {
         .sort((a, b) => b.sessions - a.sessions)
         .slice(0, 40);
 
-      return jsonResp({
+      return cachedJsonResp({
         range: { from, to, device: deviceFilter || 'all' },
         nodes,
         links,
@@ -628,7 +697,7 @@ export async function handleAnalyticsExport(request, env, url) {
         else if (e.kind.startsWith('form_')) forms.push({ kind: e.kind, selector: e.selector, label: e.label, cnt: e.cnt });
       }
 
-      return jsonResp({
+      return cachedJsonResp({
         range: { from, to, device: deviceFilter || 'all' },
         meta: {
           path,
@@ -655,7 +724,7 @@ export async function handleAnalyticsExport(request, env, url) {
          WHERE day >= ? AND day <= ? AND kind IN ('form_submit', 'form_contact')
          GROUP BY path, kind, selector ORDER BY cnt DESC LIMIT 1000`
       ).bind(from, to).all();
-      return jsonResp({ range: { from, to }, rows: rows.results || [] });
+      return cachedJsonResp({ range: { from, to }, rows: rows.results || [] });
     }
 
     if (endpoint === '/api/analytics/pages') {
@@ -671,7 +740,7 @@ export async function handleAnalyticsExport(request, env, url) {
          GROUP BY path ORDER BY pageviews DESC LIMIT ?`
       ).bind(from, to, limit).all();
 
-      return jsonResp({
+      return cachedJsonResp({
         range: { from, to },
         pages: rows.results || [],
       });
@@ -684,7 +753,7 @@ export async function handleAnalyticsExport(request, env, url) {
          FROM pv WHERE day >= ? AND day <= ?
          GROUP BY hour ORDER BY hour`
       ).bind(from, to).all();
-      return jsonResp({ range: { from, to }, hours: rows.results || [] });
+      return cachedJsonResp({ range: { from, to }, hours: rows.results || [] });
     }
 
     if (endpoint === '/api/analytics/sessions') {
@@ -713,7 +782,7 @@ export async function handleAnalyticsExport(request, env, url) {
         stepsBySid.get(r.sid).push(r);
       }
 
-      return jsonResp({
+      return cachedJsonResp({
         range: { from, to },
         sessions: sessions.map((s) => {
           const steps = stepsBySid.get(s.sid) || [];

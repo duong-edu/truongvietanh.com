@@ -570,7 +570,7 @@ const worker = {
       return Response.json(out.body, { status: out.status, headers: { 'Cache-Control': 'no-store' } });
     }
     if (url.pathname.startsWith('/api/analytics/')) {
-      return handleAnalyticsExport(request, env, url);
+      return handleAnalyticsExport(request, env, url, ctx);
     }
 
     // Handle CORS preflight
