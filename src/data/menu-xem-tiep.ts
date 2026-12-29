@@ -12,7 +12,7 @@ const M = {
   chuongTrinh: { href: '/chuong-trinh/', ten: 'Chương trình 4 cấp học', mo: 'Từ mầm non đến lớp 12, tiếng Anh học liền mạch.', anh: '/images/cap-hoc/tieu-hoc-480.webp' },
   tuyenSinh: { href: '/tuyen-sinh/', ten: 'Tuyển sinh', mo: 'Quy trình 4 bước, hồ sơ và đầu vào từng cấp.', anh: '/images/cap-hoc/mam-non-480.webp' },
   blog: { href: '/blog/', ten: 'Blog phụ huynh', mo: 'Chọn trường, chuyển cấp, học tiếng Anh cho con.', anh: '/images/cap-hoc/thcs-480.webp' },
-  hinhAnh: { href: '/hinh-anh/', ten: 'Hình ảnh trường', mo: 'Album sự kiện, lớp học và hoạt động của học sinh.', anh: '/images/steame/phong-ten-lua-giay-800.webp' },
+  hinhAnh: { href: '/hinh-anh/', ten: 'Ảnh trường Việt Anh', mo: 'Album sự kiện, lớp học và hoạt động của học sinh.', anh: '/images/steame/phong-ten-lua-giay-800.webp' },
   lienHe: { href: '/lien-he/', ten: 'Liên hệ', mo: 'Hotline, Zalo, địa chỉ 2 cơ sở và giờ làm việc.', anh: '/images/co-so/binh-tan-640.webp' },
   hocPhi: { href: '/hoc-phi/', ten: 'Học phí', mo: 'Bảng học phí công khai cho từng khối lớp.', anh: '/images/cap-hoc/thpt-480.webp' },
   thamQuan: { href: '/tuyen-sinh/tham-quan-truong/', ten: 'Đặt lịch tham quan', mo: 'Thứ 2 – Thứ 7, 07:00 – 19:00, có người dẫn đi xem lớp.', anh: 'https://media.truongvietanh.com/images/phu-huynh-05.webp' },
@@ -21,7 +21,7 @@ const M = {
 
 // Không đặt thẻ "Đặt lịch tham quan" ở đây: ngay dưới khối này là dải vàng đặt lịch (DatLichCuoi), hai lời mời liền nhau là thừa.
 export const XEM_TIEP = {
-  'gioi-thieu': [M.chuongTrinh, M.thanhTich, M.danhGia, M.hocPhi],
+  'gioi-thieu': [M.chuongTrinh, M.thanhTich, M.danhGia, M.hinhAnh],
   'thanh-tich-hoc-tap': [M.chuongTrinh, M.danhGia, M.tuyenSinh, M.hinhAnh],
   'danh-gia-cua-phu-huynh': [M.hinhAnh, M.thanhTich, M.tuyenSinh, M.hocPhi],
   'chuong-trinh': [M.tuyenSinh, M.hocPhi, M.noiTru, M.blog],

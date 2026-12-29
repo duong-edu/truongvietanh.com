@@ -14,7 +14,7 @@ import type { FotoowlAlbum } from '../../../lib/fotoowl';
 import { ANH_DAU, THU_MUC } from './anh';
 
 type Props = { album: FotoowlAlbum[]; soAlbum: number; thuVien: string };
-const { album, thuVien } = Astro.props;
+const { album, soAlbum, thuVien } = Astro.props;
 
 const linkCua = (id: number) => album.find((a) => a.id === id)?.link;
 const hang = [ANH_DAU.slice(0, 5), ANH_DAU.slice(5, 10)];
@@ -150,6 +150,10 @@ const co = (k: 'doc' | 'ngang') => (k === 'doc' ? { f: 400, w: 400, h: 500 } : {
   /* ---------- Khối tiêu đề: kiểu kính navy dùng chung (.tm-kinh-navy trong trang-menu.css) ---------- */
   :global(html .tm) .ha-dau__bang h1 { font-size: clamp(2.25rem, 4vw, 3.5rem); }
   .ha-lien { white-space: nowrap; }
+  .ha-dau__bang .ha-dau__phu { margin: 0.6rem 0 0; font-size: 0.9375rem; line-height: 1.5; }
+  .ha-dau__bang .ha-dau__phu a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .ha-dau__bang .ha-dau__phu { margin: 0.6rem 0 0; font-size: 0.9375rem; line-height: 1.5; }
+  .ha-dau__bang .ha-dau__phu a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   .ha-dau__bang .tm-hang-nut { margin-top: 0.9rem; gap: 0.6rem; }
 
   /* ---------- Nút dừng ảnh chạy ---------- */
