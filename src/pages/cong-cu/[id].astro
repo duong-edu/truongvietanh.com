@@ -41,6 +41,7 @@ const structuredData = [
         {c.giaiThich.map((d) => <p>{d}</p>)}
         {c.bai.length > 0 && <p>Đọc thêm: <a href={`/blog/${c.bai[0]}/`}>bài hướng dẫn về {c.ngan.toLowerCase()}</a>.</p>}
       </details>
+      <p class="ccu__tiep">Muốn xem trường tận nơi? <a href="/dat-lich-tham-quan/">Đặt lịch tham quan</a> hoặc xem <a href="/hoc-phi/">học phí</a> các cấp.</p>
       <nav class="ccu__khac" aria-label="Công cụ khác">
         {khac.map((x) => (
           <a href={`/cong-cu/${x.id}/`} style={bien(x.id)}>
