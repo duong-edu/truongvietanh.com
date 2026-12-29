@@ -67,7 +67,11 @@ function veMoTa(the) {
   const m = MO_TA_THE[the.ma];
   if (!m) return '';
   const link = m.link.map(([href, ten]) => `<a href="${href}">${escapeHtml(ten)}</a>`).join('');
-  return `<section class="ca-mota"><div class="ca-container"><h2 class="ca-related__title">Về chủ đề ${escapeHtml(the.ten)}</h2>${m.doan.map((d) => `<p>${escapeHtml(d)}</p>`).join('')}<p class="ca-mota__link">${link}</p></div></section>`;
+  const dauTien = the.bai[0];
+  const goiDoc = dauTien
+    ? `<p>Chưa biết bắt đầu từ đâu thì đọc bài mới nhất của thẻ: <a href="/blog/${escapeHtml(dauTien.slug)}/">${escapeHtml(dauTien.title)}</a>. Cần hỏi riêng về trường hợp của con, ba mẹ có thể đặt lịch tham quan để trao đổi trực tiếp với đội tuyển sinh.</p>`
+    : '';
+  return `<section class="ca-mota"><div class="ca-container"><h2 class="ca-related__title">Về chủ đề ${escapeHtml(the.ten)}</h2>${m.doan.map((d) => `<p>${escapeHtml(d)}</p>`).join('')}${goiDoc}<p class="ca-mota__link">${link}</p></div></section>`;
 }
 
 /**
