@@ -451,9 +451,10 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     title: 'Cách học tiếng Anh hiệu quả cho người mới bắt đầu: 6 bước',
   },
   'phuong-phap-day-hoc-truc-quan': {
+    h1: 'Trực quan là gì? Phương pháp dạy học trực quan, ví dụ và cách dùng đúng',
     title: 'Trực quan là gì? Phương pháp dạy học trực quan và ví dụ',
     description:
-      'Trực quan là dùng vật thật, hình ảnh, mô hình hay sơ đồ để quan sát thay vì chỉ nghe mô tả. Các loại phương tiện và bốn nguyên tắc dùng cho đúng.',
+      'Trực quan là quan sát trực tiếp sự vật thay vì chỉ nghe mô tả. Trong dạy học: vật thật, hình ảnh, mô hình, sơ đồ. Có mấy loại và bốn nguyên tắc dùng đúng.',
   },
   'grit-ben-bi-la-gi-duckworth-noi-gi': {
     title: 'Grit là gì? Nghĩa tiếng Việt, Duckworth nói gì, rèn cho con',
