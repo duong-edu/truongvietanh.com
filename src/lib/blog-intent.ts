@@ -545,6 +545,27 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     description:
       'Sách giáo khoa thống nhất tác động khác nhau đến từng khối, lớp 12 chịu nặng nhất. Xem bảng 4 nhóm học sinh, chiến lược 4Đ và các mốc ôn thi 2027.',
   },
+  // ── Đợt #46: 5 bài tỉ lệ click thấp. Chỉ đổi title và mô tả, giữ H1 của CMS ──
+  'con-mat-goc-tieng-anh-giua-cap-90-ngay': {
+    title: 'Con mất gốc tiếng Anh giữa cấp: lộ trình 90 ngày',
+    description:
+      'Con mất gốc tiếng Anh giữa cấp? Cách tìm đúng lỗ hổng từ vựng nền và lộ trình 90 ngày chia 3 chặng để vá nền, kèm việc cha mẹ nên và không nên làm.',
+  },
+  'cam-con-yeu-som-phu-huynh-co-the-gat-trai-dang': {
+    title: 'Hiệu ứng trái cấm: vì sao cấm con yêu sớm phản tác dụng',
+    description:
+      'Hiệu ứng trái cấm khiến con ngừng kể, không ngừng yêu. Xem 5 nguyên tắc đồng hành khi con rung động tuổi mới lớn, giữ an toàn mà không mất kết nối.',
+  },
+  'du-hoc-can-ielts-may-diem-visa-va-truong': {
+    title: 'Du học cần IELTS bao nhiêu? B2 tương đương 5.5–6.5',
+    description:
+      'Du học cần IELTS bao nhiêu điểm? Visa Anh đòi CEFR B2 (IELTS 5.5–6.5), trường thường đòi cao hơn. Xem điểm visa và điểm trường khác nhau thế nào.',
+  },
+  'ai-trong-giao-duc-viet-nam-2026-toan-canh': {
+    title: 'AI trong giáo dục Việt Nam 2026: 12 tiết/năm và việc cần làm',
+    description:
+      'AI trong giáo dục Việt Nam 2026: QĐ 2422 bắt buộc 12 tiết AI/năm lớp 1–12. Xem chính sách, số liệu, rủi ro và 5 việc phụ huynh nên làm cho con.',
+  },
   'tuoi-day-thi-va-chuyen-dong-hanh-cung-con-cap-2': {
     // Mô tả cũ hứa nói về cảm xúc, ý này chỉ có một câu trong mục hỏi đáp (mục sẽ bỏ khi bỏ đoạn chép).
     description:
