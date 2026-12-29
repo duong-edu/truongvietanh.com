@@ -465,9 +465,12 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
       'Trực quan là quan sát trực tiếp sự vật thay vì chỉ nghe mô tả. Trong dạy học: vật thật, hình ảnh, mô hình, sơ đồ. Có mấy loại và bốn nguyên tắc dùng đúng.',
   },
   'grit-ben-bi-la-gi-duckworth-noi-gi': {
-    title: 'Grit là gì? Nghĩa tiếng Việt, Duckworth nói gì, rèn cho con',
+    title: 'Grit là gì? Nghĩa tiếng Việt là bền bỉ, Duckworth nói gì',
     description:
-      'Grit là sự bền bỉ: đam mê cộng kiên trì cho mục tiêu dài hạn, theo Angela Duckworth. Xem phần nghiên cứu còn đúng, phần bị phản biện và cách rèn grit cho con.',
+      'Grit nghĩa là sự bền bỉ: đam mê cộng kiên trì cho mục tiêu dài hạn, theo Angela Duckworth. Phần còn đúng, phần bị phản biện và cách rèn grit cho con.',
+    links: [
+      { lead: 'Muốn biết Việt Anh ghi nhận sự bền bỉ của học sinh thế nào?', label: 'Học bổng GRIT của Trường Việt Anh', href: '/hoc-bong/' },
+    ],
   },
   'tro-choi-cho-tre-mam-non-theo-do-tuoi': {
     title: 'Trò chơi cho trẻ mầm non theo độ tuổi: 2, 3, 4, 5 tuổi chơi gì?',
