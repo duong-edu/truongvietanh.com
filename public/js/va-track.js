@@ -216,72 +216,92 @@
       var t = e.target;
       if (!t || t.nodeType !== 1) return;
       var ts = Date.now();
-      safeStorage(w.sessionStorage, 'set', 'va_t_ts', String(ts));
-
-      var docW = Math.max(d.documentElement.scrollWidth || 0, w.innerWidth || 1);
-      var docH = Math.max(d.documentElement.scrollHeight || 0, d.body ? d.body.scrollHeight : 0, w.innerHeight || 1);
-      var gx = clamp(Math.floor(((e.pageX || 0) / docW) * 50), 0, 49);
-      var gy = clamp(Math.floor(((e.pageY || 0) / docH) * 100), 0, 99);
-
-      var interactive = t.closest('a,button,summary,input,select,textarea,label,[role="button"],[role="tab"],[tabindex],video,iframe,[data-track]');
-      var target = interactive || t;
-      var sel = stableSelector(target);
-      var lbl = safeLabel(target);
-
-      // Liên hệ ngoài form (gọi, Zalo, Messenger, ảnh tư vấn viên, chú sư tử): ghi riêng kèm nguồn quảng cáo.
+      // Chỉ chụp toạ độ ngay lúc bấm; mọi phép đọc bố cục (scrollHeight, getBoundingClientRect,
+      // getComputedStyle) dời sang sau khung vẽ kế tiếp để không kéo dài INP.
+      var cx = e.clientX || 0;
+      var cy = e.clientY || 0;
+      var px = e.pageX || 0;
+      var py = e.pageY || 0;
       var lh = t.closest('a[href^="tel:"]') ? 'goi-hung'
         : t.closest('a[href*="zalo.me"]') ? 'zalo-hung'
         : t.closest('a[href*="m.me/"]') ? 'mess-hung'
         : t.closest('[data-track="tvn-mo"]') ? 'so-hung'
         : t.closest('[data-track^="leo-"]') ? 'leo-hung' : '';
-      if (lh) {
-        var nguon = [utm.utm_source, utm.utm_medium, utm.utm_campaign].map(function (x) { return String(x || '').slice(0, 30); }).join('/');
-        addEl('form_contact', 'contact:' + lh + '|' + nguon, lh, 0, 500, 500);
-        // Bấm sư tử rồi mới để lại thông tin thì lead mang dấu leo-hung (va-utm.js gửi kèm).
-        if (lh === 'leo-hung') safeStorage(w.sessionStorage, 'set', 'va_dau', lh);
-        setTimeout(function () { flush(false); }, 0);
-      }
+      var interactive = t.closest('a,button,summary,input,select,textarea,label,[role="button"],[role="tab"],[tabindex],video,iframe,[data-track]');
 
-      var rx = 500;
-      var ry = 500;
-      try {
-        var r = target.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) {
-          rx = clamp(Math.round(((e.clientX - r.left) / r.width) * 1000), 0, 1000);
-          ry = clamp(Math.round(((e.clientY - r.top) / r.height) * 1000), 0, 1000);
+      var ghiClick = function () {
+        safeStorage(w.sessionStorage, 'set', 'va_t_ts', String(ts));
+
+        var docW = Math.max(d.documentElement.scrollWidth || 0, w.innerWidth || 1);
+        var docH = Math.max(d.documentElement.scrollHeight || 0, d.body ? d.body.scrollHeight : 0, w.innerHeight || 1);
+        var gx = clamp(Math.floor((px / docW) * 50), 0, 49);
+        var gy = clamp(Math.floor((py / docH) * 100), 0, 99);
+
+        var target = interactive || t;
+        var sel = stableSelector(target);
+        var lbl = safeLabel(target);
+
+        // Liên hệ ngoài form (gọi, Zalo, Messenger, ảnh tư vấn viên, chú sư tử): ghi riêng kèm nguồn quảng cáo.
+        if (lh) {
+          var nguon = [utm.utm_source, utm.utm_medium, utm.utm_campaign].map(function (x) { return String(x || '').slice(0, 30); }).join('/');
+          addEl('form_contact', 'contact:' + lh + '|' + nguon, lh, 0, 500, 500);
+          flush(false);
         }
-      } catch (_) {}
 
-      clickDelta += 1;
-      addGrid('c', gx, gy);
-      addEl('click', sel, lbl, 0, rx, ry);
+        var rx = 500;
+        var ry = 500;
+        try {
+          var r = target.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            rx = clamp(Math.round(((cx - r.left) / r.width) * 1000), 0, 1000);
+            ry = clamp(Math.round(((cy - r.top) / r.height) * 1000), 0, 1000);
+          }
+        } catch (_) {}
 
-      // Rage click detection (>= 3 clicks within 1s and 40px radius)
-      recentClicks.push({ t: ts, x: e.clientX || 0, y: e.clientY || 0 });
-      if (recentClicks.length > 6) recentClicks.shift();
-      var near = 0;
-      for (var i = recentClicks.length - 1; i >= 0; i--) {
-        var rc = recentClicks[i];
-        if (ts - rc.t > 1000) break;
-        var dx = (e.clientX || 0) - rc.x;
-        var dy = (e.clientY || 0) - rc.y;
-        if (dx * dx + dy * dy <= 1600) near++;
-      }
-      if (near === 3) {
-        rageDelta += 1;
-        addGrid('r', gx, gy);
-        addEl('rage', sel, lbl, 0, rx, ry);
-      }
+        clickDelta += 1;
+        addGrid('c', gx, gy);
+        addEl('click', sel, lbl, 0, rx, ry);
 
-      // Dead click detection (non-interactive target without pointer cursor)
-      if (!interactive) {
-        var curStyle = '';
-        try { curStyle = w.getComputedStyle(t).cursor || ''; } catch (_) {}
-        if (curStyle !== 'pointer') {
-          deadDelta += 1;
-          addGrid('d', gx, gy);
-          addEl('dead', sel, lbl, 0, rx, ry);
+        // Rage click detection (>= 3 clicks within 1s and 40px radius)
+        recentClicks.push({ t: ts, x: cx, y: cy });
+        if (recentClicks.length > 6) recentClicks.shift();
+        var near = 0;
+        for (var i = recentClicks.length - 1; i >= 0; i--) {
+          var rc = recentClicks[i];
+          if (ts - rc.t > 1000) break;
+          var dx = cx - rc.x;
+          var dy = cy - rc.y;
+          if (dx * dx + dy * dy <= 1600) near++;
         }
+        if (near === 3) {
+          rageDelta += 1;
+          addGrid('r', gx, gy);
+          addEl('rage', sel, lbl, 0, rx, ry);
+        }
+
+        // Dead click detection (non-interactive target without pointer cursor)
+        if (!interactive) {
+          var curStyle = '';
+          try { curStyle = w.getComputedStyle(t).cursor || ''; } catch (_) {}
+          if (curStyle !== 'pointer') {
+            deadDelta += 1;
+            addGrid('d', gx, gy);
+            addEl('dead', sel, lbl, 0, rx, ry);
+          }
+        }
+      };
+
+      // Bấm sư tử rồi mới để lại thông tin thì lead mang dấu leo-hung (va-utm.js gửi kèm): ghi ngay, chỉ là một lần ghi bộ nhớ.
+      if (lh === 'leo-hung') safeStorage(w.sessionStorage, 'set', 'va_dau', lh);
+
+      // Chờ khung vẽ kế tiếp rồi mới đọc bố cục. Trang đang rời đi thì ghi luôn kẻo mất.
+      var xong = false;
+      var chay = function () { if (xong) return; xong = true; ghiClick(); };
+      if (typeof w.requestAnimationFrame === 'function') {
+        w.requestAnimationFrame(function () { w.setTimeout(chay, 0); });
+        w.setTimeout(chay, 300);
+      } else {
+        w.setTimeout(chay, 0);
       }
     }, { passive: true, capture: true });
 
