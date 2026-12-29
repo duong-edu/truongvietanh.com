@@ -129,6 +129,23 @@ export const CUM_SUA: Record<string, [string, string][]> = {
   ],
   'chuyen-truong-lop-9-11-bon-nhom-hoc-sinh': [['IELTS 6.0–8.0', `IELTS ${schoolFacts.ielts}`]],
   'top-truong-thpt-tu-thuc-tphcm': [['Tỉ lệ đậu Đại học 99%', 'Đầu ra đại học']],
+  // Đợt #54 (truy vấn "truongnoitru tphcm", hạng 5.9, 0 lượt bấm): bài danh sách trả lời ngay đầu bài và nêu rõ
+  // phần của Việt Anh bằng số công bố (src/data/hoc-phi.ts, trang /noi-tru). Không thêm số của trường khác.
+  'top-truong-noi-tru-tphcm': [
+    [
+      'Việc gửi gắm con vào một môi trường sống tập thể cần sự cân nhắc kỹ lưỡng về cả cơ sở vật chất lẫn chương trình.',
+      'Việc gửi gắm con vào một môi trường sống tập thể cần sự cân nhắc kỹ lưỡng về cả cơ sở vật chất lẫn chương trình. ' +
+        'Trả lời nhanh: ở TPHCM, trường nội trú cấp 2, cấp 3 gồm Việt Anh, Nguyễn Khuyến, Hồng Đức, Quốc Trí, Trần Cao Vân, ESH, Thanh Bình, Anh Quốc, Phú Nhuận, Marie Curie và Ngôi Sao. ' +
+        'Chọn theo bốn điều: kỷ luật, tiếng Anh, ngân sách và vị trí. ' +
+        `Riêng nội trú Việt Anh nhận từ lớp 6 tại Gò Vấp và Bình Tân, tiền ở ${trieu(NOI_TRU_GO_VAP)} triệu đồng/tháng ở Gò Vấp và ${trieu(NOI_TRU_BINH_TAN)} triệu đồng/tháng ở Bình Tân, tự học 19:30 đến 21:30 có giáo viên kèm.`,
+    ],
+    [
+      'Phù hợp với: gia đình muốn con giỏi tiếng Anh, hướng tới đại học trong nước hoặc nước ngoài.',
+      'Phù hợp với: gia đình muốn con giỏi tiếng Anh, hướng tới đại học trong nước hoặc nước ngoài. ' +
+        `Nội trú nhận từ lớp 6 đến lớp 12 tại Gò Vấp và Bình Tân, tiền ở ${trieu(NOI_TRU_GO_VAP)} triệu đồng/tháng (Gò Vấp) và ${trieu(NOI_TRU_BINH_TAN)} triệu đồng/tháng (Bình Tân), ăn tối khoảng 50.000 đồng/bữa. ` +
+        'Mỗi tối tự học 19:30 đến 21:30 có giáo viên kèm bài về nhà, tắt đèn 21:45, học sinh về nhà cuối tuần. Xem lịch từng giờ và quy định điện thoại tại <a href="/noi-tru/">trang nội trú Việt Anh</a>.',
+    ],
+  ],
   // Mô tả còn "học bổng 20-50%" (không có mức đó); nội trú nhận ở cả hai cơ sở. Mục học bổng: MUC_THAY bên dưới.
   'tuyen-sinh': [
     ['hồ sơ đơn giản, học bổng 20-50%, đăng ký', 'hồ sơ đơn giản, đăng ký'],
@@ -219,6 +236,24 @@ export const CUM_SUA: Record<string, [string, string][]> = {
     ],
   ],
 };
+
+// Đợt #54 (truy vấn "truongnoitru tphcm", hạng 5.9, 0 lượt bấm): bài danh sách phải trả lời ngay đầu bài và
+// nêu rõ phần của Việt Anh bằng số công bố (src/data/hoc-phi.ts, trang /noi-tru). Số của trường khác không thêm.
+CUM_SUA['top-truong-noi-tru-tphcm'] = [
+  [
+    'Việc gửi gắm con vào một môi trường sống tập thể cần sự cân nhắc kỹ lưỡng về cả cơ sở vật chất lẫn chương trình.',
+    'Việc gửi gắm con vào một môi trường sống tập thể cần sự cân nhắc kỹ lưỡng về cả cơ sở vật chất lẫn chương trình. ' +
+      'Trả lời nhanh: ở TPHCM, trường nội trú cấp 2, cấp 3 gồm Việt Anh, Nguyễn Khuyến, Hồng Đức, Quốc Trí, Trần Cao Vân, ESH, Thanh Bình, Anh Quốc, Phú Nhuận, Marie Curie và Ngôi Sao. ' +
+      'Chọn theo bốn điều: kỷ luật, tiếng Anh, ngân sách và vị trí. ' +
+      `Riêng nội trú Việt Anh nhận từ lớp 6 tại Gò Vấp và Bình Tân, tiền ở ${trieu(NOI_TRU_GO_VAP)} triệu đồng/tháng ở Gò Vấp và ${trieu(NOI_TRU_BINH_TAN)} triệu đồng/tháng ở Bình Tân, tự học 19:30 đến 21:30 có giáo viên kèm.`,
+  ],
+  [
+    'Phù hợp với: gia đình muốn con giỏi tiếng Anh, hướng tới đại học trong nước hoặc nước ngoài.',
+    'Phù hợp với: gia đình muốn con giỏi tiếng Anh, hướng tới đại học trong nước hoặc nước ngoài. ' +
+      `Nội trú nhận từ lớp 6 đến lớp 12 tại Gò Vấp và Bình Tân, tiền ở ${trieu(NOI_TRU_GO_VAP)} triệu đồng/tháng (Gò Vấp) và ${trieu(NOI_TRU_BINH_TAN)} triệu đồng/tháng (Bình Tân), ăn tối khoảng 50.000 đồng/bữa. ` +
+      'Mỗi tối tự học 19:30 đến 21:30 có giáo viên kèm bài về nhà, tắt đèn 21:45, học sinh về nhà cuối tuần. Xem lịch từng giờ và quy định điện thoại tại <a href="/noi-tru/">trang nội trú Việt Anh</a>.',
+  ],
+];
 
 /** Mục H2 bỏ hẳn (ghi tên mục, không ghi số). Các mục có số còn lại được đánh số lại. */
 export const MUC_BO: Record<string, string[]> = {
