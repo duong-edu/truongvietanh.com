@@ -383,6 +383,22 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
       </p>
     </div>
 
+    <div class="bl-loc">
+      <select data-bl-chon="cap" aria-label="Lọc theo cấp học">
+        <option value="">Mọi cấp học</option>
+        {capCo.map((c) => <option value={c.ma}>{tenCap(c.ma)}</option>)}
+      </select>
+      <select data-bl-chon="chude" aria-label="Lọc theo chủ đề">
+        <option value="">Mọi chủ đề</option>
+        {chuDeCo.map((c) => <option value={c.slug}>{c.label}</option>)}
+      </select>
+      <select data-bl-sap aria-label="Sắp xếp">
+        <option value="moi">Mới nhất</option>
+        <option value="cu">Cũ nhất</option>
+        <option value="az">Tên A đến Z</option>
+      </select>
+    </div>
+
     {/* Chỗ worker chèn bài đăng từ AEO (chuỗi đánh dấu phải giữ đúng từng ký tự) */}
     <div class="bl-aeo" hidden><Fragment set:html={'<div class="bi-grid" id="biGrid"></div>'} /></div>
 
@@ -551,6 +567,7 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
           const li = the[0].cloneNode(false) as HTMLLIElement;
           ['cap', 'chude', 'anh', 'rieng', 'noiBat', 'nhan', 'src', 'ngay'].forEach((k) => delete li.dataset[k]);
           li.dataset.aeo = '';
+          if (tom) li.dataset.tom = tom;
           if (laCap) li.dataset.cap = ma;
           else if (ma) li.dataset.chude = ma;
           // Thẻ trong lưới không hiện tóm tắt, nhưng tóm tắt vẫn được tìm
@@ -581,6 +598,60 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
       }
     }
 
+    // Bài AEO đăng sau lúc build: dựng lại "Bài mới nhất" để bài mới nhất thật nằm ở ô to
+    function dungDau() {
+      const lon = document.querySelector<HTMLElement>('.bl-moi__lon');
+      const dong = Array.from(document.querySelectorAll<HTMLElement>('.bl-moi__ds .bl-dong'));
+      if (!lon || !the.length) return;
+      const top = the.slice(0, dong.length + 1);
+      the.forEach((li) => { delete li.dataset.noiBat; });
+      top.forEach((li) => { li.dataset.noiBat = ''; dung(li); });
+      const doc = (li: HTMLLIElement) => ({ lk: li.querySelector('a')!, anh: li.querySelector('img') });
+      const dau = top[0];
+      const { lk, anh } = doc(dau);
+      const lkLon = lon.querySelector<HTMLAnchorElement>('.bl-moi__ten a')!;
+      if (lkLon.getAttribute('href') !== lk.getAttribute('href')) {
+        lkLon.setAttribute('href', lk.getAttribute('href') || '');
+        lkLon.textContent = lk.textContent;
+        let tom = lon.querySelector<HTMLElement>('.bl-moi__tom');
+        if (!tom) {
+          tom = document.createElement('p');
+          tom.className = 'bl-moi__tom';
+          lon.querySelector('.bl-moi__ten')!.after(tom);
+        }
+        tom.textContent = dau.dataset.tom || '';
+        tom.hidden = !dau.dataset.tom;
+        const gio = lon.querySelector('time');
+        if (gio && dau.dataset.ngay) {
+          gio.setAttribute('datetime', dau.dataset.ngay);
+          gio.textContent = dau.dataset.ngay.split('-').reverse().join('/');
+        }
+        const to = lon.querySelector<HTMLImageElement>('.bl-moi__anh');
+        if (to && 'rieng' in dau.dataset && anh) {
+          lon.querySelector('picture source')?.remove();
+          to.removeAttribute('width');
+          to.removeAttribute('height');
+          to.src = anh.getAttribute('src') || to.src;
+          to.alt = lk.textContent || '';
+        }
+      }
+      dong.forEach((o, i) => {
+        const li = top[i + 1];
+        if (!li) return;
+        const b = doc(li);
+        const a = o.querySelector<HTMLAnchorElement>('.bl-dong__ten a')!;
+        a.setAttribute('href', b.lk.getAttribute('href') || '');
+        a.textContent = b.lk.textContent;
+        const img = o.querySelector('img');
+        if (img && b.anh) {
+          img.removeAttribute('srcset');
+          img.src = b.anh.getAttribute('src') || img.src;
+          img.alt = b.anh.alt;
+        }
+      });
+    }
+    if (coAeo) dungDau();
+
     const tenCua = new Map(the.map((li) => [li, boDau(li.querySelector('a')?.textContent || '')]));
     const soNoiBat = the.filter((li) => 'noiBat' in li.dataset).length;
 
@@ -589,8 +660,12 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
     let q = '';
     let tu: string[] = [];
     let soHien = LO;
+    let sap = 'moi';
+    const chon = Array.from(document.querySelectorAll<HTMLSelectElement>('[data-bl-chon]'));
+    const chonSap = document.querySelector<HTMLSelectElement>('[data-bl-sap]');
 
-    const tenNut = (loai: string, ma: string) => nutLoc.find((n) => n.dataset.loc === loai && n.dataset.ma === ma)?.textContent?.trim() || '';
+    const tenNut = (loai: string, ma: string) =>
+      chon.find((c) => c.dataset.blChon === loai)?.querySelector(`option[value="${ma}"]`)?.textContent?.trim() || '';
     const macDinh = () => !cap && !chude && !tu.length;
     const khop = (li: HTMLLIElement, c = cap, cd = chude, ds = tu) =>
       (!c || li.dataset.cap === c) && (!cd || li.dataset.chude === cd) && ds.every((t) => (li.dataset.tim || '').includes(t));
@@ -612,7 +687,11 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
 
     function ve() {
       const md = macDinh();
-      let ds = the.filter((li) => (md ? !('noiBat' in li.dataset) : true) && khop(li));
+      // Lưới mặc định bỏ các bài đã ở "Bài mới nhất"; đổi cách sắp xếp thì hiện đủ
+      const boDau5 = md && sap === 'moi';
+      let ds = the.filter((li) => (boDau5 ? !('noiBat' in li.dataset) : true) && khop(li));
+      if (!tu.length && sap === 'cu') ds.sort((x, y) => ngayCua(x) - ngayCua(y));
+      if (!tu.length && sap === 'az') ds.sort((x, y) => (x.querySelector('a')?.textContent || '').localeCompare(y.querySelector('a')?.textContent || '', 'vi'));
       if (tu.length) {
         // Tên bài chứa nguyên cụm từ khoá lên đầu, rồi tới tên bài chứa nhiều từ khoá hơn, sau cùng là bài chỉ khớp ở tóm tắt
         const cum = tu.join(' ');
@@ -626,7 +705,7 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
           .map((x) => x.li);
       }
       const trongDs = new Set(ds);
-      const thuTu = tu.length ? [...ds, ...the.filter((li) => !trongDs.has(li))] : the;
+      const thuTu = tu.length || sap !== 'moi' ? [...ds, ...the.filter((li) => !trongDs.has(li))] : the;
       if (thuTu.some((li, i) => ul.children[i] !== li)) ul.append(...thuTu);
 
       // Mặc định: các mô-đun phía trên đang hiện nên lưới tránh ảnh của chúng; đang lọc thì chúng ẩn hết
@@ -639,7 +718,7 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
       hien.forEach(dung);
       the.forEach((li) => { li.hidden = !hien.has(li); });
 
-      const them1 = md ? soNoiBat : 0;
+      const them1 = boDau5 ? soNoiBat : 0;
       const soKhop = ds.length + them1;
       const boLoc = [cap && tenNut('cap', cap), chude && tenNut('chude', chude)].filter(Boolean).join(' · ');
       if (tongEl) {
@@ -651,6 +730,13 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
       if (rongChu) rongChu.textContent = 'Không tìm thấy bài viết phù hợp.';
       if (themKhoi) themKhoi.hidden = ds.length <= soHien;
       anKhiTim.forEach((k) => { k.hidden = !md; });
+
+      chon.forEach((c) => {
+        const loai = c.dataset.blChon;
+        Array.from(c.options).forEach((o) => {
+          o.disabled = !!o.value && !the.some((li) => khop(li, loai === 'cap' ? o.value : cap, loai === 'chude' ? o.value : chude));
+        });
+      });
 
       // Nút nào bấm vào sẽ ra 0 bài thì làm mờ (giữ bộ lọc kia và từ khoá đang có)
       nutLoc.forEach((n) => {
@@ -698,6 +784,18 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
       });
     });
 
+    chon.forEach((c) => c.addEventListener('change', () => {
+      if (c.dataset.blChon === 'cap') cap = c.value;
+      else chude = c.value;
+      soHien = LO;
+      ve();
+    }));
+    chonSap?.addEventListener('change', () => {
+      sap = chonSap.value;
+      soHien = LO;
+      ve();
+    });
+
     let hen: ReturnType<typeof setTimeout> | undefined;
     o?.addEventListener('input', () => {
       clearTimeout(hen);
@@ -719,6 +817,7 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
         if (o) o.value = '';
         datTu('');
         nutLoc.forEach((n) => n.setAttribute('aria-pressed', 'false'));
+        chon.forEach((c) => { c.value = ''; });
         ve();
         ghiDiaChi();
       });
@@ -897,10 +996,10 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
 
 
   /* ════════ Bài mới nhất: thẻ lớn ~58% + 4 dòng gọn ════════ */
-  .bl-moi__luoi { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 1rem 1.5rem; }
+  .bl-moi__luoi { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem 1.5rem; }
   /* Bài mới nhất là khối vàng của màn đầu: ảnh trên, tên bài to trên nền vàng */
   .bl-moi__lon.tm-the-trang { position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
-  .bl-moi__khung { position: relative; flex: 1; min-height: 250px; overflow: hidden; }
+  .bl-moi__khung { position: relative; flex: 1; min-height: 360px; overflow: hidden; }
   .bl-moi__khung picture { display: contents; }
   .bl-moi__anh { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; transition: transform 0.9s cubic-bezier(0.2, 0.75, 0.25, 1); }
   .bl-moi__chu { padding: 0.85rem 1.15rem 0.95rem; }
@@ -961,6 +1060,10 @@ const muiPhai = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" str
   .bl-tat .bl-tat__tt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.85rem; margin: 0; font-size: 0.875rem; color: var(--tm-phu); }
   .bl-tat .bl-tat__tt[data-dang-loc] { font-size: 0.9375rem; color: var(--tm-navy); }
   .bl-tat { scroll-margin-top: 80px; }
+  .bl-loc { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 1rem; }
+  .bl-loc select { min-height: 40px; padding: 0 2rem 0 0.9rem; border: 1px solid var(--tm-vien); border-radius: 999px; background: #fff; color: var(--tm-navy); font: inherit; font-size: 0.875rem; cursor: pointer; }
+  .bl-loc select:focus-visible { outline: 3px solid var(--tm-xanh); outline-offset: 2px; }
+  .bl-loc [data-bl-sap] { margin-left: auto; }
   .bl-tat .bl-tat__tt:not([data-dang-loc]) [data-bl-tong] { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .bl-bo { min-height: 36px; padding: 0 0.25rem; border: 0; background: none; cursor: pointer; font: inherit; font-size: 0.875rem; color: var(--tm-xanh); text-decoration: underline; text-underline-offset: 3px; }
   .bl-bo[hidden] { display: none; }
