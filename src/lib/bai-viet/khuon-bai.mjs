@@ -204,7 +204,7 @@ export function veGoiY(ds) {
     const anh = `<img class="bv-goi-y__anh" src="${escapeHtml(p.image || thayThe[i % 2])}" alt="" width="96" height="64" loading="lazy" decoding="async">`;
     return `<li><a class="bv-goi-y__muc" href="/blog/${escapeHtml(p.slug)}/" data-cta="blog-side-goi-y">${anh}<span>${escapeHtml(p.title)}</span></a></li>`;
   }).join('');
-  return `<nav class="bv-goi-y" aria-label="Bài nên đọc"><p class="bv-goi-y__tieu-de">Bài nên đọc</p><ul class="bv-goi-y__ds">${muc}</ul></nav>`;
+  return `<nav class="bv-goi-y" aria-label="Bài nên đọc"><p class="bv-goi-y__tieu-de">Bài nên đọc</p><ul class="bv-goi-y__ds">${muc}</ul><div class="bv-loi"><a href="/test-tieng-anh" data-cta="blog-side-test">Test tiếng Anh cho con<span aria-hidden="true">→</span></a><a href="#tu-van" data-cta="blog-side-tu-van">Nhận tư vấn chọn trường<span aria-hidden="true">→</span></a></div></nav>`;
 }
 
 function veLienQuan(ds) {

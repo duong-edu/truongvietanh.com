@@ -66,18 +66,6 @@ const phan = shell
       </div>
     </div>
 
-    {/* Banner hai mép: chỉ hiện khi màn đủ rộng để không đè lên bài. Không gắn UTM: link nội bộ mà gắn sẽ ghi đè nguồn lead. */}
-    <a class="bv-banner bv-banner--trai" href="/test-tieng-anh" data-cta="blog-banner-test">
-      <span class="bv-banner__tieu-de">Con đang ở trình độ tiếng Anh nào?</span>
-      <span class="bv-banner__nut">Làm bài test</span>
-      <img src="/images/cap-hoc/thcs-960.webp" alt="" width="960" height="720" loading="lazy" decoding="async" />
-    </a>
-    <a class="bv-banner bv-banner--phai" href="#tu-van" data-cta="blog-banner-tu-van">
-      <span class="bv-banner__tieu-de">Tư vấn chọn trường cho con</span>
-      <span class="bv-banner__nut">Nhận tư vấn</span>
-      <img src="/images/cap-hoc/thpt-960.webp" alt="" width="960" height="720" loading="lazy" decoding="async" />
-    </a>
-
     <Fragment set:html={veKetBai()} />
     <Fragment set:html={phan.relatedHtml} />
   </div>
@@ -107,20 +95,6 @@ const phan = shell
         ticking = false;
       });
     }, { passive: true });
-  }
-
-  // Banner hai mép lui đi khi tới phần cuối trang (dải kêu gọi, bài liên quan, chân trang), để không che
-  const banners = document.querySelectorAll('.bv-banner');
-  const cuoi = document.querySelector('.bv-ket');
-  if (banners.length && cuoi) {
-    let dang = false;
-    const xet = () => {
-      dang = false;
-      const an = cuoi.getBoundingClientRect().top < window.innerHeight * 0.75;
-      banners.forEach((b) => b.classList.toggle('is-an', an));
-    };
-    window.addEventListener('scroll', () => { if (!dang) { dang = true; requestAnimationFrame(xet); } }, { passive: true });
-    xet();
   }
 
   // Sao chép đường dẫn
