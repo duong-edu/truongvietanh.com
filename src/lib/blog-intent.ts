@@ -493,6 +493,12 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     description:
       'Áp lực điểm số là gì và ảnh hưởng thế nào đến con? Xem 6 cách giúp cha mẹ cân bằng kết quả học tập với niềm vui của con, kèm giải đáp thắc mắc thường gặp.',
   },
+  'tam-ly-tre-6-10-tuoi': {
+    // Chỉ đổi title và mô tả, giữ H1 của CMS (việc #61).
+    title: 'Tâm lý trẻ lớp 1 đến lớp 5 (6–10 tuổi): đặc điểm từng lớp',
+    description:
+      'Tâm lý trẻ 6 tuổi đến 10 tuổi qua từng lớp 1–5: vì sao con hay so sánh với bạn, đừng dán nhãn tính cách, và 4 việc cha mẹ nên làm mỗi ngày.',
+  },
   'quyet-dinh-2422-giao-duc-ai-tom-tat-cho-phu-huynh': {
     title: 'Quyết định 2422/QĐ-BGDĐT về giáo dục AI: Phụ huynh cần biết',
     description:
