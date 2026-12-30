@@ -603,6 +603,11 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     description:
       'AI trong giáo dục Việt Nam 2026: QĐ 2422 bắt buộc 12 tiết AI/năm lớp 1–12. Xem chính sách, số liệu, rủi ro và 5 việc phụ huynh nên làm cho con.',
   },
+  'so-sanh-khung-ai-bo-gddt-unesco-viet-anh': {
+    title: 'Quan điểm UNESCO về trọng tâm phát triển AI là gì?',
+    description:
+      'Theo UNESCO, trọng tâm hàng đầu khi phát triển và ứng dụng AI là con người, đạo đức đi trước kỹ thuật. So sánh với khung 12 tiết của Bộ GDĐT.',
+  },
   'tuoi-day-thi-va-chuyen-dong-hanh-cung-con-cap-2': {
     // Mô tả cũ hứa nói về cảm xúc, ý này chỉ có một câu trong mục hỏi đáp (mục sẽ bỏ khi bỏ đoạn chép).
     description:
