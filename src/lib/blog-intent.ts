@@ -481,6 +481,11 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
       { lead: 'Muốn biết Việt Anh ghi nhận sự bền bỉ của học sinh thế nào?', label: 'Học bổng GRIT của Trường Việt Anh', href: '/hoc-bong/' },
     ],
   },
+  'thuyet-da-tri-tue-gardner-la-gi': {
+    title: 'Thuyết đa trí tuệ của Gardner là gì? 8 loại trí tuệ',
+    description:
+      'Thuyết đa trí tuệ của Howard Gardner là gì? Xem 8 loại trí tuệ, vì sao không phải phong cách học, điểm bị phê bình và cách cha mẹ dùng đúng.',
+  },
   'tro-choi-cho-tre-mam-non-theo-do-tuoi': {
     title: 'Trò chơi cho trẻ mầm non theo độ tuổi: 2, 3, 4, 5 tuổi chơi gì?',
     description:
