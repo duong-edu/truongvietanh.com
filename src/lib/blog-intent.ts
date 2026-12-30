@@ -481,6 +481,11 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     description:
       'Trẻ mầm non 2–5 tuổi chơi gì? Trò chơi vận động và trò chơi dân gian chia theo từng tuổi, chơi được cả khi nhà chật, kèm mức vận động mỗi ngày WHO khuyến nghị.',
   },
+  'tam-ly-tre-2-5-tuoi': {
+    title: 'Tâm lý trẻ 2 tuổi đến 5 tuổi: đặc điểm từng năm',
+    description:
+      'Tâm lý trẻ 2 tuổi, 2,5 tuổi đến 5 tuổi: mốc từng năm theo CDC 2022, vì sao con ăn vạ, khóc khi mới đi học và khi nào nên gặp chuyên gia.',
+  },
   'hoc-phi-truong-nguyen-khuyen-noi-tru': {
     title: 'Học phí Nguyễn Khuyến 2026–2027: nội trú từ 10,99 triệu/tháng',
   },
