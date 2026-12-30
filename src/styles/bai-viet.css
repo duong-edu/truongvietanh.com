@@ -161,11 +161,11 @@
 /* ===== Banner hai mép: cao hết màn hình, dính sát mép, đứng yên; chỉ bo hai góc phía trong ===== */
 .bv-banner{display:none}
 @media (min-width:1460px){
-  .bv-page a.bv-banner{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;z-index:101;width:min(230px,calc(50vw - 568px));overflow:hidden;background:var(--bv-navy);color:#fff;text-align:center;text-decoration:none;box-shadow:0 0 28px rgba(15,23,42,.14);transition:opacity .2s,visibility .2s}
+  .bv-page a.bv-banner{display:flex;flex-direction:column;position:fixed;top:0;bottom:0;z-index:90;width:min(230px,calc(50vw - 568px));overflow:hidden;background:var(--bv-navy);color:#fff;text-align:center;text-decoration:none;box-shadow:0 0 28px rgba(15,23,42,.14);transition:opacity .2s,visibility .2s}
   .bv-page a.bv-banner--trai{left:0;border-radius:0 16px 16px 0}
   .bv-page a.bv-banner--phai{right:0;border-radius:16px 0 0 16px}
   .bv-page a.bv-banner.is-an{opacity:0;visibility:hidden}
-  .bv-banner__tieu-de{padding:2rem .9rem 0;font-size:1.35rem;font-weight:800;line-height:1.3}
+  .bv-banner__tieu-de{padding:6.5rem .9rem 0;font-size:1.35rem;font-weight:800;line-height:1.3}
   .bv-banner__nut{margin:1.1rem .9rem 1.4rem;padding:.7rem .4rem;border-radius:10px;background:var(--bv-vang);color:var(--bv-navy);font-size:.9375rem;font-weight:700}
   /* Chữ và nút ở trên, ảnh lấp phần còn lại: nút Zalo nổi ở góc dưới chỉ che lên ảnh */
   .bv-banner img{display:block;flex:1 1 0;min-height:0;width:100%;object-fit:cover}
