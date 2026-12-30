@@ -360,6 +360,11 @@ export const BLOG_INTENT: Record<string, BlogIntent> = {
     description:
       'Không đậu lớp 10 công lập, con còn 4 hướng: nguyện vọng bổ sung, giáo dục thường xuyên, trường nghề, trường tư. Cách chọn và việc cần làm trước trong tuần này.',
   },
+  'phan-luong-sau-thcs-la-gi': {
+    title: 'Phân Luồng Sau THCS Là Gì? Các Hướng Đi Sau Lớp 9',
+    description:
+      'Phân luồng sau THCS là gì? Hiểu đúng phân luồng học sinh, các luồng đi sau lớp 9 (GDTX, học nghề, tư thục, mô hình 9+) và cách giúp con học lên cao.',
+  },
   'bang-dai-hoc-top-68-du-hoc-ban-phan': {
     title: 'Du học bán phần là gì? Điều kiện và cách chuẩn bị từ lớp 6',
     description:
