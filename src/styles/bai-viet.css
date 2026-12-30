@@ -102,6 +102,8 @@
 .bv-bang td{padding:.7rem .95rem;border-top:1px solid #e9edf5;vertical-align:top;color:var(--bv-chu)}
 .bv-bang tbody tr:nth-child(even) td{background:var(--bv-xam)}
 .bv-bang th a{color:#fff}
+/* Ô bảng do trình soạn bọc trong <p>: chữ theo màu của ô, không theo màu đoạn văn */
+.bv-page .bv-bang th p,.bv-page .bv-bang td p{margin:0;color:inherit}
 @media (max-width:767px){.bv-bang th,.bv-bang td{min-width:9.5rem}}
 
 /* Trích dẫn: nền vàng nhạt */
