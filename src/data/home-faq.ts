@@ -1,6 +1,10 @@
 // Câu hỏi thường gặp ở trang chủ. Chữ trên trang và dữ liệu FAQPage cho Google cùng lấy từ đây để luôn khớp nhau.
 export const homeFaq: { q: string; a: string }[] = [
   {
+    q: "Trường Việt Anh là trường gì, ở đâu?",
+    a: "Trường Việt Anh là hệ thống trường tư thục liên cấp song ngữ Anh-Việt ở TP.HCM, thành lập năm 2011, dạy từ mầm non đến lớp 12. Hai cơ sở chính thức: Gò Vấp (160/72 Phan Huy Ích, Phường An Hội Tây) và Bình Tân (Số 7, Đường 38A, Phường Tân Tạo), nội trú từ lớp 6. Trường không liên quan đến các trường trùng tên ở Bình Dương và Trà Vinh. XXONE\\\"YYB\\\">cơ sở Gò Vấp</a> và <a href=\\\"/co-so/lien-cap-binh-tan\\\"]>cơ sở Bình Tân</a>.",
+  },
+  {
     q: "Trường Việt Anh tuyển sinh những cấp học nào?",
     a: "Trường Việt Anh tuyển sinh 4 cấp: Mầm Non (từ 12 tháng), Tiểu Học (lớp 1-5), THCS (lớp 6-9) và THPT (lớp 10-12). Hệ thống liên cấp giúp con được đào tạo xuyên suốt mà không bị gián đoạn chương trình.",
   },
