@@ -195,6 +195,16 @@ export function veKetBai() {
   return `<section class="bv-ket" aria-labelledby="bvKet"><div class="bv-ket__trong"><div class="bv-ket__chu"><h2 class="bv-ket__tieu-de" id="bvKet">Gặp trực tiếp đội tuyển sinh Việt Anh</h2><p class="bv-ket__mo-ta">Ba mẹ đi một vòng trường cùng tư vấn viên, hỏi thẳng những điều bài viết chưa trả lời: lộ trình của con, học phí, xe đưa đón.</p><div class="bv-nut-hang"><a class="bv-nut bv-nut--vang" href="/dat-lich-tham-quan/" data-cta="blog-end-tour">Đặt lịch tham quan</a><a class="bv-nut bv-nut--vien" href="tel:${TRUONG.tel}" data-cta="blog-end-phone">${SVG_DT}${TRUONG.hotline}</a><a class="bv-nut bv-nut--vien" href="${TRUONG.zalo}" target="_blank" rel="noopener" data-cta="blog-end-zalo">${SVG_ZALO}Zalo</a></div></div><img class="bv-ket__anh" src="/images/cap-hoc/thcs-480.webp" alt="Giờ học nhóm của học sinh Trường Việt Anh" width="480" height="360" loading="lazy" decoding="async"></div></section>`;
 }
 
+/** Cột bên, dưới mục lục: vài bài nên đọc tiếp (cùng nguồn chọn với "Bài viết liên quan"). */
+export function veGoiY(ds) {
+  if (!ds || !ds.length) return '';
+  const muc = ds.slice(0, 4).map((p) => {
+    const anh = p.image ? `<img class="bv-goi-y__anh" src="${escapeHtml(p.image)}" alt="" width="96" height="64" loading="lazy" decoding="async">` : '';
+    return `<li><a class="bv-goi-y__muc" href="/blog/${escapeHtml(p.slug)}/" data-cta="blog-side-goi-y">${anh}<span>${escapeHtml(p.title)}</span></a></li>`;
+  }).join('');
+  return `<nav class="bv-goi-y" aria-label="Bài nên đọc"><p class="bv-goi-y__tieu-de">Bài nên đọc</p><ul class="bv-goi-y__ds">${muc}</ul></nav>`;
+}
+
 function veLienQuan(ds) {
   if (!ds || !ds.length) return '';
   const the = ds.map((p) => {
@@ -419,7 +429,7 @@ export function dungBaiViet(vao) {
     schemas: ghepSchema(aeoSchemas, cuaKhuon),
     breadcrumbHtml: veBreadcrumb(duong),
     mainHtml,
-    tocHtml: veMucLuc(than.toc, 'ben'),
+    tocHtml: veMucLuc(than.toc, 'ben') + veGoiY(the),
     relatedHtml: veLienQuan(the),
     faqHienThi: hoiDap.length,
     tags,

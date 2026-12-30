@@ -45,8 +45,11 @@ const phan = shell
         <Fragment set:html={phan.mainHtml} />
       </article>
 
-      <aside class="bv-side" aria-label="Mục lục và tư vấn">
+      <aside class="bv-side" aria-label="Mục lục và bài nên đọc">
         <Fragment set:html={phan.tocHtml} />
+      </aside>
+
+      <div class="bv-cuoi" id="tu-van">
         <div class="bv-form">
           <p class="bv-form__tieu-de">Nhận tư vấn chọn trường cho con</p>
           <LeadFormTwoStepEmailFirst
@@ -60,8 +63,20 @@ const phan = shell
             successMessage="Cảm ơn ba mẹ! Đội tuyển sinh sẽ liên hệ trong 24 giờ làm việc."
           />
         </div>
-      </aside>
+      </div>
     </div>
+
+    {/* Banner hai mép: chỉ hiện khi màn đủ rộng để không đè lên bài. Không gắn UTM: link nội bộ mà gắn sẽ ghi đè nguồn lead. */}
+    <a class="bv-banner bv-banner--trai" href="/test-tieng-anh" data-cta="blog-banner-test">
+      <img src="/images/cap-hoc/thcs-480.webp" alt="" width="480" height="360" loading="lazy" decoding="async" />
+      <span class="bv-banner__tieu-de">Con đang ở trình độ tiếng Anh nào?</span>
+      <span class="bv-banner__nut">Làm bài test</span>
+    </a>
+    <a class="bv-banner bv-banner--phai" href="#tu-van" data-cta="blog-banner-tu-van">
+      <img src="/images/cap-hoc/thpt-480.webp" alt="" width="480" height="360" loading="lazy" decoding="async" />
+      <span class="bv-banner__tieu-de">Tư vấn chọn trường cho con</span>
+      <span class="bv-banner__nut">Nhận tư vấn</span>
+    </a>
 
     <Fragment set:html={veKetBai()} />
     <Fragment set:html={phan.relatedHtml} />
@@ -94,6 +109,20 @@ const phan = shell
     }, { passive: true });
   }
 
+  // Banner hai mép lui đi khi tới phần cuối trang (dải kêu gọi, bài liên quan, chân trang), để không che
+  const banners = document.querySelectorAll('.bv-banner');
+  const cuoi = document.querySelector('.bv-ket');
+  if (banners.length && cuoi) {
+    let dang = false;
+    const xet = () => {
+      dang = false;
+      const an = cuoi.getBoundingClientRect().top < window.innerHeight * 0.75;
+      banners.forEach((b) => b.classList.toggle('is-an', an));
+    };
+    window.addEventListener('scroll', () => { if (!dang) { dang = true; requestAnimationFrame(xet); } }, { passive: true });
+    xet();
+  }
+
   // Sao chép đường dẫn
   document.querySelectorAll('[data-copy-link]').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -114,7 +143,7 @@ const phan = shell
         if (!a) return;
         tocLinks.forEach((x) => x.classList.toggle('is-active', x === a));
         // Mục lục dài hơn khung: cuộn riêng hộp mục lục cho mục đang đọc nằm giữa (không cuộn trang)
-        const hop = a.closest('.bv-toc');
+        const hop = a.closest('.bv-toc__ds');
         if (hop && hop.scrollHeight > hop.clientHeight) hop.scrollTop = a.offsetTop - hop.clientHeight / 2;
       });
     }, { rootMargin: '-90px 0px -70% 0px' });
