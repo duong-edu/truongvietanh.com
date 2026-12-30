@@ -45,8 +45,11 @@ const phan = shell
         <Fragment set:html={phan.mainHtml} />
       </article>
 
-      <aside class="bv-side" aria-label="Mục lục và tư vấn">
+      <aside class="bv-side" aria-label="Mục lục và bài nên đọc">
         <Fragment set:html={phan.tocHtml} />
+      </aside>
+
+      <div class="bv-cuoi" id="tu-van">
         <div class="bv-form">
           <p class="bv-form__tieu-de">Nhận tư vấn chọn trường cho con</p>
           <LeadFormTwoStepEmailFirst
@@ -60,7 +63,7 @@ const phan = shell
             successMessage="Cảm ơn ba mẹ! Đội tuyển sinh sẽ liên hệ trong 24 giờ làm việc."
           />
         </div>
-      </aside>
+      </div>
     </div>
 
     <Fragment set:html={veKetBai()} />
@@ -114,7 +117,7 @@ const phan = shell
         if (!a) return;
         tocLinks.forEach((x) => x.classList.toggle('is-active', x === a));
         // Mục lục dài hơn khung: cuộn riêng hộp mục lục cho mục đang đọc nằm giữa (không cuộn trang)
-        const hop = a.closest('.bv-toc');
+        const hop = a.closest('.bv-toc__ds');
         if (hop && hop.scrollHeight > hop.clientHeight) hop.scrollTop = a.offsetTop - hop.clientHeight / 2;
       });
     }, { rootMargin: '-90px 0px -70% 0px' });
