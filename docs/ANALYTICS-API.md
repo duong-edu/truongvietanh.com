@@ -25,7 +25,7 @@ Secret `ANALYTICS_API_KEY` được lưu trong Cloudflare Worker Secrets (không
 npx wrangler secret put ANALYTICS_API_KEY -c wrangler.jsonc
 ```
 
-## 3. Danh sách 6 Export API (JSON + CORS sẵn sàng cho Dashboard / AI / BI)
+## 3. Danh sách 7 Export API (JSON + CORS sẵn sàng cho Dashboard / AI / BI)
 
 Tham số chung:
 - `from=YYYY-MM-DD` (mặc định: 7 ngày trước theo giờ Việt Nam `UTC+7`)
@@ -76,6 +76,16 @@ GET https://truongvietanh.com/api/analytics/pages?from=2026-12-01&to=2026-12-13&
 ```http
 GET https://truongvietanh.com/api/analytics/sessions?from=2026-12-01&to=2026-12-13&limit=50
 ```
+
+### 3.7. Lọc lead: bao nhiêu lần gửi được chuyển, trùng, rác, bị chặn
+```http
+GET https://truongvietanh.com/api/analytics/lead-loc?from=2026-12-01&to=2026-12-31
+```
+Đếm theo ngày (giờ Việt Nam) từng kết quả của `/api/lead`: `moi` (lead mới, đã chuyển), `bo_sung` (người cũ
+gửi thêm thông tin, đã chuyển), `gui_lai` (lần trước chuyển hỏng, nay chuyển lại), `trung` (gửi lại, không có
+gì mới: ghi nhận, không đẩy CRM), `bam_dup` (bấm đúp), `bot`, `ten_rac`, `so_ao`, `so_sai`, `chan`, `thu`.
+Chỉ có con số, không có tên hay số điện thoại. Bỏ trống `from`/`to` thì lấy 30 ngày gần nhất.
+Luật lọc: xem mục "Lọc lead ở máy chủ" trong [`CLAUDE.md`](../CLAUDE.md).
 
 ## 4. Ví dụ gọi nhanh từ app ngoài / AI / curl
 ```bash

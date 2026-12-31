@@ -18,7 +18,7 @@ async function gui(body: object, cookie = '') {
   expect(r.status).toBe(200);
   return nhan[0];
 }
-const form = { fullName: 'Thu Nghiem', phone: '0912345678', source: 'noi-tru-pillar', utm_source: 'direct', utm_medium: 'none', page_url: O + '/noi-tru/', note: 'Con thích bơi' };
+const form = { fullName: 'Thu Nghiem', phone: '0938417265', source: 'noi-tru-pillar', utm_source: 'direct', utm_medium: 'none', page_url: O + '/noi-tru/', note: 'Con thích bơi' };
 afterEach(() => vi.unstubAllGlobals());
 
 describe('/api/lead với cookie nhớ khách', () => {

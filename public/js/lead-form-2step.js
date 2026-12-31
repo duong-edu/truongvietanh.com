@@ -16,13 +16,133 @@
     return /^0[35789][0-9]{8}$/.test(p);
   }
 
+  // ───── Lọc rác ngay trên form ─────
+  // Máy chủ mới là nơi quyết định (src/lib/loc-lead.js: soAo, tenRac). Form kiểm trước bằng CÙNG luật để
+  // phụ huynh thấy lỗi ngay trên ô và sửa được, vì form này hiện "thành công" trước khi máy chủ trả lời.
+  // SỬA LUẬT Ở ĐÂY THÌ SỬA CẢ BÊN MÁY CHỦ: src/lib/loc-lead.test.ts so hai bên trên cùng một bộ mẫu.
+  function boDau(s) {
+    return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+  }
+
+  // Số di động Việt Nam (0xxxxxxxxx) không thể là số thật: 0900000000, 0912345678, 0909090909…
+  function soAo(so) {
+    var s = String(so || '');
+    if (!/^0\d{9}$/.test(s)) return '';
+    if (/(\d)\1{6}/.test(s)) return 'lap_so';
+    if (/^(\d\d)\1{4}$/.test(s)) return 'lap_cap';
+    var tien = 1;
+    var lui = 1;
+    for (var i = 1; i < s.length; i++) {
+      var d = s.charCodeAt(i) - s.charCodeAt(i - 1);
+      tien = d === 1 ? tien + 1 : 1;
+      lui = d === -1 ? lui + 1 : 1;
+      if (tien >= 7 || lui >= 7) return 'day_so';
+    }
+    return '';
+  }
+
+  // Mẫu \p{L} dựng lúc chạy: trình duyệt quá cũ không hiểu thì bỏ qua bước kiểm tên, form vẫn chạy.
+  var RE_CHU = null;
+  var RE_TU = null;
+  var RE_BA = null;
+  var RE_KY_HIEU = null;
+  try {
+    RE_CHU = new RegExp('\\p{L}', 'u');
+    RE_TU = new RegExp('\\p{L}+', 'gu');
+    RE_BA = new RegExp('(.)\\1\\1', 'u');
+    RE_KY_HIEU = new RegExp('[^\\p{L}\\p{N}]+', 'gu');
+  } catch (e) {}
+  var RE_LINK = /https?:\/\/|www\.|<\s*\/?\s*[a-z][^>]*>|\[url|\bhref\s*=/i;
+  function baPhim(hang) {
+    var o = {};
+    hang.forEach(function (h) {
+      [h, h.split('').reverse().join('')].forEach(function (x) {
+        for (var i = 0; i + 3 <= x.length; i++) o[x.slice(i, i + 3)] = 1;
+      });
+    });
+    return o;
+  }
+  var PHIM_GIUA_DUOI = baPhim(['asdfghjkl', 'zxcvbnm']);
+  var PHIM_TREN = baPhim(['qwertyuiop']);
+  function demPhim(tu, bo) {
+    var n = 0;
+    for (var i = 0; i + 3 <= tu.length; i++) if (bo[tu.slice(i, i + 3)] === 1) n++;
+    return n;
+  }
+  var TEN_GIA = ['abc', 'abcd', 'abcde', 'abcdef', 'xyz', 'abcxyz', 'abc xyz'];
+
+  // Tên không phải tên người: '' (ổn), 'bot' (chèn link) hoặc 'rac' (gõ bừa: asdasd, ...., 123).
+  function tenRac(ten) {
+    var goc = String(ten == null ? '' : ten).trim();
+    if (!goc || !RE_CHU) return '';
+    if (RE_LINK.test(goc)) return 'bot';
+    if (goc.length > 80) return 'rac';
+    var khongDau = boDau(goc);
+    var chu = khongDau.toLowerCase();
+    if (!RE_CHU.test(chu)) return 'rac';
+    var tu = chu.match(RE_TU) || [];
+    for (var a = 0; a < tu.length; a++) if (RE_BA.test(tu[a]) && tu[a] !== 'iii') return 'rac';
+    if (/[^\u0000-\u024f]/.test(tu.join(''))) return '';
+    if (TEN_GIA.indexOf(tu.join(' ')) !== -1) return 'rac';
+    if (tu.length === 1 && tu[0].length === 3 && (PHIM_GIUA_DUOI[tu[0]] === 1 || tu[0] === 'qwe' || tu[0] === 'ewq')) return 'rac';
+    var tuGoc = khongDau.match(RE_TU) || [];
+    for (var i = 0; i < tu.length; i++) {
+      var t = tu[i];
+      if (t.length < 4) continue;
+      if (!/[aeiouy]/.test(t) && !(t.length <= 5 && tuGoc[i] === tuGoc[i].toUpperCase())) return 'rac';
+      if (/[^aeiouy]{7}/.test(t)) return 'rac';
+      if (/^([^aeiouy]{2})\1+$/.test(t)) return 'rac';
+      if (demPhim(t, PHIM_GIUA_DUOI) >= 2 || demPhim(t, PHIM_TREN) >= 3 || /^(qwe|zxc)/.test(t)) return 'rac';
+    }
+    return '';
+  }
+
+  function chuanTen(ten) {
+    var s = boDau(ten).toLowerCase();
+    return (RE_KY_HIEU ? s.replace(RE_KY_HIEU, ' ') : s.replace(/\s+/g, ' ')).trim();
+  }
+
+  // Cho test so luật của form với luật của máy chủ.
+  window.__vaKiemLead = { soAo: soAo, tenRac: tenRac, chuanTen: chuanTen };
+
+  // ───── Nhớ "thiết bị này đã gửi đúng tên + số này rồi" ─────
+  // Chỉ lưu một dấu băm và giờ gửi, không lưu tên hay số. Gửi lại thì máy chủ vẫn nhận và ghi nhận
+  // (không đẩy sang CRM lần nữa); form chỉ đổi lời để phụ huynh biết trường đã có thông tin.
+  var KHOA_DA_GUI = 'va_lead_da_gui';
+  var NHO_DA_GUI_MS = 30 * 24 * 3600 * 1000;
+  function dauNguoiGui(ten, so) {
+    var p = String(so || '').replace(/[\s\-\.\(\)]/g, '').replace(/^\+?84/, '0');
+    if (!p) return '';
+    var chuoi = chuanTen(ten) + '|' + p;
+    var h = 2166136261;
+    for (var i = 0; i < chuoi.length; i++) {
+      h ^= chuoi.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+  function daGhiNho(dau) {
+    try {
+      var o = JSON.parse(localStorage.getItem(KHOA_DA_GUI) || 'null');
+      return !!(dau && o && o.k === dau && Date.now() - o.t < NHO_DA_GUI_MS);
+    } catch (e) {
+      return false;
+    }
+  }
+  function ghiNho(dau) {
+    try {
+      if (dau) localStorage.setItem(KHOA_DA_GUI, JSON.stringify({ k: dau, t: Date.now() }));
+    } catch (e) {}
+  }
+
   // Số theo mã vùng đã chọn. Việt Nam: kiểm như cũ, gửi đúng chữ khách gõ (máy chủ tự chuẩn hoá).
   // Nước khác: 6–14 số, gửi dạng quốc tế "+<mã><số>" (bỏ số 0 đầu, trừ Ý).
   // Khách tự gõ "+..." hoặc "00..." thì theo số đó, không theo ô chọn.
+  // `ao`: số Việt Nam đúng dạng nhưng là số ảo.
   function chuanSo(raw, ma) {
     var p = String(raw).replace(/[\s\-\.\(\)]/g, '').replace(/^00/, '+');
     var vn = p.charAt(0) === '+' ? p.indexOf('+84') === 0 : ma === '84';
-    if (vn) return { dung: isValidPhone(p), so: String(raw) };
+    if (vn) return { dung: isValidPhone(p), ao: !!soAo(p.replace(/^\+?84/, '0')), so: String(raw) };
     if (p.charAt(0) === '+') return { dung: /^\+[1-9][0-9]{6,16}$/.test(p), so: p };
     var trong = ma === '39' ? p : p.replace(/^0/, '');
     return { dung: /^[0-9]{6,14}$/.test(trong), so: '+' + ma + trong };
@@ -84,6 +204,65 @@
     var chuNutGui = nutGui ? nutGui.textContent : '';
     var dongNhac = form.querySelector('.success-next-step');
     var chuDongNhac = dongNhac ? dongNhac.textContent : '';
+
+    // Thiết bị này đã gửi đúng tên + số này rồi: đổi lời ở bước 2 và ở ô "thành công" cho phụ huynh biết
+    // trường đã có thông tin. Vẫn gửi lên máy chủ như thường (máy chủ ghi nhận, không đẩy sang CRM lần nữa).
+    var oXong = form.querySelector('[data-step="success"]');
+    var tieuDeXong = oXong && oXong.querySelector('.form-step-title');
+    var moTaXong = oXong && oXong.querySelector('.form-step-description');
+    var oBuoc2 = form.querySelector('[data-step="2"]');
+    var moTaBuoc2 = phoneFirst && oBuoc2 ? oBuoc2.querySelector('.form-step-description') : null;
+    var chuGoc = [tieuDeXong, moTaXong, moTaBuoc2].map(function (el) { return el ? el.textContent : ''; });
+    var daGuiRoi = false;
+    var dauVuaGhi = ''; // dấu do chính lượt điền này ghi: không tính là "lần trước"
+    function dauHienTai() {
+      return dauNguoiGui(formData.parent_name, formData.phone);
+    }
+    function xetDaGui() {
+      var dau = dauHienTai();
+      daGuiRoi = !!dau && dau !== dauVuaGhi && daGhiNho(dau);
+      if (tieuDeXong) tieuDeXong.textContent = daGuiRoi ? 'Trường đã nhận thông tin của anh/chị' : chuGoc[0];
+      if (moTaXong) {
+        moTaXong.textContent = daGuiRoi
+          ? 'Anh/chị đã đăng ký trước đó nên không cần gửi lại. Tư vấn viên sẽ liên hệ theo số anh/chị đã để lại.'
+          : chuGoc[1];
+      }
+      if (moTaBuoc2) {
+        moTaBuoc2.textContent = daGuiRoi
+          ? 'Trường đã nhận thông tin của anh/chị ở lần đăng ký trước, không cần gửi lại. Muốn bổ sung thì điền bên dưới.'
+          : chuGoc[2];
+      }
+    }
+    function nhoDaGui() {
+      dauVuaGhi = dauHienTai();
+      ghiNho(dauVuaGhi);
+    }
+
+    // Máy chủ từ chối rõ ràng (số ảo, tên gõ bừa, hoặc đang chặn vì gửi dồn dập): không được để phụ huynh
+    // tưởng đã gửi xong. Quay về bước có ô tên + số và hiện lời của máy chủ ngay dưới ô.
+    // Lỗi khác (mất mạng, máy chủ hỏng) giữ cách cũ.
+    async function docTuChoi(res) {
+      if (!res || (res.status !== 400 && res.status !== 429)) return null;
+      try {
+        var d = await res.json();
+        return d && d.code && d.error ? d : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    function baoTuChoi(d) {
+      var o = form.querySelector(d.field === 'fullName' ? 'input[name="parent_name"]' : 'input[name="phone"]');
+      if (!o) return false;
+      if (nutGui) {
+        nutGui.classList.remove('form-btn--loading');
+        nutGui.removeAttribute('aria-busy');
+        nutGui.textContent = chuNutGui;
+      }
+      if (dongNhac) dongNhac.textContent = chuDongNhac;
+      showStep(phoneFirst ? 1 : 2);
+      datLoi(o, String(d.error));
+      return true;
+    }
 
     var currentStep = 1;
     var formData = {};
@@ -158,16 +337,23 @@
             isValid = false;
           }
         } else if (input.name === 'phone') {
-          if (!input.value.trim()) {
+          var so = input.value.trim() ? chuanSo(input.value, maDangChon()) : null;
+          if (!so) {
             errorMsg = 'Vui lòng nhập số điện thoại';
             isValid = false;
-          } else if (!chuanSo(input.value, maDangChon()).dung) {
+          } else if (!so.dung) {
             errorMsg = 'Số điện thoại không hợp lệ';
+            isValid = false;
+          } else if (so.ao) {
+            errorMsg = 'Số điện thoại chưa đúng. Vui lòng nhập số anh/chị đang dùng';
             isValid = false;
           }
         } else {
           if (!input.value.trim()) {
             errorMsg = 'Trường này bắt buộc';
+            isValid = false;
+          } else if (input.name === 'parent_name' && tenRac(input.value)) {
+            errorMsg = 'Vui lòng nhập họ tên của anh/chị';
             isValid = false;
           }
         }
@@ -194,6 +380,7 @@
         e.preventDefault();
         if (vuaDoiBuoc() || !validateStep()) return;
         saveFormData();
+        if (phoneFirst) xetDaGui();
         showStep(2);
 
         if (window.dataLayer) {
@@ -228,11 +415,18 @@
             phoneFirst ? { fullName: formData.parent_name || '', phone: formData.phone || '' } : {},
             utmData
           );
-          await fetch(LEAD_API_URL, {
+          var traLoi = await fetch(LEAD_API_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
           });
+          if (phoneFirst && traLoi && traLoi.ok) {
+            nhoDaGui();
+          } else if (phoneFirst) {
+            var tuChoi1 = await docTuChoi(traLoi);
+            // Phụ huynh đã bấm gửi ở bước 2 thì để lần gửi đó tự xử lý câu trả lời của nó.
+            if (tuChoi1 && currentStep === 2) baoTuChoi(tuChoi1);
+          }
         } catch (err) {
           console.error('[LeadForm] Partial capture error:', err);
         }
@@ -298,6 +492,8 @@
       if (!validateStep()) return;
 
       saveFormData();
+      // Form hỏi tên + số ở bước 1 đã xét từ bước đó; các kiểu form khác tới đây mới có tên + số.
+      if (!phoneFirst) xetDaGui();
 
       var submitBtn = form.querySelector('.form-btn--submit');
       if (submitBtn) {
@@ -333,6 +529,7 @@
       }
       showStep('success');
 
+      var tuChoi = null;
       try {
         var webhookPayload = Object.assign(
           {
@@ -363,10 +560,16 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(webhookPayload),
         });
-        if (!response.ok) console.error('Failed to submit form:', response.status);
+        if (response.ok) {
+          nhoDaGui();
+        } else {
+          console.error('Failed to submit form:', response.status);
+          tuChoi = await docTuChoi(response);
+        }
       } catch (error) {
         console.error('Error submitting form:', error);
       }
+      if (tuChoi && baoTuChoi(tuChoi)) return;
 
       if (oLai) {
         // Trang /cam-on trước đây làm hai việc: ghi nhớ khách đã gửi, và có một lượt xem trang cho đo lường.
@@ -398,7 +601,7 @@
           else sessionStorage.setItem('va_ty_noemail', '1');
         } catch (err) {}
         window.location.href = '/cam-on?funnel=' + encodeURIComponent(funnelCode);
-      }, 1500);
+      }, daGuiRoi ? 4000 : 1500);
     });
 
     form.querySelectorAll('[data-action="reset-form"]').forEach(function (btn) {
@@ -412,6 +615,10 @@
           nutGui.textContent = chuNutGui;
         }
         if (dongNhac) dongNhac.textContent = chuDongNhac;
+        // Điền lại đúng tên + số vừa gửi thì tính là gửi lần hai.
+        dauVuaGhi = '';
+        formData = {};
+        xetDaGui();
         // Ô ẩn không tự về mặc định khi reset.
         if (maVung) {
           maVung.value = 'VN';
