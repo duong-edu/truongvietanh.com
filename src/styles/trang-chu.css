@@ -197,6 +197,8 @@ html body .zalo-float.zalo-float { animation: none; }
 html .site-shell--home.site-shell--home.site-shell--home .hero-more__head h2 { color: #26275D; }
 html .site-shell--home.site-shell--home.site-shell--home .hero-more__head h2 em { color: inherit; text-decoration: none; }
 html .site-shell--home.site-shell--home.site-shell--home .hero-more__head p { color: #4a4f6b; }
+html .site-shell--home.site-shell--home.site-shell--home .hero-intro { color: #4a4f6b; }
+html .site-shell--home.site-shell--home.site-shell--home :is(.hero-intro strong, .hero-intro a) { color: #26275d; }
 html .site-shell--home.site-shell--home.site-shell--home .hero-pillars :is(strong, h3) { color: #26275D; }
 html .site-shell--home.site-shell--home.site-shell--home .hero-pillars p { color: #4a4f6b; }
 html .site-shell--home.site-shell--home.site-shell--home .hero-pillars a { color: #26275D; }
