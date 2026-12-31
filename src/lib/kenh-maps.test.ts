@@ -8,7 +8,7 @@ async function gui(them: object) {
     if (String(u).includes('crm.pancake.vn') && init?.method === 'POST') nhan.push(JSON.parse(init.body).record);
     return new Response(JSON.stringify({ data: { id: 'r1' }, contact: { id: 'c1' } }), { status: 200 });
   }));
-  const body = { fullName: 'Thu Nghiem', phone: '0912345678', source: 'co-so-go-vap', page_url: 'https://truongvietanh.com/co-so/lien-cap-go-vap/', ...them };
+  const body = { fullName: 'Thu Nghiem', phone: '0938417265', source: 'co-so-go-vap', page_url: 'https://truongvietanh.com/co-so/lien-cap-go-vap/', ...them };
   const r = await (worker as any).fetch(new Request('https://truongvietanh.com/api/lead', { method: 'POST', body: JSON.stringify(body) }), { GHL_API_KEY: 'gia', PANCAKE_API_KEY: 'gia' }, { waitUntil() {} });
   expect(r.status).toBe(200);
   return nhan[0];

@@ -51,6 +51,34 @@ bằng `grep -c utm_pke_mkter <file>` ≥1). Nếu = 0 là quên gắn UTM.
 > Lưu ý: "link UTM" (`?utm_source=...`) là URL đích khai báo khi set-up quảng cáo trên
 > Facebook/Google, KHÔNG nằm trong code trang. Code trang chỉ ĐỌC UTM từ URL người dùng vào.
 
+## Lọc lead ở máy chủ: trùng, rác, gửi dồn dập (31/12/2026)
+
+`/api/lead` lọc lead trước khi chuyển sang CRM. Mã: `src/lib/loc-lead.js`; mọi ngưỡng nằm trong
+`NGUONG` ở đầu tệp đó.
+
+- **Trùng** = cùng số + cùng tên (form không có số: cùng email + cùng tên) đã chuyển rồi, và lần này
+  không kể thêm điều gì mới. Vẫn trả "thành công", vẫn ghi nhận, vẫn gửi email tài liệu và gắn thẻ GHL,
+  nhưng **không đẩy Pancake, không báo Zalo/email cho tư vấn viên, không tạo cơ hội mới**. Không hết hạn.
+  Khác số, cùng số khác tên, hoặc cùng người nhưng có điều mới (email, khối lớp, ghi chú…) thì chuyển
+  như thường; lời báo ghi "bổ sung thông tin" thay vì "lead mới". Muốn người cũ không bao giờ được chuyển
+  lại, kể cả khi có điều mới: đặt `NGUONG.CHUYEN_TIN_BO_SUNG = false`.
+- **Rác**: số ảo (`0900000000`, `0912345678`, `0909090909`…) và tên gõ bừa (`asdasd`, `....`) trả 400
+  kèm `code` + `field`; chèn link hoặc ô bẫy có chữ thì trả "thành công" nhưng không chuyển đi đâu.
+- **Gửi dồn dập**: chặn theo địa chỉ mạng, theo số điện thoại, theo từng người (xem `NGUONG`).
+- **Kho**: hai bảng `lead_da_gui`, `lead_nhat_ky` trong D1 `ANALYTICS_DB`, worker tự tạo ở lần chạy đầu.
+  Chỉ lưu dấu băm, không lưu tên, số, email hay IP. Kho hỏng hoặc chậm thì lead đi như trước khi có bộ lọc.
+- **Số liệu**: `GET /api/analytics/lead-loc?from=YYYY-MM-DD&to=YYYY-MM-DD` (cùng khoá với `/api/analytics/*`).
+
+Khi sửa form hoặc viết test:
+
+- **Số thử phải là số không ảo** (vd `0938417265`). `0912345678`, `0987654321` bị từ chối.
+- Luật số ảo và tên rác có **hai bản phải giống nhau**: `src/lib/loc-lead.js` (máy chủ) và
+  `public/js/lead-form-2step.js` (form báo lỗi ngay trên ô). `src/lib/loc-lead.test.ts` so hai bản.
+- Body gửi `/api/lead` có khoá mới chỉ mang tính kỹ thuật (mã phiên, token, tên trang…) thì thêm khoá đó
+  vào `KHOA_BO` trong `loc-lead.js`. Không thêm thì lần gửi nào cũng bị coi là "có tin mới", hết lọc trùng.
+- Lead có số mà không đẩy Pancake thì **đừng** trả `results.pancake.skipped`: `public/js/va-quiz16.js`
+  coi dấu đó là gửi hỏng và báo lỗi cho phụ huynh.
+
 ## FAQ trên trang: gập lại, dùng component dùng chung
 
 Chốt 01/09/2026. **Mọi khối FAQ dùng `src/components/FaqAccordion.astro`** — mặc định đóng,

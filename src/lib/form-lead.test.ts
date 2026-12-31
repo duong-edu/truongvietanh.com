@@ -28,7 +28,7 @@ async function gui(body: object, cu: any = null) {
   out.status = r.status;
   return out;
 }
-const goc = { fullName: 'Thu Nghiem', phone: '0912345678', source: 'lien-he-page', page: O + '/lien-he/' };
+const goc = { fullName: 'Thu Nghiem', phone: '0938417265', source: 'lien-he-page', page: O + '/lien-he/' };
 afterEach(() => vi.unstubAllGlobals());
 
 describe('số điện thoại nhiều nước', () => {
@@ -40,8 +40,8 @@ describe('số điện thoại nhiều nước', () => {
     expect(r.zalo[0]).toContain(phone);
   });
   it('số Việt Nam dạng +84 vẫn đổi về 0…', async () => {
-    const r = await gui({ ...goc, phone: '+84 912 345 678' });
-    expect(r.pancake[0].phone_number).toBe('0912345678');
+    const r = await gui({ ...goc, phone: '+84 938 417 265' });
+    expect(r.pancake[0].phone_number).toBe('0938417265');
   });
   it.each(['+12345', '0123456789', '12345', '+84123456789', '+123456789012345678'])('chỉ có số sai %s thì trả 400', async (phone) => {
     const r = await gui({ ...goc, phone });
@@ -100,13 +100,13 @@ describe('dấu đếm riêng', () => {
     expect(r.zalo[0]).not.toContain('Nguồn form');
   });
   it('bước 2: ghi chú chỉ có dấu của bước 1 được thay bằng bản đầy đủ', async () => {
-    const cu = { id: 'x', phone_number: ['0912345678'], mo_ta_khach_hang: 'Nguồn form: form-hung', dien_giai_nguon_mkt: 'lien-he-page (Organic) · form-hung' };
+    const cu = { id: 'x', phone_number: ['0938417265'], mo_ta_khach_hang: 'Nguồn form: form-hung', dien_giai_nguon_mkt: 'lien-he-page (Organic) · form-hung' };
     const r = await gui({ ...goc, tags: [NHAN_FORM], note: 'Con thích bơi' }, cu);
     expect(r.pancake.at(-1)).toMatchObject({ id: 'x', mo_ta_khach_hang: 'Con thích bơi\nNguồn form: form-hung' });
     expect(r.pancake.at(-1).dien_giai_nguon_mkt).toBeUndefined();
   });
   it('lead đã có từ trước: giữ ghi chú cũ, ghi rõ là gửi lại, không sửa nguồn cũ', async () => {
-    const cu = { id: 'x', phone_number: '0912345678', mo_ta_khach_hang: 'Đã tư vấn 01/11', dien_giai_nguon_mkt: 'quiz (Facebook Ads)' };
+    const cu = { id: 'x', phone_number: '0938417265', mo_ta_khach_hang: 'Đã tư vấn 01/11', dien_giai_nguon_mkt: 'quiz (Facebook Ads)' };
     const r = await gui({ ...goc, tags: [NHAN_FORM] }, cu);
     const patch = r.pancake.at(-1);
     expect(patch.mo_ta_khach_hang).toBe('Đã tư vấn 01/11\n---\nGửi lại qua form-hung (số đã có trong CRM)');

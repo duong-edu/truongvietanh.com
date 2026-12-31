@@ -28,6 +28,7 @@ import { boGachDai } from './lib/bo-gach-dai.mjs';
 import { nhoLuotXem, nhanLuaChon, boSungLead } from './lib/khach-cookie.js';
 import { NHAN_FORM, NHAN_POPUP, NHAN_SO, NHAN_LEO, THE_POPUP_CU } from './lib/nhan-form.js';
 import { BROKEN_LINKS_2026_12_15, REDIRECTS_MERGED_2026_12_16 } from './lib/broken-blog-redirects.js';
+import { xetLead, ghiNhatKyLead, soAo, emailTuDung, thongKeLocLead, donNhatKyLead } from './lib/loc-lead.js';
 
 const GHL_LOCATION_ID = 'Mo8F9woTvjBHFakzawxY';
 import { pancakeCounts } from './lib/pancake-counts.js';
@@ -572,6 +573,12 @@ const worker = {
       const out = await pancakeCounts({ workspaceId: PANCAKE_WORKSPACE_ID, apiKey: env.PANCAKE_API_KEY, from: url.searchParams.get('from'), to: url.searchParams.get('to') });
       return Response.json(out.body, { status: out.status, headers: { 'Cache-Control': 'no-store' } });
     }
+    // Lọc lead theo ngày: bao nhiêu lần chuyển đi, trùng, rác, bị chặn. Chỉ con số.
+    if (url.pathname === '/api/analytics/lead-loc') {
+      if (!(await isAuthorizedExport(request, env))) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+      const out = await thongKeLocLead(env, url.searchParams.get('from'), url.searchParams.get('to'));
+      return Response.json(out.body, { status: out.status, headers: { 'Cache-Control': 'no-store' } });
+    }
     if (url.pathname.startsWith('/api/analytics/')) {
       return handleAnalyticsExport(request, env, url, ctx);
     }
@@ -657,6 +664,7 @@ const worker = {
     ctx.waitUntil(labelNewInboxLeads(env));
     if (new Date(event.scheduledTime || Date.now()).getUTCHours() === 20) {
       ctx.waitUntil(pruneOldAnalytics(env));
+      ctx.waitUntil(donNhatKyLead(env));
     }
   },
 };
@@ -1082,6 +1090,7 @@ async function handleLeadSubmission(request, env) {
     // để bot không thử cách khác, nhưng không chuyển lead đi đâu.
     if (typeof rawData.hp === 'string' && rawData.hp.trim()) {
       console.warn('[lead] bỏ lead bot (ô bẫy có chữ), nguồn ' + (rawData.source || ''));
+      await ghiNhatKyLead(env, request, rawData, 'bot', 'bay_an');
       return jsonResponse({ success: true });
     }
 
@@ -1108,16 +1117,41 @@ async function handleLeadSubmission(request, env) {
 
     // Chặn SĐT sai định dạng (di động VN, hoặc số quốc tế "+mã…") ngay tại cổng — tránh đổ rác vào CRM.
     // Có email thì vẫn nhận lead (bỏ số rác); chỉ có SĐT mà sai → trả 400 để form báo người dùng.
-    if (data.phone && !isValidPhone(data.phone)) {
-      if (rawData.email) {
+    // Số đúng dạng nhưng ảo (0900000000, 0912345678, 0909090909…) cũng xử lý y như số sai dạng.
+    const soLoi = !data.phone ? '' : !isValidPhone(data.phone) ? 'sai_dang' : soAo(data.phone);
+    if (soLoi) {
+      // Email tự dựng "<số>@no-email…" của form không hỏi email thì không phải cách liên hệ: không cứu được lead.
+      const coEmailThat = !!rawData.email && !emailTuDung(rawData.email);
+      if (coEmailThat) {
         data.phone = '';
       } else {
+        const ao = soLoi !== 'sai_dang';
+        await ghiNhatKyLead(env, request, rawData, ao ? 'so_ao' : 'so_sai', ao ? soLoi : '');
         return jsonResponse(
-          { success: false, error: 'Số điện thoại không hợp lệ. Vui lòng nhập số di động Việt Nam 10 số, bắt đầu bằng 03/05/07/08/09.' },
+          {
+            success: false,
+            error: ao
+              ? 'Số điện thoại chưa đúng. Anh/chị vui lòng nhập số đang dùng để nhà trường gọi lại.'
+              : 'Số điện thoại không hợp lệ. Vui lòng nhập số di động Việt Nam 10 số, bắt đầu bằng 03/05/07/08/09.',
+            code: ao ? 'so_ao' : 'so_sai',
+            field: 'phone',
+          },
           400
         );
       }
     }
+
+    // Lọc rác, chặn gửi dồn dập, nhận ra lần gửi trùng (src/lib/loc-lead.js). Kho hỏng thì lead đi như cũ.
+    const xet = await xetLead({ raw: rawData, data, request, env });
+    if (xet.traLoi) return jsonResponse(xet.traLoi.body, xet.traLoi.status);
+    // Lần gửi trùng: vẫn lo phần của phụ huynh (email tài liệu, thẻ GHL, GetResponse) nhưng KHÔNG đẩy
+    // Pancake, không báo tư vấn viên, không tạo cơ hội mới.
+    const chiKhach = xet.chiKhach;
+    // GHL chỉ nhận lead ở lần gửi đủ (bước 1 của form hai bước không đi GHL), nên bước 2 dù không kể thêm gì
+    // vẫn là lần đầu GHL thấy người này: vẫn ghi trạng thái, ghi chú và tạo cơ hội.
+    const ghlMoi = !chiKhach || xet.taoCoHoi;
+    data.lapLai = xet.lapLai;   // lời báo ghi "bổ sung thông tin" thay vì "lead mới"
+    data.tenKhac = xet.tenKhac; // số này đã có trong CRM dưới tên khác
 
     const results = { ghl: null, pancake: null };
     // Trang học thử Mầm non + /school-tour KHÔNG đi GHL (anh Dương chốt 27/09/2026):
@@ -1328,8 +1362,8 @@ async function handleLeadSubmission(request, env) {
         if (data.childName) ghlBody.customFields.push({ id: 'OcylouF8wHIZPJkoMpj6', field_value: data.childName });
         if (data.grade) ghlBody.customFields.push({ id: 'cvoJJ9T82wbLJY6Pr70p', field_value: data.grade });
 
-        // Trang thai
-        ghlBody.customFields.push({ id: '3U5RWUZqGGoZP0PaMzNS', field_value: 'New_Lead' });
+        // Trang thai. Lần gửi trùng thì để yên: tư vấn viên có thể đã chuyển lead sang bước khác.
+        if (ghlMoi) ghlBody.customFields.push({ id: '3U5RWUZqGGoZP0PaMzNS', field_value: 'New_Lead' });
 
         // Quiz-specific fields
         if (isQuizLead(data)) {
@@ -1358,7 +1392,7 @@ async function handleLeadSubmission(request, env) {
 
         // GHL không có custom field cho "khu vực"/"nhu cầu" → ghi thành Note gắn vào liên hệ.
         // try/catch RIÊNG: note hỏng thì lead vẫn nguyên vẹn, không đụng tới kết quả upsert.
-        if (contactId && (data.province || data.note || data.hanhTrinh)) {
+        if (contactId && ghlMoi && (data.province || data.note || data.hanhTrinh)) {
           try {
             const lines = [];
             if (data.province) lines.push('Khu vực: ' + data.province);
@@ -1389,6 +1423,9 @@ async function handleLeadSubmission(request, env) {
       // → bỏ qua Pancake, chỉ vào GHL. Mọi form có SĐT đều vào cả 2 CRM.
       if (!data.phone) {
         results.pancake = { skipped: true, reason: 'no_phone', note: 'Email-only lead → GHL only' };
+      } else if (chiKhach) {
+        // KHÔNG dùng `skipped`: trang quiz 16 câu coi pancake.skipped là gửi hỏng và báo lỗi cho phụ huynh.
+        results.pancake = { status: 200, duplicate: true, trung: true, note: 'Cùng số, cùng tên, không có thông tin mới → không đẩy lại' };
       } else try {
         const mktChannel = data.kenhDaNho || channelLabel(data.utmSource, data.utmMedium, data.page);
         const record = {
@@ -1516,8 +1553,8 @@ async function handleLeadSubmission(request, env) {
                 const ph = Array.isArray(e.phone_number) ? e.phone_number : [e.phone_number];
                 return ph.some((p) => khoaSoSanh(p) === khoaSoSanh(want));
               }) || null;
-              // Lead có dấu nguồn: tra thêm bằng filter để dấu không bị rơi.
-              if (!existing && data.nhan && !isQuiz16) existing = await findLeadByPhone(want, pancakeApiKey);
+              // Lead có dấu nguồn, hoặc cùng số khác tên: tra thêm bằng filter để dấu và tên mới không bị rơi.
+              if (!existing && (data.nhan || data.tenKhac) && !isQuiz16) existing = await findLeadByPhone(want, pancakeApiKey);
               results.pancake = {
                 status: 200,
                 id: existing?.id || null,
@@ -1552,19 +1589,35 @@ async function handleLeadSubmission(request, env) {
                   utm_content: record.utm_content,
                   utm_term: record.utm_term,
                 };
+                // Cùng số nhưng tên khác lần đầu: Pancake chỉ giữ MỘT hồ sơ cho mỗi số, không tạo được hồ sơ
+                // thứ hai, nên tên mới được ghi thêm một dòng "Cùng số, tên khác: …" vào ghi chú của hồ sơ
+                // đang có (không sửa tên cũ). Các dòng đó do worker tự thêm, không phải ghi chú của sales:
+                // tách ra trước, xét ô ghi chú như thể chưa có chúng, rồi ghép lại ở cuối.
+                const DAU_TEN = 'Cùng số, tên khác: ';
+                const dongGhiChu = String(existing.mo_ta_khach_hang || '').replace(/\r\n/g, '\n').split('\n');
+                const dongTen = dongGhiChu.filter((l) => l.startsWith(DAU_TEN));
+                const cu = dongTen.length
+                  ? { ...existing, mo_ta_khach_hang: dongGhiChu.filter((l) => !l.startsWith(DAU_TEN)).join('\n').trim() }
+                  : existing;
                 const patch = {};
                 for (const k of Object.keys(fillable)) {
                   const v = fillable[k];
                   if (!v) continue;
-                  const cur = existing[k];
+                  const cur = cu[k];
                   const isEmpty = cur === null || cur === undefined || cur === '' ||
                     (Array.isArray(cur) && cur.length === 0);
                   if (isEmpty) patch[k] = v;
                 }
                 if (data.nhan) {
-                  const note = ghiDauLeadCu(existing.mo_ta_khach_hang, record.mo_ta_khach_hang, data.nhan);
+                  const note = ghiDauLeadCu(cu.mo_ta_khach_hang, record.mo_ta_khach_hang, data.nhan);
                   if (note) patch.mo_ta_khach_hang = note;
                   else delete patch.mo_ta_khach_hang;
+                }
+                const themTen = !!(data.tenKhac && data.fullName) && !dongTen.includes(DAU_TEN + data.fullName);
+                if (themTen) dongTen.push(DAU_TEN + data.fullName);
+                if (dongTen.length && (themTen || patch.mo_ta_khach_hang !== undefined)) {
+                  const nen = patch.mo_ta_khach_hang !== undefined ? patch.mo_ta_khach_hang : String(cu.mo_ta_khach_hang || '');
+                  patch.mo_ta_khach_hang = [nen, ...dongTen].filter(Boolean).join('\n');
                 }
                 if (Object.keys(patch).length) {
                   const upRes = await postPancake({ id: existing.id, ...patch });
@@ -1611,7 +1664,8 @@ async function handleLeadSubmission(request, env) {
     // và đi nhánh duplicate đã có sẵn, không tạo lead thứ hai.
     if (data.step !== 'partial_capture' || isPhonePartial) {
       const contactId = results.ghl?.contactId;
-      const promises = [
+      // Lần gửi trùng: tư vấn viên đã được báo ở lần đầu, không báo nữa.
+      const promises = chiKhach ? [] : [
         sendEmailNotification(data, env).catch(() => {}),
         sendZaloNotification(data, env).catch(() => {}),
       ];
@@ -1638,7 +1692,10 @@ async function handleLeadSubmission(request, env) {
           .catch((e) => { results.getresponse = { error: e.message }; }));
       }
       // Create opportunity for ALL trai-he leads (quiz or sales page)
-      if (isQuizLead(data) && contactId) {
+      // Lần gửi trùng không tạo thêm cơ hội (xet.taoCoHoi = false), trừ lần gửi đủ đầu tiên của người đó.
+      if (!xet.taoCoHoi) {
+        results.coHoi = { skipped: true, reason: 'trung' };
+      } else if (isQuizLead(data) && contactId) {
         promises.push(createQuizOpportunity(contactId, data, ghlApiKey).catch(() => {}));
       }
       // Create opportunity for non-quiz landing pages too — so leads appear in pipeline
@@ -1653,6 +1710,9 @@ async function handleLeadSubmission(request, env) {
       await Promise.allSettled(promises);
     }
 
+    // Chốt sổ lọc: chuyển được thì lần sau gửi y hệt sẽ tính là trùng; chuyển hỏng thì lần sau được chuyển lại.
+    await xet.xong(results);
+    results.loc = { ketQua: xet.ketQua };
     return jsonResponse({ success: true, results });
   } catch (err) {
     return jsonResponse({ success: false, error: 'Invalid request body' }, 400);
@@ -2180,7 +2240,11 @@ async function sendEmailNotification(data, env) {
   const pageUrl = data.page || 'https://truongvietanh.com';
   const now = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
 
-  const subject = `[HOC VIEN MOI] ${data.fullName} - ${schoolLabel} - Lien lac ngay ${data.phone}`;
+  // Phụ huynh đã được báo ở lần gửi trước, lần này có thêm thông tin: giữ đầu thư cũ (bộ lọc hộp thư), thêm đuôi.
+  const subject = `[HOC VIEN MOI] ${data.fullName} - ${schoolLabel} - Lien lac ngay ${data.phone}${data.lapLai ? ' (bo sung thong tin)' : ''}`;
+  const khung = (chu) => `<p style="margin:0 0 16px;padding:10px 12px;background:#eef2ff;border-left:4px solid #1a1a5e;font-size:14px;color:#1a1a5e;">${chu}</p>`;
+  const luuY = (data.lapLai ? khung('<strong>Phu huynh nay da dang ky truoc do.</strong> Lan nay la thong tin bo sung, khong phai lead moi.') : '') +
+    (data.tenKhac ? khung('<strong>So nay da dang ky truoc do duoi ten khac.</strong> Xem ho so cu trong CRM.') : '');
 
   const body = `
 <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
@@ -2193,6 +2257,7 @@ async function sendEmailNotification(data, env) {
     <p style="margin:0 0 16px;font-size:15px;color:#333;">
       Chao Tu, co mot phu huynh vua dang ky quan tam tren website. Vui long lien lac ngay!
     </p>
+    ${luuY}
 
     <table style="border-collapse:collapse;width:100%;margin-bottom:20px;">
       <tr style="background:#f8f9fa;">
@@ -2294,7 +2359,7 @@ async function sendZaloNotification(data, env) {
   }[data.schoolLevel] || data.schoolLevel || 'Chưa chọn';
 
   const lines = [
-    `🔔 LEAD MỚI TỪ WEBSITE`,
+    data.lapLai ? `↻ BỔ SUNG THÔNG TIN (phụ huynh đã đăng ký trước đó, không phải lead mới)` : `🔔 LEAD MỚI TỪ WEBSITE`,
     `👤 ${data.fullName}`,
     `📧 ${data.email}`,
     `📱 ${data.phone}`,
@@ -2305,6 +2370,7 @@ async function sendZaloNotification(data, env) {
   if (data.province) lines.push(`📍 Tỉnh/Thành: ${data.province}`);
   if (data.note) lines.push(`📝 ${data.note}`);
   if (data.nhan) lines.push(`🏷️ Nguồn form: ${data.nhan}`);
+  if (data.tenKhac) lines.push(`⚠️ Số này đã đăng ký trước đó dưới tên khác, xem hồ sơ cũ trong CRM.`);
 
   // Add quiz info if available
   if (isQuizLead(data)) {

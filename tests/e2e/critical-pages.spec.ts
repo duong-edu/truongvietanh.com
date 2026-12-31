@@ -84,6 +84,18 @@ test.describe('Critical pages & lead-capture flows', () => {
     await form.locator('input[name="phone"]').fill('12345');
     await nextBtn.click();
     await expect(form.locator('input[name="phone"]')).toHaveClass(/error/);
+
+    // 31/12/2026: số ảo và tên gõ bừa cũng báo ngay trên ô (cùng luật với máy chủ), không sang bước 2.
+    await form.locator('input[name="phone"]').fill('0912345678');
+    await nextBtn.click();
+    await expect(form.locator('input[name="phone"]')).toHaveClass(/error/);
+    await expect(form.locator('.form-error', { hasText: 'Số điện thoại chưa đúng' })).toBeVisible();
+    await form.locator('input[name="phone"]').fill('0938 417 265');
+    await form.locator('input[name="parent_name"]').fill('asdasd');
+    await nextBtn.click();
+    await expect(form.locator('input[name="parent_name"]')).toHaveClass(/error/);
+    await expect(form.locator('.form-error', { hasText: 'Vui lòng nhập họ tên' })).toBeVisible();
+    await expect(form.locator('[data-step="2"]')).toBeHidden();
   });
 
   test('form mặc định SĐT-trước (/hoc-phi): bước 1 gửi partial_capture kèm UTM, bước 2 bỏ trống email vẫn gửi được', async ({ page }) => {
@@ -97,7 +109,7 @@ test.describe('Critical pages & lead-capture flows', () => {
     await page.getByRole('button', { name: 'Lớp 6', exact: true }).click();
     const form = page.locator('form.lead-form[data-phone-first]').first();
     await form.locator('input[name="parent_name"]').fill('Nguyễn Văn Test');
-    await form.locator('input[name="phone"]').fill('0912345678');
+    await form.locator('input[name="phone"]').fill('0938417265');
     await form.locator('[data-action="next-step"]').click();
     await expect(form.locator('[data-step="2"]')).toBeVisible();
     await expect.poll(() => capturedPayloads.some((p) => p.step === 'partial_capture')).toBe(true);
@@ -138,7 +150,7 @@ test.describe('Critical pages & lead-capture flows', () => {
     await form.locator('[data-action="next-step"]').click();
     await expect(form.locator('input[name="phone"]')).toHaveClass(/error/);
 
-    await form.locator('input[name="phone"]').fill('0987654321');
+    await form.locator('input[name="phone"]').fill('0938417265');
     await form.locator('[data-action="next-step"]').click();
 
     await expect(form.locator('[data-step="2"]')).toBeVisible();
@@ -146,6 +158,98 @@ test.describe('Critical pages & lead-capture flows', () => {
 
     const events = await page.evaluate(() => (window as any).dataLayer || []);
     expect(events.some((e: any) => e.event === 'form_submit')).toBe(true);
+  });
+
+  // 31/12/2026: phụ huynh điền lại đúng tên + số trên cùng máy thì form nói rõ trường đã có thông tin.
+  // Form vẫn gửi lên như thường: máy chủ ghi nhận lần gửi lại và tự quyết không đẩy sang CRM lần nữa.
+  test('gửi lại đúng tên + số trên cùng thiết bị: form báo trường đã nhận, vẫn gửi để máy chủ ghi nhận', async ({ page }) => {
+    const gui: any[] = [];
+    await page.route(/googletagmanager|google-analytics|facebook\.(net|com)|tiktok|zzcdn/, (route) => route.abort());
+    await page.route('**/api/lead', async (route) => {
+      gui.push(route.request().postDataJSON());
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{"success":true}' });
+    });
+    const dienBuoc1 = async (ten: string, so: string) => {
+      await page.goto('/noi-tru');
+      await page.getByRole('button', { name: 'Lớp 10', exact: true }).click();
+      const form = page.locator('form.lead-form[data-phone-first]').first();
+      await form.locator('input[name="parent_name"]').fill(ten);
+      await form.locator('input[name="phone"]').fill(so);
+      await form.locator('[data-action="next-step"]').click();
+      await expect(form.locator('[data-step="2"]')).toBeVisible();
+      await expect.poll(() => gui.at(-1)?.step).toBe('partial_capture');
+      await page.waitForTimeout(700); // nút gửi bỏ qua lần chạm trong 600ms sau khi đổi bước
+      return form;
+    };
+
+    // Lần đầu: lời như thường, bước 2 cho biết đã nhận số.
+    let form = await dienBuoc1('Trần Thị Phụ Huynh', '0938 417 265');
+    await expect(form.locator('[data-step="2"] .form-step-description')).toContainText('Đã nhận được số của anh/chị');
+    await form.locator('.form-btn--submit').click();
+    await expect(form.locator('[data-step="success"] .form-step-title')).toHaveText('Đăng ký thành công!');
+    await page.waitForURL(/\/cam-on/);
+
+    // Lần hai, cùng người (viết không dấu, số viết liền): báo đã nhận ở bước 2 và ở ô kết quả.
+    form = await dienBuoc1('tran thi phu huynh', '0938417265');
+    await expect(form.locator('[data-step="2"] .form-step-description')).toContainText('Trường đã nhận thông tin của anh/chị ở lần đăng ký trước');
+    await form.locator('.form-btn--submit').click();
+    await expect(form.locator('[data-step="success"] .form-step-title')).toHaveText('Trường đã nhận thông tin của anh/chị');
+    await expect(form.locator('[data-step="success"] .form-step-description')).toContainText('không cần gửi lại');
+    await expect.poll(() => gui.filter((p) => p.step === 'full_submit').length).toBe(2);
+    await page.waitForURL(/\/cam-on/, { timeout: 8000 });
+
+    // Người khác dùng chung máy (khác số): lời như thường.
+    form = await dienBuoc1('Trần Thị Phụ Huynh', '0356 780 042');
+    await expect(form.locator('[data-step="2"] .form-step-description')).toContainText('Đã nhận được số của anh/chị');
+  });
+
+  // 31/12/2026: máy chủ từ chối rõ ràng (đang chặn vì gửi dồn dập, số ảo, tên gõ bừa) thì form không được
+  // báo "thành công": quay về bước có ô tên + số, hiện lời của máy chủ ngay dưới ô, không sang /cam-on.
+  test('máy chủ từ chối lead: form không báo thành công, hiện lời của máy chủ dưới ô và cho gửi lại', async ({ page }) => {
+    let traLoi = { status: 200, body: '{"success":true}' };
+    await page.route(/googletagmanager|google-analytics|facebook\.(net|com)|tiktok|zzcdn/, (route) => route.abort());
+    await page.route('**/api/lead', (route) => route.fulfill({ status: traLoi.status, contentType: 'application/json', body: traLoi.body }));
+    await page.goto('/noi-tru');
+    await page.getByRole('button', { name: 'Lớp 10', exact: true }).click();
+    const form = page.locator('form.lead-form[data-phone-first="1"]').first();
+    const ten = form.locator('input[name="parent_name"]');
+    const so = form.locator('input[name="phone"]');
+    const nutGui = form.locator('.form-btn--submit');
+    const chuNut = await nutGui.textContent();
+
+    // Bước 1 bị chặn (429): quay lại bước 1, lời của máy chủ nằm dưới ô số.
+    traLoi = { status: 429, body: JSON.stringify({ success: false, code: 'chan', error: 'Anh/chị gửi quá nhiều lần trong ít phút. Vui lòng thử lại sau, hoặc gọi 0916 961 409.' }) };
+    await ten.fill('Trần Thị Phụ Huynh');
+    await so.fill('0938417265');
+    await form.locator('[data-action="next-step"]').click();
+    await expect(form.locator('.form-error', { hasText: 'gửi quá nhiều lần' })).toBeVisible();
+    await expect(form.locator('[data-step="1"]')).toBeVisible();
+    await expect(so).toHaveClass(/error/);
+
+    // Bước 1 qua, lần gửi đủ bị từ chối vì tên (400): về bước 1, lời nằm dưới ô tên, nút gửi trở lại như cũ.
+    traLoi = { status: 200, body: '{"success":true}' };
+    await page.waitForTimeout(700); // nút bỏ qua lần chạm trong 600ms sau khi đổi bước
+    await form.locator('[data-action="next-step"]').click();
+    await expect(form.locator('[data-step="2"]')).toBeVisible();
+    traLoi = { status: 400, body: JSON.stringify({ success: false, code: 'ten_rac', field: 'fullName', error: 'Vui lòng nhập họ tên của anh/chị.' }) };
+    await page.waitForTimeout(700);
+    await nutGui.click();
+    await expect(ten).toHaveClass(/error/);
+    await expect(form.locator('[data-step="1"]')).toBeVisible();
+    await expect(form.locator('[data-step="success"]')).toBeHidden();
+    await expect(nutGui).toHaveText(chuNut || '');
+    await expect(nutGui).not.toHaveClass(/form-btn--loading/);
+    await page.waitForTimeout(2200); // quá thời gian form thường chờ trước khi chuyển trang
+    expect(page.url()).not.toContain('/cam-on');
+
+    // Sửa xong gửi lại được: lần này máy chủ nhận, form báo thành công và sang /cam-on.
+    traLoi = { status: 200, body: '{"success":true}' };
+    await form.locator('[data-action="next-step"]').click();
+    await expect(form.locator('[data-step="2"]')).toBeVisible();
+    await page.waitForTimeout(700);
+    await nutGui.click();
+    await expect(form.locator('[data-step="success"] .form-step-title')).toBeVisible();
+    await page.waitForURL(/\/cam-on/, { timeout: 8000 });
   });
 
   test('squeeze page (/checklist-cap3) hiển thị ảnh mockup và gắn sẵn bộ thu UTM', async ({ page }) => {
@@ -205,7 +309,7 @@ test.describe('Popup và ô chọn mã vùng', () => {
     await expect(popup).toBeVisible();
 
     await popup.locator('input[name="parent_name"]:visible').fill('Kiểm thử');
-    await popup.locator('input[name="phone"]:visible').fill('0912345678');
+    await popup.locator('input[name="phone"]:visible').fill('0938417265');
     await popup.locator('[data-action="next-step"]').click();
     // Chạm nhanh hai lần: lệnh gửi ngay sau khi đổi bước phải bị bỏ qua.
     await popup.locator('.form-btn--submit').click();
