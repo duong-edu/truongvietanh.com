@@ -100,9 +100,9 @@ export const BANG_GIAI = [
 /** 21 học sinh THPT đạt IELTS 6.0+, xếp theo điểm, trong mỗi bậc giữ thứ tự bảng cũ. */
 export const IELTS: { diem: string; hs: [string, string][] }[] = [
   { diem: '8.0', hs: [['Nguyễn Trí Dũng', '12C1'], ['Đào Khánh An', '11A1']] },
-  { diem: '7.5', hs: [['Lương Đỗ Mai Phương', '12A1'], ['Nguyễn Trí Cường', '11B1'], ['Trần Tú Nhi', '12C1']] },
+  { diem: '7.5', hs: [['Lương Đỗ Mai Phương', '12A1'], ['Nguyễn Trí Cường', '11B1'], ['Trần Tú Nhi', '12C1'], ['Võ Trương Minh Thư', '12A2']] },
   { diem: '7.0', hs: [['Thiều Phúc Nguyên Đan', '12C2'], ['Ngô Đức Tấn', '12B2'], ['Phạm Quốc Vinh', '12A2']] },
-  { diem: '6.5', hs: [['Nguyễn Trường Giang', '12A2'], ['Võ Trương Minh Thư', '12A2'], ['Phạm Vũ Cát Tường', '12A1'], ['Đinh Thị Như Ngọc', '12A2']] },
+  { diem: '6.5', hs: [['Nguyễn Trường Giang', '12A2'], ['Phạm Vũ Cát Tường', '12A1'], ['Đinh Thị Như Ngọc', '12A2']] },
   {
     diem: '6.0',
     hs: [
@@ -143,7 +143,7 @@ export const HOI_DAP = [
   },
   {
     q: 'Năm 2025-2026 có bao nhiêu học sinh đạt IELTS từ 6.0 trở lên?',
-    a: '21 học sinh THPT đạt IELTS 6.0+. Trong đó: 2 em đạt IELTS 8.0 (Nguyễn Trí Dũng, K2526/12C1 và Đào Khánh An, K2526/11A1), 3 em đạt 7.5, 3 em đạt 7.0, 4 em đạt 6.5, 9 em đạt 6.0.',
+    a: '21 học sinh THPT đạt IELTS 6.0+. Trong đó: 2 em đạt IELTS 8.0 (Nguyễn Trí Dũng, K2526/12C1 và Đào Khánh An, K2526/11A1), 4 em đạt 7.5, 3 em đạt 7.0, 3 em đạt 6.5, 9 em đạt 6.0.',
   },
   {
     q: 'Có những hạng mục khen thưởng nào ngoài giải học thuật?',
